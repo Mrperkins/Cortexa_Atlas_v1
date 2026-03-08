@@ -1,0 +1,243 @@
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { G } from "@/lib/constants";
+import { Dot, Pill, SyndexLogo } from "@/components/syndex-ui";
+import type { Case, Alert, TrendingVector } from "@shared/schema";
+
+export default function Dashboard() {
+  const [, navigate] = useLocation();
+  const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
+  const { data: alerts = [] } = useQuery<Alert[]>({ queryKey: ["/api/alerts"] });
+  const { data: vectors = [] } = useQuery<TrendingVector[]>({ queryKey: ["/api/vectors"] });
+
+  const unread = alerts.filter(a => a.type === "seen_this" || a.type === "cold_sweep").length;
+  const activeCases = cases.filter(c => !c.resolved);
+
+  return (
+    <div style={{ flex: 1, overflowY: "auto", paddingBottom: 80 }}>
+      <div style={{ padding: "18px 18px 0", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
+            <SyndexLogo />
+            <span style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 15, letterSpacing: "0.1em", color: G.text }}>SYNDEX</span>
+          </div>
+          <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, letterSpacing: "0.1em" }}>GLOBAL INTELLIGENCE MESH</div>
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <button
+            data-testid="button-notifications"
+            onClick={() => navigate("/notifications")}
+            style={{ position: "relative", background: G.white, border: `1px solid ${G.border}`, borderRadius: 8, width: 36, height: 36, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}
+          >
+            🔔
+            {unread > 0 && (
+              <div style={{ position: "absolute", top: -4, right: -4, width: 16, height: 16, borderRadius: "50%", background: G.critical, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, color: "#fff", fontWeight: 700 }}>{unread}</div>
+            )}
+          </button>
+          <div style={{ background: G.navy, color: G.teal, border: `1px solid ${G.teal}40`, borderRadius: 6, padding: "5px 10px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.08em" }}>
+            CONSULTANT ◈◈◈◈
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: "16px 18px 0", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+        {[
+          { label: "AVG. DX TIME", val: "4.2", unit: "DAYS", delta: "↓ −0.8 days" },
+          { label: "CASES MATCHED", val: "14,202", unit: "", delta: "↑ +12% this week" },
+          { label: "RESOLUTION", val: "71%", unit: "", delta: "↑ +3% vs last mo." },
+        ].map((s, i) => (
+          <div
+            key={i}
+            data-testid={`stat-card-${i}`}
+            className="animate-fade-up"
+            style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: "12px 12px 10px", animationDelay: `${i * 0.07}s` }}
+          >
+            <div style={{ fontFamily: G.mono, fontSize: 7, color: G.muted, letterSpacing: "0.12em", marginBottom: 5 }}>{s.label}</div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 3, marginBottom: 3 }}>
+              <span style={{ fontFamily: G.serif, fontSize: 24, color: G.text, lineHeight: 1 }}>{s.val}</span>
+              {s.unit && <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{s.unit}</span>}
+            </div>
+            <div style={{ fontFamily: G.mono, fontSize: 9, color: G.teal }}>{s.delta}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ padding: "12px 18px 0" }}>
+        <button
+          data-testid="button-submit-case"
+          onClick={() => navigate("/submit")}
+          style={{ width: "100%", background: G.teal, border: "none", color: "#fff", borderRadius: 10, padding: "14px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, cursor: "pointer", fontFamily: G.mono, fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", transition: "all 0.15s" }}
+        >
+          <span style={{ fontSize: 18, lineHeight: 1 }}>+</span> SUBMIT NEW CASE
+        </button>
+      </div>
+
+      <div style={{ padding: "10px 18px 0" }}>
+        <button
+          data-testid="button-case-studies"
+          onClick={() => navigate("/case-studies")}
+          style={{ width: "100%", background: G.white, border: `1px solid ${G.border}`, color: G.text, borderRadius: 10, padding: "11px 14px", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.07em", transition: "all 0.15s" }}
+        >
+          <span style={{ fontSize: 16 }}>◫</span>
+          <div style={{ textAlign: "left" }}>
+            <div>Case Study Library</div>
+            <div style={{ fontSize: 9, color: G.muted, fontWeight: 400, marginTop: 1 }}>Browse resolved cases with diagnostic pivots</div>
+          </div>
+          <span style={{ marginLeft: "auto", color: G.muted }}>›</span>
+        </button>
+      </div>
+
+      <div style={{ padding: "18px 18px 0" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <div style={{ fontFamily: G.serif, fontSize: 20, color: G.text }}>Global Match Alerts</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <Dot color={G.teal} pulse />
+            <span style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.1em" }}>LIVE</span>
+          </div>
+        </div>
+        {alerts.map((a, i) => (
+          <div
+            key={a.id}
+            data-testid={`alert-card-${a.id}`}
+            onClick={() => {
+              const c = cases.find(ca => ca.id === a.caseId);
+              if (c) navigate(`/case/${c.id}`);
+            }}
+            className="animate-fade-up"
+            style={{
+              padding: "12px 14px",
+              background: G.white,
+              border: `1px solid ${a.type === "seen_this" ? G.amberBorder : G.border}`,
+              borderRadius: 9,
+              display: "flex",
+              gap: 12,
+              alignItems: "center",
+              marginBottom: 8,
+              cursor: "pointer",
+              transition: "background 0.12s",
+              animationDelay: `${0.1 + i * 0.06}s`,
+            }}
+          >
+            <div style={{ flexShrink: 0, textAlign: "center", minWidth: 36 }}>
+              {a.type === "seen_this" ? (
+                <div style={{ fontSize: 22 }}>👁</div>
+              ) : a.type === "cold_sweep" ? (
+                <div style={{ fontSize: 22 }}>🔄</div>
+              ) : (
+                <>
+                  <div style={{ fontFamily: G.serif, fontSize: 22, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{a.conf}%</div>
+                  <div style={{ fontFamily: G.mono, fontSize: 7, color: G.muted, letterSpacing: "0.08em" }}>CONF</div>
+                </>
+              )}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              {a.type === "seen_this" ? (
+                <>
+                  <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginBottom: 2 }}>
+                    I'VE SEEN THIS — <span style={{ color: G.amber }}>{a.docName}</span> · {a.ago} ago
+                  </div>
+                  <div style={{ fontSize: 13, color: G.text, fontWeight: 600 }}>Flagged {a.caseId} — requesting connection</div>
+                </>
+              ) : a.type === "cold_sweep" ? (
+                <>
+                  <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginBottom: 2 }}>
+                    COLD CASE SWEEP · {a.ago} ago · <span style={{ color: G.teal }}>{a.id}</span>
+                  </div>
+                  <div style={{ fontSize: 13, color: G.text, fontWeight: 600 }}>Retroactive match found for {a.caseId}</div>
+                </>
+              ) : (
+                <>
+                  <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginBottom: 2 }}>
+                    MATCH: <span style={{ color: G.teal }}>{a.id}</span> · {a.flag} {a.loc} · {a.ago} ago
+                  </div>
+                  <div style={{ fontSize: 13, color: G.text, fontWeight: 600 }}>{a.dx}</div>
+                  <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginTop: 2 }}>for {a.caseId}</div>
+                </>
+              )}
+            </div>
+            <span style={{ color: G.teal, flexShrink: 0, fontSize: 16 }}>→</span>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ padding: "18px 18px 0" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <div style={{ fontFamily: G.serif, fontSize: 20, color: G.text }}>Active Cases</div>
+          <span
+            data-testid="link-view-all-cases"
+            onClick={() => navigate("/archive")}
+            style={{ fontFamily: G.mono, fontSize: 9, color: G.teal, cursor: "pointer", fontWeight: 700, letterSpacing: "0.07em" }}
+          >
+            VIEW ALL →
+          </span>
+        </div>
+        <div style={{ background: G.navy, borderRadius: 10, overflow: "hidden" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "72px 1fr 80px", padding: "9px 14px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+            {["ID", "SYMPTOMS", "STATUS"].map(h => (
+              <div key={h} style={{ fontFamily: G.mono, fontSize: 7, color: "#6B7280", letterSpacing: "0.12em", fontWeight: 700 }}>{h}</div>
+            ))}
+          </div>
+          {activeCases.map((c, i) => (
+            <div
+              key={c.id}
+              data-testid={`active-case-row-${c.id}`}
+              onClick={() => navigate(`/case/${c.id}`)}
+              className="animate-fade-up"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "72px 1fr 80px",
+                padding: "11px 14px",
+                borderBottom: i < activeCases.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
+                alignItems: "center",
+                cursor: "pointer",
+                transition: "background 0.12s",
+                animationDelay: `${0.2 + i * 0.06}s`,
+              }}
+            >
+              <div>
+                <div style={{ fontFamily: G.mono, fontSize: 11, color: G.teal, letterSpacing: "0.04em" }}>{c.id}</div>
+                <div style={{ fontFamily: G.mono, fontSize: 8, color: "#6B7280", marginTop: 1 }}>{c.flag}</div>
+              </div>
+              <div style={{ fontSize: 11, color: "#E5E0D8", lineHeight: 1.4, paddingRight: 8 }}>
+                {c.symptoms.split(",")[0]}
+              </div>
+              <Pill label="OPEN" type="open" small />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ padding: "18px 18px 0" }}>
+        <div style={{ fontFamily: G.serif, fontSize: 20, color: G.text, marginBottom: 12 }}>Trending Clinical Clusters</div>
+        {vectors.map((v, i) => (
+          <div
+            key={v.code}
+            data-testid={`vector-card-${v.code}`}
+            className="animate-fade-up"
+            style={{
+              background: G.panel,
+              borderRadius: 8,
+              padding: "14px 16px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 8,
+              animationDelay: `${0.3 + i * 0.07}s`,
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 9, color: G.teal, letterSpacing: "0.1em", marginBottom: 4, fontFamily: G.mono }}>
+                {i === 1 ? "NOVEL CLUSTER" : `VECTOR ${v.code}`}
+              </div>
+              <div style={{ fontSize: 14, color: "#E5E0D8", fontWeight: 500 }}>{v.name}</div>
+            </div>
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontFamily: G.serif, fontSize: 28, color: "#fff", lineHeight: 1 }}>{v.count}</div>
+              <div style={{ fontSize: 9, color: v.up ? G.teal : "#6B7280", letterSpacing: "0.08em", fontFamily: G.mono }}>{v.delta}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

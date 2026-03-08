@@ -1,38 +1,234 @@
-import { type User, type InsertUser } from "@shared/schema";
+import type { Case, Alert, CaseStudy, Clinician, LeaderboardEntry, TrendingVector } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
+const CASES: Case[] = [
+  {
+    id: "SY-9284", flag: "\u{1F1EC}\u{1F1E7}", loc: "London, UK", country: "United Kingdom",
+    symptoms: "Acute bilateral tremors, Jaundice, Dysarthria", tags: ["NEUROLOGICAL", "HEPATIC"],
+    resolved: true, dx: "Wilson Disease",
+    cracked: "Serum ceruloplasmin <0.1 g/L ordered at 48h post-admission \u2014 prompted by Kayser-Fleischer rings on slit-lamp",
+    crackedBy: "Dr. Elena Rossi", crackedBySpec: "Rare Disease \u00b7 Fellow of Syndex",
+    diagnosisTime: "2.2", dxDate: "Oct 14, 2023",
+    keyMarker: "Ceruloplasmin <0.1 g/L", response: "D-Penicillamine + Zinc",
+    differential: [
+      { num: "01", name: "Primary biliary cirrhosis", status: "ruled-out" },
+      { num: "02", name: "Viral hepatitis with CNS involvement", status: "ruled-out" },
+      { num: "03", name: "Wilson Disease", status: "final" },
+    ],
+    presentation: "34-year-old male. Progressive tremor and dysarthria over 6 weeks. Jaundice with hepatomegaly on examination. ALT 3\u00d7 ULN. Ceruloplasmin critically low at 48h. Kayser-Fleischer rings confirmed on slit-lamp examination by ophthalmology.",
+    pearl: "Never miss slit-lamp exam in unexplained hepatitis + neuropsychiatric symptoms in patients under 40. KF rings are pathognomonic.",
+    treatment: "D-Penicillamine 250mg QDS titrated to 1g/day + Zinc sulfate 200mg TDS for hepatic maintenance. Monitor 24h urinary copper weekly.",
+    outcome: "Full recovery", followUp: "6 months", experts: ["ER", "MT", "AF"],
+    timeline: [
+      { label: "Submitted", time: "Oct 12, 09:15", done: true },
+      { label: "AI matching", time: "Oct 12, 14:30", done: true },
+      { label: "Specialist routed", time: "Oct 13, 03:00", done: true },
+      { label: "Resolved", time: "Oct 14, 11:20", done: true },
+    ],
+  },
+  {
+    id: "SY-4412", flag: "\u{1F1F8}\u{1F1EC}", loc: "Singapore", country: "Singapore",
+    symptoms: "Progressive ataxia, Visual auras, Dysarthria, Cognitive decline",
+    tags: ["NEUROLOGICAL", "OCULAR"], resolved: false, dx: null,
+    aiNote: "98% match \u2014 Anti-NMDA Receptor Encephalitis \u00b7 CSF pending",
+    cracked: null, crackedBy: null,
+    presentation: "34-year-old female. 3-week progressive ataxia with visual aura and word-finding difficulty. No fever. MRI brain unremarkable. CSF sent \u2014 results pending. Working hypothesis: autoimmune encephalitis.",
+    pearl: null, treatment: null, outcome: null, followUp: null,
+    experts: ["SC", "MT"],
+    timeline: [
+      { label: "Submitted", time: "Oct 24, 09:12", done: true },
+      { label: "AI matching active", time: "Ongoing\u2026", done: false },
+    ],
+  },
+  {
+    id: "SY-1055", flag: "\u{1F1EA}\u{1F1EC}", loc: "Cairo, Egypt", country: "Egypt",
+    symptoms: "Cyclical fever, Renal insufficiency, Serositis", tags: ["INFLAMMATORY", "RENAL"],
+    resolved: true, dx: "Familial Mediterranean Fever (Type B)",
+    cracked: "Ancestral history mapping + MEFV gene panel (exon 10 mutation M694V) \u2014 ordered after recognising Sephardic Jewish ancestry in 3-generation family tree",
+    crackedBy: "Prof. Al-Fayed", crackedBySpec: "Genetics \u00b7 Fellow of Syndex",
+    diagnosisTime: "1.4", dxDate: "Nov 4, 2023",
+    keyMarker: "MEFV M694V homozygous", response: "Colchicine 0.5mg BD",
+    differential: [
+      { num: "01", name: "Adult-onset Still's disease", status: "ruled-out" },
+      { num: "02", name: "Systemic lupus erythematosus", status: "ruled-out" },
+      { num: "03", name: "Familial Mediterranean Fever", status: "final" },
+    ],
+    presentation: "28-year-old Sephardic Jewish female. Episodic fever every 4\u20136 weeks since adolescence, each lasting 2\u20133 days. Peritonitis-like pain during attacks. Renal biopsy: AA amyloidosis. ANA negative.",
+    pearl: "In recurrent serositis without autoimmune markers, always take a detailed ethnic ancestry history. FMF is vastly underdiagnosed outside endemic regions.",
+    treatment: "Colchicine 0.5mg BD \u2014 attack-free at 6 months. Anakinra held in reserve for colchicine-resistant phenotype.",
+    outcome: "Full recovery", followUp: "12 months", experts: ["AF", "SC"],
+    timeline: [
+      { label: "Submitted", time: "Nov 2, 08:00", done: true },
+      { label: "AI matching", time: "Nov 2, 16:00", done: true },
+      { label: "Resolved", time: "Nov 4, 09:20", done: true },
+    ],
+  },
+  {
+    id: "SY-7701", flag: "\u{1F1F3}\u{1F1EC}", loc: "Lagos, Nigeria", country: "Nigeria",
+    symptoms: "Persistent dry cough, Anorexia, Night sweats, Weight loss",
+    tags: ["RESPIRATORY", "INFECTIOUS"], resolved: true, dx: "MDR-Tuberculosis",
+    cracked: "Mobile whole-genome sequencing deployed in high-density transit hubs \u2014 identified rifampicin resistance gene rpoB within 48h",
+    crackedBy: "Dr. Amina Bello", crackedBySpec: "Infectious Disease \u00b7 Consultant",
+    diagnosisTime: "2.1", dxDate: "Sep 16, 2023",
+    keyMarker: "rpoB mutation \u2014 rifampicin resistant", response: "BDQ + LZD + CFZ + DLM (BPaLC regimen)",
+    differential: [
+      { num: "01", name: "Drug-sensitive pulmonary TB", status: "ruled-out" },
+      { num: "02", name: "Lymphoma with pulmonary involvement", status: "ruled-out" },
+      { num: "03", name: "MDR-Tuberculosis", status: "final" },
+    ],
+    presentation: "42-year-old male. 8-week productive cough, 8kg weight loss, profuse night sweats. AFB smear positive. Empirical TB treatment started \u2014 no response at 4 weeks. WGS identified MDR strain.",
+    pearl: "In high-burden settings, empirical first-line TB therapy failure should trigger urgent WGS, not just phenotypic DST. WGS turnaround is now <48h with portable sequencers.",
+    treatment: "BPaLC regimen (bedaquiline + pretomanid + linezolid + clofazimine) per WHO 2022 MDR-TB guidelines. 6-month course.",
+    outcome: "Significant improvement", followUp: "8 months", experts: ["AB", "SC", "MT"],
+    timeline: [
+      { label: "Submitted", time: "Sep 14, 10:00", done: true },
+      { label: "AI matching", time: "Sep 15, 02:00", done: true },
+      { label: "Resolved", time: "Sep 16, 14:30", done: true },
+    ],
+  },
+  {
+    id: "SY-8842", flag: "\u{1F1E7}\u{1F1F7}", loc: "Minas Gerais, Brazil", country: "Brazil",
+    symptoms: "Neurological tremor, Hypokalemia, Fatigue, Muscle weakness",
+    tags: ["NEUROLOGICAL", "TOXIC"], resolved: false, dx: null,
+    aiNote: "Analysis ongoing \u2014 suspected heavy metal contamination \u2014 cluster of 4 similar cases in same municipality",
+    cracked: null, crackedBy: null,
+    presentation: "Cluster of 4 adults, same municipality. Progressive tremor, hypokalemia, fatigue over 3 months. All work in mining sector. Blood lead, mercury, arsenic \u2014 all pending. EMG shows peripheral neuropathy pattern.",
+    pearl: null, treatment: null, outcome: null, followUp: null,
+    experts: ["SC"],
+    timeline: [
+      { label: "Submitted", time: "Nov 1, 14:00", done: true },
+      { label: "Cluster flagged", time: "Nov 1, 18:00", done: true },
+      { label: "AI matching (active)", time: "Ongoing\u2026", done: false },
+    ],
+  },
+  {
+    id: "SY-9921", flag: "\u{1F1EE}\u{1F1E9}", loc: "Banda Aceh, Indonesia", country: "Indonesia",
+    symptoms: "Acute febrile illness, Retro-orbital pain, Petechiae",
+    tags: ["INFECTIOUS", "TROPICAL"], resolved: true, dx: "Dengue Hemorrhagic Fever",
+    cracked: "Cross-referencing rainfall vectors with atypical IgM serology",
+    crackedBy: "Dr. Dian Santoso", crackedBySpec: "Tropical Medicine \u00b7 Attending",
+    diagnosisTime: "1.8", dxDate: "Oct 3, 2023",
+    keyMarker: "NS1 antigen positive + IgM", response: "Supportive care + platelet monitoring",
+    differential: [
+      { num: "01", name: "Chikungunya", status: "ruled-out" },
+      { num: "02", name: "Leptospirosis", status: "ruled-out" },
+      { num: "03", name: "Dengue Hemorrhagic Fever", status: "final" },
+    ],
+    presentation: "26-year-old male. 3-day fever, severe retro-orbital pain, petechial rash. Platelet count 42,000. Hematocrit rising. NS1 antigen positive day 2.",
+    pearl: "In endemic regions, rising hematocrit + falling platelets = dengue until proven otherwise. Don't wait for serology.",
+    treatment: "Aggressive IV fluid resuscitation with Ringer's lactate. Platelet transfusion when <20,000. Daily CBC monitoring.",
+    outcome: "Full recovery", followUp: "2 months", experts: ["DS", "AB"],
+    timeline: [
+      { label: "Submitted", time: "Oct 1, 07:00", done: true },
+      { label: "AI matching", time: "Oct 2, 01:00", done: true },
+      { label: "Resolved", time: "Oct 3, 09:00", done: true },
+    ],
+  },
+];
+
+const ALERTS: Alert[] = [
+  { id: "SYN-B291", conf: 98, dx: "Anti-NMDA Receptor Encephalitis", loc: "Berlin, DE", flag: "\u{1F1E9}\u{1F1EA}", ago: "2m", caseId: "SY-4412", type: "match" },
+  { id: "SYN-X912", conf: 92, dx: "Bickerstaff Brainstem Encephalitis", loc: "Tokyo, JP", flag: "\u{1F1EF}\u{1F1F5}", ago: "11m", caseId: "SY-4412", type: "match" },
+  { id: "SYN-1847", conf: 87, dx: "Wilson's Disease retroactive match", loc: "London, UK", flag: "\u{1F1EC}\u{1F1E7}", ago: "34m", caseId: "SY-9284", type: "cold_sweep" },
+  { id: "SYN-9021", conf: null, dx: null, loc: "Singapore", flag: "\u{1F1F8}\u{1F1EC}", ago: "1h", caseId: "SY-4412", type: "seen_this", docName: "Dr. Park Junho, Seoul" },
+  { id: "SYN-3310", conf: 79, dx: "Toxic heavy metal neuropathy cluster", loc: "S\u00e3o Paulo, BR", flag: "\u{1F1E7}\u{1F1F7}", ago: "2h", caseId: "SY-8842", type: "match" },
+];
+
+const CASE_STUDIES: CaseStudy[] = [
+  { id: "CS-4921", flag: "\u{1F1F3}\u{1F1EC}", loc: "Nigeria", specialty: "VIRAL HAEM.", title: "Atypical Presentation of Lassa Fever in Urban Settings", pivot: "Initial severe malaria ruled out by negative RDT. Follow-up genomic sequencing identified Lassa virus lineages after 11 days of deterioration.", author: "Dr. Elena Rossi", authorSpec: "Rare Disease \u00b7 Fellow of Syndex", date: "Oct 12, 2023", emoji: "\u{1F9A0}", tags: ["infectious", "tropical"] },
+  { id: "CS-5104", flag: "\u{1F1E7}\u{1F1F7}", loc: "Brazil", specialty: "PAEDIATRICS", title: "Multisystem Inflammatory Syndrome in Pediatric Zika Survivors", pivot: "Neurological symptoms masked underlying cardiac dysfunction. MRI confirmed late-stage inflammatory response not captured on echocardiogram.", author: "Dr. Marcus Silva", authorSpec: "Paediatrics \u00b7 Consultant", date: "Sep 28, 2023", emoji: "\u{1F9D2}", tags: ["tropical", "infectious"] },
+  { id: "CS-8291", flag: "\u{1F1E9}\u{1F1EA}", loc: "Berlin, Germany", specialty: "NEURO-RAD", title: "Atypical Presentation of Neuromyelitis Optica Spectrum Disorder", pivot: "LETM covering 3.5 vertebral segments identified only on manual T2 contrast adjustment \u2014 missed on two prior automated reads.", author: "Dr. H. M\u00fcller", authorSpec: "Neurology \u00b7 Charit\u00e9 Berlin", date: "Jan 15, 2024", emoji: "\u{1F9E0}", tags: ["neuro", "rare"] },
+  { id: "CS-3389", flag: "\u{1F1FB}\u{1F1F3}", loc: "Vietnam", specialty: "ZOONOTIC", title: "Avian Influenza H5N1: Clusters in Rural Communes", pivot: "Zoonotic transmission confirmed via environmental sampling after cluster of severe respiratory distress in poultry handlers.", author: "Dr. Nguyen Thi Lan", authorSpec: "Infectious Disease \u00b7 Consultant", date: "Aug 15, 2023", emoji: "\u{1F9EA}", tags: ["tropical", "infectious"] },
+  { id: "CS-4402", flag: "\u{1F1EF}\u{1F1F5}", loc: "Osaka, Japan", specialty: "ONCOLOGY", title: "Novel Targeted Therapy for Refractory Follicular Lymphoma", pivot: "CRISPR-based genomic sequencing revealed a protein mutation bypass not captured in standard lymphoma panels, opening a new therapeutic avenue.", author: "Dr. Kenji Nakamura", authorSpec: "Oncology \u00b7 Osaka University", date: "Feb 2, 2024", emoji: "\u{1F3AF}", tags: ["oncology", "rare"] },
+  { id: "CS-2201", flag: "\u{1F1F8}\u{1F1E6}", loc: "Saudi Arabia", specialty: "RARE DISEASE", title: "PFAPA Syndrome in an Adult \u2014 Delayed Diagnosis of 22 Years", pivot: "Tonsillar biopsy during attack showing neutrophilic infiltrate, combined with IL-6 elevation, triggered tonsillectomy which was curative.", author: "Dr. Khaled Al-Rashidi", authorSpec: "Rheumatology \u00b7 Consultant", date: "Mar 1, 2024", emoji: "\u{1F525}", tags: ["rare", "inflammatory"] },
+];
+
+const SPECIALISTS: Clinician[] = [
+  { id: "MT", name: "Dr. Marcus Thorne", initials: "MT", specialty: "Neurology", tier: 5, country: "\u{1F1E9}\u{1F1EA}", countryFlag: "\u{1F1E9}\u{1F1EA}", status: "active", responseTime: "~12m avg", badge: "FELLOW OF SYNDEX", reputationScore: 12400, pivots: 38 },
+  { id: "ER", name: "Dr. Elena Rossi", initials: "ER", specialty: "Rare Disease", tier: 5, country: "\u{1F1EE}\u{1F1F9}", countryFlag: "\u{1F1EE}\u{1F1F9}", status: "active", responseTime: "~4m avg", badge: "FELLOW OF SYNDEX", reputationScore: 15200, pivots: 47 },
+  { id: "SC", name: "Dr. Sarah Chen", initials: "SC", specialty: "Neurology", tier: 4, country: "\u{1F1F8}\u{1F1EC}", countryFlag: "\u{1F1F8}\u{1F1EC}", status: "notified", responseTime: "~20m avg", badge: "CONSULTANT", reputationScore: 9800, pivots: 28 },
+  { id: "PK", name: "Dr. Park Junho", initials: "PK", specialty: "Neurology", tier: 4, country: "\u{1F1F0}\u{1F1F7}", countryFlag: "\u{1F1F0}\u{1F1F7}", status: "pending", responseTime: "~35m avg", badge: "CONSULTANT", reputationScore: 7600, pivots: 19 },
+];
+
+const LEADERBOARD: Record<string, LeaderboardEntry[]> = {
+  diagnostic: [
+    { rank: 1, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "\u{1F1EE}\u{1F1F9}", pivots: 47, tier: 5, badge: "FELLOW OF SYNDEX" },
+    { rank: 2, initials: "AF", name: "Prof. Al-Fayed", spec: "Genetics", country: "\u{1F1F8}\u{1F1E6}", pivots: 41, tier: 5, badge: "FELLOW OF SYNDEX" },
+    { rank: 3, initials: "MT", name: "Dr. Marcus Thorne", spec: "Neurology", country: "\u{1F1E9}\u{1F1EA}", pivots: 38, tier: 4, badge: "CONSULTANT" },
+    { rank: 4, initials: "AB", name: "Dr. Amina Bello", spec: "Infectious Disease", country: "\u{1F1F3}\u{1F1EC}", pivots: 31, tier: 4, badge: "CONSULTANT" },
+    { rank: 5, initials: "SC", name: "Dr. Sarah Chen", spec: "Neurology", country: "\u{1F1F8}\u{1F1EC}", pivots: 28, tier: 4, badge: "CONSULTANT" },
+    { rank: 6, initials: "DS", name: "Dr. Dian Santoso", spec: "Tropical Medicine", country: "\u{1F1EE}\u{1F1E9}", pivots: 22, tier: 3, badge: "ATTENDING" },
+  ],
+  responder: [
+    { rank: 1, initials: "SC", name: "Dr. Sarah Chen", spec: "Neurology", country: "\u{1F1F8}\u{1F1EC}", metric: "4.1m avg", tier: 4 },
+    { rank: 2, initials: "MT", name: "Dr. Marcus Thorne", spec: "Neurology", country: "\u{1F1E9}\u{1F1EA}", metric: "6.8m avg", tier: 4 },
+    { rank: 3, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "\u{1F1EE}\u{1F1F9}", metric: "9.2m avg", tier: 5 },
+  ],
+  regional: [
+    { rank: 1, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "\u{1F1EE}\u{1F1F9}", metric: "47 pivots", region: "Europe", tier: 5 },
+    { rank: 2, initials: "AB", name: "Dr. Amina Bello", spec: "Infectious Disease", country: "\u{1F1F3}\u{1F1EC}", metric: "31 pivots", region: "Africa", tier: 4 },
+    { rank: 3, initials: "DS", name: "Dr. Dian Santoso", spec: "Tropical Medicine", country: "\u{1F1EE}\u{1F1E9}", metric: "22 pivots", region: "E. Asia", tier: 3 },
+  ],
+};
+
+const VECTORS: TrendingVector[] = [
+  { code: "V-81", name: "Dengue Variant B", count: "1,248", delta: "+12%", up: true },
+  { code: "CLUSTER_X", name: "Unknown Respiratory", count: "412", delta: "+4%", up: true },
+  { code: "L-04", name: "Lyme-like Vector", count: "892", delta: "0%", up: false },
+];
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getCases(): Case[];
+  getCase(id: string): Case | undefined;
+  addCase(c: Case): Case;
+  updateCase(id: string, updates: Partial<Case>): Case | undefined;
+  getAlerts(): Alert[];
+  getCaseStudies(): CaseStudy[];
+  getSpecialists(): Clinician[];
+  getLeaderboard(type: string): LeaderboardEntry[];
+  getVectors(): TrendingVector[];
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private cases: Case[];
+  private alerts: Alert[];
+  private caseStudies: CaseStudy[];
+  private specialists: Clinician[];
+  private leaderboard: Record<string, LeaderboardEntry[]>;
+  private vectors: TrendingVector[];
 
   constructor() {
-    this.users = new Map();
+    this.cases = [...CASES];
+    this.alerts = [...ALERTS];
+    this.caseStudies = [...CASE_STUDIES];
+    this.specialists = [...SPECIALISTS];
+    this.leaderboard = { ...LEADERBOARD };
+    this.vectors = [...VECTORS];
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  getCases(): Case[] { return this.cases; }
+
+  getCase(id: string): Case | undefined {
+    return this.cases.find(c => c.id === id);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  addCase(c: Case): Case {
+    this.cases.unshift(c);
+    return c;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  updateCase(id: string, updates: Partial<Case>): Case | undefined {
+    const idx = this.cases.findIndex(c => c.id === id);
+    if (idx === -1) return undefined;
+    this.cases[idx] = { ...this.cases[idx], ...updates };
+    return this.cases[idx];
   }
+
+  getAlerts(): Alert[] { return this.alerts; }
+  getCaseStudies(): CaseStudy[] { return this.caseStudies; }
+  getSpecialists(): Clinician[] { return this.specialists; }
+  getLeaderboard(type: string): LeaderboardEntry[] { return this.leaderboard[type] || []; }
+  getVectors(): TrendingVector[] { return this.vectors; }
 }
 
 export const storage = new MemStorage();
