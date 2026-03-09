@@ -1,0 +1,1169 @@
+# SYNDEX HEALTH — FULL PLATFORM BUILD BRIEF
+
+### Complete technical specification for Replit Agent
+
+-----
+
+## OVERVIEW
+
+Build **Syndex** — a cross-platform (iOS, Android, web) clinical intelligence SaaS platform. The product has two distinct parts:
+
+- **Syndex Mesh** — a global open-source clinical case intelligence network for rare, complex, and undiagnosed diseases. Clinicians submit cases, AI matches them against a global archive, and specialists collaborate to reach diagnoses.
+- **Nexus** — an AI clinical copilot at the point of care (deferred to Phase 2, do not build yet).
+
+**Tagline:** “No clinician should face the unknown alone.”
+
+**Target users:** Verified clinicians globally — physicians, specialists, hospitalists, rural doctors.
+
+**Primary revenue model:** SaaS subscriptions to EMS agencies, hospital systems, and clinical networks. Individual verified clinician accounts are free.
+
+-----
+
+## TECH STACK
+
+|Layer             |Technology                                        |
+|------------------|--------------------------------------------------|
+|Frontend          |Next.js 14 (App Router) + Tailwind CSS + shadcn/ui|
+|Backend           |Python FastAPI                                    |
+|Database          |PostgreSQL + pgvector extension                   |
+|Cache / Real-time |Redis + Socket.io                                 |
+|File Storage      |AWS S3 or Supabase Storage                        |
+|Record Parsing    |LlamaParse + AWS Textract                         |
+|HL7 FHIR          |HAPI FHIR / fhirpath.js                           |
+|AI — LLM          |Claude API (claude-sonnet-4-20250514)             |
+|AI — Embeddings   |OpenAI text-embedding-3-large                     |
+|AI — Orchestration|LangChain or LlamaIndex                           |
+|Auth              |Clerk or Auth0                                    |
+|PubMed            |NCBI E-utilities API                              |
+|Notifications     |Resend (email) + Firebase Cloud Messaging (push)  |
+|Deployment        |Vercel (frontend) + Railway or Render (backend)   |
+
+-----
+
+## BRAND & DESIGN SYSTEM
+
+### Colors
+
+```
+--navy:    #0A1628   (primary dark, panels, navbars)
+--blue:    #1B4F8A   (secondary blue)
+--teal:    #0A7C6E   (primary action, resolved states, CTAs, case IDs)
+--cyan:    #2196A6   (tertiary)
+--gold:    #C9943A   (founding/premium tier only)
+--bg:      #F4F1EC   (warm off-white — page background)
+--warm:    #EDE9E1   (slightly darker warm — hover states, card backgrounds)
+--white:   #FFFFFF
+--border:  #E5E0D8   (all card and input borders)
+--text:    #1A1A1A
+--muted:   #9CA3AF
+--critical:#DC2626
+--amber:   #D97706   (active/in-progress states)
+--green:   #16A34A   (resolved states)
+```
+
+### Typography — STRICT RULES
+
+```
+--serif: 'Instrument Serif', Georgia, serif
+  → Used ONLY for: display headlines, case diagnoses, case titles, pull quotes
+
+--mono: 'DM Mono', 'Fira Code', monospace
+  → Used ONLY for: case IDs (SY-XXXX), labels, status badges, buttons, nav items, timestamps, data tags, code
+
+--body: 'Lato', system-ui, sans-serif
+  → Used for: ALL body copy, descriptions, clinical narrative, form fields, card text, everything else
+```
+
+**Load via Google Fonts:**
+
+```
+Instrument Serif (ital: 0, 1)
+DM Mono (wght: 400, 500)
+Lato (wght: 300, 400, 700)
+```
+
+### Logo
+
+Five-node network mark in Blue→Teal gradient + “SYNDEX” wordmark in DM Mono. SVG inline:
+
+```svg
+<svg viewBox="0 0 22 22" width="22" height="22">
+  <circle cx="11" cy="5" r="2.5" fill="#0A7C6E"/>
+  <circle cx="4" cy="17" r="2.5" fill="#1B4F8A"/>
+  <circle cx="18" cy="17" r="2.5" fill="#2196A6"/>
+  <circle cx="11" cy="12" r="1.8" fill="#0A7C6E" opacity="0.5"/>
+  <line x1="11" y1="7.5" x2="11" y2="10.2" stroke="#0A7C6E" strokeWidth="1.2"/>
+  <line x1="9.5" y1="11" x2="5.5" y2="15.5" stroke="#1B4F8A" strokeWidth="1.2"/>
+  <line x1="12.5" y1="11" x2="16.5" y2="15.5" stroke="#2196A6" strokeWidth="1.2"/>
+</svg>
+```
+
+### Aesthetic
+
+“Well-lit operating theatre, not a startup app.” Warm off-white background, deep navy data panels, teal for resolved/confirmed states only. No gradients on backgrounds. No decorative illustrations. Data-forward, clinical, trustworthy.
+
+-----
+
+## NAVIGATION STRUCTURE
+
+### Bottom Nav (mobile app)
+
+Five items, always visible except inside Consult Room and form screens:
+
+```
+▦ NETWORK  |  ◫ ARCHIVE  |  + SUBMIT (center, special)  |  🔔 ALERTS (badge)  |  ◈ RANKS
+```
+
+### Web sidebar (desktop)
+
+Same five items as icons + labels on the left sidebar.
+
+-----
+
+## SCREEN 1: DASHBOARD (“NETWORK”)
+
+### Layout
+
+- Top bar: Syndex logo (SVG mark + wordmark) on left | Notification bell (with red unread badge) + current Tier badge on right
+- 3-stat grid: AVG. DX TIME / CASES MATCHED / RESOLUTION RATE — each in a white card with Instrument Serif number, Lato label, teal delta line
+- Full-width teal “SUBMIT NEW CASE” CTA button
+- “Case Study Library” shortcut card (white card, tap navigates to Library screen)
+- “Global Match Alerts” section with LIVE indicator dot (pulsing teal)
+- Alert cards (see Alert types below)
+- “Active Cases” table in navy panel
+- “Trending Clinical Clusters” navy panel
+
+### Alert Card Types
+
+All clickable — navigates to the relevant case detail.
+
+**AI Match alert:**
+
+- Left: confidence % in Instrument Serif (teal if ≥90%, amber if <90%)
+- Middle: “MATCH: SYN-XXXX · 🇩🇪 Berlin, DE · 2m ago” then diagnosis name
+- Right: teal arrow
+
+**“I’ve Seen This” alert:**
+
+- Left: 👁 emoji
+- Middle: “I’VE SEEN THIS — Dr. Park Junho, Seoul · 1h ago” then “Flagged SY-4412 — requesting connection”
+- Right: teal arrow
+- Border: amber
+
+**Cold Case Sweep alert:**
+
+- Left: 🔄 emoji
+- Middle: “COLD CASE SWEEP · 34m ago · SYN-1847” then “Retroactive match found for SY-9284”
+- Right: teal arrow
+
+### Active Cases Table (navy)
+
+Columns: ID | PRIMARY SYMPTOMS | STATUS
+Dark background, teal case ID, white symptom text, teal “OPEN” pill
+
+### Trending Clinical Clusters (navy)
+
+Three rows: vector code label (teal, mono) | vector name (white) | count (Instrument Serif, white, large) | delta percentage (teal)
+
+-----
+
+## SCREEN 2: GLOBAL ARCHIVE
+
+### Layout
+
+- Sticky header: “GLOBAL ARCHIVE” (mono) | “CASE STUDIES →” button (links to Case Study Library)
+- Stats subline: “14,202 cases · 89 countries · 71% resolution”
+- Search bar (full width, white, rounded-10, magnifier icon)
+- Two dropdowns side by side: Region filter | Status filter
+- Tab pills: ALL | RESOLVED | OPEN
+
+### Case Rows
+
+Each row is a white card with bottom border. Three-column grid:
+
+- **Column 1 (72px):** Case ID (teal, mono) | Flag + Location (grey, mono, small)
+- **Column 2:** Primary symptoms (13px Lato)
+- **Column 3:** Diagnosis in Instrument Serif italic OR amber pulsing dot + “Pending…” | Status pill
+
+Below the grid row:
+
+- If RESOLVED: teal ⚡ “CRACKED: [PIVOT TEXT] — [Doctor Name]” in small grey text (this is the platform’s signature element — it must be on every resolved row)
+- If OPEN: amber ◎ + AI note text in grey italic mono | “+ CONTRIBUTE INSIGHT” button (outlined teal)
+
+Hover: row background shifts to warm (#EDE9E1)
+
+### Trending Clusters (bottom)
+
+Same as Dashboard trending section.
+
+-----
+
+## SCREEN 3: CASE DETAIL
+
+This is the most important screen in the app. It must feel like a complete clinical record.
+
+### Sticky Header
+
+Left: “← Archive” back link (teal mono)
+Right: “CLOSE LOOP” amber button (only if unresolved) + status pill (RESOLVED or ACTIVE)
+
+### Case Header Block (below sticky header)
+
+- “CASE ARCHIVE” label (grey mono, tiny) | Case ID (teal mono, large)
+- Flag emoji + location (grey Lato)
+- Tag pills: specialty tags (blue background, mono text)
+
+### Primary Symptoms
+
+- “PRIMARY SYMPTOMS” label (grey mono)
+- Symptoms text in Instrument Serif, 22px, dark navy
+
+### Diagnosis Block
+
+**If resolved:**
+
+- “DIAGNOSIS” label
+- Diagnosis name in Instrument Serif, 26px, italic
+
+**If unresolved:**
+
+- “DIAGNOSIS” label
+- Pulsing amber dot + “Pending AI Inference…” in Instrument Serif italic
+- Progress bar (teal gradient, ~62% width)
+- AI note in grey mono: “98% match — Anti-NMDA Receptor Encephalitis · CSF pending”
+
+-----
+
+### THE DIAGNOSTIC PIVOT — “WHAT CRACKED IT” CARD (RESOLVED CASES ONLY)
+
+**This is the most important UI element in the entire platform. It must be visually prominent and unmistakable.**
+
+Dark navy card (#0A1628), rounded-14, padding 18px, with a decorative radial teal glow circle in top-right corner.
+
+Content layout:
+
+```
+⚡ THE DIAGNOSTIC PIVOT · "WHAT CRACKED IT"  [tiny teal mono label]
+
+"What Cracked It"  [Instrument Serif, 19px, cream]
+
+[pivot text paragraph — the specific test/finding/insight, 13px Lato grey, line-height 1.75]
+[key terms highlighted in teal if possible]
+
+[Doctor avatar circle] [Doctor name + specialty] [Diagnosis time in Instrument Serif teal, right-aligned]
+
+─────────────────────────────────────────────────
+KEY MARKER          RESPONSE            OUTCOME
+[value mono]        [value mono]        [value teal]
+```
+
+The pivot text must always be written in plain clinical English describing EXACTLY what the turning point was.
+
+Examples:
+
+- “Serum ceruloplasmin <0.1 g/L ordered at 48h post-admission — prompted by Kayser-Fleischer rings on slit-lamp”
+- “LETM covering 3.5 vertebral segments identified only on manual T2 contrast enhancement adjustment — missed on two prior automated reads”
+- “MEFV gene panel ordered after recognising Sephardic Jewish ancestry on 3-generation family tree”
+
+-----
+
+### Clinical Presentation Block
+
+- “≡ CLINICAL PRESENTATION” label (grey mono, with icon)
+- White card with the full patient narrative in 13px Lato, line-height 1.75
+
+### Differential Diagnosis List
+
+- “≡ DIFFERENTIAL DIAGNOSIS” label
+- Numbered list. Each item:
+  - Number (mono, grey or teal if final)
+  - Diagnosis name
+  - Ruled-out items: grey text, strikethrough, no left border
+  - Final diagnosis: navy bold text, teal left border (2px), teal background tint, “FINAL” chip on right
+
+### Clinical Pearl Card (resolved cases)
+
+- Gold (#C9943A) background tint, gold left border, gold “◈ CLINICAL PEARL” label
+- Pearl text in 13px Lato
+
+### Treatment Plan Block
+
+- “≡ TREATMENT PLAN” label
+- White card, Lato text
+
+### Case Timeline
+
+- Vertical dotted line with circular checkpoints
+- Done nodes: teal filled circle with ✓
+- Pending nodes: white circle, grey border
+- Each node: label (Lato) + timestamp (mono grey)
+
+### Clinician Action Center
+
+Four action buttons stacked:
+
+1. **“Open Consult Room”** — full-width teal, mono, ◎ icon, subtitle “Chat with AI + N specialists”, → arrow right
+1. **“Image Annotation + AI Analysis”** — white card with teal icon block, subtitle text
+1. **“Close the Loop — Submit Outcome”** — amber background, amber text, only if UNRESOLVED, subtitle “Earns 1,000 pts · Triggers global sweep”
+1. **“Browse Similar Case Studies”** — white card, ◫ icon, links to Library
+
+-----
+
+## SCREEN 4: CONSULT ROOM
+
+Full-screen chat interface. This screen hides the bottom nav.
+
+### Header (sticky)
+
+Left: “← Back” teal link
+Right: “SPECIALISTS (4)” toggle button + ACTIVE status pill
+
+### Specialists Panel (collapsible, slides down)
+
+Dark navy background. Shows when “SPECIALISTS” button toggled:
+
+- Title: “SPECIALIST ROUTING — AI SELECTED” (teal mono)
+- For each specialist: Avatar circle | Name + specialty + country + avg response time | Tier badge | Status pill (ACTIVE green / NOTIFIED amber / PENDING grey)
+
+### “I’ve Seen This” Banner (amber, dismissable)
+
+Shows when another clinician has flagged the case:
+
+```
+👁  Dr. Park Junho (Seoul) flagged: "I've seen this pattern"   [CONNECT button]
+```
+
+### Cold Case Sweep Banner (teal, dismissable, appears ~4s after AI responds)
+
+```
+🔄  COLD CASE SWEEP — SYN-1847 · 🇩🇪 Berlin, DE · 87% match
+    Pivot suggestion: Anti-GQ1b antibody panel + nerve conduction study   [×]
+```
+
+### Message Thread
+
+**AI messages:**
+
+- Dark navy bubble (#0A1628), rounded-12px, teal LEFT BORDER (3px) — this is the visual signature of AI messages
+- “SYNDEX AI · 10:25 AM” label (teal mono, tiny)
+- Text in 12px Lato, cream colour (#D1D9E6), line-height 1.75
+- Streaming loading: three bouncing teal dots
+
+**Human messages:**
+
+- White bubble, grey border, rounded right-heavy
+- “DR. SARAH CHEN · 10:24 AM” label (blue mono, tiny)
+- Text in 12px Lato, dark text
+
+### Input Bar (sticky bottom)
+
+White background, border top.
+
+- Text input: warm background, border radius 8, placeholder “Ask the AI or post to thread…”
+- SEND button: teal, mono, disabled state at 50% opacity
+
+### Claude API Integration
+
+System prompt for consult room:
+
+```
+You are the Syndex AI in a clinical consult room. Case [ID]: [symptoms]. Location: [loc]. 
+[If resolved: "Resolved: [dx]. Pivot: [cracked_by]."] [If not: "Unresolved — AI matching active."]
+Reference global matches as SYN-XXXX. Be clinical, concise. Give differentials with % confidence. 
+Suggest specific investigations. Avoid disclaimers.
+```
+
+-----
+
+## SCREEN 5: CASE STUDY LIBRARY
+
+A searchable archive of resolved cases formatted as teaching records.
+
+### Sticky Header
+
+“CASE STUDY LIBRARY” (mono bold) | 🔔 notification bell with pulsing dot
+
+### Search Bar
+
+Full-width, white, rounded-10, placeholder “Search clinical case studies, diseases, pivots…”
+
+### Filter Pills (horizontal scroll)
+
+All | Rare Diseases | Neurology | Tropical | Infectious | Oncology | Zoonotic | Inflammatory
+
+Pill style: Active = navy background + white text. Inactive = white + grey text + grey border.
+
+### Case Study Cards (vertical stack, 1-column on mobile / 2-col on tablet+)
+
+Each card:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│ [CS-4921 chip teal]              [📍 NIGERIA · Oct 2023]│
+│                                                          │
+│ Atypical Presentation of Lassa Fever in Urban Settings  │
+│ (Instrument Serif, 18px)                                 │
+│                                                          │
+│ ┃ ⚡ DIAGNOSTIC PIVOT                                    │
+│ ┃ Initial severe malaria ruled out by negative RDT.     │
+│ ┃ Follow-up genomic sequencing identified Lassa virus   │
+│ ┃ lineages after 11 days. (teal left border, teal bg)   │
+│                                                          │
+│ [Dr. Elena Rossi]   [READ → teal button]                │
+│ Oct 2023 · VIRAL HAEM.                                  │
+│                                                          │
+│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ (image strip, dark navy bg)  │
+└─────────────────────────────────────────────────────────┘
+```
+
+Card hover: slight lift (translateY -1px) + box shadow + border teal tint.
+
+Active (unresolved) cards: Image strip uses red tint. Specialty tag uses red background. “+ CONTRIBUTE” button in red.
+
+-----
+
+## SCREEN 6: CASE STUDY DETAIL VIEW
+
+### Header
+
+Left: “← [back arrow]” + “CASE ARCHIVE / CS-XXXX” labels
+Right: “VIEW ORIGINAL” navy button
+
+### Metadata badges
+
+- “SOURCE: [COUNTRY]” chip (teal)
+- “SPECIALTY: NEURO-RAD” chip (grey)
+
+### Title
+
+Instrument Serif, 26px, dark. Line-height 1.2.
+
+### Submitter line
+
+12px Lato grey: “Submitted by Dr. H. Müller · Charité – Universitätsmedizin Berlin”
+
+### “What Cracked It” Navy Hero Card
+
+Same as Case Detail screen — navy background, ⚡ label, Instrument Serif headline, pivot text.
+
+### Clinical Presentation
+
+Same white card format as Case Detail.
+
+### Differential Diagnosis
+
+Same numbered list with ruled-out strikethroughs and teal final item.
+
+### Clinical Pearl
+
+Same gold card format.
+
+### Footer Actions
+
+- Full-width teal “CITE THIS CASE →” button
+- Secondary “SHARE” white outlined button
+
+-----
+
+## SCREEN 7: CASE SUBMISSION (DUAL MODE)
+
+This screen has TWO modes: **Ongoing Case** and **Case Study (Resolved)**. The user selects the mode first.
+
+### Mode Selector Screen
+
+Two large selection cards:
+
+**Ongoing Case (red accent):**
+
+- 🔴 icon
+- “ONGOING CASE” mono title
+- “Active — needs specialist input and peer consultation. AI matches and routes immediately.”
+- “◈ 500 pts on full submission” chip in red
+
+**Case Study (teal accent):**
+
+- ✅ icon
+- “CASE STUDY” mono title
+- “Resolved — share the diagnosis, diagnostic pivot, clinical pearls, and treatment plan. Becomes a permanent teaching record.”
+- “◈ 1,000 pts on outcome loop · 800 pts on confirmed pivot” chip in teal
+
+Below both: a lockbox info card explaining auto-deidentification.
+
+-----
+
+### SHARED FIELDS (both modes)
+
+#### Section: PATIENT CONTEXT
+
+- Age Range dropdown (options: Neonate 0–2, Child 3–12, Adolescent 13–17, Young Adult 18–35, Adult 36–55, Older Adult 56–70, Elderly 71+)
+- Biological Sex dropdown (Male / Female / Intersex / Not specified)
+- Ethnicity dropdown — optional (African/Afro-Caribbean, East Asian, South Asian, Middle Eastern, European/Caucasian, Latin American, Mixed/Other)
+- Country text input
+- State/Region text input
+- Clinical Setting dropdown (Urban hospital, Rural clinic, Community health, Tertiary referral, Remote/Field)
+
+These six fields sit in a 3-column responsive grid.
+
+#### Section: CLINICAL PRESENTATION
+
+- Primary Symptoms — **tag input**: type symptom, press Enter to add. Each tag shown as teal chip with × to remove. Placeholder: “e.g. progressive ataxia…”
+- Specialty dropdown (Neurology, Cardiology, Rheumatology, Infectious Disease, Rare Disease/Genetics, Haematology, Endocrinology, Gastroenterology, Oncology, Paediatrics, Other)
+- Duration dropdown (Acute <72hrs, Subacute days–weeks, Chronic 1–6 months, Long-standing >6 months, Episodic/Relapsing)
+- Clinical Narrative — large textarea, 5 rows, placeholder: “Describe onset, progression, key investigations, response to treatments tried, anything unusual…”
+- Investigations — **tag input** (same as symptoms): “e.g. MRI brain, ceruloplasmin…”
+
+#### Live AI Differential Engine
+
+**Activates automatically after 30+ characters in the Clinical Narrative field** (1.2s debounce). Shows a dark navy panel:
+
+```
+⚡ AI DIFFERENTIAL ENGINE — LIVE
+─────────────────────────────────────────────
+Anti-NMDA Receptor Encephalitis        82%
+  Basis: autoimmune pattern, age + sex
+  → Pivot: CSF anti-NMDA antibody panel
+
+Bickerstaff Brainstem Encephalitis     61%
+  Basis: ataxia + ocular involvement
+  → Pivot: Anti-GQ1b antibody + MRI brainstem
+
+Multiple Sclerosis                     44%
+  ...
+```
+
+Claude API call:
+
+```
+Return ONLY JSON array of 4 differentials: 
+[{"diagnosis":"string","confidence":number,"basis":"string (≤12 words)","urgency":"high|medium|low","pivot":"string (≤10 words)"}]
+```
+
+#### File Upload Zone
+
+Dashed border card, centered. “Drop files or tap to upload”. Subtitle: “EHR export · PDF · FHIR bundle · Imaging · Labs”. Auto-deidentification notice in teal mono.
+
+-----
+
+### ONGOING CASE ONLY FIELDS
+
+#### Section: WORKING HYPOTHESIS
+
+- Current Working Diagnosis text input — “e.g. Suspected anti-NMDA encephalitis — not confirmed”
+- What Have You Ruled Out? — **tag input** (same pattern): “e.g. MS, lupus cerebritis…”
+- Urgency dropdown: Routine / Urgent / Critical
+- Specific Question for the Network — textarea: “What do you most need help with? e.g. ‘Have you seen ataxia + visual auras in a 34F? What did you test for?’”
+
+-----
+
+### CASE STUDY ONLY FIELDS
+
+#### Section: CONFIRMED DIAGNOSIS
+
+- Two-column grid: Final Diagnosis text input | ICD-10 Code text input
+
+#### THE DIAGNOSTIC PIVOT CARD (bordered teal, rounded-12, light teal background)
+
+Title: “⚡ THE DIAGNOSTIC PIVOT — WHAT CRACKED IT?”
+
+- The Turning Point Test or Finding — text input: “e.g. Serum ceruloplasmin <0.1 g/L at 48h post-admission”
+- Why This Was Ordered / What Prompted It — textarea (3 rows): “What clue, pattern, or intuition made you order this? What did others miss?”
+- Timeline to Diagnosis — text input: “e.g. 11 days from admission, 3 months from first symptom”
+
+#### Section: CLINICAL PEARLS (◈ gold accent)
+
+Dynamic list of pearls. Each added pearl shows as a gold-tinted card with ◈ icon and × to remove.
+
+Add pearl: text input + “ADD ◈” button. On Enter or click: adds to list above.
+
+#### Section: TREATMENT PLAN (💊 icon)
+
+- Definitive Treatment — textarea: “What worked? Dosing, duration, route if relevant…”
+- Two-column: Patient Outcome dropdown (Full recovery / Significant improvement / Partial improvement / Stabilised / Ongoing treatment / Deceased) | Follow-up Duration text input
+- What Would You Do Differently? — textarea: “Hindsight for the network — what should have been ordered earlier, what was misleading?”
+
+-----
+
+### Submit Button
+
+- Ongoing: “↑ SUBMIT TO MESH →” — navy background
+- Study: “↑ SUBMIT CASE STUDY →” — teal background
+
+### Success State
+
+Full-screen centered confirmation:
+
+- ✓ circle (green), “Case Submitted” Instrument Serif, new Case ID in teal mono
+- White card: “AUTO-DEIDENTIFICATION COMPLETE” then: PII stripped / clinical vectors extracted / embedding generated / specialists notified
+- “VIEW CASE STATUS →” teal button | “BACK TO DASHBOARD” white button
+
+-----
+
+## SCREEN 8: OUTCOME LOOP
+
+Accessed from Case Detail → “Close the Loop” for unresolved cases.
+
+### Header
+
+Back arrow | “OUTCOME LOOP” (mono) | “1,000 PTS” green pill
+
+### Intro text
+
+“Submitting the confirmed diagnosis and diagnostic pivot creates a permanent teaching record and triggers a global cold case sweep for similar unresolved cases.”
+
+### Fields
+
+1. Confirmed Diagnosis — text input
+1. Diagnostic Pivot — “WHAT CRACKED IT?” — textarea (4 rows), placeholder: “The specific test, finding, or clinical insight that confirmed the diagnosis…”
+
+### “⚡ GENERATE AI PIVOT SUGGESTIONS” button
+
+Navy background. On click → calls Claude API. Shows animated loading dots.
+
+**Claude API system:** “You are a clinical AI. Analyze the case and generate pivot analysis. Return JSON: `{"pivots":["string","string","string"],"treatment":["string","string"],"pearls":["string","string"],"outcome":"string"}`”
+
+### AI Pivot Analysis panel (navy, after response)
+
+- “⚡ AI PIVOT ANALYSIS” teal mono label
+- 3 numbered pivot points with ◈ prefix, cream text
+- Gold pearl card with attached pearls
+
+### Confirm button
+
+“✓ CONFIRM & CLOSE LOOP — +1,000 PTS” teal button
+
+### Completion State
+
+- Centered: ⊕ green circle, “Loop Closed” Instrument Serif
+- Gold points card: “+1,000” in Instrument Serif large gold | “OUTCOME LOOP COMPLETE” label + description
+- “VIEW RESOLVED CASE →” teal button
+
+-----
+
+## SCREEN 9: IMAGE ANNOTATOR
+
+### Header
+
+“← Back” | “IMAGE ANNOTATOR” (mono) | “CLEAR” button
+
+### Tab row
+
+MRI | CT | X-RAY  (switches simulated image type)
+
+### Canvas
+
+320×220 canvas element. Background: simulated brain MRI (dark blue gradient with subtle elliptical structures, faint scan lines). Click to place circular teal markers with M1, M2 labels.
+
+Marker chips below canvas: each chip shows “M1” with an × to remove.
+
+### “⚡ RUN AI FINDINGS OVERLAY” button (navy)
+
+On click: calls Claude API to analyze the image + marker positions.
+
+**Claude API prompt:** Describe AI findings for the case as JSON: `{"findings":["string","string","string"],"concern_level":"low|moderate|high|critical","recommendation":"string","differential_imaging":["string","string"]}`
+
+### Findings Panel (navy)
+
+- Header: “⚡ AI FINDINGS OVERLAY” + concern level chip (colored by severity)
+- Numbered findings with ◎ prefix
+- “RECOMMENDATION” label + recommendation text
+- Differential imaging list in white card below
+
+-----
+
+## SCREEN 10: LEADERBOARDS
+
+### Header
+
+“REPUTATION RANKS” (mono) | “Raw points never shown publicly · Tier badge only” (grey mono subline)
+
+### Tab row
+
+DIAGNOSTIC | RESPONDER | REGIONAL
+
+### Leaderboard Rows
+
+Each row is a white card:
+
+- Rank number: Instrument Serif, gold for #1, silver-grey for #2, bronze for #3
+- Avatar circle (gold bg for #1, else navy)
+- Name (bold Lato) + specialty + country flag mono
+- Tier badge
+- Right: stat number in Instrument Serif + label
+
+#1 row has gold border.
+
+### Tier Reference Table
+
+Below the leaderboard:
+
+|Tier|Name            |Requirement                                       |
+|----|----------------|--------------------------------------------------|
+|T6  |Founding Fellow |First 100 clinicians · Permanent                  |
+|T5  |Fellow of Syndex|Top 2% globally · Peer-nominated by 5 Consultants+|
+|T4  |Consultant      |Top 15% in specialty (90-day) · 10+ consults      |
+|T3  |Attending       |20 contributions · 3 diagnostic pivots confirmed  |
+|T2  |Fellow          |5 contributions · 1 case submitted                |
+|T1  |Resident        |Account created + verified                        |
+
+Each tier row: colored icon block (T6/T5 gold, T4 teal, T3 cyan, T2 blue, T1 grey) + tier name in matching color + requirement in grey Lato.
+
+-----
+
+## SCREEN 11: NOTIFICATIONS FEED
+
+### Header
+
+“← Back” | “ALERTS” (mono) | unread count right-aligned
+
+### Notification Cards
+
+Each card:
+
+- Icon block (38×38 rounded-9): 🧬 for match (teal bg), 🔄 for cold sweep (cyan bg), 👁 for seen-this (amber bg)
+- Type label (mono, colored) + timestamp right
+- Title (bold Lato, 13px) + subtitle (mono, 10px, colored)
+- Right arrow
+
+-----
+
+## REPUTATION & POINTS SYSTEM
+
+### Point Values
+
+- Outcome loop complete (confirmed diagnosis): **1,000 pts**
+- Confirmed diagnostic pivot: **800 pts**
+- Full record case submission: **500 pts**
+- Consult response < 4 hours: **400 pts**
+- “I’ve Seen This” leading to connection: **350 pts**
+- Contributing to open case: **200 pts**
+
+### Quality Multipliers
+
+- Contribution flagged as inaccurate: 0.1×
+- Contribution confirmed helpful: 1.0×
+- Contribution leads to confirmed diagnosis: 5.0×
+
+### Decay Rules
+
+- Contributions >12 months old: 70% value on leaderboard calculation
+- **Tier is never downgraded once earned**
+
+### UX Rules — CRITICAL
+
+- **Never show raw point totals publicly** — show tier badge only
+- **Never show rank below #100 publicly** — only show rank to top 100 in each leaderboard
+- Tiers are permanent once earned
+
+-----
+
+## AI INTEGRATION — CLAUDE API
+
+All AI calls use `claude-sonnet-4-20250514`, max_tokens: 800 unless specified.
+
+### Differential Engine (Case Submission)
+
+Triggers on 30+ characters in narrative. Debounce: 1.2 seconds.
+
+```javascript
+system: "You are a clinical AI differential engine. Return only valid JSON, no markdown."
+user: `Case: "${narrative}". Patient: ${ageRange} ${sex}. Return ONLY JSON array of 4 differentials: 
+[{"diagnosis":"string","confidence":number,"basis":"string (≤12 words)","urgency":"high|medium|low","pivot":"string (≤10 words)"}]`
+```
+
+### Consult Room Chat
+
+Full conversation history sent each turn. System prompt as defined in Screen 4.
+
+### Outcome Loop AI
+
+```javascript
+system: "You are a clinical AI. Return only valid JSON for the outcome loop."
+user: `Case: ${id}. Symptoms: ${symptoms}. Location: ${loc}. 
+Final diagnosis: ${dx}. Diagnostic pivot: ${pivot}. 
+Return ONLY JSON: {"pivots":["string","string","string"],"treatment":["string","string"],"pearls":["string","string"],"outcome":"string"}`
+```
+
+### Image Annotator AI
+
+```javascript
+system: "You are a neuroradiology AI. Analyze imaging findings. Return only valid JSON."
+user: `Analyze this ${modality} for case ${caseId} (${symptoms}). 
+${markers.length} markers placed. 
+Return JSON: {"findings":["string","string","string"],"concern_level":"low|moderate|high|critical","recommendation":"string","differential_imaging":["string","string"]}`
+```
+
+### JSON Safety Rule
+
+All Claude API responses must be cleaned before parsing:
+
+```javascript
+const clean = reply.replace(/```json|```/g, "").trim();
+const parsed = JSON.parse(clean);
+```
+
+Always wrap in try/catch.
+
+-----
+
+## DATABASE SCHEMA (PostgreSQL + pgvector)
+
+### Core Tables
+
+```sql
+-- Users / Clinicians
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  specialty TEXT,
+  country TEXT,
+  institution TEXT,
+  tier INTEGER DEFAULT 1,
+  points INTEGER DEFAULT 0,
+  verified BOOLEAN DEFAULT false,
+  founding_fellow BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Cases
+CREATE TABLE cases (
+  id TEXT PRIMARY KEY, -- SY-XXXX format
+  submitter_id UUID REFERENCES users(id),
+  symptoms TEXT NOT NULL,
+  demographics JSONB,
+  narrative TEXT,
+  specialty TEXT,
+  location JSONB, -- {country, region, setting}
+  tags TEXT[],
+  urgency TEXT DEFAULT 'routine',
+  status TEXT DEFAULT 'open', -- open | consulting | resolved
+  dx TEXT, -- final diagnosis
+  cracked_by TEXT, -- what cracked it
+  cracked_by_user UUID REFERENCES users(id),
+  diagnosis_time_days FLOAT,
+  dx_date TIMESTAMPTZ,
+  key_marker TEXT,
+  response TEXT,
+  outcome TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  resolved_at TIMESTAMPTZ,
+  embedding vector(1536) -- pgvector
+);
+
+-- Case Studies (resolved, teaching records)
+CREATE TABLE case_studies (
+  id TEXT PRIMARY KEY, -- CS-XXXX format
+  case_id TEXT REFERENCES cases(id),
+  final_dx TEXT NOT NULL,
+  icd10 TEXT,
+  pivot_test TEXT,
+  pivot_why TEXT,
+  pivot_timeline TEXT,
+  pearls TEXT[],
+  treatment TEXT,
+  outcome TEXT,
+  follow_up TEXT,
+  hindsight TEXT,
+  peer_reviewed BOOLEAN DEFAULT false,
+  published_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Differentials in differential list
+CREATE TABLE case_differentials (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  case_id TEXT REFERENCES cases(id),
+  diagnosis TEXT NOT NULL,
+  status TEXT DEFAULT 'active', -- active | ruled-out | final
+  order_num INTEGER
+);
+
+-- Global match alerts
+CREATE TABLE alerts (
+  id TEXT PRIMARY KEY, -- SYN-XXXX format
+  case_id TEXT REFERENCES cases(id),
+  type TEXT NOT NULL, -- match | cold_sweep | seen_this
+  confidence INTEGER,
+  matched_dx TEXT,
+  matched_loc TEXT,
+  source_user UUID REFERENCES users(id),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  dismissed BOOLEAN DEFAULT false
+);
+
+-- Points log
+CREATE TABLE points_log (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id),
+  points INTEGER NOT NULL,
+  action TEXT NOT NULL, -- outcome_loop | pivot_confirmed | case_submitted | etc.
+  case_id TEXT REFERENCES cases(id),
+  multiplier FLOAT DEFAULT 1.0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Consult messages
+CREATE TABLE consult_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  case_id TEXT REFERENCES cases(id),
+  user_id UUID REFERENCES users(id),
+  role TEXT NOT NULL, -- user | ai
+  content TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+```
+
+-----
+
+## BACKEND API ROUTES (FastAPI)
+
+```
+POST /api/cases/submit           -- Submit new case
+GET  /api/cases                  -- List/search cases (query params: search, filter, region)
+GET  /api/cases/:id              -- Get single case with full detail
+PATCH /api/cases/:id/resolve     -- Close outcome loop
+GET  /api/cases/:id/matches      -- Get AI similarity matches from pgvector
+
+GET  /api/library                -- List case studies (query params: filter, search)
+GET  /api/library/:id            -- Get single case study
+POST /api/library                -- Publish a resolved case as case study
+
+POST /api/consult/:caseId/message  -- Send message to consult room
+GET  /api/consult/:caseId/messages -- Get full message history
+
+GET  /api/alerts                 -- Get alerts for current user
+PATCH /api/alerts/:id/dismiss    -- Dismiss alert
+POST /api/alerts/seen-this       -- "I've Seen This" action
+
+GET  /api/leaderboard/:type      -- diagnostic | responder | regional
+GET  /api/user/profile           -- Current user + tier + recent activity
+GET  /api/user/stats             -- Contribution stats
+
+POST /api/ai/differential        -- Trigger AI differential for case narrative
+POST /api/ai/pivot-suggestions   -- AI pivot analysis for outcome loop
+POST /api/ai/image-analysis      -- AI findings for image annotator
+```
+
+-----
+
+## REAL-TIME (Socket.io)
+
+Events to implement:
+
+```javascript
+// Server emits
+socket.emit('new_match', { caseId, matchId, confidence, dx })
+socket.emit('seen_this', { caseId, fromDoctor })
+socket.emit('cold_sweep', { caseId, matchId, pivot })
+socket.emit('case_resolved', { caseId, dx })
+socket.emit('specialist_joined', { caseId, specialist })
+
+// Client emits
+socket.emit('join_case', { caseId })
+socket.emit('leave_case', { caseId })
+socket.emit('new_message', { caseId, content })
+```
+
+-----
+
+## AUTO-DEIDENTIFICATION PIPELINE
+
+On every case/file upload, before storing:
+
+1. Strip known PII fields: name, DOB, MRN, address, phone, email, insurance ID, doctor’s full name, hospital name
+1. Replace with anonymized tokens: e.g. “Dr. [REDACTED]”, “MRN: [REMOVED]”
+1. Run NLP scan on narrative for any remaining identifying info
+1. Log fields removed (count only, not values)
+1. Generate pgvector embedding from de-identified clinical text
+1. Store embedding alongside record
+
+Display to user: “✓ AUTO-DEIDENTIFICATION COMPLETE · [N] fields removed”
+
+-----
+
+## FILE UPLOAD HANDLING
+
+Accepted formats: PDF, DICOM, HL7 FHIR (.json, .xml), XLSX, JPG, PNG. Max 50MB per file.
+
+On upload:
+
+1. Store raw file in S3/Supabase Storage
+1. Run LlamaParse or Textract to extract clinical text
+1. Run deidentification pipeline
+1. Extract structured fields: symptoms, labs, medications, diagnoses, dates
+1. Pre-populate form fields if guided submission
+1. Generate and store embedding
+
+-----
+
+## REAL DATA — Seed Cases
+
+Seed the database with these real cases:
+
+### SY-9284
+
+- Location: London, UK 🇬🇧
+- Symptoms: Acute bilateral tremors, Jaundice, Dysarthria
+- Tags: NEUROLOGICAL, HEPATIC
+- Status: RESOLVED
+- Dx: Wilson Disease
+- Cracked by: “Serum ceruloplasmin <0.1 g/L ordered at 48h post-admission — prompted by Kayser-Fleischer rings on slit-lamp”
+- Doctor: Dr. Elena Rossi (Fellow of Syndex, Rare Disease)
+- Diagnosis time: 2.2 days
+- Pivot test: Ceruloplasmin + slit-lamp | Treatment: D-Penicillamine + Zinc
+- Pearl: “Never miss slit-lamp exam in unexplained hepatitis + neuropsychiatric symptoms in patients under 40. KF rings are pathognomonic.”
+- Differential: 01. Primary biliary cirrhosis [ruled out] → 02. Viral hepatitis with CNS involvement [ruled out] → 03. Wilson Disease [final]
+
+### SY-4412
+
+- Location: Singapore 🇸🇬
+- Symptoms: Progressive ataxia, Visual auras, Dysarthria, Cognitive decline
+- Tags: NEUROLOGICAL, OCULAR
+- Status: OPEN (active)
+- AI note: “98% match — Anti-NMDA Receptor Encephalitis · CSF pending”
+
+### SY-1055
+
+- Location: Cairo, Egypt 🇪🇬
+- Symptoms: Cyclical fever, Renal insufficiency, Serositis
+- Tags: INFLAMMATORY, RENAL
+- Status: RESOLVED
+- Dx: Familial Mediterranean Fever (Type B)
+- Cracked by: “Ancestral history mapping + MEFV gene panel (exon 10 mutation M694V) — ordered after recognising Sephardic Jewish ancestry in 3-generation family tree”
+- Doctor: Prof. Al-Fayed (Fellow of Syndex, Genetics)
+- Diagnosis time: 1.4 days
+- Pearl: “In recurrent serositis without autoimmune markers, always take a detailed ethnic ancestry history. FMF is vastly underdiagnosed outside endemic regions.”
+- Differential: 01. Adult-onset Still’s disease [ruled out] → 02. SLE [ruled out] → 03. Familial Mediterranean Fever [final]
+
+### SY-7701
+
+- Location: Lagos, Nigeria 🇳🇬
+- Symptoms: Persistent dry cough, Anorexia, Night sweats, Weight loss
+- Tags: RESPIRATORY, INFECTIOUS
+- Status: RESOLVED
+- Dx: MDR-Tuberculosis
+- Cracked by: “Mobile whole-genome sequencing deployed in high-density transit hubs — identified rifampicin resistance gene rpoB within 48h”
+- Doctor: Dr. Amina Bello (Consultant, Infectious Disease)
+- Diagnosis time: 2.1 days
+- Pearl: “In high-burden settings, empirical first-line TB therapy failure should trigger urgent WGS, not just phenotypic DST. WGS turnaround is now <48h with portable sequencers.”
+
+### SY-8842
+
+- Location: Minas Gerais, Brazil 🇧🇷
+- Symptoms: Neurological tremor, Hypokalemia, Fatigue, Muscle weakness
+- Tags: NEUROLOGICAL, TOXIC
+- Status: OPEN
+- AI note: “Analysis ongoing — suspected heavy metal contamination — cluster of 4 similar cases in same municipality”
+
+-----
+
+## GLOBAL STATS (display on Dashboard + Archive)
+
+```
+89 Countries
+14,202 Cases
+71% Resolution Rate
+4.2 Days Average Diagnosis Time
+```
+
+These stats should be animated with a counter on first load (using IntersectionObserver). Numbers count up from 0.
+
+-----
+
+## BUILD PHASES
+
+### MVP 1 (Weeks 1–2)
+
+- Auth (Clerk/Auth0) with medical license verification flow
+- User profile with tier display
+- Database schema + seed data
+- Case submission form (guided mode only, shared fields + ongoing mode)
+- Case list / Archive screen
+
+### MVP 2 (Weeks 3–4)
+
+- Claude API differential engine live in submission form
+- pgvector embedding generation on case submit
+- Similarity search / match generation
+- Case Detail view with all sections
+- “What Cracked It” card for resolved cases
+
+### MVP 3 (Weeks 5–6)
+
+- Consult Room with Socket.io real-time + Claude API chat
+- “I’ve Seen This” button and connection flow
+- Specialist routing panel
+- Cold Case Sweep banner logic
+
+### MVP 4 (Weeks 7–8)
+
+- Outcome Loop screen with AI pivot suggestions
+- Reputation system (points calculation, tier promotion)
+- Leaderboards
+- Case Study Library + Case Study Detail
+- Notifications feed
+
+### MVP 5 (Weeks 9–10)
+
+- Image Annotator with canvas + Claude AI analysis
+- Case Study dual-mode submission (study mode fields)
+- File upload pipeline (PDF/FHIR parsing)
+- Auto-deidentification pipeline
+
+### Beta (Weeks 11–14)
+
+- Mobile-responsive polish
+- PWA manifest for mobile install
+- Push notifications (Firebase)
+- Email notifications (Resend)
+- Founding 100 program + waitlist page
+
+-----
+
+## IMPORTANT UI RULES — DO NOT VIOLATE
+
+1. **“CRACKED BY:” line must appear on every resolved case in every list view.** This is the platform’s signature element. Do not omit it.
+1. **Teal is used ONLY for:** case IDs, confirmed/resolved states, teal CTAs, teal left border on AI messages, “What Cracked It” card labels.
+1. **Amber is for:** in-progress/active/pending states only.
+1. **Gold is for:** founding/premium tier elements only.
+1. **DM Mono is for:** labels, IDs, status badges, button text, nav items, timestamps. NOT for body copy or descriptions.
+1. **Instrument Serif is for:** display headlines, case diagnoses, stats numbers, pull quotes. NOT for UI copy.
+1. **Lato is for:** everything else — body copy, form text, card descriptions, clinical narratives.
+1. **Raw point totals must NEVER be shown publicly.** Tier badge only.
+1. **The AI differential panel must use a dark navy background** — not white. It’s a data terminal, not a form widget.
+1. **AI messages in the Consult Room must have a teal left border** (3px). This is the visual signature. Never remove it.
+1. **The “What Cracked It” navy card** must always appear above the Clinical Presentation block in Case Detail. It is the first thing a clinician should see after the diagnosis.
+1. **Never hide the bottom nav** during normal browsing. Only hide it inside: Consult Room, Case Submission form, Outcome Loop form.
+
+-----
+
+## ENV VARIABLES NEEDED
+
+```
+ANTHROPIC_API_KEY=
+DATABASE_URL=               # PostgreSQL connection string
+REDIS_URL=                  # Redis connection string  
+SUPABASE_URL=               # Or S3 equivalent
+SUPABASE_KEY=
+CLERK_PUBLISHABLE_KEY=      # Or Auth0 equivalent
+CLERK_SECRET_KEY=
+RESEND_API_KEY=
+FIREBASE_SERVER_KEY=
+OPENAI_API_KEY=             # For embeddings only
+```
+
+-----
+
+## ACCESSIBILITY & PERFORMANCE
+
+- All interactive elements must have proper ARIA labels
+- Focus rings on all keyboard-navigable items (teal outline)
+- Color is never the only means of conveying status (always paired with text label)
+- Images must have alt text
+- Skeleton loading states on all data-fetching screens (grey shimmer)
+- IntersectionObserver for scroll-triggered animations
+- Lazy load case study images
+- pgvector index: `CREATE INDEX ON cases USING ivfflat (embedding vector_cosine_ops)`
+
+-----
+
+*Build Syndex. No clinician should face the unknown alone.*
