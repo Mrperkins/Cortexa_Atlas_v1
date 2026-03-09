@@ -1,0 +1,589 @@
+import { useState, useEffect, useRef } from “react”;
+
+const STYLES = `
+@import url(‘https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=Lato:wght@300;400;700;900&display=swap’);
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–bg: #F2EDE4;
+–bg2: #EDE8DF;
+–navy: #0A1628;
+–navy2: #0F1F3A;
+–teal: #0A7C6E;
+–teal-dim: rgba(10,124,110,0.15);
+–blue: #1B4F8A;
+–cyan: #2196A6;
+–gold: #C9943A;
+–amber: #D97706;
+–critical: #C0392B;
+–text: #1C1915;
+–muted: #8A8278;
+–border: rgba(28,25,21,0.1);
+–border-warm: rgba(28,25,21,0.07);
+–serif: ‘Instrument Serif’, Georgia, serif;
+–mono: ‘DM Mono’, monospace;
+–body: ‘Lato’, sans-serif;
+–white: #FFFFFF;
+}
+
+body { background: var(–bg); font-family: var(–body); color: var(–text); overflow-x: hidden; }
+
+@keyframes pulseRing {
+0% { transform: scale(1); opacity: 0.9; }
+100% { transform: scale(3.5); opacity: 0; }
+}
+@keyframes pulseDot {
+0%, 100% { opacity: 1; transform: scale(1); }
+50% { opacity: 0.7; transform: scale(0.85); }
+}
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(12px); }
+to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+from { opacity: 0; } to { opacity: 1; }
+}
+@keyframes ticker {
+0% { transform: translateX(0); }
+100% { transform: translateX(-50%); }
+}
+@keyframes breathe {
+0%, 100% { opacity: 0.6; }
+50% { opacity: 1; }
+}
+@keyframes arcDraw {
+from { stroke-dashoffset: 200; }
+to { stroke-dashoffset: 0; }
+}
+@keyframes countUp {
+from { opacity: 0; transform: translateY(6px); }
+to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+from { opacity: 0; transform: translateX(-8px); }
+to { opacity: 1; transform: translateX(0); }
+}
+@keyframes mapReveal {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(28,25,21,0.15); border-radius: 2px; }
+`;
+
+// Active cases on the map — lat/lng converted to SVG coords
+// World map SVG viewBox: 0 0 1000 500
+const toSVG = (lat, lng) => ({
+x: ((lng + 180) / 360) * 1000,
+y: ((90 - lat) / 180) * 500,
+});
+
+const MAP_NODES = [
+{ id: “SY-4412”, city: “Singapore”, country: “SG”, lat: 1.35, lng: 103.82, status: “critical”, specialty: “Neurology”, dx: “Unknown encephalitis”, urgency: true },
+{ id: “SY-8842”, city: “São Paulo”, country: “BR”, lat: -23.55, lng: -46.63, status: “open”, specialty: “Infectious Dis.”, dx: “Neurological tremor cluster”, urgency: true },
+{ id: “SY-7701”, city: “Lagos”, country: “NG”, lat: 6.52, lng: 3.38, status: “open”, specialty: “Pulmonology”, dx: “MDR-TB variant” },
+{ id: “SY-9284”, city: “London”, country: “GB”, lat: 51.51, lng: -0.13, status: “resolved”, specialty: “Rare Disease”, dx: “Wilson Disease” },
+{ id: “SY-1055”, city: “Cairo”, country: “EG”, lat: 30.04, lng: 31.24, status: “resolved”, specialty: “Rheumatology”, dx: “FMF Type B” },
+{ id: “SY-3391”, city: “Mumbai”, country: “IN”, lat: 19.07, lng: 72.88, status: “open”, specialty: “Haematology”, dx: “Undiagnosed haemolytic” },
+{ id: “SY-2281”, city: “Tokyo”, country: “JP”, lat: 35.68, lng: 139.69, status: “resolved”, specialty: “Neurology”, dx: “Bickerstaff Encephalitis” },
+{ id: “SY-6612”, city: “Nairobi”, country: “KE”, lat: -1.29, lng: 36.82, status: “open”, specialty: “Paediatrics”, dx: “Unexplained fever cluster” },
+{ id: “SY-5501”, city: “Berlin”, country: “DE”, lat: 52.52, lng: 13.40, status: “open”, specialty: “Immunology”, dx: “Anti-NMDA workup” },
+{ id: “SY-4490”, city: “Lima”, country: “PE”, lat: -12.05, lng: -77.04, status: “open”, specialty: “Tropical Med.”, dx: “Untyped arboviral” },
+{ id: “SY-8821”, city: “Bangkok”, country: “TH”, lat: 13.75, lng: 100.52, status: “resolved”, specialty: “Infectious Dis.”, dx: “Leptospirosis variant” },
+{ id: “SY-3302”, city: “Karachi”, country: “PK”, lat: 24.86, lng: 67.01, status: “open”, specialty: “Cardiology”, dx: “Undiagnosed cardiomyopathy” },
+{ id: “SY-1190”, city: “Accra”, country: “GH”, lat: 5.56, lng: -0.20, status: “open”, specialty: “Neurology”, dx: “Cerebellar syndrome” },
+{ id: “SY-7723”, city: “Jakarta”, country: “ID”, lat: -6.21, lng: 106.85, status: “open”, specialty: “Paediatrics”, dx: “Unknown encephalitis child” },
+];
+
+// SVG arcs between certain open cases → specialist locations
+const ARCS = [
+{ from: { lat: 1.35, lng: 103.82 }, to: { lat: 52.52, lng: 13.40 }, color: “#C9943A” },
+{ from: { lat: -23.55, lng: -46.63 }, to: { lat: 51.51, lng: -0.13 }, color: “#0A7C6E” },
+{ from: { lat: 6.52, lng: 3.38 }, to: { lat: 35.68, lng: 139.69 }, color: “#2196A6” },
+];
+
+const TICKER_ITEMS = [
+{ flag: “🇸🇬”, city: “Singapore”, msg: “SY-4412 — 98% match Anti-NMDA”, time: “12s ago”, urgent: true },
+{ flag: “🇧🇷”, city: “São Paulo”, msg: “SY-8842 — new specialist notified”, time: “34s ago” },
+{ flag: “🇯🇵”, city: “Tokyo”, msg: “Dr. Park joined consult on SY-4412”, time: “1m ago” },
+{ flag: “🇳🇬”, city: “Lagos”, msg: “SY-7701 outcome loop closed”, time: “2m ago” },
+{ flag: “🇩🇪”, city: “Berlin”, msg: “SYN-B291 cold case sweep triggered”, time: “3m ago” },
+{ flag: “🇮🇳”, city: “Mumbai”, msg: “SY-3391 — haematology consult open”, time: “5m ago” },
+{ flag: “🇰🇪”, city: “Nairobi”, msg: “SY-6612 — cluster pattern detected”, time: “7m ago” },
+{ flag: “🇵🇪”, city: “Lima”, msg: “SY-4490 — arboviral panel requested”, time: “9m ago” },
+{ flag: “🇬🇭”, city: “Accra”, msg: “SY-1190 — cerebellar case peer reviewed”, time: “11m ago” },
+{ flag: “🇧🇩”, city: “Dhaka”, msg: “New Founding Fellow joined”, time: “14m ago” },
+];
+
+const MATCH_ALERTS = [
+{ pct: 98, id: “SYN-B291”, loc: “DE Berlin”, dx: “Anti-NMDA Receptor Encephalitis”, forCase: “SY-4412”, time: “2m ago”, hot: true },
+{ pct: 92, id: “SYN-X912”, loc: “JP Tokyo”, dx: “Bickerstaff Brainstem Encephalitis”, forCase: “SY-4412”, time: “11m ago” },
+{ pct: 79, id: “SYN-3310”, loc: “BR São Paulo”, dx: “Toxic heavy metal neuropathy cluster”, forCase: “SY-8842”, time: “2h ago” },
+];
+
+const ACTIVE_CASES = [
+{ id: “SY-4412”, country: “🇸🇬”, city: “Singapore”, symptoms: “Progressive ataxia · Visual auras · Cognitive decline”, days: 4, match: “98%”, urgent: true },
+{ id: “SY-8842”, country: “🇧🇷”, city: “São Paulo”, symptoms: “Neurological tremor · Cluster presentation”, days: 6, match: “79%” },
+{ id: “SY-3391”, country: “🇮🇳”, city: “Mumbai”, symptoms: “Haemolytic anaemia · Unexplained origin”, days: 11, match: null },
+{ id: “SY-6612”, country: “🇰🇪”, city: “Nairobi”, symptoms: “Cyclical fever · Paediatric cluster · 4 children”, days: 3, match: null, urgent: true },
+];
+
+const RECENT_RESOLVED = [
+{ id: “SY-9284”, dx: “Wilson Disease”, city: “London 🇬🇧”, pivot: “Ceruloplasmin <0.1 g/L + Kayser-Fleischer rings”, days: 2.2, dr: “Dr. Elena Rossi” },
+{ id: “SY-1055”, dx: “Familial Mediterranean Fever”, city: “Cairo 🇪🇬”, pivot: “FMF gene mutation MEFV E148Q/M694V compound het.”, days: 6.1, dr: “Dr. Karim Nasser” },
+{ id: “SY-2281”, dx: “Bickerstaff Encephalitis”, city: “Tokyo 🇯🇵”, pivot: “Anti-GQ1b IgG positive — MRI dorsal midbrain”, days: 3.4, dr: “Dr. Park Junho” },
+];
+
+// ── COMPONENTS ──────────────────────────────────────────────────────────────
+
+function Tag({ children, color = “var(–teal)”, size = 8 }) {
+return (
+<span style={{ fontFamily: “var(–mono)”, fontSize: size, color, background: `${color}18`, border: `1px solid ${color}35`, borderRadius: 4, padding: “2px 7px”, fontWeight: 700, letterSpacing: “0.07em”, whiteSpace: “nowrap” }}>
+{children}
+</span>
+);
+}
+
+function LiveDot({ color = “var(–teal)”, size = 7 }) {
+return (
+<span style={{ position: “relative”, display: “inline-block”, width: size, height: size, flexShrink: 0 }}>
+<span style={{ position: “absolute”, inset: 0, borderRadius: “50%”, background: color, animation: “pulseDot 2s infinite” }} />
+<span style={{ position: “absolute”, inset: -3, borderRadius: “50%”, background: color, opacity: 0.25, animation: “pulseRing 2s infinite” }} />
+</span>
+);
+}
+
+// ── WORLD MAP ────────────────────────────────────────────────────────────────
+function WorldMap({ onNodeClick, activeNode }) {
+const [mounted, setMounted] = useState(false);
+useEffect(() => { setTimeout(() => setMounted(true), 300); }, []);
+
+return (
+<div style={{ position: “relative”, width: “100%”, height: “100%”, background: “var(–navy)”, borderRadius: 16, overflow: “hidden” }}>
+{/* Background grid */}
+<svg style={{ position: “absolute”, inset: 0, width: “100%”, height: “100%”, opacity: 0.06 }}>
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="0.5" />
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#grid)" />
+</svg>
+
+```
+  {/* Subtle latitude lines */}
+  <svg viewBox="0 0 1000 500" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.05 }} preserveAspectRatio="xMidYMid meet">
+    {[30, 60, 90, 120, 150, 180, 210, 240, 270].map(y => (
+      <line key={y} x1="0" y1={y} x2="1000" y2={y} stroke="rgba(255,255,255,0.8)" strokeWidth="0.5" />
+    ))}
+    {[100, 200, 300, 400, 500, 600, 700, 800, 900].map(x => (
+      <line key={x} x1={x} y1="0" x2={x} y2="500" stroke="rgba(255,255,255,0.8)" strokeWidth="0.5" />
+    ))}
+    {/* Equator */}
+    <line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(255,255,255,0.4)" strokeWidth="1" strokeDasharray="4 8" />
+  </svg>
+
+  {/* SVG layer for arcs + nodes */}
+  <svg viewBox="0 0 1000 500" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", animation: mounted ? "mapReveal 1s ease" : "none" }} preserveAspectRatio="xMidYMid meet">
+    {/* Connection arcs */}
+    {mounted && ARCS.map((arc, i) => {
+      const from = toSVG(arc.from.lat, arc.from.lng);
+      const to = toSVG(arc.to.lat, arc.to.lng);
+      const mx = (from.x + to.x) / 2;
+      const my = Math.min(from.y, to.y) - 60;
+      const path = `M ${from.x} ${from.y} Q ${mx} ${my} ${to.x} ${to.y}`;
+      return (
+        <path key={i} d={path} fill="none" stroke={arc.color} strokeWidth="1" opacity="0.4"
+          strokeDasharray="200" strokeDashoffset="0"
+          style={{ animation: `arcDraw 2s ${i * 0.4}s ease forwards` }} />
+      );
+    })}
+
+    {/* Case nodes */}
+    {MAP_NODES.map((node, i) => {
+      const pos = toSVG(node.lat, node.lng);
+      const isActive = activeNode === node.id;
+      const color = node.status === "resolved" ? "#0A7C6E" : node.urgency ? "#C0392B" : "#D97706";
+      const r = node.urgency ? 7 : 5;
+
+      return (
+        <g key={node.id} onClick={() => onNodeClick(node)} style={{ cursor: "pointer" }}
+          transform={`translate(${pos.x}, ${pos.y})`}>
+          {/* Pulse ring for urgent */}
+          {node.urgency && node.status !== "resolved" && (
+            <circle r={r + 4} fill="none" stroke={color} strokeWidth="1" opacity="0.3"
+              style={{ animation: `pulseRing 2s ${i * 0.3}s infinite` }} />
+          )}
+          {/* Outer glow */}
+          <circle r={r + 2} fill={color} opacity="0.15" />
+          {/* Main dot */}
+          <circle r={r} fill={color} opacity={isActive ? 1 : 0.85}
+            style={{ animation: node.status !== "resolved" ? `pulseDot 3s ${i * 0.4}s infinite` : "none" }} />
+          {/* Inner highlight */}
+          <circle r={r * 0.4} fill="rgba(255,255,255,0.6)" />
+        </g>
+      );
+    })}
+  </svg>
+
+  {/* Map header */}
+  <div style={{ position: "absolute", top: 14, left: 18, display: "flex", alignItems: "center", gap: 10 }}>
+    <LiveDot />
+    <span style={{ fontFamily: "var(--mono)", fontSize: 9, color: "rgba(255,255,255,0.6)", letterSpacing: "0.12em" }}>LIVE GLOBAL NETWORK</span>
+  </div>
+
+  {/* Stats overlay — bottom left */}
+  <div style={{ position: "absolute", bottom: 14, left: 18, display: "flex", gap: 20 }}>
+    {[
+      { val: "14,202", label: "CASES" },
+      { val: "89", label: "COUNTRIES" },
+      { val: "71%", label: "RESOLVED" },
+    ].map(s => (
+      <div key={s.label}>
+        <div style={{ fontFamily: "var(--serif)", fontSize: 20, color: "#fff", lineHeight: 1 }}>{s.val}</div>
+        <div style={{ fontFamily: "var(--mono)", fontSize: 7, color: "rgba(255,255,255,0.35)", letterSpacing: "0.1em", marginTop: 2 }}>{s.label}</div>
+      </div>
+    ))}
+  </div>
+
+  {/* Legend — bottom right */}
+  <div style={{ position: "absolute", bottom: 14, right: 18, display: "flex", flexDirection: "column", gap: 5 }}>
+    {[
+      { color: "#C0392B", label: "URGENT" },
+      { color: "#D97706", label: "OPEN" },
+      { color: "#0A7C6E", label: "RESOLVED" },
+    ].map(l => (
+      <div key={l.label} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+        <div style={{ width: 6, height: 6, borderRadius: "50%", background: l.color }} />
+        <span style={{ fontFamily: "var(--mono)", fontSize: 7, color: "rgba(255,255,255,0.35)", letterSpacing: "0.08em" }}>{l.label}</span>
+      </div>
+    ))}
+  </div>
+</div>
+```
+
+);
+}
+
+// ── CASE CARD (map tooltip / selected) ──────────────────────────────────────
+function CaseTooltip({ node, onClose }) {
+if (!node) return null;
+const color = node.status === “resolved” ? “var(–teal)” : node.urgency ? “var(–critical)” : “var(–amber)”;
+return (
+<div style={{ background: “var(–navy2)”, border: `1px solid ${color}40`, borderLeft: `3px solid ${color}`, borderRadius: 10, padding: “14px 16px”, animation: “slideIn 0.2s ease”, maxWidth: 260 }}>
+<div style={{ display: “flex”, justifyContent: “space-between”, alignItems: “flex-start”, marginBottom: 8 }}>
+<Tag color={color}>{node.status === “resolved” ? “✓ RESOLVED” : node.urgency ? “⚠ URGENT” : “OPEN”}</Tag>
+<button onClick={onClose} style={{ background: “none”, border: “none”, color: “rgba(255,255,255,0.3)”, cursor: “pointer”, fontSize: 14, lineHeight: 1 }}>×</button>
+</div>
+<div style={{ fontFamily: “var(–mono)”, fontSize: 10, color: “rgba(255,255,255,0.4)”, marginBottom: 4 }}>{node.id} · {node.city}</div>
+<div style={{ fontFamily: “var(–serif)”, fontSize: 16, fontStyle: “italic”, color: “#fff”, marginBottom: 8, lineHeight: 1.4 }}>{node.dx}</div>
+<div style={{ fontFamily: “var(–mono)”, fontSize: 9, color: color }}>{node.specialty}</div>
+</div>
+);
+}
+
+// ── MAIN DASHBOARD ───────────────────────────────────────────────────────────
+export default function SyndexDashboard() {
+const [selectedNode, setSelectedNode] = useState(null);
+const [time, setTime] = useState(new Date());
+const [loaded, setLoaded] = useState(false);
+
+useEffect(() => {
+setTimeout(() => setLoaded(true), 100);
+const t = setInterval(() => setTime(new Date()), 1000);
+return () => clearInterval(t);
+}, []);
+
+const openCount = MAP_NODES.filter(n => n.status !== “resolved”).length;
+const urgentCount = MAP_NODES.filter(n => n.urgency && n.status !== “resolved”).length;
+
+return (
+<div style={{ minHeight: “100vh”, background: “var(–bg)”, fontFamily: “var(–body)” }}>
+<style>{STYLES}</style>
+
+```
+  {/* ── NAV ── */}
+  <nav style={{ background: "var(--navy)", borderBottom: "1px solid rgba(255,255,255,0.06)", padding: "0 20px", height: 52, display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0, zIndex: 100 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <svg viewBox="0 0 22 22" width="18" height="18">
+        <circle cx="11" cy="5" r="2.5" fill="var(--teal)" />
+        <circle cx="4" cy="17" r="2.2" fill="var(--blue)" />
+        <circle cx="18" cy="17" r="2.2" fill="var(--cyan)" />
+        <circle cx="11" cy="12" r="1.8" fill="var(--teal)" opacity="0.45" />
+        <line x1="11" y1="7.5" x2="11" y2="10.2" stroke="var(--teal)" strokeWidth="1.2" />
+        <line x1="9.5" y1="11" x2="5.5" y2="15.5" stroke="var(--blue)" strokeWidth="1.2" />
+        <line x1="12.5" y1="11" x2="16.5" y2="15.5" stroke="var(--cyan)" strokeWidth="1.2" />
+      </svg>
+      <div>
+        <span style={{ fontFamily: "var(--mono)", fontSize: 13, fontWeight: 700, color: "#fff", letterSpacing: "0.12em" }}>SYNDEX</span>
+        <span style={{ fontFamily: "var(--mono)", fontSize: 9, color: "rgba(255,255,255,0.25)", letterSpacing: "0.08em", marginLeft: 10 }}>GLOBAL INTELLIGENCE MESH</span>
+      </div>
+    </div>
+
+    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      {/* UTC clock */}
+      <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "rgba(255,255,255,0.3)", letterSpacing: "0.1em" }}>
+        {time.toUTCString().slice(17, 25)} UTC
+      </div>
+
+      {/* Urgent badge */}
+      {urgentCount > 0 && (
+        <div style={{ display: "flex", alignItems: "center", gap: 5, background: "rgba(192,57,43,0.15)", border: "1px solid rgba(192,57,43,0.3)", borderRadius: 6, padding: "4px 10px" }}>
+          <LiveDot color="var(--critical)" size={6} />
+          <span style={{ fontFamily: "var(--mono)", fontSize: 9, color: "var(--critical)", fontWeight: 700, letterSpacing: "0.08em" }}>{urgentCount} URGENT</span>
+        </div>
+      )}
+
+      {/* Nav links */}
+      {["NETWORK", "ARCHIVE", "LIBRARY", "RANKS"].map(l => (
+        <span key={l} style={{ fontFamily: "var(--mono)", fontSize: 9, color: "rgba(255,255,255,0.35)", letterSpacing: "0.1em", cursor: "pointer", padding: "4px 0" }}>{l}</span>
+      ))}
+
+      {/* CTA */}
+      <button style={{ background: "var(--teal)", border: "none", color: "#fff", borderRadius: 7, padding: "7px 14px", fontFamily: "var(--mono)", fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", cursor: "pointer" }}>
+        + SUBMIT CASE
+      </button>
+    </div>
+  </nav>
+
+  {/* ── LIVE TICKER ── */}
+  <div style={{ background: "var(--navy2)", borderBottom: "1px solid rgba(255,255,255,0.05)", height: 32, overflow: "hidden", display: "flex", alignItems: "center", borderLeft: "3px solid var(--teal)" }}>
+    <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--teal)", letterSpacing: "0.14em", padding: "0 14px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.08)" }}>LIVE</div>
+    <div style={{ overflow: "hidden", flex: 1 }}>
+      <div style={{ display: "flex", gap: 0, animation: "ticker 40s linear infinite", width: "max-content" }}>
+        {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 28px", borderRight: "1px solid rgba(255,255,255,0.05)", whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: 11 }}>{item.flag}</span>
+            <span style={{ fontFamily: "var(--mono)", fontSize: 9, color: item.urgent ? "var(--critical)" : "rgba(255,255,255,0.6)" }}>{item.city}</span>
+            <span style={{ fontFamily: "var(--mono)", fontSize: 9, color: "rgba(255,255,255,0.3)" }}>·</span>
+            <span style={{ fontFamily: "var(--mono)", fontSize: 9, color: item.urgent ? "rgba(192,57,43,0.8)" : "rgba(255,255,255,0.35)" }}>{item.msg}</span>
+            <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "rgba(255,255,255,0.2)" }}>{item.time}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  {/* ── MAIN CONTENT ── */}
+  <div style={{ padding: "20px 20px 32px", maxWidth: 1200, margin: "0 auto", animation: loaded ? "fadeUp 0.5s ease" : "none" }}>
+
+    {/* ── HERO: Map + right panel ── */}
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 16, marginBottom: 16, height: 380 }}>
+
+      {/* MAP */}
+      <div style={{ position: "relative" }}>
+        <WorldMap onNodeClick={setSelectedNode} activeNode={selectedNode?.id} />
+
+        {/* Case tooltip */}
+        {selectedNode && (
+          <div style={{ position: "absolute", top: 50, left: 20, zIndex: 10 }}>
+            <CaseTooltip node={selectedNode} onClose={() => setSelectedNode(null)} />
+          </div>
+        )}
+      </div>
+
+      {/* RIGHT: Urgent cases + match alerts */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+
+        {/* Urgent needs attention */}
+        <div style={{ background: "var(--white)", border: "1px solid var(--border)", borderRadius: 14, padding: "14px", flex: 1, overflow: "hidden" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+            <LiveDot color="var(--critical)" />
+            <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--critical)", letterSpacing: "0.12em", fontWeight: 700 }}>NEEDS YOUR ATTENTION</span>
+            <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--muted)", marginLeft: "auto" }}>{openCount} open</span>
+          </div>
+
+          {ACTIVE_CASES.map((c, i) => (
+            <div key={c.id} onClick={() => setSelectedNode(MAP_NODES.find(n => n.id === c.id))}
+              style={{ padding: "10px 0", borderBottom: i < ACTIVE_CASES.length - 1 ? "1px solid var(--border-warm)" : "none", cursor: "pointer", animation: `fadeUp 0.4s ${i * 0.08}s ease both` }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 3 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  {c.urgent && <LiveDot color="var(--critical)" size={5} />}
+                  <span style={{ fontFamily: "var(--mono)", fontSize: 9, color: "var(--teal)", fontWeight: 700 }}>{c.id}</span>
+                  <span style={{ fontSize: 12 }}>{c.country}</span>
+                  <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--muted)" }}>{c.city}</span>
+                </div>
+                <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--muted)" }}>Day {c.days}</span>
+              </div>
+              <div style={{ fontSize: 11, color: "var(--text)", lineHeight: 1.5, marginBottom: c.match ? 5 : 0 }}>{c.symptoms}</div>
+              {c.match && (
+                <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--teal)", background: "var(--teal-dim)", borderRadius: 4, padding: "2px 7px", display: "inline-block" }}>
+                  ◈ {c.match} MATCH FOUND
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Submit CTA */}
+        <button style={{ background: "var(--teal)", border: "none", color: "#fff", borderRadius: 12, padding: "14px", fontFamily: "var(--mono)", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, flexShrink: 0 }}>
+          + SUBMIT NEW CASE
+        </button>
+      </div>
+    </div>
+
+    {/* ── THREE COLUMN: Match Alerts | Active Cases | Resolved ── */}
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 16 }}>
+
+      {/* MATCH ALERTS */}
+      <div style={{ background: "var(--white)", border: "1px solid var(--border)", borderRadius: 14, overflow: "hidden" }}>
+        <div style={{ padding: "14px 16px 10px", borderBottom: "1px solid var(--border-warm)", display: "flex", alignItems: "center", gap: 7 }}>
+          <LiveDot />
+          <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--text)", letterSpacing: "0.1em", fontWeight: 700 }}>AI MATCH ALERTS</span>
+        </div>
+        {MATCH_ALERTS.map((a, i) => (
+          <div key={a.id} style={{ padding: "12px 16px", borderBottom: "1px solid var(--border-warm)", animation: `slideIn 0.3s ${i * 0.1}s ease both` }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
+              <span style={{ fontFamily: "var(--serif)", fontSize: 26, color: a.pct >= 90 ? "var(--teal)" : "var(--amber)", lineHeight: 1, minWidth: 44 }}>{a.pct}%</span>
+              <div>
+                <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--teal)", letterSpacing: "0.07em" }}>{a.id} · {a.loc}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text)", lineHeight: 1.35 }}>{a.dx}</div>
+              </div>
+            </div>
+            <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--muted)" }}>for {a.forCase} · {a.time}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* ACTIVE CASE DETAIL — SY-4412 spotlight */}
+      <div style={{ background: "var(--navy)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14, overflow: "hidden", position: "relative" }}>
+        <div style={{ padding: "14px 16px 10px", borderBottom: "1px solid rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+            <LiveDot color="var(--critical)" />
+            <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "rgba(255,255,255,0.5)", letterSpacing: "0.1em" }}>SPOTLIGHT CASE</span>
+          </div>
+          <Tag color="var(--critical)">URGENT</Tag>
+        </div>
+        <div style={{ padding: "14px 16px" }}>
+          <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--teal)", marginBottom: 4 }}>SY-4412 · 🇸🇬 Singapore · Day 4</div>
+          <div style={{ fontFamily: "var(--serif)", fontSize: 20, fontStyle: "italic", color: "#fff", lineHeight: 1.35, marginBottom: 12 }}>Progressive ataxia, visual auras, cognitive decline — 28F</div>
+
+          <div style={{ background: "rgba(10,124,110,0.12)", borderLeft: "2px solid var(--teal)", padding: "10px 12px", borderRadius: "0 8px 8px 0", marginBottom: 12 }}>
+            <div style={{ fontFamily: "var(--mono)", fontSize: 7, color: "var(--teal)", letterSpacing: "0.12em", marginBottom: 4 }}>AI DIFFERENTIAL — LIVE</div>
+            {["Anti-NMDA Receptor Encephalitis", "Bickerstaff Brainstem Encephalitis", "Autoimmune Encephalitis NOS"].map((d, i) => (
+              <div key={d} style={{ fontFamily: "var(--body)", fontSize: 11, color: i === 0 ? "#fff" : "rgba(255,255,255,0.5)", marginBottom: 3, display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: i === 0 ? "var(--teal)" : "rgba(255,255,255,0.2)", minWidth: 16 }}>{["98%", "92%", "71%"][i]}</span>
+                {d}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "rgba(255,255,255,0.35)", marginBottom: 10 }}>CSF analysis pending · MRI requested · Anti-NMDA panel ordered</div>
+
+          <div style={{ display: "flex", gap: 8 }}>
+            <button style={{ flex: 1, background: "var(--teal)", border: "none", color: "#fff", borderRadius: 8, padding: "9px", fontFamily: "var(--mono)", fontSize: 9, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" }}>OPEN CONSULT</button>
+            <button style={{ flex: 1, background: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.6)", borderRadius: 8, padding: "9px", fontFamily: "var(--mono)", fontSize: 9, letterSpacing: "0.08em", cursor: "pointer" }}>CONTRIBUTE</button>
+          </div>
+        </div>
+      </div>
+
+      {/* RECENTLY CRACKED */}
+      <div style={{ background: "var(--white)", border: "1px solid var(--border)", borderRadius: 14, overflow: "hidden" }}>
+        <div style={{ padding: "14px 16px 10px", borderBottom: "1px solid var(--border-warm)" }}>
+          <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--text)", letterSpacing: "0.1em", fontWeight: 700 }}>RECENTLY CRACKED</span>
+        </div>
+        {RECENT_RESOLVED.map((r, i) => (
+          <div key={r.id} style={{ padding: "12px 16px", borderBottom: "1px solid var(--border-warm)", animation: `fadeUp 0.4s ${i * 0.1}s ease both` }}>
+            <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--teal)", marginBottom: 4 }}>{r.id} · {r.city}</div>
+            <div style={{ fontFamily: "var(--serif)", fontSize: 15, fontStyle: "italic", color: "var(--text)", marginBottom: 6, lineHeight: 1.35 }}>{r.dx}</div>
+            <div style={{ background: "rgba(10,124,110,0.07)", borderLeft: "2px solid var(--teal)", padding: "7px 10px", borderRadius: "0 6px 6px 0", marginBottom: 6 }}>
+              <div style={{ fontFamily: "var(--mono)", fontSize: 7, color: "var(--teal)", letterSpacing: "0.1em", marginBottom: 2 }}>CRACKED BY</div>
+              <div style={{ fontSize: 10, color: "var(--text)", lineHeight: 1.5 }}>{r.pivot}</div>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--muted)" }}>{r.dr}</span>
+              <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--teal)" }}>{r.days} days</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* ── BOTTOM ROW: Stats + Trending Clusters + Specialists ── */}
+    <div style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 16, alignItems: "start" }}>
+
+      {/* GLOBAL STATS — monumental */}
+      <div style={{ background: "var(--navy)", borderRadius: 14, padding: "20px 24px", minWidth: 220 }}>
+        <div style={{ fontFamily: "var(--mono)", fontSize: 7, color: "rgba(255,255,255,0.25)", letterSpacing: "0.14em", marginBottom: 20 }}>PLATFORM IMPACT</div>
+        {[
+          { val: "4.2", unit: "DAYS", label: "AVG. DX TIME", delta: "−0.8 days", up: true },
+          { val: "14,202", unit: "", label: "CASES MATCHED", delta: "+12% this week", up: true },
+          { val: "71%", unit: "", label: "RESOLUTION RATE", delta: "+3% vs last mo.", up: true },
+        ].map((s, i) => (
+          <div key={s.label} style={{ marginBottom: i < 2 ? 18 : 0, paddingBottom: i < 2 ? 18 : 0, borderBottom: i < 2 ? "1px solid rgba(255,255,255,0.05)" : "none" }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
+              <span style={{ fontFamily: "var(--serif)", fontSize: 34, color: "#fff", lineHeight: 1 }}>{s.val}</span>
+              {s.unit && <span style={{ fontFamily: "var(--mono)", fontSize: 9, color: "rgba(255,255,255,0.3)", letterSpacing: "0.08em" }}>{s.unit}</span>}
+            </div>
+            <div style={{ fontFamily: "var(--mono)", fontSize: 7, color: "rgba(255,255,255,0.3)", letterSpacing: "0.1em", marginTop: 3 }}>{s.label}</div>
+            <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--teal)", marginTop: 3, animation: "breathe 3s infinite" }}>↑ {s.delta}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* TRENDING CLUSTERS */}
+      <div style={{ background: "var(--white)", border: "1px solid var(--border)", borderRadius: 14, padding: "16px", borderTop: "1px solid rgba(10,124,110,0.2)" }}>
+        <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--text)", letterSpacing: "0.1em", fontWeight: 700, marginBottom: 14 }}>TRENDING CLINICAL CLUSTERS</div>
+        {[
+          { id: "V-81", name: "Dengue Variant B", count: 1248, pct: 100, delta: "+12%", geography: "SE Asia · Lat Am" },
+          { id: "CLUSTER_X", name: "Unknown Respiratory Syndrome", count: 412, pct: 33, delta: "+4%", geography: "East Africa · South Asia" },
+          { id: "L-04", name: "Lyme-like Vector Disease", count: 892, pct: 71, delta: "0%", geography: "Northern Europe · N. America" },
+          { id: "NE-09", name: "Paediatric Encephalitis Cluster", count: 234, pct: 19, delta: "+28%", geography: "Sub-Saharan Africa" },
+        ].map((v, i) => (
+          <div key={v.id} style={{ marginBottom: i < 3 ? 14 : 0, animation: `fadeUp 0.4s ${i * 0.1}s ease both` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
+              <div>
+                <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--muted)", marginRight: 8 }}>VECTOR {v.id}</span>
+                <span style={{ fontFamily: "var(--body)", fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{v.name}</span>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontFamily: "var(--serif)", fontSize: 22, color: "var(--text)", lineHeight: 1 }}>{v.count.toLocaleString()}</div>
+                <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: v.delta.startsWith("+") ? "var(--teal)" : "var(--muted)" }}>{v.delta}</div>
+              </div>
+            </div>
+            <div style={{ height: 2, background: "var(--border)", borderRadius: 1, marginBottom: 4 }}>
+              <div style={{ height: "100%", width: `${v.pct}%`, background: "var(--teal)", borderRadius: 1, transition: "width 1s ease" }} />
+            </div>
+            <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--muted)" }}>{v.geography}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* ACTIVE SPECIALISTS */}
+      <div style={{ background: "var(--white)", border: "1px solid var(--border)", borderRadius: 14, padding: "16px", minWidth: 210 }}>
+        <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--text)", letterSpacing: "0.1em", fontWeight: 700, marginBottom: 14 }}>SPECIALISTS ONLINE</div>
+        {[
+          { initials: "PJ", name: "Dr. Park Junho", spec: "Neurology", country: "🇯🇵", tier: "Fellow of Syndex", active: true },
+          { initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "🇮🇹", tier: "Fellow of Syndex", active: true },
+          { initials: "AB", name: "Dr. Amina Bello", spec: "Infectious Dis.", country: "🇳🇬", tier: "Consultant", active: true },
+          { initials: "KN", name: "Dr. Karim Nasser", spec: "Rheumatology", country: "🇪🇬", tier: "Consultant", active: false },
+          { initials: "SC", name: "Dr. Sofia Chen", spec: "Haematology", country: "🇨🇳", tier: "Attending", active: true },
+        ].map((s, i) => (
+          <div key={s.name} style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: i < 4 ? 12 : 0, animation: `slideIn 0.3s ${i * 0.08}s ease both` }}>
+            <div style={{ position: "relative", flexShrink: 0 }}>
+              <div style={{ width: 34, height: 34, borderRadius: "50%", background: "var(--navy)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--mono)", fontSize: 10, fontWeight: 700, color: "var(--teal)" }}>{s.initials}</div>
+              {s.active && <div style={{ position: "absolute", bottom: 1, right: 1, width: 7, height: 7, borderRadius: "50%", background: "var(--teal)", border: "1.5px solid var(--white)" }} />}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 5 }}>
+                {s.name} <span style={{ fontSize: 11 }}>{s.country}</span>
+              </div>
+              <div style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--muted)", marginTop: 1 }}>{s.spec}</div>
+            </div>
+          </div>
+        ))}
+        <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border-warm)", display: "flex", justifyContent: "space-between" }}>
+          <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--muted)" }}>847 ONLINE GLOBALLY</span>
+          <span style={{ fontFamily: "var(--mono)", fontSize: 8, color: "var(--teal)", cursor: "pointer" }}>VIEW ALL →</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+```
+
+);
+}
