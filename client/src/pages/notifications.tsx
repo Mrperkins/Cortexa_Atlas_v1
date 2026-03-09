@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
@@ -183,47 +184,62 @@ export default function Notifications() {
   const { data: alerts = [] } = useQuery<Alert[]>({ queryKey: ["/api/alerts"] });
   const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
 
-  const activityNotifs = [
-    {
-      id: "N-001",
-      type: "outcome",
-      typeLabel: "OUTCOME CONFIRMED",
-      typeLabelColor: G.green,
-      title: "Outcome Submitted -- SY-9284",
-      subtitle: "Wilson Disease confirmed -- +1,000 pts awarded",
-      subtitleColor: G.green,
-      ago: "3h ago",
-      bg: G.greenBg,
-      icon: <CheckCircle size={18} color={G.green} />,
-      borderColor: `${G.green}30`,
-    },
-    {
-      id: "N-002",
-      type: "tier",
-      typeLabel: "TIER PROMOTION",
-      typeLabelColor: G.gold,
-      title: "Tier Promotion Available",
-      subtitle: "10+ consults reached -- Consultant tier unlocked",
-      subtitleColor: G.gold,
-      ago: "1d ago",
-      bg: `${G.gold}18`,
-      icon: <Trophy size={18} color={G.gold} />,
-      borderColor: `${G.gold}40`,
-    },
-    {
-      id: "N-003",
-      type: "study",
-      typeLabel: "NEW CASE STUDY",
-      typeLabelColor: G.teal,
-      title: "New Case Study Published",
-      subtitle: "PFAPA Syndrome in Adult -- Dr. Al-Rashidi, Saudi Arabia",
-      subtitleColor: G.teal,
-      ago: "2d ago",
-      bg: `${G.teal}15`,
-      icon: <BookOpen size={18} color={G.teal} />,
-      borderColor: G.border,
-    },
-  ];
+  const activityNotifs = useMemo(() => {
+      const items: { id: string; type: string; typeLabel: string; typeLabelColor: string; title: string; subtitle: string; subtitleColor: string; ago: string; bg: string; icon: React.ReactNode; borderColor: string }[] = [];
+
+      const resolvedCases = cases.filter(c => c.resolved && c.dx).slice(0, 3);
+      resolvedCases.forEach((c, i) => {
+        items.push({
+          id: `N-out-${c.id}`,
+          type: "outcome",
+          typeLabel: "OUTCOME CONFIRMED",
+          typeLabelColor: G.green,
+          title: `Outcome Submitted -- ${c.id}`,
+          subtitle: `${c.dx} confirmed${c.crackedBy ? ` -- ${c.crackedBy}` : ""}`,
+          subtitleColor: G.green,
+          ago: c.dxDate || "recently",
+          bg: G.greenBg,
+          icon: <CheckCircle size={18} color={G.green} />,
+          borderColor: `${G.green}30`,
+        });
+      });
+
+      const recentImports = cases.filter(c => c.source).slice(0, 3);
+      recentImports.forEach(c => {
+        items.push({
+          id: `N-imp-${c.id}`,
+          type: "study",
+          typeLabel: "CASE IMPORTED",
+          typeLabelColor: G.teal,
+          title: `New case from ${c.source || "PubMed"}`,
+          subtitle: `${c.id} -- ${c.symptoms?.split(",")[0]} -- ${c.country}`,
+          subtitleColor: G.teal,
+          ago: "imported",
+          bg: `${G.teal}15`,
+          icon: <BookOpen size={18} color={G.teal} />,
+          borderColor: G.border,
+        });
+      });
+
+      const matchAlerts = alerts.filter(a => a.type === "match" && a.conf).slice(0, 2);
+      matchAlerts.forEach(a => {
+        items.push({
+          id: `N-match-${a.id}`,
+          type: "match",
+          typeLabel: "MATCH FOUND",
+          typeLabelColor: G.amber,
+          title: `Match alert -- ${a.caseId}`,
+          subtitle: `${a.conf}% confidence -- ${a.dx?.split(" -- ")[0] || "Pattern detected"}`,
+          subtitleColor: G.amber,
+          ago: a.ago || "recently",
+          bg: `${G.gold}18`,
+          icon: <Trophy size={18} color={G.gold} />,
+          borderColor: `${G.gold}40`,
+        });
+      });
+
+      return items.slice(0, 8);
+    }, [cases, alerts]);
 
   return (
     <div style={{ flex: 1, overflowY: "auto", paddingBottom: 80, background: G.bg }}>

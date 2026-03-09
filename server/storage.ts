@@ -160,26 +160,6 @@ const SEED_VECTORS: TrendingVector[] = [
   { code: "L-04", name: "Lyme-like Vector", count: "892", delta: "0%", up: false },
 ];
 
-const LEADERBOARD: Record<string, LeaderboardEntry[]> = {
-  diagnostic: [
-    { rank: 1, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "IT", pivots: 47, tier: 5, badge: "FELLOW OF SYNDEX" },
-    { rank: 2, initials: "AF", name: "Prof. Al-Fayed", spec: "Genetics", country: "SA", pivots: 41, tier: 5, badge: "FELLOW OF SYNDEX" },
-    { rank: 3, initials: "MT", name: "Dr. Marcus Thorne", spec: "Neurology", country: "DE", pivots: 38, tier: 4, badge: "CONSULTANT" },
-    { rank: 4, initials: "AB", name: "Dr. Amina Bello", spec: "Infectious Disease", country: "NG", pivots: 31, tier: 4, badge: "CONSULTANT" },
-    { rank: 5, initials: "SC", name: "Dr. Sarah Chen", spec: "Neurology", country: "SG", pivots: 28, tier: 4, badge: "CONSULTANT" },
-    { rank: 6, initials: "DS", name: "Dr. Dian Santoso", spec: "Tropical Medicine", country: "ID", pivots: 22, tier: 3, badge: "ATTENDING" },
-  ],
-  responder: [
-    { rank: 1, initials: "SC", name: "Dr. Sarah Chen", spec: "Neurology", country: "SG", metric: "4.1m avg", tier: 4 },
-    { rank: 2, initials: "MT", name: "Dr. Marcus Thorne", spec: "Neurology", country: "DE", metric: "6.8m avg", tier: 4 },
-    { rank: 3, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "IT", metric: "9.2m avg", tier: 5 },
-  ],
-  regional: [
-    { rank: 1, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "IT", metric: "47 pivots", region: "Europe", tier: 5 },
-    { rank: 2, initials: "AB", name: "Dr. Amina Bello", spec: "Infectious Disease", country: "NG", metric: "31 pivots", region: "Africa", tier: 4 },
-    { rank: 3, initials: "DS", name: "Dr. Dian Santoso", spec: "Tropical Medicine", country: "ID", metric: "22 pivots", region: "E. Asia", tier: 3 },
-  ],
-};
 
 function caseRowToCase(row: typeof casesTable.$inferSelect): Case {
   return {
@@ -433,7 +413,44 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getLeaderboard(type: string): Promise<LeaderboardEntry[]> {
-    return LEADERBOARD[type] || [];
+    const specs = await db.select().from(specialistsTable);
+    const clinicians = specs.map(specialistRowToClinician);
+
+    const regionMap: Record<string, string> = {
+      SG: "Asia-Pacific", ID: "Asia-Pacific", JP: "Asia-Pacific", KR: "Asia-Pacific", IN: "Asia-Pacific",
+      DE: "Europe", IT: "Europe", GB: "Europe", FR: "Europe",
+      NG: "Africa", KE: "Africa", ZA: "Africa", GH: "Africa",
+      US: "Americas", BR: "Americas", MX: "Americas",
+      SA: "Middle East", EG: "Middle East", PK: "Middle East",
+    };
+
+    if (type === "diagnostic") {
+      return clinicians
+        .sort((a, b) => b.pivots - a.pivots)
+        .map((c, i) => ({
+          rank: i + 1, initials: c.initials, name: c.name, spec: c.specialty,
+          country: c.countryFlag, pivots: c.pivots, tier: c.tier, badge: c.badge,
+        }));
+    }
+    if (type === "responder") {
+      return clinicians
+        .filter(c => c.responseTime)
+        .sort((a, b) => parseFloat(a.responseTime || "999") - parseFloat(b.responseTime || "999"))
+        .map((c, i) => ({
+          rank: i + 1, initials: c.initials, name: c.name, spec: c.specialty,
+          country: c.countryFlag, metric: c.responseTime || "--", tier: c.tier,
+        }));
+    }
+    if (type === "regional") {
+      return clinicians
+        .sort((a, b) => b.pivots - a.pivots)
+        .map((c, i) => ({
+          rank: i + 1, initials: c.initials, name: c.name, spec: c.specialty,
+          country: c.countryFlag, metric: `${c.pivots} pivots`,
+          region: regionMap[c.countryFlag] || "Other", tier: c.tier,
+        }));
+    }
+    return [];
   }
 
   async getVectors(): Promise<TrendingVector[]> {
@@ -459,45 +476,70 @@ export class DatabaseStorage implements IStorage {
       avgResponseTime: clinician?.responseTime || "~20m avg",
       totalPoints: clinician?.reputationScore || 0,
       consultSessions: casesContributed.length,
-      seenThisFlags: 2,
+      seenThisFlags: allCases.filter(c => c.experts.includes(userId) && !c.resolved).length,
       openCasesActive: openCases.length,
     };
 
-    const activity: ActivityItem[] = [
-      { id: "a1", type: "contributed", title: "Specialist routed to SY-4412", subtitle: "Progressive ataxia, Visual auras -- Singapore", caseId: "SY-4412", timestamp: "Oct 24, 2023", points: 200 },
-      { id: "a2", type: "consult", title: "Consult session on SY-1055", subtitle: "FMF differential discussed -- Cairo, Egypt", caseId: "SY-1055", timestamp: "Nov 3, 2023", points: 400 },
-      { id: "a3", type: "contributed", title: "Contributed to SY-7701", subtitle: "MDR-TB cluster analysis -- Lagos, Nigeria", caseId: "SY-7701", timestamp: "Sep 15, 2023", points: 200 },
-      { id: "a4", type: "contributed", title: "Specialist routed to SY-8842", subtitle: "Heavy metal cluster investigation -- Brazil", caseId: "SY-8842", timestamp: "Nov 1, 2023", points: 200 },
-      { id: "a5", type: "seen_this", title: "Flagged pattern on SY-4412", subtitle: "Similar ataxia presentation recognised from prior case", caseId: "SY-4412", timestamp: "Oct 25, 2023", points: 350 },
-      { id: "a6", type: "consult", title: "Fastest responder -- SY-4412", subtitle: "Response time: 4.1 minutes", caseId: "SY-4412", timestamp: "Oct 24, 2023", points: 400 },
-      { id: "a7", type: "joined", title: "Joined Syndex Health", subtitle: "Account verified -- Neurology, Singapore", timestamp: "Aug 1, 2023" },
-    ];
+    const activity: ActivityItem[] = [];
+    casesContributed.slice(0, 4).forEach((c, i) => {
+      activity.push({
+        id: `a-contrib-${i}`,
+        type: "contributed",
+        title: `Specialist routed to ${c.id}`,
+        subtitle: `${c.symptoms.split(",")[0]} -- ${c.country}`,
+        caseId: c.id,
+        timestamp: c.dxDate || "Recently",
+        points: 200,
+      });
+    });
+    casesCracked.slice(0, 2).forEach((c, i) => {
+      activity.push({
+        id: `a-cracked-${i}`,
+        type: "consult",
+        title: `Resolved ${c.id}`,
+        subtitle: `${c.dx || "Diagnosis confirmed"} -- ${c.country}`,
+        caseId: c.id,
+        timestamp: c.dxDate || "Recently",
+        points: 800,
+      });
+    });
+    activity.push({
+      id: "a-joined",
+      type: "joined",
+      title: "Joined Syndex Health",
+      subtitle: `Account verified -- ${clinician?.specialty || "Specialist"}, ${clinician?.country || "Global"}`,
+      timestamp: "Aug 1, 2023",
+    });
 
+    const countriesContributed = new Set(casesContributed.map(c => c.country)).size;
     const achievements: Achievement[] = [
-      { id: "ach1", name: "First Responder", description: "Responded to first case within 5 minutes", unlocked: true, category: "speed" },
-      { id: "ach2", name: "10 Consults", description: "Participated in 10 clinical consultations", unlocked: true, category: "collaboration" },
-      { id: "ach3", name: "Global Contributor", description: "Contributed to cases across 3+ countries", unlocked: true, category: "milestone" },
-      { id: "ach4", name: "Speed Demon", description: "#1 fastest average response time", unlocked: true, category: "speed" },
-      { id: "ach5", name: "Pivot Finder", description: "Confirmed 5 diagnostic pivots", unlocked: true, category: "diagnostic" },
-      { id: "ach6", name: "Case Cracker", description: "Directly resolved a case as lead specialist", unlocked: false, category: "diagnostic" },
-      { id: "ach7", name: "Published Scholar", description: "Authored a published case study", unlocked: false, category: "milestone" },
+      { id: "ach1", name: "First Responder", description: "Responded to first case within 5 minutes", unlocked: casesContributed.length > 0, category: "speed" },
+      { id: "ach2", name: "10 Consults", description: "Participated in 10 clinical consultations", unlocked: casesContributed.length >= 10, category: "collaboration" },
+      { id: "ach3", name: "Global Contributor", description: "Contributed to cases across 3+ countries", unlocked: countriesContributed >= 3, category: "milestone" },
+      { id: "ach4", name: "Speed Demon", description: "#1 fastest average response time", unlocked: clinician?.responseTime !== undefined, category: "speed" },
+      { id: "ach5", name: "Pivot Finder", description: "Confirmed 5 diagnostic pivots", unlocked: (clinician?.pivots || 0) >= 5, category: "diagnostic" },
+      { id: "ach6", name: "Case Cracker", description: "Directly resolved a case as lead specialist", unlocked: casesCracked.length > 0, category: "diagnostic" },
+      { id: "ach7", name: "Published Scholar", description: "Authored a published case study", unlocked: caseStudiesAuthored.length > 0, category: "milestone" },
       { id: "ach8", name: "Mentor", description: "Guided 10 residents through consultations", unlocked: false, category: "collaboration" },
-      { id: "ach9", name: "100 Pivots", description: "Contributed to 100 diagnostic pivots", unlocked: false, category: "diagnostic" },
-      { id: "ach10", name: "Fellow Nominee", description: "Nominated for Fellow of Syndex by 5 Consultants", unlocked: false, category: "milestone" },
+      { id: "ach9", name: "100 Pivots", description: "Contributed to 100 diagnostic pivots", unlocked: (clinician?.pivots || 0) >= 100, category: "diagnostic" },
+      { id: "ach10", name: "Fellow Nominee", description: "Nominated for Fellow of Syndex by 5 Consultants", unlocked: (clinician?.tier || 0) >= 5, category: "milestone" },
     ];
 
+    const pivotCount = clinician?.pivots || 0;
     const pointsBreakdown: PointBreakdown[] = [
       { source: "Case contributions", pointsPerAction: 200, count: casesContributed.length, total: casesContributed.length * 200 },
-      { source: "Consult responses (<4h)", pointsPerAction: 400, count: 12, total: 4800 },
-      { source: "Confirmed pivots", pointsPerAction: 800, count: 3, total: 2400 },
-      { source: "\"I've Seen This\" connections", pointsPerAction: 350, count: 2, total: 700 },
-      { source: "Outcome loops closed", pointsPerAction: 1000, count: 1, total: 1000 },
+      { source: "Consult responses (<4h)", pointsPerAction: 400, count: casesContributed.length, total: casesContributed.length * 400 },
+      { source: "Confirmed pivots", pointsPerAction: 800, count: pivotCount, total: pivotCount * 800 },
+      { source: "Cases cracked", pointsPerAction: 1000, count: casesCracked.length, total: casesCracked.length * 1000 },
       { source: "Case submissions", pointsPerAction: 500, count: 0, total: 0 },
     ];
 
-    const diagnosticRank = LEADERBOARD.diagnostic?.find(e => e.initials === userId)?.rank;
-    const responderRank = LEADERBOARD.responder?.find(e => e.initials === userId)?.rank;
-    const regionalRank = LEADERBOARD.regional?.find(e => e.initials === userId)?.rank;
+    const diagnosticBoard = await this.getLeaderboard("diagnostic");
+    const responderBoard = await this.getLeaderboard("responder");
+    const regionalBoard = await this.getLeaderboard("regional");
+    const diagnosticRank = diagnosticBoard.find(e => e.initials === userId)?.rank;
+    const responderRank = responderBoard.find(e => e.initials === userId)?.rank;
+    const regionalRank = regionalBoard.find(e => e.initials === userId)?.rank;
 
     return {
       clinician,
@@ -511,9 +553,9 @@ export class DatabaseStorage implements IStorage {
       pointsBreakdown,
       memberSince: "August 2023",
       nextTier: {
-        name: "Fellow of Syndex",
-        requirement: "Top 2% globally + peer-nominated by 5 Consultants",
-        progress: 68,
+        name: (clinician?.tier || 0) >= 5 ? "Founding Fellow" : (clinician?.tier || 0) >= 4 ? "Fellow of Syndex" : "Consultant",
+        requirement: (clinician?.tier || 0) >= 5 ? "First 100 clinicians, permanent" : (clinician?.tier || 0) >= 4 ? "Top 2% globally + peer-nominated by 5 Consultants" : "Top 15% in specialty, 10+ consults",
+        progress: Math.min(100, Math.round(((clinician?.pivots || 0) / 50) * 100)),
       },
       leaderboardRanks: {
         diagnostic: diagnosticRank,

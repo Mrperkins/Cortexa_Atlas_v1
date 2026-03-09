@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema } from "@shared/schema";
 import type { Case, CaseStudy } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
+import { generateCaseAlerts } from "./matching";
 
 const anthropic = new Anthropic({
   apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
@@ -63,6 +64,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         followUp: data.followUp || null,
       };
       await storage.addCase(newCase);
+      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       res.json({ id: newId, case: newCase });
     } catch (e: any) {
       res.status(400).json({ message: e.message });
@@ -105,6 +107,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         outcome: "Resolved via outcome loop",
       });
       if (!updated) return res.status(404).json({ message: "Case not found" });
+      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       res.json(updated);
     } catch (e: any) {
       res.status(400).json({ message: e.message });
@@ -406,6 +409,7 @@ Return ONLY this JSON structure (no markdown):
 
       const allCases = await storage.getCases();
       const allStudies = await storage.getCaseStudies();
+      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       res.json({ imported, count: imported.length, totalCases: allCases.length, totalStudies: allStudies.length });
     } catch (e: any) {
       console.error("Import error:", e);

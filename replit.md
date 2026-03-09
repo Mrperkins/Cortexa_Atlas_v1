@@ -70,8 +70,9 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 ## Key Files
 - `shared/schema.ts` — Types and Zod schemas (Case, Alert, CaseStudy, Clinician, etc.)
 - `server/db.ts` — Drizzle + pg pool connection using DATABASE_URL
-- `server/storage.ts` — DatabaseStorage with async IStorage interface, seed data, and all CRUD methods
-- `server/routes.ts` — 20+ async API routes with Claude AI integration (includes 6 sourcer routes: PubMed + Europe PMC)
+- `server/matching.ts` — Case-matching engine: generateCaseAlerts() computes pairwise tag overlap + dx similarity, generates match/cold_sweep alerts (SYN-A-XXX IDs), auto-runs at startup and after import/submit/outcome, 15s debounce, caps at 25 diverse alerts
+- `server/storage.ts` — DatabaseStorage with async IStorage interface, seed data, and all CRUD methods. Leaderboard derived from specialists table (no hardcoded data). Profile activity/achievements/points computed from real case contributions.
+- `server/routes.ts` — 20+ async API routes with Claude AI integration (includes 6 sourcer routes: PubMed + Europe PMC). generateCaseAlerts() triggered on import/submit/outcome.
 - `client/src/App.tsx` — Router with SVG bottom navigation (hides on form screens). Dashboard and Sourcer bypass 480px container for full-width rendering.
 - `client/src/lib/constants.ts` — Brand colors, fonts, tier system
 - `client/src/components/syndex-ui.tsx` — Shared UI components (Dot, Pill, Avatar, TierBadge, SyndexLogo, SectionLabel, Spinner)
