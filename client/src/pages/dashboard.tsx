@@ -164,18 +164,35 @@ export default function Dashboard() {
         </button>
       </div>
 
-      <div style={{ padding: "10px 18px 0" }}>
+      <div style={{ padding: "10px 18px 0", display: "flex", gap: 8 }}>
         <button
           data-testid="button-case-studies"
           onClick={() => navigate("/case-studies")}
-          style={{ width: "100%", background: G.white, border: `1px solid ${G.border}`, color: G.text, borderRadius: 10, padding: "11px 14px", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.07em", transition: "all 0.15s" }}
+          style={{ flex: 1, background: G.white, border: `1px solid ${G.border}`, color: G.text, borderRadius: 10, padding: "11px 14px", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.07em", transition: "all 0.15s" }}
         >
           <span style={{ fontSize: 16 }}>◫</span>
           <div style={{ textAlign: "left" }}>
-            <div>Case Study Library</div>
-            <div style={{ fontSize: 9, color: G.muted, fontWeight: 400, marginTop: 1 }}>Browse resolved cases with diagnostic pivots</div>
+            <div>Case Studies</div>
+            <div style={{ fontSize: 9, color: G.muted, fontWeight: 400, marginTop: 1 }}>Browse diagnostic pivots</div>
           </div>
           <span style={{ marginLeft: "auto", color: G.muted }}>›</span>
+        </button>
+        <button
+          data-testid="button-case-sourcer"
+          onClick={() => navigate("/sourcer")}
+          style={{ background: G.navy, border: `1px solid ${G.teal}40`, color: G.teal, borderRadius: 10, padding: "11px 14px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.07em", transition: "all 0.15s", minWidth: 120 }}
+        >
+          <svg viewBox="0 0 22 22" width="16" height="16">
+            <circle cx="11" cy="5" r="2" fill={G.teal} />
+            <circle cx="4" cy="17" r="2" fill={G.blue} />
+            <circle cx="18" cy="17" r="2" fill={G.cyan} />
+            <line x1="11" y1="7" x2="4" y2="15" stroke={G.teal} strokeWidth="1" />
+            <line x1="11" y1="7" x2="18" y2="15" stroke={G.teal} strokeWidth="1" />
+          </svg>
+          <div style={{ textAlign: "left" }}>
+            <div>Sourcer</div>
+            <div style={{ fontSize: 9, color: G.muted, fontWeight: 400, marginTop: 1 }}>PubMed import</div>
+          </div>
         </button>
       </div>
 

@@ -52,6 +52,12 @@ export interface Case {
   aiNote?: string | null;
   experts: string[];
   timeline: CaseTimeline[];
+  source?: string;
+  pmid?: string;
+  sourceUrl?: string;
+  sourceAuthors?: string;
+  sourceJournal?: string;
+  sourcePubDate?: string;
 }
 
 export interface Alert {
@@ -78,6 +84,9 @@ export interface CaseStudy {
   date: string;
   emoji: string;
   tags: string[];
+  source?: string;
+  pmid?: string;
+  sourceUrl?: string;
 }
 
 export interface LeaderboardEntry {

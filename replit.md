@@ -40,6 +40,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | `/annotate/:id` | Image Annotator | Canvas with modality-specific backgrounds, click-to-place markers, AI findings overlay |
 | `/case-studies` | Case Study Library | Filter pills, card layout with diagnostic pivot, detail view with hero card |
 | `/profile` | User Profile | Personal dashboard: header with tier/reputation, stats grid, contribution tabs, activity feed, achievements, points breakdown, tier ladder |
+| `/sourcer` | PubMed Case Sourcer | Full-width desktop admin tool: search PubMed, extract cases via Claude AI, import to MemStorage. Renders outside 480px mobile container. |
 
 ## API Endpoints
 | Method | Path | Description |
@@ -58,14 +59,19 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | POST | `/api/image-analysis` | AI image findings |
 | POST | `/api/pivot-suggestions` | AI pivot analysis for outcome loop |
 | GET | `/api/profile` | Current user profile with stats, contributions, activity, achievements, points |
+| GET | `/api/sourcer/search` | Proxy PubMed search with query and maxResults params |
+| GET | `/api/sourcer/abstract/:pmid` | Fetch abstract text for a PubMed article |
+| POST | `/api/sourcer/extract` | Claude AI extraction of structured case data from article |
+| POST | `/api/sourcer/import` | Import extracted cases into MemStorage (max 20 per batch) |
 
 ## Key Files
 - `shared/schema.ts` — Types and Zod schemas (Case, Alert, CaseStudy, Clinician, etc.)
 - `server/storage.ts` — MemStorage with all mock clinical data (6 cases, 5 alerts, 6 case studies, 4 specialists)
-- `server/routes.ts` — 14 API routes with Claude AI integration
+- `server/routes.ts` — 18 API routes with Claude AI integration (includes 4 sourcer routes)
 - `client/src/App.tsx` — Router with SVG bottom navigation (hides on form screens)
 - `client/src/lib/constants.ts` — Brand colors, fonts, tier system
 - `client/src/components/syndex-ui.tsx` — Shared UI components (Dot, Pill, Avatar, TierBadge, SyndexLogo, SectionLabel, Spinner)
+- `client/src/pages/case-sourcer.tsx` — PubMed Case Sourcer admin tool (full-width desktop)
 - `client/src/index.css` — Syndex-themed CSS variables
 
 ## Design Constraints

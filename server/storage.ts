@@ -186,6 +186,7 @@ export interface IStorage {
   updateCase(id: string, updates: Partial<Case>): Case | undefined;
   getAlerts(): Alert[];
   getCaseStudies(): CaseStudy[];
+  addCaseStudy(cs: CaseStudy): CaseStudy;
   getSpecialists(): Clinician[];
   getLeaderboard(type: string): LeaderboardEntry[];
   getVectors(): TrendingVector[];
@@ -229,6 +230,10 @@ export class MemStorage implements IStorage {
 
   getAlerts(): Alert[] { return this.alerts; }
   getCaseStudies(): CaseStudy[] { return this.caseStudies; }
+  addCaseStudy(cs: CaseStudy): CaseStudy {
+    this.caseStudies.unshift(cs);
+    return cs;
+  }
   getSpecialists(): Clinician[] { return this.specialists; }
   getLeaderboard(type: string): LeaderboardEntry[] { return this.leaderboard[type] || []; }
   getVectors(): TrendingVector[] { return this.vectors; }

@@ -2,6 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema } from "@shared/schema";
+import type { Case, CaseStudy } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 
 const anthropic = new Anthropic({
@@ -190,6 +191,224 @@ Return ONLY valid JSON in this format:
     } catch (e: any) {
       console.error("Image analysis error:", e);
       res.status(500).json({ message: "Image analysis error" });
+    }
+  });
+
+  app.get("/api/sourcer/search", async (req, res) => {
+    try {
+      const query = req.query.query as string;
+      const maxResults = parseInt(req.query.maxResults as string) || 8;
+      if (!query) return res.status(400).json({ message: "query parameter required" });
+
+      const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+      const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(searchTerm)}&retmax=${maxResults}&retmode=json&sort=relevance`;
+      const searchRes = await fetch(searchUrl);
+      if (!searchRes.ok) return res.status(502).json({ message: "PubMed search unavailable" });
+      const searchData = await searchRes.json() as any;
+      const ids: string[] = searchData.esearchresult?.idlist || [];
+      if (!ids.length) return res.json([]);
+
+      const summaryUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`;
+      const summaryRes = await fetch(summaryUrl);
+      if (!summaryRes.ok) return res.status(502).json({ message: "PubMed summary unavailable" });
+      const summaryData = await summaryRes.json() as any;
+      const result = summaryData.result || {};
+
+      const articles = ids.map(id => {
+        const r = result[id];
+        if (!r) return null;
+        return {
+          pmid: id,
+          title: r.title || "",
+          authors: r.authors?.map((a: any) => a.name).slice(0, 3).join(", ") || "",
+          journal: r.fulljournalname || r.source || "",
+          pubDate: r.pubdate || "",
+          url: `https://pubmed.ncbi.nlm.nih.gov/${id}/`,
+        };
+      }).filter(Boolean);
+
+      res.json(articles);
+    } catch (e: any) {
+      console.error("PubMed search error:", e);
+      res.status(500).json({ message: "PubMed search error" });
+    }
+  });
+
+  app.get("/api/sourcer/abstract/:pmid", async (req, res) => {
+    try {
+      const { pmid } = req.params;
+      const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=${pmid}&rettype=abstract&retmode=text`;
+      const fetchRes = await fetch(url);
+      if (!fetchRes.ok) return res.status(502).json({ message: "PubMed abstract unavailable" });
+      const text = await fetchRes.text();
+      const match = text.match(/Abstract\n+([\s\S]+?)(?:\n\nPMID|\n\nCopyright|$)/i);
+      const abstract = match ? match[1].trim().slice(0, 2000) : text.slice(0, 1500);
+      res.json({ abstract });
+    } catch (e: any) {
+      console.error("Abstract fetch error:", e);
+      res.status(500).json({ message: "Abstract fetch error" });
+    }
+  });
+
+  const EXTRACTION_SYSTEM = `You are a clinical case extraction AI for the Syndex Health platform -- a global clinical intelligence network.
+
+Extract structured data from medical case reports to populate the Syndex case database.
+
+CRITICAL RULES:
+
+1. Return ONLY valid JSON -- no markdown, no preamble, no explanation
+2. Be clinically precise -- use exact medical terminology
+3. The "cracked" field is THE MOST IMPORTANT FIELD -- it must describe the specific test, finding, or clinical insight that confirmed the diagnosis. It should be a concrete sentence like "Serum ceruloplasmin <0.1 g/L ordered at 48h -- prompted by Kayser-Fleischer rings on slit-lamp" NOT a vague summary
+4. Differential items must be real diagnoses that were actually considered or ruled out
+5. Pearl must be a specific, actionable clinical teaching point
+6. If information is genuinely absent from the abstract, use null -- never fabricate clinical details
+7. Location should be the country/city mentioned in the case, not the authors' institution
+8. For "flag" use 2-letter ISO country code (e.g. "GB", "NG", "JP", "BR") -- NEVER use emoji flags
+9. For "emoji" use a 2-letter specialty abbreviation (e.g. "NR" for neuro, "ID" for infectious disease, "GN" for genetics, "RM" for rheumatology, "HM" for haematology, "ON" for oncology, "CD" for cardiology, "PD" for paediatrics, "PM" for pulmonology, "DM" for dermatology) -- NEVER use emoji characters`;
+
+  app.post("/api/sourcer/extract", async (req, res) => {
+    try {
+      const { article, specialty, region } = req.body;
+      if (!article?.title) return res.status(400).json({ message: "article with title required" });
+
+      const caseId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
+      const prompt = `Extract this case report into Syndex format JSON.
+
+ARTICLE:
+Title: ${article.title}
+Authors: ${article.authors || "Unknown"}
+Journal: ${article.journal || "Unknown"} (${article.pubDate || "Unknown"})
+Abstract: ${article.abstract || "(abstract not available -- infer from title)"}
+
+TARGET SPECIALTY: ${specialty || "General"}
+TARGET REGION: ${region || "Unknown"}
+
+Return ONLY this JSON structure (no markdown):
+{
+  "id": "${caseId}",
+  "title": "string -- clean descriptive title (not the journal title verbatim, rewrite clinically)",
+  "symptoms": "Symptom 1, Symptom 2, Symptom 3",
+  "tags": ["TAG1", "TAG2"],
+  "specialty": "${specialty || "General"}",
+  "loc": "City, Country (from case, not authors institution)",
+  "country": "Country name",
+  "flag": "XX (2-letter ISO country code, e.g. GB, NG, JP, BR)",
+  "resolved": true,
+  "dx": "Final confirmed diagnosis",
+  "cracked": "The SPECIFIC test, finding, or clinical insight that confirmed the diagnosis -- be concrete and precise, 1-2 sentences",
+  "crackedBy": "Dr. [First Author Last Name]",
+  "crackedBySpec": "${specialty || "General"} -- [Institution if mentioned]",
+  "diagnosisTime": null,
+  "keyMarker": "The key lab value, imaging finding, or test result that was definitive",
+  "response": "Treatment that worked (drug name + dose if available)",
+  "outcome": "Full recovery | Significant improvement | Partial improvement | Stabilised | Deceased",
+  "presentation": "2-3 sentence clinical narrative: age, sex, presenting complaint, timeline, key exam findings, what was tried",
+  "differential": [
+    {"num": "01", "name": "First diagnosis considered", "status": "ruled-out"},
+    {"num": "02", "name": "Second diagnosis considered", "status": "ruled-out"},
+    {"num": "03", "name": "Final confirmed diagnosis", "status": "final"}
+  ],
+  "pearl": "One specific actionable clinical teaching point from this case -- what should a clinician remember?",
+  "treatment": "Full treatment plan including drug, dose, duration if available",
+  "followUp": null,
+  "pivot": "Same as cracked -- 1-2 sentence description of the diagnostic pivot",
+  "authorSpec": "${specialty || "General"}",
+  "emoji": "XX (2-letter specialty abbreviation like NR, ID, GN, RM, HM, ON)"
+}`;
+
+      const reply = await callClaude(
+        [{ role: "user", content: prompt }],
+        EXTRACTION_SYSTEM,
+        1200,
+      );
+      const clean = reply.replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(clean);
+      parsed.source = "PubMed";
+      parsed.pmid = article.pmid;
+      parsed.sourceUrl = article.url;
+      parsed.sourceAuthors = article.authors;
+      parsed.sourceJournal = article.journal;
+      parsed.sourcePubDate = article.pubDate;
+      res.json(parsed);
+    } catch (e: any) {
+      console.error("Extraction error:", e);
+      res.status(500).json({ message: "Case extraction error" });
+    }
+  });
+
+  app.post("/api/sourcer/import", (req, res) => {
+    try {
+      const { cases } = req.body;
+      if (!Array.isArray(cases) || !cases.length) return res.status(400).json({ message: "cases array required" });
+      if (cases.length > 20) return res.status(400).json({ message: "Maximum 20 cases per import batch" });
+
+      const imported: string[] = [];
+      for (const c of cases) {
+        const existing = storage.getCase(c.id);
+        if (existing) continue;
+
+        const newCase: Case = {
+          id: c.id || `SY-${Math.floor(1000 + Math.random() * 9000)}`,
+          flag: c.flag || "XX",
+          loc: c.loc || "Unknown",
+          country: c.country || "Unknown",
+          symptoms: typeof c.symptoms === "string" ? c.symptoms : (c.symptoms || []).join(", "),
+          tags: c.tags || [],
+          resolved: c.resolved ?? true,
+          dx: c.dx || null,
+          cracked: c.cracked || null,
+          crackedBy: c.crackedBy || null,
+          crackedBySpec: c.crackedBySpec || null,
+          diagnosisTime: c.diagnosisTime || null,
+          dxDate: c.date || null,
+          keyMarker: c.keyMarker || null,
+          response: c.response || null,
+          differential: c.differential || [],
+          presentation: c.presentation || null,
+          pearl: c.pearl || null,
+          treatment: c.treatment || null,
+          outcome: c.outcome || null,
+          followUp: c.followUp || null,
+          experts: [],
+          timeline: [
+            { label: "Published", time: c.date || "Imported", done: true },
+            { label: "Imported to Syndex", time: new Date().toLocaleDateString(), done: true },
+          ],
+          source: "PubMed",
+          pmid: c.pmid || null,
+          sourceUrl: c.sourceUrl || null,
+          sourceAuthors: c.sourceAuthors || c.authors || null,
+          sourceJournal: c.sourceJournal || c.journal || null,
+          sourcePubDate: c.sourcePubDate || c.pubDate || null,
+        };
+        storage.addCase(newCase);
+        imported.push(newCase.id);
+
+        if (c.resolved && c.pivot) {
+          const study: CaseStudy = {
+            id: `CS-${Math.floor(1000 + Math.random() * 9000)}`,
+            flag: newCase.flag,
+            loc: newCase.loc,
+            specialty: c.specialty || "General",
+            title: c.title || newCase.symptoms,
+            pivot: c.pivot || c.cracked || "",
+            author: c.crackedBy || "Unknown",
+            authorSpec: c.authorSpec || c.crackedBySpec || c.specialty || "",
+            date: c.date || new Date().toLocaleDateString(),
+            emoji: c.emoji || "CS",
+            tags: c.tags || [],
+            source: "PubMed",
+            pmid: c.pmid || undefined,
+            sourceUrl: c.sourceUrl || undefined,
+          };
+          storage.addCaseStudy(study);
+        }
+      }
+
+      res.json({ imported, count: imported.length, totalCases: storage.getCases().length, totalStudies: storage.getCaseStudies().length });
+    } catch (e: any) {
+      console.error("Import error:", e);
+      res.status(500).json({ message: "Import error", error: e.message });
     }
   });
 }
