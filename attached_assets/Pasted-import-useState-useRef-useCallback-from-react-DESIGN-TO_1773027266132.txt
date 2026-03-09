@@ -1,0 +1,670 @@
+import { useState, useRef, useCallback } from “react”;
+
+// ── DESIGN TOKENS ─────────────────────────────────────────────────────────────
+const G = {
+bg: “#F4F1EC”, navy: “#0A1628”, teal: “#0A7C6E”, blue: “#1B4F8A”,
+cyan: “#2196A6”, gold: “#C9943A”, white: “#FFFFFF”, text: “#1A1A1A”,
+muted: “#9CA3AF”, border: “#E5E0D8”, warm: “#EDE9E1”,
+critical: “#DC2626”, amber: “#D97706”, green: “#16A34A”,
+greenBg: “#F0FDF4”, greenBorder: “#BBF7D0”,
+amberBg: “#FFFBEB”, amberBorder: “#FDE68A”,
+blueBg: “#EFF6FF”, blueBorder: “#BFDBFE”,
+serif: “‘Instrument Serif’, Georgia, serif”,
+mono: “‘DM Mono’, ‘Fira Code’, monospace”,
+body: “‘Lato’, system-ui, sans-serif”,
+};
+
+const STYLES = `@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Lato:wght@300;400;700&display=swap'); *{box-sizing:border-box;margin:0;padding:0;} body{background:${G.bg};font-family:${G.body};} @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}} @keyframes fadeIn{from{opacity:0}to{opacity:1}} @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}} @keyframes bounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}} @keyframes spin{to{transform:rotate(360deg)}} @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}} @keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}} input,textarea,select{font-family:${G.mono}!important;outline:none;} ::-webkit-scrollbar{width:4px;height:4px} ::-webkit-scrollbar-thumb{background:#D4CFC8;border-radius:2px} .card-hover:hover{border-color:rgba(10,124,110,0.35)!important;box-shadow:0 4px 24px rgba(10,22,40,0.08)!important;transform:translateY(-1px);} .btn-hover:hover{opacity:0.88;transform:translateY(-1px);} .btn-hover:active{transform:translateY(0);} .row-hover:hover{background:${G.warm}!important;}`;
+
+// ── SPECIALTY MAP ─────────────────────────────────────────────────────────────
+const SPECIALTIES = [
+“Rare Disease / Genetics”, “Neurology”, “Infectious Disease”,
+“Tropical Medicine”, “Rheumatology”, “Haematology”, “Oncology”,
+“Cardiology”, “Endocrinology”, “Gastroenterology”, “Paediatrics”,
+“Pulmonology”, “Nephrology”, “Dermatology”,
+];
+
+const REGIONS = [
+“Sub-Saharan Africa”, “North Africa / Middle East”, “South Asia”,
+“Southeast Asia”, “East Asia”, “Latin America”, “Eastern Europe”,
+“Western Europe”, “North America”, “Oceania”,
+];
+
+const SEARCH_PRESETS = [
+{ label: “Rare Disease — Africa”, query: “rare disease case report Nigeria Kenya Ethiopia South Africa”, specialty: “Rare Disease / Genetics”, region: “Sub-Saharan Africa” },
+{ label: “Neurology — Southeast Asia”, query: “neurological case report Vietnam Indonesia Philippines Thailand”, specialty: “Neurology”, region: “Southeast Asia” },
+{ label: “Tropical Infectious — Brazil”, query: “tropical infectious disease case report Brazil Colombia Peru”, specialty: “Tropical Medicine”, region: “Latin America” },
+{ label: “Rheumatology — Middle East”, query: “autoimmune rheumatology rare case report Saudi Arabia Egypt Iran”, specialty: “Rheumatology”, region: “North Africa / Middle East” },
+{ label: “Haematology — South Asia”, query: “haematology blood disorder rare case India Pakistan Bangladesh”, specialty: “Haematology”, region: “South Asia” },
+{ label: “Paediatrics — East Africa”, query: “pediatric rare disease case report East Africa Uganda Tanzania”, specialty: “Paediatrics”, region: “Sub-Saharan Africa” },
+{ label: “Genetics — Japan/Korea”, query: “genetic disorder rare syndrome case report Japan Korea”, specialty: “Rare Disease / Genetics”, region: “East Asia” },
+{ label: “Infectious — Eastern Europe”, query: “infectious disease zoonotic case report Poland Romania Turkey”, specialty: “Infectious Disease”, region: “Eastern Europe” },
+];
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const Mono = ({ children, color = G.teal, size = 9 }) => (
+<span style={{ fontFamily: G.mono, fontSize: size, color, letterSpacing: “0.08em”, fontWeight: 700 }}>{children}</span>
+);
+
+const Pill = ({ label, color = G.teal, small = true }) => (
+<span style={{ fontFamily: G.mono, fontSize: small ? 9 : 10, color, background: `${color}12`, border: `1px solid ${color}30`, borderRadius: 4, padding: small ? “2px 7px” : “3px 10px”, fontWeight: 700, letterSpacing: “0.07em”, whiteSpace: “nowrap” }}>{label}</span>
+);
+
+const Spinner = ({ color = G.teal, size = 6 }) => (
+
+  <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+    {[0, 1, 2].map(i => <div key={i} style={{ width: size, height: size, borderRadius: "50%", background: color, animation: `bounce 1.2s ${i * 0.2}s infinite` }} />)}
+  </div>
+);
+
+const SectionLbl = ({ text, icon, color = G.muted }) => (
+
+  <div style={{ fontFamily: G.mono, fontSize: 9, color, letterSpacing: "0.14em", fontWeight: 700, marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+    {icon && <span>{icon}</span>}{text}
+  </div>
+);
+
+const StatusBadge = ({ status }) => {
+const map = {
+idle: { label: “READY”, color: G.muted },
+searching: { label: “SEARCHING PUBMED”, color: G.cyan },
+extracting: { label: “AI EXTRACTING”, color: G.amber },
+done: { label: “COMPLETE”, color: G.green },
+error: { label: “ERROR”, color: G.critical },
+};
+const s = map[status] || map.idle;
+return <Pill label={s.label} color={s.color} />;
+};
+
+// ── CLAUDE API ────────────────────────────────────────────────────────────────
+async function callClaude(messages, system, maxTokens = 1000) {
+const res = await fetch(“https://api.anthropic.com/v1/messages”, {
+method: “POST”,
+headers: { “Content-Type”: “application/json” },
+body: JSON.stringify({ model: “claude-sonnet-4-20250514”, max_tokens: maxTokens, system, messages }),
+});
+const data = await res.json();
+return data.content?.map(b => b.text || “”).join(”\n”) || “Error.”;
+}
+
+// ── PUBMED SEARCH ─────────────────────────────────────────────────────────────
+async function searchPubMed(query, maxResults = 8) {
+const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(query + " case report[Publication Type]")}&retmax=${maxResults}&retmode=json&sort=relevance`;
+const searchRes = await fetch(searchUrl);
+const searchData = await searchRes.json();
+const ids = searchData.esearchresult?.idlist || [];
+if (!ids.length) return [];
+
+const summaryUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`;
+const summaryRes = await fetch(summaryUrl);
+const summaryData = await summaryRes.json();
+const result = summaryData.result || {};
+
+return ids.map(id => {
+const r = result[id];
+if (!r) return null;
+return {
+pmid: id,
+title: r.title || “”,
+authors: r.authors?.map(a => a.name).slice(0, 3).join(”, “) || “”,
+journal: r.fulljournalname || r.source || “”,
+pubDate: r.pubdate || “”,
+abstract: “”,
+url: `https://pubmed.ncbi.nlm.nih.gov/${id}/`,
+};
+}).filter(Boolean);
+}
+
+async function fetchAbstract(pmid) {
+try {
+const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=${pmid}&rettype=abstract&retmode=text`;
+const res = await fetch(url);
+const text = await res.text();
+// Extract abstract section
+const match = text.match(/Abstract\n+([\s\S]+?)(?:\n\nPMID|\n\nCopyright|$)/i);
+return match ? match[1].trim().slice(0, 2000) : text.slice(0, 1500);
+} catch {
+return “”;
+}
+}
+
+// ── EXTRACTION SYSTEM PROMPT ──────────────────────────────────────────────────
+const EXTRACTION_SYSTEM = `You are a clinical case extraction AI for the Syndex Health platform — a global clinical intelligence network.
+
+Extract structured data from medical case reports to populate the Syndex case database.
+
+CRITICAL RULES:
+
+1. Return ONLY valid JSON — no markdown, no preamble, no explanation
+1. Be clinically precise — use exact medical terminology
+1. The “cracked” field is THE MOST IMPORTANT FIELD — it must describe the specific test, finding, or clinical insight that confirmed the diagnosis. It should be a concrete sentence like “Serum ceruloplasmin <0.1 g/L ordered at 48h — prompted by Kayser-Fleischer rings on slit-lamp” NOT a vague summary
+1. Differential items must be real diagnoses that were actually considered or ruled out
+1. Pearl must be a specific, actionable clinical teaching point
+1. If information is genuinely absent from the abstract, use null — never fabricate clinical details
+1. Location should be the country/city mentioned in the case, not the authors’ institution`;
+
+function buildExtractionPrompt(article, specialty, region) {
+return `Extract this case report into Syndex format JSON.
+
+ARTICLE:
+Title: ${article.title}
+Authors: ${article.authors}
+Journal: ${article.journal} (${article.pubDate})
+Abstract: ${article.abstract || “(abstract not available — infer from title)”}
+
+TARGET SPECIALTY: ${specialty}
+TARGET REGION: ${region}
+
+Return ONLY this JSON structure (no markdown):
+{
+“id”: “CS-${Math.floor(1000 + Math.random() * 9000)}”,
+“title”: “string — clean descriptive title (not the journal title verbatim, rewrite clinically)”,
+“symptoms”: [“string”, “string”, “string”],
+“tags”: [“string”, “string”],
+“specialty”: “${specialty}”,
+“loc”: “City, Country (from case, not authors institution)”,
+“country”: “Country name”,
+“flag”: “🏳 (correct flag emoji for the country)”,
+“resolved”: true,
+“dx”: “Final confirmed diagnosis”,
+“cracked”: “The SPECIFIC test, finding, or clinical insight that confirmed the diagnosis — be concrete and precise, 1-2 sentences”,
+“crackedBy”: “Dr. [First Author Last Name]”,
+“crackedBySpec”: “${specialty} · [Institution if mentioned]”,
+“diagnosisTime”: null,
+“keyMarker”: “The key lab value, imaging finding, or test result that was definitive”,
+“response”: “Treatment that worked (drug name + dose if available)”,
+“outcome”: “Full recovery | Significant improvement | Partial improvement | Stabilised | Deceased”,
+“presentation”: “2-3 sentence clinical narrative: age, sex, presenting complaint, timeline, key exam findings, what was tried”,
+“differential”: [
+{“num”: “01”, “name”: “First diagnosis considered”, “status”: “ruled-out”},
+{“num”: “02”, “name”: “Second diagnosis considered”, “status”: “ruled-out”},
+{“num”: “03”, “name”: “Final confirmed diagnosis”, “status”: “final”}
+],
+“pearl”: “One specific actionable clinical teaching point from this case — what should a clinician remember?”,
+“treatment”: “Full treatment plan including drug, dose, duration if available”,
+“followUp”: null,
+“source”: “PubMed”,
+“pmid”: “${article.pmid}”,
+“sourceUrl”: “${article.url}”,
+“authors”: “${article.authors}”,
+“journal”: “${article.journal}”,
+“pubDate”: “${article.pubDate}”,
+“date”: “${article.pubDate}”,
+“pivot”: “Same as cracked — 1-2 sentence description of the diagnostic pivot for the Case Study Library card”,
+“authorSpec”: “${specialty}”,
+“emoji”: “One relevant emoji (🧠 for neuro, 🦠 for infectious, 🧬 for genetics, etc.)”
+}`;
+}
+
+// ── MAIN APP ──────────────────────────────────────────────────────────────────
+export default function SyndexCaseSourcer() {
+const [query, setQuery] = useState(””);
+const [specialty, setSpecialty] = useState(SPECIALTIES[0]);
+const [region, setRegion] = useState(REGIONS[0]);
+const [maxResults, setMaxResults] = useState(6);
+const [status, setStatus] = useState(“idle”);
+const [searchResults, setSearchResults] = useState([]);
+const [extractedCases, setExtractedCases] = useState([]);
+const [selectedArticles, setSelectedArticles] = useState(new Set());
+const [log, setLog] = useState([]);
+const [activeTab, setActiveTab] = useState(“search”); // search | extracted | export
+const [extractingId, setExtractingId] = useState(null);
+const [expandedCase, setExpandedCase] = useState(null);
+const logRef = useRef(null);
+
+const addLog = useCallback((msg, type = “info”) => {
+const colors = { info: G.muted, success: G.green, error: G.critical, ai: G.teal, search: G.cyan };
+setLog(l => […l.slice(-80), { msg, type, color: colors[type] || G.muted, ts: new Date().toLocaleTimeString([], { hour: “2-digit”, minute: “2-digit”, second: “2-digit” }) }]);
+setTimeout(() => logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: “smooth” }), 50);
+}, []);
+
+const applyPreset = (preset) => {
+setQuery(preset.query);
+setSpecialty(preset.specialty);
+setRegion(preset.region);
+};
+
+const runSearch = async () => {
+if (!query.trim()) return;
+setStatus(“searching”);
+setSearchResults([]);
+setSelectedArticles(new Set());
+addLog(`Searching PubMed: "${query}"`, “search”);
+
+```
+try {
+  const results = await searchPubMed(query, maxResults);
+  addLog(`Found ${results.length} articles`, "success");
+  setSearchResults(results);
+  // Auto-select all
+  setSelectedArticles(new Set(results.map(r => r.pmid)));
+  setActiveTab("search");
+} catch (e) {
+  addLog(`Search error: ${e.message}`, "error");
+}
+setStatus("idle");
+```
+
+};
+
+const extractSelected = async () => {
+const toExtract = searchResults.filter(r => selectedArticles.has(r.pmid));
+if (!toExtract.length) return;
+
+```
+setStatus("extracting");
+addLog(`Starting extraction of ${toExtract.length} articles…`, "ai");
+
+for (const article of toExtract) {
+  // Skip if already extracted
+  if (extractedCases.find(c => c.pmid === article.pmid)) {
+    addLog(`Skipping ${article.pmid} — already extracted`, "info");
+    continue;
+  }
+
+  setExtractingId(article.pmid);
+  addLog(`Fetching abstract: PMID ${article.pmid}`, "search");
+
+  try {
+    const abstract = await fetchAbstract(article.pmid);
+    const enriched = { ...article, abstract };
+    addLog(`Extracting: "${article.title.slice(0, 60)}…"`, "ai");
+
+    const prompt = buildExtractionPrompt(enriched, specialty, region);
+    const reply = await callClaude([{ role: "user", content: prompt }], EXTRACTION_SYSTEM, 1200);
+
+    const clean = reply.replace(/```json|```/g, "").trim();
+    const parsed = JSON.parse(clean);
+
+    setExtractedCases(prev => [...prev, { ...parsed, _raw: enriched }]);
+    addLog(`✓ Extracted: ${parsed.dx || parsed.title?.slice(0, 40)}`, "success");
+
+    // Small delay to avoid rate limits
+    await new Promise(r => setTimeout(r, 800));
+  } catch (e) {
+    addLog(`✗ Failed: PMID ${article.pmid} — ${e.message}`, "error");
+  }
+}
+
+setExtractingId(null);
+setStatus("done");
+setActiveTab("extracted");
+addLog(`Extraction complete. ${extractedCases.length + toExtract.length} cases total.`, "success");
+setTimeout(() => setStatus("idle"), 3000);
+```
+
+};
+
+const removeCase = (idx) => {
+setExtractedCases(prev => prev.filter((_, i) => i !== idx));
+};
+
+const exportJSON = () => {
+const clean = extractedCases.map(({ _raw, …rest }) => rest);
+const blob = new Blob([JSON.stringify(clean, null, 2)], { type: “application/json” });
+const url = URL.createObjectURL(blob);
+const a = document.createElement(“a”); a.href = url; a.download = “syndex_cases.json”; a.click();
+addLog(`Exported ${clean.length} cases to syndex_cases.json`, “success”);
+};
+
+const exportSeedFile = () => {
+const clean = extractedCases.map(({ _raw, …rest }) => rest);
+const seedCode = `// Syndex Health — Auto-generated case seed data
+// Generated: ${new Date().toISOString()}
+// Source: PubMed via Syndex Case Sourcer
+// Cases: ${clean.length}
+
+export const SEED_CASES = ${JSON.stringify(clean, null, 2)};
+
+export const SEED_CASE_STUDIES = SEED_CASES.filter(c => c.resolved);
+export const SEED_ACTIVE_CASES = SEED_CASES.filter(c => !c.resolved);
+`; const blob = new Blob([seedCode], { type: "text/javascript" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "syndex_seed_cases.ts"; a.click(); addLog(`Exported TypeScript seed file with ${clean.length} cases`, “success”);
+};
+
+const toggleSelect = (pmid) => {
+setSelectedArticles(prev => {
+const next = new Set(prev);
+next.has(pmid) ? next.delete(pmid) : next.add(pmid);
+return next;
+});
+};
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+return (
+<div style={{ background: G.bg, minHeight: “100vh”, fontFamily: G.body }}>
+<style>{STYLES}</style>
+
+```
+  {/* ── HEADER ── */}
+  <div style={{ background: G.navy, borderBottom: `1px solid rgba(255,255,255,0.07)`, padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0, zIndex: 50 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <svg viewBox="0 0 22 22" width="20" height="20">
+        <circle cx="11" cy="5" r="2.5" fill={G.teal} />
+        <circle cx="4" cy="17" r="2.5" fill={G.blue} />
+        <circle cx="18" cy="17" r="2.5" fill={G.cyan} />
+        <circle cx="11" cy="12" r="1.8" fill={G.teal} opacity="0.5" />
+        <line x1="11" y1="7.5" x2="11" y2="10.2" stroke={G.teal} strokeWidth="1.2" />
+        <line x1="9.5" y1="11" x2="5.5" y2="15.5" stroke={G.blue} strokeWidth="1.2" />
+        <line x1="12.5" y1="11" x2="16.5" y2="15.5" stroke={G.cyan} strokeWidth="1.2" />
+      </svg>
+      <div>
+        <div style={{ fontFamily: G.mono, fontSize: 13, fontWeight: 700, color: "#fff", letterSpacing: "0.1em" }}>SYNDEX CASE SOURCER</div>
+        <div style={{ fontFamily: G.mono, fontSize: 9, color: "#6B7280", letterSpacing: "0.1em" }}>PUBMED → CLAUDE → SYNDEX JSON</div>
+      </div>
+    </div>
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <StatusBadge status={status} />
+      {extractedCases.length > 0 && (
+        <div style={{ fontFamily: G.mono, fontSize: 10, color: G.teal, background: `${G.teal}15`, border: `1px solid ${G.teal}30`, borderRadius: 5, padding: "4px 10px" }}>
+          {extractedCases.length} CASES
+        </div>
+      )}
+    </div>
+  </div>
+
+  <div style={{ display: "grid", gridTemplateColumns: "340px 1fr", gap: 0, height: "calc(100vh - 57px)" }}>
+
+    {/* ── LEFT PANEL — Controls ── */}
+    <div style={{ borderRight: `1px solid ${G.border}`, overflowY: "auto", background: G.white }}>
+
+      {/* Search Config */}
+      <div style={{ padding: "18px 18px 0" }}>
+        <SectionLbl text="SEARCH CONFIGURATION" icon="⌕" color={G.teal} />
+
+        {/* Quick presets */}
+        <div style={{ marginBottom: 14 }}>
+          <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.12em", marginBottom: 8 }}>QUICK PRESETS</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            {SEARCH_PRESETS.map(p => (
+              <button key={p.label} onClick={() => applyPreset(p)} style={{ background: G.bg, border: `1px solid ${G.border}`, borderRadius: 7, padding: "7px 10px", fontFamily: G.body, fontSize: 11, color: G.text, cursor: "pointer", textAlign: "left", transition: "all 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = `${G.teal}50`; e.currentTarget.style.background = `${G.teal}06`; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = G.border; e.currentTarget.style.background = G.bg; }}>
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Query */}
+        <div style={{ marginBottom: 12 }}>
+          <div style={{ fontFamily: G.mono, fontSize: 8, color: "#6B6560", letterSpacing: "0.1em", marginBottom: 5 }}>PUBMED SEARCH QUERY</div>
+          <textarea value={query} onChange={e => setQuery(e.target.value)} placeholder="e.g. rare disease case report Nigeria Wilson Disease" rows={3}
+            style={{ width: "100%", border: `1px solid ${G.border}`, borderRadius: 8, padding: "9px 12px", fontSize: 12, color: G.text, background: G.bg, resize: "vertical", lineHeight: 1.6 }} />
+        </div>
+
+        {/* Specialty + Region */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
+          {[
+            { label: "SPECIALTY", value: specialty, set: setSpecialty, options: SPECIALTIES },
+            { label: "REGION", value: region, set: setRegion, options: REGIONS },
+          ].map(f => (
+            <div key={f.label}>
+              <div style={{ fontFamily: G.mono, fontSize: 8, color: "#6B6560", letterSpacing: "0.1em", marginBottom: 4 }}>{f.label}</div>
+              <select value={f.value} onChange={e => f.set(e.target.value)} style={{ width: "100%", border: `1px solid ${G.border}`, borderRadius: 7, padding: "7px 9px", fontSize: 11, color: G.text, background: G.bg, cursor: "pointer" }}>
+                {f.options.map(o => <option key={o}>{o}</option>)}
+              </select>
+            </div>
+          ))}
+        </div>
+
+        {/* Max results */}
+        <div style={{ marginBottom: 14 }}>
+          <div style={{ fontFamily: G.mono, fontSize: 8, color: "#6B6560", letterSpacing: "0.1em", marginBottom: 4 }}>MAX RESULTS: {maxResults}</div>
+          <input type="range" min={2} max={15} value={maxResults} onChange={e => setMaxResults(+e.target.value)}
+            style={{ width: "100%", accentColor: G.teal }} />
+        </div>
+
+        {/* Search button */}
+        <button onClick={runSearch} disabled={!query.trim() || status === "searching"} className="btn-hover"
+          style={{ width: "100%", background: G.navy, border: "none", color: "#fff", borderRadius: 9, padding: "12px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: !query.trim() ? 0.5 : 1, marginBottom: 10, transition: "all 0.15s" }}>
+          {status === "searching" ? <><Spinner color="#fff" size={5} /> SEARCHING…</> : "⌕ SEARCH PUBMED"}
+        </button>
+
+        {/* Extract button */}
+        {searchResults.length > 0 && (
+          <button onClick={extractSelected} disabled={!selectedArticles.size || status === "extracting"} className="btn-hover"
+            style={{ width: "100%", background: G.teal, border: "none", color: "#fff", borderRadius: 9, padding: "12px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: !selectedArticles.size ? 0.5 : 1, marginBottom: 14, transition: "all 0.15s" }}>
+            {status === "extracting" ? <><Spinner color="#fff" size={5} /> EXTRACTING {extractedCases.length}…</> : `⚡ EXTRACT ${selectedArticles.size} SELECTED`}
+          </button>
+        )}
+      </div>
+
+      {/* Export section */}
+      {extractedCases.length > 0 && (
+        <div style={{ padding: "0 18px 18px", borderTop: `1px solid ${G.border}`, paddingTop: 16, marginTop: 4 }}>
+          <SectionLbl text="EXPORT" icon="↓" color={G.gold} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <button onClick={exportJSON} className="btn-hover" style={{ background: G.bg, border: `1px solid ${G.border}`, color: G.text, borderRadius: 8, padding: "10px 14px", fontFamily: G.mono, fontSize: 10, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: 8, transition: "all 0.15s" }}>
+              📄 EXPORT syndex_cases.json
+            </button>
+            <button onClick={exportSeedFile} className="btn-hover" style={{ background: `${G.gold}10`, border: `1px solid ${G.gold}30`, color: G.gold, borderRadius: 8, padding: "10px 14px", fontFamily: G.mono, fontSize: 10, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: 8, transition: "all 0.15s" }}>
+              🌱 EXPORT syndex_seed_cases.ts
+            </button>
+            <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, lineHeight: 1.6, marginTop: 2 }}>
+              Drop the .ts file directly into your Replit<br />project's <span style={{ color: G.teal }}>client/src/data/</span> folder
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Activity log */}
+      <div style={{ borderTop: `1px solid ${G.border}`, padding: "14px 18px" }}>
+        <SectionLbl text="ACTIVITY LOG" icon="◎" />
+        <div ref={logRef} style={{ height: 180, overflowY: "auto", display: "flex", flexDirection: "column", gap: 3 }}>
+          {log.length === 0 && <div style={{ fontFamily: G.mono, fontSize: 10, color: G.muted }}>Waiting for search…</div>}
+          {log.map((l, i) => (
+            <div key={i} style={{ display: "flex", gap: 8, animation: "slideIn 0.2s ease" }}>
+              <span style={{ fontFamily: G.mono, fontSize: 8, color: "#6B7280", flexShrink: 0, marginTop: 1 }}>{l.ts}</span>
+              <span style={{ fontFamily: G.mono, fontSize: 9, color: l.color, lineHeight: 1.5 }}>{l.msg}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    {/* ── RIGHT PANEL — Results ── */}
+    <div style={{ overflowY: "auto", display: "flex", flexDirection: "column" }}>
+
+      {/* Tabs */}
+      <div style={{ background: G.white, borderBottom: `1px solid ${G.border}`, display: "flex", position: "sticky", top: 0, zIndex: 10 }}>
+        {[
+          { id: "search", label: `SEARCH RESULTS`, count: searchResults.length },
+          { id: "extracted", label: "EXTRACTED CASES", count: extractedCases.length },
+          { id: "export", label: "PREVIEW JSON", count: null },
+        ].map(t => (
+          <button key={t.id} onClick={() => setActiveTab(t.id)} style={{ flex: 1, background: "none", border: "none", borderBottom: `2px solid ${activeTab === t.id ? G.teal : "transparent"}`, color: activeTab === t.id ? G.teal : G.muted, padding: "12px 0", fontFamily: G.mono, fontSize: 10, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", transition: "all 0.15s", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+            {t.label}
+            {t.count > 0 && <span style={{ background: activeTab === t.id ? `${G.teal}15` : `${G.muted}15`, color: activeTab === t.id ? G.teal : G.muted, borderRadius: 10, padding: "1px 7px", fontSize: 9 }}>{t.count}</span>}
+          </button>
+        ))}
+      </div>
+
+      {/* ── SEARCH RESULTS TAB ── */}
+      {activeTab === "search" && (
+        <div style={{ padding: "18px 24px", flex: 1 }}>
+          {searchResults.length === 0 ? (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: 300, gap: 16, textAlign: "center" }}>
+              <div style={{ fontSize: 40 }}>🔬</div>
+              <div style={{ fontFamily: G.serif, fontSize: 22, color: G.text }}>Search PubMed</div>
+              <div style={{ fontSize: 14, color: G.muted, maxWidth: 320, lineHeight: 1.7 }}>Select a preset or enter a custom query. The tool will find case reports and Claude will extract them into Syndex format.</div>
+              <div style={{ fontFamily: G.mono, fontSize: 10, color: G.teal, background: `${G.teal}08`, border: `1px solid ${G.teal}20`, borderRadius: 8, padding: "8px 16px" }}>8 specialty presets ready → select from left panel</div>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                <div style={{ fontFamily: G.serif, fontSize: 20, color: G.text }}>{searchResults.length} articles found</div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button onClick={() => setSelectedArticles(new Set(searchResults.map(r => r.pmid)))} style={{ background: "none", border: `1px solid ${G.border}`, borderRadius: 6, padding: "5px 12px", fontFamily: G.mono, fontSize: 9, color: G.muted, cursor: "pointer" }}>SELECT ALL</button>
+                  <button onClick={() => setSelectedArticles(new Set())} style={{ background: "none", border: `1px solid ${G.border}`, borderRadius: 6, padding: "5px 12px", fontFamily: G.mono, fontSize: 9, color: G.muted, cursor: "pointer" }}>CLEAR</button>
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {searchResults.map((r, i) => {
+                  const selected = selectedArticles.has(r.pmid);
+                  const alreadyDone = extractedCases.some(c => c.pmid === r.pmid);
+                  const isExtracting = extractingId === r.pmid;
+                  return (
+                    <div key={r.pmid} onClick={() => !alreadyDone && toggleSelect(r.pmid)}
+                      style={{ background: G.white, border: `2px solid ${selected ? G.teal : G.border}`, borderRadius: 10, padding: "14px 16px", cursor: alreadyDone ? "default" : "pointer", transition: "all 0.15s", animation: `fadeUp 0.3s ${i * 0.04}s ease both`, opacity: alreadyDone ? 0.6 : 1, position: "relative" }}>
+                      {alreadyDone && <div style={{ position: "absolute", top: 10, right: 12, fontFamily: G.mono, fontSize: 8, color: G.green, background: G.greenBg, border: `1px solid ${G.greenBorder}`, borderRadius: 4, padding: "2px 7px", fontWeight: 700 }}>✓ EXTRACTED</div>}
+                      {isExtracting && <div style={{ position: "absolute", top: 10, right: 12 }}><Spinner color={G.teal} size={5} /></div>}
+                      <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                        <div style={{ width: 20, height: 20, borderRadius: 5, border: `2px solid ${selected ? G.teal : G.border}`, background: selected ? G.teal : "transparent", flexShrink: 0, marginTop: 1, display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}>
+                          {selected && <span style={{ color: "#fff", fontSize: 12, lineHeight: 1 }}>✓</span>}
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontFamily: G.body, fontSize: 13, fontWeight: 700, color: G.text, lineHeight: 1.4, marginBottom: 6 }}>{r.title}</div>
+                          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
+                            <Mono color={G.teal} size={9}>PMID: {r.pmid}</Mono>
+                            <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>·</span>
+                            <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{r.pubDate}</span>
+                          </div>
+                          <div style={{ fontSize: 11, color: G.muted, marginBottom: 4 }}>{r.authors}</div>
+                          <div style={{ fontFamily: G.mono, fontSize: 9, color: G.blue }}>{r.journal}</div>
+                        </div>
+                        <a href={r.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ fontFamily: G.mono, fontSize: 9, color: G.teal, textDecoration: "none", border: `1px solid ${G.teal}30`, borderRadius: 5, padding: "4px 8px", whiteSpace: "nowrap", flexShrink: 0 }}>VIEW ↗</a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── EXTRACTED CASES TAB ── */}
+      {activeTab === "extracted" && (
+        <div style={{ padding: "18px 24px", flex: 1 }}>
+          {extractedCases.length === 0 ? (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: 300, gap: 14, textAlign: "center" }}>
+              <div style={{ fontSize: 40 }}>⚡</div>
+              <div style={{ fontFamily: G.serif, fontSize: 22, color: G.text }}>No cases extracted yet</div>
+              <div style={{ fontSize: 14, color: G.muted }}>Search PubMed then click Extract Selected</div>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+                <div>
+                  <div style={{ fontFamily: G.serif, fontSize: 22, color: G.text }}>{extractedCases.length} cases extracted</div>
+                  <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginTop: 2 }}>Click any case to preview · × to remove</div>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <Pill label={`${extractedCases.filter(c => c.resolved).length} RESOLVED`} color={G.green} />
+                  <Pill label={`${extractedCases.filter(c => !c.resolved).length} OPEN`} color={G.amber} />
+                </div>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {extractedCases.map((c, i) => (
+                  <div key={i}>
+                    {/* Case card */}
+                    <div className="card-hover" onClick={() => setExpandedCase(expandedCase === i ? null : i)}
+                      style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, padding: "14px 16px", cursor: "pointer", transition: "all 0.2s", animation: `fadeUp 0.3s ${i * 0.04}s ease both` }}>
+                      <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                        <div style={{ fontSize: 22, flexShrink: 0 }}>{c.emoji || "🧬"}</div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 5 }}>
+                            <Mono color={G.teal} size={10}>{c.id}</Mono>
+                            <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{c.flag} {c.loc}</span>
+                            <Pill label={c.resolved ? "RESOLVED" : "OPEN"} color={c.resolved ? G.green : G.amber} />
+                          </div>
+                          <div style={{ fontFamily: G.serif, fontSize: 16, color: G.text, lineHeight: 1.3, marginBottom: 6 }}>{c.title || c.dx}</div>
+                          {c.cracked && (
+                            <div style={{ background: `${G.teal}06`, borderLeft: `2px solid ${G.teal}`, borderRadius: "0 6px 6px 0", padding: "6px 10px", marginBottom: 6 }}>
+                              <div style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 3 }}>⚡ DIAGNOSTIC PIVOT</div>
+                              <div style={{ fontSize: 11, color: "#5A544C", lineHeight: 1.6 }}>{c.cracked}</div>
+                            </div>
+                          )}
+                          <div style={{ fontSize: 11, color: G.muted }}>{c.authors} · {c.journal}</div>
+                        </div>
+                        <button onClick={e => { e.stopPropagation(); removeCase(i); }} style={{ background: "none", border: "none", color: G.muted, cursor: "pointer", fontSize: 18, lineHeight: 1, flexShrink: 0, padding: "0 4px" }}>×</button>
+                      </div>
+                    </div>
+
+                    {/* Expanded detail */}
+                    {expandedCase === i && (
+                      <div style={{ background: G.navy, border: `1px solid rgba(255,255,255,0.06)`, borderRadius: "0 0 12px 12px", padding: "16px", marginTop: -4, animation: "fadeIn 0.2s ease" }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                          {[
+                            { label: "DIAGNOSIS", val: c.dx },
+                            { label: "KEY MARKER", val: c.keyMarker },
+                            { label: "TREATMENT", val: c.response },
+                            { label: "OUTCOME", val: c.outcome },
+                          ].map(f => f.val && (
+                            <div key={f.label}>
+                              <div style={{ fontFamily: G.mono, fontSize: 8, color: "#4B5563", letterSpacing: "0.1em", marginBottom: 3 }}>{f.label}</div>
+                              <div style={{ fontFamily: G.mono, fontSize: 11, color: "#E5E0D8" }}>{f.val}</div>
+                            </div>
+                          ))}
+                        </div>
+                        {c.pearl && (
+                          <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.gold, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 4 }}>◈ CLINICAL PEARL</div>
+                            <div style={{ fontSize: 12, color: "#9CA3AF", lineHeight: 1.7 }}>{c.pearl}</div>
+                          </div>
+                        )}
+                        {c.presentation && (
+                          <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                            <div style={{ fontFamily: G.mono, fontSize: 8, color: "#4B5563", letterSpacing: "0.1em", marginBottom: 4 }}>PRESENTATION</div>
+                            <div style={{ fontSize: 12, color: "#9CA3AF", lineHeight: 1.7 }}>{c.presentation}</div>
+                          </div>
+                        )}
+                        {c.differential?.length > 0 && (
+                          <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                            <div style={{ fontFamily: G.mono, fontSize: 8, color: "#4B5563", letterSpacing: "0.1em", marginBottom: 6 }}>DIFFERENTIAL</div>
+                            {c.differential.map(d => (
+                              <div key={d.num} style={{ display: "flex", gap: 10, marginBottom: 5 }}>
+                                <span style={{ fontFamily: G.mono, fontSize: 9, color: d.status === "final" ? G.teal : "#4B5563", width: 20 }}>{d.num}</span>
+                                <span style={{ fontSize: 11, color: d.status === "final" ? "#E5E0D8" : "#6B7280", textDecoration: d.status === "ruled-out" ? "line-through" : "none" }}>{d.name}</span>
+                                {d.status === "final" && <span style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, marginLeft: "auto" }}>FINAL</span>}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.07)", display: "flex", gap: 8 }}>
+                          <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ fontFamily: G.mono, fontSize: 9, color: G.teal, textDecoration: "none", border: `1px solid ${G.teal}40`, borderRadius: 5, padding: "4px 10px" }}>VIEW ON PUBMED ↗</a>
+                          <span style={{ fontFamily: G.mono, fontSize: 9, color: "#4B5563" }}>PMID: {c.pmid}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── JSON PREVIEW TAB ── */}
+      {activeTab === "export" && (
+        <div style={{ padding: "18px 24px", flex: 1 }}>
+          {extractedCases.length === 0 ? (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: 300, gap: 14, textAlign: "center" }}>
+              <div style={{ fontSize: 40 }}>{ }</div>
+              <div style={{ fontFamily: G.serif, fontSize: 22, color: G.text }}>No data to preview</div>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                <div style={{ fontFamily: G.serif, fontSize: 20, color: G.text }}>JSON Preview</div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button onClick={exportJSON} className="btn-hover" style={{ background: G.navy, border: "none", color: "#fff", borderRadius: 7, padding: "7px 14px", fontFamily: G.mono, fontSize: 10, fontWeight: 700, cursor: "pointer", letterSpacing: "0.07em", transition: "all 0.15s" }}>↓ JSON</button>
+                  <button onClick={exportSeedFile} className="btn-hover" style={{ background: G.teal, border: "none", color: "#fff", borderRadius: 7, padding: "7px 14px", fontFamily: G.mono, fontSize: 10, fontWeight: 700, cursor: "pointer", letterSpacing: "0.07em", transition: "all 0.15s" }}>↓ SEED .TS</button>
+                </div>
+              </div>
+              <pre style={{ background: G.navy, borderRadius: 12, padding: 20, fontSize: 11, color: "#9CA3AF", lineHeight: 1.7, overflowX: "auto", fontFamily: G.mono, maxHeight: "calc(100vh - 200px)", overflowY: "auto" }}>
+                <span style={{ color: G.teal }}>// {extractedCases.length} cases extracted · drop into client/src/data/syndex_seed_cases.ts{"\n\n"}</span>
+                {JSON.stringify(extractedCases.map(({ _raw, ...r }) => r), null, 2)}
+              </pre>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+```
+
+);
+}
