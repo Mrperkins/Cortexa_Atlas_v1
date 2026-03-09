@@ -262,7 +262,7 @@ function MyCasesTab({ navigate }: { navigate: (p: string) => void }) {
       </div>
       <button
         data-testid="button-submit-case"
-        onClick={() => navigate("/submit")}
+        onClick={() => navigate("/ddx")}
         style={{
           fontFamily: G.mono,
           fontSize: 10,

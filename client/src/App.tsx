@@ -26,12 +26,12 @@ function BottomNav() {
   const navItems = [
     { id: "/", label: "NETWORK", special: false },
     { id: "/archive", label: "ARCHIVE", special: false },
-    { id: "/submit", label: "SUBMIT", special: true },
+    { id: "/ddx", label: "SUBMIT", special: true },
     { id: "/notifications", label: "ALERTS", special: false },
     { id: "/leaderboard", label: "RANKS", special: false },
   ];
 
-  const hideNav = location.startsWith("/consult") || location.startsWith("/submit") || location.startsWith("/outcome") || location.startsWith("/sourcer") || location.startsWith("/ddx");
+  const hideNav = location.startsWith("/consult") || location.startsWith("/submit") || location.startsWith("/outcome") || location.startsWith("/sourcer");
 
   if (hideNav) return null;
 
@@ -212,9 +212,14 @@ function App() {
             <Route path="/sourcer" component={CaseSourcer} />
           </Switch>
         ) : isDdx ? (
-          <Switch>
-            <Route path="/ddx" component={DDxPage} />
-          </Switch>
+          <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+            <div style={{ flex: 1, overflow: "auto" }}>
+              <Switch>
+                <Route path="/ddx" component={DDxPage} />
+              </Switch>
+            </div>
+            <BottomNav />
+          </div>
         ) : isHome ? (
           <Dashboard />
         ) : isOutbreaks ? (

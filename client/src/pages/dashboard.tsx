@@ -552,7 +552,7 @@ function CasesList({ onOpenSpotlight, cases, alerts }: { onOpenSpotlight: (c: Ca
         })}
 
       <div style={{ padding: 14 }}>
-        <button data-testid="button-submit-case-hero" onClick={() => navigate("/submit")} style={{
+        <button data-testid="button-submit-case-hero" onClick={() => navigate("/ddx")} style={{
           width: "100%", background: G.teal, border: "none", color: "#fff", borderRadius: 11,
           padding: "13px 0", fontFamily: G.mono, fontSize: 10, fontWeight: 700,
           letterSpacing: "0.12em", cursor: "pointer",
@@ -1329,14 +1329,14 @@ export default function Dashboard() {
           {(heroSlide === 0 ? [
             { id: "/", label: "NETWORK", icon: "network" },
             { id: "/archive", label: "ARCHIVE", icon: "archive" },
-            { id: "/submit", label: "SUBMIT", icon: "submit" },
+            { id: "/ddx", label: "SUBMIT", icon: "submit" },
             { id: "/notifications", label: "ALERTS", icon: "alerts" },
             { id: "/leaderboard", label: "RANKS", icon: "ranks" },
             { id: "/profile", label: "PROFILE", icon: "profile" },
           ] : [
             { id: "outbreaks-home", label: "OUTBREAKS", icon: "outbreaks" },
             { id: "/outbreaks", label: "FULL VIEW", icon: "fullview" },
-            { id: "/submit", label: "SUBMIT", icon: "submit" },
+            { id: "/ddx", label: "SUBMIT", icon: "submit" },
             { id: "/notifications", label: "ALERTS", icon: "alerts" },
             { id: "/leaderboard", label: "RANKS", icon: "ranks" },
             { id: "/profile", label: "PROFILE", icon: "profile" },
