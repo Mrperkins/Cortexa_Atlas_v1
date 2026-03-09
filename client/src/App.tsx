@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { G } from "@/lib/constants";
 import Dashboard from "@/pages/dashboard";
+import SyndexOutbreaks from "@/pages/outbreaks";
 import Archive from "@/pages/archive";
 import CaseDetail from "@/pages/case-detail";
 import CaseSubmission from "@/pages/case-submission";
@@ -198,6 +199,7 @@ function App() {
   const [location] = useLocation();
   const isSourcer = location.startsWith("/sourcer");
   const isHome = location === "/" || location === "";
+  const isOutbreaks = location.startsWith("/outbreaks");
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -209,6 +211,8 @@ function App() {
           </Switch>
         ) : isHome ? (
           <Dashboard />
+        ) : isOutbreaks ? (
+          <SyndexOutbreaks />
         ) : (
           <Router />
         )}
