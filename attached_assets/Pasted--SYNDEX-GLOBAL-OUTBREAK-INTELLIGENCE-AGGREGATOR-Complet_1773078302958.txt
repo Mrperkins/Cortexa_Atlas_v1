@@ -1,0 +1,1381 @@
+# “””
+SYNDEX GLOBAL OUTBREAK INTELLIGENCE AGGREGATOR
+
+Complete multi-source epidemiological data pipeline.
+Pulls from every major global health surveillance feed.
+
+SETUP REQUIRED (free registrations):
+
+- NCBI API key:        https://www.ncbi.nlm.nih.gov/account/
+- HealthMap API key:   https://healthmap.org/api/
+- ECDC API key:        https://www.ecdc.europa.eu/en/publications-data/ecdc-open-data
+- Outbreak.info key:   https://outbreak.info/api
+- ReliefWeb API key:   https://apidoc.reliefweb.int/
+- FlightAware key:     (optional - for travel pattern correlation)
+
+NO KEY REQUIRED (open):
+
+- WHO DON RSS, ProMED RSS, CDC RSS, GPHIN RSS
+- WHO GHO OData, ClinicalTrials.gov, Orphanet
+- Europe PMC, PubMed (3 req/sec without key, 10/sec with)
+- Global.health, GISAID (public endpoints)
+- OpenFDA, WorldBank Health
+- ECDC Surveillance Atlas (some endpoints)
+
+Install: pip install requests pandas beautifulsoup4 feedparser supabase python-dotenv aiohttp asyncio tenacity
+“””
+
+import os
+import time
+import json
+import asyncio
+import logging
+import hashlib
+from datetime import datetime, timezone
+from typing import Optional
+from dataclasses import dataclass, asdict
+
+import requests
+import feedparser
+import pandas as pd
+from bs4 import BeautifulSoup
+from tenacity import retry, stop_after_attempt, wait_exponential
+from dotenv import load_dotenv
+
+load_dotenv()
+logging.basicConfig(level=logging.INFO, format=”%(asctime)s [%(levelname)s] %(name)s: %(message)s”)
+log = logging.getLogger(“syndex.aggregator”)
+
+# ── API KEYS (set in Replit Secrets / .env) ───────────────────────────────────
+
+NCBI_API_KEY      = os.getenv(“NCBI_API_KEY”, “”)
+HEALTHMAP_API_KEY = os.getenv(“HEALTHMAP_API_KEY”, “”)
+ECDC_API_KEY      = os.getenv(“ECDC_API_KEY”, “”)
+OUTBREAK_API_KEY  = os.getenv(“OUTBREAK_API_KEY”, “”)
+RELIEFWEB_API_KEY = os.getenv(“RELIEFWEB_API_KEY”, “”)
+SUPABASE_URL      = os.getenv(“SUPABASE_URL”, “”)
+SUPABASE_KEY      = os.getenv(“SUPABASE_KEY”, “”)
+
+# ── RATE LIMITING ─────────────────────────────────────────────────────────────
+
+NCBI_DELAY   = 0.11 if NCBI_API_KEY else 0.34   # 10/sec with key, 3/sec without
+WHO_DELAY    = 0.5
+ECDC_DELAY   = 0.5
+DEFAULT_DELAY= 0.25
+
+# ── DATA MODEL ────────────────────────────────────────────────────────────────
+
+@dataclass
+class OutbreakAlert:
+source:       str
+source_id:    str
+title:        str
+disease:      str
+country:      str
+region:       str
+lat:          Optional[float]
+lng:          Optional[float]
+severity:     str          # critical | high | moderate | watch | unknown
+alert_date:   str
+fetched_at:   str
+summary:      str
+link:         str
+disease_class:str          # viral | bacterial | parasitic | prion | unknown | rare
+is_novel:     bool
+case_count:   Optional[int]
+death_count:  Optional[int]
+raw:          dict
+
+```
+def uid(self) -> str:
+    """Stable dedup key."""
+    return hashlib.md5(f"{self.source}:{self.source_id}".encode()).hexdigest()
+```
+
+@dataclass
+class EpiDataPoint:
+source:        str
+indicator_code:str
+indicator_name:str
+country:       str
+year:          int
+value:         Optional[float]
+unit:          str
+fetched_at:    str
+link:          str
+
+@dataclass
+class CaseStudy:
+source:      str
+source_id:   str
+title:       str
+authors:     str
+journal:     str
+pub_date:    str
+disease:     str
+country:     str
+abstract:    str
+link:        str
+fetched_at:  str
+open_access: bool
+
+# ── HELPERS ───────────────────────────────────────────────────────────────────
+
+def now_utc() -> str:
+return datetime.now(timezone.utc).isoformat()
+
+def safe_get(url, params=None, headers=None, timeout=15) -> Optional[dict]:
+try:
+r = requests.get(url, params=params, headers=headers, timeout=timeout)
+r.raise_for_status()
+return r.json()
+except Exception as e:
+log.warning(f”GET {url} failed: {e}”)
+return None
+
+def safe_get_text(url, params=None, timeout=15) -> Optional[str]:
+try:
+r = requests.get(url, params=params, timeout=timeout)
+r.raise_for_status()
+return r.text
+except Exception as e:
+log.warning(f”GET {url} failed: {e}”)
+return None
+
+def classify_disease(text: str) -> str:
+text = text.lower()
+if any(w in text for w in [“virus”,“viral”,“influenza”,“covid”,“ebola”,“dengue”,“zika”,“hiv”,“hepatitis”,“rabies”,“mpox”,“measles”,“sars”,“mers”]):
+return “viral”
+if any(w in text for w in [“bacteria”,“bacterial”,“salmonella”,“cholera”,“typhoid”,“tuberculosis”,“tb”,“anthrax”,“plague”,“listeria”,“legionella”]):
+return “bacterial”
+if any(w in text for w in [“malaria”,“parasite”,“parasitic”,“leishmania”,“trypanosoma”,“schistosoma”,“helminth”,“worm”]):
+return “parasitic”
+if any(w in text for w in [“prion”,“creutzfeldt”,“cjd”]):
+return “prion”
+if any(w in text for w in [“rare”,“orphan”,“undiagnosed”,“genetic”,“congenital”]):
+return “rare”
+return “unknown”
+
+def severity_from_keywords(text: str) -> str:
+text = text.lower()
+if any(w in text for w in [“emergency”,“outbreak”,“critical”,“epidemic”,“pandemic”,“mass casualty”,“rapidly spreading”]):
+return “critical”
+if any(w in text for w in [“alert”,“warning”,“high risk”,“elevated”,“surge”,“cluster”,“deaths”]):
+return “high”
+if any(w in text for w in [“moderate”,“monitoring”,“watch”,“cases reported”,“increase”]):
+return “moderate”
+return “watch”
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# SECTION 1 — LIVE OUTBREAK ALERTS
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class ProMEDFeed:
+“””
+Program for Monitoring Emerging Diseases (ISID).
+Gold standard clinician-trusted outbreak alerts since 1994.
+No API key required. RSS feed.
+URL: https://promedmail.org
+“””
+NAME = “ProMED”
+RSS  = “https://promedmail.org/feed/”
+
+```
+def fetch(self, limit=50) -> list[OutbreakAlert]:
+    log.info("Fetching ProMED RSS...")
+    feed = feedparser.parse(self.RSS)
+    alerts = []
+    for entry in feed.entries[:limit]:
+        title   = entry.get("title", "")
+        summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text()[:500]
+        alerts.append(OutbreakAlert(
+            source="ProMED", source_id=entry.get("id", entry.get("link", title)),
+            title=title, disease=title.split(":")[0].strip() if ":" in title else title,
+            country="", region="", lat=None, lng=None,
+            severity=severity_from_keywords(title + summary),
+            alert_date=entry.get("published", now_utc()),
+            fetched_at=now_utc(), summary=summary,
+            link=entry.get("link", "https://promedmail.org"),
+            disease_class=classify_disease(title + summary),
+            is_novel="novel" in title.lower() or "unknown" in title.lower(),
+            case_count=None, death_count=None, raw=dict(entry)
+        ))
+    log.info(f"ProMED: {len(alerts)} alerts")
+    return alerts
+```
+
+class WHODONFeed:
+“””
+WHO Disease Outbreak News.
+Official WHO outbreak announcements. RSS + web scrape.
+No API key required.
+URL: https://www.who.int/emergencies/disease-outbreak-news
+“””
+NAME = “WHO DON”
+RSS  = “https://www.who.int/rss-feeds/news-english.xml”
+# Supplemental: WHO DON specific feed
+DON_RSS = “https://www.who.int/feeds/entity/csr/don/en/rss.xml”
+
+```
+def fetch(self, limit=30) -> list[OutbreakAlert]:
+    log.info("Fetching WHO DON RSS...")
+    alerts = []
+    for rss_url in [self.DON_RSS, self.RSS]:
+        feed = feedparser.parse(rss_url)
+        for entry in feed.entries[:limit]:
+            title   = entry.get("title", "")
+            summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text()[:600]
+            if not any(kw in title.lower() + summary.lower() for kw in
+                       ["outbreak","disease","virus","infection","alert","health","epidemic"]):
+                continue
+            alerts.append(OutbreakAlert(
+                source="WHO DON", source_id=entry.get("id", entry.get("link", "")),
+                title=title, disease="", country="", region="",
+                lat=None, lng=None,
+                severity=severity_from_keywords(title + summary),
+                alert_date=entry.get("published", now_utc()),
+                fetched_at=now_utc(), summary=summary,
+                link=entry.get("link", "https://www.who.int"),
+                disease_class=classify_disease(title + summary),
+                is_novel="novel" in title.lower(),
+                case_count=None, death_count=None, raw=dict(entry)
+            ))
+    log.info(f"WHO DON: {len(alerts)} alerts")
+    return alerts
+```
+
+class CDCFeed:
+“””
+CDC Health Alert Network (HAN) + CDC Newsroom RSS.
+No API key required.
+URL: https://www.cdc.gov
+“””
+NAME = “CDC”
+FEEDS = [
+“https://tools.cdc.gov/api/v2/resources/media/rss.rss”,
+“https://www.cdc.gov/media/dpk/diseases-and-conditions/rss.xml”,
+“https://emergency.cdc.gov/han/feed/han-updates.xml”,
+]
+
+```
+def fetch(self, limit=40) -> list[OutbreakAlert]:
+    log.info("Fetching CDC RSS feeds...")
+    alerts = []
+    for rss_url in self.FEEDS:
+        try:
+            feed = feedparser.parse(rss_url)
+            for entry in feed.entries[:limit]:
+                title   = entry.get("title", "")
+                summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text()[:500]
+                alerts.append(OutbreakAlert(
+                    source="CDC", source_id=entry.get("id", entry.get("link", "")),
+                    title=title, disease="", country="United States", region="Americas",
+                    lat=None, lng=None,
+                    severity=severity_from_keywords(title + summary),
+                    alert_date=entry.get("published", now_utc()),
+                    fetched_at=now_utc(), summary=summary,
+                    link=entry.get("link", "https://cdc.gov"),
+                    disease_class=classify_disease(title + summary),
+                    is_novel=False, case_count=None, death_count=None, raw=dict(entry)
+                ))
+        except Exception as e:
+            log.warning(f"CDC feed {rss_url} failed: {e}")
+    log.info(f"CDC: {len(alerts)} alerts")
+    return alerts
+```
+
+class HealthMapFeed:
+“””
+HealthMap — Harvard/Boston Children’s Hospital.
+Real-time outbreak monitoring from 250+ sources including news,
+social media, official reports, eyewitness accounts.
+API key required: https://healthmap.org/api/
+Falls back to RSS without key.
+“””
+NAME = “HealthMap”
+API  = “https://healthmap.org/api/alert”
+RSS  = “https://healthmap.org/rss/allcountries.rss”
+
+```
+def fetch(self, limit=50) -> list[OutbreakAlert]:
+    log.info("Fetching HealthMap...")
+    if HEALTHMAP_API_KEY:
+        return self._fetch_api(limit)
+    return self._fetch_rss(limit)
+
+def _fetch_api(self, limit) -> list[OutbreakAlert]:
+    params = { "auth": HEALTHMAP_API_KEY, "limit": limit, "format": "json" }
+    data = safe_get(self.API, params=params)
+    if not data:
+        return self._fetch_rss(limit)
+    alerts = []
+    for item in (data if isinstance(data, list) else data.get("alerts", [])):
+        alerts.append(OutbreakAlert(
+            source="HealthMap", source_id=str(item.get("id", "")),
+            title=item.get("summary", ""), disease=item.get("disease", ""),
+            country=item.get("country", ""), region=item.get("region", ""),
+            lat=item.get("lat"), lng=item.get("lng"),
+            severity=severity_from_keywords(item.get("summary", "")),
+            alert_date=item.get("date", now_utc()), fetched_at=now_utc(),
+            summary=item.get("description", "")[:500],
+            link=item.get("link", "https://healthmap.org"),
+            disease_class=classify_disease(item.get("disease", "") + item.get("summary", "")),
+            is_novel=False, case_count=None, death_count=None, raw=item
+        ))
+    log.info(f"HealthMap API: {len(alerts)} alerts")
+    return alerts
+
+def _fetch_rss(self, limit) -> list[OutbreakAlert]:
+    feed = feedparser.parse(self.RSS)
+    alerts = []
+    for entry in feed.entries[:limit]:
+        title   = entry.get("title", "")
+        summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text()[:500]
+        geo     = entry.get("geo_lat"), entry.get("geo_long")
+        alerts.append(OutbreakAlert(
+            source="HealthMap", source_id=entry.get("id", ""),
+            title=title, disease="", country="", region="",
+            lat=float(geo[0]) if geo[0] else None,
+            lng=float(geo[1]) if geo[1] else None,
+            severity=severity_from_keywords(title + summary),
+            alert_date=entry.get("published", now_utc()),
+            fetched_at=now_utc(), summary=summary,
+            link=entry.get("link", "https://healthmap.org"),
+            disease_class=classify_disease(title + summary),
+            is_novel=False, case_count=None, death_count=None, raw=dict(entry)
+        ))
+    log.info(f"HealthMap RSS: {len(alerts)} alerts")
+    return alerts
+```
+
+class ECDCFeed:
+“””
+European Centre for Disease Prevention and Control.
+Threat assessments, rapid risk assessments, surveillance data.
+Registration recommended: https://www.ecdc.europa.eu
+“””
+NAME = “ECDC”
+ATLAS_BASE = “https://atlas.ecdc.europa.eu/public/index.aspx”
+# ECDC open data API
+API_BASE   = “https://opendata.ecdc.europa.eu/covid19”
+THREAT_RSS = “https://www.ecdc.europa.eu/en/rss-feeds/threats”
+NEWS_RSS   = “https://www.ecdc.europa.eu/en/rss-feeds/news”
+
+```
+def fetch(self, limit=30) -> list[OutbreakAlert]:
+    log.info("Fetching ECDC feeds...")
+    alerts = []
+    for rss_url in [self.THREAT_RSS, self.NEWS_RSS]:
+        try:
+            feed = feedparser.parse(rss_url)
+            for entry in feed.entries[:limit]:
+                title   = entry.get("title", "")
+                summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text()[:500]
+                alerts.append(OutbreakAlert(
+                    source="ECDC", source_id=entry.get("id", entry.get("link", "")),
+                    title=title, disease="", country="", region="Europe",
+                    lat=None, lng=None,
+                    severity=severity_from_keywords(title + summary),
+                    alert_date=entry.get("published", now_utc()),
+                    fetched_at=now_utc(), summary=summary,
+                    link=entry.get("link", "https://ecdc.europa.eu"),
+                    disease_class=classify_disease(title + summary),
+                    is_novel=False, case_count=None, death_count=None, raw=dict(entry)
+                ))
+        except Exception as e:
+            log.warning(f"ECDC feed {rss_url}: {e}")
+    log.info(f"ECDC: {len(alerts)} alerts")
+    return alerts
+```
+
+class PACHOFeed:
+“””
+Pan American Health Organization — alerts for the Americas.
+No API key required.
+“””
+NAME = “PAHO”
+RSS  = “https://www.paho.org/en/rss.xml”
+
+```
+def fetch(self, limit=20) -> list[OutbreakAlert]:
+    log.info("Fetching PAHO RSS...")
+    feed = feedparser.parse(self.RSS)
+    alerts = []
+    for entry in feed.entries[:limit]:
+        title   = entry.get("title", "")
+        summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text()[:500]
+        if not any(kw in title.lower() + summary.lower() for kw in
+                   ["disease","outbreak","alert","health","virus","epidemic","infection"]):
+            continue
+        alerts.append(OutbreakAlert(
+            source="PAHO", source_id=entry.get("id", ""),
+            title=title, disease="", country="", region="Americas",
+            lat=None, lng=None,
+            severity=severity_from_keywords(title + summary),
+            alert_date=entry.get("published", now_utc()),
+            fetched_at=now_utc(), summary=summary,
+            link=entry.get("link", "https://paho.org"),
+            disease_class=classify_disease(title + summary),
+            is_novel=False, case_count=None, death_count=None, raw=dict(entry)
+        ))
+    log.info(f"PAHO: {len(alerts)} alerts")
+    return alerts
+```
+
+class ReliefWebFeed:
+“””
+ReliefWeb (UN OCHA) — humanitarian health alerts and reports.
+API key optional but recommended: https://apidoc.reliefweb.int
+“””
+NAME = “ReliefWeb”
+API  = “https://api.reliefweb.int/v1/reports”
+
+```
+def fetch(self, limit=30) -> list[OutbreakAlert]:
+    log.info("Fetching ReliefWeb...")
+    params = {
+        "appname": "syndex-health",
+        "filter[field]": "theme.name",
+        "filter[value]": "Health",
+        "fields[include][]": ["title","body","date","country","source","url"],
+        "limit": limit,
+        "sort[]": "date:desc",
+    }
+    if RELIEFWEB_API_KEY:
+        params["api_key"] = RELIEFWEB_API_KEY
+
+    data = safe_get(self.API, params=params)
+    if not data:
+        return []
+
+    alerts = []
+    for item in data.get("data", []):
+        f = item.get("fields", {})
+        title   = f.get("title", "")
+        summary = BeautifulSoup(f.get("body", ""), "html.parser").get_text()[:500]
+        country = f.get("country", [{}])[0].get("name", "") if f.get("country") else ""
+        alerts.append(OutbreakAlert(
+            source="ReliefWeb", source_id=str(item.get("id", "")),
+            title=title, disease="", country=country, region="",
+            lat=None, lng=None,
+            severity=severity_from_keywords(title + summary),
+            alert_date=f.get("date", {}).get("created", now_utc()),
+            fetched_at=now_utc(), summary=summary,
+            link=f.get("url", "https://reliefweb.int"),
+            disease_class=classify_disease(title + summary),
+            is_novel=False, case_count=None, death_count=None, raw=f
+        ))
+    log.info(f"ReliefWeb: {len(alerts)} alerts")
+    return alerts
+```
+
+class OutbreakInfoFeed:
+“””
+outbreak.info — aggregates GISAID, outbreak data, variant tracking.
+Built for researchers. Open API.
+URL: https://outbreak.info
+“””
+NAME = “outbreak.info”
+API  = “https://api.outbreak.info/covid19”
+
+```
+def fetch(self, limit=30) -> list[OutbreakAlert]:
+    log.info("Fetching outbreak.info...")
+    # Location summary endpoint
+    data = safe_get(f"{self.API}/query", params={
+        "q": "date:[NOW-7DAY TO NOW]",
+        "size": limit,
+        "fields": "location_id,country_name,date,confirmed,dead,confirmed_numIncrease,dead_numIncrease",
+    })
+    if not data:
+        return []
+
+    alerts = []
+    for hit in data.get("hits", []):
+        confirmed_increase = hit.get("confirmed_numIncrease", 0) or 0
+        if confirmed_increase < 100:
+            continue  # Only surface significant spikes
+        title = f"COVID-19 surge: +{confirmed_increase:,} cases in {hit.get('country_name','')}"
+        alerts.append(OutbreakAlert(
+            source="outbreak.info", source_id=hit.get("location_id", ""),
+            title=title, disease="COVID-19", country=hit.get("country_name", ""),
+            region="", lat=None, lng=None,
+            severity="high" if confirmed_increase > 10000 else "moderate",
+            alert_date=hit.get("date", now_utc()), fetched_at=now_utc(),
+            summary=f"Confirmed cases: {hit.get('confirmed',0):,} | Deaths: {hit.get('dead',0):,} | 24h increase: +{confirmed_increase:,}",
+            link=f"https://outbreak.info/location?loc={hit.get('location_id','')}",
+            disease_class="viral", is_novel=False,
+            case_count=hit.get("confirmed"), death_count=hit.get("dead"), raw=hit
+        ))
+    log.info(f"outbreak.info: {len(alerts)} alerts")
+    return alerts
+```
+
+class GlobalDotHealthFeed:
+“””
+Global.health — open repository for epidemiological line-list data.
+https://global.health
+No API key required.
+“””
+NAME = “Global.health”
+API  = “https://data.covid-19.global.health/api/cases”
+
+```
+def fetch(self, limit=20) -> list[OutbreakAlert]:
+    log.info("Fetching Global.health...")
+    data = safe_get(self.API, params={"limit": limit, "sort": "-date_confirmation"})
+    if not data:
+        return []
+    alerts = []
+    for item in (data if isinstance(data, list) else data.get("cases", []))[:limit]:
+        disease  = item.get("pathogen", "Unknown")
+        country  = item.get("country", "")
+        title    = f"{disease} case confirmed — {country}"
+        alerts.append(OutbreakAlert(
+            source="Global.health", source_id=item.get("_id", ""),
+            title=title, disease=disease, country=country, region="",
+            lat=item.get("location", {}).get("latitude"),
+            lng=item.get("location", {}).get("longitude"),
+            severity="watch", alert_date=item.get("date_confirmation", now_utc()),
+            fetched_at=now_utc(), summary=str(item)[:300],
+            link="https://global.health", disease_class=classify_disease(disease),
+            is_novel=False, case_count=None, death_count=None, raw=item
+        ))
+    log.info(f"Global.health: {len(alerts)} alerts")
+    return alerts
+```
+
+class GOARNFeed:
+“””
+Global Outbreak Alert and Response Network (WHO GOARN).
+RSS feed for deployment alerts and outbreak responses.
+“””
+NAME = “GOARN”
+RSS  = “https://extranet.who.int/goarn/content/rss.xml”
+
+```
+def fetch(self, limit=20) -> list[OutbreakAlert]:
+    log.info("Fetching WHO GOARN RSS...")
+    feed = feedparser.parse(self.RSS)
+    alerts = []
+    for entry in feed.entries[:limit]:
+        title   = entry.get("title", "")
+        summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text()[:500]
+        alerts.append(OutbreakAlert(
+            source="GOARN", source_id=entry.get("id", ""),
+            title=title, disease="", country="", region="",
+            lat=None, lng=None,
+            severity=severity_from_keywords(title + summary),
+            alert_date=entry.get("published", now_utc()),
+            fetched_at=now_utc(), summary=summary,
+            link=entry.get("link", "https://extranet.who.int/goarn"),
+            disease_class=classify_disease(title + summary),
+            is_novel=False, case_count=None, death_count=None, raw=dict(entry)
+        ))
+    log.info(f"GOARN: {len(alerts)} alerts")
+    return alerts
+```
+
+class MedISysFeed:
+“””
+MedISys — European Commission JRC Medical Intelligence System.
+Monitors 300+ online news sources in 40 languages.
+Public RSS available.
+“””
+NAME = “MedISys”
+RSS  = “https://medisys.newsbrief.eu/medisys/alertmanager/rss/EN/all.xml”
+
+```
+def fetch(self, limit=40) -> list[OutbreakAlert]:
+    log.info("Fetching MedISys RSS...")
+    feed = feedparser.parse(self.RSS)
+    alerts = []
+    for entry in feed.entries[:limit]:
+        title   = entry.get("title", "")
+        summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text()[:500]
+        alerts.append(OutbreakAlert(
+            source="MedISys", source_id=entry.get("id", ""),
+            title=title, disease="", country="", region="",
+            lat=None, lng=None,
+            severity=severity_from_keywords(title + summary),
+            alert_date=entry.get("published", now_utc()),
+            fetched_at=now_utc(), summary=summary,
+            link=entry.get("link", "https://medisys.newsbrief.eu"),
+            disease_class=classify_disease(title + summary),
+            is_novel=False, case_count=None, death_count=None, raw=dict(entry)
+        ))
+    log.info(f"MedISys: {len(alerts)} alerts")
+    return alerts
+```
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# SECTION 2 — EPIDEMIOLOGICAL DATA (trends, indicators, surveillance)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class WHOGHOFeed:
+“””
+WHO Global Health Observatory OData API.
+10,000+ health indicators. No API key required.
+https://www.who.int/data/gho/info/gho-odata-api
+“””
+NAME = “WHO GHO”
+BASE = “https://ghoapi.azureedge.net/api”
+
+```
+# Syndex-relevant indicator codes
+INDICATORS = {
+    "MORT_100": "Mortality rate (all causes)",
+    "MALARIA_CASES": "Malaria confirmed cases",
+    "TB_e_inc_100k": "TB incidence per 100k",
+    "HIV_0000000001": "HIV prevalence",
+    "NTD_SCHISTO": "Schistosomiasis",
+    "WHS3_62": "Cholera cases",
+    "CHOLERA_0000000001": "Cholera deaths",
+    "RABIESH": "Rabies human deaths",
+    "MENINGITIS_CASES": "Meningitis cases",
+    "DENGUE_CASES": "Dengue fever cases",
+    "MDR_TB": "MDR-TB cases",
+    "NTD_LEISH_VL": "Visceral Leishmaniasis",
+    "NTD_LEISH_CL": "Cutaneous Leishmaniasis",
+    "POLIO_CASES": "Polio cases",
+    "YELLOW_FEVER": "Yellow fever cases",
+    "EBOLA_CASES": "Ebola cases",
+    "MPOX_CASES": "Mpox cases",
+    "MEASLES_CASES": "Measles cases",
+}
+
+def fetch_indicator(self, code: str, label: str, limit=200) -> list[EpiDataPoint]:
+    time.sleep(WHO_DELAY)
+    data = safe_get(f"{self.BASE}/{code}", params={"$top": limit, "$orderby": "TimeDim desc"})
+    if not data:
+        return []
+    points = []
+    for item in data.get("value", []):
+        points.append(EpiDataPoint(
+            source="WHO GHO", indicator_code=code, indicator_name=label,
+            country=item.get("SpatialDim", ""),
+            year=item.get("TimeDim", 0),
+            value=item.get("NumericValue"),
+            unit="per 100k" if "100k" in label else "count",
+            fetched_at=now_utc(),
+            link=f"https://www.who.int/data/gho/data/indicators/indicator-details/GHO/{code}"
+        ))
+    return points
+
+def fetch_all(self) -> list[EpiDataPoint]:
+    log.info("Fetching WHO GHO indicators...")
+    all_points = []
+    for code, label in self.INDICATORS.items():
+        points = self.fetch_indicator(code, label)
+        all_points.extend(points)
+        log.info(f"  WHO GHO {code}: {len(points)} data points")
+    return all_points
+```
+
+class ECDCSurveillanceFeed:
+“””
+ECDC Surveillance Atlas of Infectious Diseases.
+Data for 50+ diseases across EU/EEA.
+https://atlas.ecdc.europa.eu
+“””
+NAME = “ECDC Surveillance”
+BASE = “https://atlas.ecdc.europa.eu/public/index.aspx”
+# ECDC open data downloads (CSV endpoints)
+DATASETS = {
+“covid19”: “https://opendata.ecdc.europa.eu/covid19/nationalcasedeath_eueea_daily_ei/json/”,
+“influenza”: “https://opendata.ecdc.europa.eu/influenza/”,
+“measles”: “https://opendata.ecdc.europa.eu/measles/EU_EEA/json/”,
+}
+
+```
+def fetch(self) -> list[EpiDataPoint]:
+    log.info("Fetching ECDC Surveillance data...")
+    points = []
+    for disease, url in self.DATASETS.items():
+        time.sleep(ECDC_DELAY)
+        data = safe_get(url)
+        if not data:
+            continue
+        records = data if isinstance(data, list) else data.get("records", [])
+        for item in records[:500]:  # Limit per disease
+            points.append(EpiDataPoint(
+                source="ECDC", indicator_code=disease,
+                indicator_name=f"ECDC {disease.title()} surveillance",
+                country=item.get("countriesAndTerritories", item.get("country", "")),
+                year=item.get("year", 0),
+                value=item.get("cases", item.get("value")),
+                unit="cases", fetched_at=now_utc(),
+                link=url
+            ))
+        log.info(f"  ECDC {disease}: {len(records[:500])} records")
+    return points
+```
+
+class CDCWONDERFeed:
+“””
+CDC WONDER — US epidemiological surveillance and mortality data.
+Public API. No key required.
+https://wonder.cdc.gov/wonder/help/WONDER-API.html
+“””
+NAME = “CDC WONDER”
+# CDC tracks notifiable diseases via NNDSS
+NNDSS_API = “https://data.cdc.gov/resource/9ui2-79dj.json”
+
+```
+def fetch(self, limit=500) -> list[EpiDataPoint]:
+    log.info("Fetching CDC WONDER/NNDSS data...")
+    data = safe_get(self.NNDSS_API, params={
+        "$limit": limit,
+        "$order": "mmwr_year DESC, mmwr_week DESC"
+    })
+    if not data:
+        return []
+    points = []
+    for item in data:
+        points.append(EpiDataPoint(
+            source="CDC WONDER", indicator_code=item.get("disease", ""),
+            indicator_name=item.get("disease", ""),
+            country="United States",
+            year=int(item.get("mmwr_year", 0)),
+            value=float(item.get("current_week", 0) or 0),
+            unit="weekly cases", fetched_at=now_utc(),
+            link="https://wonder.cdc.gov"
+        ))
+    log.info(f"CDC WONDER: {len(points)} data points")
+    return points
+```
+
+class FluNetFeed:
+“””
+WHO FluNet — global influenza surveillance. Real-time.
+No API key required.
+https://www.who.int/tools/flunet
+“””
+NAME = “FluNet”
+API  = “https://services.arcgis.com/5T5nSi527N4F7luB/arcgis/rest/services/GIS_Map_FluNet/FeatureServer/0/query”
+
+```
+def fetch(self, limit=200) -> list[EpiDataPoint]:
+    log.info("Fetching FluNet data...")
+    data = safe_get(self.API, params={
+        "where": "1=1", "outFields": "*",
+        "resultRecordCount": limit,
+        "orderByFields": "ISO_SDATE DESC",
+        "f": "json"
+    })
+    if not data:
+        return []
+    points = []
+    for feat in data.get("features", []):
+        attr = feat.get("attributes", {})
+        points.append(EpiDataPoint(
+            source="WHO FluNet", indicator_code="INFLUENZA",
+            indicator_name="Influenza surveillance",
+            country=attr.get("COUNTRY_CODE", ""),
+            year=attr.get("ISO_YEAR", 0),
+            value=attr.get("ALL_INF", None),
+            unit="specimens positive",
+            fetched_at=now_utc(),
+            link="https://www.who.int/tools/flunet"
+        ))
+    log.info(f"FluNet: {len(points)} data points")
+    return points
+```
+
+class WorldBankHealthFeed:
+“””
+World Bank Health Nutrition and Population data.
+Free API, no key required.
+https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation
+“””
+NAME = “World Bank”
+BASE = “https://api.worldbank.org/v2”
+
+```
+INDICATORS = {
+    "SH.DYN.MORT": "Under-5 mortality rate",
+    "SH.MED.BEDS.ZS": "Hospital beds per 1000",
+    "SH.MED.PHYS.ZS": "Physicians per 1000",
+    "SH.XPD.CHEX.GD.ZS": "Health expenditure % GDP",
+    "SH.STA.MMRT": "Maternal mortality ratio",
+    "SH.PRV.SMOK": "Smoking prevalence",
+    "SH.DYN.AIDS.ZS": "HIV prevalence adults",
+    "SH.TBS.INCD": "TB incidence per 100k",
+    "SH.MLR.INCD.P3": "Malaria incidence per 1000",
+}
+
+def fetch_indicator(self, code: str, label: str) -> list[EpiDataPoint]:
+    time.sleep(DEFAULT_DELAY)
+    data = safe_get(
+        f"{self.BASE}/country/all/indicator/{code}",
+        params={"format": "json", "per_page": 500, "mrv": 5}
+    )
+    if not data or len(data) < 2:
+        return []
+    points = []
+    for item in data[1] or []:
+        if item.get("value") is None:
+            continue
+        points.append(EpiDataPoint(
+            source="World Bank", indicator_code=code, indicator_name=label,
+            country=item.get("country", {}).get("value", ""),
+            year=int(item.get("date", 0)),
+            value=item.get("value"),
+            unit="", fetched_at=now_utc(),
+            link=f"https://data.worldbank.org/indicator/{code}"
+        ))
+    return points
+
+def fetch_all(self) -> list[EpiDataPoint]:
+    log.info("Fetching World Bank Health indicators...")
+    all_points = []
+    for code, label in self.INDICATORS.items():
+        pts = self.fetch_indicator(code, label)
+        all_points.extend(pts)
+        log.info(f"  World Bank {code}: {len(pts)} points")
+    return all_points
+```
+
+class OrphanetFeed:
+“””
+Orphanet — rare disease prevalence and epidemiology.
+Free API. Registration at https://www.orpha.net/consor/cgi-bin/index.php
+Uses public JSON endpoint without key for basic data.
+“””
+NAME = “Orphanet”
+API  = “https://www.orpha.net/en/disease”
+# Orphanet SPARQL endpoint (public)
+SPARQL = “https://www.orpha.net/sparql”
+
+```
+def fetch(self, limit=100) -> list[EpiDataPoint]:
+    log.info("Fetching Orphanet rare disease data...")
+    # Public nomenclature file
+    data = safe_get(
+        "https://www.orphadata.com/data/xml/en_product1.xml",
+        timeout=30
+    )
+    # Fallback: use Orphanet search API
+    points = []
+    try:
+        r = requests.get(
+            "https://api.orphacode.org/EN/ClinicalEntity",
+            params={"lang": "EN", "Orphacode": "all"},
+            timeout=20
+        )
+        if r.ok:
+            for item in r.json()[:limit]:
+                points.append(EpiDataPoint(
+                    source="Orphanet",
+                    indicator_code=f"ORPHA:{item.get('OrphaCode','')}",
+                    indicator_name=item.get("Preferred term", ""),
+                    country="Global", year=2024,
+                    value=None, unit="rare disease",
+                    fetched_at=now_utc(),
+                    link=f"https://www.orpha.net/en/disease/detail/{item.get('OrphaCode','')}"
+                ))
+    except Exception as e:
+        log.warning(f"Orphanet API: {e}")
+    log.info(f"Orphanet: {len(points)} rare diseases")
+    return points
+```
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# SECTION 3 — MEDICAL LITERATURE (case studies + research)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class PubMedFeed:
+“””
+NCBI PubMed — gold standard medical literature.
+Free. API key increases rate limit 3x.
+Register: https://www.ncbi.nlm.nih.gov/account/
+“””
+NAME = “PubMed”
+BASE = “https://eutils.ncbi.nlm.nih.gov/entrez/eutils”
+
+```
+QUERIES = [
+    ("rare disease case report", "rare"),
+    ("undiagnosed disease case report", "rare"),
+    ("outbreak case series", "infectious"),
+    ("emerging infectious disease case", "infectious"),
+    ("tropical disease case report", "tropical"),
+    ("neglected tropical disease", "tropical"),
+    ("encephalitis unknown etiology", "neurological"),
+    ("haemolytic anaemia undiagnosed", "haematological"),
+    ("autoimmune disease undiagnosed case", "autoimmune"),
+    ("genetic disease novel mutation case", "genetic"),
+    ("paediatric rare disease case", "paediatric"),
+    ("zoonotic disease human case", "zoonotic"),
+]
+
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10))
+def _search(self, query: str, retmax=20) -> list[str]:
+    time.sleep(NCBI_DELAY)
+    params = {"db": "pubmed", "term": query, "retmode": "json", "retmax": retmax}
+    if NCBI_API_KEY:
+        params["api_key"] = NCBI_API_KEY
+    data = safe_get(f"{self.BASE}/esearch.fcgi", params=params)
+    return data.get("esearchresult", {}).get("idlist", []) if data else []
+
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10))
+def _fetch_details(self, ids: list[str]) -> dict:
+    if not ids:
+        return {}
+    time.sleep(NCBI_DELAY)
+    params = {"db": "pubmed", "id": ",".join(ids), "retmode": "json"}
+    if NCBI_API_KEY:
+        params["api_key"] = NCBI_API_KEY
+    data = safe_get(f"{self.BASE}/esummary.fcgi", params=params)
+    return data.get("result", {}) if data else {}
+
+def fetch(self, per_query=10) -> list[CaseStudy]:
+    log.info("Fetching PubMed case studies...")
+    all_studies = []
+    seen = set()
+    for query, category in self.QUERIES:
+        ids = self._search(query, retmax=per_query)
+        details = self._fetch_details(ids)
+        for uid in ids:
+            if uid in seen or uid not in details:
+                continue
+            seen.add(uid)
+            d = details[uid]
+            authors = ", ".join(
+                a.get("name", "") for a in d.get("authors", [])[:3]
+            )
+            all_studies.append(CaseStudy(
+                source="PubMed", source_id=uid,
+                title=d.get("title", ""),
+                authors=authors,
+                journal=d.get("fulljournalname", ""),
+                pub_date=d.get("pubdate", ""),
+                disease=category,
+                country="",
+                abstract="",
+                link=f"https://pubmed.ncbi.nlm.nih.gov/{uid}/",
+                fetched_at=now_utc(),
+                open_access="pmc" in str(d.get("articleids", "")).lower()
+            ))
+    log.info(f"PubMed: {len(all_studies)} case studies")
+    return all_studies
+```
+
+class EuropePMCFeed:
+“””
+Europe PMC — open access life science literature.
+Globally sourced, strong on developing world research.
+No API key required.
+https://europepmc.org/RestfulWebService
+“””
+NAME = “Europe PMC”
+BASE = “https://www.ebi.ac.uk/europepmc/webservices/rest/search”
+
+```
+QUERIES = [
+    '(rare disease OR orphan disease) AND "case report"',
+    '"undiagnosed disease" AND "case report"',
+    '"emerging infectious disease" AND "case series"',
+    '"outbreak investigation" AND case',
+    '"neglected tropical disease" AND case',
+    '"case report" AND (Africa OR Asia OR "Latin America") AND disease',
+    '"diagnostic odyssey"',
+    '"novel presentation" AND disease AND case',
+]
+
+def fetch(self, per_query=15) -> list[CaseStudy]:
+    log.info("Fetching Europe PMC case studies...")
+    all_studies = []
+    seen = set()
+    for query in self.QUERIES:
+        time.sleep(DEFAULT_DELAY)
+        data = safe_get(self.BASE, params={
+            "query": query, "format": "json",
+            "resultType": "core", "pageSize": per_query,
+            "sort": "date desc"
+        })
+        if not data:
+            continue
+        for item in data.get("resultList", {}).get("result", []):
+            uid = item.get("id", "")
+            if uid in seen:
+                continue
+            seen.add(uid)
+            all_studies.append(CaseStudy(
+                source="Europe PMC", source_id=uid,
+                title=item.get("title", ""),
+                authors=", ".join(
+                    f"{a.get('lastName','')} {a.get('initials','')}"
+                    for a in item.get("authorList", {}).get("author", [])[:3]
+                ),
+                journal=item.get("journalTitle", ""),
+                pub_date=item.get("firstPublicationDate", ""),
+                disease="",
+                country=item.get("country", ""),
+                abstract=item.get("abstractText", "")[:500],
+                link=f"https://europepmc.org/article/MED/{uid}",
+                fetched_at=now_utc(),
+                open_access=item.get("isOpenAccess", "N") == "Y"
+            ))
+    log.info(f"Europe PMC: {len(all_studies)} case studies")
+    return all_studies
+```
+
+class ClinicalTrialsFeed:
+“””
+ClinicalTrials.gov — active trials for rare/undiagnosed diseases.
+No API key required.
+https://clinicaltrials.gov/data-api/api
+“””
+NAME = “ClinicalTrials.gov”
+API  = “https://clinicaltrials.gov/api/v2/studies”
+
+```
+CONDITIONS = [
+    "rare disease", "undiagnosed disease",
+    "neglected tropical disease", "emerging infectious disease",
+    "orphan disease",
+]
+
+def fetch(self, per_condition=20) -> list[CaseStudy]:
+    log.info("Fetching ClinicalTrials.gov...")
+    all_trials = []
+    seen = set()
+    for condition in self.CONDITIONS:
+        time.sleep(DEFAULT_DELAY)
+        data = safe_get(self.API, params={
+            "query.cond": condition,
+            "pageSize": per_condition,
+            "sort": "LastUpdatePostDate:desc",
+            "fields": "NCTId,BriefTitle,OfficialTitle,Condition,OverallStatus,StartDate,LocationCountry,BriefSummary"
+        })
+        if not data:
+            continue
+        for study in data.get("studies", []):
+            pm = study.get("protocolSection", {})
+            nct_id = pm.get("identificationModule", {}).get("nctId", "")
+            if nct_id in seen:
+                continue
+            seen.add(nct_id)
+            all_trials.append(CaseStudy(
+                source="ClinicalTrials.gov", source_id=nct_id,
+                title=pm.get("identificationModule", {}).get("briefTitle", ""),
+                authors="",
+                journal=f"Status: {pm.get('statusModule',{}).get('overallStatus','')}",
+                pub_date=pm.get("statusModule", {}).get("startDateStruct", {}).get("date", ""),
+                disease=condition,
+                country=", ".join(
+                    pm.get("contactsLocationsModule", {}).get("locationCountries", [])[:3]
+                ),
+                abstract=pm.get("descriptionModule", {}).get("briefSummary", "")[:400],
+                link=f"https://clinicaltrials.gov/study/{nct_id}",
+                fetched_at=now_utc(),
+                open_access=True
+            ))
+    log.info(f"ClinicalTrials.gov: {len(all_trials)} studies")
+    return all_trials
+```
+
+class OpenFDAFeed:
+“””
+OpenFDA — adverse events, drug safety signals, device events.
+Useful for correlating disease presentations with drug/device signals.
+No API key required (rate limited to 240 req/min with key).
+Register: https://open.fda.gov/apis/authentication/
+“””
+NAME = “OpenFDA”
+BASE = “https://api.fda.gov”
+
+```
+def fetch(self, limit=100) -> list[EpiDataPoint]:
+    log.info("Fetching OpenFDA adverse event signals...")
+    # Drug adverse events — serious and unexpected
+    data = safe_get(f"{self.BASE}/drug/event.json", params={
+        "search": "serious:1+AND+receivedate:[20240101+TO+20251231]",
+        "count": "patient.reaction.reactionmeddrapt.exact",
+        "limit": limit
+    })
+    if not data:
+        return []
+    points = []
+    for item in data.get("results", []):
+        points.append(EpiDataPoint(
+            source="OpenFDA", indicator_code="ADVERSE_EVENT",
+            indicator_name=item.get("term", ""),
+            country="", year=2024,
+            value=item.get("count"),
+            unit="adverse event reports",
+            fetched_at=now_utc(),
+            link=f"https://open.fda.gov/data/faers/"
+        ))
+    log.info(f"OpenFDA: {len(points)} adverse event signals")
+    return points
+```
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# SECTION 4 — STORAGE
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class SupabaseStore:
+“””
+Store all data in Supabase PostgreSQL with pgvector.
+Tables: outbreak_alerts, epi_data, case_studies
+“””
+def **init**(self):
+if SUPABASE_URL and SUPABASE_KEY:
+try:
+from supabase import create_client
+self.client = create_client(SUPABASE_URL, SUPABASE_KEY)
+log.info(“Supabase connected”)
+except Exception as e:
+log.warning(f”Supabase unavailable: {e}”)
+self.client = None
+else:
+log.info(“No Supabase credentials — using local JSON storage”)
+self.client = None
+
+```
+def upsert_alerts(self, alerts: list[OutbreakAlert]):
+    records = []
+    for a in alerts:
+        d = asdict(a)
+        d["uid"] = a.uid()
+        d.pop("raw")  # Don't store raw in DB
+        records.append(d)
+    if self.client:
+        try:
+            self.client.table("outbreak_alerts").upsert(records, on_conflict="uid").execute()
+            log.info(f"Supabase: upserted {len(records)} alerts")
+        except Exception as e:
+            log.warning(f"Supabase upsert failed: {e}")
+            self._save_local("outbreak_alerts", records)
+    else:
+        self._save_local("outbreak_alerts", records)
+
+def upsert_epi(self, points: list[EpiDataPoint]):
+    records = [asdict(p) for p in points]
+    if self.client:
+        try:
+            self.client.table("epi_data").upsert(records).execute()
+            log.info(f"Supabase: upserted {len(records)} epi points")
+        except Exception as e:
+            log.warning(f"Supabase upsert failed: {e}")
+            self._save_local("epi_data", records)
+    else:
+        self._save_local("epi_data", records)
+
+def upsert_studies(self, studies: list[CaseStudy]):
+    records = [asdict(s) for s in studies]
+    if self.client:
+        try:
+            self.client.table("case_studies").upsert(records, on_conflict="source_id").execute()
+            log.info(f"Supabase: upserted {len(records)} case studies")
+        except Exception as e:
+            log.warning(f"Supabase upsert failed: {e}")
+            self._save_local("case_studies", records)
+    else:
+        self._save_local("case_studies", records)
+
+def _save_local(self, table: str, records: list):
+    filename = f"syndex_{table}_{datetime.now().strftime('%Y%m%d_%H%M')}.json"
+    with open(filename, "w") as f:
+        json.dump(records, f, indent=2, default=str)
+    log.info(f"Saved locally: {filename} ({len(records)} records)")
+```
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# SECTION 5 — ORCHESTRATOR
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class SyndexAggregator:
+“””
+Master orchestrator. Run all feeds, deduplicate, store.
+“””
+
+```
+ALERT_FEEDS = [
+    ProMEDFeed(),
+    WHODONFeed(),
+    CDCFeed(),
+    HealthMapFeed(),
+    ECDCFeed(),
+    PACHOFeed(),
+    ReliefWebFeed(),
+    OutbreakInfoFeed(),
+    GlobalDotHealthFeed(),
+    GOARNFeed(),
+    MedISysFeed(),
+]
+
+EPI_FEEDS = [
+    WHOGHOFeed(),
+    ECDCSurveillanceFeed(),
+    CDCWONDERFeed(),
+    FluNetFeed(),
+    WorldBankHealthFeed(),
+    OrphanetFeed(),
+    OpenFDAFeed(),
+]
+
+LITERATURE_FEEDS = [
+    PubMedFeed(),
+    EuropePMCFeed(),
+    ClinicalTrialsFeed(),
+]
+
+def __init__(self):
+    self.store = SupabaseStore()
+
+def run_alerts(self) -> list[OutbreakAlert]:
+    """Run all live alert feeds. Call every 15 minutes."""
+    log.info("═══ RUNNING ALERT FEEDS ═══")
+    all_alerts = []
+    seen_uids = set()
+    for feed in self.ALERT_FEEDS:
+        try:
+            alerts = feed.fetch()
+            for a in alerts:
+                uid = a.uid()
+                if uid not in seen_uids:
+                    seen_uids.add(uid)
+                    all_alerts.append(a)
+        except Exception as e:
+            log.error(f"{feed.NAME} failed: {e}")
+    log.info(f"Total unique alerts: {len(all_alerts)}")
+    self.store.upsert_alerts(all_alerts)
+    return all_alerts
+
+def run_epi(self) -> list[EpiDataPoint]:
+    """Run all epidemiological data feeds. Call daily."""
+    log.info("═══ RUNNING EPI DATA FEEDS ═══")
+    all_points = []
+    for feed in self.EPI_FEEDS:
+        try:
+            if hasattr(feed, "fetch_all"):
+                pts = feed.fetch_all()
+            else:
+                pts = feed.fetch()
+            all_points.extend(pts)
+        except Exception as e:
+            log.error(f"{feed.NAME} failed: {e}")
+    log.info(f"Total epi data points: {len(all_points)}")
+    self.store.upsert_epi(all_points)
+    return all_points
+
+def run_literature(self) -> list[CaseStudy]:
+    """Run all literature feeds. Call daily."""
+    log.info("═══ RUNNING LITERATURE FEEDS ═══")
+    all_studies = []
+    seen_ids = set()
+    for feed in self.LITERATURE_FEEDS:
+        try:
+            studies = feed.fetch()
+            for s in studies:
+                if s.source_id not in seen_ids:
+                    seen_ids.add(s.source_id)
+                    all_studies.append(s)
+        except Exception as e:
+            log.error(f"{feed.NAME} failed: {e}")
+    log.info(f"Total case studies: {len(all_studies)}")
+    self.store.upsert_studies(all_studies)
+    return all_studies
+
+def run_full(self):
+    """Full pipeline run."""
+    log.info("╔══════════════════════════════════════╗")
+    log.info("║  SYNDEX OUTBREAK AGGREGATOR — FULL   ║")
+    log.info("╚══════════════════════════════════════╝")
+    start = time.time()
+    alerts  = self.run_alerts()
+    epi     = self.run_epi()
+    studies = self.run_literature()
+    elapsed = time.time() - start
+    log.info(f"\n{'═'*50}")
+    log.info(f"  RUN COMPLETE in {elapsed:.1f}s")
+    log.info(f"  Outbreak alerts:  {len(alerts)}")
+    log.info(f"  Epi data points:  {len(epi)}")
+    log.info(f"  Case studies:     {len(studies)}")
+    log.info(f"  Total records:    {len(alerts)+len(epi)+len(studies)}")
+    log.info(f"{'═'*50}\n")
+    return {"alerts": alerts, "epi": epi, "studies": studies}
+
+def cross_reference(self, syndex_case: dict) -> list[OutbreakAlert]:
+    """
+    Given a new Syndex case, find matching active outbreak alerts.
+    This is the killer feature — no other platform does this.
+    """
+    country  = syndex_case.get("location", {}).get("country", "")
+    symptoms = " ".join(syndex_case.get("symptoms", []))
+    disease  = syndex_case.get("dx", "")
+
+    if not self.store.client:
+        return []
+
+    try:
+        results = (
+            self.store.client.table("outbreak_alerts")
+            .select("*")
+            .or_(f"country.ilike.%{country}%,title.ilike.%{disease}%")
+            .order("alert_date", desc=True)
+            .limit(5)
+            .execute()
+        )
+        matches = results.data or []
+        if matches:
+            log.info(f"Cross-reference: {len(matches)} outbreak matches for new case in {country}")
+        return matches
+    except Exception as e:
+        log.warning(f"Cross-reference query failed: {e}")
+        return []
+```
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ENTRY POINT
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
+if **name** == “**main**”:
+import argparse
+parser = argparse.ArgumentParser(description=“Syndex Global Outbreak Intelligence Aggregator”)
+parser.add_argument(”–mode”, choices=[“full”, “alerts”, “epi”, “literature”],
+default=“alerts”, help=“Which feeds to run”)
+parser.add_argument(”–loop”, action=“store_true”,
+help=“Run continuously (alerts every 15min, epi daily)”)
+args = parser.parse_args()
+
+```
+agg = SyndexAggregator()
+
+if args.loop:
+    import schedule
+    # Alerts every 15 minutes
+    schedule.every(15).minutes.do(agg.run_alerts)
+    # Epi + literature once daily at 02:00 UTC
+    schedule.every().day.at("02:00").do(agg.run_epi)
+    schedule.every().day.at("02:30").do(agg.run_literature)
+    log.info("Scheduler running. Alerts every 15min. Epi/literature daily at 02:00 UTC.")
+    agg.run_full()  # Initial full run
+    while True:
+        schedule.run_pending()
+        time.sleep(30)
+else:
+    if args.mode == "full":
+        agg.run_full()
+    elif args.mode == "alerts":
+        agg.run_alerts()
+    elif args.mode == "epi":
+        agg.run_epi()
+    elif args.mode == "literature":
+        agg.run_literature()
+```

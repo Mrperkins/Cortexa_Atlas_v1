@@ -486,11 +486,21 @@ export default function Dashboard() {
   const [spotlight, setSpotlight] = useState<Case | null>(null);
   const [utc, setUtc] = useState("");
   const [, navigate] = useLocation();
+  const { status: sseStatus, lastEvent } = useSSE();
+  const [eventFlash, setEventFlash] = useState(false);
+
+  useEffect(() => {
+    if (lastEvent) {
+      setEventFlash(true);
+      const t = setTimeout(() => setEventFlash(false), 1200);
+      return () => clearTimeout(t);
+    }
+  }, [lastEvent]);
 
   const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
   const { data: alerts = [] } = useQuery<Alert[]>({ queryKey: ["/api/alerts"] });
   const { data: vectors = [] } = useQuery<TrendingVector[]>({ queryKey: ["/api/vectors"] });
-    const { data: specialists = [] } = useQuery<Clinician[]>({ queryKey: ["/api/specialists"] });
+  const { data: specialists = [] } = useQuery<Clinician[]>({ queryKey: ["/api/specialists"] });
 
   const caseIdsSet = useMemo(() => new Set(cases.map(c => c.id)), [cases]);
   const alertedCaseIds = useMemo(() => new Set(alerts.map(a => a.caseId)), [alerts]);
@@ -585,6 +595,32 @@ export default function Dashboard() {
             <line x1="11.3" y1="10.2" x2="14.8" y2="14" stroke={G.cyan} strokeWidth="1.1" />
           </svg>
           <span data-testid="text-syndex-logo" style={{ fontFamily: G.mono, fontSize: 13, fontWeight: 700, color: "#fff", letterSpacing: "0.12em" }}>SYNDEX</span>
+          <div data-testid="indicator-sse-status" style={{
+            display: "flex", alignItems: "center", gap: 5,
+            background: sseStatus === "connected"
+              ? eventFlash ? "rgba(10,124,110,0.25)" : "rgba(10,124,110,0.10)"
+              : "rgba(217,119,6,0.12)",
+            border: `1px solid ${sseStatus === "connected" ? G.teal : G.amber}30`,
+            borderRadius: 6, padding: "3px 8px",
+            transition: "background 0.4s ease",
+          }}>
+            <div style={{
+              width: 6, height: 6, borderRadius: "50%",
+              background: sseStatus === "connected" ? G.teal : G.amber,
+              boxShadow: sseStatus === "connected"
+                ? `0 0 ${eventFlash ? "8px" : "4px"} ${G.teal}`
+                : `0 0 4px ${G.amber}`,
+              animation: sseStatus === "connected" ? "pulse 2s infinite" : "none",
+              transition: "box-shadow 0.3s ease",
+            }} />
+            <span style={{
+              fontFamily: G.mono, fontSize: 7, fontWeight: 700,
+              letterSpacing: "0.1em",
+              color: sseStatus === "connected" ? G.teal : G.amber,
+            }}>
+              {sseStatus === "connected" ? "LIVE" : "RECONNECTING"}
+            </span>
+          </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span data-testid="text-utc-clock" style={{ fontFamily: G.mono, fontSize: 8, color: "rgba(255,255,255,0.2)" }}>{utc}</span>
@@ -731,20 +767,20 @@ export default function Dashboard() {
         <div style={{ padding: "0 16px 32px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS ONLINE</Mono>
-            <Mono color={G.teal} size={8} spacing="0.06em">{specialists.length} ACTIVE \u2192</Mono>
+            <Mono color={G.teal} size={8} spacing="0.06em">{specialists.filter(s => s.status === "active").length} ACTIVE \u2192</Mono>
           </div>
           <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
             {specialists.map((s, idx, arr) => (
                 <div key={s.id} data-testid={`specialist-${s.initials}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 12 }}>
                   <div style={{ position: "relative", flexShrink: 0 }}>
                     <div style={{ width: 38, height: 38, borderRadius: "50%", background: G.navy, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 11, fontWeight: 700, color: G.teal }}>{s.initials}</div>
-                    {s.status === "online" && <div style={{ position: "absolute", bottom: 1, right: 1, width: 8, height: 8, borderRadius: "50%", background: G.teal, border: "2px solid white" }} />}
+                    {s.status === "active" && <div style={{ position: "absolute", bottom: 1, right: 1, width: 8, height: 8, borderRadius: "50%", background: G.teal, border: "2px solid white" }} />}
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: G.text, display: "flex", alignItems: "center", gap: 5 }}>{s.name} <span>{FLAG_MAP[s.countryFlag] || s.countryFlag}</span></div>
                     <Mono color={G.muted} size={8} spacing="0.04em">{s.specialty} -- {s.badge}</Mono>
                   </div>
-                  {s.status === "online" && <LiveDot size={4} />}
+                  {s.status === "active" && <LiveDot size={4} />}
                 </div>
               ))}
           </div>

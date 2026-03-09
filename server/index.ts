@@ -1,5 +1,6 @@
 import express, { type Request, Response, NextFunction } from "express";
-import { registerRoutes, broadcastEvent, searchPubMed, searchEuropePMC, searchOpenAlex, searchCrossRef, searchWHO, callClaude, EXTRACTION_SYSTEM_PROMPT } from "./routes";
+import { registerRoutes, searchPubMed, searchEuropePMC, searchOpenAlex, searchCrossRef, searchWHO, callClaude, EXTRACTION_SYSTEM_PROMPT } from "./routes";
+import { broadcastEvent } from "./sse";
 import { storage } from "./storage";
 import { serveStatic } from "./static";
 import { createServer } from "http";
@@ -66,8 +67,9 @@ const INGESTION_SPECIALTIES = [
   "Oncology", "Rheumatology", "Pulmonology", "Haematology",
   "Dermatology", "Paediatrics", "Tropical Medicine", "Genetics",
 ];
-const usedQueries = new Set<string>();
+const usedQueries = new Map<string, number>();
 let ingestionIndex = 0;
+const QUERY_COOLDOWN_MS = 60 * 60 * 1000;
 
 async function extractAndImportArticle(article: any, specialty: string): Promise<string | null> {
   try {
@@ -193,11 +195,12 @@ async function runIngestionCycle() {
   ingestionIndex++;
   const query = `${specialty} case report clinical`;
 
-  if (usedQueries.has(query)) {
-    console.log(`[auto-ingest] Skipping already-used query: ${query}`);
+  const lastUsed = usedQueries.get(query);
+  if (lastUsed && Date.now() - lastUsed < QUERY_COOLDOWN_MS) {
+    console.log(`[auto-ingest] Query on cooldown, skipping: ${query}`);
     return;
   }
-  usedQueries.add(query);
+  usedQueries.set(query, Date.now());
 
   console.log(`[auto-ingest] Starting cycle for: ${specialty}`);
 
@@ -282,6 +285,10 @@ async function runWHOIngestion() {
       const { generateCaseAlerts } = await import("./matching");
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       broadcastEvent("alert:new");
+
+      await storage.computeTrendingVectors();
+      await storage.refreshSpecialistDynamics();
+      broadcastEvent("stats:update");
     }
     console.log(`[auto-ingest] WHO cycle complete: ${imported} new cases`);
   } catch (e) {

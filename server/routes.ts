@@ -1,19 +1,12 @@
-import type { Express, Response } from "express";
+import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema } from "@shared/schema";
 import type { Case, CaseStudy } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateCaseAlerts } from "./matching";
-
-const sseClients = new Set<Response>();
-
-export function broadcastEvent(type: string, data?: any) {
-  const payload = `data: ${JSON.stringify({ type, ...(data || {}) })}\n\n`;
-  for (const client of sseClients) {
-    try { client.write(payload); } catch { sseClients.delete(client); }
-  }
-}
+import { sseClients, broadcastEvent } from "./sse";
+export { broadcastEvent } from "./sse";
 
 export async function searchPubMed(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";

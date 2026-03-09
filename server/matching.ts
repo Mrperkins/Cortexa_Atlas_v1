@@ -3,6 +3,7 @@ import { alertsTable } from "@shared/schema";
 import { db } from "./db";
 import { like } from "drizzle-orm";
 import { storage } from "./storage";
+import { broadcastEvent } from "./sse";
 
 const SEED_ALERT_IDS = ["SYN-B291", "SYN-X912", "SYN-1847", "SYN-9021", "SYN-3310"];
 
@@ -173,5 +174,8 @@ export async function generateCaseAlerts(): Promise<void> {
     }).onConflictDoNothing();
   }
 
+  if (diverse.length > 0) {
+    broadcastEvent("alert:new", { count: diverse.length });
+  }
   console.log(`[matching] Generated ${diverse.length} auto-alerts from ${cases.length} cases`);
 }
