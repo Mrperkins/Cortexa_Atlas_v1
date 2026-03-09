@@ -29,9 +29,9 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 ## Key Pages
 | Route | Page | Description |
 |-------|------|-------------|
-| `/` | Dashboard | Animated stats, alert cards with icon blocks, active cases, trending clusters |
+| `/` | Dashboard | Animated stats, live ticker with flag emojis, community pulse panel, global network map, alert cards, active cases with teal glow pills, trending clusters with progress bars, recent activity feed |
 | `/archive` | Archive | Filterable global case archive with tabs, hover states, CRACKED signature |
-| `/case/:id` | Case Detail | Full clinical record: pivot card with glow, differential with strikethrough, gold pearl, timeline, action center |
+| `/case/:id` | Case Detail | Full clinical record: pivot card with glow, ML confidence widget (animated on unresolved), differential with strikethrough, gold pearl, timeline, action center with teal consult + amber outcome buttons always visible |
 | `/submit` | Case Submission | Dual-mode (Ongoing/Study) with full field sets, live AI differential engine |
 | `/consult/:id` | Consult Room | AI chat with teal-bordered AI messages, "I've Seen This" + Cold Case Sweep banners |
 | `/leaderboard` | Leaderboard | Three-tab rankings with medal styling, gold #1 border, tier reference table |
@@ -75,8 +75,8 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - `client/src/index.css` — Syndex-themed CSS variables
 
 ## Design Constraints
-- **No emojis**: All emoji characters replaced with text alternatives or Lucide icons
-  - Country flags use 2-letter ISO codes (GB, SG, DE, etc.)
+- **No emojis** (with exception): Text alternatives or Lucide icons used throughout
+  - Country flags use 2-letter ISO codes (GB, SG, DE, etc.) except in the dashboard live ticker which uses flag emojis for visual geographic impact
   - CaseStudy `emoji` field uses 2-letter specialty codes
   - Navigation uses inline SVG icons (network graph, archive box, plus circle, bell, trophy)
 - **Typography rules**: Instrument Serif ONLY for display headlines/stats/diagnoses. DM Mono ONLY for labels/IDs/buttons. Lato for everything else.

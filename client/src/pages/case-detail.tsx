@@ -1,8 +1,123 @@
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useParams } from "wouter";
 import { G } from "@/lib/constants";
 import { Pill, Avatar, TierBadge, SectionLabel, Dot } from "@/components/syndex-ui";
 import type { Case, Clinician } from "@shared/schema";
+
+const ML_TICK_VALUES = [94.2, 95.8, 96.1, 94.7, 95.4, 96.3, 95.1];
+
+function MLConfidenceWidget({ resolved }: { resolved: boolean }) {
+  const [tickIndex, setTickIndex] = useState(0);
+
+  useEffect(() => {
+    if (resolved) return;
+    const interval = setInterval(() => {
+      setTickIndex(prev => (prev + 1) % ML_TICK_VALUES.length);
+    }, 800);
+    return () => clearInterval(interval);
+  }, [resolved]);
+
+  const confidenceValue = resolved ? 98.4 : ML_TICK_VALUES[tickIndex];
+  const barWidth = resolved ? 98.4 : undefined;
+
+  return (
+    <div
+      data-testid="widget-ml-confidence"
+      style={{
+        margin: "0 18px 14px",
+        background: G.navy,
+        borderRadius: 10,
+        padding: "14px 16px",
+        border: `1px solid ${G.teal}25`,
+        position: "relative",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          top: -20,
+          right: -20,
+          width: 80,
+          height: 80,
+          borderRadius: "50%",
+          background: `radial-gradient(circle, ${G.teal}15 0%, transparent 70%)`,
+          pointerEvents: "none",
+        }}
+      />
+
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, position: "relative" }}>
+        <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", fontWeight: 700 }}>
+          SYNDEX ML
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          {!resolved && (
+            <div
+              className="ml-dot-glow"
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: G.teal,
+              }}
+            />
+          )}
+          <span
+            data-testid="text-ml-status"
+            style={{
+              fontFamily: G.serif,
+              fontSize: 10,
+              color: resolved ? G.teal : G.amber,
+              letterSpacing: "0.06em",
+            }}
+          >
+            {resolved ? "MODEL CONFIRMED" : "ANALYZING"}
+          </span>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 10, position: "relative" }}>
+        <span
+          data-testid="text-ml-confidence-value"
+          style={{
+            fontFamily: G.mono,
+            fontSize: 28,
+            fontWeight: 700,
+            color: "#fff",
+            lineHeight: 1,
+            transition: resolved ? "none" : "opacity 0.15s ease",
+          }}
+        >
+          {confidenceValue.toFixed(1)}%
+        </span>
+        <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>confidence</span>
+      </div>
+
+      <div
+        style={{
+          width: "100%",
+          height: 4,
+          background: `${G.teal}20`,
+          borderRadius: 2,
+          overflow: "hidden",
+          position: "relative",
+        }}
+      >
+        <div
+          className={resolved ? "" : "ml-bar-analyzing"}
+          style={{
+            height: "100%",
+            background: `linear-gradient(90deg, ${G.teal}, ${G.teal}CC)`,
+            borderRadius: 2,
+            ...(resolved ? { width: `${barWidth}%` } : {}),
+            transition: resolved ? "width 0.5s ease" : undefined,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function CaseDetail() {
   const { id } = useParams<{ id: string }>();
@@ -205,6 +320,8 @@ export default function CaseDetail() {
         </div>
       )}
 
+      <MLConfidenceWidget resolved={!!caseData.resolved} />
+
       {caseData.differential && caseData.differential.length > 0 && (
         <div style={{ margin: "0 18px 14px" }}>
           <SectionLabel text="DIFFERENTIAL DIAGNOSIS" />
@@ -379,15 +496,38 @@ export default function CaseDetail() {
       <div style={{ margin: "0 18px 14px" }}>
         <SectionLabel text="ACTION CENTER" />
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {!caseData.resolved && (
-            <button
-              data-testid="button-consult-room"
-              onClick={() => navigate(`/consult/${caseData.id}`)}
-              style={{ width: "100%", background: G.navy, border: "none", color: "#fff", borderRadius: 10, padding: "14px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
-            >
-              OPEN CONSULT ROOM
-            </button>
-          )}
+          <button
+            data-testid="button-consult-room"
+            onClick={() => navigate(`/consult/${caseData.id}`)}
+            style={{ width: "100%", background: "#0A7C6E", border: "none", color: "#fff", borderRadius: 10, padding: "14px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+          >
+            OPEN CONSULT ROOM
+          </button>
+          <button
+            data-testid="button-outcome-loop"
+            onClick={caseData.resolved ? undefined : () => navigate(`/outcome/${caseData.id}`)}
+            style={{
+              width: "100%",
+              background: "#C9943A",
+              border: "none",
+              color: "#fff",
+              borderRadius: 10,
+              padding: "14px",
+              fontFamily: G.mono,
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: caseData.resolved ? "default" : "pointer",
+              letterSpacing: "0.08em",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              opacity: caseData.resolved ? 0.5 : 1,
+            }}
+            disabled={caseData.resolved}
+          >
+            {caseData.resolved ? "OUTCOME RECORDED" : "CLOSE THE LOOP"}
+          </button>
           <button
             data-testid="button-image-annotator"
             onClick={() => navigate(`/annotate/${caseData.id}`)}
@@ -395,15 +535,6 @@ export default function CaseDetail() {
           >
             IMAGE ANNOTATOR
           </button>
-          {!caseData.resolved && (
-            <button
-              data-testid="button-outcome-loop"
-              onClick={() => navigate(`/outcome/${caseData.id}`)}
-              style={{ width: "100%", background: G.white, border: `1px solid ${G.teal}`, color: G.teal, borderRadius: 10, padding: "14px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
-            >
-              CLOSE OUTCOME LOOP
-            </button>
-          )}
           <button
             data-testid="button-browse-case-studies"
             onClick={() => navigate("/case-studies")}

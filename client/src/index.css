@@ -201,6 +201,27 @@
   animation: slideIn 0.3s ease;
 }
 
+@keyframes ml-bar-scan {
+  0% { width: 62%; }
+  25% { width: 67%; }
+  50% { width: 64%; }
+  75% { width: 66%; }
+  100% { width: 62%; }
+}
+
+@keyframes ml-glow-pulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(10, 124, 110, 0.4); }
+  50% { box-shadow: 0 0 10px rgba(10, 124, 110, 0.7); }
+}
+
+.ml-bar-analyzing {
+  animation: ml-bar-scan 3s ease-in-out infinite;
+}
+
+.ml-dot-glow {
+  animation: ml-glow-pulse 1.5s ease-in-out infinite;
+}
+
 @layer utilities {
   input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;

@@ -498,6 +498,8 @@ export default function CaseStudyLibrary() {
                 data-testid={`strip-specialty-${s.id}`}
                 style={{
                   height: 48,
+                  minHeight: 48,
+                  flexShrink: 0,
                   background: "linear-gradient(135deg, #0A1628 0%, #1B4F8A 100%)",
                   display: "flex",
                   alignItems: "center",
@@ -505,6 +507,7 @@ export default function CaseStudyLibrary() {
                   padding: "0 16px",
                   gap: 8,
                   position: "relative",
+                  width: "100%",
                 }}
               >
                 <div style={{
