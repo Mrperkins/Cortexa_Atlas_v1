@@ -57,6 +57,7 @@ export const alertsTable = pgTable("alerts", {
   caseId: text("case_id").notNull(),
   type: text("type").notNull(),
   docName: text("doc_name"),
+  matchedCaseId: text("matched_case_id"),
 });
 
 export const caseStudiesTable = pgTable("case_studies", {
@@ -169,6 +170,7 @@ export interface Alert {
   caseId: string;
   type: string;
   docName?: string;
+  matchedCaseId?: string;
 }
 
 export interface CaseStudy {

@@ -1,4 +1,4 @@
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, useMemo, memo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
@@ -7,28 +7,80 @@ import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Line, Gra
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
-const NODES = [
-  { id: "SY-4412", city: "Singapore", flag: "\u{1F1F8}\u{1F1EC}", lat: 1.35, lng: 103.82, urgent: true, resolved: false, dx: "Unknown encephalitis", day: 4 },
-  { id: "SY-8842", city: "S\u00e3o Paulo", flag: "\u{1F1E7}\u{1F1F7}", lat: -23.55, lng: -46.63, urgent: true, resolved: false, dx: "Neurological tremor cluster", day: 6 },
-  { id: "SY-6612", city: "Nairobi", flag: "\u{1F1F0}\u{1F1EA}", lat: -1.29, lng: 36.82, urgent: true, resolved: false, dx: "Paediatric fever cluster", day: 3 },
-  { id: "SY-3391", city: "Mumbai", flag: "\u{1F1EE}\u{1F1F3}", lat: 19.07, lng: 72.88, urgent: false, resolved: false, dx: "Haemolytic anaemia", day: 11 },
-  { id: "SY-5501", city: "Berlin", flag: "\u{1F1E9}\u{1F1EA}", lat: 52.52, lng: 13.40, urgent: false, resolved: false, dx: "Anti-NMDA workup", day: 2 },
-  { id: "SY-4490", city: "Lima", flag: "\u{1F1F5}\u{1F1EA}", lat: -12.05, lng: -77.04, urgent: false, resolved: false, dx: "Arboviral syndrome", day: 8 },
-  { id: "SY-1190", city: "Accra", flag: "\u{1F1EC}\u{1F1ED}", lat: 5.56, lng: -0.20, urgent: false, resolved: false, dx: "Cerebellar syndrome", day: 7 },
-  { id: "SY-9284", city: "London", flag: "\u{1F1EC}\u{1F1E7}", lat: 51.51, lng: -0.13, urgent: false, resolved: true, dx: "Wilson Disease", day: 2.2 },
-  { id: "SY-1055", city: "Cairo", flag: "\u{1F1EA}\u{1F1EC}", lat: 30.04, lng: 31.24, urgent: false, resolved: true, dx: "FMF Type B", day: 6.1 },
-  { id: "SY-2281", city: "Tokyo", flag: "\u{1F1EF}\u{1F1F5}", lat: 35.68, lng: 139.69, urgent: false, resolved: true, dx: "Bickerstaff Encephalitis", day: 3.4 },
-  { id: "SY-8821", city: "Bangkok", flag: "\u{1F1F9}\u{1F1ED}", lat: 13.75, lng: 100.52, urgent: false, resolved: true, dx: "Leptospirosis variant", day: 5 },
-  { id: "SY-3302", city: "Karachi", flag: "\u{1F1F5}\u{1F1F0}", lat: 24.86, lng: 67.01, urgent: false, resolved: false, dx: "Cardiomyopathy", day: 14 },
-];
+const COORD_LOOKUP: Record<string, { lat: number; lng: number; city: string }> = {
+  "Singapore": { lat: 1.35, lng: 103.82, city: "Singapore" },
+  "London, UK": { lat: 51.51, lng: -0.13, city: "London" },
+  "Cairo, Egypt": { lat: 30.04, lng: 31.24, city: "Cairo" },
+  "Lagos, Nigeria": { lat: 6.52, lng: 3.38, city: "Lagos" },
+  "Minas Gerais, Brazil": { lat: -19.92, lng: -43.94, city: "Minas Gerais" },
+  "Banda Aceh, Indonesia": { lat: 5.55, lng: 95.32, city: "Banda Aceh" },
+  "Berlin, DE": { lat: 52.52, lng: 13.40, city: "Berlin" },
+  "Tokyo, JP": { lat: 35.68, lng: 139.69, city: "Tokyo" },
+  "São Paulo, BR": { lat: -23.55, lng: -46.63, city: "São Paulo" },
+  "New York, USA": { lat: 40.71, lng: -74.01, city: "New York" },
+  "Mumbai, India": { lat: 19.07, lng: 72.88, city: "Mumbai" },
+  "Nairobi, Kenya": { lat: -1.29, lng: 36.82, city: "Nairobi" },
+  "Lima, Peru": { lat: -12.05, lng: -77.04, city: "Lima" },
+  "Accra, Ghana": { lat: 5.56, lng: -0.20, city: "Accra" },
+  "Bangkok, Thailand": { lat: 13.75, lng: 100.52, city: "Bangkok" },
+  "Karachi, Pakistan": { lat: 24.86, lng: 67.01, city: "Karachi" },
+  "Osaka, Japan": { lat: 34.69, lng: 135.50, city: "Osaka" },
+  "United Kingdom": { lat: 51.51, lng: -0.13, city: "London" },
+  "Egypt": { lat: 30.04, lng: 31.24, city: "Cairo" },
+  "Nigeria": { lat: 6.52, lng: 3.38, city: "Lagos" },
+  "Brazil": { lat: -23.55, lng: -46.63, city: "São Paulo" },
+  "Indonesia": { lat: -6.21, lng: 106.85, city: "Jakarta" },
+  "Germany": { lat: 52.52, lng: 13.40, city: "Berlin" },
+  "Japan": { lat: 35.68, lng: 139.69, city: "Tokyo" },
+  "United States": { lat: 40.71, lng: -74.01, city: "New York" },
+  "India": { lat: 19.07, lng: 72.88, city: "Mumbai" },
+  "Kenya": { lat: -1.29, lng: 36.82, city: "Nairobi" },
+  "Peru": { lat: -12.05, lng: -77.04, city: "Lima" },
+  "Ghana": { lat: 5.56, lng: -0.20, city: "Accra" },
+  "Thailand": { lat: 13.75, lng: 100.52, city: "Bangkok" },
+  "Pakistan": { lat: 24.86, lng: 67.01, city: "Karachi" },
+  "Saudi Arabia": { lat: 24.71, lng: 46.67, city: "Riyadh" },
+  "Vietnam": { lat: 21.03, lng: 105.85, city: "Hanoi" },
+  "South Korea": { lat: 37.57, lng: 126.98, city: "Seoul" },
+  "Italy": { lat: 41.90, lng: 12.50, city: "Rome" },
+  "China": { lat: 39.90, lng: 116.40, city: "Beijing" },
+  "France": { lat: 48.86, lng: 2.35, city: "Paris" },
+  "Australia": { lat: -33.87, lng: 151.21, city: "Sydney" },
+  "South Africa": { lat: -33.93, lng: 18.42, city: "Cape Town" },
+  "Mexico": { lat: 19.43, lng: -99.13, city: "Mexico City" },
+};
 
-type MapNode = typeof NODES[number];
+function resolveCoords(loc: string, country: string): { lat: number; lng: number; city: string } | null {
+  return COORD_LOOKUP[loc] || COORD_LOOKUP[country] || null;
+}
 
-const ARCS = [
-  { a: { lat: 1.35, lng: 103.82 }, b: { lat: 52.52, lng: 13.40 }, color: G.gold, delay: 0.2 },
-  { a: { lat: -23.55, lng: -46.63 }, b: { lat: 51.51, lng: -0.13 }, color: G.teal, delay: 0.7 },
-  { a: { lat: -1.29, lng: 36.82 }, b: { lat: 35.68, lng: 139.69 }, color: G.cyan, delay: 1.2 },
-];
+const FLAG_MAP: Record<string, string> = {
+  GB: "\u{1F1EC}\u{1F1E7}", SG: "\u{1F1F8}\u{1F1EC}", EG: "\u{1F1EA}\u{1F1EC}", NG: "\u{1F1F3}\u{1F1EC}",
+  BR: "\u{1F1E7}\u{1F1F7}", ID: "\u{1F1EE}\u{1F1E9}", DE: "\u{1F1E9}\u{1F1EA}", JP: "\u{1F1EF}\u{1F1F5}",
+  US: "\u{1F1FA}\u{1F1F8}", IN: "\u{1F1EE}\u{1F1F3}", KE: "\u{1F1F0}\u{1F1EA}", PE: "\u{1F1F5}\u{1F1EA}",
+  GH: "\u{1F1EC}\u{1F1ED}", TH: "\u{1F1F9}\u{1F1ED}", PK: "\u{1F1F5}\u{1F1F0}", SA: "\u{1F1F8}\u{1F1E6}",
+  VN: "\u{1F1FB}\u{1F1F3}", KR: "\u{1F1F0}\u{1F1F7}", IT: "\u{1F1EE}\u{1F1F9}", CN: "\u{1F1E8}\u{1F1F3}",
+  FR: "\u{1F1EB}\u{1F1F7}", AU: "\u{1F1E6}\u{1F1FA}", ZA: "\u{1F1FF}\u{1F1E6}", MX: "\u{1F1F2}\u{1F1FD}",
+  XX: "\u{1F310}",
+};
+
+interface MapNode {
+  id: string;
+  city: string;
+  flag: string;
+  lat: number;
+  lng: number;
+  hasAlert: boolean;
+  resolved: boolean;
+  dx: string;
+}
+
+interface MapArc {
+  a: { lat: number; lng: number };
+  b: { lat: number; lng: number };
+  color: string;
+  delay: number;
+}
 
 const TICKER_DATA = [
   { flag: "\u{1F1F8}\u{1F1EC}", city: "Singapore", msg: "SY-4412 -- 98% Anti-NMDA match", urgent: true },
@@ -115,9 +167,14 @@ const GeoBackground = memo(function GeoBackground() {
   );
 });
 
-function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => void; selected: string | null }) {
+function WorldMap({ onSelect, selected, nodes, arcs }: { onSelect: (node: MapNode | null) => void; selected: string | null; nodes: MapNode[]; arcs: MapArc[] }) {
   const [ready, setReady] = useState(false);
   useEffect(() => { const t = setTimeout(() => setReady(true), 300); return () => clearTimeout(t); }, []);
+
+  const totalCases = nodes.length;
+  const resolvedCount = nodes.filter(n => n.resolved).length;
+  const resolvedPct = totalCases > 0 ? Math.round((resolvedCount / totalCases) * 100) : 0;
+  const countries = new Set(nodes.map(n => n.flag)).size;
 
   return (
     <div data-testid="world-map" style={{ position: "absolute", inset: 0, background: G.navy, overflow: "hidden" }}>
@@ -130,7 +187,7 @@ function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => 
           <ZoomableGroup>
             <GeoBackground />
 
-            {ARCS.map((arc, i) => (
+            {arcs.map((arc, i) => (
               <Line
                 key={i}
                 from={[arc.a.lng, arc.a.lat]}
@@ -142,14 +199,14 @@ function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => 
               />
             ))}
 
-            {NODES.map((n, i) => {
+            {nodes.map((n, i) => {
               const isSel = selected === n.id;
-              const color = n.resolved ? G.teal : n.urgent ? "#C0392B" : G.amber;
-              const r = n.urgent && !n.resolved ? 7.5 : 5.5;
+              const color = n.resolved ? G.teal : n.hasAlert ? "#C0392B" : G.amber;
+              const r = n.hasAlert && !n.resolved ? 7.5 : 5.5;
               return (
                 <Marker key={n.id} coordinates={[n.lng, n.lat]}>
                   <g data-testid={`map-node-${n.id}`} onClick={() => onSelect(isSel ? null : n)} style={{ cursor: "pointer" }}>
-                    {n.urgent && !n.resolved && (
+                    {n.hasAlert && !n.resolved && (
                       <circle r={r + 8} fill={color} opacity="0.06" style={{ animation: `pulseRing 2.5s ${i * 0.25}s infinite` }} />
                     )}
                     <circle r={r + 2.5} fill={color} opacity="0.18"
@@ -172,7 +229,7 @@ function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => 
       </div>
 
       <div style={{ position: "absolute", bottom: 12, left: 14, display: "flex", gap: 20, pointerEvents: "none" }}>
-        {([["14,202", "CASES"], ["89", "COUNTRIES"], ["71%", "RESOLVED"]] as const).map(([v, l]) => (
+        {([[String(totalCases), "CASES"], [String(countries), "COUNTRIES"], [`${resolvedPct}%`, "RESOLVED"]] as const).map(([v, l]) => (
           <div key={l}>
             <div style={{ fontFamily: G.serif, fontSize: 17, color: "#fff", lineHeight: 1 }}>{v}</div>
             <Mono color="rgba(255,255,255,0.25)" size={7}>{l}</Mono>
@@ -181,7 +238,7 @@ function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => 
       </div>
 
       <div style={{ position: "absolute", bottom: 12, right: 14, display: "flex", flexDirection: "column", gap: 5, pointerEvents: "none" }}>
-        {([["#C0392B", "URGENT"], [G.amber, "OPEN"], [G.teal, "RESOLVED"]] as const).map(([c, l]) => (
+        {([["#C0392B", "ALERT"], [G.amber, "OPEN"], [G.teal, "RESOLVED"]] as const).map(([c, l]) => (
           <div key={l} style={{ display: "flex", alignItems: "center", gap: 5 }}>
             <div style={{ width: 5, height: 5, borderRadius: "50%", background: c }} />
             <Mono color="rgba(255,255,255,0.25)" size={6.5}>{l}</Mono>
@@ -193,7 +250,7 @@ function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => 
 }
 
 function NodeCard({ node, onClose }: { node: MapNode; onClose: () => void }) {
-  const color = node.resolved ? G.teal : node.urgent ? "#C0392B" : G.amber;
+  const color = node.resolved ? G.teal : node.hasAlert ? "#C0392B" : G.amber;
   return (
     <div data-testid={`node-card-${node.id}`} style={{
       position: "absolute", top: 52, left: 14, zIndex: 20, maxWidth: 240,
@@ -210,7 +267,7 @@ function NodeCard({ node, onClose }: { node: MapNode; onClose: () => void }) {
         <button data-testid="button-close-node-card" onClick={onClose} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.3)", cursor: "pointer", fontSize: 15, lineHeight: 1 }}>x</button>
       </div>
       <div style={{ fontFamily: G.serif, fontSize: 15, fontStyle: "italic", color: "#fff", lineHeight: 1.4, marginBottom: 5 }}>{node.dx}</div>
-      <Mono color={color} size={8}>{node.resolved ? `\u2713 RESOLVED -- ${node.day} days` : `DAY ${node.day} -- OPEN`}</Mono>
+      <Mono color={color} size={8}>{node.resolved ? "\u2713 RESOLVED" : "OPEN"}{node.hasAlert && !node.resolved ? " -- ALERT ACTIVE" : ""}</Mono>
     </div>
   );
 }
@@ -323,11 +380,11 @@ function Spotlight({ c, onClose }: { c: typeof ACTIVE_CASES[number]; onClose: ()
           <Mono color="rgba(255,255,255,0.28)" size={9} spacing="0.04em">CSF analysis pending -- MRI requested -- Anti-NMDA panel ordered</Mono>
 
           <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
-            <button data-testid="button-open-consult" onClick={() => { if (BACKEND_CASE_IDS.has(c.id)) navigate(`/consult/${c.id}`); }} style={{
+            <button data-testid="button-open-consult" onClick={() => navigate(`/consult/${c.id}`)} style={{
               flex: 1, background: G.teal, border: "none", color: "#fff", borderRadius: 10, padding: "13px 0",
               fontFamily: G.mono, fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", cursor: "pointer",
             }}>OPEN CONSULT</button>
-            <button data-testid="button-contribute" onClick={() => { if (BACKEND_CASE_IDS.has(c.id)) navigate(`/case/${c.id}`); }} style={{
+            <button data-testid="button-contribute" onClick={() => navigate(`/case/${c.id}`)} style={{
               flex: 1, background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.5)",
               borderRadius: 10, padding: "13px 0", fontFamily: G.mono, fontSize: 10, letterSpacing: "0.08em", cursor: "pointer",
             }}>CONTRIBUTE</button>
@@ -338,21 +395,72 @@ function Spotlight({ c, onClose }: { c: typeof ACTIVE_CASES[number]; onClose: ()
   );
 }
 
-const BACKEND_CASE_IDS = new Set(["SY-9284", "SY-4412", "SY-1055", "SY-7701", "SY-8842", "SY-9921"]);
-
 export default function Dashboard() {
   const [selected, setSelected] = useState<MapNode | null>(null);
   const [spotlight, setSpotlight] = useState<typeof ACTIVE_CASES[number] | null>(null);
   const [utc, setUtc] = useState("");
   const [, navigate] = useLocation();
-  const urgentCount = NODES.filter(n => n.urgent && !n.resolved).length;
 
-  useQuery<Case[]>({ queryKey: ["/api/cases"] });
-  useQuery<Alert[]>({ queryKey: ["/api/alerts"] });
+  const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
+  const { data: alerts = [] } = useQuery<Alert[]>({ queryKey: ["/api/alerts"] });
   useQuery<TrendingVector[]>({ queryKey: ["/api/vectors"] });
 
+  const caseIdsSet = useMemo(() => new Set(cases.map(c => c.id)), [cases]);
+  const alertedCaseIds = useMemo(() => new Set(alerts.map(a => a.caseId)), [alerts]);
+
+  const mapNodes = useMemo<MapNode[]>(() => {
+    return cases
+      .map(c => {
+        const coords = resolveCoords(c.loc, c.country);
+        if (!coords) return null;
+        return {
+          id: c.id,
+          city: coords.city,
+          flag: FLAG_MAP[c.flag] || FLAG_MAP.XX,
+          lat: coords.lat,
+          lng: coords.lng,
+          hasAlert: alertedCaseIds.has(c.id),
+          resolved: c.resolved,
+          dx: c.dx || c.symptoms?.split(",")[0] || "Under investigation",
+        };
+      })
+      .filter((n): n is MapNode => n !== null);
+  }, [cases, alertedCaseIds]);
+
+  const mapArcs = useMemo<MapArc[]>(() => {
+    const result: MapArc[] = [];
+    alerts.forEach((a, i) => {
+      const sourceCase = cases.find(c => c.id === a.caseId);
+      if (!sourceCase) return;
+      const sourceCoords = resolveCoords(sourceCase.loc, sourceCase.country);
+      if (!sourceCoords) return;
+
+      let targetCoords: { lat: number; lng: number } | null = null;
+      if (a.matchedCaseId) {
+        const matchedCase = cases.find(c => c.id === a.matchedCaseId);
+        if (matchedCase) targetCoords = resolveCoords(matchedCase.loc, matchedCase.country);
+      }
+      if (!targetCoords) {
+        targetCoords = COORD_LOOKUP[a.loc] || null;
+      }
+      if (!targetCoords) return;
+      if (sourceCoords.lat === targetCoords.lat && sourceCoords.lng === targetCoords.lng) return;
+
+      const color = a.type === "cold_sweep" ? G.cyan : (a.conf ?? 0) >= 90 ? G.teal : G.amber;
+      result.push({
+        a: { lat: sourceCoords.lat, lng: sourceCoords.lng },
+        b: { lat: targetCoords.lat, lng: targetCoords.lng },
+        color,
+        delay: 0.2 + i * 0.4,
+      });
+    });
+    return result;
+  }, [cases, alerts]);
+
+  const urgentCount = mapNodes.filter(n => n.hasAlert && !n.resolved).length;
+
   const safeNavigateToCase = (caseId: string) => {
-    if (BACKEND_CASE_IDS.has(caseId)) {
+    if (caseIdsSet.has(caseId)) {
       navigate(`/case/${caseId}`);
     }
   };
@@ -406,13 +514,23 @@ export default function Dashboard() {
         </div>
       </nav>
 
+      <div className="syndex-hero">
+        <div className="syndex-hero-map" style={{ position: "relative" }}>
+          <WorldMap onSelect={setSelected} selected={selected?.id ?? null} nodes={mapNodes} arcs={mapArcs} />
+          {selected && <NodeCard node={selected} onClose={() => setSelected(null)} />}
+        </div>
+        <div className="syndex-hero-cases">
+          <CasesList onOpenSpotlight={setSpotlight} />
+        </div>
+      </div>
+
       <div data-testid="live-ticker" style={{
         background: G.panel, height: 30, overflow: "hidden", display: "flex", alignItems: "center",
         borderLeft: `2px solid ${G.teal}`, borderBottom: "1px solid rgba(255,255,255,0.04)", flexShrink: 0,
       }}>
         <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>LIVE</div>
         <div style={{ overflow: "hidden", flex: 1 }}>
-          <div style={{ display: "flex", animation: "ticker 38s linear infinite", width: "max-content" }}>
+          <div style={{ display: "flex", animation: "ticker 65s linear infinite", width: "max-content" }}>
             {[...TICKER_DATA, ...TICKER_DATA].map((t, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, padding: "0 20px", borderRight: "1px solid rgba(255,255,255,0.04)", whiteSpace: "nowrap" }}>
                 <span style={{ fontSize: 11 }}>{t.flag}</span>
@@ -422,16 +540,6 @@ export default function Dashboard() {
               </div>
             ))}
           </div>
-        </div>
-      </div>
-
-      <div className="syndex-hero">
-        <div className="syndex-hero-map" style={{ position: "relative" }}>
-          <WorldMap onSelect={setSelected} selected={selected?.id ?? null} />
-          {selected && <NodeCard node={selected} onClose={() => setSelected(null)} />}
-        </div>
-        <div className="syndex-hero-cases">
-          <CasesList onOpenSpotlight={setSpotlight} />
         </div>
       </div>
 

@@ -131,11 +131,11 @@ const SEED_CASES: Case[] = [
 ];
 
 const SEED_ALERTS: Alert[] = [
-  { id: "SYN-B291", conf: 98, dx: "Anti-NMDA Receptor Encephalitis", loc: "Berlin, DE", flag: "DE", ago: "2m", caseId: "SY-4412", type: "match" },
-  { id: "SYN-X912", conf: 92, dx: "Bickerstaff Brainstem Encephalitis", loc: "Tokyo, JP", flag: "JP", ago: "11m", caseId: "SY-4412", type: "match" },
-  { id: "SYN-1847", conf: 87, dx: "Wilson's Disease retroactive match", loc: "London, UK", flag: "GB", ago: "34m", caseId: "SY-9284", type: "cold_sweep" },
+  { id: "SYN-B291", conf: 98, dx: "Anti-NMDA Receptor Encephalitis", loc: "Berlin, DE", flag: "DE", ago: "2m", caseId: "SY-4412", type: "match", matchedCaseId: "SY-9284" },
+  { id: "SYN-X912", conf: 92, dx: "Bickerstaff Brainstem Encephalitis", loc: "Tokyo, JP", flag: "JP", ago: "11m", caseId: "SY-4412", type: "match", matchedCaseId: "SY-9921" },
+  { id: "SYN-1847", conf: 87, dx: "Wilson's Disease retroactive match", loc: "London, UK", flag: "GB", ago: "34m", caseId: "SY-9284", type: "cold_sweep", matchedCaseId: "SY-1055" },
   { id: "SYN-9021", conf: null, dx: null, loc: "Singapore", flag: "SG", ago: "1h", caseId: "SY-4412", type: "seen_this", docName: "Dr. Park Junho, Seoul" },
-  { id: "SYN-3310", conf: 79, dx: "Toxic heavy metal neuropathy cluster", loc: "S\u00e3o Paulo, BR", flag: "BR", ago: "2h", caseId: "SY-8842", type: "match" },
+  { id: "SYN-3310", conf: 79, dx: "Toxic heavy metal neuropathy cluster", loc: "S\u00e3o Paulo, BR", flag: "BR", ago: "2h", caseId: "SY-8842", type: "match", matchedCaseId: "SY-7701" },
 ];
 
 const SEED_CASE_STUDIES: CaseStudy[] = [
@@ -227,6 +227,7 @@ function alertRowToAlert(row: typeof alertsTable.$inferSelect): Alert {
     caseId: row.caseId,
     type: row.type,
     docName: row.docName ?? undefined,
+    matchedCaseId: row.matchedCaseId ?? undefined,
   };
 }
 
@@ -316,6 +317,7 @@ export class DatabaseStorage implements IStorage {
       await db.insert(alertsTable).values({
         id: a.id, conf: a.conf, dx: a.dx, loc: a.loc, flag: a.flag,
         ago: a.ago, caseId: a.caseId, type: a.type, docName: a.docName,
+        matchedCaseId: a.matchedCaseId,
       }).onConflictDoNothing();
     }
 

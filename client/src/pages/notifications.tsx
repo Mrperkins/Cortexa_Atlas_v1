@@ -1,90 +1,179 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
-import { ChevronRight, Eye, Snowflake, GitMerge, Trophy, BookOpen, CheckCircle } from "lucide-react";
+import { ChevronRight, Eye, Snowflake, GitMerge, Trophy, BookOpen, CheckCircle, ArrowRight } from "lucide-react";
 import type { Alert, Case } from "@shared/schema";
 
-function IconBlock({ bg, children }: { bg: string; children: React.ReactNode }) {
+function CaseMiniCard({ c, label, labelColor }: { c: Case; label: string; labelColor: string }) {
   return (
-    <div
-      style={{
-        width: 38,
-        height: 38,
-        borderRadius: 9,
-        background: bg,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-      }}
-    >
-      {children}
+    <div data-testid={`case-mini-${c.id}`} style={{
+      flex: 1, minWidth: 0, padding: "10px 12px",
+      background: G.bg, border: `1px solid ${G.border}`, borderRadius: 8,
+    }}>
+      <div style={{ fontFamily: G.mono, fontSize: 7, fontWeight: 700, letterSpacing: "0.1em", color: labelColor, marginBottom: 5 }}>
+        {label}
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 4 }}>
+        <span style={{ fontFamily: G.mono, fontSize: 10, fontWeight: 700, color: G.teal, letterSpacing: "0.07em" }}>{c.id}</span>
+        <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{c.flag}</span>
+        <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{c.loc}</span>
+      </div>
+      <div style={{ fontFamily: G.sans, fontSize: 11, color: G.text, lineHeight: 1.4, marginBottom: 4 }}>
+        {c.symptoms?.split(",").slice(0, 2).join(", ")}
+      </div>
+      {c.dx && (
+        <div style={{
+          fontFamily: G.serif, fontSize: 12, fontStyle: "italic", fontWeight: 700,
+          color: c.resolved ? G.teal : G.amber, lineHeight: 1.3,
+        }}>
+          {c.dx}
+        </div>
+      )}
+      {!c.dx && (
+        <div style={{ fontFamily: G.mono, fontSize: 8, color: G.amber, letterSpacing: "0.06em" }}>
+          UNDER INVESTIGATION
+        </div>
+      )}
+      <div style={{
+        fontFamily: G.mono, fontSize: 7, marginTop: 4,
+        color: c.resolved ? G.teal : G.amber, letterSpacing: "0.08em",
+      }}>
+        {c.resolved ? "RESOLVED" : "OPEN"}
+      </div>
     </div>
   );
 }
 
-function NotifCard({
-  testId,
-  iconBlock,
-  typeLabel,
-  typeLabelColor,
-  timestamp,
-  title,
-  subtitle,
-  subtitleColor,
-  borderColor,
+function MatchAlertCard({
+  alert,
+  sourceCase,
+  matchedCase,
   onClick,
   delay = 0,
 }: {
-  testId: string;
-  iconBlock: React.ReactNode;
-  typeLabel: string;
-  typeLabelColor: string;
-  timestamp: string;
-  title: string;
-  subtitle: string;
-  subtitleColor?: string;
-  borderColor?: string;
+  alert: Alert;
+  sourceCase: Case | undefined;
+  matchedCase: Case | undefined;
   onClick?: () => void;
   delay?: number;
 }) {
+  const isSeenThis = alert.type === "seen_this";
+  const isColdSweep = alert.type === "cold_sweep";
+
+  const typeLabel = isSeenThis ? "I'VE SEEN THIS" : isColdSweep ? "COLD CASE SWEEP" : "MATCH ALERT";
+  const typeLabelColor = isSeenThis ? G.amber : isColdSweep ? G.cyan : G.teal;
+  const borderColor = isSeenThis ? G.amberBorder : isColdSweep ? `${G.cyan}30` : `${G.teal}25`;
+
+  const icon = isSeenThis
+    ? <Eye size={16} color={G.amber} />
+    : isColdSweep
+    ? <Snowflake size={16} color={G.cyan} />
+    : <GitMerge size={16} color={G.teal} />;
+
   return (
     <div
-      data-testid={testId}
+      data-testid={`match-card-${alert.id}`}
       onClick={onClick}
       className="animate-fade-up"
       style={{
-        padding: "12px 14px",
         background: G.white,
-        border: `1px solid ${borderColor || G.border}`,
-        borderRadius: 9,
-        display: "flex",
-        gap: 12,
-        alignItems: "center",
-        marginBottom: 8,
+        border: `1px solid ${borderColor}`,
+        borderRadius: 12,
+        marginBottom: 12,
         cursor: onClick ? "pointer" : "default",
-        transition: "background 0.12s",
+        overflow: "hidden",
         animationDelay: `${delay}s`,
       }}
     >
-      {iconBlock}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
-          <div style={{ fontFamily: G.mono, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", color: typeLabelColor }}>
-            {typeLabel}
+      <div style={{
+        padding: "10px 14px",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        borderBottom: `1px solid ${G.border}`,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{
+            width: 30, height: 30, borderRadius: 7,
+            background: `${typeLabelColor}12`, display: "flex", alignItems: "center", justifyContent: "center",
+          }}>
+            {icon}
           </div>
-          <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, flexShrink: 0 }}>
-            {timestamp}
+          <div>
+            <div style={{ fontFamily: G.mono, fontSize: 8, fontWeight: 700, letterSpacing: "0.1em", color: typeLabelColor }}>
+              {typeLabel}
+            </div>
+            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, marginTop: 1 }}>
+              {alert.id} -- {alert.ago} ago
+            </div>
           </div>
         </div>
-        <div style={{ fontFamily: G.sans, fontSize: 13, fontWeight: 700, color: G.text, marginBottom: 2, lineHeight: 1.3 }}>
-          {title}
-        </div>
-        <div style={{ fontFamily: G.sans, fontSize: 10, color: subtitleColor || G.muted, lineHeight: 1.3 }}>
-          {subtitle}
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {alert.conf !== null && (
+            <div style={{ textAlign: "center" }}>
+              <div style={{
+                fontFamily: G.serif, fontSize: 22, fontWeight: 700, lineHeight: 1,
+                color: (alert.conf ?? 0) >= 90 ? G.teal : G.amber,
+              }}>
+                {alert.conf}%
+              </div>
+              <div style={{ fontFamily: G.mono, fontSize: 6, color: G.muted, letterSpacing: "0.1em" }}>CONF</div>
+            </div>
+          )}
+          <ChevronRight size={16} color={G.muted} />
         </div>
       </div>
-      <ChevronRight size={16} color={G.muted} style={{ flexShrink: 0 }} />
+
+      {alert.dx && (
+        <div style={{ padding: "8px 14px", borderBottom: `1px solid ${G.border}` }}>
+          <div style={{ fontFamily: G.serif, fontSize: 15, fontStyle: "italic", fontWeight: 700, color: G.text, lineHeight: 1.35 }}>
+            {alert.dx}
+          </div>
+        </div>
+      )}
+
+      {isSeenThis && alert.docName && (
+        <div style={{ padding: "8px 14px", borderBottom: `1px solid ${G.border}` }}>
+          <div style={{ fontFamily: G.sans, fontSize: 12, color: G.text, lineHeight: 1.4 }}>
+            <span style={{ fontWeight: 700 }}>{alert.docName}</span> flagged a similar pattern on this case
+          </div>
+        </div>
+      )}
+
+      <div style={{ padding: "10px 14px" }}>
+        {sourceCase && matchedCase ? (
+          <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+            <CaseMiniCard c={sourceCase} label="SOURCE CASE" labelColor={typeLabelColor} />
+            <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
+              <ArrowRight size={14} color={typeLabelColor} />
+            </div>
+            <CaseMiniCard c={matchedCase} label="MATCHED CASE" labelColor={typeLabelColor} />
+          </div>
+        ) : sourceCase ? (
+          <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+            <CaseMiniCard c={sourceCase} label="SOURCE CASE" labelColor={typeLabelColor} />
+            <div style={{
+              flex: 1, minWidth: 0, padding: "10px 12px",
+              background: `${typeLabelColor}08`, border: `1px dashed ${typeLabelColor}30`, borderRadius: 8,
+              display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center",
+            }}>
+              <div style={{ fontFamily: G.mono, fontSize: 7, fontWeight: 700, letterSpacing: "0.1em", color: typeLabelColor, marginBottom: 5 }}>
+                MATCH LOCATION
+              </div>
+              <div style={{ fontFamily: G.mono, fontSize: 10, color: G.text, fontWeight: 700 }}>
+                {alert.flag} {alert.loc}
+              </div>
+              {alert.dx && (
+                <div style={{ fontFamily: G.sans, fontSize: 10, color: G.muted, marginTop: 3, textAlign: "center" }}>
+                  {alert.dx}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>
+            {alert.flag} {alert.loc} -- {alert.caseId}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -100,8 +189,8 @@ export default function Notifications() {
       type: "outcome",
       typeLabel: "OUTCOME CONFIRMED",
       typeLabelColor: G.green,
-      title: "Outcome Submitted — SY-9284",
-      subtitle: "Wilson Disease confirmed · +1,000 pts awarded",
+      title: "Outcome Submitted -- SY-9284",
+      subtitle: "Wilson Disease confirmed -- +1,000 pts awarded",
       subtitleColor: G.green,
       ago: "3h ago",
       bg: G.greenBg,
@@ -114,7 +203,7 @@ export default function Notifications() {
       typeLabel: "TIER PROMOTION",
       typeLabelColor: G.gold,
       title: "Tier Promotion Available",
-      subtitle: "10+ consults reached · Consultant tier unlocked",
+      subtitle: "10+ consults reached -- Consultant tier unlocked",
       subtitleColor: G.gold,
       ago: "1d ago",
       bg: `${G.gold}18`,
@@ -127,7 +216,7 @@ export default function Notifications() {
       typeLabel: "NEW CASE STUDY",
       typeLabelColor: G.teal,
       title: "New Case Study Published",
-      subtitle: "PFAPA Syndrome in Adult · Dr. Al-Rashidi, Saudi Arabia",
+      subtitle: "PFAPA Syndrome in Adult -- Dr. Al-Rashidi, Saudi Arabia",
       subtitleColor: G.teal,
       ago: "2d ago",
       bg: `${G.teal}15`,
@@ -136,62 +225,6 @@ export default function Notifications() {
     },
   ];
 
-  function getAlertIconBlock(a: Alert) {
-    if (a.type === "seen_this") {
-      return (
-        <IconBlock bg={`${G.amber}20`}>
-          <Eye size={18} color={G.amber} />
-        </IconBlock>
-      );
-    }
-    if (a.type === "cold_sweep") {
-      return (
-        <IconBlock bg={`${G.cyan}20`}>
-          <Snowflake size={18} color={G.cyan} />
-        </IconBlock>
-      );
-    }
-    return (
-      <IconBlock bg={`${G.teal}15`}>
-        <div style={{ textAlign: "center" }}>
-          <div style={{ fontFamily: G.serif, fontSize: 16, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1, fontWeight: 700 }}>
-            {a.conf}%
-          </div>
-        </div>
-      </IconBlock>
-    );
-  }
-
-  function getAlertTypeLabel(a: Alert) {
-    if (a.type === "seen_this") return "I'VE SEEN THIS";
-    if (a.type === "cold_sweep") return "COLD CASE SWEEP";
-    return "MATCH ALERT";
-  }
-
-  function getAlertTypeLabelColor(a: Alert) {
-    if (a.type === "seen_this") return G.amber;
-    if (a.type === "cold_sweep") return G.cyan;
-    return G.teal;
-  }
-
-  function getAlertTitle(a: Alert) {
-    if (a.type === "seen_this") return `Flagged by ${a.docName || "clinician"} — ${a.caseId}`;
-    if (a.type === "cold_sweep") return `Retroactive match for ${a.caseId}`;
-    return a.dx || `Match found — ${a.caseId}`;
-  }
-
-  function getAlertSubtitle(a: Alert) {
-    if (a.type === "seen_this") return `Pattern recognition flag · ${a.caseId}`;
-    if (a.type === "cold_sweep") return `Vector similarity detected · ${a.loc}`;
-    return `${a.flag} ${a.loc} · ${a.id}`;
-  }
-
-  function getAlertBorderColor(a: Alert) {
-    if (a.type === "seen_this") return G.amberBorder;
-    if (a.type === "cold_sweep") return `${G.cyan}30`;
-    return G.border;
-  }
-
   return (
     <div style={{ flex: 1, overflowY: "auto", paddingBottom: 80, background: G.bg }}>
       <div style={{ padding: "12px 18px", borderBottom: `1px solid ${G.border}`, background: G.white, display: "flex", alignItems: "center", gap: 12 }}>
@@ -199,54 +232,77 @@ export default function Notifications() {
           ← Back
         </button>
         <div>
-          <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 13, letterSpacing: "0.1em", color: G.text }}>NOTIFICATIONS</div>
+          <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 13, letterSpacing: "0.1em", color: G.text }}>AI MATCH INTELLIGENCE</div>
           <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>
-            {alerts.length + activityNotifs.length} alerts
+            {alerts.length} match alerts -- {activityNotifs.length} activity
           </div>
         </div>
       </div>
 
       <div style={{ padding: "14px 18px 0" }}>
         <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 10 }}>
-          MATCH ALERTS
+          CASE-TO-CASE MATCHES
         </div>
-        {alerts.map((a, i) => (
-          <NotifCard
-            key={a.id}
-            testId={`notif-alert-${a.id}`}
-            iconBlock={getAlertIconBlock(a)}
-            typeLabel={getAlertTypeLabel(a)}
-            typeLabelColor={getAlertTypeLabelColor(a)}
-            timestamp={`${a.ago} ago`}
-            title={getAlertTitle(a)}
-            subtitle={getAlertSubtitle(a)}
-            subtitleColor={getAlertTypeLabelColor(a)}
-            borderColor={getAlertBorderColor(a)}
-            delay={i * 0.05}
-            onClick={() => {
-              const c = cases.find(ca => ca.id === a.caseId);
-              if (c) navigate(`/case/${c.id}`);
-            }}
-          />
-        ))}
+        {alerts.map((a, i) => {
+          const sourceCase = cases.find(c => c.id === a.caseId);
+          const matchedCase = a.matchedCaseId ? cases.find(c => c.id === a.matchedCaseId) : undefined;
+          return (
+            <MatchAlertCard
+              key={a.id}
+              alert={a}
+              sourceCase={sourceCase}
+              matchedCase={matchedCase}
+              delay={i * 0.06}
+              onClick={() => {
+                if (sourceCase) navigate(`/case/${sourceCase.id}`);
+              }}
+            />
+          );
+        })}
 
         <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 10, marginTop: 18 }}>
           ACTIVITY
         </div>
         {activityNotifs.map((n, i) => (
-          <NotifCard
+          <div
             key={n.id}
-            testId={`notif-activity-${n.id}`}
-            iconBlock={<IconBlock bg={n.bg}>{n.icon}</IconBlock>}
-            typeLabel={n.typeLabel}
-            typeLabelColor={n.typeLabelColor}
-            timestamp={n.ago}
-            title={n.title}
-            subtitle={n.subtitle}
-            subtitleColor={n.subtitleColor}
-            borderColor={n.borderColor}
-            delay={0.2 + i * 0.05}
-          />
+            data-testid={`notif-activity-${n.id}`}
+            className="animate-fade-up"
+            style={{
+              padding: "12px 14px",
+              background: G.white,
+              border: `1px solid ${n.borderColor || G.border}`,
+              borderRadius: 9,
+              display: "flex",
+              gap: 12,
+              alignItems: "center",
+              marginBottom: 8,
+              animationDelay: `${0.3 + i * 0.05}s`,
+            }}
+          >
+            <div style={{
+              width: 38, height: 38, borderRadius: 9,
+              background: n.bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+            }}>
+              {n.icon}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
+                <div style={{ fontFamily: G.mono, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", color: n.typeLabelColor }}>
+                  {n.typeLabel}
+                </div>
+                <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, flexShrink: 0 }}>
+                  {n.ago}
+                </div>
+              </div>
+              <div style={{ fontFamily: G.sans, fontSize: 13, fontWeight: 700, color: G.text, marginBottom: 2, lineHeight: 1.3 }}>
+                {n.title}
+              </div>
+              <div style={{ fontFamily: G.sans, fontSize: 10, color: n.subtitleColor || G.muted, lineHeight: 1.3 }}>
+                {n.subtitle}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
     </div>

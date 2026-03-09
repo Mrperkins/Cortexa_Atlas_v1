@@ -30,13 +30,13 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 ## Key Pages
 | Route | Page | Description |
 |-------|------|-------------|
-| `/` | Dashboard | Full-width responsive dashboard (bypasses 480px container). Features: clean top nav (logo + UTC clock + urgent badge + profile avatar), live ticker with flag emojis, interactive world map hero using React Simple Maps (real geography with country boundaries, 12 clickable case markers + animated arcs, pan/zoom via ZoomableGroup, dark navy-styled countries), bottom navigation bar (NETWORK/ARCHIVE/SUBMIT/ALERTS/RANKS/PROFILE), spotlight bottom-sheet drawer with AI differential, platform impact stats, AI match alerts + recently cracked in 2-col grid, trending clinical clusters on navy, specialists online panel |
+| `/` | Dashboard | Full-width responsive dashboard (bypasses 480px container). Features: clean top nav (logo + UTC clock + urgent badge + profile avatar), interactive world map hero using React Simple Maps (real geography with country boundaries, data-driven case markers from /api/cases + animated arcs from /api/alerts connecting matched case pairs, pan/zoom via ZoomableGroup, dark navy-styled countries), live ticker below map (65s scroll speed, flag emojis), bottom navigation bar (NETWORK/ARCHIVE/SUBMIT/ALERTS/RANKS/PROFILE), spotlight bottom-sheet drawer with AI differential, platform impact stats, AI match alerts + recently cracked in 2-col grid, trending clinical clusters on navy, specialists online panel |
 | `/archive` | Archive | Filterable global case archive with tabs, hover states, CRACKED signature |
 | `/case/:id` | Case Detail | Full clinical record: pivot card with glow, ML confidence widget (animated on unresolved), differential with strikethrough, gold pearl, timeline, action center with teal consult + amber outcome buttons always visible |
 | `/submit` | Case Submission | Dual-mode (Ongoing/Study) with full field sets, live AI differential engine |
 | `/consult/:id` | Consult Room | AI chat with teal-bordered AI messages, "I've Seen This" + Cold Case Sweep banners |
 | `/leaderboard` | Leaderboard | Three-tab rankings with medal styling, gold #1 border, tier reference table |
-| `/notifications` | Notifications | Alert feed with colored icon blocks, proper notification types |
+| `/notifications` | Notifications | AI Match Intelligence page: case-to-case match display with source/matched case mini-cards side by side, alert types (match/seen_this/cold_sweep), confidence %, activity feed below. Uses matchedCaseId to resolve both sides of a match. |
 | `/outcome/:id` | Outcome Loop | AI pivot suggestions, gold points card, loop closure |
 | `/annotate/:id` | Image Annotator | Canvas with modality-specific backgrounds, click-to-place markers, AI findings overlay |
 | `/case-studies` | Case Study Library | Filter pills, card layout with diagnostic pivot, detail view with hero card |
