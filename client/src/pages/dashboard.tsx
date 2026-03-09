@@ -5,7 +5,7 @@ import { G } from "@/lib/constants";
 import type { Case, Alert, TrendingVector, Clinician } from "@shared/schema";
 import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Line, Graticule } from "react-simple-maps";
 import { useSSE } from "@/hooks/use-sse";
-import { OUTBREAK_ALERTS, SEV_COLOR, DCLS_COLOR, type OutbreakAlert } from "@/lib/outbreak-data";
+import { OUTBREAK_ALERTS, OUTBREAK_SOURCES, OUTBREAK_TICKER, REGION_NORM, REGIONS, SEVERITIES, SEV_COLOR, DCLS_COLOR, type OutbreakAlert, type Severity } from "@/lib/outbreak-data";
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
@@ -564,6 +564,105 @@ function CasesList({ onOpenSpotlight, cases, alerts }: { onOpenSpotlight: (c: Ca
   );
 }
 
+function OutbreakCasesList({ onSelect, alerts }: { onSelect: (a: OutbreakAlert) => void; alerts: OutbreakAlert[] }) {
+  const [, navigate] = useLocation();
+  const [regionFilter, setRegionFilter] = useState("All");
+  const [sevFilter, setSevFilter] = useState("All");
+
+  const filtered = alerts.filter(a => {
+    if (regionFilter !== "All" && REGION_NORM[a.region] !== regionFilter) return false;
+    if (sevFilter !== "All" && a.severity.toLowerCase() !== sevFilter.toLowerCase()) return false;
+    return true;
+  });
+
+  return (
+    <div style={{ height: "100%", overflowY: "auto", background: G.bg }}>
+      <div data-testid="outbreak-ticker" style={{
+        background: "#0D1E35", height: 30, overflow: "hidden", display: "flex", alignItems: "center",
+        borderLeft: "2px solid #C0392B", borderBottom: "1px solid rgba(255,255,255,0.04)", flexShrink: 0,
+      }}>
+        <div style={{ fontFamily: G.mono, fontSize: 8, color: "#C0392B", letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>LIVE</div>
+        <div style={{ overflow: "hidden", flex: 1 }}>
+          <div style={{ display: "flex", animation: "ticker 42s linear infinite", width: "max-content" }}>
+            {[...OUTBREAK_TICKER, ...OUTBREAK_TICKER].map((t, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, padding: "0 20px", borderRight: "1px solid rgba(255,255,255,0.04)", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: 11 }}>{t.flag}</span>
+                <Mono color={t.urgent ? "#C0392B" : "rgba(255,255,255,0.42)"} size={8.5}>{t.text}</Mono>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{
+        padding: "10px 14px 8px", borderBottom: `1px solid ${G.border}`, background: G.warm,
+        position: "sticky", top: 0, zIndex: 5,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <LiveDot color="#C0392B" size={5} />
+            <Mono color={G.text} size={8} spacing="0.12em">OUTBREAK ALERTS</Mono>
+          </div>
+          <Mono color={G.muted} size={8}>{filtered.length} active</Mono>
+        </div>
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+          {REGIONS.map(r => (
+            <button key={r} data-testid={`hero-region-${r.toLowerCase()}`} onClick={() => setRegionFilter(r)}
+              style={{
+                fontFamily: G.mono, fontSize: 7, letterSpacing: "0.06em",
+                background: regionFilter === r ? G.navy : "transparent",
+                color: regionFilter === r ? "#fff" : "#5A544C",
+                border: regionFilter === r ? `1px solid ${G.navy}` : `1px solid ${G.border}`,
+                borderRadius: 4, padding: "3px 7px", cursor: "pointer",
+              }}>
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {filtered.map((a, i) => {
+        const sc = SEV_COLOR[a.severity] || "#999";
+        return (
+          <div key={a.id} data-testid={`outbreak-case-${a.id}`} onClick={() => onSelect(a)}
+            style={{
+              padding: "12px 14px", borderBottom: `1px solid ${G.border}`, cursor: "pointer",
+              background: "white", transition: "background 0.15s", borderLeft: `3px solid ${sc}`,
+              animation: `fadeUp 0.35s ${i * 0.06}s ease both`,
+            }}
+            onMouseEnter={e => (e.currentTarget.style.background = "#F8F5F0")}
+            onMouseLeave={e => (e.currentTarget.style.background = "white")}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                {a.severity === "critical" && <LiveDot color={sc} size={4} />}
+                <Mono color={G.teal} size={10} spacing="0.07em">{a.id}</Mono>
+                <Mono color={G.muted} size={8}>{a.source}</Mono>
+              </div>
+              <SevBadge sev={a.severity} />
+            </div>
+            <div style={{ fontSize: 13, color: G.text, lineHeight: 1.55, marginBottom: 4 }}>{a.title}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Mono color="#5A544C" size={8}>{a.country}</Mono>
+              {a.cases && <Mono color={G.muted} size={8}>{a.cases.toLocaleString()} cases</Mono>}
+              {a.novel && <span style={{ fontFamily: G.mono, fontSize: 7, color: G.gold, background: `${G.gold}18`, border: `1px solid ${G.gold}30`, borderRadius: 3, padding: "1px 5px" }}>NOVEL</span>}
+            </div>
+          </div>
+        );
+      })}
+
+      <div style={{ padding: 14 }}>
+        <button data-testid="button-view-outbreaks-page" onClick={() => navigate("/outbreaks")} style={{
+          width: "100%", background: G.navy, border: `1px solid ${G.teal}40`, color: G.teal, borderRadius: 11,
+          padding: "13px 0", fontFamily: G.mono, fontSize: 10, fontWeight: 700,
+          letterSpacing: "0.12em", cursor: "pointer",
+        }}>
+          VIEW FULL OUTBREAK INTELLIGENCE
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Spotlight({ c, onClose }: { c: Case; onClose: () => void }) {
     const [, navigate] = useLocation();
     const cityName = (c.loc || c.country).split(",")[0];
@@ -848,207 +947,375 @@ export default function Dashboard() {
           )}
         </div>
         <div className="syndex-hero-cases">
-          <CasesList onOpenSpotlight={setSpotlight} cases={cases} alerts={alerts} />
+          {heroSlide === 0 ? (
+            <CasesList onOpenSpotlight={setSpotlight} cases={cases} alerts={alerts} />
+          ) : (
+            <OutbreakCasesList onSelect={setSelectedOutbreak} alerts={OUTBREAK_ALERTS} />
+          )}
         </div>
       </div>
 
       {selectedOutbreak && <OutbreakAlertDrawer alert={selectedOutbreak} onClose={() => setSelectedOutbreak(null)} />}
 
       <div className="syndex-below">
-        <div style={{ background: G.navy, padding: "20px 16px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-          <Mono color="rgba(255,255,255,0.2)" size={7} spacing="0.16em">PLATFORM IMPACT</Mono>
-          <div style={{ display: "flex", gap: 0, marginTop: 16 }}>
-            {(() => {
-                const resolved = cases.filter(c => c.resolved);
-                const withDxTime = resolved.filter(c => c.diagnosisTime && !isNaN(parseFloat(c.diagnosisTime)));
-                const avgDx = withDxTime.length > 0 ? (withDxTime.reduce((s, c) => s + parseFloat(c.diagnosisTime!), 0) / withDxTime.length).toFixed(1) : "--";
-                const matchCount = alerts.filter(a => a.type === "match").length;
-                const resRate = cases.length > 0 ? Math.round((resolved.length / cases.length) * 100) : 0;
-                return [
-                  { val: String(avgDx), unit: "DAYS", label: "AVG. DX TIME", delta: `${withDxTime.length} measured` },
-                  { val: String(matchCount), unit: "", label: "CASES MATCHED", delta: `${cases.length} total cases` },
-                  { val: `${resRate}%`, unit: "", label: "RESOLUTION RATE", delta: `${resolved.length} resolved` },
-                ];
-              })().map((s, i) => (
-              <div key={s.label} data-testid={`stat-impact-${i}`} style={{ flex: 1, padding: "0 0 0 16px", borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
-                  <span style={{ fontFamily: G.serif, fontSize: 34, color: "#fff", lineHeight: 1 }}>{s.val}</span>
-                  {s.unit && <Mono color="rgba(255,255,255,0.25)" size={9}>{s.unit}</Mono>}
+          {heroSlide === 0 ? (
+            <>
+              <div style={{ background: G.navy, padding: "20px 16px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
+                <Mono color="rgba(255,255,255,0.2)" size={7} spacing="0.16em">PLATFORM IMPACT</Mono>
+                <div style={{ display: "flex", gap: 0, marginTop: 16 }}>
+                  {(() => {
+                      const resolved = cases.filter(c => c.resolved);
+                      const withDxTime = resolved.filter(c => c.diagnosisTime && !isNaN(parseFloat(c.diagnosisTime)));
+                      const avgDx = withDxTime.length > 0 ? (withDxTime.reduce((s, c) => s + parseFloat(c.diagnosisTime!), 0) / withDxTime.length).toFixed(1) : "--";
+                      const matchCount = alerts.filter(a => a.type === "match").length;
+                      const resRate = cases.length > 0 ? Math.round((resolved.length / cases.length) * 100) : 0;
+                      return [
+                        { val: String(avgDx), unit: "DAYS", label: "AVG. DX TIME", delta: `${withDxTime.length} measured` },
+                        { val: String(matchCount), unit: "", label: "CASES MATCHED", delta: `${cases.length} total cases` },
+                        { val: `${resRate}%`, unit: "", label: "RESOLUTION RATE", delta: `${resolved.length} resolved` },
+                      ];
+                    })().map((s, i) => (
+                    <div key={s.label} data-testid={`stat-impact-${i}`} style={{ flex: 1, padding: "0 0 0 16px", borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
+                      <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
+                        <span style={{ fontFamily: G.serif, fontSize: 34, color: "#fff", lineHeight: 1 }}>{s.val}</span>
+                        {s.unit && <Mono color="rgba(255,255,255,0.25)" size={9}>{s.unit}</Mono>}
+                      </div>
+                      <Mono color="rgba(255,255,255,0.25)" size={7} spacing="0.1em">{s.label}</Mono>
+                      <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, marginTop: 4, animation: "breathe 3s infinite" }}>↑ {s.delta}</div>
+                    </div>
+                  ))}
                 </div>
-                <Mono color="rgba(255,255,255,0.25)" size={7} spacing="0.1em">{s.label}</Mono>
-                <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, marginTop: 4, animation: "breathe 3s infinite" }}>\u2191 {s.delta}</div>
               </div>
-            ))}
-          </div>
-        </div>
 
-        <div className="syndex-grid-2">
-          <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
-            <div style={{ padding: "12px 14px 10px", borderBottom: `1px solid ${G.border}`, display: "flex", alignItems: "center", gap: 7 }}>
-              <LiveDot size={5} />
-              <Mono color={G.text} size={8} spacing="0.12em">AI MATCH ALERTS</Mono>
-            </div>
-            {alerts.filter(a => a.type === "match" && a.conf).sort((a, b) => (b.conf ?? 0) - (a.conf ?? 0)).slice(0, 3).map((a, i, arr) => {
-                const cityName = a.loc.split(",")[0];
-                return (
-                <div key={a.id} data-testid={`match-alert-${a.id}`} onClick={() => safeNavigateToCase(a.caseId)}
-                  style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer" }}>
-                  <div style={{ flexShrink: 0, textAlign: "center", minWidth: 44 }}>
-                    <div style={{ fontFamily: G.serif, fontSize: 26, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{a.conf}%</div>
-                    <Mono color={G.muted} size={7} spacing="0.06em">CONF</Mono>
+              <div className="syndex-grid-2">
+                <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
+                  <div style={{ padding: "12px 14px 10px", borderBottom: `1px solid ${G.border}`, display: "flex", alignItems: "center", gap: 7 }}>
+                    <LiveDot size={5} />
+                    <Mono color={G.text} size={8} spacing="0.12em">AI MATCH ALERTS</Mono>
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <Mono color={G.teal} size={8} spacing="0.06em">{a.id} -- {FLAG_MAP[a.flag] || a.flag} {cityName} -- {a.ago}</Mono>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: G.text, lineHeight: 1.35, margin: "4px 0 3px" }}>{a.dx?.split(" -- ")[0] || "Match detected"}</div>
-                    <Mono color={G.muted} size={8} spacing="0.04em">for {a.caseId}{a.matchedCaseId ? ` ↔ ${a.matchedCaseId}` : ""}</Mono>
-                  </div>
-                  <span style={{ color: G.teal, fontSize: 16, flexShrink: 0 }}>→</span>
+                  {alerts.filter(a => a.type === "match" && a.conf).sort((a, b) => (b.conf ?? 0) - (a.conf ?? 0)).slice(0, 3).map((a, i, arr) => {
+                      const cityName = a.loc.split(",")[0];
+                      return (
+                      <div key={a.id} data-testid={`match-alert-${a.id}`} onClick={() => safeNavigateToCase(a.caseId)}
+                        style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer" }}>
+                        <div style={{ flexShrink: 0, textAlign: "center", minWidth: 44 }}>
+                          <div style={{ fontFamily: G.serif, fontSize: 26, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{a.conf}%</div>
+                          <Mono color={G.muted} size={7} spacing="0.06em">CONF</Mono>
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <Mono color={G.teal} size={8} spacing="0.06em">{a.id} -- {FLAG_MAP[a.flag] || a.flag} {cityName} -- {a.ago}</Mono>
+                          <div style={{ fontSize: 13, fontWeight: 700, color: G.text, lineHeight: 1.35, margin: "4px 0 3px" }}>{a.dx?.split(" -- ")[0] || "Match detected"}</div>
+                          <Mono color={G.muted} size={8} spacing="0.04em">for {a.caseId}{a.matchedCaseId ? ` ↔ ${a.matchedCaseId}` : ""}</Mono>
+                        </div>
+                        <span style={{ color: G.teal, fontSize: 16, flexShrink: 0 }}>→</span>
+                      </div>
+                      );
+                    })}
                 </div>
-                );
-              })}
-          </div>
 
-          <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
-            <div style={{ padding: "12px 14px 10px", borderBottom: `1px solid ${G.border}` }}>
-              <Mono color={G.text} size={8} spacing="0.12em">RECENTLY CRACKED</Mono>
-            </div>
-            {cases.filter(c => c.resolved && c.cracked).slice(0, 3).map((r, i, arr) => {
-                const cityName = (r.loc || r.country).split(",")[0];
-                return (
-                <div key={r.id} data-testid={`cracked-case-${r.id}`} style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none" }}>
-                  <Mono color={G.teal} size={8} spacing="0.06em">{r.id} -- {FLAG_MAP[r.flag] || r.flag} {cityName}</Mono>
-                  <div style={{ fontFamily: G.serif, fontSize: 17, fontStyle: "italic", color: G.text, margin: "5px 0 8px", lineHeight: 1.35 }}>{r.dx || "Resolved"}</div>
-                  <div style={{ background: "rgba(10,124,110,0.11)", borderLeft: `2px solid ${G.teal}`, borderRadius: "0 7px 7px 0", padding: "8px 11px", marginBottom: 8 }}>
-                    <Mono color={G.teal} size={7} spacing="0.12em">CRACKED BY</Mono>
-                    <div style={{ fontSize: 12, color: G.text, lineHeight: 1.6, marginTop: 3 }}>{r.cracked}</div>
+                <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
+                  <div style={{ padding: "12px 14px 10px", borderBottom: `1px solid ${G.border}` }}>
+                    <Mono color={G.text} size={8} spacing="0.12em">RECENTLY CRACKED</Mono>
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <Mono color="#5A544C" size={9} spacing="0.04em">{r.crackedBy || "Team"}</Mono>
-                    {r.diagnosisTime && <span style={{ fontFamily: G.serif, fontSize: 17, color: G.teal }}>{r.diagnosisTime}<Mono color={G.muted} size={8}> days</Mono></span>}
-                  </div>
+                  {cases.filter(c => c.resolved && c.cracked).slice(0, 3).map((r, i, arr) => {
+                      const cityName = (r.loc || r.country).split(",")[0];
+                      return (
+                      <div key={r.id} data-testid={`cracked-case-${r.id}`} style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none" }}>
+                        <Mono color={G.teal} size={8} spacing="0.06em">{r.id} -- {FLAG_MAP[r.flag] || r.flag} {cityName}</Mono>
+                        <div style={{ fontFamily: G.serif, fontSize: 17, fontStyle: "italic", color: G.text, margin: "5px 0 8px", lineHeight: 1.35 }}>{r.dx || "Resolved"}</div>
+                        <div style={{ background: "rgba(10,124,110,0.11)", borderLeft: `2px solid ${G.teal}`, borderRadius: "0 7px 7px 0", padding: "8px 11px", marginBottom: 8 }}>
+                          <Mono color={G.teal} size={7} spacing="0.12em">CRACKED BY</Mono>
+                          <div style={{ fontSize: 12, color: G.text, lineHeight: 1.6, marginTop: 3 }}>{r.cracked}</div>
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <Mono color="#5A544C" size={9} spacing="0.04em">{r.crackedBy || "Team"}</Mono>
+                          {r.diagnosisTime && <span style={{ fontFamily: G.serif, fontSize: 17, color: G.teal }}>{r.diagnosisTime}<Mono color={G.muted} size={8}> days</Mono></span>}
+                        </div>
+                      </div>
+                      );
+                    })}
                 </div>
-                );
-              })}
-          </div>
-        </div>
+              </div>
 
-        <div style={{ padding: "0 16px 16px" }}>
-          <Mono color={G.muted} size={8} spacing="0.14em">TRENDING CLINICAL CLUSTERS</Mono>
-          <div style={{ background: G.navy, borderRadius: 14, marginTop: 10, overflow: "hidden", borderTop: `1px solid rgba(10,124,110,0.18)` }}>
-            {vectors.map((v, i, arr) => {
-                const countNum = parseInt(v.count.replace(/,/g, "")) || 0;
-                const maxCount = Math.max(...vectors.map(x => parseInt(x.count.replace(/,/g, "")) || 0), 1);
-                const pct = Math.round((countNum / maxCount) * 100);
-                return (
-                <div key={v.code} data-testid={`cluster-${v.code}`} style={{ padding: "14px 16px", borderBottom: i < arr.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-                    <div>
-                      <Mono color="rgba(255,255,255,0.22)" size={7} spacing="0.1em">VECTOR {v.code}</Mono>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginTop: 3 }}>{v.name}</div>
+              <div style={{ padding: "0 16px 16px" }}>
+                <Mono color={G.muted} size={8} spacing="0.14em">TRENDING CLINICAL CLUSTERS</Mono>
+                <div style={{ background: G.navy, borderRadius: 14, marginTop: 10, overflow: "hidden", borderTop: `1px solid rgba(10,124,110,0.18)` }}>
+                  {vectors.map((v, i, arr) => {
+                      const countNum = parseInt(v.count.replace(/,/g, "")) || 0;
+                      const maxCount = Math.max(...vectors.map(x => parseInt(x.count.replace(/,/g, "")) || 0), 1);
+                      const pct = Math.round((countNum / maxCount) * 100);
+                      return (
+                      <div key={v.code} data-testid={`cluster-${v.code}`} style={{ padding: "14px 16px", borderBottom: i < arr.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
+                          <div>
+                            <Mono color="rgba(255,255,255,0.22)" size={7} spacing="0.1em">VECTOR {v.code}</Mono>
+                            <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginTop: 3 }}>{v.name}</div>
+                          </div>
+                          <div style={{ textAlign: "right" }}>
+                            <div style={{ fontFamily: G.serif, fontSize: 26, color: "#fff", lineHeight: 1 }}>{v.count}</div>
+                            <Mono color={v.delta.startsWith("+") ? G.teal : G.muted} size={8}>{v.delta}</Mono>
+                          </div>
+                        </div>
+                        <div style={{ height: 2, background: "rgba(255,255,255,0.06)", borderRadius: 1, marginBottom: 5 }}>
+                          <div style={{ height: "100%", width: `${pct}%`, background: G.teal, borderRadius: 1 }} />
+                        </div>
+                      </div>
+                      );
+                    })}
+                </div>
+              </div>
+
+              <div style={{ padding: "0 16px 32px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS ONLINE</Mono>
+                  <Mono color={G.teal} size={8} spacing="0.06em">{specialists.filter(s => s.status === "active").length} ACTIVE →</Mono>
+                </div>
+                <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
+                  {specialists.map((s, idx, arr) => (
+                      <div key={s.id} data-testid={`specialist-${s.initials}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 12 }}>
+                        <div style={{ position: "relative", flexShrink: 0 }}>
+                          <div style={{ width: 38, height: 38, borderRadius: "50%", background: G.navy, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 11, fontWeight: 700, color: G.teal }}>{s.initials}</div>
+                          {s.status === "active" && <div style={{ position: "absolute", bottom: 1, right: 1, width: 8, height: 8, borderRadius: "50%", background: G.teal, border: "2px solid white" }} />}
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: 13, fontWeight: 700, color: G.text, display: "flex", alignItems: "center", gap: 5 }}>{s.name} <span>{FLAG_MAP[s.countryFlag] || s.countryFlag}</span></div>
+                          <Mono color={G.muted} size={8} spacing="0.04em">{s.specialty} -- {s.badge}</Mono>
+                        </div>
+                        {s.status === "active" && <LiveDot size={4} />}
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ background: G.navy, padding: "20px 16px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
+                <Mono color="rgba(255,255,255,0.2)" size={7} spacing="0.16em">OUTBREAK INTELLIGENCE</Mono>
+                <div style={{ display: "flex", gap: 0, marginTop: 16 }}>
+                  {[
+                    { val: String(OUTBREAK_ALERTS.length), unit: "", label: "ACTIVE ALERTS", delta: `${OUTBREAK_ALERTS.filter(a => a.severity === "critical").length} critical` },
+                    { val: String(OUTBREAK_ALERTS.filter(a => a.severity === "critical").length), unit: "", label: "CRITICAL", delta: "immediate action", color: "#C0392B" },
+                    { val: String(OUTBREAK_ALERTS.filter(a => a.novel).length), unit: "", label: "NOVEL", delta: "new presentations", color: G.gold },
+                    { val: String(OUTBREAK_SOURCES.length), unit: "", label: "DATA FEEDS", delta: "live sources" },
+                  ].map((s, i) => (
+                    <div key={s.label} data-testid={`stat-outbreak-${i}`} style={{ flex: 1, padding: "0 0 0 12px", borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
+                      <div style={{ fontFamily: G.serif, fontSize: 28, color: s.color || "#fff", lineHeight: 1 }}>{s.val}</div>
+                      <Mono color="rgba(255,255,255,0.25)" size={7} spacing="0.1em">{s.label}</Mono>
+                      <div style={{ fontFamily: G.mono, fontSize: 8, color: s.color || G.teal, marginTop: 4, animation: "breathe 3s infinite" }}>↑ {s.delta}</div>
                     </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontFamily: G.serif, fontSize: 26, color: "#fff", lineHeight: 1 }}>{v.count}</div>
-                      <Mono color={v.delta.startsWith("+") ? G.teal : G.muted} size={8}>{v.delta}</Mono>
+                  ))}
+                </div>
+              </div>
+
+              <div className="syndex-grid-2">
+                <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
+                  <div style={{ padding: "12px 14px 10px", borderBottom: `1px solid ${G.border}`, display: "flex", alignItems: "center", gap: 7 }}>
+                    <LiveDot color="#C0392B" size={5} />
+                    <Mono color={G.text} size={8} spacing="0.12em">CRITICAL ALERTS</Mono>
+                  </div>
+                  {OUTBREAK_ALERTS.filter(a => a.severity === "critical").slice(0, 4).map((a, i, arr) => {
+                      const sc = SEV_COLOR[a.severity] || "#999";
+                      return (
+                      <div key={a.id} data-testid={`critical-alert-${a.id}`} onClick={() => setSelectedOutbreak(a)}
+                        style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none", cursor: "pointer", borderLeft: `3px solid ${sc}` }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 3 }}>
+                          <Mono color={G.teal} size={8} spacing="0.06em">{a.id} -- {a.source}</Mono>
+                          <SevBadge sev={a.severity} />
+                        </div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: G.text, lineHeight: 1.35, marginBottom: 3 }}>{a.title}</div>
+                        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                          <Mono color="#5A544C" size={8}>{a.country}</Mono>
+                          {a.cases && <Mono color={G.muted} size={8}>{a.cases.toLocaleString()} cases</Mono>}
+                          {a.deaths > 0 && <Mono color="#C0392B" size={8}>{a.deaths} deaths</Mono>}
+                        </div>
+                      </div>
+                      );
+                    })}
+                </div>
+
+                <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
+                  <div style={{ padding: "12px 14px 10px", borderBottom: `1px solid ${G.border}`, display: "flex", alignItems: "center", gap: 7 }}>
+                    <LiveDot color={G.gold} size={5} />
+                    <Mono color={G.text} size={8} spacing="0.12em">NOVEL PRESENTATIONS</Mono>
+                  </div>
+                  {OUTBREAK_ALERTS.filter(a => a.novel).slice(0, 4).map((a, i, arr) => (
+                      <div key={a.id} data-testid={`novel-alert-${a.id}`} onClick={() => setSelectedOutbreak(a)}
+                        style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none", cursor: "pointer", borderLeft: `3px solid ${G.gold}` }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 3 }}>
+                          <Mono color={G.teal} size={8} spacing="0.06em">{a.id}</Mono>
+                          <DclsBadge dc={a.dclass} />
+                        </div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: G.text, lineHeight: 1.35, marginBottom: 3 }}>{a.title}</div>
+                        <Mono color="#5A544C" size={8}>{a.country} -- {a.date}</Mono>
+                      </div>
+                    ))}
+                </div>
+              </div>
+
+              <div style={{ padding: "0 16px 16px" }}>
+                <Mono color={G.muted} size={8} spacing="0.14em">DISEASE DISTRIBUTION</Mono>
+                <div style={{ background: G.navy, borderRadius: 14, marginTop: 10, overflow: "hidden", borderTop: "1px solid rgba(192,57,43,0.18)" }}>
+                  {(() => {
+                    const dclsCounts: Record<string, number> = {};
+                    OUTBREAK_ALERTS.forEach(a => { dclsCounts[a.dclass] = (dclsCounts[a.dclass] || 0) + 1; });
+                    const sorted = Object.entries(dclsCounts).sort((a, b) => b[1] - a[1]);
+                    const maxC = Math.max(...sorted.map(s => s[1]), 1);
+                    return sorted.map(([dc, count], i) => {
+                      const c = DCLS_COLOR[dc] || "#999";
+                      const pct = Math.round((count / maxC) * 100);
+                      return (
+                        <div key={dc} data-testid={`dcls-dist-${dc}`} style={{ padding: "14px 16px", borderBottom: i < sorted.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
+                            <div>
+                              <Mono color={c} size={7} spacing="0.1em">{dc.toUpperCase()}</Mono>
+                              <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginTop: 3 }}>
+                                {OUTBREAK_ALERTS.filter(a => a.dclass === dc).map(a => a.title.split(":")[0].split(" ").slice(0, 2).join(" ")).filter((v, idx, arr) => arr.indexOf(v) === idx).slice(0, 3).join(", ")}
+                              </div>
+                            </div>
+                            <div style={{ textAlign: "right" }}>
+                              <div style={{ fontFamily: G.serif, fontSize: 26, color: c, lineHeight: 1 }}>{count}</div>
+                              <Mono color="rgba(255,255,255,0.25)" size={8}>alerts</Mono>
+                            </div>
+                          </div>
+                          <div style={{ height: 2, background: "rgba(255,255,255,0.06)", borderRadius: 1 }}>
+                            <div style={{ height: "100%", width: `${pct}%`, background: c, borderRadius: 1 }} />
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
+              </div>
+
+              <div style={{ padding: "0 16px 16px" }}>
+                <Mono color={G.muted} size={8} spacing="0.14em">SURVEILLANCE SOURCES</Mono>
+                <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden", marginTop: 10 }}>
+                  {OUTBREAK_SOURCES.filter(s => !s.key).slice(0, 5).map((s, idx, arr) => (
+                    <div key={s.name} data-testid={`feed-${idx}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 10 }}>
+                      <LiveDot color={G.teal} size={4} />
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: G.text }}>{s.name}</div>
+                        <Mono color={G.muted} size={8} spacing="0.04em">{s.org} -- {s.freq}</Mono>
+                      </div>
+                      <Mono color={G.teal} size={8}>LIVE</Mono>
                     </div>
-                  </div>
-                  <div style={{ height: 2, background: "rgba(255,255,255,0.06)", borderRadius: 1, marginBottom: 5 }}>
-                    <div style={{ height: "100%", width: `${pct}%`, background: G.teal, borderRadius: 1 }} />
-                  </div>
+                  ))}
                 </div>
-                );
-              })}
-          </div>
+              </div>
+
+              <div style={{ padding: "0 16px 32px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS ONLINE</Mono>
+                  <Mono color={G.teal} size={8} spacing="0.06em">{specialists.filter(s => s.status === "active").length} ACTIVE →</Mono>
+                </div>
+                <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
+                  {specialists.map((s, idx, arr) => (
+                      <div key={s.id} data-testid={`specialist-${s.initials}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 12 }}>
+                        <div style={{ position: "relative", flexShrink: 0 }}>
+                          <div style={{ width: 38, height: 38, borderRadius: "50%", background: G.navy, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 11, fontWeight: 700, color: G.teal }}>{s.initials}</div>
+                          {s.status === "active" && <div style={{ position: "absolute", bottom: 1, right: 1, width: 8, height: 8, borderRadius: "50%", background: G.teal, border: "2px solid white" }} />}
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: 13, fontWeight: 700, color: G.text, display: "flex", alignItems: "center", gap: 5 }}>{s.name} <span>{FLAG_MAP[s.countryFlag] || s.countryFlag}</span></div>
+                          <Mono color={G.muted} size={8} spacing="0.04em">{s.specialty} -- {s.badge}</Mono>
+                        </div>
+                        {s.status === "active" && <LiveDot size={4} />}
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
-        <div style={{ padding: "0 16px 32px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS ONLINE</Mono>
-            <Mono color={G.teal} size={8} spacing="0.06em">{specialists.filter(s => s.status === "active").length} ACTIVE \u2192</Mono>
-          </div>
-          <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
-            {specialists.map((s, idx, arr) => (
-                <div key={s.id} data-testid={`specialist-${s.initials}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 12 }}>
-                  <div style={{ position: "relative", flexShrink: 0 }}>
-                    <div style={{ width: 38, height: 38, borderRadius: "50%", background: G.navy, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 11, fontWeight: 700, color: G.teal }}>{s.initials}</div>
-                    {s.status === "active" && <div style={{ position: "absolute", bottom: 1, right: 1, width: 8, height: 8, borderRadius: "50%", background: G.teal, border: "2px solid white" }} />}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: G.text, display: "flex", alignItems: "center", gap: 5 }}>{s.name} <span>{FLAG_MAP[s.countryFlag] || s.countryFlag}</span></div>
-                    <Mono color={G.muted} size={8} spacing="0.04em">{s.specialty} -- {s.badge}</Mono>
-                  </div>
-                  {s.status === "active" && <LiveDot size={4} />}
-                </div>
-              ))}
-          </div>
-        </div>
-      </div>
-
-      <div data-testid="bottom-nav" style={{
-        background: G.white, borderTop: `1px solid ${G.border}`, display: "flex",
-        position: "sticky", bottom: 0, zIndex: 100, flexShrink: 0,
-        paddingBottom: "env(safe-area-inset-bottom, 0px)",
-      }}>
-        {([
-          { id: "/", label: "NETWORK", icon: "network" },
-          { id: "/archive", label: "ARCHIVE", icon: "archive" },
-          { id: "/submit", label: "SUBMIT", icon: "submit" },
-          { id: "/notifications", label: "ALERTS", icon: "alerts" },
-          { id: "/leaderboard", label: "RANKS", icon: "ranks" },
-          { id: "/profile", label: "PROFILE", icon: "profile" },
-        ] as const).map(n => {
-          const active = n.id === "/";
-          const isSubmit = n.icon === "submit";
-          const color = active ? G.teal : G.muted;
-          return (
-            <button key={n.id} data-testid={`nav-${n.label.toLowerCase()}`} onClick={() => { if (n.id !== "/") navigate(n.id); }}
-              style={{
-                display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                padding: "9px 0", flex: 1, border: "none", background: "none", cursor: "pointer",
-                color, fontFamily: G.mono, transition: "color 0.15s",
-              }}>
-              <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {n.icon === "network" && (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round">
-                    <circle cx="12" cy="6" r="2" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" />
-                    <circle cx="18" cy="10" r="2" /><circle cx="6" cy="10" r="2" />
-                    <line x1="12" y1="8" x2="6" y2="10" /><line x1="12" y1="8" x2="18" y2="10" />
-                    <line x1="6" y1="12" x2="6" y2="16" /><line x1="18" y1="12" x2="18" y2="16" />
-                  </svg>
-                )}
-                {n.icon === "archive" && (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="3" width="18" height="4" rx="1" /><path d="M3 7v11a2 2 0 002 2h14a2 2 0 002-2V7" /><line x1="10" y1="12" x2="14" y2="12" />
-                  </svg>
-                )}
-                {isSubmit && (
-                  <div style={{ width: 28, height: 28, borderRadius: "50%", background: G.teal, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={G.white} strokeWidth="2.5" strokeLinecap="round">
-                      <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+        <div data-testid="bottom-nav" style={{
+          background: heroSlide === 1 ? G.navy : G.white, borderTop: `1px solid ${heroSlide === 1 ? "rgba(255,255,255,0.08)" : G.border}`, display: "flex",
+          position: "sticky", bottom: 0, zIndex: 100, flexShrink: 0,
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          transition: "background 0.3s, border-color 0.3s",
+        }}>
+          {(heroSlide === 0 ? [
+            { id: "/", label: "NETWORK", icon: "network" },
+            { id: "/archive", label: "ARCHIVE", icon: "archive" },
+            { id: "/submit", label: "SUBMIT", icon: "submit" },
+            { id: "/notifications", label: "ALERTS", icon: "alerts" },
+            { id: "/leaderboard", label: "RANKS", icon: "ranks" },
+            { id: "/profile", label: "PROFILE", icon: "profile" },
+          ] : [
+            { id: "outbreaks-home", label: "OUTBREAKS", icon: "outbreaks" },
+            { id: "/outbreaks", label: "FULL VIEW", icon: "fullview" },
+            { id: "/submit", label: "SUBMIT", icon: "submit" },
+            { id: "/notifications", label: "ALERTS", icon: "alerts" },
+            { id: "/leaderboard", label: "RANKS", icon: "ranks" },
+            { id: "/profile", label: "PROFILE", icon: "profile" },
+          ]).map(n => {
+            const active = heroSlide === 0 ? n.id === "/" : n.id === "outbreaks-home";
+            const isSubmit = n.icon === "submit";
+            const color = active ? (heroSlide === 1 ? "#C0392B" : G.teal) : (heroSlide === 1 ? "rgba(255,255,255,0.35)" : G.muted);
+            return (
+              <button key={n.id} data-testid={`nav-${n.label.toLowerCase().replace(" ", "-")}`} onClick={() => {
+                if (n.id === "outbreaks-home") { /* already in outbreak mode */ }
+                else if (n.id === "/") { /* already home */ }
+                else navigate(n.id);
+              }}
+                style={{
+                  display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
+                  padding: "9px 0", flex: 1, border: "none", background: "none", cursor: "pointer",
+                  color, fontFamily: G.mono, transition: "color 0.15s",
+                }}>
+                <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  {n.icon === "network" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round">
+                      <circle cx="12" cy="6" r="2" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" />
+                      <circle cx="18" cy="10" r="2" /><circle cx="6" cy="10" r="2" />
+                      <line x1="12" y1="8" x2="6" y2="10" /><line x1="12" y1="8" x2="18" y2="10" />
+                      <line x1="6" y1="12" x2="6" y2="16" /><line x1="18" y1="12" x2="18" y2="16" />
                     </svg>
-                  </div>
-                )}
-                {n.icon === "alerts" && (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 01-3.46 0" />
-                  </svg>
-                )}
-                {n.icon === "ranks" && (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6 9H4.5a2.5 2.5 0 010-5C7 4 7 7 7 7" /><path d="M18 9h1.5a2.5 2.5 0 000-5C17 4 17 7 17 7" />
-                    <path d="M4 22h16" /><path d="M10 22V2h4v20" /><path d="M6 22V10h4" /><path d="M14 10h4v12" />
-                  </svg>
-                )}
-                {n.icon === "profile" && (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0112 0v1" />
-                  </svg>
-                )}
-              </span>
-              <span style={{ fontSize: 8, letterSpacing: "0.1em", color }}>{n.label}</span>
-            </button>
-          );
-        })}
-      </div>
+                  )}
+                  {n.icon === "outbreaks" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 000 20 14.5 14.5 0 000-20" /><line x1="2" y1="12" x2="22" y2="12" />
+                    </svg>
+                  )}
+                  {n.icon === "fullview" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" />
+                    </svg>
+                  )}
+                  {n.icon === "archive" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="18" height="4" rx="1" /><path d="M3 7v11a2 2 0 002 2h14a2 2 0 002-2V7" /><line x1="10" y1="12" x2="14" y2="12" />
+                    </svg>
+                  )}
+                  {isSubmit && (
+                    <div style={{ width: 28, height: 28, borderRadius: "50%", background: heroSlide === 1 ? "#C0392B" : G.teal, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={G.white} strokeWidth="2.5" strokeLinecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                      </svg>
+                    </div>
+                  )}
+                  {n.icon === "alerts" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 01-3.46 0" />
+                    </svg>
+                  )}
+                  {n.icon === "ranks" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6 9H4.5a2.5 2.5 0 010-5C7 4 7 7 7 7" /><path d="M18 9h1.5a2.5 2.5 0 000-5C17 4 17 7 17 7" />
+                      <path d="M4 22h16" /><path d="M10 22V2h4v20" /><path d="M6 22V10h4" /><path d="M14 10h4v12" />
+                    </svg>
+                  )}
+                  {n.icon === "profile" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0112 0v1" />
+                    </svg>
+                  )}
+                </span>
+                <span style={{ fontSize: 8, letterSpacing: "0.1em", color }}>{n.label}</span>
+              </button>
+            );
+          })}
+        </div>
 
       {spotlight && <Spotlight c={spotlight} onClose={() => setSpotlight(null)} />}
     </div>
