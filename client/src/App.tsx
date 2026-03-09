@@ -20,14 +20,14 @@ function BottomNav() {
   const [location, navigate] = useLocation();
 
   const navItems = [
-    { id: "/", icon: "▦", label: "NETWORK" },
-    { id: "/archive", icon: "◫", label: "ARCHIVE" },
-    { id: "/submit", icon: "+", label: "SUBMIT", special: true },
-    { id: "/notifications", icon: "!", label: "ALERTS" },
-    { id: "/leaderboard", icon: "◈", label: "RANKS" },
+    { id: "/", label: "NETWORK", special: false },
+    { id: "/archive", label: "ARCHIVE", special: false },
+    { id: "/submit", label: "SUBMIT", special: true },
+    { id: "/notifications", label: "ALERTS", special: false },
+    { id: "/leaderboard", label: "RANKS", special: false },
   ];
 
-  const hideNav = location.startsWith("/consult");
+  const hideNav = location.startsWith("/consult") || location.startsWith("/submit") || location.startsWith("/outcome");
 
   if (hideNav) return null;
 
@@ -50,6 +50,7 @@ function BottomNav() {
     >
       {navItems.map(n => {
         const active = isActive(n.id) || (n.id === "/archive" && location.startsWith("/case/"));
+        const iconColor = active ? G.teal : G.muted;
         return (
           <button
             key={n.id}
@@ -65,38 +66,90 @@ function BottomNav() {
               border: "none",
               background: "none",
               cursor: "pointer",
-              color: active ? G.teal : G.muted,
+              color: iconColor,
               transition: "color 0.15s",
               position: "relative",
               fontFamily: G.mono,
             }}
           >
-            <span style={{ fontSize: n.special ? 22 : 17, position: "relative" }}>
-              {n.icon}
+            <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {n.id === "/" && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={iconColor} strokeWidth="1.8" strokeLinecap="round">
+                  <circle cx="12" cy="6" r="2" />
+                  <circle cx="6" cy="18" r="2" />
+                  <circle cx="18" cy="18" r="2" />
+                  <circle cx="18" cy="10" r="2" />
+                  <circle cx="6" cy="10" r="2" />
+                  <line x1="12" y1="8" x2="6" y2="10" />
+                  <line x1="12" y1="8" x2="18" y2="10" />
+                  <line x1="6" y1="12" x2="6" y2="16" />
+                  <line x1="18" y1="12" x2="18" y2="16" />
+                </svg>
+              )}
+              {n.id === "/archive" && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={iconColor} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="18" height="4" rx="1" />
+                  <path d="M3 7v11a2 2 0 002 2h14a2 2 0 002-2V7" />
+                  <line x1="10" y1="12" x2="14" y2="12" />
+                </svg>
+              )}
+              {n.special && (
+                <div style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: "50%",
+                  background: G.teal,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={G.white} strokeWidth="2.5" strokeLinecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </div>
+              )}
               {n.id === "/notifications" && (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: -4,
-                    right: -6,
-                    width: 14,
-                    height: 14,
-                    borderRadius: "50%",
-                    background: G.critical,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 8,
-                    color: "#fff",
-                    fontWeight: 700,
-                    lineHeight: 1,
-                  }}
-                >
-                  2
-                </span>
+                <>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={iconColor} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 01-3.46 0" />
+                  </svg>
+                  <span
+                    data-testid="badge-unread-count"
+                    style={{
+                      position: "absolute",
+                      top: -4,
+                      right: -6,
+                      width: 14,
+                      height: 14,
+                      borderRadius: "50%",
+                      background: G.critical,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: 8,
+                      color: "#fff",
+                      fontWeight: 700,
+                      lineHeight: 1,
+                    }}
+                  >
+                    2
+                  </span>
+                </>
+              )}
+              {n.id === "/leaderboard" && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={iconColor} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 010-5C7 4 7 7 7 7" />
+                  <path d="M18 9h1.5a2.5 2.5 0 000-5C17 4 17 7 17 7" />
+                  <path d="M4 22h16" />
+                  <path d="M10 22V2h4v20" />
+                  <path d="M6 22V10h4" />
+                  <path d="M14 10h4v12" />
+                </svg>
               )}
             </span>
-            <span style={{ fontSize: 8, letterSpacing: "0.1em", color: active ? G.teal : G.muted }}>{n.label}</span>
+            <span style={{ fontSize: 8, letterSpacing: "0.1em", color: iconColor }}>{n.label}</span>
           </button>
         );
       })}

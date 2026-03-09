@@ -1,8 +1,108 @@
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import { Dot, Pill, SyndexLogo } from "@/components/syndex-ui";
 import type { Case, Alert, TrendingVector } from "@shared/schema";
+import { Eye, Wind } from "lucide-react";
+
+function useAnimatedCounter(end: string, duration = 1200) {
+  const [display, setDisplay] = useState("0");
+  const hasAnimated = useRef(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const animate = useCallback(() => {
+    if (hasAnimated.current) return;
+    hasAnimated.current = true;
+
+    const numericPart = end.replace(/[^0-9.]/g, "");
+    const targetNum = parseFloat(numericPart);
+    if (isNaN(targetNum)) {
+      setDisplay(end);
+      return;
+    }
+
+    const hasPercent = end.includes("%");
+    const hasComma = end.includes(",");
+    const isDecimal = numericPart.includes(".");
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = targetNum * eased;
+
+      let formatted: string;
+      if (isDecimal) {
+        formatted = current.toFixed(1);
+      } else {
+        const rounded = Math.round(current);
+        formatted = hasComma ? rounded.toLocaleString() : String(rounded);
+      }
+      if (hasPercent) formatted += "%";
+
+      setDisplay(formatted);
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [end, duration]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) animate(); },
+      { threshold: 0.3 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [animate]);
+
+  return { display, ref };
+}
+
+function StatCard({ label, val, unit, delta, index }: { label: string; val: string; unit: string; delta: string; index: number }) {
+  const { display, ref } = useAnimatedCounter(val);
+  return (
+    <div
+      ref={ref}
+      data-testid={`stat-card-${index}`}
+      className="animate-fade-up"
+      style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: "12px 12px 10px", animationDelay: `${index * 0.07}s` }}
+    >
+      <div style={{ fontFamily: G.mono, fontSize: 7, color: G.muted, letterSpacing: "0.12em", marginBottom: 5 }}>{label}</div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 3, marginBottom: 3 }}>
+        <span style={{ fontFamily: G.serif, fontSize: 24, color: G.text, lineHeight: 1 }}>{display}</span>
+        {unit && <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{unit}</span>}
+      </div>
+      <div style={{ fontFamily: G.mono, fontSize: 9, color: G.teal }}>{delta}</div>
+    </div>
+  );
+}
+
+function AlertIconBlock({ type, conf }: { type: string; conf: number | null }) {
+  if (type === "seen_this") {
+    return (
+      <div style={{ width: 38, height: 38, borderRadius: 9, background: `${G.amber}20`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <Eye size={18} color={G.amber} />
+      </div>
+    );
+  }
+  if (type === "cold_sweep") {
+    return (
+      <div style={{ width: 38, height: 38, borderRadius: 9, background: `${G.teal}20`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <Wind size={18} color={G.teal} />
+      </div>
+    );
+  }
+  return (
+    <div style={{ flexShrink: 0, textAlign: "center", minWidth: 38 }}>
+      <div style={{ fontFamily: G.serif, fontSize: 22, color: (conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{conf}%</div>
+      <div style={{ fontFamily: G.mono, fontSize: 7, color: G.muted, letterSpacing: "0.08em" }}>CONF</div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
@@ -46,19 +146,7 @@ export default function Dashboard() {
           { label: "CASES MATCHED", val: "14,202", unit: "", delta: "↑ +12% this week" },
           { label: "RESOLUTION", val: "71%", unit: "", delta: "↑ +3% vs last mo." },
         ].map((s, i) => (
-          <div
-            key={i}
-            data-testid={`stat-card-${i}`}
-            className="animate-fade-up"
-            style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: "12px 12px 10px", animationDelay: `${i * 0.07}s` }}
-          >
-            <div style={{ fontFamily: G.mono, fontSize: 7, color: G.muted, letterSpacing: "0.12em", marginBottom: 5 }}>{s.label}</div>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 3, marginBottom: 3 }}>
-              <span style={{ fontFamily: G.serif, fontSize: 24, color: G.text, lineHeight: 1 }}>{s.val}</span>
-              {s.unit && <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{s.unit}</span>}
-            </div>
-            <div style={{ fontFamily: G.mono, fontSize: 9, color: G.teal }}>{s.delta}</div>
-          </div>
+          <StatCard key={i} label={s.label} val={s.val} unit={s.unit} delta={s.delta} index={i} />
         ))}
       </div>
 
@@ -118,18 +206,7 @@ export default function Dashboard() {
               animationDelay: `${0.1 + i * 0.06}s`,
             }}
           >
-            <div style={{ flexShrink: 0, textAlign: "center", minWidth: 36 }}>
-              {a.type === "seen_this" ? (
-                <div style={{ fontFamily: G.mono, fontSize: 14, color: G.amber, fontWeight: 700 }}>EYE</div>
-              ) : a.type === "cold_sweep" ? (
-                <div style={{ fontFamily: G.mono, fontSize: 14, color: G.teal, fontWeight: 700 }}>CSW</div>
-              ) : (
-                <>
-                  <div style={{ fontFamily: G.serif, fontSize: 22, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{a.conf}%</div>
-                  <div style={{ fontFamily: G.mono, fontSize: 7, color: G.muted, letterSpacing: "0.08em" }}>CONF</div>
-                </>
-              )}
-            </div>
+            <AlertIconBlock type={a.type} conf={a.conf} />
             <div style={{ flex: 1, minWidth: 0 }}>
               {a.type === "seen_this" ? (
                 <>
@@ -201,7 +278,7 @@ export default function Dashboard() {
               <div style={{ fontSize: 11, color: "#E5E0D8", lineHeight: 1.4, paddingRight: 8 }}>
                 {c.symptoms.split(",")[0]}
               </div>
-              <Pill label="OPEN" type="open" small />
+              <Pill label="OPEN" type="teal" small />
             </div>
           ))}
         </div>
@@ -227,7 +304,7 @@ export default function Dashboard() {
           >
             <div>
               <div style={{ fontSize: 9, color: G.teal, letterSpacing: "0.1em", marginBottom: 4, fontFamily: G.mono }}>
-                {i === 1 ? "NOVEL CLUSTER" : `VECTOR ${v.code}`}
+                VECTOR {v.code}
               </div>
               <div style={{ fontSize: 14, color: "#E5E0D8", fontWeight: 500 }}>{v.name}</div>
             </div>

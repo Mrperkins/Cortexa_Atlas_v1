@@ -11,6 +11,7 @@ export default function Archive() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
   const [region, setRegion] = useState("ALL REGIONS");
+  const [hoveredRow, setHoveredRow] = useState<string | null>(null);
 
   const filtered = cases.filter(c => {
     const mf = filter === "ALL" || (filter === "RESOLVED" && c.resolved) || (filter === "OPEN" && !c.resolved);
@@ -33,7 +34,7 @@ export default function Archive() {
           </button>
         </div>
         <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, letterSpacing: "0.08em" }}>
-          {cases.length.toLocaleString()} cases · 89 countries · 71% resolution
+          14,202 cases · 89 countries · 71% resolution
         </div>
       </div>
 
@@ -78,7 +79,7 @@ export default function Archive() {
               onClick={() => setFilter(f)}
               style={{
                 background: filter === f ? G.navy : G.white,
-                color: filter === f ? G.teal : G.muted,
+                color: filter === f ? G.white : G.muted,
                 border: `1px solid ${filter === f ? G.navy : G.border}`,
                 borderRadius: 6,
                 padding: "5px 14px",
@@ -106,8 +107,10 @@ export default function Archive() {
             key={c.id}
             data-testid={`archive-row-${c.id}`}
             onClick={() => navigate(`/case/${c.id}`)}
+            onMouseEnter={() => setHoveredRow(c.id)}
+            onMouseLeave={() => setHoveredRow(null)}
             className="animate-fade-up"
-            style={{ background: G.white, borderBottom: i < filtered.length - 1 ? "1px solid #F0ECE5" : "none", cursor: "pointer", transition: "background 0.12s", animationDelay: `${i * 0.04}s` }}
+            style={{ background: hoveredRow === c.id ? G.warm : G.white, borderBottom: i < filtered.length - 1 ? "1px solid #F0ECE5" : "none", cursor: "pointer", transition: "background 0.12s", animationDelay: `${i * 0.04}s` }}
           >
             <div style={{ display: "grid", gridTemplateColumns: "72px 1fr 100px", padding: "12px 14px 6px", gap: 4, alignItems: "start" }}>
               <div>

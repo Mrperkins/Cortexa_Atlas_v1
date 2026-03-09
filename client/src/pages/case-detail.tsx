@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useParams } from "wouter";
 import { G } from "@/lib/constants";
-import { Pill, Avatar, TierBadge, SectionLabel } from "@/components/syndex-ui";
+import { Pill, Avatar, TierBadge, SectionLabel, Dot } from "@/components/syndex-ui";
 import type { Case, Clinician } from "@shared/schema";
 
 export default function CaseDetail() {
@@ -22,10 +22,54 @@ export default function CaseDetail() {
 
   return (
     <div style={{ flex: 1, overflowY: "auto", paddingBottom: 80, background: G.bg }}>
-      <div style={{ padding: "12px 18px", borderBottom: `1px solid ${G.border}`, background: G.white, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <button data-testid="button-back" onClick={() => navigate(-1 as any)} style={{ background: "none", border: "none", color: G.teal, fontFamily: G.mono, fontSize: 13, cursor: "pointer" }}>← Back</button>
-        <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 11, letterSpacing: "0.1em", color: G.text }}>{caseData.id}</div>
-        <Pill label={caseData.resolved ? "RESOLVED" : "OPEN"} type={caseData.resolved ? "resolved" : "open"} />
+      <div
+        data-testid="sticky-header"
+        style={{
+          padding: "12px 18px",
+          borderBottom: `1px solid ${G.border}`,
+          background: G.white,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          position: "sticky",
+          top: 0,
+          zIndex: 100,
+        }}
+      >
+        <button
+          data-testid="button-back"
+          onClick={() => navigate(-1 as any)}
+          style={{ background: "none", border: "none", color: G.teal, fontFamily: G.mono, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}
+        >
+          ← Back
+        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 11, letterSpacing: "0.1em", color: G.text }}>{caseData.id}</div>
+          <Pill label={caseData.resolved ? "RESOLVED" : "OPEN"} type={caseData.resolved ? "resolved" : "open"} />
+        </div>
+        {!caseData.resolved && (
+          <button
+            data-testid="button-close-loop-header"
+            onClick={() => navigate(`/outcome/${caseData.id}`)}
+            style={{
+              background: G.amber,
+              border: "none",
+              color: "#fff",
+              borderRadius: 6,
+              padding: "6px 14px",
+              fontFamily: G.mono,
+              fontSize: 10,
+              fontWeight: 700,
+              cursor: "pointer",
+              letterSpacing: "0.08em",
+              whiteSpace: "nowrap",
+            }}
+          >
+            CLOSE LOOP
+          </button>
+        )}
+        {caseData.resolved && <div style={{ width: 1 }} />}
       </div>
 
       <div style={{ padding: "16px 18px 0" }}>
@@ -42,15 +86,39 @@ export default function CaseDetail() {
       </div>
 
       {caseData.resolved && caseData.cracked && (
-        <div style={{ margin: "0 18px 14px", background: G.navy, borderRadius: 12, padding: "16px", border: `1px solid ${G.teal}30` }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+        <div
+          data-testid="card-what-cracked-it"
+          style={{
+            margin: "0 18px 14px",
+            background: G.navy,
+            borderRadius: 12,
+            padding: "16px",
+            border: `1px solid ${G.teal}30`,
+            position: "relative",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              top: -30,
+              right: -30,
+              width: 100,
+              height: 100,
+              borderRadius: "50%",
+              background: `radial-gradient(circle, ${G.teal}25 0%, transparent 70%)`,
+              pointerEvents: "none",
+            }}
+          />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, position: "relative" }}>
             <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", fontWeight: 700 }}>WHAT CRACKED IT</div>
             <div style={{ fontFamily: G.mono, fontSize: 9, color: G.gold }}>{caseData.diagnosisTime} DAYS</div>
           </div>
-          <div style={{ fontFamily: G.serif, fontSize: 20, color: "#fff", marginBottom: 8 }}>{caseData.dx}</div>
-          <div style={{ fontSize: 12, color: "#C5CDD8", lineHeight: 1.7, marginBottom: 12 }}>{caseData.cracked}</div>
+          <div style={{ fontFamily: G.serif, fontSize: 20, color: "#fff", marginBottom: 8, position: "relative" }}>{caseData.dx}</div>
+          <div style={{ fontSize: 12, color: "#C5CDD8", lineHeight: 1.7, marginBottom: 12, position: "relative" }}>{caseData.cracked}</div>
+
           {caseData.crackedBy && (
-            <div style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)", marginBottom: 12, position: "relative" }}>
               <Avatar initials={caseData.crackedBy.split(" ").map(w => w[0]).join("").slice(0, 2)} size={28} />
               <div>
                 <div style={{ fontSize: 11, color: "#E5E0D8", fontWeight: 600 }}>{caseData.crackedBy}</div>
@@ -58,16 +126,82 @@ export default function CaseDetail() {
               </div>
             </div>
           )}
+
+          {(caseData.keyMarker || caseData.response || caseData.outcome) && (
+            <div
+              data-testid="cracked-footer"
+              style={{
+                display: "flex",
+                gap: 1,
+                borderTop: "1px solid rgba(255,255,255,0.08)",
+                paddingTop: 12,
+                position: "relative",
+              }}
+            >
+              {caseData.keyMarker && (
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 4 }}>KEY MARKER</div>
+                  <div style={{ fontSize: 10, color: "#C5CDD8", lineHeight: 1.4 }}>{caseData.keyMarker}</div>
+                </div>
+              )}
+              {caseData.response && (
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 4 }}>RESPONSE</div>
+                  <div style={{ fontSize: 10, color: "#C5CDD8", lineHeight: 1.4 }}>{caseData.response}</div>
+                </div>
+              )}
+              {caseData.outcome && (
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 4 }}>OUTCOME</div>
+                  <div style={{ fontSize: 10, color: "#C5CDD8", lineHeight: 1.4 }}>{caseData.outcome}</div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
-      {!caseData.resolved && caseData.aiNote && (
-        <div style={{ margin: "0 18px 14px", background: `${G.amber}08`, border: `1px solid ${G.amberBorder}`, borderRadius: 10, padding: "12px 14px", display: "flex", gap: 10, alignItems: "flex-start" }}>
-          <span style={{ fontSize: 18 }}>◎</span>
-          <div>
-            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.amber, letterSpacing: "0.1em", fontWeight: 700, marginBottom: 4 }}>AI MATCH STATUS</div>
-            <div style={{ fontSize: 12, color: G.text, lineHeight: 1.5 }}>{caseData.aiNote}</div>
+      {!caseData.resolved && (
+        <div
+          data-testid="unresolved-diagnosis-block"
+          style={{
+            margin: "0 18px 14px",
+            background: `${G.amber}08`,
+            border: `1px solid ${G.amberBorder}`,
+            borderRadius: 10,
+            padding: "14px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+            <Dot color={G.amber} pulse />
+            <span style={{ fontFamily: G.mono, fontSize: 10, color: G.amber, letterSpacing: "0.1em", fontWeight: 700 }}>PENDING AI INFERENCE...</span>
           </div>
+          <div
+            data-testid="progress-bar-inference"
+            style={{
+              width: "100%",
+              height: 4,
+              background: `${G.amber}20`,
+              borderRadius: 2,
+              marginBottom: 10,
+              overflow: "hidden",
+            }}
+          >
+            <div
+              className="animate-pulse"
+              style={{
+                width: "65%",
+                height: "100%",
+                background: G.amber,
+                borderRadius: 2,
+              }}
+            />
+          </div>
+          {caseData.aiNote && (
+            <div style={{ fontSize: 12, color: G.text, lineHeight: 1.5 }}>
+              {caseData.aiNote}
+            </div>
+          )}
         </div>
       )}
 
@@ -75,17 +209,61 @@ export default function CaseDetail() {
         <div style={{ margin: "0 18px 14px" }}>
           <SectionLabel text="DIFFERENTIAL DIAGNOSIS" />
           <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, overflow: "hidden" }}>
-            {caseData.differential.map((d, i) => (
-              <div key={d.num} style={{ padding: "11px 14px", borderBottom: i < (caseData.differential?.length ?? 0) - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontFamily: G.mono, fontSize: 10, color: G.muted, width: 22 }}>{d.num}</span>
-                <span style={{ flex: 1, fontSize: 13, color: G.text }}>{d.name}</span>
-                <Pill
-                  label={d.status === "final" ? "FINAL DX" : "RULED OUT"}
-                  type={d.status === "final" ? "teal" : "open"}
-                  small
-                />
-              </div>
-            ))}
+            {caseData.differential.map((d, i) => {
+              const isFinal = d.status === "final";
+              const isRuledOut = d.status === "ruled-out";
+              return (
+                <div
+                  key={d.num}
+                  data-testid={`differential-row-${d.num}`}
+                  style={{
+                    padding: "11px 14px",
+                    borderBottom: i < (caseData.differential?.length ?? 0) - 1 ? `1px solid ${G.border}` : "none",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    borderLeft: isFinal ? `3px solid ${G.teal}` : "3px solid transparent",
+                    background: isFinal ? `${G.teal}08` : "transparent",
+                  }}
+                >
+                  <span style={{ fontFamily: G.mono, fontSize: 10, color: G.muted, width: 22 }}>{d.num}</span>
+                  <span
+                    style={{
+                      flex: 1,
+                      fontSize: 13,
+                      color: isRuledOut ? G.muted : G.text,
+                      textDecoration: isRuledOut ? "line-through" : "none",
+                      fontWeight: isFinal ? 600 : 400,
+                    }}
+                  >
+                    {d.name}
+                  </span>
+                  {isFinal ? (
+                    <span
+                      data-testid="chip-final"
+                      style={{
+                        fontFamily: G.mono,
+                        fontSize: 8,
+                        fontWeight: 700,
+                        letterSpacing: "0.1em",
+                        color: "#fff",
+                        background: G.teal,
+                        borderRadius: 4,
+                        padding: "2px 8px",
+                      }}
+                    >
+                      FINAL
+                    </span>
+                  ) : (
+                    <Pill
+                      label="RULED OUT"
+                      type="open"
+                      small
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -102,8 +280,23 @@ export default function CaseDetail() {
       {caseData.resolved && caseData.pearl && (
         <div style={{ margin: "0 18px 14px" }}>
           <SectionLabel text="CLINICAL PEARL" />
-          <div style={{ background: `${G.gold}08`, border: `1px solid ${G.gold}30`, borderRadius: 10, padding: "14px", fontSize: 13, color: G.text, lineHeight: 1.7, fontStyle: "italic" }}>
-            PEARL: {caseData.pearl}
+          <div
+            data-testid="card-clinical-pearl"
+            style={{
+              background: `${G.gold}10`,
+              borderLeft: `3px solid ${G.gold}`,
+              borderRadius: 10,
+              padding: "14px",
+              fontSize: 13,
+              color: G.text,
+              lineHeight: 1.7,
+              fontStyle: "italic",
+            }}
+          >
+            <span style={{ fontFamily: G.mono, fontSize: 8, color: G.gold, letterSpacing: "0.1em", fontWeight: 700, display: "block", marginBottom: 6, fontStyle: "normal" }}>
+              PEARL
+            </span>
+            {caseData.pearl}
           </div>
         </div>
       )}
@@ -133,10 +326,28 @@ export default function CaseDetail() {
         <SectionLabel text="CASE TIMELINE" />
         <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: "14px" }}>
           {caseData.timeline.map((t, i) => (
-            <div key={i} style={{ display: "flex", gap: 12, marginBottom: i < caseData.timeline.length - 1 ? 12 : 0 }}>
+            <div key={i} data-testid={`timeline-step-${i}`} style={{ display: "flex", gap: 12, marginBottom: i < caseData.timeline.length - 1 ? 12 : 0 }}>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                <div style={{ width: 10, height: 10, borderRadius: "50%", background: t.done ? G.teal : G.border, border: t.done ? "none" : `2px solid ${G.muted}`, flexShrink: 0 }} />
-                {i < caseData.timeline.length - 1 && <div style={{ width: 2, flex: 1, background: t.done ? `${G.teal}40` : G.border, marginTop: 4 }} />}
+                <div
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: "50%",
+                    background: t.done ? G.teal : G.white,
+                    border: t.done ? `2px solid ${G.teal}` : `2px solid ${G.muted}`,
+                    flexShrink: 0,
+                  }}
+                />
+                {i < caseData.timeline.length - 1 && (
+                  <div
+                    style={{
+                      width: 0,
+                      flex: 1,
+                      borderLeft: `2px dotted ${t.done ? `${G.teal}60` : G.border}`,
+                      marginTop: 4,
+                    }}
+                  />
+                )}
               </div>
               <div style={{ paddingBottom: i < caseData.timeline.length - 1 ? 8 : 0 }}>
                 <div style={{ fontSize: 12, color: G.text, fontWeight: 600 }}>{t.label}</div>
@@ -177,6 +388,13 @@ export default function CaseDetail() {
               OPEN CONSULT ROOM
             </button>
           )}
+          <button
+            data-testid="button-image-annotator"
+            onClick={() => navigate(`/annotate/${caseData.id}`)}
+            style={{ width: "100%", background: G.white, border: `1px solid ${G.border}`, color: G.text, borderRadius: 10, padding: "14px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+          >
+            IMAGE ANNOTATOR
+          </button>
           {!caseData.resolved && (
             <button
               data-testid="button-outcome-loop"
@@ -187,11 +405,11 @@ export default function CaseDetail() {
             </button>
           )}
           <button
-            data-testid="button-image-annotator"
-            onClick={() => navigate(`/annotate/${caseData.id}`)}
+            data-testid="button-browse-case-studies"
+            onClick={() => navigate("/case-studies")}
             style={{ width: "100%", background: G.white, border: `1px solid ${G.border}`, color: G.text, borderRadius: 10, padding: "14px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
           >
-            IMAGE ANNOTATOR
+            BROWSE CASE STUDIES
           </button>
         </div>
       </div>

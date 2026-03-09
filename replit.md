@@ -1,74 +1,79 @@
 # Syndex Health — Global Clinical Intelligence Platform
 
 ## Overview
-A clinical intelligence platform for global case matching, AI-powered differential diagnosis, real-time specialist consultation, and clinician reputation tracking. Built as a fullstack JavaScript application.
+A clinical intelligence platform for global case matching, AI-powered differential diagnosis, real-time specialist consultation, and clinician reputation tracking. Built as a fullstack JavaScript application aligned with the Syndex Health Full Platform Build Brief.
 
 ## Architecture
 - **Frontend**: React + TypeScript + Vite, styled with Tailwind CSS + inline styles matching Syndex brand
 - **Backend**: Express.js with REST API endpoints
-- **AI**: Anthropic Claude (claude-sonnet-4-6) via Replit AI Integrations for differential diagnosis, consult room, and image analysis
+- **AI**: Anthropic Claude (claude-sonnet-4-20250514) via Replit AI Integrations for differential diagnosis, consult room, image analysis, and pivot suggestions
 - **Storage**: In-memory (MemStorage) with rich mock clinical data — no database
 - **Routing**: wouter for client-side routing
 
-## Brand
-- **Colors**: Navy `#0A1628`, Teal `#0E7C7B`, Gold `#C9943A`, Background `#F4F1EC`, Border `#E8E3DA`
-- **Fonts**: Instrument Serif (headings), DM Mono (labels/UI), Inter (body)
+## Brand & Design System
+- **Colors**: Navy `#0A1628`, Teal `#0A7C6E`, Blue `#1B4F8A`, Cyan `#2196A6`, Gold `#C9943A`, Background `#F4F1EC`, Warm `#EDE9E1`, Border `#E5E0D8`
+- **Fonts**: Instrument Serif (display headlines, diagnoses, stats), DM Mono (IDs, labels, buttons, badges), Lato (all body copy)
+- **Aesthetic**: "Well-lit operating theatre, not a startup app" — warm off-white bg, deep navy data panels, teal for resolved/confirmed states only
 - **Case ID Format**: `SY-XXXX`
 - **Alert ID Format**: `SYN-BXXX`
+- **Case Study ID Format**: `CS-XXXX`
 
 ## Six-Tier Reputation System
-1. Resident — Account created
-2. Fellow — 5 contributions
-3. Attending — 20 contributions, 3 pivots
-4. Consultant — Top 15%, 10+ consults
-5. Fellow of Syndex — Top 2%, peer-nominated
-6. Founding Fellow — First 100 clinicians
+1. Resident — Account created + verified
+2. Fellow — 5 contributions, 1 case submitted
+3. Attending — 20 contributions, 3 diagnostic pivots
+4. Consultant — Top 15% in specialty, 10+ consults
+5. Fellow of Syndex — Top 2% globally, peer-nominated
+6. Founding Fellow — First 100 clinicians, permanent
 
 ## Key Pages
 | Route | Page | Description |
 |-------|------|-------------|
-| `/` | Dashboard | Stats, alerts, active cases, trending clusters |
-| `/archive` | Archive | Filterable global case archive |
-| `/case/:id` | Case Detail | Full case view with timeline, differential, actions |
-| `/submit` | Case Submission | Multi-mode submission with live AI differential |
-| `/consult/:id` | Consult Room | AI-powered clinical consultation chat |
-| `/leaderboard` | Leaderboard | Three-tab reputation rankings |
-| `/notifications` | Notifications | Alert feed with match, sweep, I've-seen-this types |
-| `/outcome/:id` | Outcome Loop | Close cases and earn 1000 pts |
-| `/annotate/:id` | Image Annotator | Canvas-based medical image annotation with AI |
-| `/case-studies` | Case Study Library | Browseable published case studies |
+| `/` | Dashboard | Animated stats, alert cards with icon blocks, active cases, trending clusters |
+| `/archive` | Archive | Filterable global case archive with tabs, hover states, CRACKED signature |
+| `/case/:id` | Case Detail | Full clinical record: pivot card with glow, differential with strikethrough, gold pearl, timeline, action center |
+| `/submit` | Case Submission | Dual-mode (Ongoing/Study) with full field sets, live AI differential engine |
+| `/consult/:id` | Consult Room | AI chat with teal-bordered AI messages, "I've Seen This" + Cold Case Sweep banners |
+| `/leaderboard` | Leaderboard | Three-tab rankings with medal styling, gold #1 border, tier reference table |
+| `/notifications` | Notifications | Alert feed with colored icon blocks, proper notification types |
+| `/outcome/:id` | Outcome Loop | AI pivot suggestions, gold points card, loop closure |
+| `/annotate/:id` | Image Annotator | Canvas with modality-specific backgrounds, click-to-place markers, AI findings overlay |
+| `/case-studies` | Case Study Library | Filter pills, card layout with diagnostic pivot, detail view with hero card |
 
 ## API Endpoints
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/api/cases` | All cases |
 | GET | `/api/cases/:id` | Single case |
-| POST | `/api/cases` | Submit new case |
+| POST | `/api/cases` | Submit new case (dual-mode: ongoing/study) |
 | GET | `/api/alerts` | Match alerts |
 | GET | `/api/specialists` | Specialist list |
-| GET | `/api/leaderboard/:type` | Leaderboard by type |
+| GET | `/api/leaderboard/:type` | Leaderboard by type (diagnostic/responder/regional) |
 | GET | `/api/case-studies` | Case studies |
 | GET | `/api/vectors` | Trending vectors |
 | POST | `/api/outcomes` | Close outcome loop |
 | POST | `/api/consult/message` | AI consultation |
 | POST | `/api/differential` | AI differential diagnosis |
 | POST | `/api/image-analysis` | AI image findings |
+| POST | `/api/pivot-suggestions` | AI pivot analysis for outcome loop |
 
 ## Key Files
-- `shared/schema.ts` — Types and Zod schemas
-- `server/storage.ts` — MemStorage with all mock data
-- `server/routes.ts` — API routes with Claude AI integration
-- `client/src/App.tsx` — Router and bottom navigation
-- `client/src/lib/constants.ts` — Brand colors and tier system
-- `client/src/components/syndex-ui.tsx` — Shared UI components
+- `shared/schema.ts` — Types and Zod schemas (Case, Alert, CaseStudy, Clinician, etc.)
+- `server/storage.ts` — MemStorage with all mock clinical data (6 cases, 5 alerts, 6 case studies, 4 specialists)
+- `server/routes.ts` — 13 API routes with Claude AI integration
+- `client/src/App.tsx` — Router with SVG bottom navigation (hides on form screens)
+- `client/src/lib/constants.ts` — Brand colors, fonts, tier system
+- `client/src/components/syndex-ui.tsx` — Shared UI components (Dot, Pill, Avatar, TierBadge, SyndexLogo, SectionLabel, Spinner)
 - `client/src/index.css` — Syndex-themed CSS variables
 
 ## Design Constraints
-- **No emojis**: All emoji characters have been replaced with text alternatives throughout the codebase
+- **No emojis**: All emoji characters replaced with text alternatives or Lucide icons
   - Country flags use 2-letter ISO codes (GB, SG, DE, etc.)
-  - CaseStudy `emoji` field uses 2-letter specialty codes (VH, PD, NR, ZN, OC, RD)
-  - UI icons replaced with text/symbols: bell->"!", eye->"EYE", sweep->"CSW", checkmark->"OK", trophy->"PTS", brain->"Dx"
-  - New cases get flag "XX" as default
+  - CaseStudy `emoji` field uses 2-letter specialty codes
+  - Navigation uses inline SVG icons (network graph, archive box, plus circle, bell, trophy)
+- **Typography rules**: Instrument Serif ONLY for display headlines/stats/diagnoses. DM Mono ONLY for labels/IDs/buttons. Lato for everything else.
+- **Color rules**: Teal ONLY for confirmed/resolved states + CTAs. Amber for active/pending. Gold for founding/premium tier only.
+- **Signature elements**: "CRACKED BY:" line on every resolved case in lists. "What Cracked It" navy card with teal glow. AI messages with teal left border.
 
 ## Dependencies
 - `@anthropic-ai/sdk` — Claude AI
@@ -76,4 +81,5 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - `recharts` — Charts
 - `wouter` — Client routing
 - `@tanstack/react-query` — Data fetching
+- `lucide-react` — Icons
 - Full shadcn/ui component suite

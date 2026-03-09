@@ -5,6 +5,16 @@ import { Avatar, TierBadge } from "@/components/syndex-ui";
 import { TIER_INFO } from "@/lib/constants";
 import type { LeaderboardEntry } from "@shared/schema";
 
+const MEDAL_COLORS: Record<number, { rank: string; avatarBg: string; avatarColor: string; border: string; stat: string }> = {
+  1: { rank: G.gold, avatarBg: `${G.gold}30`, avatarColor: G.gold, border: G.gold, stat: G.gold },
+  2: { rank: "#94A3B8", avatarBg: G.navy, avatarColor: "#94A3B8", border: G.border, stat: G.text },
+  3: { rank: "#CD7F32", avatarBg: G.navy, avatarColor: "#CD7F32", border: G.border, stat: G.text },
+};
+
+function getMedalStyle(rank: number) {
+  return MEDAL_COLORS[rank] || { rank: G.muted, avatarBg: G.navy, avatarColor: G.teal, border: G.border, stat: G.text };
+}
+
 export default function Leaderboard() {
   const [tab, setTab] = useState("diagnostic");
   const tabs = [
@@ -51,56 +61,123 @@ export default function Leaderboard() {
       </div>
 
       <div style={{ padding: "14px 18px 0" }}>
-        {data.map((d, i) => (
-          <div
-            key={d.name}
-            data-testid={`leaderboard-entry-${d.rank}`}
-            className="animate-fade-up"
-            style={{
-              background: G.white,
-              border: `1px solid ${i === 0 ? G.gold : G.border}`,
-              borderRadius: 10,
-              padding: "14px",
-              marginBottom: 8,
-              display: "flex",
-              gap: 12,
-              alignItems: "center",
-              animationDelay: `${i * 0.05}s`,
-            }}
-          >
-            <div style={{ fontFamily: G.serif, fontSize: i === 0 ? 36 : i === 1 ? 28 : 22, color: i === 0 ? G.gold : i === 1 ? "#94A3B8" : "#CD7F32", lineHeight: 1, width: 36, textAlign: "center", flexShrink: 0 }}>
-              {d.rank}
-            </div>
-            <Avatar initials={d.initials} size={38} bg={i === 0 ? `${G.gold}20` : G.navy} color={i === 0 ? G.gold : G.teal} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: G.text, marginBottom: 2 }}>{d.name}</div>
-              <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginBottom: 4 }}>{d.spec} · {d.country}</div>
-              <TierBadge tier={d.tier} />
-            </div>
-            <div style={{ textAlign: "right", flexShrink: 0 }}>
-              <div style={{ fontFamily: G.serif, fontSize: 24, color: i === 0 ? G.gold : G.text, lineHeight: 1 }}>
-                {d.pivots || d.metric?.split(" ")[0]}
+        {data.map((d, i) => {
+          const medal = getMedalStyle(d.rank);
+          const isTop3 = d.rank <= 3;
+          return (
+            <div
+              key={d.name}
+              data-testid={`leaderboard-entry-${d.rank}`}
+              className="animate-fade-up"
+              style={{
+                background: G.white,
+                border: `${d.rank === 1 ? "2px" : "1px"} solid ${medal.border}`,
+                borderRadius: 10,
+                padding: "14px",
+                marginBottom: 8,
+                display: "flex",
+                gap: 12,
+                alignItems: "center",
+                animationDelay: `${i * 0.05}s`,
+                ...(d.rank === 1 ? { boxShadow: `0 2px 12px ${G.gold}18` } : {}),
+              }}
+            >
+              <div
+                data-testid={`rank-number-${d.rank}`}
+                style={{
+                  fontFamily: G.serif,
+                  fontSize: d.rank === 1 ? 36 : d.rank === 2 ? 28 : d.rank === 3 ? 24 : 20,
+                  color: medal.rank,
+                  lineHeight: 1,
+                  width: 36,
+                  textAlign: "center",
+                  flexShrink: 0,
+                  fontWeight: isTop3 ? 700 : 400,
+                }}
+              >
+                {d.rank}
               </div>
-              <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.08em" }}>
-                {tab === "diagnostic" ? "PIVOTS" : tab === "responder" ? "AVG RESP" : "PIVOTS"}
+              <Avatar
+                initials={d.initials}
+                size={38}
+                bg={medal.avatarBg}
+                color={medal.avatarColor}
+              />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: G.text, marginBottom: 2 }}>{d.name}</div>
+                <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginBottom: 4 }}>{d.spec} · {d.country}</div>
+                <TierBadge tier={d.tier} />
+              </div>
+              <div style={{ textAlign: "right", flexShrink: 0 }}>
+                <div
+                  data-testid={`stat-value-${d.rank}`}
+                  style={{
+                    fontFamily: G.serif,
+                    fontSize: 24,
+                    color: medal.stat,
+                    lineHeight: 1,
+                  }}
+                >
+                  {d.pivots || d.metric?.split(" ")[0]}
+                </div>
+                <div
+                  data-testid={`stat-label-${d.rank}`}
+                  style={{
+                    fontFamily: G.mono,
+                    fontSize: 8,
+                    color: G.muted,
+                    letterSpacing: "0.08em",
+                    marginTop: 4,
+                  }}
+                >
+                  {tab === "diagnostic" ? "PIVOTS" : tab === "responder" ? "AVG RESP" : "PIVOTS"}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div style={{ padding: "18px 18px 0" }}>
         <div style={{ fontFamily: G.serif, fontSize: 18, color: G.text, marginBottom: 12 }}>Reputation Tiers</div>
         {TIER_INFO.map(t => (
-          <div key={t.tier} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: `1px solid ${G.border}` }}>
-            <div style={{ width: 36, height: 36, borderRadius: 9, background: `${t.color}10`, border: `1px solid ${t.color}30`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <div
+            key={t.tier}
+            data-testid={`tier-row-${t.tier}`}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              padding: "12px 0",
+              borderBottom: `1px solid ${G.border}`,
+            }}
+          >
+            <div
+              data-testid={`tier-icon-${t.tier}`}
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 9,
+                background: `${t.color}20`,
+                border: `1.5px solid ${t.color}40`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
               <span style={{ fontFamily: G.mono, fontSize: 14, color: t.color, fontWeight: 700 }}>{t.tier}</span>
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: G.text }}>{t.name}</div>
               <div style={{ fontSize: 11, color: G.muted, marginTop: 2 }}>{t.desc}</div>
             </div>
-            <span style={{ fontFamily: G.mono, fontSize: 12, color: t.color }}>{t.diamonds}</span>
+            <span
+              data-testid={`tier-diamonds-${t.tier}`}
+              style={{ fontFamily: G.mono, fontSize: 12, color: t.color, letterSpacing: "0.05em" }}
+            >
+              {t.diamonds}
+            </span>
           </div>
         ))}
       </div>

@@ -130,14 +130,20 @@ export function SectionLabel({ text }: { text: string }) {
 
 export function SyndexLogo({ size = 20 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 22 22" width={size} height={size} data-testid="syndex-logo">
-      <circle cx="11" cy="5" r="2.5" fill={G.teal} />
-      <circle cx="4" cy="17" r="2.5" fill={G.blue} />
-      <circle cx="18" cy="17" r="2.5" fill={G.cyan} />
-      <circle cx="11" cy="12" r="1.8" fill={G.teal} opacity="0.5" />
-      <line x1="11" y1="7.5" x2="11" y2="10.2" stroke={G.teal} strokeWidth="1.2" />
-      <line x1="9.5" y1="11" x2="5.5" y2="15.5" stroke={G.blue} strokeWidth="1.2" />
-      <line x1="12.5" y1="11" x2="16.5" y2="15.5" stroke={G.cyan} strokeWidth="1.2" />
+    <svg viewBox="0 0 24 24" width={size} height={size} data-testid="syndex-logo">
+      <line x1="12" y1="4" x2="4" y2="10" stroke={G.teal} strokeWidth="1.1" opacity="0.6" />
+      <line x1="12" y1="4" x2="20" y2="10" stroke={G.cyan} strokeWidth="1.1" opacity="0.6" />
+      <line x1="4" y1="10" x2="7" y2="19" stroke={G.blue} strokeWidth="1.1" opacity="0.6" />
+      <line x1="20" y1="10" x2="17" y2="19" stroke={G.cyan} strokeWidth="1.1" opacity="0.6" />
+      <line x1="7" y1="19" x2="17" y2="19" stroke={G.blue} strokeWidth="1.1" opacity="0.6" />
+      <line x1="4" y1="10" x2="20" y2="10" stroke={G.teal} strokeWidth="0.8" opacity="0.3" />
+      <line x1="12" y1="4" x2="7" y2="19" stroke={G.teal} strokeWidth="0.8" opacity="0.3" />
+      <line x1="12" y1="4" x2="17" y2="19" stroke={G.teal} strokeWidth="0.8" opacity="0.3" />
+      <circle cx="12" cy="4" r="2.5" fill={G.teal} />
+      <circle cx="4" cy="10" r="2.2" fill={G.blue} />
+      <circle cx="20" cy="10" r="2.2" fill={G.cyan} />
+      <circle cx="7" cy="19" r="2.2" fill={G.blue} />
+      <circle cx="17" cy="19" r="2.2" fill={G.teal} />
     </svg>
   );
 }

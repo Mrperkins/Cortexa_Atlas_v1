@@ -136,6 +136,39 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
+  app.post("/api/pivot-suggestions", async (req, res) => {
+    try {
+      const { caseId, symptoms, diagnosis, pivot } = req.body;
+      const prompt = `A clinician is closing the outcome loop on a medical case.
+Case ID: ${caseId}
+Symptoms: ${symptoms || "Unknown"}
+Final Diagnosis: ${diagnosis || "Not yet provided"}
+Diagnostic Pivot: ${pivot || "Not yet provided"}
+
+Generate 3-4 AI pivot suggestions analyzing why this case was diagnostically challenging and what key learning points emerge. Also generate one clinical pearl.
+
+Return ONLY valid JSON in this format:
+{
+  "pivots": [
+    {"num": 1, "text": "string describing a pivot insight (max 30 words)"},
+    {"num": 2, "text": "string"},
+    {"num": 3, "text": "string"}
+  ],
+  "pearl": "A concise clinical pearl learned from this case (max 40 words)"
+}`;
+      const reply = await callClaude(
+        [{ role: "user", content: prompt }],
+        "You are a clinical AI analyzing diagnostic pivots for case closure. Return only valid JSON.",
+        600,
+      );
+      const clean = reply.replace(/```json|```/g, "").trim();
+      res.json(JSON.parse(clean));
+    } catch (e: any) {
+      console.error("Pivot suggestions error:", e);
+      res.status(500).json({ message: "Pivot suggestion generation error" });
+    }
+  });
+
   app.post("/api/image-analysis", async (req, res) => {
     try {
       const { markers, modality, caseContext } = req.body;
