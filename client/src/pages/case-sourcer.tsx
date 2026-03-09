@@ -110,7 +110,7 @@ export default function CaseSourcer() {
   const [, navigate] = useLocation();
   const [query, setQuery] = useState("");
   const [maxResults, setMaxResults] = useState(6);
-  const [dataSource, setDataSource] = useState<"pubmed" | "europepmc">("pubmed");
+  const [dataSource, setDataSource] = useState<"pubmed" | "europepmc" | "openalex" | "semanticscholar" | "crossref" | "who">("pubmed");
   const [status, setStatus] = useState<Status>("idle");
   const [searchResults, setSearchResults] = useState<PubMedArticle[]>([]);
   const [extractedCases, setExtractedCases] = useState<ExtractedCase[]>([]);
@@ -133,27 +133,63 @@ export default function CaseSourcer() {
     setQuery(preset.query);
   };
 
+  const SOURCE_MAP: Record<string, { label: string; endpoint: string }> = {
+    pubmed: { label: "PubMed", endpoint: "/api/sourcer/search" },
+    europepmc: { label: "Europe PMC", endpoint: "/api/sourcer/europepmc/search" },
+    openalex: { label: "OpenAlex", endpoint: "/api/sourcer/openalex/search" },
+    semanticscholar: { label: "Semantic Scholar", endpoint: "/api/sourcer/semanticscholar/search" },
+    crossref: { label: "CrossRef", endpoint: "/api/sourcer/crossref/search" },
+    who: { label: "WHO DON", endpoint: "/api/sourcer/who/search" },
+  };
+
   const runSearch = async () => {
     if (!query.trim()) return;
     setStatus("searching");
     setSearchResults([]);
     setSelectedArticles(new Set());
-    const sourceLabel = dataSource === "pubmed" ? "PubMed" : "Europe PMC";
-    addLog(`Searching ${sourceLabel}: "${query}"`, "search");
+    const src = SOURCE_MAP[dataSource];
+    addLog(`Searching ${src.label}: "${query}"`, "search");
     try {
-      const endpoint = dataSource === "pubmed"
-        ? `/api/sourcer/search?query=${encodeURIComponent(query)}&maxResults=${maxResults}`
-        : `/api/sourcer/europepmc/search?query=${encodeURIComponent(query)}&maxResults=${maxResults}`;
+      const endpoint = `${src.endpoint}?query=${encodeURIComponent(query)}&maxResults=${maxResults}`;
       const res = await fetch(endpoint);
       if (!res.ok) throw new Error("Search failed");
       const results: PubMedArticle[] = await res.json();
-      addLog(`Found ${results.length} articles from ${sourceLabel}`, "success");
+      addLog(`Found ${results.length} articles from ${src.label}`, "success");
       setSearchResults(results);
       setSelectedArticles(new Set(results.map(r => r.pmid)));
       setActiveTab("search");
       setSearchOpen(false);
     } catch (e: any) {
       addLog(`Search error: ${e.message}`, "error");
+      setStatus("error");
+      setTimeout(() => setStatus("idle"), 4000);
+      return;
+    }
+    setStatus("idle");
+  };
+
+  const runBulkPull = async () => {
+    if (!query.trim()) return;
+    setStatus("searching");
+    setSearchResults([]);
+    setSelectedArticles(new Set());
+    addLog(`BULK PULL from all 6 sources: "${query}"`, "search");
+    try {
+      const res = await apiRequest("POST", "/api/sourcer/bulk-pull", {
+        query: query,
+        maxPerSource: maxResults,
+      });
+      const data = await res.json();
+      const articles: PubMedArticle[] = data.articles || [];
+      const breakdown: Record<string, number> = data.breakdown || {};
+      const parts = Object.entries(breakdown).map(([k, v]) => `${k}: ${v}`).join(", ");
+      addLog(`Bulk pull complete: ${data.total} articles (${parts})`, "success");
+      setSearchResults(articles);
+      setSelectedArticles(new Set(articles.map((r: any) => r.pmid)));
+      setActiveTab("search");
+      setSearchOpen(false);
+    } catch (e: any) {
+      addLog(`Bulk pull error: ${e.message}`, "error");
       setStatus("error");
       setTimeout(() => setStatus("idle"), 4000);
       return;
@@ -175,22 +211,26 @@ export default function CaseSourcer() {
       setExtractingId(article.pmid);
       try {
         let enriched = article;
+        const artSource = (article as any).source || SOURCE_MAP[dataSource]?.label || "PubMed";
         if (article.abstract) {
-          addLog(`Using inline abstract`, "search");
-          enriched = article;
-        } else if (dataSource === "europepmc") {
+          addLog(`Using inline abstract (${artSource})`, "search");
+          enriched = { ...article, source: artSource };
+        } else if (artSource === "Europe PMC") {
           addLog(`Fetching abstract from Europe PMC: ${article.pmid}`, "search");
           const src = (article as any).epSource || "MED";
           const absRes = await fetch(`/api/sourcer/europepmc/abstract/${src}/${article.pmid}`);
           if (!absRes.ok) throw new Error(`Failed to fetch abstract for ${article.pmid}`);
           const absData = await absRes.json();
           enriched = { ...article, abstract: absData.abstract, source: "Europe PMC" };
-        } else {
+        } else if (artSource === "PubMed") {
           addLog(`Fetching abstract: PMID ${article.pmid}`, "search");
           const absRes = await fetch(`/api/sourcer/abstract/${article.pmid}`);
           if (!absRes.ok) throw new Error(`Failed to fetch abstract for PMID ${article.pmid}`);
           const absData = await absRes.json();
-          enriched = { ...article, abstract: absData.abstract };
+          enriched = { ...article, abstract: absData.abstract, source: "PubMed" };
+        } else {
+          addLog(`No abstract available for ${artSource} article, will infer from title`, "info");
+          enriched = { ...article, source: artSource };
         }
         addLog(`Extracting: "${article.title.slice(0, 60)}..."`, "ai");
 
@@ -328,21 +368,21 @@ export default function CaseSourcer() {
                 ))}
               </div>
 
-              <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-                {(["pubmed", "europepmc"] as const).map(src => (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 12 }}>
+                {(["pubmed", "europepmc", "openalex", "semanticscholar", "crossref", "who"] as const).map(src => (
                   <button
                     key={src}
                     data-testid={`source-${src}`}
                     onClick={() => setDataSource(src)}
                     style={{
-                      flex: 1, background: dataSource === src ? G.navy : G.bg,
+                      background: dataSource === src ? G.navy : G.bg,
                       border: `1px solid ${dataSource === src ? G.navy : G.border}`,
-                      borderRadius: 6, padding: "8px 0", fontFamily: G.mono, fontSize: 10,
+                      borderRadius: 6, padding: "6px 10px", fontFamily: G.mono, fontSize: 9,
                       fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer",
                       color: dataSource === src ? "#fff" : G.muted, transition: "all 0.15s",
                     }}
                   >
-                    {src === "pubmed" ? "PUBMED" : "EUROPE PMC"}
+                    {SOURCE_MAP[src].label.toUpperCase()}
                   </button>
                 ))}
               </div>
@@ -351,7 +391,7 @@ export default function CaseSourcer() {
                 data-testid="input-search-query"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder={dataSource === "pubmed" ? "e.g. rare disease case report Wilson Disease" : "e.g. rare genetic disease case report Africa"}
+                placeholder="e.g. rare disease case report Wilson Disease"
                 rows={2}
                 style={{
                   width: "100%", border: `1px solid ${G.border}`, borderRadius: 8,
@@ -365,27 +405,44 @@ export default function CaseSourcer() {
                 <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, letterSpacing: "0.08em", flexShrink: 0 }}>MAX: {maxResults}</div>
                 <input
                   data-testid="input-max-results"
-                  type="range" min={2} max={15} value={maxResults}
+                  type="range" min={2} max={25} value={maxResults}
                   onChange={e => setMaxResults(+e.target.value)}
                   style={{ flex: 1, accentColor: G.teal }}
                 />
               </div>
 
-              <button
-                data-testid="button-search"
-                onClick={runSearch}
-                disabled={!query.trim() || status === "searching"}
-                style={{
-                  width: "100%", background: G.navy, border: "none", color: "#fff",
-                  borderRadius: 8, padding: "12px", fontFamily: G.mono, fontSize: 12,
-                  fontWeight: 700, cursor: !query.trim() ? "default" : "pointer",
-                  letterSpacing: "0.08em", display: "flex", alignItems: "center",
-                  justifyContent: "center", gap: 8,
-                  opacity: !query.trim() ? 0.5 : 1, transition: "all 0.15s",
-                }}
-              >
-                {status === "searching" ? <><Spinner color="#fff" size={5} /> SEARCHING...</> : <><Search size={14} /> SEARCH PUBMED</>}
-              </button>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  data-testid="button-search"
+                  onClick={runSearch}
+                  disabled={!query.trim() || status === "searching"}
+                  style={{
+                    flex: 1, background: G.navy, border: "none", color: "#fff",
+                    borderRadius: 8, padding: "12px", fontFamily: G.mono, fontSize: 11,
+                    fontWeight: 700, cursor: !query.trim() ? "default" : "pointer",
+                    letterSpacing: "0.08em", display: "flex", alignItems: "center",
+                    justifyContent: "center", gap: 8,
+                    opacity: !query.trim() ? 0.5 : 1, transition: "all 0.15s",
+                  }}
+                >
+                  {status === "searching" ? <><Spinner color="#fff" size={5} /> SEARCHING...</> : <><Search size={14} /> SEARCH {SOURCE_MAP[dataSource].label.toUpperCase()}</>}
+                </button>
+                <button
+                  data-testid="button-bulk-pull"
+                  onClick={runBulkPull}
+                  disabled={!query.trim() || status === "searching"}
+                  style={{
+                    flex: 1, background: G.teal, border: "none", color: "#fff",
+                    borderRadius: 8, padding: "12px", fontFamily: G.mono, fontSize: 11,
+                    fontWeight: 700, cursor: !query.trim() ? "default" : "pointer",
+                    letterSpacing: "0.08em", display: "flex", alignItems: "center",
+                    justifyContent: "center", gap: 8,
+                    opacity: !query.trim() ? 0.5 : 1, transition: "all 0.15s",
+                  }}
+                >
+                  {status === "searching" ? <><Spinner color="#fff" size={5} /> PULLING...</> : <><Search size={14} /> PULL ALL SOURCES</>}
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -501,8 +558,13 @@ export default function CaseSourcer() {
                         </div>
                         <div style={{ fontSize: 11, color: G.muted, marginBottom: 4 }}>{a.authors}</div>
                         <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                          {(a as any).source && (
+                            <span style={{ fontFamily: G.mono, fontSize: 8, color: G.amber, background: `${G.amber}12`, border: `1px solid ${G.amber}25`, borderRadius: 4, padding: "1px 5px", fontWeight: 700, letterSpacing: "0.06em" }}>
+                              {(a as any).source.toUpperCase()}
+                            </span>
+                          )}
                           <span style={{ fontFamily: G.mono, fontSize: 9, color: G.cyan, background: `${G.cyan}12`, border: `1px solid ${G.cyan}25`, borderRadius: 4, padding: "2px 6px", fontWeight: 700 }}>
-                            {a.pmid}
+                            {a.pmid.length > 20 ? a.pmid.slice(0, 20) + "..." : a.pmid}
                           </span>
                           <span style={{ fontSize: 10, color: G.muted }}>{a.journal}</span>
                           <a href={a.url} target="_blank" rel="noopener noreferrer" style={{ color: G.teal, fontSize: 10, display: "flex", alignItems: "center", gap: 2, marginLeft: "auto" }}>

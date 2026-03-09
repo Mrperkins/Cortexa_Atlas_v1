@@ -202,35 +202,7 @@ Return ONLY valid JSON in this format:
       const query = req.query.query as string;
       const maxResults = parseInt(req.query.maxResults as string) || 8;
       if (!query) return res.status(400).json({ message: "query parameter required" });
-
-      const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
-      const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(searchTerm)}&retmax=${maxResults}&retmode=json&sort=relevance`;
-      const searchRes = await fetch(searchUrl);
-      if (!searchRes.ok) return res.status(502).json({ message: "PubMed search unavailable" });
-      const searchData = await searchRes.json() as any;
-      const ids: string[] = searchData.esearchresult?.idlist || [];
-      if (!ids.length) return res.json([]);
-
-      const summaryUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`;
-      const summaryRes = await fetch(summaryUrl);
-      if (!summaryRes.ok) return res.status(502).json({ message: "PubMed summary unavailable" });
-      const summaryData = await summaryRes.json() as any;
-      const result = summaryData.result || {};
-
-      const articles = ids.map(id => {
-        const r = result[id];
-        if (!r) return null;
-        return {
-          pmid: id,
-          title: r.title || "",
-          authors: r.authors?.map((a: any) => a.name).slice(0, 3).join(", ") || "",
-          journal: r.fulljournalname || r.source || "",
-          pubDate: r.pubdate || "",
-          url: `https://pubmed.ncbi.nlm.nih.gov/${id}/`,
-        };
-      }).filter(Boolean);
-
-      res.json(articles);
+      res.json(await searchPubMed(query, maxResults));
     } catch (e: any) {
       console.error("PubMed search error:", e);
       res.status(500).json({ message: "PubMed search error" });
@@ -342,7 +314,7 @@ Return ONLY this JSON structure (no markdown):
     try {
       const { cases } = req.body;
       if (!Array.isArray(cases) || !cases.length) return res.status(400).json({ message: "cases array required" });
-      if (cases.length > 20) return res.status(400).json({ message: "Maximum 20 cases per import batch" });
+      if (cases.length > 50) return res.status(400).json({ message: "Maximum 50 cases per import batch" });
 
       const imported: string[] = [];
       for (const c of cases) {
@@ -422,32 +394,7 @@ Return ONLY this JSON structure (no markdown):
       const query = req.query.query as string;
       const maxResults = parseInt(req.query.maxResults as string) || 8;
       if (!query) return res.status(400).json({ message: "query parameter required" });
-
-      const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
-      const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(searchTerm)}&format=json&pageSize=${maxResults}&resultType=core`;
-      const searchRes = await fetch(url);
-      if (!searchRes.ok) return res.status(502).json({ message: "Europe PMC search unavailable" });
-      const data = await searchRes.json() as any;
-      const results = data.resultList?.result || [];
-
-      const articles = results.map((r: any) => ({
-        pmid: r.pmid || r.id || "",
-        pmcid: r.pmcid || "",
-        source: "Europe PMC",
-        epSource: r.source || "MED",
-        title: r.title || "",
-        authors: r.authorString?.split(",").slice(0, 3).join(",") || "",
-        journal: r.journalTitle || "",
-        pubDate: r.firstPublicationDate || r.pubYear || "",
-        url: r.pmcid
-          ? `https://europepmc.org/article/PMC/${r.pmcid}`
-          : r.pmid
-          ? `https://europepmc.org/article/MED/${r.pmid}`
-          : `https://europepmc.org/article/${r.source}/${r.id}`,
-        abstract: r.abstractText || "",
-      }));
-
-      res.json(articles);
+      res.json(await searchEuropePMC(query, maxResults));
     } catch (e: any) {
       console.error("Europe PMC search error:", e);
       res.status(500).json({ message: "Europe PMC search error" });
@@ -467,6 +414,209 @@ Return ONLY this JSON structure (no markdown):
     } catch (e: any) {
       console.error("Europe PMC abstract error:", e);
       res.status(500).json({ message: "Europe PMC abstract error" });
+    }
+  });
+
+  app.get("/api/sourcer/openalex/search", async (req, res) => {
+    try {
+      const query = req.query.query as string;
+      const maxResults = parseInt(req.query.maxResults as string) || 8;
+      if (!query) return res.status(400).json({ message: "query parameter required" });
+      res.json(await searchOpenAlex(query, maxResults));
+    } catch (e: any) {
+      console.error("OpenAlex search error:", e);
+      res.status(500).json({ message: "OpenAlex search error" });
+    }
+  });
+
+  app.get("/api/sourcer/semanticscholar/search", async (req, res) => {
+    try {
+      const query = req.query.query as string;
+      const maxResults = parseInt(req.query.maxResults as string) || 8;
+      if (!query) return res.status(400).json({ message: "query parameter required" });
+      res.json(await searchSemanticScholar(query, maxResults));
+    } catch (e: any) {
+      console.error("Semantic Scholar search error:", e);
+      res.status(500).json({ message: "Semantic Scholar search error" });
+    }
+  });
+
+  app.get("/api/sourcer/crossref/search", async (req, res) => {
+    try {
+      const query = req.query.query as string;
+      const maxResults = parseInt(req.query.maxResults as string) || 8;
+      if (!query) return res.status(400).json({ message: "query parameter required" });
+      res.json(await searchCrossRef(query, maxResults));
+    } catch (e: any) {
+      console.error("CrossRef search error:", e);
+      res.status(500).json({ message: "CrossRef search error" });
+    }
+  });
+
+  app.get("/api/sourcer/who/search", async (req, res) => {
+    try {
+      const query = req.query.query as string;
+      const maxResults = parseInt(req.query.maxResults as string) || 8;
+      if (!query) return res.status(400).json({ message: "query parameter required" });
+      res.json(await searchWHO(query, maxResults));
+    } catch (e: any) {
+      console.error("WHO DON search error:", e);
+      res.status(500).json({ message: "WHO DON search error" });
+    }
+  });
+
+  async function searchPubMed(query: string, maxResults: number) {
+    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+    const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(searchTerm)}&retmax=${maxResults}&retmode=json&sort=relevance`;
+    const searchRes = await fetch(searchUrl);
+    if (!searchRes.ok) return [];
+    const searchData = await searchRes.json() as any;
+    const ids: string[] = searchData.esearchresult?.idlist || [];
+    if (!ids.length) return [];
+    const summaryUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`;
+    const summaryRes = await fetch(summaryUrl);
+    if (!summaryRes.ok) return [];
+    const summaryData = await summaryRes.json() as any;
+    const result = summaryData.result || {};
+    return ids.map(id => {
+      const r = result[id];
+      if (!r) return null;
+      return { pmid: id, source: "PubMed", title: r.title || "", authors: r.authors?.map((a: any) => a.name).slice(0, 3).join(", ") || "", journal: r.fulljournalname || r.source || "", pubDate: r.pubdate || "", url: `https://pubmed.ncbi.nlm.nih.gov/${id}/` };
+    }).filter(Boolean);
+  }
+
+  async function searchEuropePMC(query: string, maxResults: number) {
+    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(searchTerm)}&format=json&pageSize=${maxResults}&resultType=core`;
+    const searchRes = await fetch(url);
+    if (!searchRes.ok) return [];
+    const data = await searchRes.json() as any;
+    return (data.resultList?.result || []).map((r: any) => ({
+      pmid: r.pmid || r.id || "", pmcid: r.pmcid || "", source: "Europe PMC", epSource: r.source || "MED",
+      title: r.title || "", authors: r.authorString?.split(",").slice(0, 3).join(",") || "", journal: r.journalTitle || "",
+      pubDate: r.firstPublicationDate || r.pubYear || "",
+      url: r.pmcid ? `https://europepmc.org/article/PMC/${r.pmcid}` : r.pmid ? `https://europepmc.org/article/MED/${r.pmid}` : `https://europepmc.org/article/${r.source}/${r.id}`,
+      abstract: r.abstractText || "",
+    }));
+  }
+
+  async function searchOpenAlex(query: string, maxResults: number) {
+    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+    const url = `https://api.openalex.org/works?search=${encodeURIComponent(searchTerm)}&filter=type:article&per_page=${maxResults}&sort=relevance_score:desc&mailto=syndex@example.com`;
+    const searchRes = await fetch(url);
+    if (!searchRes.ok) return [];
+    const data = await searchRes.json() as any;
+    return (data.results || []).map((r: any) => {
+      const doi = r.doi?.replace("https://doi.org/", "") || "";
+      const pmid = r.ids?.pmid?.replace("https://pubmed.ncbi.nlm.nih.gov/", "").replace("/", "") || "";
+      const authors = (r.authorships || []).slice(0, 3).map((a: any) => a.author?.display_name || "").filter(Boolean).join(", ");
+      let abstract = "";
+      if (r.abstract_inverted_index) {
+        const wordPos: [string, number][] = [];
+        for (const [word, positions] of Object.entries(r.abstract_inverted_index)) {
+          for (const pos of positions as number[]) wordPos.push([word, pos]);
+        }
+        wordPos.sort((a, b) => a[1] - b[1]);
+        abstract = wordPos.map(wp => wp[0]).join(" ").slice(0, 2000);
+      }
+      return { pmid: pmid || r.id?.replace("https://openalex.org/", "") || "", doi, source: "OpenAlex", title: r.title || "", authors, journal: r.primary_location?.source?.display_name || "", pubDate: r.publication_date || "", url: r.doi || r.id || "", abstract };
+    }).filter((a: any) => a.title);
+  }
+
+  async function searchSemanticScholar(query: string, maxResults: number) {
+    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+    const url = `https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(searchTerm)}&limit=${Math.min(maxResults, 20)}&fields=title,authors,abstract,externalIds,publicationDate,journal,url`;
+    const searchRes = await fetch(url);
+    if (!searchRes.ok) return [];
+    const data = await searchRes.json() as any;
+    return (data.data || []).map((r: any) => {
+      const pmid = r.externalIds?.PubMed || "";
+      const doi = r.externalIds?.DOI || "";
+      const authors = (r.authors || []).slice(0, 3).map((a: any) => a.name || "").filter(Boolean).join(", ");
+      return { pmid: pmid || r.paperId || "", doi, source: "Semantic Scholar", title: r.title || "", authors, journal: r.journal?.name || "", pubDate: r.publicationDate || "", url: r.url || (doi ? `https://doi.org/${doi}` : `https://www.semanticscholar.org/paper/${r.paperId}`), abstract: (r.abstract || "").slice(0, 2000) };
+    }).filter((a: any) => a.title);
+  }
+
+  async function searchCrossRef(query: string, maxResults: number) {
+    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+    const url = `https://api.crossref.org/works?query=${encodeURIComponent(searchTerm)}&rows=${maxResults}&filter=type:journal-article&sort=relevance&order=desc&mailto=syndex@example.com`;
+    const searchRes = await fetch(url, { headers: { "User-Agent": "SyndexHealth/1.0 (mailto:syndex@example.com)" } });
+    if (!searchRes.ok) return [];
+    const data = await searchRes.json() as any;
+    return (data.message?.items || []).map((r: any) => {
+      const doi = r.DOI || "";
+      const title = Array.isArray(r.title) ? r.title[0] : (r.title || "");
+      const authors = (r.author || []).slice(0, 3).map((a: any) => `${a.given || ""} ${a.family || ""}`.trim()).filter(Boolean).join(", ");
+      const journal = Array.isArray(r["container-title"]) ? r["container-title"][0] : (r["container-title"] || "");
+      const dateParts = r.published?.["date-parts"]?.[0] || r.created?.["date-parts"]?.[0] || [];
+      const pubDate = dateParts.length ? dateParts.join("-") : "";
+      const abstract = (r.abstract || "").replace(/<[^>]*>/g, "").slice(0, 2000);
+      return { pmid: doi || "", doi, source: "CrossRef", title, authors, journal, pubDate, url: r.URL || (doi ? `https://doi.org/${doi}` : ""), abstract };
+    }).filter((a: any) => a.title);
+  }
+
+  async function searchWHO(query: string, maxResults: number) {
+    const apiUrl = `https://www.who.int/api/hubs/diseaseoutbreaknews?$orderby=PublicationDate%20desc&$top=50&$select=Title,Summary,Overview,PublicationDate,UrlName,ItemDefaultUrl`;
+    const apiRes = await fetch(apiUrl);
+    if (!apiRes.ok) return [];
+    const data = await apiRes.json() as any;
+    const items: any[] = data.value || [];
+    const terms = query.toLowerCase().split(/\s+/);
+    return items.filter((item: any) => {
+      const text = `${item.Title || ""} ${(item.Summary || "").replace(/<[^>]*>/g, "")} ${(item.Overview || "").replace(/<[^>]*>/g, "")}`.toLowerCase();
+      return terms.some(t => text.includes(t));
+    }).slice(0, maxResults).map((item: any, i: number) => {
+      const summary = (item.Summary || item.Overview || "").replace(/<[^>]*>/g, "").trim();
+      return { pmid: `WHO-DON-${item.UrlName || Date.now()}-${i}`, source: "WHO DON", title: (item.Title || "").trim(), authors: "World Health Organization", journal: "WHO Disease Outbreak News", pubDate: item.PublicationDate || "", url: item.ItemDefaultUrl ? `https://www.who.int${item.ItemDefaultUrl}` : `https://www.who.int/emergencies/disease-outbreak-news`, abstract: summary.slice(0, 2000) };
+    });
+  }
+
+  app.post("/api/sourcer/bulk-pull", async (req, res) => {
+    try {
+      const { query, maxPerSource = 10 } = req.body;
+      if (!query) return res.status(400).json({ message: "query required" });
+
+      const cappedMax = Math.min(maxPerSource, 25);
+
+      const fetchers = [
+        { name: "PubMed", fn: () => searchPubMed(query, cappedMax) },
+        { name: "Europe PMC", fn: () => searchEuropePMC(query, cappedMax) },
+        { name: "OpenAlex", fn: () => searchOpenAlex(query, cappedMax) },
+        { name: "Semantic Scholar", fn: () => searchSemanticScholar(query, cappedMax) },
+        { name: "CrossRef", fn: () => searchCrossRef(query, cappedMax) },
+        { name: "WHO DON", fn: () => searchWHO(query, cappedMax) },
+      ];
+
+      const results = await Promise.allSettled(fetchers.map(f => f.fn().catch(() => [])));
+
+      const allArticles: any[] = [];
+      const breakdown: Record<string, number> = {};
+      const seenTitles = new Set<string>();
+      const seenPmids = new Set<string>();
+
+      for (let i = 0; i < fetchers.length; i++) {
+        const r = results[i];
+        const name = fetchers[i].name;
+        const articles = r.status === "fulfilled" ? (r.value || []) : [];
+        let count = 0;
+        for (const a of articles) {
+          const normTitle = (a.title || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 80);
+          const normPmid = a.pmid || "";
+          if (normTitle && seenTitles.has(normTitle)) continue;
+          if (normPmid && normPmid.length > 3 && seenPmids.has(normPmid)) continue;
+          if (normTitle) seenTitles.add(normTitle);
+          if (normPmid && normPmid.length > 3) seenPmids.add(normPmid);
+          allArticles.push(a);
+          count++;
+        }
+        breakdown[name] = count;
+      }
+
+      const capped = allArticles.slice(0, 100);
+      res.json({ articles: capped, total: capped.length, breakdown });
+    } catch (e: any) {
+      console.error("Bulk pull error:", e);
+      res.status(500).json({ message: "Bulk pull error" });
     }
   });
 }

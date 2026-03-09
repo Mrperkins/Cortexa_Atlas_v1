@@ -41,7 +41,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | `/annotate/:id` | Image Annotator | Canvas with modality-specific backgrounds, click-to-place markers, AI findings overlay |
 | `/case-studies` | Case Study Library | Filter pills, card layout with diagnostic pivot, detail view with hero card |
 | `/profile` | User Profile | Personal dashboard: header with tier/reputation, stats grid, contribution tabs, activity feed, achievements, points breakdown, tier ladder |
-| `/sourcer` | Case Sourcer | Full-width desktop admin tool: search PubMed or Europe PMC (toggle selector), extract cases via Claude AI, import to PostgreSQL. Renders outside 480px mobile container. |
+| `/sourcer` | Case Sourcer | Full-width desktop admin tool: search 6 sources (PubMed, Europe PMC, OpenAlex, Semantic Scholar, CrossRef, WHO DON) individually or "PULL ALL SOURCES" bulk mode. Extract cases via Claude AI, import to PostgreSQL (max 50/batch). Renders outside 480px mobile container. |
 
 ## API Endpoints
 | Method | Path | Description |
@@ -64,19 +64,24 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | GET | `/api/sourcer/abstract/:pmid` | Fetch abstract text for a PubMed article |
 | GET | `/api/sourcer/europepmc/search` | Search Europe PMC for case reports |
 | GET | `/api/sourcer/europepmc/abstract/:source/:id` | Fetch abstract from Europe PMC |
+| GET | `/api/sourcer/openalex/search` | Search OpenAlex (250M+ works) for case reports |
+| GET | `/api/sourcer/semanticscholar/search` | Search Semantic Scholar for case reports |
+| GET | `/api/sourcer/crossref/search` | Search CrossRef (140M+ DOIs) for case reports |
+| GET | `/api/sourcer/who/search` | Search WHO Disease Outbreak News for outbreak reports |
+| POST | `/api/sourcer/bulk-pull` | Query ALL 6 sources in parallel, deduplicate, return up to 100 articles |
 | POST | `/api/sourcer/extract` | Claude AI extraction of structured case data from article |
-| POST | `/api/sourcer/import` | Import extracted cases into PostgreSQL (max 20 per batch) |
+| POST | `/api/sourcer/import` | Import extracted cases into PostgreSQL (max 50 per batch) |
 
 ## Key Files
 - `shared/schema.ts` — Types and Zod schemas (Case, Alert, CaseStudy, Clinician, etc.)
 - `server/db.ts` — Drizzle + pg pool connection using DATABASE_URL
 - `server/matching.ts` — Case-matching engine: generateCaseAlerts() computes pairwise tag overlap + dx similarity, generates match/cold_sweep alerts (SYN-A-XXX IDs), auto-runs at startup and after import/submit/outcome, 15s debounce, caps at 25 diverse alerts
 - `server/storage.ts` — DatabaseStorage with async IStorage interface, seed data, and all CRUD methods. Leaderboard derived from specialists table (no hardcoded data). Profile activity/achievements/points computed from real case contributions.
-- `server/routes.ts` — 20+ async API routes with Claude AI integration (includes 6 sourcer routes: PubMed + Europe PMC). generateCaseAlerts() triggered on import/submit/outcome.
+- `server/routes.ts` — 30+ async API routes with Claude AI integration. 6 sourcer search endpoints (PubMed, Europe PMC, OpenAlex, Semantic Scholar, CrossRef, WHO DON) + bulk-pull. generateCaseAlerts() triggered on import/submit/outcome.
 - `client/src/App.tsx` — Router with SVG bottom navigation (hides on form screens). Dashboard and Sourcer bypass 480px container for full-width rendering.
 - `client/src/lib/constants.ts` — Brand colors, fonts, tier system
 - `client/src/components/syndex-ui.tsx` — Shared UI components (Dot, Pill, Avatar, TierBadge, SyndexLogo, SectionLabel, Spinner)
-- `client/src/pages/case-sourcer.tsx` — Case Sourcer admin tool with PubMed/Europe PMC source toggle (full-width desktop)
+- `client/src/pages/case-sourcer.tsx` — Case Sourcer admin tool with 6-source selector + "PULL ALL SOURCES" bulk mode (full-width desktop)
 - `client/src/index.css` — Syndex-themed CSS variables + dashboard responsive classes (.syndex-shell, .syndex-hero, .syndex-hero-map, .syndex-hero-cases, .syndex-below, .syndex-grid-2) + keyframe animations (pulseRing, pulseDot, ticker, breathe, arcIn, nodeIn)
 
 ## Design Constraints
