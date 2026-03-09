@@ -7,6 +7,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { generateCaseAlerts } from "./matching";
 import { sseClients, broadcastEvent } from "./sse";
 export { broadcastEvent } from "./sse";
+import { ingestionState } from "./ingestion-state";
 
 export async function searchPubMed(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
@@ -588,6 +589,35 @@ Return ONLY this JSON structure (no markdown):
     } catch (e: any) {
       console.error("WHO DON search error:", e);
       res.status(500).json({ message: "WHO DON search error" });
+    }
+  });
+
+  app.get("/api/stats/aggregate", async (_req, res) => {
+    try {
+      const stats = await storage.getAggregateStats();
+      res.json(stats);
+    } catch (e: any) {
+      res.status(500).json({ message: "Stats error" });
+    }
+  });
+
+  app.get("/api/stats/ingestion", async (_req, res) => {
+    try {
+      const caseCount = await storage.getCaseCount();
+      const queryIndex = await storage.getKV("bulkQueryIndex");
+      const target = 1500;
+      const status = ingestionState.status;
+      const progress = Math.min(100, Math.round((caseCount / target) * 100));
+      res.json({
+        caseCount,
+        target,
+        status,
+        progress,
+        queryIndex: queryIndex ? parseInt(queryIndex) : 0,
+        totalQueries: 150,
+      });
+    } catch (e: any) {
+      res.status(500).json({ message: "Ingestion stats error" });
     }
   });
 

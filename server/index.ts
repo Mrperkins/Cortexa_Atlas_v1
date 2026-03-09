@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes, searchPubMed, searchEuropePMC, searchOpenAlex, searchCrossRef, searchWHO, callClaude, EXTRACTION_SYSTEM_PROMPT } from "./routes";
 import { broadcastEvent } from "./sse";
+import { ingestionState } from "./ingestion-state";
 import { storage } from "./storage";
 import { serveStatic } from "./static";
 import { createServer } from "http";
@@ -509,20 +510,34 @@ async function runWHOIngestion() {
   await storage.computeTrendingVectors().catch(e => console.error("[vectors] startup error:", e));
   await storage.refreshSpecialistDynamics().catch(e => console.error("[specialists] startup error:", e));
 
+  const savedIndex = await storage.getKV("bulkQueryIndex").catch(() => null);
+  if (savedIndex) {
+    bulkQueryIndex = parseInt(savedIndex) || 0;
+    console.log(`[bulk-ingest] Restored query index from DB: ${bulkQueryIndex}`);
+  }
+
   async function continuousBulkIngestion() {
-    let cases = await storage.getCases();
-    console.log(`[bulk-ingest] Continuous ingestion starting. Current: ${cases.length} cases. Target: 1500+`);
+    let caseCount = await storage.getCaseCount();
+    console.log(`[bulk-ingest] Continuous ingestion starting. Current: ${caseCount} cases. Target: 1500+`);
+    ingestionState.status = "ingesting";
 
     while (true) {
-      cases = await storage.getCases();
-      if (cases.length >= 1500) {
-        console.log(`[bulk-ingest] Target reached: ${cases.length} cases. Switching to maintenance mode.`);
-        break;
+      try {
+        caseCount = await storage.getCaseCount();
+        if (caseCount >= 1500) {
+          console.log(`[bulk-ingest] Target reached: ${caseCount} cases. Switching to maintenance mode.`);
+          ingestionState.status = "maintenance";
+          break;
+        }
+        console.log(`[bulk-ingest] Progress: ${caseCount} cases (${Math.round((caseCount/1500)*100)}%). Query index: ${bulkQueryIndex}. Running next batch...`);
+        await runBulkIngestion(12).catch(e => console.error("[bulk-ingest] batch error:", e));
+        await storage.setKV("bulkQueryIndex", String(bulkQueryIndex)).catch(() => {});
+        await runWHOIngestion().catch(e => console.error("[bulk-ingest] WHO error:", e));
+        await new Promise(r => setTimeout(r, 2000));
+      } catch (e) {
+        console.error("[bulk-ingest] loop error (continuing):", e);
+        await new Promise(r => setTimeout(r, 5000));
       }
-      console.log(`[bulk-ingest] Progress: ${cases.length} cases. Running next batch...`);
-      await runBulkIngestion(12).catch(e => console.error("[bulk-ingest] batch error:", e));
-      await runWHOIngestion().catch(e => console.error("[bulk-ingest] WHO error:", e));
-      await new Promise(r => setTimeout(r, 2000));
     }
   }
   setTimeout(() => continuousBulkIngestion().catch(console.error), 10000);

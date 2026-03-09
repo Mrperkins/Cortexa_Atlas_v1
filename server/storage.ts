@@ -1,5 +1,5 @@
 import type { Case, Alert, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown } from "@shared/schema";
-import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable } from "@shared/schema";
+import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable, kvTable } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
@@ -271,6 +271,10 @@ export interface IStorage {
   getUserProfile(): Promise<UserProfile>;
   computeTrendingVectors(): Promise<void>;
   refreshSpecialistDynamics(): Promise<void>;
+  getKV(key: string): Promise<string | null>;
+  setKV(key: string, value: string): Promise<void>;
+  getCaseCount(): Promise<number>;
+  getAggregateStats(): Promise<{ totalCases: number; countries: number; specialties: number; journals: number; sources: number; resolved: number; open: number }>;
   seed(): Promise<void>;
 }
 
@@ -642,6 +646,45 @@ export class DatabaseStorage implements IStorage {
         responder: responderRank,
         regional: regionalRank,
       },
+    };
+  }
+
+  async getKV(key: string): Promise<string | null> {
+    const rows = await db.select().from(kvTable).where(eq(kvTable.key, key)).limit(1);
+    return rows.length > 0 ? rows[0].value : null;
+  }
+
+  async setKV(key: string, value: string): Promise<void> {
+    await db.insert(kvTable).values({ key, value }).onConflictDoUpdate({ target: kvTable.key, set: { value } });
+  }
+
+  async getCaseCount(): Promise<number> {
+    const rows = await db.select({ id: casesTable.id }).from(casesTable);
+    return rows.length;
+  }
+
+  async getAggregateStats(): Promise<{ totalCases: number; countries: number; specialties: number; journals: number; sources: number; resolved: number; open: number }> {
+    const cases = await this.getCases();
+    const countries = new Set(cases.map(c => c.country).filter(c => c && c !== "Unknown"));
+    const specialties = new Set<string>();
+    const journals = new Set<string>();
+    const sources = new Set<string>();
+    for (const c of cases) {
+      if (c.crackedBySpec) {
+        const spec = c.crackedBySpec.split(" -- ")[0].split(" \u00b7 ")[0].trim();
+        if (spec) specialties.add(spec);
+      }
+      if (c.sourceJournal) journals.add(c.sourceJournal);
+      if (c.source) sources.add(c.source);
+    }
+    return {
+      totalCases: cases.length,
+      countries: countries.size,
+      specialties: specialties.size,
+      journals: journals.size,
+      sources: sources.size,
+      resolved: cases.filter(c => c.resolved).length,
+      open: cases.filter(c => !c.resolved).length,
     };
   }
 }

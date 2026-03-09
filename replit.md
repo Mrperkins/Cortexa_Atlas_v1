@@ -7,7 +7,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - **Frontend**: React + TypeScript + Vite, styled with Tailwind CSS + inline styles matching Syndex brand
 - **Backend**: Express.js with REST API endpoints
 - **AI**: Anthropic Claude (claude-sonnet-4-6) via Replit AI Integrations for differential diagnosis, consult room, image analysis, and pivot suggestions
-- **Database**: PostgreSQL via Drizzle ORM (tables: cases, alerts, case_studies, specialists, trending_vectors). Seeded on first run if empty.
+- **Database**: PostgreSQL via Drizzle ORM (tables: cases, alerts, case_studies, specialists, trending_vectors, kv_store). Seeded on first run if empty.
 - **Storage**: DatabaseStorage (server/storage.ts) implementing async IStorage interface with Drizzle queries
 - **Routing**: wouter for client-side routing
 
@@ -72,6 +72,8 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | POST | `/api/sourcer/bulk-pull` | Query ALL 6 sources in parallel, deduplicate, return up to 100 articles |
 | POST | `/api/sourcer/extract` | Claude AI extraction of structured case data from article |
 | POST | `/api/sourcer/import` | Import extracted cases into PostgreSQL (max 50 per batch) |
+| GET | `/api/stats/aggregate` | Platform aggregate stats (totalCases, countries, specialties, journals, sources, resolved, open) |
+| GET | `/api/stats/ingestion` | Live ingestion progress (caseCount, target, status, progress %, queryIndex) |
 
 ## Key Files
 - `shared/schema.ts` — Types and Zod schemas (Case, Alert, CaseStudy, Clinician, etc.)
@@ -95,6 +97,14 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - **Typography rules**: Instrument Serif ONLY for display headlines/stats/diagnoses. DM Mono ONLY for labels/IDs/buttons. Lato for everything else.
 - **Color rules**: Teal ONLY for confirmed/resolved states + CTAs. Amber for active/pending. Gold for founding/premium tier only.
 - **Signature elements**: "CRACKED BY:" line on every resolved case in lists. "What Cracked It" navy card with teal glow. AI messages with teal left border.
+
+## Deployment & Ingestion
+- **Deployment target**: `vm` (always-on, supports persistent background ingestion)
+- **Build**: `npm run build` (Vite frontend + esbuild server bundle -> dist/)
+- **Run (prod)**: `node ./dist/index.cjs`
+- **Bulk ingestion**: 150+ disease queries in BULK_QUERIES array, processes 12 queries/batch x 8 articles each, 3-way parallel Claude extraction. `bulkQueryIndex` persisted in `kv_store` table to survive restarts.
+- **Continuous loop**: Runs on startup (10s delay), targets 1500+ cases, switches to maintenance mode after target reached. Regular ingestion continues every 10 min.
+- **KV store**: `kv_store` table (key varchar PK, value text) for persistent state (bulkQueryIndex, etc.)
 
 ## Dependencies
 - `@anthropic-ai/sdk` — Claude AI

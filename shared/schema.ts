@@ -100,6 +100,11 @@ export const trendingVectorsTable = pgTable("trending_vectors", {
   up: boolean("up").notNull().default(false),
 });
 
+export const kvTable = pgTable("kv_store", {
+  key: varchar("key", { length: 100 }).primaryKey(),
+  value: text("value").notNull(),
+});
+
 export const insertCaseSchema = createInsertSchema(casesTable);
 export const insertAlertSchema = createInsertSchema(alertsTable);
 export const insertCaseStudySchema = createInsertSchema(caseStudiesTable);

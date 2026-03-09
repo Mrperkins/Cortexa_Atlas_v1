@@ -753,6 +753,8 @@ export default function Dashboard() {
   const { data: alerts = [] } = useQuery<Alert[]>({ queryKey: ["/api/alerts"] });
   const { data: vectors = [] } = useQuery<TrendingVector[]>({ queryKey: ["/api/vectors"] });
   const { data: specialists = [] } = useQuery<Clinician[]>({ queryKey: ["/api/specialists"] });
+  const { data: aggStats } = useQuery<{ totalCases: number; countries: number; specialties: number; journals: number; sources: number; resolved: number; open: number }>({ queryKey: ["/api/stats/aggregate"], refetchInterval: 30000 });
+  const [showAbout, setShowAbout] = useState(false);
 
   const caseIdsSet = useMemo(() => new Set(cases.map(c => c.id)), [cases]);
   const alertedCaseIds = useMemo(() => new Set(alerts.map(a => a.caseId)), [alerts]);
@@ -986,6 +988,40 @@ export default function Dashboard() {
                   ))}
                 </div>
               </div>
+
+              {aggStats && (
+                <div style={{ padding: "0 16px 16px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                    <Mono color={G.muted} size={8} spacing="0.14em">PLATFORM INTELLIGENCE</Mono>
+                    <button data-testid="button-about-syndex" onClick={() => setShowAbout(true)} style={{
+                      background: "rgba(10,124,110,0.12)", border: `1px solid ${G.teal}30`, borderRadius: 6,
+                      padding: "3px 10px", cursor: "pointer", fontFamily: G.mono, fontSize: 7, fontWeight: 700,
+                      letterSpacing: "0.1em", color: G.teal,
+                    }}>ABOUT</button>
+                  </div>
+                  <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 0 }}>
+                      {[
+                        { val: aggStats.totalCases.toLocaleString(), label: "CASES INDEXED", color: G.teal },
+                        { val: String(aggStats.countries), label: "COUNTRIES", color: G.blue },
+                        { val: String(aggStats.specialties), label: "SPECIALTIES", color: G.gold },
+                        { val: String(aggStats.journals), label: "JOURNALS", color: G.cyan },
+                        { val: String(aggStats.resolved), label: "RESOLVED", color: G.teal },
+                        { val: String(aggStats.open), label: "OPEN CASES", color: "#C0392B" },
+                      ].map((s, i) => (
+                        <div key={s.label} data-testid={`stat-intel-${i}`} style={{
+                          padding: "14px 12px", textAlign: "center",
+                          borderRight: (i % 3 < 2) ? `1px solid ${G.border}` : "none",
+                          borderBottom: i < 3 ? `1px solid ${G.border}` : "none",
+                        }}>
+                          <div style={{ fontFamily: G.serif, fontSize: 28, color: s.color, lineHeight: 1 }}>{s.val}</div>
+                          <Mono color={G.muted} size={7} spacing="0.1em">{s.label}</Mono>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="syndex-grid-2">
                 <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
@@ -1318,6 +1354,63 @@ export default function Dashboard() {
         </div>
 
       {spotlight && <Spotlight c={spotlight} onClose={() => setSpotlight(null)} />}
+
+      {showAbout && (
+        <div data-testid="modal-about" onClick={() => setShowAbout(false)} style={{
+          position: "fixed", inset: 0, zIndex: 200, background: "rgba(10,22,40,0.85)",
+          backdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center",
+          padding: 20, animation: "fadeUp 0.2s ease",
+        }}>
+          <div onClick={e => e.stopPropagation()} style={{
+            background: "#fff", borderRadius: 16, maxWidth: 400, width: "100%",
+            overflow: "hidden", boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
+          }}>
+            <div style={{ background: G.navy, padding: "20px 20px 16px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                <svg viewBox="0 0 20 20" width="22" height="22">
+                  <circle cx="10" cy="4.5" r="2.3" fill={G.teal} />
+                  <circle cx="3.5" cy="15.5" r="2" fill={G.blue} />
+                  <circle cx="16.5" cy="15.5" r="2" fill={G.cyan} />
+                  <circle cx="10" cy="11" r="1.6" fill={G.teal} opacity="0.4" />
+                  <line x1="10" y1="6.8" x2="10" y2="9.4" stroke={G.teal} strokeWidth="1.1" />
+                  <line x1="8.7" y1="10.2" x2="5.2" y2="14" stroke={G.blue} strokeWidth="1.1" />
+                  <line x1="11.3" y1="10.2" x2="14.8" y2="14" stroke={G.cyan} strokeWidth="1.1" />
+                </svg>
+                <span style={{ fontFamily: G.serif, fontSize: 22, color: "#fff" }}>Syndex Health</span>
+              </div>
+              <div style={{ fontFamily: G.mono, fontSize: 8, letterSpacing: "0.14em", color: G.teal }}>CLINICAL INTELLIGENCE PLATFORM</div>
+            </div>
+            <div style={{ padding: "18px 20px 24px" }}>
+              <p style={{ fontFamily: "Lato, sans-serif", fontSize: 14, color: G.text, lineHeight: 1.65, margin: "0 0 14px" }}>
+                Syndex Health is a global clinical intelligence network that connects clinicians, researchers, and AI to accelerate rare and complex case resolution. The platform ingests case reports from PubMed, Europe PMC, WHO Disease Outbreak News, OpenAlex, and CrossRef -- then applies Claude-powered AI to extract structured clinical data, generate differential diagnoses, and detect cross-regional disease patterns in real time.
+              </p>
+              <p style={{ fontFamily: "Lato, sans-serif", fontSize: 14, color: G.text, lineHeight: 1.65, margin: "0 0 16px" }}>
+                The matching engine identifies diagnostic overlaps across geographies, enabling specialists to collaborate on cases they may never otherwise encounter. Real-time outbreak surveillance integrates 80+ global data feeds for immediate threat detection.
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {[
+                  "Multi-source automated ingestion",
+                  "AI-powered case intelligence",
+                  "Cross-regional pattern detection",
+                  "Real-time outbreak monitoring",
+                  "Global specialist network",
+                  "SSE live event streaming",
+                ].map(f => (
+                  <div key={f} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 0" }}>
+                    <div style={{ width: 5, height: 5, borderRadius: "50%", background: G.teal, flexShrink: 0 }} />
+                    <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, letterSpacing: "0.04em" }}>{f}</span>
+                  </div>
+                ))}
+              </div>
+              <button data-testid="button-close-about" onClick={() => setShowAbout(false)} style={{
+                width: "100%", marginTop: 18, background: G.navy, border: "none", color: "#fff",
+                borderRadius: 10, padding: "12px 0", fontFamily: G.mono, fontSize: 10, fontWeight: 700,
+                letterSpacing: "0.1em", cursor: "pointer",
+              }}>CLOSE</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
