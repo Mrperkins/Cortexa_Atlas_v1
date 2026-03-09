@@ -284,6 +284,68 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
+  app.post("/api/ddx/generate", async (req, res) => {
+    try {
+      const { presentation } = req.body;
+      if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
+        return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
+      }
+      const systemPrompt = `You are a world-class clinical diagnostic AI for Syndex, a global clinical intelligence platform used by specialist physicians.
+
+When given a clinical presentation, generate a structured differential diagnosis in JSON format only. No preamble, no markdown fences, just valid JSON.
+
+Return this exact structure:
+{
+  "differential": [
+    {
+      "diagnosis": "Full diagnosis name",
+      "category": "Disease category (e.g. Autoimmune, Infectious, Metabolic)",
+      "confidence": 94,
+      "rationale": "2-3 sentence clinical reasoning referencing specific findings mentioned",
+      "keyTests": ["Specific test 1", "Specific test 2", "Specific test 3"]
+    }
+  ],
+  "redFlags": ["Urgent finding or feature requiring immediate action"],
+  "pivot": "One paragraph describing the single most important diagnostic pivot -- the test or finding that would definitively crack this case. Write as a senior clinician would speak.",
+  "immediateActions": ["Specific action 1", "Action 2", "Action 3"]
+}
+
+Rules:
+- Rank by confidence descending, max 5 differentials
+- Be specific and clinical -- name exact tests (e.g. "Anti-NMDA receptor antibody panel in CSF and serum" not just "antibody test")
+- Confidence should reflect genuine probability given the findings, not be uniformly high
+- Red flags: only include genuinely urgent features, 0-4 items
+- Immediate actions: 3-5 specific, actionable, prioritised steps
+- Pivot: write this as the insight a senior consultant would offer -- the one thing that changes everything`;
+
+      const reply = await callClaude(
+        [{ role: "user", content: `Clinical presentation: ${presentation}` }],
+        systemPrompt,
+        2500,
+      );
+      const clean = reply.replace(/```json|```/g, "").trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(clean);
+      } catch {
+        let fixed = clean;
+        if (!fixed.endsWith("}")) {
+          const lastBrace = fixed.lastIndexOf("}");
+          if (lastBrace > 0) fixed = fixed.substring(0, lastBrace + 1);
+        }
+        const braces = (fixed.match(/\{/g) || []).length - (fixed.match(/\}/g) || []).length;
+        const brackets = (fixed.match(/\[/g) || []).length - (fixed.match(/\]/g) || []).length;
+        for (let i = 0; i < brackets; i++) fixed += "]";
+        for (let i = 0; i < braces; i++) fixed += "}";
+        parsed = JSON.parse(fixed);
+      }
+      res.json(parsed);
+    } catch (e: any) {
+      console.error("DDx generate error:", e);
+      res.status(500).json({ message: "Could not generate differential. Try again." });
+    }
+  });
+
   app.post("/api/pivot-suggestions", async (req, res) => {
     try {
       const { caseId, symptoms, diagnosis, pivot } = req.body;

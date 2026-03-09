@@ -17,6 +17,7 @@ import ImageAnnotator from "@/pages/image-annotator";
 import CaseStudyLibrary from "@/pages/case-study-library";
 import Profile from "@/pages/profile";
 import CaseSourcer from "@/pages/case-sourcer";
+import DDxPage from "@/pages/ddx";
 import NotFound from "@/pages/not-found";
 
 function BottomNav() {
@@ -30,7 +31,7 @@ function BottomNav() {
     { id: "/leaderboard", label: "RANKS", special: false },
   ];
 
-  const hideNav = location.startsWith("/consult") || location.startsWith("/submit") || location.startsWith("/outcome") || location.startsWith("/sourcer");
+  const hideNav = location.startsWith("/consult") || location.startsWith("/submit") || location.startsWith("/outcome") || location.startsWith("/sourcer") || location.startsWith("/ddx");
 
   if (hideNav) return null;
 
@@ -198,6 +199,7 @@ function Router() {
 function App() {
   const [location] = useLocation();
   const isSourcer = location.startsWith("/sourcer");
+  const isDdx = location.startsWith("/ddx");
   const isHome = location === "/" || location === "";
   const isOutbreaks = location.startsWith("/outbreaks");
 
@@ -208,6 +210,10 @@ function App() {
         {isSourcer ? (
           <Switch>
             <Route path="/sourcer" component={CaseSourcer} />
+          </Switch>
+        ) : isDdx ? (
+          <Switch>
+            <Route path="/ddx" component={DDxPage} />
           </Switch>
         ) : isHome ? (
           <Dashboard />

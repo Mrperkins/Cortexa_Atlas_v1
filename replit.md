@@ -43,6 +43,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | `/case-studies` | Case Study Library | Filter pills, card layout with diagnostic pivot, detail view with hero card |
 | `/profile` | User Profile | Personal dashboard: header with tier/reputation, stats grid, contribution tabs, activity feed, achievements, points breakdown, tier ladder |
 | `/sourcer` | Case Sourcer | Full-width desktop admin tool: search 6 sources (PubMed, Europe PMC, OpenAlex, Semantic Scholar, CrossRef, WHO DON) individually or "PULL ALL SOURCES" bulk mode. Extract cases via Claude AI, import to PostgreSQL (max 50/batch). Renders outside 480px mobile container. |
+| `/ddx` | DDx Generator + Case Review | Full-width page with two tabs: (1) DDx Generator — enter clinical presentation, get AI-ranked differential with confidence bars, rationale, key discriminating tests, red flags, clinical pivot insight, and immediate workup actions. Example prompts provided. "OPEN CASE" CTA switches to Case Review tab. (2) Case Review Portal — 5-step wizard (Patient demographics, Timeline, Workup with symptom tags + labs/imaging/priorTx, Narrative + question for network, Review + submit). Submits real cases to /api/cases. Back button returns to dashboard. |
 
 ## API Endpoints
 | Method | Path | Description |
@@ -58,6 +59,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | POST | `/api/outcomes` | Close outcome loop |
 | POST | `/api/consult/message` | AI consultation |
 | POST | `/api/differential` | AI differential diagnosis |
+| POST | `/api/ddx/generate` | Rich DDx Generator — returns ranked differential with confidence/rationale/keyTests, redFlags, pivot, immediateActions |
 | POST | `/api/image-analysis` | AI image findings |
 | POST | `/api/pivot-suggestions` | AI pivot analysis for outcome loop |
 | GET | `/api/profile` | Current user profile with stats, contributions, activity, achievements, points |

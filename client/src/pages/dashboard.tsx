@@ -1042,11 +1042,18 @@ export default function Dashboard() {
                 <div style={{ padding: "0 16px 16px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                     <Mono color={G.muted} size={8} spacing="0.14em">PLATFORM INTELLIGENCE</Mono>
-                    <button data-testid="button-about-syndex" onClick={() => setShowAbout(true)} style={{
-                      background: "rgba(10,124,110,0.12)", border: `1px solid ${G.teal}30`, borderRadius: 6,
-                      padding: "3px 10px", cursor: "pointer", fontFamily: G.mono, fontSize: 7, fontWeight: 700,
-                      letterSpacing: "0.1em", color: G.teal,
-                    }}>ABOUT</button>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button data-testid="button-open-ddx" onClick={() => navigate("/ddx")} style={{
+                        background: `${G.navy}14`, border: `1px solid ${G.navy}20`, borderRadius: 6,
+                        padding: "3px 10px", cursor: "pointer", fontFamily: G.mono, fontSize: 7, fontWeight: 700,
+                        letterSpacing: "0.1em", color: G.navy,
+                      }}>DDx</button>
+                      <button data-testid="button-about-syndex" onClick={() => setShowAbout(true)} style={{
+                        background: "rgba(10,124,110,0.12)", border: `1px solid ${G.teal}30`, borderRadius: 6,
+                        padding: "3px 10px", cursor: "pointer", fontFamily: G.mono, fontSize: 7, fontWeight: 700,
+                        letterSpacing: "0.1em", color: G.teal,
+                      }}>ABOUT</button>
+                    </div>
                   </div>
                   <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 0 }}>
