@@ -1,4 +1,115 @@
 import { z } from "zod";
+import { pgTable, text, boolean, integer, jsonb, varchar } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+
+export interface CaseTimeline {
+  label: string;
+  time: string;
+  done: boolean;
+}
+
+export interface Differential {
+  num: string;
+  name: string;
+  status: string;
+}
+
+export const casesTable = pgTable("cases", {
+  id: varchar("id", { length: 20 }).primaryKey(),
+  flag: text("flag").notNull(),
+  loc: text("loc").notNull(),
+  country: text("country").notNull(),
+  symptoms: text("symptoms").notNull(),
+  tags: jsonb("tags").$type<string[]>().notNull().default([]),
+  resolved: boolean("resolved").notNull().default(false),
+  dx: text("dx"),
+  cracked: text("cracked"),
+  crackedBy: text("cracked_by"),
+  crackedBySpec: text("cracked_by_spec"),
+  diagnosisTime: text("diagnosis_time"),
+  dxDate: text("dx_date"),
+  keyMarker: text("key_marker"),
+  response: text("response"),
+  differential: jsonb("differential").$type<Differential[]>().default([]),
+  presentation: text("presentation"),
+  pearl: text("pearl"),
+  treatment: text("treatment"),
+  outcome: text("outcome"),
+  followUp: text("follow_up"),
+  aiNote: text("ai_note"),
+  experts: jsonb("experts").$type<string[]>().notNull().default([]),
+  timeline: jsonb("timeline").$type<CaseTimeline[]>().notNull().default([]),
+  source: text("source"),
+  pmid: text("pmid"),
+  sourceUrl: text("source_url"),
+  sourceAuthors: text("source_authors"),
+  sourceJournal: text("source_journal"),
+  sourcePubDate: text("source_pub_date"),
+});
+
+export const alertsTable = pgTable("alerts", {
+  id: varchar("id", { length: 20 }).primaryKey(),
+  conf: integer("conf"),
+  dx: text("dx"),
+  loc: text("loc").notNull(),
+  flag: text("flag").notNull(),
+  ago: text("ago").notNull(),
+  caseId: text("case_id").notNull(),
+  type: text("type").notNull(),
+  docName: text("doc_name"),
+});
+
+export const caseStudiesTable = pgTable("case_studies", {
+  id: varchar("id", { length: 20 }).primaryKey(),
+  flag: text("flag").notNull(),
+  loc: text("loc").notNull(),
+  specialty: text("specialty").notNull(),
+  title: text("title").notNull(),
+  pivot: text("pivot").notNull(),
+  author: text("author").notNull(),
+  authorSpec: text("author_spec").notNull(),
+  date: text("date").notNull(),
+  emoji: text("emoji").notNull(),
+  tags: jsonb("tags").$type<string[]>().notNull().default([]),
+  source: text("source"),
+  pmid: text("pmid"),
+  sourceUrl: text("source_url"),
+});
+
+export const specialistsTable = pgTable("specialists", {
+  id: varchar("id", { length: 10 }).primaryKey(),
+  name: text("name").notNull(),
+  initials: text("initials").notNull(),
+  specialty: text("specialty").notNull(),
+  country: text("country").notNull(),
+  countryFlag: text("country_flag").notNull(),
+  tier: integer("tier").notNull(),
+  badge: text("badge").notNull(),
+  responseTime: text("response_time"),
+  status: text("status"),
+  reputationScore: integer("reputation_score").notNull().default(0),
+  pivots: integer("pivots").notNull().default(0),
+});
+
+export const trendingVectorsTable = pgTable("trending_vectors", {
+  code: varchar("code", { length: 20 }).primaryKey(),
+  name: text("name").notNull(),
+  count: text("count").notNull(),
+  delta: text("delta").notNull(),
+  up: boolean("up").notNull().default(false),
+});
+
+export const insertCaseSchema = createInsertSchema(casesTable);
+export const insertAlertSchema = createInsertSchema(alertsTable);
+export const insertCaseStudySchema = createInsertSchema(caseStudiesTable);
+export const insertSpecialistSchema = createInsertSchema(specialistsTable);
+export const insertTrendingVectorSchema = createInsertSchema(trendingVectorsTable);
+
+export type InsertCase = z.infer<typeof insertCaseSchema>;
+export type InsertAlert = z.infer<typeof insertAlertSchema>;
+export type InsertCaseStudy = z.infer<typeof insertCaseStudySchema>;
+export type InsertSpecialist = z.infer<typeof insertSpecialistSchema>;
+export type InsertTrendingVector = z.infer<typeof insertTrendingVectorSchema>;
 
 export interface Clinician {
   id: string;
@@ -13,18 +124,6 @@ export interface Clinician {
   status?: string;
   reputationScore: number;
   pivots: number;
-}
-
-export interface CaseTimeline {
-  label: string;
-  time: string;
-  done: boolean;
-}
-
-export interface Differential {
-  num: string;
-  name: string;
-  status: string;
 }
 
 export interface Case {

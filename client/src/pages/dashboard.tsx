@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import type { Case, Alert, TrendingVector } from "@shared/schema";
-import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Line } from "react-simple-maps";
+import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Line, Graticule } from "react-simple-maps";
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
@@ -91,24 +91,27 @@ function Mono({ children, size = 8, color = G.muted, spacing = "0.12em" }: { chi
 
 const GeoBackground = memo(function GeoBackground() {
   return (
-    <Geographies geography={GEO_URL}>
-      {({ geographies }) =>
-        geographies.map((geo) => (
-          <Geography
-            key={geo.rsmKey}
-            geography={geo}
-            fill="#0D1B2A"
-            stroke="rgba(255,255,255,0.07)"
-            strokeWidth={0.4}
-            style={{
-              default: { outline: "none" },
-              hover: { outline: "none", fill: "#12243A" },
-              pressed: { outline: "none" },
-            }}
-          />
-        ))
-      }
-    </Geographies>
+    <>
+      <Graticule stroke="rgba(255,255,255,0.03)" strokeWidth={0.3} />
+      <Geographies geography={GEO_URL}>
+        {({ geographies }) =>
+          geographies.map((geo) => (
+            <Geography
+              key={geo.rsmKey}
+              geography={geo}
+              fill="#132B45"
+              stroke="rgba(255,255,255,0.12)"
+              strokeWidth={0.5}
+              style={{
+                default: { outline: "none" },
+                hover: { outline: "none", fill: "#1A3A5C" },
+                pressed: { outline: "none" },
+              }}
+            />
+          ))
+        }
+      </Geographies>
+    </>
   );
 });
 
@@ -133,7 +136,7 @@ function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => 
                 from={[arc.a.lng, arc.a.lat]}
                 to={[arc.b.lng, arc.b.lat]}
                 stroke={arc.color}
-                strokeWidth={1.2}
+                strokeWidth={1.8}
                 strokeLinecap="round"
                 style={{ opacity: 0, animation: `arcIn 1.8s ${arc.delay}s ease forwards` }}
               />
@@ -142,7 +145,7 @@ function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => 
             {NODES.map((n, i) => {
               const isSel = selected === n.id;
               const color = n.resolved ? G.teal : n.urgent ? "#C0392B" : G.amber;
-              const r = n.urgent && !n.resolved ? 6 : 4.5;
+              const r = n.urgent && !n.resolved ? 7.5 : 5.5;
               return (
                 <Marker key={n.id} coordinates={[n.lng, n.lat]}>
                   <g data-testid={`map-node-${n.id}`} onClick={() => onSelect(isSel ? null : n)} style={{ cursor: "pointer" }}>

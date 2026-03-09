@@ -23,17 +23,17 @@ async function callClaude(messages: { role: "user" | "assistant"; content: strin
 }
 
 export async function registerRoutes(server: Server, app: Express): Promise<void> {
-  app.get("/api/cases", (_req, res) => {
-    res.json(storage.getCases());
+  app.get("/api/cases", async (_req, res) => {
+    res.json(await storage.getCases());
   });
 
-  app.get("/api/cases/:id", (req, res) => {
-    const c = storage.getCase(req.params.id);
+  app.get("/api/cases/:id", async (req, res) => {
+    const c = await storage.getCase(req.params.id);
     if (!c) return res.status(404).json({ message: "Case not found" });
     res.json(c);
   });
 
-  app.post("/api/cases", (req, res) => {
+  app.post("/api/cases", async (req, res) => {
     try {
       const data = caseSubmissionSchema.parse(req.body);
       const newId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -62,41 +62,41 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         outcome: data.outcome || null,
         followUp: data.followUp || null,
       };
-      storage.addCase(newCase);
+      await storage.addCase(newCase);
       res.json({ id: newId, case: newCase });
     } catch (e: any) {
       res.status(400).json({ message: e.message });
     }
   });
 
-  app.get("/api/alerts", (_req, res) => {
-    res.json(storage.getAlerts());
+  app.get("/api/alerts", async (_req, res) => {
+    res.json(await storage.getAlerts());
   });
 
-  app.get("/api/specialists", (_req, res) => {
-    res.json(storage.getSpecialists());
+  app.get("/api/specialists", async (_req, res) => {
+    res.json(await storage.getSpecialists());
   });
 
-  app.get("/api/leaderboard/:type", (req, res) => {
-    res.json(storage.getLeaderboard(req.params.type));
+  app.get("/api/leaderboard/:type", async (req, res) => {
+    res.json(await storage.getLeaderboard(req.params.type));
   });
 
-  app.get("/api/case-studies", (_req, res) => {
-    res.json(storage.getCaseStudies());
+  app.get("/api/case-studies", async (_req, res) => {
+    res.json(await storage.getCaseStudies());
   });
 
-  app.get("/api/vectors", (_req, res) => {
-    res.json(storage.getVectors());
+  app.get("/api/vectors", async (_req, res) => {
+    res.json(await storage.getVectors());
   });
 
-  app.get("/api/profile", (_req, res) => {
-    res.json(storage.getUserProfile());
+  app.get("/api/profile", async (_req, res) => {
+    res.json(await storage.getUserProfile());
   });
 
-  app.post("/api/outcomes", (req, res) => {
+  app.post("/api/outcomes", async (req, res) => {
     try {
       const data = outcomeSubmissionSchema.parse(req.body);
-      const updated = storage.updateCase(data.caseId, {
+      const updated = await storage.updateCase(data.caseId, {
         resolved: true,
         dx: data.diagnosis,
         cracked: data.pivot,
@@ -335,7 +335,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.post("/api/sourcer/import", (req, res) => {
+  app.post("/api/sourcer/import", async (req, res) => {
     try {
       const { cases } = req.body;
       if (!Array.isArray(cases) || !cases.length) return res.status(400).json({ message: "cases array required" });
@@ -343,7 +343,7 @@ Return ONLY this JSON structure (no markdown):
 
       const imported: string[] = [];
       for (const c of cases) {
-        const existing = storage.getCase(c.id);
+        const existing = await storage.getCase(c.id);
         if (existing) continue;
 
         const newCase: Case = {
@@ -380,7 +380,7 @@ Return ONLY this JSON structure (no markdown):
           sourceJournal: c.sourceJournal || c.journal || null,
           sourcePubDate: c.sourcePubDate || c.pubDate || null,
         };
-        storage.addCase(newCase);
+        await storage.addCase(newCase);
         imported.push(newCase.id);
 
         if (c.resolved && c.pivot) {
@@ -400,11 +400,13 @@ Return ONLY this JSON structure (no markdown):
             pmid: c.pmid || undefined,
             sourceUrl: c.sourceUrl || undefined,
           };
-          storage.addCaseStudy(study);
+          await storage.addCaseStudy(study);
         }
       }
 
-      res.json({ imported, count: imported.length, totalCases: storage.getCases().length, totalStudies: storage.getCaseStudies().length });
+      const allCases = await storage.getCases();
+      const allStudies = await storage.getCaseStudies();
+      res.json({ imported, count: imported.length, totalCases: allCases.length, totalStudies: allStudies.length });
     } catch (e: any) {
       console.error("Import error:", e);
       res.status(500).json({ message: "Import error", error: e.message });

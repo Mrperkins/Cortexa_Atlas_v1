@@ -1,7 +1,9 @@
 import type { Case, Alert, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
-const CASES: Case[] = [
+const SEED_CASES: Case[] = [
   {
     id: "SY-9284", flag: "GB", loc: "London, UK", country: "United Kingdom",
     symptoms: "Acute bilateral tremors, Jaundice, Dysarthria", tags: ["NEUROLOGICAL", "HEPATIC"],
@@ -128,7 +130,7 @@ const CASES: Case[] = [
   },
 ];
 
-const ALERTS: Alert[] = [
+const SEED_ALERTS: Alert[] = [
   { id: "SYN-B291", conf: 98, dx: "Anti-NMDA Receptor Encephalitis", loc: "Berlin, DE", flag: "DE", ago: "2m", caseId: "SY-4412", type: "match" },
   { id: "SYN-X912", conf: 92, dx: "Bickerstaff Brainstem Encephalitis", loc: "Tokyo, JP", flag: "JP", ago: "11m", caseId: "SY-4412", type: "match" },
   { id: "SYN-1847", conf: 87, dx: "Wilson's Disease retroactive match", loc: "London, UK", flag: "GB", ago: "34m", caseId: "SY-9284", type: "cold_sweep" },
@@ -136,7 +138,7 @@ const ALERTS: Alert[] = [
   { id: "SYN-3310", conf: 79, dx: "Toxic heavy metal neuropathy cluster", loc: "S\u00e3o Paulo, BR", flag: "BR", ago: "2h", caseId: "SY-8842", type: "match" },
 ];
 
-const CASE_STUDIES: CaseStudy[] = [
+const SEED_CASE_STUDIES: CaseStudy[] = [
   { id: "CS-4921", flag: "NG", loc: "Nigeria", specialty: "VIRAL HAEM.", title: "Atypical Presentation of Lassa Fever in Urban Settings", pivot: "Initial severe malaria ruled out by negative RDT. Follow-up genomic sequencing identified Lassa virus lineages after 11 days of deterioration.", author: "Dr. Elena Rossi", authorSpec: "Rare Disease \u00b7 Fellow of Syndex", date: "Oct 12, 2023", emoji: "VH", tags: ["infectious", "tropical"] },
   { id: "CS-5104", flag: "BR", loc: "Brazil", specialty: "PAEDIATRICS", title: "Multisystem Inflammatory Syndrome in Pediatric Zika Survivors", pivot: "Neurological symptoms masked underlying cardiac dysfunction. MRI confirmed late-stage inflammatory response not captured on echocardiogram.", author: "Dr. Marcus Silva", authorSpec: "Paediatrics \u00b7 Consultant", date: "Sep 28, 2023", emoji: "PD", tags: ["tropical", "infectious"] },
   { id: "CS-8291", flag: "DE", loc: "Berlin, Germany", specialty: "NEURO-RAD", title: "Atypical Presentation of Neuromyelitis Optica Spectrum Disorder", pivot: "LETM covering 3.5 vertebral segments identified only on manual T2 contrast adjustment \u2014 missed on two prior automated reads.", author: "Dr. H. M\u00fcller", authorSpec: "Neurology \u00b7 Charit\u00e9 Berlin", date: "Jan 15, 2024", emoji: "NR", tags: ["neuro", "rare"] },
@@ -145,11 +147,17 @@ const CASE_STUDIES: CaseStudy[] = [
   { id: "CS-2201", flag: "SA", loc: "Saudi Arabia", specialty: "RARE DISEASE", title: "PFAPA Syndrome in an Adult \u2014 Delayed Diagnosis of 22 Years", pivot: "Tonsillar biopsy during attack showing neutrophilic infiltrate, combined with IL-6 elevation, triggered tonsillectomy which was curative.", author: "Dr. Khaled Al-Rashidi", authorSpec: "Rheumatology \u00b7 Consultant", date: "Mar 1, 2024", emoji: "RD", tags: ["rare", "inflammatory"] },
 ];
 
-const SPECIALISTS: Clinician[] = [
+const SEED_SPECIALISTS: Clinician[] = [
   { id: "MT", name: "Dr. Marcus Thorne", initials: "MT", specialty: "Neurology", tier: 5, country: "DE", countryFlag: "DE", status: "active", responseTime: "~12m avg", badge: "FELLOW OF SYNDEX", reputationScore: 12400, pivots: 38 },
   { id: "ER", name: "Dr. Elena Rossi", initials: "ER", specialty: "Rare Disease", tier: 5, country: "IT", countryFlag: "IT", status: "active", responseTime: "~4m avg", badge: "FELLOW OF SYNDEX", reputationScore: 15200, pivots: 47 },
   { id: "SC", name: "Dr. Sarah Chen", initials: "SC", specialty: "Neurology", tier: 4, country: "SG", countryFlag: "SG", status: "notified", responseTime: "~20m avg", badge: "CONSULTANT", reputationScore: 9800, pivots: 28 },
   { id: "PK", name: "Dr. Park Junho", initials: "PK", specialty: "Neurology", tier: 4, country: "KR", countryFlag: "KR", status: "pending", responseTime: "~35m avg", badge: "CONSULTANT", reputationScore: 7600, pivots: 19 },
+];
+
+const SEED_VECTORS: TrendingVector[] = [
+  { code: "V-81", name: "Dengue Variant B", count: "1,248", delta: "+12%", up: true },
+  { code: "CLUSTER_X", name: "Unknown Respiratory", count: "412", delta: "+4%", up: true },
+  { code: "L-04", name: "Lyme-like Vector", count: "892", delta: "0%", up: false },
 ];
 
 const LEADERBOARD: Record<string, LeaderboardEntry[]> = {
@@ -173,77 +181,272 @@ const LEADERBOARD: Record<string, LeaderboardEntry[]> = {
   ],
 };
 
-const VECTORS: TrendingVector[] = [
-  { code: "V-81", name: "Dengue Variant B", count: "1,248", delta: "+12%", up: true },
-  { code: "CLUSTER_X", name: "Unknown Respiratory", count: "412", delta: "+4%", up: true },
-  { code: "L-04", name: "Lyme-like Vector", count: "892", delta: "0%", up: false },
-];
-
-export interface IStorage {
-  getCases(): Case[];
-  getCase(id: string): Case | undefined;
-  addCase(c: Case): Case;
-  updateCase(id: string, updates: Partial<Case>): Case | undefined;
-  getAlerts(): Alert[];
-  getCaseStudies(): CaseStudy[];
-  addCaseStudy(cs: CaseStudy): CaseStudy;
-  getSpecialists(): Clinician[];
-  getLeaderboard(type: string): LeaderboardEntry[];
-  getVectors(): TrendingVector[];
-  getUserProfile(): UserProfile;
+function caseRowToCase(row: typeof casesTable.$inferSelect): Case {
+  return {
+    id: row.id,
+    flag: row.flag,
+    loc: row.loc,
+    country: row.country,
+    symptoms: row.symptoms,
+    tags: row.tags as string[],
+    resolved: row.resolved,
+    dx: row.dx,
+    cracked: row.cracked,
+    crackedBy: row.crackedBy,
+    crackedBySpec: row.crackedBySpec,
+    diagnosisTime: row.diagnosisTime,
+    dxDate: row.dxDate,
+    keyMarker: row.keyMarker,
+    response: row.response,
+    differential: (row.differential as any[]) || [],
+    presentation: row.presentation,
+    pearl: row.pearl,
+    treatment: row.treatment,
+    outcome: row.outcome,
+    followUp: row.followUp,
+    aiNote: row.aiNote,
+    experts: row.experts as string[],
+    timeline: row.timeline as any[],
+    source: row.source ?? undefined,
+    pmid: row.pmid ?? undefined,
+    sourceUrl: row.sourceUrl ?? undefined,
+    sourceAuthors: row.sourceAuthors ?? undefined,
+    sourceJournal: row.sourceJournal ?? undefined,
+    sourcePubDate: row.sourcePubDate ?? undefined,
+  };
 }
 
-export class MemStorage implements IStorage {
-  private cases: Case[];
-  private alerts: Alert[];
-  private caseStudies: CaseStudy[];
-  private specialists: Clinician[];
-  private leaderboard: Record<string, LeaderboardEntry[]>;
-  private vectors: TrendingVector[];
+function alertRowToAlert(row: typeof alertsTable.$inferSelect): Alert {
+  return {
+    id: row.id,
+    conf: row.conf,
+    dx: row.dx,
+    loc: row.loc,
+    flag: row.flag,
+    ago: row.ago,
+    caseId: row.caseId,
+    type: row.type,
+    docName: row.docName ?? undefined,
+  };
+}
 
-  constructor() {
-    this.cases = [...CASES];
-    this.alerts = [...ALERTS];
-    this.caseStudies = [...CASE_STUDIES];
-    this.specialists = [...SPECIALISTS];
-    this.leaderboard = { ...LEADERBOARD };
-    this.vectors = [...VECTORS];
+function studyRowToStudy(row: typeof caseStudiesTable.$inferSelect): CaseStudy {
+  return {
+    id: row.id,
+    flag: row.flag,
+    loc: row.loc,
+    specialty: row.specialty,
+    title: row.title,
+    pivot: row.pivot,
+    author: row.author,
+    authorSpec: row.authorSpec,
+    date: row.date,
+    emoji: row.emoji,
+    tags: row.tags as string[],
+    source: row.source ?? undefined,
+    pmid: row.pmid ?? undefined,
+    sourceUrl: row.sourceUrl ?? undefined,
+  };
+}
+
+function specialistRowToClinician(row: typeof specialistsTable.$inferSelect): Clinician {
+  return {
+    id: row.id,
+    name: row.name,
+    initials: row.initials,
+    specialty: row.specialty,
+    country: row.country,
+    countryFlag: row.countryFlag,
+    tier: row.tier,
+    badge: row.badge,
+    responseTime: row.responseTime ?? undefined,
+    status: row.status ?? undefined,
+    reputationScore: row.reputationScore,
+    pivots: row.pivots,
+  };
+}
+
+function vectorRowToVector(row: typeof trendingVectorsTable.$inferSelect): TrendingVector {
+  return {
+    code: row.code,
+    name: row.name,
+    count: row.count,
+    delta: row.delta,
+    up: row.up,
+  };
+}
+
+export interface IStorage {
+  getCases(): Promise<Case[]>;
+  getCase(id: string): Promise<Case | undefined>;
+  addCase(c: Case): Promise<Case>;
+  updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined>;
+  getAlerts(): Promise<Alert[]>;
+  getCaseStudies(): Promise<CaseStudy[]>;
+  addCaseStudy(cs: CaseStudy): Promise<CaseStudy>;
+  getSpecialists(): Promise<Clinician[]>;
+  getLeaderboard(type: string): Promise<LeaderboardEntry[]>;
+  getVectors(): Promise<TrendingVector[]>;
+  getUserProfile(): Promise<UserProfile>;
+  seed(): Promise<void>;
+}
+
+export class DatabaseStorage implements IStorage {
+  async seed(): Promise<void> {
+    const existing = await db.select({ id: casesTable.id }).from(casesTable).limit(1);
+    if (existing.length > 0) return;
+
+    for (const c of SEED_CASES) {
+      await db.insert(casesTable).values({
+        id: c.id, flag: c.flag, loc: c.loc, country: c.country, symptoms: c.symptoms,
+        tags: c.tags, resolved: c.resolved, dx: c.dx, cracked: c.cracked,
+        crackedBy: c.crackedBy, crackedBySpec: c.crackedBySpec,
+        diagnosisTime: c.diagnosisTime, dxDate: c.dxDate, keyMarker: c.keyMarker,
+        response: c.response, differential: c.differential || [],
+        presentation: c.presentation, pearl: c.pearl, treatment: c.treatment,
+        outcome: c.outcome, followUp: c.followUp, aiNote: c.aiNote,
+        experts: c.experts, timeline: c.timeline,
+        source: c.source, pmid: c.pmid, sourceUrl: c.sourceUrl,
+        sourceAuthors: c.sourceAuthors, sourceJournal: c.sourceJournal,
+        sourcePubDate: c.sourcePubDate,
+      }).onConflictDoNothing();
+    }
+
+    for (const a of SEED_ALERTS) {
+      await db.insert(alertsTable).values({
+        id: a.id, conf: a.conf, dx: a.dx, loc: a.loc, flag: a.flag,
+        ago: a.ago, caseId: a.caseId, type: a.type, docName: a.docName,
+      }).onConflictDoNothing();
+    }
+
+    for (const cs of SEED_CASE_STUDIES) {
+      await db.insert(caseStudiesTable).values({
+        id: cs.id, flag: cs.flag, loc: cs.loc, specialty: cs.specialty,
+        title: cs.title, pivot: cs.pivot, author: cs.author,
+        authorSpec: cs.authorSpec, date: cs.date, emoji: cs.emoji,
+        tags: cs.tags, source: cs.source, pmid: cs.pmid, sourceUrl: cs.sourceUrl,
+      }).onConflictDoNothing();
+    }
+
+    for (const s of SEED_SPECIALISTS) {
+      await db.insert(specialistsTable).values({
+        id: s.id, name: s.name, initials: s.initials, specialty: s.specialty,
+        country: s.country, countryFlag: s.countryFlag, tier: s.tier,
+        badge: s.badge, responseTime: s.responseTime, status: s.status,
+        reputationScore: s.reputationScore, pivots: s.pivots,
+      }).onConflictDoNothing();
+    }
+
+    for (const v of SEED_VECTORS) {
+      await db.insert(trendingVectorsTable).values({
+        code: v.code, name: v.name, count: v.count, delta: v.delta, up: v.up,
+      }).onConflictDoNothing();
+    }
+
+    console.log("[db] Seeded database with initial data");
   }
 
-  getCases(): Case[] { return this.cases; }
-
-  getCase(id: string): Case | undefined {
-    return this.cases.find(c => c.id === id);
+  async getCases(): Promise<Case[]> {
+    const rows = await db.select().from(casesTable).orderBy(casesTable.id);
+    return rows.map(caseRowToCase);
   }
 
-  addCase(c: Case): Case {
-    this.cases.unshift(c);
+  async getCase(id: string): Promise<Case | undefined> {
+    const rows = await db.select().from(casesTable).where(eq(casesTable.id, id));
+    return rows.length > 0 ? caseRowToCase(rows[0]) : undefined;
+  }
+
+  async addCase(c: Case): Promise<Case> {
+    await db.insert(casesTable).values({
+      id: c.id, flag: c.flag, loc: c.loc, country: c.country, symptoms: c.symptoms,
+      tags: c.tags, resolved: c.resolved, dx: c.dx, cracked: c.cracked,
+      crackedBy: c.crackedBy, crackedBySpec: c.crackedBySpec,
+      diagnosisTime: c.diagnosisTime, dxDate: c.dxDate, keyMarker: c.keyMarker,
+      response: c.response, differential: c.differential || [],
+      presentation: c.presentation, pearl: c.pearl, treatment: c.treatment,
+      outcome: c.outcome, followUp: c.followUp, aiNote: c.aiNote,
+      experts: c.experts, timeline: c.timeline,
+      source: c.source, pmid: c.pmid, sourceUrl: c.sourceUrl,
+      sourceAuthors: c.sourceAuthors, sourceJournal: c.sourceJournal,
+      sourcePubDate: c.sourcePubDate,
+    }).onConflictDoNothing();
     return c;
   }
 
-  updateCase(id: string, updates: Partial<Case>): Case | undefined {
-    const idx = this.cases.findIndex(c => c.id === id);
-    if (idx === -1) return undefined;
-    this.cases[idx] = { ...this.cases[idx], ...updates };
-    return this.cases[idx];
+  async updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined> {
+    const updateVals: Record<string, any> = {};
+    if (updates.flag !== undefined) updateVals.flag = updates.flag;
+    if (updates.loc !== undefined) updateVals.loc = updates.loc;
+    if (updates.country !== undefined) updateVals.country = updates.country;
+    if (updates.symptoms !== undefined) updateVals.symptoms = updates.symptoms;
+    if (updates.tags !== undefined) updateVals.tags = updates.tags;
+    if (updates.resolved !== undefined) updateVals.resolved = updates.resolved;
+    if (updates.dx !== undefined) updateVals.dx = updates.dx;
+    if (updates.cracked !== undefined) updateVals.cracked = updates.cracked;
+    if (updates.crackedBy !== undefined) updateVals.crackedBy = updates.crackedBy;
+    if (updates.crackedBySpec !== undefined) updateVals.crackedBySpec = updates.crackedBySpec;
+    if (updates.diagnosisTime !== undefined) updateVals.diagnosisTime = updates.diagnosisTime;
+    if (updates.dxDate !== undefined) updateVals.dxDate = updates.dxDate;
+    if (updates.keyMarker !== undefined) updateVals.keyMarker = updates.keyMarker;
+    if (updates.response !== undefined) updateVals.response = updates.response;
+    if (updates.differential !== undefined) updateVals.differential = updates.differential;
+    if (updates.presentation !== undefined) updateVals.presentation = updates.presentation;
+    if (updates.pearl !== undefined) updateVals.pearl = updates.pearl;
+    if (updates.treatment !== undefined) updateVals.treatment = updates.treatment;
+    if (updates.outcome !== undefined) updateVals.outcome = updates.outcome;
+    if (updates.followUp !== undefined) updateVals.followUp = updates.followUp;
+    if (updates.aiNote !== undefined) updateVals.aiNote = updates.aiNote;
+    if (updates.experts !== undefined) updateVals.experts = updates.experts;
+    if (updates.timeline !== undefined) updateVals.timeline = updates.timeline;
+
+    if (Object.keys(updateVals).length > 0) {
+      await db.update(casesTable).set(updateVals).where(eq(casesTable.id, id));
+    }
+    return this.getCase(id);
   }
 
-  getAlerts(): Alert[] { return this.alerts; }
-  getCaseStudies(): CaseStudy[] { return this.caseStudies; }
-  addCaseStudy(cs: CaseStudy): CaseStudy {
-    this.caseStudies.unshift(cs);
+  async getAlerts(): Promise<Alert[]> {
+    const rows = await db.select().from(alertsTable);
+    return rows.map(alertRowToAlert);
+  }
+
+  async getCaseStudies(): Promise<CaseStudy[]> {
+    const rows = await db.select().from(caseStudiesTable).orderBy(caseStudiesTable.id);
+    return rows.map(studyRowToStudy);
+  }
+
+  async addCaseStudy(cs: CaseStudy): Promise<CaseStudy> {
+    await db.insert(caseStudiesTable).values({
+      id: cs.id, flag: cs.flag, loc: cs.loc, specialty: cs.specialty,
+      title: cs.title, pivot: cs.pivot, author: cs.author,
+      authorSpec: cs.authorSpec, date: cs.date, emoji: cs.emoji,
+      tags: cs.tags, source: cs.source, pmid: cs.pmid, sourceUrl: cs.sourceUrl,
+    }).onConflictDoNothing();
     return cs;
   }
-  getSpecialists(): Clinician[] { return this.specialists; }
-  getLeaderboard(type: string): LeaderboardEntry[] { return this.leaderboard[type] || []; }
-  getVectors(): TrendingVector[] { return this.vectors; }
 
-  getUserProfile(): UserProfile {
+  async getSpecialists(): Promise<Clinician[]> {
+    const rows = await db.select().from(specialistsTable);
+    return rows.map(specialistRowToClinician);
+  }
+
+  async getLeaderboard(type: string): Promise<LeaderboardEntry[]> {
+    return LEADERBOARD[type] || [];
+  }
+
+  async getVectors(): Promise<TrendingVector[]> {
+    const rows = await db.select().from(trendingVectorsTable);
+    return rows.map(vectorRowToVector);
+  }
+
+  async getUserProfile(): Promise<UserProfile> {
     const userId = "SC";
-    const clinician = this.specialists.find(s => s.id === userId)!;
+    const specialists = await this.getSpecialists();
+    const clinician = specialists.find(s => s.id === userId)!;
+    const allCases = await this.getCases();
 
-    const casesContributed = this.cases.filter(c => c.experts.includes(userId));
-    const casesCracked = this.cases.filter(c => c.crackedBy === clinician.name);
+    const casesContributed = allCases.filter(c => c.experts.includes(userId));
+    const casesCracked = allCases.filter(c => c.crackedBy === clinician?.name);
     const openCases = casesContributed.filter(c => !c.resolved);
     const caseStudiesAuthored: CaseStudy[] = [];
 
@@ -251,8 +454,8 @@ export class MemStorage implements IStorage {
       casesContributed: casesContributed.length,
       casesCracked: casesCracked.length,
       caseStudiesPublished: caseStudiesAuthored.length,
-      avgResponseTime: clinician.responseTime || "~20m avg",
-      totalPoints: clinician.reputationScore,
+      avgResponseTime: clinician?.responseTime || "~20m avg",
+      totalPoints: clinician?.reputationScore || 0,
       consultSessions: casesContributed.length,
       seenThisFlags: 2,
       openCasesActive: openCases.length,
@@ -290,9 +493,9 @@ export class MemStorage implements IStorage {
       { source: "Case submissions", pointsPerAction: 500, count: 0, total: 0 },
     ];
 
-    const diagnosticRank = this.leaderboard.diagnostic?.find(e => e.initials === userId)?.rank;
-    const responderRank = this.leaderboard.responder?.find(e => e.initials === userId)?.rank;
-    const regionalRank = this.leaderboard.regional?.find(e => e.initials === userId)?.rank;
+    const diagnosticRank = LEADERBOARD.diagnostic?.find(e => e.initials === userId)?.rank;
+    const responderRank = LEADERBOARD.responder?.find(e => e.initials === userId)?.rank;
+    const regionalRank = LEADERBOARD.regional?.find(e => e.initials === userId)?.rank;
 
     return {
       clinician,
@@ -319,4 +522,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage: IStorage = new DatabaseStorage();

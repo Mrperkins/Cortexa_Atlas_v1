@@ -7,7 +7,8 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - **Frontend**: React + TypeScript + Vite, styled with Tailwind CSS + inline styles matching Syndex brand
 - **Backend**: Express.js with REST API endpoints
 - **AI**: Anthropic Claude (claude-sonnet-4-6) via Replit AI Integrations for differential diagnosis, consult room, image analysis, and pivot suggestions
-- **Storage**: In-memory (MemStorage) with rich mock clinical data — no database
+- **Database**: PostgreSQL via Drizzle ORM (tables: cases, alerts, case_studies, specialists, trending_vectors). Seeded on first run if empty.
+- **Storage**: DatabaseStorage (server/storage.ts) implementing async IStorage interface with Drizzle queries
 - **Routing**: wouter for client-side routing
 
 ## Brand & Design System
@@ -62,12 +63,13 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | GET | `/api/sourcer/search` | Proxy PubMed search with query and maxResults params |
 | GET | `/api/sourcer/abstract/:pmid` | Fetch abstract text for a PubMed article |
 | POST | `/api/sourcer/extract` | Claude AI extraction of structured case data from article |
-| POST | `/api/sourcer/import` | Import extracted cases into MemStorage (max 20 per batch) |
+| POST | `/api/sourcer/import` | Import extracted cases into PostgreSQL (max 20 per batch) |
 
 ## Key Files
 - `shared/schema.ts` — Types and Zod schemas (Case, Alert, CaseStudy, Clinician, etc.)
-- `server/storage.ts` — MemStorage with all mock clinical data (6 cases, 5 alerts, 6 case studies, 4 specialists)
-- `server/routes.ts` — 18 API routes with Claude AI integration (includes 4 sourcer routes)
+- `server/db.ts` — Drizzle + pg pool connection using DATABASE_URL
+- `server/storage.ts` — DatabaseStorage with async IStorage interface, seed data, and all CRUD methods
+- `server/routes.ts` — 18 async API routes with Claude AI integration (includes 4 sourcer routes)
 - `client/src/App.tsx` — Router with SVG bottom navigation (hides on form screens). Dashboard and Sourcer bypass 480px container for full-width rendering.
 - `client/src/lib/constants.ts` — Brand colors, fonts, tier system
 - `client/src/components/syndex-ui.tsx` — Shared UI components (Dot, Pill, Avatar, TierBadge, SyndexLogo, SectionLabel, Spinner)
@@ -85,6 +87,9 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 
 ## Dependencies
 - `@anthropic-ai/sdk` — Claude AI
+- `drizzle-orm` + `drizzle-zod` — ORM and schema validation
+- `pg` — PostgreSQL client
+- `react-simple-maps` — Interactive world map with real geography
 - `framer-motion` — Animations
 - `recharts` — Charts
 - `wouter` — Client routing
