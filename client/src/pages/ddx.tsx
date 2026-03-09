@@ -32,8 +32,8 @@ function Tag({ children, color = G.teal }: { children: React.ReactNode; color?: 
   return <span style={{ fontFamily: G.mono, fontSize: 8, color, background: `${color}18`, border: `1px solid ${color}28`, borderRadius: 4, padding: "2px 7px", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>{children}</span>;
 }
 
-function Spinner() {
-  return <div style={{ width: 16, height: 16, border: "2px solid rgba(255,255,255,0.15)", borderTop: `2px solid ${G.teal}`, borderRadius: "50%", animation: "spin 0.8s linear infinite", flexShrink: 0 }} />;
+function Spinner({ light }: { light?: boolean }) {
+  return <div style={{ width: 16, height: 16, border: `2px solid ${light ? "rgba(255,255,255,0.15)" : G.border}`, borderTop: `2px solid ${light ? "#fff" : G.teal}`, borderRadius: "50%", animation: "spin 0.8s linear infinite", flexShrink: 0 }} />;
 }
 
 function LiveDot({ color = G.teal, size = 6 }: { color?: string; size?: number }) {
@@ -191,14 +191,14 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-      <div style={{ background: G.navy, padding: "20px 20px 0" }}>
+      <div style={{ background: G.bg, padding: "20px 20px 0" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
           <LiveDot size={5} />
-          <Mono color="rgba(255,255,255,0.5)" size={9}>AI DIFFERENTIAL GENERATOR</Mono>
-          <span style={{ marginLeft: "auto", fontFamily: G.mono, fontSize: 8, color: "rgba(255,255,255,0.2)" }}>Powered by Claude</span>
+          <Mono color={G.muted} size={9}>AI DIFFERENTIAL GENERATOR</Mono>
+          <span style={{ marginLeft: "auto", fontFamily: G.mono, fontSize: 8, color: G.muted }}>Powered by Claude</span>
         </div>
 
-        <div style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
+        <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
           <textarea
             ref={textRef}
             data-testid="input-ddx-presentation"
@@ -207,27 +207,27 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
             onKeyDown={e => { if (e.key === "Enter" && e.metaKey) handleGenerate(); }}
             placeholder={"Describe the clinical presentation as you would to a senior colleague...\n\nInclude: age/sex, duration, key symptoms, relevant vitals, labs, imaging, prior workup, what's been ruled out."}
             rows={5}
-            style={{ width: "100%", background: "transparent", border: "none", color: "rgba(255,255,255,0.85)", fontFamily: G.sans, fontSize: 14, lineHeight: 1.7, padding: "14px 16px", resize: "vertical", minHeight: 110 }}
+            style={{ width: "100%", background: "transparent", border: "none", color: G.text, fontFamily: G.sans, fontSize: 14, lineHeight: 1.7, padding: "14px 16px", resize: "vertical", minHeight: 110 }}
           />
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 14px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-            <Mono color="rgba(255,255,255,0.2)" size={8}>{charCount} chars</Mono>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 14px", borderTop: `1px solid ${G.border}` }}>
+            <Mono color={G.muted} size={8}>{charCount} chars</Mono>
             <button data-testid="button-generate-ddx" onClick={handleGenerate} disabled={!input.trim() || loading}
               style={{ display: "flex", alignItems: "center", gap: 8, background: !input.trim() ? "rgba(10,124,110,0.3)" : G.teal,
                 border: "none", color: "#fff", borderRadius: 8, padding: "9px 18px",
                 fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
                 opacity: !input.trim() ? 0.5 : 1, cursor: "pointer" }}>
-              {loading ? <><Spinner /> GENERATING</> : "GENERATE DDx"}
+              {loading ? <><Spinner light /> GENERATING</> : "GENERATE DDx"}
             </button>
           </div>
         </div>
 
         <div style={{ marginBottom: 16 }}>
-          <Mono color="rgba(255,255,255,0.25)" size={7.5}>QUICK EXAMPLES</Mono>
+          <Mono color={G.muted} size={7.5}>QUICK EXAMPLES</Mono>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
             {EXAMPLE_PROMPTS.map((p, i) => (
               <button key={i} data-testid={`button-example-${i}`} onClick={() => { setInput(p); setCharCount(p.length); }}
-                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8,
-                  padding: "8px 12px", textAlign: "left", color: "rgba(255,255,255,0.45)", fontFamily: G.sans, fontSize: 12,
+                style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 8,
+                  padding: "8px 12px", textAlign: "left", color: G2.text2, fontFamily: G.sans, fontSize: 12,
                   lineHeight: 1.5, cursor: "pointer" }}>
                 {p.length > 90 ? p.slice(0, 90) + "..." : p}
               </button>
@@ -610,7 +610,7 @@ function CaseReviewPortal() {
                 padding: "14px", fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 10, cursor: "pointer",
                 opacity: submitting ? 0.7 : 1 }}>
-              {submitting ? <><Spinner /> SUBMITTING...</> : "SUBMIT TO SYNDEX NETWORK"}
+              {submitting ? <><Spinner light /> SUBMITTING...</> : "SUBMIT TO SYNDEX NETWORK"}
             </button>
           </div>
         )}
@@ -644,8 +644,8 @@ export default function DDxPage() {
   return (
     <div style={{ background: G.bg, minHeight: "100svh", fontFamily: G.sans }}>
       <nav style={{
-        background: G.navy, height: 50, padding: "0 16px", display: "flex", alignItems: "center",
-        justifyContent: "space-between", borderBottom: "1px solid rgba(255,255,255,0.05)",
+        background: G.white, height: 50, padding: "0 16px", display: "flex", alignItems: "center",
+        justifyContent: "space-between", borderBottom: `1px solid ${G.border}`,
         position: "sticky", top: 0, zIndex: 100,
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -659,18 +659,18 @@ export default function DDxPage() {
               <line x1="10" y1="6.8" x2="16.5" y2="13.5" stroke={G.teal} strokeWidth="0.7" opacity="0.4" />
               <line x1="10" y1="6.8" x2="10" y2="9.4" stroke={G.teal} strokeWidth="0.7" opacity="0.5" />
             </svg>
-            <span style={{ fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: "rgba(255,255,255,0.85)" }}>SYNDEX</span>
+            <span style={{ fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: G.navy }}>SYNDEX</span>
           </button>
         </div>
-        <div style={{ display: "flex", gap: 0, background: "rgba(255,255,255,0.04)", borderRadius: 7, border: "1px solid rgba(255,255,255,0.06)", overflow: "hidden" }}>
+        <div style={{ display: "flex", gap: 0, background: G.warm, borderRadius: 7, border: `1px solid ${G.border}`, overflow: "hidden" }}>
           {(["DDx", "CASE REVIEW"] as const).map((label, idx) => (
             <button key={label} data-testid={`tab-${label.toLowerCase().replace(" ", "-")}`}
               onClick={() => setTab(idx as 0 | 1)}
               style={{
-                background: tab === idx ? "rgba(10,124,110,0.18)" : "transparent",
+                background: tab === idx ? `${G.teal}18` : "transparent",
                 border: "none", borderBottom: tab === idx ? `2px solid ${G.teal}` : "2px solid transparent",
                 fontFamily: G.mono, fontSize: 8, fontWeight: 700, letterSpacing: "0.1em",
-                color: tab === idx ? G.teal : "rgba(255,255,255,0.35)",
+                color: tab === idx ? G.teal : G.muted,
                 padding: "8px 14px", cursor: "pointer",
               }}>
               {label}
