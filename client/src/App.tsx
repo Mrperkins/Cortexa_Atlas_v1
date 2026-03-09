@@ -197,6 +197,7 @@ function Router() {
 function App() {
   const [location] = useLocation();
   const isSourcer = location.startsWith("/sourcer");
+  const isHome = location === "/" || location === "";
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -206,6 +207,8 @@ function App() {
           <Switch>
             <Route path="/sourcer" component={CaseSourcer} />
           </Switch>
+        ) : isHome ? (
+          <Dashboard />
         ) : (
           <Router />
         )}

@@ -159,13 +159,110 @@
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes slideIn {
   from { opacity: 0; transform: translateX(18px); }
   to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.8); }
+}
+
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+@keyframes arcIn {
+  from { stroke-dashoffset: 400; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes nodeIn {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.syndex-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #0A1628;
+}
+
+.syndex-hero {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 50px - 30px);
+  background: #0A1628;
+}
+
+.syndex-hero-map {
+  flex: 0 0 46%;
+  position: relative;
+}
+
+.syndex-hero-cases {
+  flex: 1;
+  overflow-y: auto;
+  background: #F4F1EC;
+}
+
+@media (orientation: landscape) {
+  .syndex-hero {
+    flex-direction: row;
+  }
+  .syndex-hero-map {
+    flex: 0 0 55%;
+    height: 100%;
+  }
+  .syndex-hero-cases {
+    flex: 1;
+    height: 100%;
+    overflow-y: auto;
+  }
+}
+
+.syndex-below {
+  background: #F4F1EC;
+}
+
+.syndex-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .syndex-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.syndex-shell ::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+.syndex-shell ::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
 }
 
 .animate-fade-up {

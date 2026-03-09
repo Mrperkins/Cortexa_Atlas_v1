@@ -29,7 +29,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 ## Key Pages
 | Route | Page | Description |
 |-------|------|-------------|
-| `/` | Dashboard | Animated stats, live ticker with flag emojis, community pulse panel, global network map, alert cards, active cases with teal glow pills, trending clusters with progress bars, recent activity feed |
+| `/` | Dashboard | Full-width responsive dashboard (bypasses 480px container). Features: sticky navy top nav with UTC clock + urgent badge, live ticker with flag emojis, interactive SVG world map hero with 12 clickable case nodes + animated arcs (portrait: map above cases list, landscape: side-by-side), spotlight bottom-sheet drawer with AI differential, platform impact stats, AI match alerts + recently cracked in 2-col grid, trending clinical clusters on navy, specialists online panel |
 | `/archive` | Archive | Filterable global case archive with tabs, hover states, CRACKED signature |
 | `/case/:id` | Case Detail | Full clinical record: pivot card with glow, ML confidence widget (animated on unresolved), differential with strikethrough, gold pearl, timeline, action center with teal consult + amber outcome buttons always visible |
 | `/submit` | Case Submission | Dual-mode (Ongoing/Study) with full field sets, live AI differential engine |
@@ -68,11 +68,11 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - `shared/schema.ts` — Types and Zod schemas (Case, Alert, CaseStudy, Clinician, etc.)
 - `server/storage.ts` — MemStorage with all mock clinical data (6 cases, 5 alerts, 6 case studies, 4 specialists)
 - `server/routes.ts` — 18 API routes with Claude AI integration (includes 4 sourcer routes)
-- `client/src/App.tsx` — Router with SVG bottom navigation (hides on form screens)
+- `client/src/App.tsx` — Router with SVG bottom navigation (hides on form screens). Dashboard and Sourcer bypass 480px container for full-width rendering.
 - `client/src/lib/constants.ts` — Brand colors, fonts, tier system
 - `client/src/components/syndex-ui.tsx` — Shared UI components (Dot, Pill, Avatar, TierBadge, SyndexLogo, SectionLabel, Spinner)
 - `client/src/pages/case-sourcer.tsx` — PubMed Case Sourcer admin tool (full-width desktop)
-- `client/src/index.css` — Syndex-themed CSS variables
+- `client/src/index.css` — Syndex-themed CSS variables + dashboard responsive classes (.syndex-shell, .syndex-hero, .syndex-hero-map, .syndex-hero-cases, .syndex-below, .syndex-grid-2) + keyframe animations (pulseRing, pulseDot, ticker, breathe, arcIn, nodeIn)
 
 ## Design Constraints
 - **No emojis** (with exception): Text alternatives or Lucide icons used throughout
