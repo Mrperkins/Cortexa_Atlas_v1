@@ -73,7 +73,7 @@ const SEARCH_PRESETS = [
 function StatusBadge({ status }: { status: Status }) {
   const map: Record<Status, { label: string; color: string }> = {
     idle: { label: "READY", color: G.muted },
-    searching: { label: "SEARCHING PUBMED", color: G.cyan },
+    searching: { label: "SEARCHING...", color: G.cyan },
     extracting: { label: "AI EXTRACTING", color: G.amber },
     done: { label: "COMPLETE", color: "#16A34A" },
     error: { label: "ERROR", color: G.critical },
@@ -110,6 +110,7 @@ export default function CaseSourcer() {
   const [, navigate] = useLocation();
   const [query, setQuery] = useState("");
   const [maxResults, setMaxResults] = useState(6);
+  const [dataSource, setDataSource] = useState<"pubmed" | "europepmc">("pubmed");
   const [status, setStatus] = useState<Status>("idle");
   const [searchResults, setSearchResults] = useState<PubMedArticle[]>([]);
   const [extractedCases, setExtractedCases] = useState<ExtractedCase[]>([]);
@@ -137,12 +138,16 @@ export default function CaseSourcer() {
     setStatus("searching");
     setSearchResults([]);
     setSelectedArticles(new Set());
-    addLog(`Searching PubMed: "${query}"`, "search");
+    const sourceLabel = dataSource === "pubmed" ? "PubMed" : "Europe PMC";
+    addLog(`Searching ${sourceLabel}: "${query}"`, "search");
     try {
-      const res = await fetch(`/api/sourcer/search?query=${encodeURIComponent(query)}&maxResults=${maxResults}`);
+      const endpoint = dataSource === "pubmed"
+        ? `/api/sourcer/search?query=${encodeURIComponent(query)}&maxResults=${maxResults}`
+        : `/api/sourcer/europepmc/search?query=${encodeURIComponent(query)}&maxResults=${maxResults}`;
+      const res = await fetch(endpoint);
       if (!res.ok) throw new Error("Search failed");
       const results: PubMedArticle[] = await res.json();
-      addLog(`Found ${results.length} articles`, "success");
+      addLog(`Found ${results.length} articles from ${sourceLabel}`, "success");
       setSearchResults(results);
       setSelectedArticles(new Set(results.map(r => r.pmid)));
       setActiveTab("search");
@@ -168,12 +173,25 @@ export default function CaseSourcer() {
         continue;
       }
       setExtractingId(article.pmid);
-      addLog(`Fetching abstract: PMID ${article.pmid}`, "search");
       try {
-        const absRes = await fetch(`/api/sourcer/abstract/${article.pmid}`);
-        if (!absRes.ok) throw new Error(`Failed to fetch abstract for PMID ${article.pmid}`);
-        const absData = await absRes.json();
-        const enriched = { ...article, abstract: absData.abstract };
+        let enriched = article;
+        if (article.abstract) {
+          addLog(`Using inline abstract`, "search");
+          enriched = article;
+        } else if (dataSource === "europepmc") {
+          addLog(`Fetching abstract from Europe PMC: ${article.pmid}`, "search");
+          const src = (article as any).epSource || "MED";
+          const absRes = await fetch(`/api/sourcer/europepmc/abstract/${src}/${article.pmid}`);
+          if (!absRes.ok) throw new Error(`Failed to fetch abstract for ${article.pmid}`);
+          const absData = await absRes.json();
+          enriched = { ...article, abstract: absData.abstract, source: "Europe PMC" };
+        } else {
+          addLog(`Fetching abstract: PMID ${article.pmid}`, "search");
+          const absRes = await fetch(`/api/sourcer/abstract/${article.pmid}`);
+          if (!absRes.ok) throw new Error(`Failed to fetch abstract for PMID ${article.pmid}`);
+          const absData = await absRes.json();
+          enriched = { ...article, abstract: absData.abstract };
+        }
         addLog(`Extracting: "${article.title.slice(0, 60)}..."`, "ai");
 
         const extractRes = await apiRequest("POST", "/api/sourcer/extract", {
@@ -310,11 +328,30 @@ export default function CaseSourcer() {
                 ))}
               </div>
 
+              <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
+                {(["pubmed", "europepmc"] as const).map(src => (
+                  <button
+                    key={src}
+                    data-testid={`source-${src}`}
+                    onClick={() => setDataSource(src)}
+                    style={{
+                      flex: 1, background: dataSource === src ? G.navy : G.bg,
+                      border: `1px solid ${dataSource === src ? G.navy : G.border}`,
+                      borderRadius: 6, padding: "8px 0", fontFamily: G.mono, fontSize: 10,
+                      fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer",
+                      color: dataSource === src ? "#fff" : G.muted, transition: "all 0.15s",
+                    }}
+                  >
+                    {src === "pubmed" ? "PUBMED" : "EUROPE PMC"}
+                  </button>
+                ))}
+              </div>
+
               <textarea
                 data-testid="input-search-query"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="e.g. rare disease case report Wilson Disease"
+                placeholder={dataSource === "pubmed" ? "e.g. rare disease case report Wilson Disease" : "e.g. rare genetic disease case report Africa"}
                 rows={2}
                 style={{
                   width: "100%", border: `1px solid ${G.border}`, borderRadius: 8,
@@ -434,7 +471,7 @@ export default function CaseSourcer() {
               {status === "searching" && (
                 <div style={{ textAlign: "center", padding: "40px 16px" }}>
                   <Spinner color={G.cyan} size={8} />
-                  <div style={{ fontFamily: G.mono, fontSize: 11, color: G.cyan, marginTop: 10, letterSpacing: "0.08em" }}>SEARCHING PUBMED...</div>
+                  <div style={{ fontFamily: G.mono, fontSize: 11, color: G.cyan, marginTop: 10, letterSpacing: "0.08em" }}>SEARCHING {dataSource === "pubmed" ? "PUBMED" : "EUROPE PMC"}...</div>
                 </div>
               )}
               {searchResults.map(a => {

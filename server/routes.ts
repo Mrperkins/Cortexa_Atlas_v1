@@ -322,7 +322,7 @@ Return ONLY this JSON structure (no markdown):
       );
       const clean = reply.replace(/```json|```/g, "").trim();
       const parsed = JSON.parse(clean);
-      parsed.source = "PubMed";
+      parsed.source = article.source || "PubMed";
       parsed.pmid = article.pmid;
       parsed.sourceUrl = article.url;
       parsed.sourceAuthors = article.authors;
@@ -373,7 +373,7 @@ Return ONLY this JSON structure (no markdown):
             { label: "Published", time: c.date || "Imported", done: true },
             { label: "Imported to Syndex", time: new Date().toLocaleDateString(), done: true },
           ],
-          source: "PubMed",
+          source: c.source || "PubMed",
           pmid: c.pmid || null,
           sourceUrl: c.sourceUrl || null,
           sourceAuthors: c.sourceAuthors || c.authors || null,
@@ -396,7 +396,7 @@ Return ONLY this JSON structure (no markdown):
             date: c.date || new Date().toLocaleDateString(),
             emoji: c.emoji || "CS",
             tags: c.tags || [],
-            source: "PubMed",
+            source: c.source || "PubMed",
             pmid: c.pmid || undefined,
             sourceUrl: c.sourceUrl || undefined,
           };
@@ -410,6 +410,59 @@ Return ONLY this JSON structure (no markdown):
     } catch (e: any) {
       console.error("Import error:", e);
       res.status(500).json({ message: "Import error", error: e.message });
+    }
+  });
+
+  app.get("/api/sourcer/europepmc/search", async (req, res) => {
+    try {
+      const query = req.query.query as string;
+      const maxResults = parseInt(req.query.maxResults as string) || 8;
+      if (!query) return res.status(400).json({ message: "query parameter required" });
+
+      const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+      const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(searchTerm)}&format=json&pageSize=${maxResults}&resultType=core`;
+      const searchRes = await fetch(url);
+      if (!searchRes.ok) return res.status(502).json({ message: "Europe PMC search unavailable" });
+      const data = await searchRes.json() as any;
+      const results = data.resultList?.result || [];
+
+      const articles = results.map((r: any) => ({
+        pmid: r.pmid || r.id || "",
+        pmcid: r.pmcid || "",
+        source: "Europe PMC",
+        epSource: r.source || "MED",
+        title: r.title || "",
+        authors: r.authorString?.split(",").slice(0, 3).join(",") || "",
+        journal: r.journalTitle || "",
+        pubDate: r.firstPublicationDate || r.pubYear || "",
+        url: r.pmcid
+          ? `https://europepmc.org/article/PMC/${r.pmcid}`
+          : r.pmid
+          ? `https://europepmc.org/article/MED/${r.pmid}`
+          : `https://europepmc.org/article/${r.source}/${r.id}`,
+        abstract: r.abstractText || "",
+      }));
+
+      res.json(articles);
+    } catch (e: any) {
+      console.error("Europe PMC search error:", e);
+      res.status(500).json({ message: "Europe PMC search error" });
+    }
+  });
+
+  app.get("/api/sourcer/europepmc/abstract/:source/:id", async (req, res) => {
+    try {
+      const { source, id } = req.params;
+      const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:${id} AND SRC:${source}&format=json&resultType=core`;
+      const fetchRes = await fetch(url);
+      if (!fetchRes.ok) return res.status(502).json({ message: "Europe PMC abstract unavailable" });
+      const data = await fetchRes.json() as any;
+      const result = data.resultList?.result?.[0];
+      const abstract = result?.abstractText || "";
+      res.json({ abstract: abstract.slice(0, 2000) });
+    } catch (e: any) {
+      console.error("Europe PMC abstract error:", e);
+      res.status(500).json({ message: "Europe PMC abstract error" });
     }
   });
 }

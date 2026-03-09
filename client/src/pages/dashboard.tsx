@@ -48,6 +48,52 @@ const COORD_LOOKUP: Record<string, { lat: number; lng: number; city: string }> =
   "Australia": { lat: -33.87, lng: 151.21, city: "Sydney" },
   "South Africa": { lat: -33.93, lng: 18.42, city: "Cape Town" },
   "Mexico": { lat: 19.43, lng: -99.13, city: "Mexico City" },
+  "Argentina": { lat: -34.60, lng: -58.38, city: "Buenos Aires" },
+  "Colombia": { lat: 4.71, lng: -74.07, city: "Bogota" },
+  "Chile": { lat: -33.45, lng: -70.67, city: "Santiago" },
+  "Iran": { lat: 35.69, lng: 51.39, city: "Tehran" },
+  "Turkey": { lat: 41.01, lng: 28.98, city: "Istanbul" },
+  "Jordan": { lat: 31.95, lng: 35.93, city: "Amman" },
+  "Philippines": { lat: 14.60, lng: 120.98, city: "Manila" },
+  "Bangladesh": { lat: 23.81, lng: 90.41, city: "Dhaka" },
+  "Morocco": { lat: 33.97, lng: -6.85, city: "Rabat" },
+  "Algeria": { lat: 36.75, lng: 3.06, city: "Algiers" },
+  "Denmark": { lat: 55.68, lng: 12.57, city: "Copenhagen" },
+  "Norway": { lat: 59.91, lng: 10.75, city: "Oslo" },
+  "Spain": { lat: 40.42, lng: -3.70, city: "Madrid" },
+  "Netherlands": { lat: 52.37, lng: 4.90, city: "Amsterdam" },
+  "Romania": { lat: 44.43, lng: 26.10, city: "Bucharest" },
+  "Poland": { lat: 52.23, lng: 21.01, city: "Warsaw" },
+  "Russia": { lat: 55.76, lng: 37.62, city: "Moscow" },
+  "Malaysia": { lat: 3.14, lng: 101.69, city: "Kuala Lumpur" },
+  "Democratic Republic of Congo": { lat: -4.32, lng: 15.31, city: "Kinshasa" },
+  "Uganda": { lat: 0.35, lng: 32.58, city: "Kampala" },
+  "Tanzania": { lat: -6.79, lng: 39.28, city: "Dar es Salaam" },
+  "Ethiopia": { lat: 9.02, lng: 38.75, city: "Addis Ababa" },
+  "Taiwan": { lat: 25.03, lng: 121.57, city: "Taipei" },
+  "Greece": { lat: 37.98, lng: 23.73, city: "Athens" },
+  "Sweden": { lat: 59.33, lng: 18.07, city: "Stockholm" },
+  "Switzerland": { lat: 46.95, lng: 7.45, city: "Bern" },
+  "Nepal": { lat: 27.72, lng: 85.32, city: "Kathmandu" },
+  "Myanmar": { lat: 16.87, lng: 96.20, city: "Yangon" },
+  "Cambodia": { lat: 11.56, lng: 104.92, city: "Phnom Penh" },
+  "New Zealand": { lat: -36.85, lng: 174.76, city: "Auckland" },
+  "Canada": { lat: 43.65, lng: -79.38, city: "Toronto" },
+  "Cuba": { lat: 23.11, lng: -82.37, city: "Havana" },
+  "Ecuador": { lat: -0.18, lng: -78.47, city: "Quito" },
+  "Venezuela": { lat: 10.49, lng: -66.88, city: "Caracas" },
+  "Tunisia": { lat: 36.81, lng: 10.17, city: "Tunis" },
+  "Libya": { lat: 32.90, lng: 13.18, city: "Tripoli" },
+  "Iraq": { lat: 33.31, lng: 44.37, city: "Baghdad" },
+  "Lebanon": { lat: 33.89, lng: 35.50, city: "Beirut" },
+  "UAE": { lat: 25.20, lng: 55.27, city: "Dubai" },
+  "United Arab Emirates": { lat: 25.20, lng: 55.27, city: "Dubai" },
+  "Sri Lanka": { lat: 6.93, lng: 79.84, city: "Colombo" },
+  "Senegal": { lat: 14.69, lng: -17.44, city: "Dakar" },
+  "Cameroon": { lat: 3.87, lng: 11.52, city: "Yaounde" },
+  "Mozambique": { lat: -25.97, lng: 32.59, city: "Maputo" },
+  "Bolivia": { lat: -16.50, lng: -68.15, city: "La Paz" },
+  "Paraguay": { lat: -25.28, lng: -57.63, city: "Asuncion" },
 };
 
 function resolveCoords(loc: string, country: string): { lat: number; lng: number; city: string } | null {
@@ -61,6 +107,18 @@ const FLAG_MAP: Record<string, string> = {
   GH: "\u{1F1EC}\u{1F1ED}", TH: "\u{1F1F9}\u{1F1ED}", PK: "\u{1F1F5}\u{1F1F0}", SA: "\u{1F1F8}\u{1F1E6}",
   VN: "\u{1F1FB}\u{1F1F3}", KR: "\u{1F1F0}\u{1F1F7}", IT: "\u{1F1EE}\u{1F1F9}", CN: "\u{1F1E8}\u{1F1F3}",
   FR: "\u{1F1EB}\u{1F1F7}", AU: "\u{1F1E6}\u{1F1FA}", ZA: "\u{1F1FF}\u{1F1E6}", MX: "\u{1F1F2}\u{1F1FD}",
+  AR: "\u{1F1E6}\u{1F1F7}", CO: "\u{1F1E8}\u{1F1F4}", CL: "\u{1F1E8}\u{1F1F1}", IR: "\u{1F1EE}\u{1F1F7}",
+  TR: "\u{1F1F9}\u{1F1F7}", JO: "\u{1F1EF}\u{1F1F4}", PH: "\u{1F1F5}\u{1F1ED}", BD: "\u{1F1E7}\u{1F1E9}",
+  MA: "\u{1F1F2}\u{1F1E6}", DZ: "\u{1F1E9}\u{1F1FF}", DK: "\u{1F1E9}\u{1F1F0}", NO: "\u{1F1F3}\u{1F1F4}",
+  ES: "\u{1F1EA}\u{1F1F8}", NL: "\u{1F1F3}\u{1F1F1}", RO: "\u{1F1F7}\u{1F1F4}", PL: "\u{1F1F5}\u{1F1F1}",
+  RU: "\u{1F1F7}\u{1F1FA}", MY: "\u{1F1F2}\u{1F1FE}", CD: "\u{1F1E8}\u{1F1E9}", UG: "\u{1F1FA}\u{1F1EC}",
+  TZ: "\u{1F1F9}\u{1F1FF}", ET: "\u{1F1EA}\u{1F1F9}", TW: "\u{1F1F9}\u{1F1FC}", GR: "\u{1F1EC}\u{1F1F7}",
+  SE: "\u{1F1F8}\u{1F1EA}", CH: "\u{1F1E8}\u{1F1ED}", NP: "\u{1F1F3}\u{1F1F5}", MM: "\u{1F1F2}\u{1F1F2}",
+  KH: "\u{1F1F0}\u{1F1ED}", NZ: "\u{1F1F3}\u{1F1FF}", CA: "\u{1F1E8}\u{1F1E6}", CU: "\u{1F1E8}\u{1F1FA}",
+  EC: "\u{1F1EA}\u{1F1E8}", VE: "\u{1F1FB}\u{1F1EA}", TN: "\u{1F1F9}\u{1F1F3}", LY: "\u{1F1F1}\u{1F1FE}",
+  IQ: "\u{1F1EE}\u{1F1F6}", LB: "\u{1F1F1}\u{1F1E7}", AE: "\u{1F1E6}\u{1F1EA}", LK: "\u{1F1F1}\u{1F1F0}",
+  SN: "\u{1F1F8}\u{1F1F3}", CM: "\u{1F1E8}\u{1F1F2}", MZ: "\u{1F1F2}\u{1F1FF}", BO: "\u{1F1E7}\u{1F1F4}",
+  PY: "\u{1F1F5}\u{1F1FE}", UN: "\u{1F310}",
   XX: "\u{1F310}",
 };
 
@@ -276,6 +334,24 @@ function CasesList({ onOpenSpotlight }: { onOpenSpotlight: (c: typeof ACTIVE_CAS
   const [, navigate] = useLocation();
   return (
     <div style={{ height: "100%", overflowY: "auto", background: G.bg }}>
+      <div data-testid="live-ticker" style={{
+        background: G.panel, height: 30, overflow: "hidden", display: "flex", alignItems: "center",
+        borderLeft: `2px solid ${G.teal}`, borderBottom: "1px solid rgba(255,255,255,0.04)", flexShrink: 0,
+      }}>
+        <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>LIVE</div>
+        <div style={{ overflow: "hidden", flex: 1 }}>
+          <div style={{ display: "flex", animation: "ticker 65s linear infinite", width: "max-content" }}>
+            {[...TICKER_DATA, ...TICKER_DATA].map((t, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, padding: "0 20px", borderRight: "1px solid rgba(255,255,255,0.04)", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: 11 }}>{t.flag}</span>
+                <Mono color={t.urgent ? "#C0392B" : "rgba(255,255,255,0.5)"} size={8.5}>{t.city}</Mono>
+                <Mono color="rgba(255,255,255,0.15)" size={8}>--</Mono>
+                <Mono color={t.urgent ? "rgba(192,57,43,0.7)" : "rgba(255,255,255,0.28)"} size={8.5}>{t.msg}</Mono>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
       <div style={{
         padding: "12px 14px 10px", borderBottom: `1px solid ${G.border}`, background: G.warm,
         position: "sticky", top: 0, zIndex: 5, display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -521,25 +597,6 @@ export default function Dashboard() {
         </div>
         <div className="syndex-hero-cases">
           <CasesList onOpenSpotlight={setSpotlight} />
-        </div>
-      </div>
-
-      <div data-testid="live-ticker" style={{
-        background: G.panel, height: 30, overflow: "hidden", display: "flex", alignItems: "center",
-        borderLeft: `2px solid ${G.teal}`, borderBottom: "1px solid rgba(255,255,255,0.04)", flexShrink: 0,
-      }}>
-        <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>LIVE</div>
-        <div style={{ overflow: "hidden", flex: 1 }}>
-          <div style={{ display: "flex", animation: "ticker 65s linear infinite", width: "max-content" }}>
-            {[...TICKER_DATA, ...TICKER_DATA].map((t, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, padding: "0 20px", borderRight: "1px solid rgba(255,255,255,0.04)", whiteSpace: "nowrap" }}>
-                <span style={{ fontSize: 11 }}>{t.flag}</span>
-                <Mono color={t.urgent ? "#C0392B" : "rgba(255,255,255,0.5)"} size={8.5}>{t.city}</Mono>
-                <Mono color="rgba(255,255,255,0.15)" size={8}>--</Mono>
-                <Mono color={t.urgent ? "rgba(192,57,43,0.7)" : "rgba(255,255,255,0.28)"} size={8.5}>{t.msg}</Mono>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 

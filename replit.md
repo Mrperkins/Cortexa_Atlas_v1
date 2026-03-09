@@ -41,7 +41,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | `/annotate/:id` | Image Annotator | Canvas with modality-specific backgrounds, click-to-place markers, AI findings overlay |
 | `/case-studies` | Case Study Library | Filter pills, card layout with diagnostic pivot, detail view with hero card |
 | `/profile` | User Profile | Personal dashboard: header with tier/reputation, stats grid, contribution tabs, activity feed, achievements, points breakdown, tier ladder |
-| `/sourcer` | PubMed Case Sourcer | Full-width desktop admin tool: search PubMed, extract cases via Claude AI, import to MemStorage. Renders outside 480px mobile container. |
+| `/sourcer` | Case Sourcer | Full-width desktop admin tool: search PubMed or Europe PMC (toggle selector), extract cases via Claude AI, import to PostgreSQL. Renders outside 480px mobile container. |
 
 ## API Endpoints
 | Method | Path | Description |
@@ -62,6 +62,8 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | GET | `/api/profile` | Current user profile with stats, contributions, activity, achievements, points |
 | GET | `/api/sourcer/search` | Proxy PubMed search with query and maxResults params |
 | GET | `/api/sourcer/abstract/:pmid` | Fetch abstract text for a PubMed article |
+| GET | `/api/sourcer/europepmc/search` | Search Europe PMC for case reports |
+| GET | `/api/sourcer/europepmc/abstract/:source/:id` | Fetch abstract from Europe PMC |
 | POST | `/api/sourcer/extract` | Claude AI extraction of structured case data from article |
 | POST | `/api/sourcer/import` | Import extracted cases into PostgreSQL (max 20 per batch) |
 
@@ -69,11 +71,11 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - `shared/schema.ts` — Types and Zod schemas (Case, Alert, CaseStudy, Clinician, etc.)
 - `server/db.ts` — Drizzle + pg pool connection using DATABASE_URL
 - `server/storage.ts` — DatabaseStorage with async IStorage interface, seed data, and all CRUD methods
-- `server/routes.ts` — 18 async API routes with Claude AI integration (includes 4 sourcer routes)
+- `server/routes.ts` — 20+ async API routes with Claude AI integration (includes 6 sourcer routes: PubMed + Europe PMC)
 - `client/src/App.tsx` — Router with SVG bottom navigation (hides on form screens). Dashboard and Sourcer bypass 480px container for full-width rendering.
 - `client/src/lib/constants.ts` — Brand colors, fonts, tier system
 - `client/src/components/syndex-ui.tsx` — Shared UI components (Dot, Pill, Avatar, TierBadge, SyndexLogo, SectionLabel, Spinner)
-- `client/src/pages/case-sourcer.tsx` — PubMed Case Sourcer admin tool (full-width desktop)
+- `client/src/pages/case-sourcer.tsx` — Case Sourcer admin tool with PubMed/Europe PMC source toggle (full-width desktop)
 - `client/src/index.css` — Syndex-themed CSS variables + dashboard responsive classes (.syndex-shell, .syndex-hero, .syndex-hero-map, .syndex-hero-cases, .syndex-below, .syndex-grid-2) + keyframe animations (pulseRing, pulseDot, ticker, breathe, arcIn, nodeIn)
 
 ## Design Constraints
