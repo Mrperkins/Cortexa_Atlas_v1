@@ -755,6 +755,32 @@ export default function Dashboard() {
   const { data: specialists = [] } = useQuery<Clinician[]>({ queryKey: ["/api/specialists"] });
   const { data: aggStats } = useQuery<{ totalCases: number; countries: number; specialties: number; journals: number; sources: number; resolved: number; open: number }>({ queryKey: ["/api/stats/aggregate"], refetchInterval: 30000 });
   const [showAbout, setShowAbout] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [showInstall, setShowInstall] = useState(false);
+
+  useEffect(() => {
+    if (localStorage.getItem("syndex-pwa-dismissed")) return;
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+      setShowInstall(true);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setShowInstall(false);
+    setInstallPrompt(null);
+  };
+
+  const dismissInstall = () => {
+    setShowInstall(false);
+    localStorage.setItem("syndex-pwa-dismissed", "1");
+  };
 
   const caseIdsSet = useMemo(() => new Set(cases.map(c => c.id)), [cases]);
   const alertedCaseIds = useMemo(() => new Set(alerts.map(a => a.caseId)), [alerts]);
@@ -895,6 +921,29 @@ export default function Dashboard() {
           }}>SC</button>
         </div>
       </nav>
+
+      {showInstall && (
+        <div data-testid="pwa-install-banner" style={{
+          background: `linear-gradient(135deg, ${G.navy} 0%, #0F2038 100%)`,
+          padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between",
+          borderBottom: `1px solid ${G.teal}30`,
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 2v10m0 0l-3-3m3 3l3-3M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke={G.teal} strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span style={{ fontFamily: G.mono, fontSize: 9, color: "rgba(255,255,255,0.75)", letterSpacing: "0.06em" }}>INSTALL SYNDEX FOR OFFLINE ACCESS</span>
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button data-testid="button-install-app" onClick={handleInstall} style={{
+              background: G.teal, border: "none", borderRadius: 5, padding: "5px 12px",
+              fontFamily: G.mono, fontSize: 8, fontWeight: 700, color: "white", letterSpacing: "0.08em", cursor: "pointer",
+            }}>INSTALL</button>
+            <button data-testid="button-dismiss-install" onClick={dismissInstall} style={{
+              background: "transparent", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 5, padding: "5px 8px",
+              fontFamily: G.mono, fontSize: 8, color: "rgba(255,255,255,0.4)", cursor: "pointer",
+            }}>DISMISS</button>
+          </div>
+        </div>
+      )}
 
       <div className="syndex-hero">
         <div className="syndex-hero-map" style={{ position: "relative" }}>

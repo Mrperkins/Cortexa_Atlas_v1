@@ -106,6 +106,13 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - **Continuous loop**: Runs on startup (10s delay), targets 1500+ cases, switches to maintenance mode after target reached. Regular ingestion continues every 10 min.
 - **KV store**: `kv_store` table (key varchar PK, value text) for persistent state (bulkQueryIndex, etc.)
 
+## PWA
+- **Manifest**: `client/public/manifest.json` — standalone display, portrait orientation, navy theme
+- **Service Worker**: `client/public/sw.js` — cache-first for static assets, network-first for API calls with offline fallback
+- **Icons**: icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png (generated from favicon via sharp)
+- **Install prompt**: Dashboard shows branded install banner when `beforeinstallprompt` fires; dismissable with localStorage persistence
+- **Registration**: Service worker registered in `client/src/main.tsx` on window load
+
 ## Dependencies
 - `@anthropic-ai/sdk` — Claude AI
 - `drizzle-orm` + `drizzle-zod` — ORM and schema validation
