@@ -125,9 +125,9 @@ function DDxResult({ result, loading, onOpenCase }: { result: DDxResultData | nu
       )}
 
       {result.pivot && (
-        <div data-testid="ddx-pivot" style={{ background: G.navy, borderRadius: 12, padding: "14px 16px" }}>
-          <Label color="rgba(255,255,255,0.35)">WHAT WOULD CRACK THIS CASE</Label>
-          <div style={{ fontSize: 14, color: "#fff", lineHeight: 1.7, fontStyle: "italic", fontFamily: G.serif }}>{result.pivot}</div>
+        <div data-testid="ddx-pivot" style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, padding: "14px 16px" }}>
+          <Label color={G.muted}>WHAT WOULD CRACK THIS CASE</Label>
+          <div style={{ fontSize: 14, color: G.text, lineHeight: 1.7, fontStyle: "italic", fontFamily: G.serif }}>{result.pivot}</div>
         </div>
       )}
 
