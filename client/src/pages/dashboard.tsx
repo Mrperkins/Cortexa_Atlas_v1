@@ -483,7 +483,7 @@ function OutbreakAlertDrawer({ alert, onClose }: { alert: OutbreakAlert; onClose
 
 function CasesList({ onOpenSpotlight, cases, alerts }: { onOpenSpotlight: (c: Case) => void; cases: Case[]; alerts: Alert[] }) {
   const [, navigate] = useLocation();
-    const unresolvedCases = cases.filter(c => !c.resolved).slice(0, 8);
+    const unresolvedCases = cases.filter(c => !c.resolved).slice(0, 15);
     const matchAlertMap = new Map(alerts.filter(a => a.type === "match" && a.conf).map(a => [a.caseId, a]));
   return (
     <div style={{ height: "100%", overflowY: "auto", background: G.bg }}>

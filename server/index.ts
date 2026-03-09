@@ -306,7 +306,24 @@ async function runWHOIngestion() {
   await storage.computeTrendingVectors().catch(e => console.error("[vectors] startup error:", e));
   await storage.refreshSpecialistDynamics().catch(e => console.error("[specialists] startup error:", e));
 
-  setTimeout(() => runIngestionCycle().catch(console.error), 30000);
+  async function initialIngestionBurst() {
+    const cases = await storage.getAllCases();
+    if (cases.length < 30) {
+      console.log(`[auto-ingest] Low case count (${cases.length}), running initial burst...`);
+      for (let i = 0; i < 6; i++) {
+        await runIngestionCycle().catch(e => console.error("[auto-ingest] burst error:", e));
+        await new Promise(r => setTimeout(r, 5000));
+      }
+      await runWHOIngestion().catch(e => console.error("[auto-ingest] WHO burst error:", e));
+      const { generateCaseAlerts } = await import("./matching");
+      await generateCaseAlerts().catch(console.error);
+      await storage.computeTrendingVectors().catch(console.error);
+      await storage.refreshSpecialistDynamics().catch(console.error);
+      broadcastEvent("stats:update");
+      console.log("[auto-ingest] Initial burst complete");
+    }
+  }
+  setTimeout(() => initialIngestionBurst().catch(console.error), 15000);
   setInterval(() => runIngestionCycle().catch(console.error), 10 * 60 * 1000);
   setInterval(() => runWHOIngestion().catch(console.error), 30 * 60 * 1000);
 
