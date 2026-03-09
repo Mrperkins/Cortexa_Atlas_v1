@@ -33,8 +33,8 @@ export default function Archive() {
             CASE STUDIES →
           </button>
         </div>
-        <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>
-          14,202 cases -- 89 countries -- 71% resolution
+        <div data-testid="text-archive-stats" style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>
+          {cases.length.toLocaleString()} cases -- {new Set(cases.map(c => c.country)).size} countries -- {cases.length > 0 ? Math.round((cases.filter(c => c.resolved).length / cases.length) * 100) : 0}% resolution
         </div>
       </div>
 

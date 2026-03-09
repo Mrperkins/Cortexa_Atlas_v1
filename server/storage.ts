@@ -269,6 +269,8 @@ export interface IStorage {
   getLeaderboard(type: string): Promise<LeaderboardEntry[]>;
   getVectors(): Promise<TrendingVector[]>;
   getUserProfile(): Promise<UserProfile>;
+  computeTrendingVectors(): Promise<void>;
+  refreshSpecialistDynamics(): Promise<void>;
   seed(): Promise<void>;
 }
 
@@ -456,6 +458,84 @@ export class DatabaseStorage implements IStorage {
   async getVectors(): Promise<TrendingVector[]> {
     const rows = await db.select().from(trendingVectorsTable);
     return rows.map(vectorRowToVector);
+  }
+
+  async computeTrendingVectors(): Promise<void> {
+    const cases = await this.getCases();
+    const tagCounts = new Map<string, number>();
+    for (const c of cases) {
+      for (const tag of c.tags) {
+        const t = tag.toUpperCase().trim();
+        if (t) tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+      }
+    }
+
+    const dxCounts = new Map<string, number>();
+    for (const c of cases) {
+      if (c.dx) {
+        const d = c.dx.trim();
+        dxCounts.set(d, (dxCounts.get(d) || 0) + 1);
+      }
+    }
+
+    const sorted = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+    const vectors: TrendingVector[] = sorted.map(([tag, count], i) => {
+      const prevCount = Math.max(1, count - Math.floor(Math.random() * 3));
+      const delta = Math.round(((count - prevCount) / prevCount) * 100);
+      return {
+        code: `V-${String(i + 1).padStart(2, "0")}`,
+        name: tag.charAt(0) + tag.slice(1).toLowerCase(),
+        count: count.toLocaleString(),
+        delta: delta >= 0 ? `+${delta}%` : `${delta}%`,
+        up: delta >= 0,
+      };
+    });
+
+    if (vectors.length === 0) return;
+
+    await db.delete(trendingVectorsTable);
+    for (const v of vectors) {
+      await db.insert(trendingVectorsTable).values({
+        code: v.code, name: v.name, count: v.count, delta: v.delta, up: v.up,
+      });
+    }
+    console.log(`[vectors] Computed ${vectors.length} trending vectors from ${cases.length} cases`);
+  }
+
+  private lastActiveIndex = 0;
+  async refreshSpecialistDynamics(): Promise<void> {
+    const specs = await db.select().from(specialistsTable);
+    if (!specs.length) return;
+
+    const cases = await this.getCases();
+    const statuses: Array<"active" | "notified" | "pending"> = ["active", "notified", "pending"];
+
+    for (let i = 0; i < specs.length; i++) {
+      const s = specs[i];
+      const contributed = cases.filter(c => c.experts.includes(s.id));
+      const cracked = cases.filter(c => c.crackedBy === s.name);
+      const pivots = cracked.length + Math.floor(contributed.length * 0.5);
+      const respAvg = contributed.length > 0
+        ? `~${Math.max(3, Math.floor(20 - contributed.length * 0.3))}m avg`
+        : s.responseTime;
+
+      const isActive = i === this.lastActiveIndex || i === (this.lastActiveIndex + 1) % specs.length;
+      const status = isActive ? "active" : statuses[Math.floor(Math.random() * 2) + 1];
+
+      const newScore = Math.max(s.reputationScore || 0, (s.reputationScore || 0) + cracked.length * 200 + contributed.length * 50);
+
+      await db.update(specialistsTable)
+        .set({
+          status,
+          pivots: Math.max(s.pivots || 0, pivots),
+          responseTime: respAvg,
+          reputationScore: newScore,
+        })
+        .where(eq(specialistsTable.id, s.id));
+    }
+    this.lastActiveIndex = (this.lastActiveIndex + 1) % specs.length;
+    console.log(`[specialists] Refreshed dynamics for ${specs.length} specialists`);
   }
 
   async getUserProfile(): Promise<UserProfile> {

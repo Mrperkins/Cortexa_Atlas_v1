@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import type { Case, Alert, TrendingVector, Clinician } from "@shared/schema";
 import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Line, Graticule } from "react-simple-maps";
+import { useSSE } from "@/hooks/use-sse";
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
@@ -216,7 +217,7 @@ const GeoBackground = memo(function GeoBackground() {
   );
 });
 
-function WorldMap({ onSelect, selected, nodes, arcs }: { onSelect: (node: MapNode | null) => void; selected: string | null; nodes: MapNode[]; arcs: MapArc[] }) {
+function WorldMap({ onSelect, onDoubleClick, selected, nodes, arcs }: { onSelect: (node: MapNode | null) => void; onDoubleClick: (node: MapNode) => void; selected: string | null; nodes: MapNode[]; arcs: MapArc[] }) {
   const [ready, setReady] = useState(false);
   useEffect(() => { const t = setTimeout(() => setReady(true), 300); return () => clearTimeout(t); }, []);
 
@@ -254,7 +255,7 @@ function WorldMap({ onSelect, selected, nodes, arcs }: { onSelect: (node: MapNod
               const r = n.hasAlert && !n.resolved ? 7.5 : 5.5;
               return (
                 <Marker key={n.id} coordinates={[n.lng, n.lat]}>
-                  <g data-testid={`map-node-${n.id}`} onClick={() => onSelect(isSel ? null : n)} style={{ cursor: "pointer" }}>
+                  <g data-testid={`map-node-${n.id}`} onClick={() => onSelect(isSel ? null : n)} onDoubleClick={(e) => { e.stopPropagation(); onDoubleClick(n); }} style={{ cursor: "pointer" }}>
                     {n.hasAlert && !n.resolved && (
                       <circle r={r + 8} fill={color} opacity="0.06" style={{ animation: `pulseRing 2.5s ${i * 0.25}s infinite` }} />
                     )}
@@ -298,7 +299,7 @@ function WorldMap({ onSelect, selected, nodes, arcs }: { onSelect: (node: MapNod
   );
 }
 
-function NodeCard({ node, onClose }: { node: MapNode; onClose: () => void }) {
+function NodeCard({ node, onClose, onViewCase }: { node: MapNode; onClose: () => void; onViewCase: (id: string) => void }) {
   const color = node.resolved ? G.teal : node.hasAlert ? "#C0392B" : G.amber;
   return (
     <div data-testid={`node-card-${node.id}`} style={{
@@ -306,17 +307,25 @@ function NodeCard({ node, onClose }: { node: MapNode; onClose: () => void }) {
       background: "rgba(10,22,40,0.95)", backdropFilter: "blur(8px)",
       border: `1px solid ${color}30`, borderLeft: `3px solid ${color}`,
       borderRadius: 10, padding: "11px 13px", animation: "slideUp 0.18s ease",
-    }}>
+      cursor: "pointer",
+    }} onClick={() => onViewCase(node.id)}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <Mono color={G.teal} size={9} spacing="0.07em">{node.id}</Mono>
           <span>{node.flag}</span>
           <Mono color="rgba(255,255,255,0.3)" size={8}>{node.city}</Mono>
         </div>
-        <button data-testid="button-close-node-card" onClick={onClose} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.3)", cursor: "pointer", fontSize: 15, lineHeight: 1 }}>x</button>
+        <button data-testid="button-close-node-card" onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.3)", cursor: "pointer", fontSize: 15, lineHeight: 1 }}>x</button>
       </div>
       <div style={{ fontFamily: G.serif, fontSize: 15, fontStyle: "italic", color: "#fff", lineHeight: 1.4, marginBottom: 5 }}>{node.dx}</div>
-      <Mono color={color} size={8}>{node.resolved ? "\u2713 RESOLVED" : "OPEN"}{node.hasAlert && !node.resolved ? " -- ALERT ACTIVE" : ""}</Mono>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <Mono color={color} size={8}>{node.resolved ? "\u2713 RESOLVED" : "OPEN"}{node.hasAlert && !node.resolved ? " -- ALERT ACTIVE" : ""}</Mono>
+      </div>
+      <button data-testid={`button-view-case-${node.id}`} onClick={(e) => { e.stopPropagation(); onViewCase(node.id); }} style={{
+        width: "100%", marginTop: 8, background: G.teal, border: "none", color: "#fff",
+        borderRadius: 6, padding: "7px 0", fontFamily: G.mono, fontSize: 8, fontWeight: 700,
+        letterSpacing: "0.12em", cursor: "pointer",
+      }}>VIEW CASE</button>
     </div>
   );
 }
@@ -599,8 +608,14 @@ export default function Dashboard() {
 
       <div className="syndex-hero">
         <div className="syndex-hero-map" style={{ position: "relative" }}>
-          <WorldMap onSelect={setSelected} selected={selected?.id ?? null} nodes={mapNodes} arcs={mapArcs} />
-          {selected && <NodeCard node={selected} onClose={() => setSelected(null)} />}
+          <WorldMap onSelect={setSelected} onDoubleClick={(node) => {
+            const c = cases.find(cs => cs.id === node.id);
+            if (c) { setSpotlight(c); setSelected(null); }
+          }} selected={selected?.id ?? null} nodes={mapNodes} arcs={mapArcs} />
+          {selected && <NodeCard node={selected} onClose={() => setSelected(null)} onViewCase={(id) => {
+            const c = cases.find(cs => cs.id === id);
+            if (c) { setSpotlight(c); setSelected(null); }
+          }} />}
         </div>
         <div className="syndex-hero-cases">
           <CasesList onOpenSpotlight={setSpotlight} cases={cases} alerts={alerts} />

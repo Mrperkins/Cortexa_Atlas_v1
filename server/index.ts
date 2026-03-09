@@ -1,8 +1,9 @@
 import express, { type Request, Response, NextFunction } from "express";
-import { registerRoutes } from "./routes";
+import { registerRoutes, broadcastEvent, searchPubMed, searchEuropePMC, searchOpenAlex, searchCrossRef, searchWHO, callClaude, EXTRACTION_SYSTEM_PROMPT } from "./routes";
 import { storage } from "./storage";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import type { Case, CaseStudy } from "@shared/schema";
 
 const app = express();
 const httpServer = createServer(app);
@@ -60,12 +61,254 @@ app.use((req, res, next) => {
   next();
 });
 
+const INGESTION_SPECIALTIES = [
+  "Neurology", "Infectious Disease", "Rare Disease", "Cardiology",
+  "Oncology", "Rheumatology", "Pulmonology", "Haematology",
+  "Dermatology", "Paediatrics", "Tropical Medicine", "Genetics",
+];
+const usedQueries = new Set<string>();
+let ingestionIndex = 0;
+
+async function extractAndImportArticle(article: any, specialty: string): Promise<string | null> {
+  try {
+    const caseId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
+    const existing = await storage.getCase(caseId);
+    if (existing) return null;
+
+    const prompt = `Extract this case report into Syndex format JSON.
+
+ARTICLE:
+Title: ${article.title}
+Authors: ${article.authors || "Unknown"}
+Journal: ${article.journal || "Unknown"} (${article.pubDate || "Unknown"})
+Abstract: ${article.abstract || "(abstract not available -- infer from title)"}
+
+TARGET SPECIALTY: ${specialty}
+
+Return ONLY this JSON structure (no markdown):
+{
+  "id": "${caseId}",
+  "title": "string -- clean descriptive title",
+  "symptoms": "Symptom 1, Symptom 2, Symptom 3",
+  "tags": ["TAG1", "TAG2"],
+  "specialty": "${specialty}",
+  "loc": "City, Country (from case, not authors institution)",
+  "country": "Country name",
+  "flag": "XX (2-letter ISO country code)",
+  "resolved": true,
+  "dx": "Final confirmed diagnosis",
+  "cracked": "The SPECIFIC test or finding that confirmed diagnosis",
+  "crackedBy": "Dr. [First Author Last Name]",
+  "crackedBySpec": "${specialty}",
+  "diagnosisTime": null,
+  "keyMarker": "Key lab/imaging finding",
+  "response": "Treatment that worked",
+  "outcome": "Full recovery | Significant improvement | Partial improvement | Stabilised | Deceased",
+  "presentation": "2-3 sentence clinical narrative",
+  "differential": [
+    {"num": "01", "name": "First diagnosis", "status": "ruled-out"},
+    {"num": "02", "name": "Second diagnosis", "status": "ruled-out"},
+    {"num": "03", "name": "Final diagnosis", "status": "final"}
+  ],
+  "pearl": "One actionable clinical teaching point",
+  "treatment": "Full treatment plan",
+  "pivot": "Same as cracked",
+  "emoji": "XX (2-letter specialty abbreviation)"
+}`;
+
+    const reply = await callClaude(
+      [{ role: "user", content: prompt }],
+      EXTRACTION_SYSTEM_PROMPT,
+      1200,
+    );
+    const clean = reply.replace(/```json|```/g, "").trim();
+    const parsed = JSON.parse(clean);
+
+    const newCase: Case = {
+      id: parsed.id || caseId,
+      flag: parsed.flag || "XX",
+      loc: parsed.loc || "Unknown",
+      country: parsed.country || "Unknown",
+      symptoms: typeof parsed.symptoms === "string" ? parsed.symptoms : (parsed.symptoms || []).join(", "),
+      tags: parsed.tags || [],
+      resolved: parsed.resolved ?? true,
+      dx: parsed.dx || null,
+      cracked: parsed.cracked || null,
+      crackedBy: parsed.crackedBy || null,
+      crackedBySpec: parsed.crackedBySpec || null,
+      diagnosisTime: parsed.diagnosisTime || null,
+      dxDate: parsed.date || null,
+      keyMarker: parsed.keyMarker || null,
+      response: parsed.response || null,
+      differential: parsed.differential || [],
+      presentation: parsed.presentation || null,
+      pearl: parsed.pearl || null,
+      treatment: parsed.treatment || null,
+      outcome: parsed.outcome || null,
+      followUp: null,
+      experts: [],
+      timeline: [
+        { label: "Published", time: article.pubDate || "Imported", done: true },
+        { label: "Auto-imported to Syndex", time: new Date().toLocaleDateString(), done: true },
+      ],
+      source: article.source || "PubMed",
+      pmid: article.pmid || null,
+      sourceUrl: article.url || null,
+      sourceAuthors: article.authors || null,
+      sourceJournal: article.journal || null,
+      sourcePubDate: article.pubDate || null,
+    };
+
+    await storage.addCase(newCase);
+
+    if (parsed.resolved && parsed.pivot) {
+      const study: CaseStudy = {
+        id: `CS-${Math.floor(1000 + Math.random() * 9000)}`,
+        flag: newCase.flag,
+        loc: newCase.loc,
+        specialty: parsed.specialty || specialty,
+        title: parsed.title || newCase.symptoms,
+        pivot: parsed.pivot || parsed.cracked || "",
+        author: parsed.crackedBy || "Unknown",
+        authorSpec: parsed.crackedBySpec || specialty,
+        date: article.pubDate || new Date().toLocaleDateString(),
+        emoji: parsed.emoji || "CS",
+        tags: parsed.tags || [],
+        source: article.source || "PubMed",
+        pmid: article.pmid,
+        sourceUrl: article.url,
+      };
+      await storage.addCaseStudy(study);
+    }
+
+    return newCase.id;
+  } catch (e: any) {
+    console.error(`[auto-ingest] Extraction failed for "${article.title?.slice(0, 50)}": ${e.message}`);
+    return null;
+  }
+}
+
+async function runIngestionCycle() {
+  const specialty = INGESTION_SPECIALTIES[ingestionIndex % INGESTION_SPECIALTIES.length];
+  ingestionIndex++;
+  const query = `${specialty} case report clinical`;
+
+  if (usedQueries.has(query)) {
+    console.log(`[auto-ingest] Skipping already-used query: ${query}`);
+    return;
+  }
+  usedQueries.add(query);
+
+  console.log(`[auto-ingest] Starting cycle for: ${specialty}`);
+
+  try {
+    const sources = [
+      { name: "PubMed", fn: () => searchPubMed(query, 3) },
+      { name: "Europe PMC", fn: () => searchEuropePMC(query, 3) },
+      { name: "OpenAlex", fn: () => searchOpenAlex(query, 2) },
+      { name: "CrossRef", fn: () => searchCrossRef(query, 2) },
+    ];
+
+    const allArticles: any[] = [];
+    const seenTitles = new Set<string>();
+
+    for (const src of sources) {
+      try {
+        const articles = await src.fn();
+        for (const a of articles) {
+          const normTitle = (a.title || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 80);
+          if (normTitle && seenTitles.has(normTitle)) continue;
+          if (normTitle) seenTitles.add(normTitle);
+          allArticles.push(a);
+        }
+        await new Promise(r => setTimeout(r, 800));
+      } catch (e) {
+        console.error(`[auto-ingest] ${src.name} failed:`, e);
+      }
+    }
+
+    console.log(`[auto-ingest] Found ${allArticles.length} unique articles for ${specialty}`);
+
+    const toProcess = allArticles.slice(0, 3);
+    let imported = 0;
+    for (const article of toProcess) {
+      const id = await extractAndImportArticle(article, specialty);
+      if (id) {
+        imported++;
+        broadcastEvent("case:new", { id });
+        console.log(`[auto-ingest] Imported case ${id}`);
+      }
+      await new Promise(r => setTimeout(r, 1500));
+    }
+
+    if (imported > 0) {
+      const { generateCaseAlerts } = await import("./matching");
+      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      broadcastEvent("alert:new");
+
+      await storage.computeTrendingVectors();
+      broadcastEvent("stats:update");
+
+      await storage.refreshSpecialistDynamics();
+      broadcastEvent("stats:update");
+    }
+
+    console.log(`[auto-ingest] Cycle complete: ${imported} new cases from ${specialty}`);
+  } catch (e) {
+    console.error("[auto-ingest] Cycle error:", e);
+  }
+}
+
+async function runWHOIngestion() {
+  console.log("[auto-ingest] Pulling WHO DON outbreak reports...");
+  try {
+    const whoTerms = ["outbreak", "disease", "infection", "epidemic"];
+    const term = whoTerms[Math.floor(Math.random() * whoTerms.length)];
+    const articles = await searchWHO(term, 5);
+    console.log(`[auto-ingest] WHO DON returned ${articles.length} reports`);
+
+    let imported = 0;
+    for (const article of articles.slice(0, 2)) {
+      const id = await extractAndImportArticle(article, "Infectious Disease");
+      if (id) {
+        imported++;
+        broadcastEvent("case:new", { id });
+        console.log(`[auto-ingest] Imported WHO case ${id}`);
+      }
+      await new Promise(r => setTimeout(r, 1500));
+    }
+
+    if (imported > 0) {
+      const { generateCaseAlerts } = await import("./matching");
+      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      broadcastEvent("alert:new");
+    }
+    console.log(`[auto-ingest] WHO cycle complete: ${imported} new cases`);
+  } catch (e) {
+    console.error("[auto-ingest] WHO cycle error:", e);
+  }
+}
+
 (async () => {
   await storage.seed();
   await registerRoutes(httpServer, app);
 
   const { generateCaseAlerts } = await import("./matching");
   generateCaseAlerts().catch(e => console.error("[matching] startup error:", e));
+
+  await storage.computeTrendingVectors().catch(e => console.error("[vectors] startup error:", e));
+  await storage.refreshSpecialistDynamics().catch(e => console.error("[specialists] startup error:", e));
+
+  setTimeout(() => runIngestionCycle().catch(console.error), 30000);
+  setInterval(() => runIngestionCycle().catch(console.error), 10 * 60 * 1000);
+  setInterval(() => runWHOIngestion().catch(console.error), 30 * 60 * 1000);
+
+  setInterval(async () => {
+    try {
+      await storage.refreshSpecialistDynamics();
+      broadcastEvent("stats:update");
+    } catch (e) { console.error("[specialists] refresh error:", e); }
+  }, 5 * 60 * 1000);
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

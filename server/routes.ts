@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Response } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema } from "@shared/schema";
@@ -6,12 +6,143 @@ import type { Case, CaseStudy } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateCaseAlerts } from "./matching";
 
+const sseClients = new Set<Response>();
+
+export function broadcastEvent(type: string, data?: any) {
+  const payload = `data: ${JSON.stringify({ type, ...(data || {}) })}\n\n`;
+  for (const client of sseClients) {
+    try { client.write(payload); } catch { sseClients.delete(client); }
+  }
+}
+
+export async function searchPubMed(query: string, maxResults: number) {
+  const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+  const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(searchTerm)}&retmax=${maxResults}&retmode=json&sort=relevance`;
+  const searchRes = await fetch(searchUrl);
+  if (!searchRes.ok) return [];
+  const searchData = await searchRes.json() as any;
+  const ids: string[] = searchData.esearchresult?.idlist || [];
+  if (!ids.length) return [];
+  const summaryUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`;
+  const summaryRes = await fetch(summaryUrl);
+  if (!summaryRes.ok) return [];
+  const summaryData = await summaryRes.json() as any;
+  const result = summaryData.result || {};
+  return ids.map(id => {
+    const r = result[id];
+    if (!r) return null;
+    return { pmid: id, source: "PubMed", title: r.title || "", authors: r.authors?.map((a: any) => a.name).slice(0, 3).join(", ") || "", journal: r.fulljournalname || r.source || "", pubDate: r.pubdate || "", url: `https://pubmed.ncbi.nlm.nih.gov/${id}/` };
+  }).filter(Boolean);
+}
+
+export async function searchEuropePMC(query: string, maxResults: number) {
+  const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+  const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(searchTerm)}&format=json&pageSize=${maxResults}&resultType=core`;
+  const searchRes = await fetch(url);
+  if (!searchRes.ok) return [];
+  const data = await searchRes.json() as any;
+  return (data.resultList?.result || []).map((r: any) => ({
+    pmid: r.pmid || r.id || "", pmcid: r.pmcid || "", source: "Europe PMC", epSource: r.source || "MED",
+    title: r.title || "", authors: r.authorString?.split(",").slice(0, 3).join(",") || "", journal: r.journalTitle || "",
+    pubDate: r.firstPublicationDate || r.pubYear || "",
+    url: r.pmcid ? `https://europepmc.org/article/PMC/${r.pmcid}` : r.pmid ? `https://europepmc.org/article/MED/${r.pmid}` : `https://europepmc.org/article/${r.source}/${r.id}`,
+    abstract: r.abstractText || "",
+  }));
+}
+
+export async function searchOpenAlex(query: string, maxResults: number) {
+  const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+  const url = `https://api.openalex.org/works?search=${encodeURIComponent(searchTerm)}&filter=type:article&per_page=${maxResults}&sort=relevance_score:desc&mailto=syndex@example.com`;
+  const searchRes = await fetch(url);
+  if (!searchRes.ok) return [];
+  const data = await searchRes.json() as any;
+  return (data.results || []).map((r: any) => {
+    const doi = r.doi?.replace("https://doi.org/", "") || "";
+    const pmid = r.ids?.pmid?.replace("https://pubmed.ncbi.nlm.nih.gov/", "").replace("/", "") || "";
+    const authors = (r.authorships || []).slice(0, 3).map((a: any) => a.author?.display_name || "").filter(Boolean).join(", ");
+    let abstract = "";
+    if (r.abstract_inverted_index) {
+      const wordPos: [string, number][] = [];
+      for (const [word, positions] of Object.entries(r.abstract_inverted_index)) {
+        for (const pos of positions as number[]) wordPos.push([word, pos]);
+      }
+      wordPos.sort((a, b) => a[1] - b[1]);
+      abstract = wordPos.map(wp => wp[0]).join(" ").slice(0, 2000);
+    }
+    return { pmid: pmid || r.id?.replace("https://openalex.org/", "") || "", doi, source: "OpenAlex", title: r.title || "", authors, journal: r.primary_location?.source?.display_name || "", pubDate: r.publication_date || "", url: r.doi || r.id || "", abstract };
+  }).filter((a: any) => a.title);
+}
+
+export async function searchSemanticScholar(query: string, maxResults: number) {
+  const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+  const url = `https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(searchTerm)}&limit=${Math.min(maxResults, 20)}&fields=title,authors,abstract,externalIds,publicationDate,journal,url`;
+  const searchRes = await fetch(url);
+  if (!searchRes.ok) return [];
+  const data = await searchRes.json() as any;
+  return (data.data || []).map((r: any) => {
+    const pmid = r.externalIds?.PubMed || "";
+    const doi = r.externalIds?.DOI || "";
+    const authors = (r.authors || []).slice(0, 3).map((a: any) => a.name || "").filter(Boolean).join(", ");
+    return { pmid: pmid || r.paperId || "", doi, source: "Semantic Scholar", title: r.title || "", authors, journal: r.journal?.name || "", pubDate: r.publicationDate || "", url: r.url || (doi ? `https://doi.org/${doi}` : `https://www.semanticscholar.org/paper/${r.paperId}`), abstract: (r.abstract || "").slice(0, 2000) };
+  }).filter((a: any) => a.title);
+}
+
+export async function searchCrossRef(query: string, maxResults: number) {
+  const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
+  const url = `https://api.crossref.org/works?query=${encodeURIComponent(searchTerm)}&rows=${maxResults}&filter=type:journal-article&sort=relevance&order=desc&mailto=syndex@example.com`;
+  const searchRes = await fetch(url, { headers: { "User-Agent": "SyndexHealth/1.0 (mailto:syndex@example.com)" } });
+  if (!searchRes.ok) return [];
+  const data = await searchRes.json() as any;
+  return (data.message?.items || []).map((r: any) => {
+    const doi = r.DOI || "";
+    const title = Array.isArray(r.title) ? r.title[0] : (r.title || "");
+    const authors = (r.author || []).slice(0, 3).map((a: any) => `${a.given || ""} ${a.family || ""}`.trim()).filter(Boolean).join(", ");
+    const journal = Array.isArray(r["container-title"]) ? r["container-title"][0] : (r["container-title"] || "");
+    const dateParts = r.published?.["date-parts"]?.[0] || r.created?.["date-parts"]?.[0] || [];
+    const pubDate = dateParts.length ? dateParts.join("-") : "";
+    const abstract = (r.abstract || "").replace(/<[^>]*>/g, "").slice(0, 2000);
+    return { pmid: doi || "", doi, source: "CrossRef", title, authors, journal, pubDate, url: r.URL || (doi ? `https://doi.org/${doi}` : ""), abstract };
+  }).filter((a: any) => a.title);
+}
+
+export async function searchWHO(query: string, maxResults: number) {
+  const apiUrl = `https://www.who.int/api/hubs/diseaseoutbreaknews?$orderby=PublicationDate%20desc&$top=50&$select=Title,Summary,Overview,PublicationDate,UrlName,ItemDefaultUrl`;
+  const apiRes = await fetch(apiUrl);
+  if (!apiRes.ok) return [];
+  const data = await apiRes.json() as any;
+  const items: any[] = data.value || [];
+  const terms = query.toLowerCase().split(/\s+/);
+  return items.filter((item: any) => {
+    const text = `${item.Title || ""} ${(item.Summary || "").replace(/<[^>]*>/g, "")} ${(item.Overview || "").replace(/<[^>]*>/g, "")}`.toLowerCase();
+    return terms.some(t => text.includes(t));
+  }).slice(0, maxResults).map((item: any, i: number) => {
+    const summary = (item.Summary || item.Overview || "").replace(/<[^>]*>/g, "").trim();
+    return { pmid: `WHO-DON-${item.UrlName || Date.now()}-${i}`, source: "WHO DON", title: (item.Title || "").trim(), authors: "World Health Organization", journal: "WHO Disease Outbreak News", pubDate: item.PublicationDate || "", url: item.ItemDefaultUrl ? `https://www.who.int${item.ItemDefaultUrl}` : `https://www.who.int/emergencies/disease-outbreak-news`, abstract: summary.slice(0, 2000) };
+  });
+}
+
+export const EXTRACTION_SYSTEM_PROMPT = `You are a clinical case extraction AI for the Syndex Health platform -- a global clinical intelligence network.
+
+Extract structured data from medical case reports to populate the Syndex case database.
+
+CRITICAL RULES:
+
+1. Return ONLY valid JSON -- no markdown, no preamble, no explanation
+2. Be clinically precise -- use exact medical terminology
+3. The "cracked" field is THE MOST IMPORTANT FIELD -- it must describe the specific test, finding, or clinical insight that confirmed the diagnosis. It should be a concrete sentence like "Serum ceruloplasmin <0.1 g/L ordered at 48h -- prompted by Kayser-Fleischer rings on slit-lamp" NOT a vague summary
+4. Differential items must be real diagnoses that were actually considered or ruled out
+5. Pearl must be a specific, actionable clinical teaching point
+6. If information is genuinely absent from the abstract, use null -- never fabricate clinical details
+7. Location should be the country/city mentioned in the case, not the authors' institution
+8. For "flag" use 2-letter ISO country code (e.g. "GB", "NG", "JP", "BR") -- NEVER use emoji flags
+9. For "emoji" use a 2-letter specialty abbreviation (e.g. "NR" for neuro, "ID" for infectious disease, "GN" for genetics, "RM" for rheumatology, "HM" for haematology, "ON" for oncology, "CD" for cardiology, "PD" for paediatrics, "PM" for pulmonology, "DM" for dermatology) -- NEVER use emoji characters`;
+
 const anthropic = new Anthropic({
   apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
 });
 
-async function callClaude(messages: { role: "user" | "assistant"; content: string }[], system: string, maxTokens = 1024): Promise<string> {
+export async function callClaude(messages: { role: "user" | "assistant"; content: string }[], system: string, maxTokens = 1024): Promise<string> {
   const response = await anthropic.messages.create({
     model: "claude-sonnet-4-6",
     max_tokens: maxTokens,
@@ -24,6 +155,19 @@ async function callClaude(messages: { role: "user" | "assistant"; content: strin
 }
 
 export async function registerRoutes(server: Server, app: Express): Promise<void> {
+  app.get("/api/events", (req, res) => {
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+    });
+    res.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
+    sseClients.add(res);
+    const keepAlive = setInterval(() => { try { res.write(": ping\n\n"); } catch { clearInterval(keepAlive); } }, 25000);
+    req.on("close", () => { clearInterval(keepAlive); sseClients.delete(res); });
+  });
+
   app.get("/api/cases", async (_req, res) => {
     res.json(await storage.getCases());
   });
@@ -65,6 +209,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       };
       await storage.addCase(newCase);
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      broadcastEvent("case:new", { id: newId });
       res.json({ id: newId, case: newCase });
     } catch (e: any) {
       res.status(400).json({ message: e.message });
@@ -108,6 +253,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       });
       if (!updated) return res.status(404).json({ message: "Case not found" });
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      broadcastEvent("case:resolved", { id: req.params.id });
       res.json(updated);
     } catch (e: any) {
       res.status(400).json({ message: e.message });
@@ -225,21 +371,7 @@ Return ONLY valid JSON in this format:
     }
   });
 
-  const EXTRACTION_SYSTEM = `You are a clinical case extraction AI for the Syndex Health platform -- a global clinical intelligence network.
-
-Extract structured data from medical case reports to populate the Syndex case database.
-
-CRITICAL RULES:
-
-1. Return ONLY valid JSON -- no markdown, no preamble, no explanation
-2. Be clinically precise -- use exact medical terminology
-3. The "cracked" field is THE MOST IMPORTANT FIELD -- it must describe the specific test, finding, or clinical insight that confirmed the diagnosis. It should be a concrete sentence like "Serum ceruloplasmin <0.1 g/L ordered at 48h -- prompted by Kayser-Fleischer rings on slit-lamp" NOT a vague summary
-4. Differential items must be real diagnoses that were actually considered or ruled out
-5. Pearl must be a specific, actionable clinical teaching point
-6. If information is genuinely absent from the abstract, use null -- never fabricate clinical details
-7. Location should be the country/city mentioned in the case, not the authors' institution
-8. For "flag" use 2-letter ISO country code (e.g. "GB", "NG", "JP", "BR") -- NEVER use emoji flags
-9. For "emoji" use a 2-letter specialty abbreviation (e.g. "NR" for neuro, "ID" for infectious disease, "GN" for genetics, "RM" for rheumatology, "HM" for haematology, "ON" for oncology, "CD" for cardiology, "PD" for paediatrics, "PM" for pulmonology, "DM" for dermatology) -- NEVER use emoji characters`;
+  const EXTRACTION_SYSTEM = EXTRACTION_SYSTEM_PROMPT;
 
   app.post("/api/sourcer/extract", async (req, res) => {
     try {
@@ -382,6 +514,7 @@ Return ONLY this JSON structure (no markdown):
       const allCases = await storage.getCases();
       const allStudies = await storage.getCaseStudies();
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      broadcastEvent("case:new", { count: imported.length });
       res.json({ imported, count: imported.length, totalCases: allCases.length, totalStudies: allStudies.length });
     } catch (e: any) {
       console.error("Import error:", e);
@@ -464,112 +597,6 @@ Return ONLY this JSON structure (no markdown):
       res.status(500).json({ message: "WHO DON search error" });
     }
   });
-
-  async function searchPubMed(query: string, maxResults: number) {
-    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
-    const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(searchTerm)}&retmax=${maxResults}&retmode=json&sort=relevance`;
-    const searchRes = await fetch(searchUrl);
-    if (!searchRes.ok) return [];
-    const searchData = await searchRes.json() as any;
-    const ids: string[] = searchData.esearchresult?.idlist || [];
-    if (!ids.length) return [];
-    const summaryUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(",")}&retmode=json`;
-    const summaryRes = await fetch(summaryUrl);
-    if (!summaryRes.ok) return [];
-    const summaryData = await summaryRes.json() as any;
-    const result = summaryData.result || {};
-    return ids.map(id => {
-      const r = result[id];
-      if (!r) return null;
-      return { pmid: id, source: "PubMed", title: r.title || "", authors: r.authors?.map((a: any) => a.name).slice(0, 3).join(", ") || "", journal: r.fulljournalname || r.source || "", pubDate: r.pubdate || "", url: `https://pubmed.ncbi.nlm.nih.gov/${id}/` };
-    }).filter(Boolean);
-  }
-
-  async function searchEuropePMC(query: string, maxResults: number) {
-    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
-    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(searchTerm)}&format=json&pageSize=${maxResults}&resultType=core`;
-    const searchRes = await fetch(url);
-    if (!searchRes.ok) return [];
-    const data = await searchRes.json() as any;
-    return (data.resultList?.result || []).map((r: any) => ({
-      pmid: r.pmid || r.id || "", pmcid: r.pmcid || "", source: "Europe PMC", epSource: r.source || "MED",
-      title: r.title || "", authors: r.authorString?.split(",").slice(0, 3).join(",") || "", journal: r.journalTitle || "",
-      pubDate: r.firstPublicationDate || r.pubYear || "",
-      url: r.pmcid ? `https://europepmc.org/article/PMC/${r.pmcid}` : r.pmid ? `https://europepmc.org/article/MED/${r.pmid}` : `https://europepmc.org/article/${r.source}/${r.id}`,
-      abstract: r.abstractText || "",
-    }));
-  }
-
-  async function searchOpenAlex(query: string, maxResults: number) {
-    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
-    const url = `https://api.openalex.org/works?search=${encodeURIComponent(searchTerm)}&filter=type:article&per_page=${maxResults}&sort=relevance_score:desc&mailto=syndex@example.com`;
-    const searchRes = await fetch(url);
-    if (!searchRes.ok) return [];
-    const data = await searchRes.json() as any;
-    return (data.results || []).map((r: any) => {
-      const doi = r.doi?.replace("https://doi.org/", "") || "";
-      const pmid = r.ids?.pmid?.replace("https://pubmed.ncbi.nlm.nih.gov/", "").replace("/", "") || "";
-      const authors = (r.authorships || []).slice(0, 3).map((a: any) => a.author?.display_name || "").filter(Boolean).join(", ");
-      let abstract = "";
-      if (r.abstract_inverted_index) {
-        const wordPos: [string, number][] = [];
-        for (const [word, positions] of Object.entries(r.abstract_inverted_index)) {
-          for (const pos of positions as number[]) wordPos.push([word, pos]);
-        }
-        wordPos.sort((a, b) => a[1] - b[1]);
-        abstract = wordPos.map(wp => wp[0]).join(" ").slice(0, 2000);
-      }
-      return { pmid: pmid || r.id?.replace("https://openalex.org/", "") || "", doi, source: "OpenAlex", title: r.title || "", authors, journal: r.primary_location?.source?.display_name || "", pubDate: r.publication_date || "", url: r.doi || r.id || "", abstract };
-    }).filter((a: any) => a.title);
-  }
-
-  async function searchSemanticScholar(query: string, maxResults: number) {
-    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
-    const url = `https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(searchTerm)}&limit=${Math.min(maxResults, 20)}&fields=title,authors,abstract,externalIds,publicationDate,journal,url`;
-    const searchRes = await fetch(url);
-    if (!searchRes.ok) return [];
-    const data = await searchRes.json() as any;
-    return (data.data || []).map((r: any) => {
-      const pmid = r.externalIds?.PubMed || "";
-      const doi = r.externalIds?.DOI || "";
-      const authors = (r.authors || []).slice(0, 3).map((a: any) => a.name || "").filter(Boolean).join(", ");
-      return { pmid: pmid || r.paperId || "", doi, source: "Semantic Scholar", title: r.title || "", authors, journal: r.journal?.name || "", pubDate: r.publicationDate || "", url: r.url || (doi ? `https://doi.org/${doi}` : `https://www.semanticscholar.org/paper/${r.paperId}`), abstract: (r.abstract || "").slice(0, 2000) };
-    }).filter((a: any) => a.title);
-  }
-
-  async function searchCrossRef(query: string, maxResults: number) {
-    const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
-    const url = `https://api.crossref.org/works?query=${encodeURIComponent(searchTerm)}&rows=${maxResults}&filter=type:journal-article&sort=relevance&order=desc&mailto=syndex@example.com`;
-    const searchRes = await fetch(url, { headers: { "User-Agent": "SyndexHealth/1.0 (mailto:syndex@example.com)" } });
-    if (!searchRes.ok) return [];
-    const data = await searchRes.json() as any;
-    return (data.message?.items || []).map((r: any) => {
-      const doi = r.DOI || "";
-      const title = Array.isArray(r.title) ? r.title[0] : (r.title || "");
-      const authors = (r.author || []).slice(0, 3).map((a: any) => `${a.given || ""} ${a.family || ""}`.trim()).filter(Boolean).join(", ");
-      const journal = Array.isArray(r["container-title"]) ? r["container-title"][0] : (r["container-title"] || "");
-      const dateParts = r.published?.["date-parts"]?.[0] || r.created?.["date-parts"]?.[0] || [];
-      const pubDate = dateParts.length ? dateParts.join("-") : "";
-      const abstract = (r.abstract || "").replace(/<[^>]*>/g, "").slice(0, 2000);
-      return { pmid: doi || "", doi, source: "CrossRef", title, authors, journal, pubDate, url: r.URL || (doi ? `https://doi.org/${doi}` : ""), abstract };
-    }).filter((a: any) => a.title);
-  }
-
-  async function searchWHO(query: string, maxResults: number) {
-    const apiUrl = `https://www.who.int/api/hubs/diseaseoutbreaknews?$orderby=PublicationDate%20desc&$top=50&$select=Title,Summary,Overview,PublicationDate,UrlName,ItemDefaultUrl`;
-    const apiRes = await fetch(apiUrl);
-    if (!apiRes.ok) return [];
-    const data = await apiRes.json() as any;
-    const items: any[] = data.value || [];
-    const terms = query.toLowerCase().split(/\s+/);
-    return items.filter((item: any) => {
-      const text = `${item.Title || ""} ${(item.Summary || "").replace(/<[^>]*>/g, "")} ${(item.Overview || "").replace(/<[^>]*>/g, "")}`.toLowerCase();
-      return terms.some(t => text.includes(t));
-    }).slice(0, maxResults).map((item: any, i: number) => {
-      const summary = (item.Summary || item.Overview || "").replace(/<[^>]*>/g, "").trim();
-      return { pmid: `WHO-DON-${item.UrlName || Date.now()}-${i}`, source: "WHO DON", title: (item.Title || "").trim(), authors: "World Health Organization", journal: "WHO Disease Outbreak News", pubDate: item.PublicationDate || "", url: item.ItemDefaultUrl ? `https://www.who.int${item.ItemDefaultUrl}` : `https://www.who.int/emergencies/disease-outbreak-news`, abstract: summary.slice(0, 2000) };
-    });
-  }
 
   app.post("/api/sourcer/bulk-pull", async (req, res) => {
     try {

@@ -1,0 +1,624 @@
+import { useState, useEffect } from “react”;
+
+const STYLES = `@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=Lato:wght@300;400;700;900&display=swap'); *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } :root { --bg:#F2EDE4; --paper:#EDE8DF; --navy:#0A1628; --navy2:#0D1E35; --teal:#0A7C6E; --teal-bg:rgba(10,124,110,0.11); --blue:#1B4F8A; --cyan:#2196A6; --gold:#C9943A; --amber:#D97706; --red:#C0392B; --green:#16a34a; --purple:#8B5CF6; --text:#1C1915; --text2:#5A544C; --muted:#9C9690; --border:rgba(28,25,21,0.09); --serif:'Instrument Serif',Georgia,serif; --mono:'DM Mono',monospace; --body:'Lato',sans-serif; } html,body{background:var(--bg);font-family:var(--body);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;} @keyframes pulseRing{0%{transform:scale(1);opacity:0.7}100%{transform:scale(3.5);opacity:0}} @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:0.45}} @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}} @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}} @keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}} @keyframes arcDraw{from{stroke-dashoffset:500;opacity:0}to{stroke-dashoffset:0;opacity:0.55}} @keyframes nodeIn{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}} ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.1);border-radius:2px}`;
+
+const SEV_COLOR  = { critical:”#C0392B”, high:”#D97706”, moderate:”#2196A6”, watch:”#0A7C6E” };
+const DCLS_COLOR = { viral:”#8B5CF6”, bacterial:”#D97706”, parasitic:”#16a34a”, prion:”#C0392B”, rare:”#2196A6”, unknown:”#9C9690” };
+
+const REGION_NORM = {
+“SE Asia”:“Asia”,“S. Asia”:“Asia”,“E. Asia”:“Asia”,“C. Asia”:“Asia”,
+“W. Africa”:“Africa”,“E. Africa”:“Africa”,“C. Africa”:“Africa”,“S. Africa”:“Africa”,
+“N. America”:“Americas”,“S. America”:“Americas”,
+“Europe”:“Europe”,“Middle East”:“Middle East”,“Oceania”:“Oceania”,
+};
+
+const ll = (lat,lng) => ({ x:lng+180, y:90-lat });
+
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const SOURCES = [
+{id:“promed”,    name:“ProMED”,             org:“ISID”,           key:false, freq:“Continuous”,   type:“alert”},
+{id:“who_don”,   name:“WHO DON”,            org:“WHO”,            key:false, freq:“As published”, type:“alert”},
+{id:“cdc”,       name:“CDC HAN”,            org:“CDC”,            key:false, freq:“Real-time”,    type:“alert”},
+{id:“healthmap”, name:“HealthMap”,          org:“Harvard/BCH”,    key:true,  freq:“Real-time”,    type:“alert”},
+{id:“ecdc”,      name:“ECDC Threats”,       org:“EU Commission”,  key:false, freq:“Daily”,        type:“alert”},
+{id:“paho”,      name:“PAHO”,               org:“WHO Americas”,   key:false, freq:“As published”, type:“alert”},
+{id:“reliefweb”, name:“ReliefWeb”,          org:“UN OCHA”,        key:true,  freq:“Real-time”,    type:“alert”},
+{id:“goarn”,     name:“GOARN”,              org:“WHO”,            key:false, freq:“As published”, type:“alert”},
+{id:“medisys”,   name:“MedISys”,            org:“EU JRC”,         key:false, freq:“Continuous”,   type:“alert”},
+{id:“outbreak”,  name:“outbreak.info”,      org:“Scripps/CDCBI”,  key:true,  freq:“Daily”,        type:“alert”},
+{id:“globalh”,   name:“Global.health”,      org:“Harvard”,        key:false, freq:“Real-time”,    type:“alert”},
+{id:“who_gho”,   name:“WHO GHO”,            org:“WHO”,            key:false, freq:“Annual”,       type:“epi”},
+{id:“ecdc_surv”, name:“ECDC Surveillance”,  org:“ECDC”,           key:false, freq:“Weekly”,       type:“epi”},
+{id:“cdc_wonder”,name:“CDC WONDER/NNDSS”,   org:“CDC”,            key:false, freq:“Weekly”,       type:“epi”},
+{id:“flunet”,    name:“FluNet”,             org:“WHO”,            key:false, freq:“Weekly”,       type:“epi”},
+{id:“worldbank”, name:“World Bank HNP”,     org:“World Bank”,     key:false, freq:“Annual”,       type:“epi”},
+{id:“orphanet”,  name:“Orphanet”,           org:“INSERM”,         key:false, freq:“Continuous”,   type:“epi”},
+{id:“openfda”,   name:“OpenFDA FAERS”,      org:“FDA”,            key:false, freq:“Quarterly”,    type:“epi”},
+{id:“pubmed”,    name:“PubMed”,             org:“NCBI/NLM”,       key:true,  freq:“Daily”,        type:“lit”},
+{id:“europepmc”, name:“Europe PMC”,         org:“EMBL-EBI”,       key:false, freq:“Daily”,        type:“lit”},
+{id:“trials”,    name:“ClinicalTrials.gov”, org:“NIH”,            key:false, freq:“Daily”,        type:“lit”},
+];
+
+const ALERTS = [
+{id:“ALT-001”,source:“ProMED”,   title:“Dengue Variant B — SE Asia surge”,               disease:“Dengue”,          country:“Thailand”,      region:“SE Asia”,   lat:13.75, lng:100.52,severity:“critical”,dclass:“viral”,     date:“2025-03-09”,cases:12480,deaths:34,  novel:false,summary:“Cluster of severe dengue with atypical haemorrhagic features across 6 provinces. Variant B shows partial immune escape. Vector surveillance expanded.”},
+{id:“ALT-002”,source:“WHO DON”,  title:“Unknown paediatric encephalitis cluster”,         disease:“Unknown”,         country:“Nigeria”,       region:“W. Africa”, lat:9.08,  lng:8.67,  severity:“critical”,dclass:“unknown”,   date:“2025-03-08”,cases:23,   deaths:7,   novel:true, summary:“Paediatric encephalitis cluster in Kano state. Cause undetermined. CSF analysis inconclusive. Rapid investigation team deployed. Samples to WHO reference laboratory.”},
+{id:“ALT-003”,source:“HealthMap”,title:“Mpox clade Ib — expanding to new districts”,     disease:“Mpox”,            country:“DRC”,           region:“C. Africa”, lat:-4.32, lng:15.32, severity:“critical”,dclass:“viral”,     date:“2025-03-08”,cases:891,  deaths:12,  novel:false,summary:“Clade Ib mpox expanding into 3 additional health zones in South Kivu. Sexual transmission network identified. Vaccination campaign ongoing.”},
+{id:“ALT-004”,source:“ECDC”,     title:“Multi-country Listeria — deli meats”,             disease:“Listeriosis”,     country:“Germany”,       region:“Europe”,    lat:51.16, lng:10.45, severity:“high”,    dclass:“bacterial”, date:“2025-03-07”,cases:47,   deaths:3,   novel:false,summary:“Multi-country Listeria monocytogenes outbreak linked to processed deli meat. WGS confirms common source. Recall issued across EU.”},
+{id:“ALT-005”,source:“CDC”,      title:“Novel influenza A reassortant — swine origin”,   disease:“Influenza A H3N2v”,country:“United States”, region:“N. America”,lat:39.50, lng:-98.35,severity:“high”,    dclass:“viral”,     date:“2025-03-07”,cases:8,    deaths:0,   novel:true, summary:“H3N2v with avian PB2 gene segment detected in 3 farm workers. Limited human-to-human transmission under investigation. Sequencing ongoing.”},
+{id:“ALT-006”,source:“PAHO”,     title:“Yellow fever in unvaccinated urban population”,  disease:“Yellow Fever”,    country:“Brazil”,        region:“S. America”,lat:-14.24,lng:-51.93,severity:“high”,    dclass:“viral”,     date:“2025-03-06”,cases:18,   deaths:4,   novel:false,summary:“Yellow fever cases in non-endemic urban areas of São Paulo state. Vaccination coverage gaps identified. Emergency campaign launched.”},
+{id:“ALT-007”,source:“ProMED”,   title:“Cholera — conflict-affected zones”,               disease:“Cholera”,         country:“Sudan”,         region:“E. Africa”, lat:12.86, lng:30.22, severity:“high”,    dclass:“bacterial”, date:“2025-03-06”,cases:2341, deaths:67,  novel:false,summary:“Ongoing cholera outbreak in conflict-affected areas. Access to clean water severely limited. Case fatality rate above 3%.”},
+{id:“ALT-008”,source:“GOARN”,    title:“Undiagnosed haemorrhagic fever — Afar region”,   disease:“Unknown HF”,      country:“Ethiopia”,      region:“E. Africa”, lat:9.14,  lng:40.49, severity:“critical”,dclass:“unknown”,   date:“2025-03-05”,cases:12,   deaths:5,   novel:true, summary:“Haemorrhagic fever syndrome in Afar region. Initial VHF panel negative. GOARN team mobilised. Samples to WHO reference lab for comprehensive sequencing.”},
+{id:“ALT-009”,source:“MedISys”,  title:“Pre-XDR TB cluster — goldmine workers”,          disease:“MDR-TB”,          country:“South Africa”,  region:“S. Africa”, lat:-30.56,lng:22.94, severity:“moderate”,dclass:“bacterial”, date:“2025-03-05”,cases:156,  deaths:8,   novel:false,summary:“Pre-XDR TB cluster among goldmine workers in Gauteng. Contact tracing ongoing. 3 new resistance mutations identified by WGS.”},
+{id:“ALT-010”,source:“ECDC”,     title:“Tick-borne encephalitis — record early season”,  disease:“TBE”,             country:“Czech Republic”,region:“Europe”,    lat:49.82, lng:15.47, severity:“moderate”,dclass:“viral”,     date:“2025-03-04”,cases:34,   deaths:0,   novel:false,summary:“TBE cases appearing 6 weeks earlier than historical average. Climate-linked tick range expansion confirmed by entomological surveys.”},
+{id:“ALT-011”,source:“WHO DON”,  title:“Kala-azar — severe mortality in malnourished”,   disease:“Visceral Leishmaniasis”,country:“South Sudan”,region:“E. Africa”,lat:6.88,lng:31.30,severity:“high”,   dclass:“parasitic”, date:“2025-03-04”,cases:89,   deaths:14,  novel:false,summary:“Visceral leishmaniasis outbreak in famine-affected population. High mortality due to co-morbid malnutrition. Liposomal amphotericin B supplies exhausted.”},
+{id:“ALT-012”,source:“CDC”,      title:“Multi-state Salmonella — sprout contamination”,  disease:“Salmonellosis”,   country:“United States”, region:“N. America”,lat:39.50, lng:-98.35,severity:“moderate”,dclass:“bacterial”, date:“2025-03-03”,cases:223,  deaths:1,   novel:false,summary:“Multi-state Salmonella Typhimurium outbreak linked to alfalfa sprouts. 14 hospitalisations. Recall in progress across 12 states.”},
+{id:“ALT-013”,source:“outbreak.info”,title:“COVID-19 JN.3 subvariant surge”,             disease:“COVID-19”,        country:“India”,         region:“S. Asia”,   lat:20.59, lng:78.96, severity:“moderate”,dclass:“viral”,     date:“2025-03-03”,cases:48900,deaths:89,  novel:false,summary:“JN.3 subvariant driving surge in Maharashtra and Karnataka. Immune escape profile under assessment. Hospitalisation rate remaining low.”},
+{id:“ALT-014”,source:“ProMED”,   title:“Rabies cluster — school exposure event”,         disease:“Rabies”,          country:“Indonesia”,     region:“SE Asia”,   lat:-0.79, lng:113.92,severity:“high”,    dclass:“viral”,     date:“2025-03-02”,cases:6,    deaths:2,   novel:false,summary:“47 schoolchildren with rabies exposure following stray dog attack. Post-exposure prophylaxis supplies critical. 6 confirmed clinical rabies.”},
+{id:“ALT-015”,source:“ReliefWeb”,title:“Measles outbreak — refugee settlement”,          disease:“Measles”,         country:“Bangladesh”,    region:“S. Asia”,   lat:23.68, lng:90.35, severity:“high”,    dclass:“viral”,     date:“2025-03-01”,cases:412,  deaths:6,   novel:false,summary:“Measles outbreak in Rohingya refugee settlement. Coverage below herd immunity threshold. Emergency vaccination campaign launched for 180,000 individuals.”},
+];
+
+const STUDIES = [
+{id:“PMID-38291044”,source:“PubMed”,      title:“Novel MEFV mutation causing atypical FMF — case series”,          journal:“J Rare Dis”,          date:“2025-02”,disease:“FMF”,               country:“Turkey”,        oa:true},
+{id:“EMID-9291023”, source:“Europe PMC”,  title:“Undiagnosed encephalitis in sub-Saharan Africa: 5-year retrospective”,journal:“Lancet Neurol”,     date:“2025-01”,disease:“Unknown Encephalitis”,country:“Nigeria”,       oa:true},
+{id:“PMID-38187234”,source:“PubMed”,      title:“Anti-GQ1b negative Bickerstaff brainstem encephalitis — pitfalls”, journal:“JNNP”,                date:“2025-01”,disease:“Bickerstaff Enc.”,  country:“Japan”,         oa:false},
+{id:“NCT06112938”,  source:“ClinicalTrials”,title:“Undiagnosed Diseases Network: novel variant phenotyping”,          journal:“Recruiting · Phase N/A”,date:“2024-09”,disease:“Undiagnosed”,     country:“United States”, oa:true},
+{id:“EMID-8829112”, source:“Europe PMC”,  title:“Visceral leishmaniasis mimicking autoimmune hepatitis”,             journal:“IDCases”,             date:“2025-02”,disease:“Leishmaniasis”,     country:“Brazil”,        oa:true},
+{id:“PMID-38044921”,source:“PubMed”,      title:“Wilson disease as acute psychiatric illness — diagnostic delay”,    journal:“Hepatology”,          date:“2024-12”,disease:“Wilson Disease”,     country:“India”,         oa:false},
+{id:“EMID-7723401”, source:“Europe PMC”,  title:“Mpox clade Ib severe neurological complications — case series”,     journal:“NEJM”,                date:“2025-03”,disease:“Mpox”,               country:“DRC”,           oa:true},
+{id:“NCT06089234”,  source:“ClinicalTrials”,title:“RARE-X: Patient-reported outcomes in ultra-rare genetic conditions”,journal:“Recruiting · Observational”,date:“2024-10”,disease:“Rare/Genetic”,country:“Multi-country”,oa:true},
+];
+
+const TICKER = ALERTS.slice(0,8).map(a => ({
+flag:{“Thailand”:“🇹🇭”,“Nigeria”:“🇳🇬”,“DRC”:“🇨🇩”,“Germany”:“🇩🇪”,“United States”:“🇺🇸”,“Brazil”:“🇧🇷”,“Sudan”:“🇸🇩”,“Ethiopia”:“🇪🇹”}[a.country]||“🌍”,
+text:`${a.country} · ${a.disease} · ${a.cases?.toLocaleString()||"—"} cases`,
+urgent: a.severity===“critical”,
+}));
+
+// ── ATOMS ─────────────────────────────────────────────────────────────────────
+function Dot({color=“var(–teal)”,size=6}){
+return(
+<span style={{position:“relative”,display:“inline-flex”,alignItems:“center”,justifyContent:“center”,width:size+8,height:size+8,flexShrink:0}}>
+<span style={{position:“absolute”,inset:0,borderRadius:“50%”,background:color,opacity:0.2,animation:“pulseRing 2.2s infinite”}}/>
+<span style={{width:size,height:size,borderRadius:“50%”,background:color,display:“block”,animation:“pulseDot 2.5s infinite”,flexShrink:0}}/>
+</span>
+);
+}
+
+function Tag({children,color=“var(–teal)”,bg}){
+return(
+<span style={{fontFamily:“var(–mono)”,fontSize:8,color,background:bg||`${color}18`,
+border:`1px solid ${color}30`,borderRadius:4,padding:“2px 7px”,letterSpacing:“0.08em”,whiteSpace:“nowrap”}}>
+{children}
+</span>
+);
+}
+
+function SevBadge({sev}){const c=SEV_COLOR[sev]||”#999”;return <Tag color={c}>{sev.toUpperCase()}</Tag>;}
+function DclsBadge({dc}){const c=DCLS_COLOR[dc]||”#999”;return <Tag color={c}>{dc.toUpperCase()}</Tag>;}
+
+// ── FILTER BAR ────────────────────────────────────────────────────────────────
+const REGIONS=[“All”,“Africa”,“Americas”,“Asia”,“Europe”,“Middle East”];
+const DCLSES=[“All”,“Viral”,“Bacterial”,“Parasitic”,“Unknown”,“Rare”];
+const SEVS=[“All”,“Critical”,“High”,“Moderate”,“Watch”];
+
+function Chips({label,options,value,onChange}){
+return(
+<div style={{display:“flex”,gap:5,flexWrap:“wrap”,alignItems:“center”}}>
+<span style={{fontFamily:“var(–mono)”,fontSize:7,color:“var(–muted)”,letterSpacing:“0.1em”,minWidth:52}}>{label}</span>
+{options.map(v=>(
+<button key={v} onClick={()=>onChange(v)}
+style={{fontFamily:“var(–mono)”,fontSize:8,letterSpacing:“0.07em”,
+background:value===v?“var(–navy)”:“transparent”,
+color:value===v?”#fff”:“var(–text2)”,
+border:value===v?“1px solid var(–navy)”:“1px solid var(–border)”,
+borderRadius:5,padding:“5px 9px”,cursor:“pointer”,whiteSpace:“nowrap”}}>
+{v}
+</button>
+))}
+</div>
+);
+}
+
+function FilterBar({region,setRegion,dclass,setDclass,sev,setSev,search,setSearch}){
+return(
+<div style={{background:“var(–paper)”,borderBottom:“1px solid var(–border)”,padding:“10px 16px”,display:“flex”,flexDirection:“column”,gap:9}}>
+<input value={search} onChange={e=>setSearch(e.target.value)}
+placeholder=“Search disease, country, source, keyword…”
+style={{width:“100%”,background:“white”,border:“1px solid var(–border)”,borderRadius:8,
+padding:“8px 12px”,fontFamily:“var(–body)”,fontSize:13,color:“var(–text)”,outline:“none”}}/>
+<Chips label="REGION"   options={REGIONS} value={region} onChange={setRegion}/>
+<Chips label="CLASS"    options={DCLSES}  value={dclass} onChange={setDclass}/>
+<Chips label="SEVERITY" options={SEVS}    value={sev}    onChange={setSev}/>
+</div>
+);
+}
+
+// ── ALERT CARD ────────────────────────────────────────────────────────────────
+function AlertCard({alert,onClick}){
+const sc=SEV_COLOR[alert.severity]||”#999”;
+return(
+<div onClick={()=>onClick(alert)}
+style={{background:“white”,border:“1px solid var(–border)”,borderLeft:`3px solid ${sc}`,
+borderRadius:12,padding:“13px 14px”,cursor:“pointer”,animation:“fadeUp 0.3s ease”,transition:“box-shadow 0.15s”}}
+onMouseEnter={e=>e.currentTarget.style.boxShadow=“0 2px 14px rgba(0,0,0,0.08)”}
+onMouseLeave={e=>e.currentTarget.style.boxShadow=“none”}>
+
+```
+  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:7}}>
+    <div style={{display:"flex",alignItems:"center",gap:7,flexWrap:"wrap"}}>
+      {alert.severity==="critical"&&<Dot color={sc} size={5}/>}
+      <span style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--teal)"}}>{alert.id}</span>
+      <span style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--muted)"}}>{alert.source}</span>
+    </div>
+    <span style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--muted)",flexShrink:0}}>{alert.date}</span>
+  </div>
+
+  <div style={{fontSize:14,fontWeight:700,color:"var(--text)",lineHeight:1.4,marginBottom:7}}>{alert.title}</div>
+  <div style={{fontSize:12,color:"var(--text2)",lineHeight:1.65,marginBottom:10}}>{alert.summary}</div>
+
+  <div style={{display:"flex",alignItems:"center",gap:7,flexWrap:"wrap"}}>
+    <SevBadge sev={alert.severity}/>
+    <DclsBadge dc={alert.dclass}/>
+    {alert.novel&&<Tag color="var(--gold)">NOVEL</Tag>}
+    <span style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--muted)",marginLeft:"auto"}}>{alert.country}</span>
+  </div>
+
+  {(alert.cases||alert.deaths>0)&&(
+    <div style={{display:"flex",gap:20,marginTop:10,paddingTop:10,borderTop:"1px solid var(--border)"}}>
+      {alert.cases&&(
+        <div>
+          <div style={{fontFamily:"var(--serif)",fontSize:20,color:"var(--text)",lineHeight:1}}>{alert.cases.toLocaleString()}</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--muted)",letterSpacing:"0.08em"}}>CASES</div>
+        </div>
+      )}
+      {alert.deaths>0&&(
+        <div>
+          <div style={{fontFamily:"var(--serif)",fontSize:20,color:"var(--red)",lineHeight:1}}>{alert.deaths}</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--muted)",letterSpacing:"0.08em"}}>DEATHS</div>
+        </div>
+      )}
+    </div>
+  )}
+</div>
+```
+
+);
+}
+
+// ── DETAIL DRAWER ─────────────────────────────────────────────────────────────
+function AlertDrawer({alert,onClose}){
+if(!alert)return null;
+const sc=SEV_COLOR[alert.severity]||”#999”;
+return(
+<div style={{position:“fixed”,inset:0,zIndex:300,display:“flex”,alignItems:“flex-end”}}>
+<div onClick={onClose} style={{position:“absolute”,inset:0,background:“rgba(10,22,40,0.55)”,backdropFilter:“blur(4px)”}}/>
+<div style={{position:“relative”,width:“100%”,maxWidth:640,margin:“0 auto”,
+background:“var(–navy)”,borderRadius:“20px 20px 0 0”,
+maxHeight:“82vh”,overflowY:“auto”,animation:“slideUp 0.22s ease”}}>
+
+```
+    <div style={{display:"flex",justifyContent:"center",padding:"10px 0 0"}}>
+      <div style={{width:36,height:4,borderRadius:2,background:"rgba(255,255,255,0.15)"}}/>
+    </div>
+
+    <div style={{padding:"14px 20px 38px"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <Dot color={sc} size={5}/>
+          <span style={{fontFamily:"var(--mono)",fontSize:9,color:"rgba(255,255,255,0.4)",letterSpacing:"0.1em"}}>OUTBREAK ALERT</span>
+        </div>
+        <button onClick={onClose}
+          style={{background:"rgba(255,255,255,0.07)",border:"none",color:"rgba(255,255,255,0.5)",
+            borderRadius:6,padding:"5px 11px",cursor:"pointer",fontFamily:"var(--mono)",fontSize:8}}>
+          ✕ CLOSE
+        </button>
+      </div>
+
+      <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--teal)",marginBottom:7}}>
+        {alert.id} · {alert.source} · {alert.date}
+      </div>
+      <div style={{fontSize:20,fontWeight:700,color:"#fff",lineHeight:1.35,marginBottom:14}}>{alert.title}</div>
+
+      <div style={{display:"flex",gap:7,flexWrap:"wrap",marginBottom:16}}>
+        <SevBadge sev={alert.severity}/>
+        <DclsBadge dc={alert.dclass}/>
+        {alert.novel&&<Tag color="var(--gold)">NOVEL PRESENTATION</Tag>}
+        <Tag color="var(--cyan)">{alert.region}</Tag>
+      </div>
+
+      <div style={{background:"rgba(255,255,255,0.05)",borderRadius:10,padding:"13px 15px",marginBottom:16}}>
+        <div style={{fontFamily:"var(--mono)",fontSize:7,color:"rgba(255,255,255,0.3)",letterSpacing:"0.12em",marginBottom:7}}>SITUATION SUMMARY</div>
+        <div style={{fontSize:14,color:"rgba(255,255,255,0.78)",lineHeight:1.75}}>{alert.summary}</div>
+      </div>
+
+      <div style={{display:"flex",gap:0,marginBottom:16,borderRadius:10,overflow:"hidden"}}>
+        {[["CASES",alert.cases?.toLocaleString()||"—","#fff"],
+          ["DEATHS",alert.deaths||"—",alert.deaths>0?"var(--red)":"#fff"],
+          ["COUNTRY",alert.country,"var(--teal)"]
+        ].map(([l,v,c])=>(
+          <div key={l} style={{flex:1,padding:"12px 14px",background:"rgba(255,255,255,0.04)",
+            borderRight:"1px solid rgba(255,255,255,0.05)"}}>
+            <div style={{fontFamily:"var(--serif)",fontSize:20,color:c,lineHeight:1}}>{v}</div>
+            <div style={{fontFamily:"var(--mono)",fontSize:7,color:"rgba(255,255,255,0.25)",letterSpacing:"0.1em",marginTop:4}}>{l}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{background:"rgba(10,124,110,0.12)",borderLeft:"2px solid var(--teal)",borderRadius:"0 10px 10px 0",padding:"13px 15px"}}>
+        <div style={{fontFamily:"var(--mono)",fontSize:7,color:"var(--teal)",letterSpacing:"0.12em",marginBottom:8}}>SYNDEX CROSS-REFERENCE</div>
+        <div style={{fontSize:13,color:"rgba(255,255,255,0.55)",lineHeight:1.65,marginBottom:12}}>
+          Search the Syndex case archive for matching presentations from {alert.country} and surrounding region. The aggregator auto-flags new submissions that match active outbreak zones.
+        </div>
+        <button style={{background:"var(--teal)",border:"none",color:"#fff",borderRadius:8,
+          padding:"11px 18px",fontFamily:"var(--mono)",fontSize:9,fontWeight:700,
+          letterSpacing:"0.1em",cursor:"pointer"}}>
+          SEARCH SYNDEX CASES →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+);
+}
+
+// ── OUTBREAK MAP ──────────────────────────────────────────────────────────────
+function OutbreakMap({alerts,onSelect}){
+const [ready,setReady]=useState(false);
+useEffect(()=>{const t=setTimeout(()=>setReady(true),350);return()=>clearTimeout(t);},[]);
+return(
+<div style={{background:“var(–navy)”,borderRadius:16,overflow:“hidden”,position:“relative”,paddingBottom:“50%”}}>
+<div style={{position:“absolute”,inset:0}}>
+<svg style={{position:“absolute”,inset:0,width:“100%”,height:“100%”,opacity:0.04}}>
+<defs><pattern id="mg" width="28" height="28" patternUnits="userSpaceOnUse">
+<path d="M28 0L0 0 0 28" fill="none" stroke="white" strokeWidth="0.5"/>
+</pattern></defs>
+<rect width="100%" height="100%" fill="url(#mg)"/>
+</svg>
+
+```
+    <svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet"
+      style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:ready?1:0,transition:"opacity 0.8s"}}>
+      <line x1="0" y1="90" x2="360" y2="90" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" strokeDasharray="4 8"/>
+      {alerts.map((a,i)=>{
+        const p=ll(a.lat,a.lng);
+        const c=SEV_COLOR[a.severity]||"#999";
+        const r=a.severity==="critical"?5.5:a.severity==="high"?4.5:3.5;
+        return(
+          <g key={a.id} onClick={()=>onSelect(a)} style={{cursor:"pointer"}} transform={`translate(${p.x},${p.y})`}>
+            {(a.severity==="critical"||a.severity==="high")&&(
+              <circle r={r+8} fill={c} opacity="0.07" style={{animation:`pulseRing 2.5s ${i*0.18}s infinite`}}/>
+            )}
+            <circle r={r+2} fill={c} opacity="0.18" style={{animation:`nodeIn 0.4s ${0.5+i*0.05}s ease both`}}/>
+            <circle r={r} fill={c} opacity="0.9" style={{animation:`nodeIn 0.4s ${0.5+i*0.05}s ease both`}}/>
+            <circle r={r*0.36} fill="rgba(255,255,255,0.8)" style={{animation:`nodeIn 0.4s ${0.5+i*0.05}s ease both`}}/>
+          </g>
+        );
+      })}
+    </svg>
+
+    <div style={{position:"absolute",top:10,left:12,display:"flex",alignItems:"center",gap:7}}>
+      <Dot size={4}/>
+      <span style={{fontFamily:"var(--mono)",fontSize:7.5,color:"rgba(255,255,255,0.4)",letterSpacing:"0.12em"}}>
+        LIVE OUTBREAK MAP · {alerts.length} ALERTS
+      </span>
+    </div>
+
+    <div style={{position:"absolute",bottom:10,right:12,display:"flex",flexDirection:"column",gap:4}}>
+      {Object.entries(SEV_COLOR).map(([s,c])=>(
+        <div key={s} style={{display:"flex",alignItems:"center",gap:5}}>
+          <div style={{width:5,height:5,borderRadius:"50%",background:c}}/>
+          <span style={{fontFamily:"var(--mono)",fontSize:6.5,color:"rgba(255,255,255,0.25)",letterSpacing:"0.08em"}}>{s.toUpperCase()}</span>
+        </div>
+      ))}
+    </div>
+
+    <div style={{position:"absolute",bottom:10,left:12,display:"flex",gap:20}}>
+      {[
+        [alerts.filter(a=>a.severity==="critical").length,"CRITICAL","var(--red)"],
+        [alerts.filter(a=>a.novel).length,"NOVEL","var(--gold)"],
+      ].map(([v,l,c])=>(
+        <div key={l}>
+          <div style={{fontFamily:"var(--serif)",fontSize:18,color:c,lineHeight:1}}>{v}</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:7,color:"rgba(255,255,255,0.25)",letterSpacing:"0.1em"}}>{l}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+```
+
+);
+}
+
+// ── SOURCES VIEW ──────────────────────────────────────────────────────────────
+function SourcesView(){
+const live=SOURCES.filter(s=>!s.key);
+const keyed=SOURCES.filter(s=>s.key);
+const byType=(arr,type)=>arr.filter(s=>s.type===type);
+const TypeSection=({label,arr,color})=>(arr.length===0?null:(
+<div>
+<div style={{fontFamily:“var(–mono)”,fontSize:7,color,letterSpacing:“0.12em”,marginBottom:8,marginTop:4}}>{label}</div>
+{arr.map(s=>(
+<div key={s.id} style={{background:“white”,border:“1px solid var(–border)”,borderRadius:10,
+padding:“11px 13px”,marginBottom:8,display:“flex”,gap:10,alignItems:“center”}}>
+<div style={{width:7,height:7,borderRadius:“50%”,background:color,flexShrink:0,
+animation:s.key?“none”:“pulseDot 2.5s infinite”}}/>
+<div style={{flex:1}}>
+<div style={{fontSize:13,fontWeight:700,color:“var(–text)”}}>{s.name}</div>
+<div style={{fontFamily:“var(–mono)”,fontSize:8,color:“var(–muted)”,marginTop:2}}>{s.org} · {s.freq}</div>
+</div>
+</div>
+))}
+</div>
+));
+
+return(
+<div style={{padding:16,display:“flex”,flexDirection:“column”,gap:16}}>
+<div style={{background:“var(–teal-bg)”,border:“1px solid rgba(10,124,110,0.2)”,borderRadius:12,padding:“12px 14px”}}>
+<div style={{fontFamily:“var(–mono)”,fontSize:8,color:“var(–teal)”,letterSpacing:“0.12em”,marginBottom:6}}>
+{live.length} FEEDS CONNECTED · NO REGISTRATION REQUIRED
+</div>
+<div style={{fontSize:13,color:“var(–text2)”,lineHeight:1.65}}>
+These feeds pull now. Data ranges from continuous real-time alerts to annual epidemiological datasets depending on source type.
+</div>
+</div>
+
+```
+  <div style={{background:"white",border:"1px solid var(--border)",borderRadius:14,padding:"14px 16px"}}>
+    <TypeSection label="OUTBREAK ALERTS" arr={byType(live,"alert")} color="var(--red)"/>
+    <TypeSection label="EPIDEMIOLOGICAL DATA" arr={byType(live,"epi")} color="var(--blue)"/>
+    <TypeSection label="MEDICAL LITERATURE" arr={byType(live,"lit")} color="var(--teal)"/>
+  </div>
+
+  <div style={{background:"rgba(201,148,58,0.08)",border:"1px solid rgba(201,148,58,0.22)",borderRadius:12,padding:"12px 14px"}}>
+    <div style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--gold)",letterSpacing:"0.12em",marginBottom:6}}>
+      {keyed.length} FEEDS NEED FREE API KEY
+    </div>
+    <div style={{fontSize:13,color:"var(--text2)",lineHeight:1.65}}>
+      Free registration required. Links and setup instructions are in the aggregator config file. These unlock richer data and higher rate limits.
+    </div>
+  </div>
+
+  <div style={{background:"white",border:"1px solid rgba(201,148,58,0.3)",borderRadius:14,padding:"14px 16px"}}>
+    {keyed.map(s=>(
+      <div key={s.id} style={{padding:"10px 0",borderBottom:"1px solid var(--border)",display:"flex",gap:10,alignItems:"center"}}>
+        <div style={{width:7,height:7,borderRadius:"50%",background:"var(--gold)",flexShrink:0}}/>
+        <div style={{flex:1}}>
+          <div style={{fontSize:13,fontWeight:700,color:"var(--text)"}}>{s.name}</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--muted)",marginTop:2}}>{s.org} · {s.freq}</div>
+        </div>
+        <Tag color="var(--gold)">KEY NEEDED</Tag>
+      </div>
+    ))}
+  </div>
+
+  <div style={{background:"var(--navy)",borderRadius:14,padding:"16px"}}>
+    <div style={{fontFamily:"var(--mono)",fontSize:7,color:"rgba(255,255,255,0.3)",letterSpacing:"0.12em",marginBottom:8}}>BACKEND AGGREGATOR</div>
+    <div style={{fontSize:13,color:"rgba(255,255,255,0.55)",lineHeight:1.65,marginBottom:14}}>
+      Python script with all {SOURCES.length} feeds. Supabase storage, rate limiting, deduplication,
+      cron scheduling (alerts every 15 min, epi daily), and automatic Syndex case cross-reference hook.
+    </div>
+    <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--teal)",background:"rgba(10,124,110,0.1)",
+      border:"1px solid rgba(10,124,110,0.2)",borderRadius:8,padding:"10px 12px",lineHeight:1.8}}>
+      syndex_outbreak_aggregator.py<br/>
+      <span style={{color:"rgba(255,255,255,0.3)"}}>
+        {SOURCES.length} feeds · Auto-scheduled · Supabase storage · Cross-reference hook
+      </span>
+    </div>
+  </div>
+</div>
+```
+
+);
+}
+
+// ── LITERATURE VIEW ───────────────────────────────────────────────────────────
+function LiteratureView(){
+return(
+<div style={{padding:16,display:“flex”,flexDirection:“column”,gap:12}}>
+<div style={{display:“flex”,justifyContent:“space-between”,alignItems:“center”,marginBottom:2}}>
+<span style={{fontFamily:“var(–mono)”,fontSize:8,color:“var(–muted)”,letterSpacing:“0.12em”}}>CASE STUDIES & ACTIVE TRIALS</span>
+<Tag color="var(--blue)">{STUDIES.length} RESULTS</Tag>
+</div>
+{STUDIES.map(s=>(
+<div key={s.id} style={{background:“white”,border:“1px solid var(–border)”,borderRadius:12,
+padding:“13px 14px”,animation:“fadeUp 0.3s ease”}}>
+<div style={{display:“flex”,justifyContent:“space-between”,marginBottom:6}}>
+<span style={{fontFamily:“var(–mono)”,fontSize:8,color:“var(–teal)”}}>{s.source}</span>
+<span style={{fontFamily:“var(–mono)”,fontSize:8,color:“var(–muted)”}}>{s.date}</span>
+</div>
+<div style={{fontSize:13,fontWeight:700,color:“var(–text)”,lineHeight:1.45,marginBottom:9}}>{s.title}</div>
+<div style={{display:“flex”,gap:7,flexWrap:“wrap”,alignItems:“center”}}>
+<span style={{fontFamily:“var(–mono)”,fontSize:8,color:“var(–text2)”}}>{s.journal}</span>
+<span style={{color:“var(–border)”}}>·</span>
+<span style={{fontFamily:“var(–mono)”,fontSize:8,color:“var(–text2)”}}>{s.country}</span>
+{s.oa&&<Tag color="var(--green)">OPEN ACCESS</Tag>}
+<Tag color="var(--blue)">{s.disease}</Tag>
+</div>
+</div>
+))}
+</div>
+);
+}
+
+// ── MAIN ──────────────────────────────────────────────────────────────────────
+export default function SyndexOutbreaks(){
+const [view,setView]         = useState(“alerts”);
+const [region,setRegion]     = useState(“All”);
+const [dclass,setDclass]     = useState(“All”);
+const [sev,setSev]           = useState(“All”);
+const [search,setSearch]     = useState(””);
+const [selected,setSelected] = useState(null);
+const [utc,setUtc]           = useState(””);
+
+useEffect(()=>{
+const tick=()=>{
+const d=new Date();
+setUtc(`${String(d.getUTCHours()).padStart(2,"0")}:${String(d.getUTCMinutes()).padStart(2,"0")} UTC`);
+};
+tick(); const t=setInterval(tick,1000); return()=>clearInterval(t);
+},[]);
+
+const filtered=ALERTS.filter(a=>{
+if(region!==“All”&&REGION_NORM[a.region]!==region)return false;
+if(dclass!==“All”&&a.dclass.toLowerCase()!==dclass.toLowerCase())return false;
+if(sev!==“All”&&a.severity.toLowerCase()!==sev.toLowerCase())return false;
+if(search){
+const q=search.toLowerCase();
+if(!a.title.toLowerCase().includes(q)&&!a.country.toLowerCase().includes(q)&&
+!a.disease.toLowerCase().includes(q)&&!a.source.toLowerCase().includes(q))return false;
+}
+return true;
+});
+
+const critCount=ALERTS.filter(a=>a.severity===“critical”).length;
+const novelCount=ALERTS.filter(a=>a.novel).length;
+
+const TABS=[
+{id:“alerts”,    label:“ALERTS”,    badge:filtered.length},
+{id:“map”,       label:“MAP”,       badge:null},
+{id:“literature”,label:“LITERATURE”,badge:STUDIES.length},
+{id:“sources”,   label:“SOURCES”,   badge:SOURCES.length},
+];
+
+return(
+<div style={{background:“var(–bg)”,minHeight:“100vh”,maxWidth:700,margin:“0 auto”,fontFamily:“var(–body)”}}>
+<style>{STYLES}</style>
+
+```
+  {/* NAV */}
+  <nav style={{background:"var(--navy)",height:50,padding:"0 16px",display:"flex",alignItems:"center",
+    justifyContent:"space-between",position:"sticky",top:0,zIndex:100,
+    borderBottom:"1px solid rgba(255,255,255,0.05)"}}>
+    <div style={{display:"flex",alignItems:"center",gap:10}}>
+      <svg viewBox="0 0 20 20" width="17" height="17">
+        <circle cx="10" cy="4.5" r="2.3" fill="var(--teal)"/>
+        <circle cx="3.5" cy="15.5" r="2" fill="var(--blue)"/>
+        <circle cx="16.5" cy="15.5" r="2" fill="var(--cyan)"/>
+        <circle cx="10" cy="11" r="1.6" fill="var(--teal)" opacity="0.4"/>
+        <line x1="10" y1="6.8" x2="10" y2="9.4" stroke="var(--teal)" strokeWidth="1.1"/>
+        <line x1="8.7" y1="10.2" x2="5.2" y2="14" stroke="var(--blue)" strokeWidth="1.1"/>
+        <line x1="11.3" y1="10.2" x2="14.8" y2="14" stroke="var(--cyan)" strokeWidth="1.1"/>
+      </svg>
+      <span style={{fontFamily:"var(--mono)",fontSize:12,fontWeight:700,color:"#fff",letterSpacing:"0.12em"}}>SYNDEX</span>
+      <span style={{fontFamily:"var(--mono)",fontSize:8,color:"rgba(255,255,255,0.18)",letterSpacing:"0.08em"}}>OUTBREAKS</span>
+    </div>
+    <div style={{display:"flex",alignItems:"center",gap:10}}>
+      <span style={{fontFamily:"var(--mono)",fontSize:8,color:"rgba(255,255,255,0.2)"}}>{utc}</span>
+      {critCount>0&&(
+        <div style={{display:"flex",alignItems:"center",gap:5,background:"rgba(192,57,43,0.14)",
+          border:"1px solid rgba(192,57,43,0.28)",borderRadius:6,padding:"4px 9px"}}>
+          <Dot color="var(--red)" size={4}/>
+          <span style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--red)",fontWeight:700,letterSpacing:"0.08em"}}>{critCount} CRITICAL</span>
+        </div>
+      )}
+    </div>
+  </nav>
+
+  {/* TICKER */}
+  <div style={{background:"var(--navy2)",height:30,overflow:"hidden",display:"flex",alignItems:"center",
+    borderLeft:"2px solid var(--red)",borderBottom:"1px solid rgba(255,255,255,0.04)"}}>
+    <div style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--red)",letterSpacing:"0.14em",
+      padding:"0 12px",flexShrink:0,borderRight:"1px solid rgba(255,255,255,0.07)"}}>LIVE</div>
+    <div style={{overflow:"hidden",flex:1}}>
+      <div style={{display:"flex",animation:"ticker 42s linear infinite",width:"max-content"}}>
+        {[...TICKER,...TICKER].map((t,i)=>(
+          <div key={i} style={{display:"flex",alignItems:"center",gap:7,padding:"0 20px",
+            borderRight:"1px solid rgba(255,255,255,0.04)",whiteSpace:"nowrap"}}>
+            <span style={{fontSize:11}}>{t.flag}</span>
+            <span style={{fontFamily:"var(--mono)",fontSize:8.5,
+              color:t.urgent?"var(--red)":"rgba(255,255,255,0.42)"}}>{t.text}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  {/* STATS STRIP */}
+  <div style={{background:"var(--navy)",padding:"14px 16px",display:"flex",gap:0,
+    borderBottom:"1px solid rgba(255,255,255,0.04)"}}>
+    {[
+      {v:ALERTS.length,           l:"ACTIVE ALERTS", c:"#fff"},
+      {v:critCount,               l:"CRITICAL",       c:"var(--red)"},
+      {v:novelCount,              l:"NOVEL/UNKNOWN",  c:"var(--gold)"},
+      {v:SOURCES.length,          l:"DATA FEEDS",     c:"var(--teal)"},
+    ].map((s,i)=>(
+      <div key={s.l} style={{flex:1,padding:"0 0 0 14px",borderLeft:i>0?"1px solid rgba(255,255,255,0.06)":"none"}}>
+        <div style={{fontFamily:"var(--serif)",fontSize:26,color:s.c,lineHeight:1}}>{s.v}</div>
+        <div style={{fontFamily:"var(--mono)",fontSize:7,color:"rgba(255,255,255,0.25)",letterSpacing:"0.1em",marginTop:3}}>{s.l}</div>
+      </div>
+    ))}
+  </div>
+
+  {/* TABS */}
+  <div style={{background:"var(--paper)",borderBottom:"1px solid var(--border)",padding:"0 16px",
+    display:"flex",gap:0,overflowX:"auto"}}>
+    {TABS.map(tab=>(
+      <button key={tab.id} onClick={()=>setView(tab.id)}
+        style={{background:"none",border:"none",
+          borderBottom:view===tab.id?"2px solid var(--teal)":"2px solid transparent",
+          fontFamily:"var(--mono)",fontSize:9,letterSpacing:"0.1em",
+          color:view===tab.id?"var(--teal)":"var(--muted)",
+          padding:"12px 14px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,whiteSpace:"nowrap"}}>
+        {tab.label}
+        {tab.badge!=null&&(
+          <span style={{background:view===tab.id?"var(--teal)":"rgba(0,0,0,0.06)",
+            color:view===tab.id?"#fff":"var(--muted)",borderRadius:3,padding:"1px 5px",fontSize:8}}>
+            {tab.badge}
+          </span>
+        )}
+      </button>
+    ))}
+  </div>
+
+  {/* FILTERS (alerts + map) */}
+  {(view==="alerts"||view==="map")&&(
+    <FilterBar region={region} setRegion={setRegion}
+      dclass={dclass} setDclass={setDclass}
+      sev={sev} setSev={setSev}
+      search={search} setSearch={setSearch}/>
+  )}
+
+  {/* CONTENT */}
+  {view==="alerts"&&(
+    <div style={{padding:16,display:"flex",flexDirection:"column",gap:12}}>
+      {filtered.length===0?(
+        <div style={{textAlign:"center",padding:"50px 0",color:"var(--muted)",fontFamily:"var(--mono)",fontSize:11}}>
+          No alerts match current filters
+        </div>
+      ):filtered.map(a=><AlertCard key={a.id} alert={a} onClick={setSelected}/>)}
+    </div>
+  )}
+
+  {view==="map"&&(
+    <div style={{padding:16,display:"flex",flexDirection:"column",gap:14}}>
+      <OutbreakMap alerts={filtered} onSelect={setSelected}/>
+      <div style={{display:"flex",flexDirection:"column",gap:9}}>
+        {filtered.slice(0,6).map(a=>(
+          <div key={a.id} onClick={()=>setSelected(a)}
+            style={{background:"white",border:`1px solid ${SEV_COLOR[a.severity]}28`,
+              borderLeft:`3px solid ${SEV_COLOR[a.severity]}`,borderRadius:10,
+              padding:"10px 13px",cursor:"pointer",display:"flex",alignItems:"center",gap:10}}>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:2,lineHeight:1.35}}>{a.title}</div>
+              <div style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--muted)"}}>{a.country} · {a.source}</div>
+            </div>
+            <SevBadge sev={a.severity}/>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {view==="literature"&&<LiteratureView/>}
+  {view==="sources"&&<SourcesView/>}
+
+  {/* DRAWER */}
+  {selected&&<AlertDrawer alert={selected} onClose={()=>setSelected(null)}/>}
+</div>
+```
+
+);
+}
