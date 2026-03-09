@@ -8,6 +8,48 @@ import { useSSE } from "@/hooks/use-sse";
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
+type Severity = "critical" | "high" | "moderate" | "watch";
+type DiseaseClass = "viral" | "bacterial" | "parasitic" | "prion" | "rare" | "unknown";
+
+const SEV_COLOR: Record<Severity, string> = { critical: "#C0392B", high: "#D97706", moderate: "#2196A6", watch: "#0A7C6E" };
+const DCLS_COLOR: Record<DiseaseClass, string> = { viral: "#8B5CF6", bacterial: "#D97706", parasitic: "#16a34a", prion: "#C0392B", rare: "#2196A6", unknown: "#9C9690" };
+
+interface OutbreakAlert {
+  id: string;
+  source: string;
+  title: string;
+  disease: string;
+  country: string;
+  region: string;
+  lat: number;
+  lng: number;
+  severity: Severity;
+  dclass: DiseaseClass;
+  date: string;
+  cases: number | null;
+  deaths: number;
+  novel: boolean;
+  summary: string;
+}
+
+const OUTBREAK_ALERTS: OutbreakAlert[] = [
+  {id:"ALT-001",source:"ProMED",title:"Dengue Variant B -- SE Asia surge",disease:"Dengue",country:"Thailand",region:"SE Asia",lat:13.75,lng:100.52,severity:"critical",dclass:"viral",date:"2025-03-09",cases:12480,deaths:34,novel:false,summary:"Cluster of severe dengue with atypical haemorrhagic features across 6 provinces. Variant B shows partial immune escape. Vector surveillance expanded."},
+  {id:"ALT-002",source:"WHO DON",title:"Unknown paediatric encephalitis cluster",disease:"Unknown",country:"Nigeria",region:"W. Africa",lat:9.08,lng:8.67,severity:"critical",dclass:"unknown",date:"2025-03-08",cases:23,deaths:7,novel:true,summary:"Paediatric encephalitis cluster in Kano state. Cause undetermined. CSF analysis inconclusive. Rapid investigation team deployed."},
+  {id:"ALT-003",source:"HealthMap",title:"Mpox clade Ib -- expanding to new districts",disease:"Mpox",country:"DRC",region:"C. Africa",lat:-4.32,lng:15.32,severity:"critical",dclass:"viral",date:"2025-03-08",cases:891,deaths:12,novel:false,summary:"Clade Ib mpox expanding into 3 additional health zones in South Kivu. Sexual transmission network identified. Vaccination campaign ongoing."},
+  {id:"ALT-004",source:"ECDC",title:"Multi-country Listeria -- deli meats",disease:"Listeriosis",country:"Germany",region:"Europe",lat:51.16,lng:10.45,severity:"high",dclass:"bacterial",date:"2025-03-07",cases:47,deaths:3,novel:false,summary:"Multi-country Listeria monocytogenes outbreak linked to processed deli meat. WGS confirms common source. Recall issued across EU."},
+  {id:"ALT-005",source:"CDC",title:"Novel influenza A reassortant -- swine origin",disease:"Influenza A H3N2v",country:"United States",region:"N. America",lat:39.50,lng:-98.35,severity:"high",dclass:"viral",date:"2025-03-07",cases:8,deaths:0,novel:true,summary:"H3N2v with avian PB2 gene segment detected in 3 farm workers. Limited human-to-human transmission under investigation."},
+  {id:"ALT-006",source:"PAHO",title:"Yellow fever in unvaccinated urban population",disease:"Yellow Fever",country:"Brazil",region:"S. America",lat:-14.24,lng:-51.93,severity:"high",dclass:"viral",date:"2025-03-06",cases:18,deaths:4,novel:false,summary:"Yellow fever cases in non-endemic urban areas of Sao Paulo state. Vaccination coverage gaps identified. Emergency campaign launched."},
+  {id:"ALT-007",source:"ProMED",title:"Cholera -- conflict-affected zones",disease:"Cholera",country:"Sudan",region:"E. Africa",lat:12.86,lng:30.22,severity:"high",dclass:"bacterial",date:"2025-03-06",cases:2341,deaths:67,novel:false,summary:"Ongoing cholera outbreak in conflict-affected areas. Access to clean water severely limited. Case fatality rate above 3%."},
+  {id:"ALT-008",source:"GOARN",title:"Undiagnosed haemorrhagic fever -- Afar region",disease:"Unknown HF",country:"Ethiopia",region:"E. Africa",lat:9.14,lng:40.49,severity:"critical",dclass:"unknown",date:"2025-03-05",cases:12,deaths:5,novel:true,summary:"Haemorrhagic fever syndrome in Afar region. Initial VHF panel negative. GOARN team mobilised. Samples to WHO reference lab."},
+  {id:"ALT-009",source:"MedISys",title:"Pre-XDR TB cluster -- goldmine workers",disease:"MDR-TB",country:"South Africa",region:"S. Africa",lat:-30.56,lng:22.94,severity:"moderate",dclass:"bacterial",date:"2025-03-05",cases:156,deaths:8,novel:false,summary:"Pre-XDR TB cluster among goldmine workers in Gauteng. Contact tracing ongoing. 3 new resistance mutations identified by WGS."},
+  {id:"ALT-010",source:"ECDC",title:"Tick-borne encephalitis -- record early season",disease:"TBE",country:"Czech Republic",region:"Europe",lat:49.82,lng:15.47,severity:"moderate",dclass:"viral",date:"2025-03-04",cases:34,deaths:0,novel:false,summary:"TBE cases appearing 6 weeks earlier than historical average. Climate-linked tick range expansion confirmed."},
+  {id:"ALT-011",source:"WHO DON",title:"Kala-azar -- severe mortality in malnourished",disease:"Visceral Leishmaniasis",country:"South Sudan",region:"E. Africa",lat:6.88,lng:31.30,severity:"high",dclass:"parasitic",date:"2025-03-04",cases:89,deaths:14,novel:false,summary:"Visceral leishmaniasis outbreak in famine-affected population. High mortality due to co-morbid malnutrition."},
+  {id:"ALT-012",source:"CDC",title:"Multi-state Salmonella -- sprout contamination",disease:"Salmonellosis",country:"United States",region:"N. America",lat:39.50,lng:-98.35,severity:"moderate",dclass:"bacterial",date:"2025-03-03",cases:223,deaths:1,novel:false,summary:"Multi-state Salmonella Typhimurium outbreak linked to alfalfa sprouts. 14 hospitalisations. Recall in progress."},
+  {id:"ALT-013",source:"outbreak.info",title:"COVID-19 JN.3 subvariant surge",disease:"COVID-19",country:"India",region:"S. Asia",lat:20.59,lng:78.96,severity:"moderate",dclass:"viral",date:"2025-03-03",cases:48900,deaths:89,novel:false,summary:"JN.3 subvariant driving surge in Maharashtra and Karnataka. Immune escape profile under assessment."},
+  {id:"ALT-014",source:"ProMED",title:"Rabies cluster -- school exposure event",disease:"Rabies",country:"Indonesia",region:"SE Asia",lat:-0.79,lng:113.92,severity:"high",dclass:"viral",date:"2025-03-02",cases:6,deaths:2,novel:false,summary:"47 schoolchildren with rabies exposure following stray dog attack. Post-exposure prophylaxis supplies critical."},
+  {id:"ALT-015",source:"ReliefWeb",title:"Measles outbreak -- refugee settlement",disease:"Measles",country:"Bangladesh",region:"S. Asia",lat:23.68,lng:90.35,severity:"high",dclass:"viral",date:"2025-03-01",cases:412,deaths:6,novel:false,summary:"Measles outbreak in Rohingya refugee settlement. Coverage below herd immunity threshold. Emergency vaccination campaign launched."},
+];
+
 const COORD_LOOKUP: Record<string, { lat: number; lng: number; city: string }> = {
   "Singapore": { lat: 1.35, lng: 103.82, city: "Singapore" },
   "London, UK": { lat: 51.51, lng: -0.13, city: "London" },
@@ -330,6 +372,156 @@ function NodeCard({ node, onClose, onViewCase }: { node: MapNode; onClose: () =>
   );
 }
 
+function SevBadge({ sev }: { sev: string }) {
+  const c = SEV_COLOR[sev] || "#999";
+  return (
+    <span style={{ fontFamily: G.mono, fontSize: 8, color: c, background: `${c}18`, border: `1px solid ${c}30`, borderRadius: 4, padding: "2px 7px", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>
+      {sev.toUpperCase()}
+    </span>
+  );
+}
+
+function DclsBadge({ dc }: { dc: string }) {
+  const c = DCLS_COLOR[dc] || "#999";
+  return (
+    <span style={{ fontFamily: G.mono, fontSize: 8, color: c, background: `${c}18`, border: `1px solid ${c}30`, borderRadius: 4, padding: "2px 7px", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>
+      {dc.toUpperCase()}
+    </span>
+  );
+}
+
+function OutbreakMap({ alerts, onSelect }: { alerts: OutbreakAlert[]; onSelect: (a: OutbreakAlert) => void }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setReady(true), 350); return () => clearTimeout(t); }, []);
+
+  const critCount = alerts.filter(a => a.severity === "critical").length;
+  const novelCount = alerts.filter(a => a.novel).length;
+
+  return (
+    <div data-testid="outbreak-map" style={{ position: "absolute", inset: 0, background: G.navy, overflow: "hidden" }}>
+      <div style={{ position: "absolute", inset: 0, opacity: ready ? 1 : 0, transition: "opacity 0.8s" }}>
+        <ComposableMap
+          projection="geoMercator"
+          projectionConfig={{ scale: 120, center: [20, 15] }}
+          style={{ width: "100%", height: "100%" }}
+        >
+          <ZoomableGroup>
+            <GeoBackground />
+            {alerts.map((a, i) => {
+              const c = SEV_COLOR[a.severity] || "#999";
+              const r = a.severity === "critical" ? 7.5 : a.severity === "high" ? 6 : a.severity === "moderate" ? 5 : 4;
+              return (
+                <Marker key={a.id} coordinates={[a.lng, a.lat]}>
+                  <g data-testid={`outbreak-dot-${a.id}`} onClick={() => onSelect(a)} style={{ cursor: "pointer" }}>
+                    {(a.severity === "critical" || a.severity === "high") && (
+                      <circle r={r + 8} fill={c} opacity="0.07" style={{ animation: `pulseRing 2.5s ${i * 0.18}s infinite` }} />
+                    )}
+                    <circle r={r + 2.5} fill={c} opacity="0.18" style={{ animation: `nodeIn 0.4s ${0.5 + i * 0.05}s ease both` }} />
+                    <circle r={r} fill={c} opacity="0.9" style={{ animation: `nodeIn 0.4s ${0.5 + i * 0.05}s ease both` }} />
+                    <circle r={r * 0.36} fill="rgba(255,255,255,0.8)" style={{ animation: `nodeIn 0.4s ${0.5 + i * 0.05}s ease both` }} />
+                  </g>
+                </Marker>
+              );
+            })}
+          </ZoomableGroup>
+        </ComposableMap>
+      </div>
+
+      <div style={{ position: "absolute", top: 12, left: 14, display: "flex", alignItems: "center", gap: 7, pointerEvents: "none" }}>
+        <LiveDot color="#C0392B" size={5} />
+        <Mono color="rgba(255,255,255,0.4)" size={8} spacing="0.14em">LIVE OUTBREAK MAP -- {alerts.length} ALERTS</Mono>
+      </div>
+
+      <div style={{ position: "absolute", bottom: 12, left: 14, display: "flex", gap: 20, pointerEvents: "none" }}>
+        {([[String(critCount), "CRITICAL", "#C0392B"], [String(novelCount), "NOVEL", G.gold]] as const).map(([v, l, c]) => (
+          <div key={l}>
+            <div style={{ fontFamily: G.serif, fontSize: 17, color: c, lineHeight: 1 }}>{v}</div>
+            <Mono color="rgba(255,255,255,0.25)" size={7}>{l}</Mono>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ position: "absolute", bottom: 12, right: 14, display: "flex", flexDirection: "column", gap: 5, pointerEvents: "none" }}>
+        {(Object.entries(SEV_COLOR) as [string, string][]).map(([s, c]) => (
+          <div key={s} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <div style={{ width: 5, height: 5, borderRadius: "50%", background: c }} />
+            <Mono color="rgba(255,255,255,0.25)" size={6.5}>{s.toUpperCase()}</Mono>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OutbreakAlertDrawer({ alert, onClose }: { alert: OutbreakAlert; onClose: () => void }) {
+  const sc = SEV_COLOR[alert.severity] || "#999";
+  return (
+    <div data-testid="outbreak-alert-drawer" style={{ position: "fixed", inset: 0, zIndex: 300, display: "flex", alignItems: "flex-end" }}>
+      <div data-testid="outbreak-drawer-backdrop" onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(10,22,40,0.55)", backdropFilter: "blur(4px)" }} />
+      <div style={{
+        position: "relative", width: "100%", maxWidth: 640, margin: "0 auto",
+        background: G.navy, borderRadius: "20px 20px 0 0",
+        maxHeight: "82vh", overflowY: "auto", animation: "slideUp 0.22s ease",
+      }}>
+        <div style={{ display: "flex", justifyContent: "center", padding: "10px 0 0" }}>
+          <div style={{ width: 36, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.15)" }} />
+        </div>
+
+        <div style={{ padding: "14px 20px 38px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <LiveDot color={sc} size={5} />
+              <Mono color="rgba(255,255,255,0.4)" size={9} spacing="0.1em">OUTBREAK ALERT</Mono>
+            </div>
+            <button data-testid="button-close-outbreak-drawer" onClick={onClose}
+              style={{ background: "rgba(255,255,255,0.07)", border: "none", color: "rgba(255,255,255,0.5)",
+                borderRadius: 6, padding: "5px 11px", cursor: "pointer", fontFamily: G.mono, fontSize: 8 }}>
+              x CLOSE
+            </button>
+          </div>
+
+          <Mono color={G.teal} size={9} spacing="0.07em">{alert.id} -- {alert.source} -- {alert.date}</Mono>
+          <div style={{ fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.35, marginBottom: 14, marginTop: 7 }}>{alert.title}</div>
+
+          <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 16 }}>
+            <SevBadge sev={alert.severity} />
+            <DclsBadge dc={alert.dclass} />
+            {alert.novel && <span style={{ fontFamily: G.mono, fontSize: 8, color: G.gold, background: `${G.gold}18`, border: `1px solid ${G.gold}30`, borderRadius: 4, padding: "2px 7px", letterSpacing: "0.08em" }}>NOVEL PRESENTATION</span>}
+          </div>
+
+          <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 10, padding: "13px 15px", marginBottom: 16 }}>
+            <Mono color="rgba(255,255,255,0.3)" size={7} spacing="0.12em">SITUATION SUMMARY</Mono>
+            <div style={{ fontSize: 14, color: "rgba(255,255,255,0.78)", lineHeight: 1.75, marginTop: 7, fontFamily: "Lato, sans-serif" }}>{alert.summary}</div>
+          </div>
+
+          <div style={{ display: "flex", gap: 0, marginBottom: 16, borderRadius: 10, overflow: "hidden" }}>
+            {([["CASES", alert.cases?.toLocaleString() || "--", "#fff"], ["DEATHS", alert.deaths || "--", alert.deaths > 0 ? "#C0392B" : "#fff"], ["COUNTRY", alert.country, G.teal]] as [string, string | number, string][]).map(([l, v, c]) => (
+              <div key={l} data-testid={`outbreak-stat-${l.toLowerCase()}`} style={{ flex: 1, padding: "12px 14px", background: "rgba(255,255,255,0.04)", borderRight: "1px solid rgba(255,255,255,0.05)" }}>
+                <div style={{ fontFamily: G.serif, fontSize: 20, color: c, lineHeight: 1 }}>{v}</div>
+                <Mono color="rgba(255,255,255,0.25)" size={7} spacing="0.1em">{l}</Mono>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ background: "rgba(10,124,110,0.12)", borderLeft: `2px solid ${G.teal}`, borderRadius: "0 10px 10px 0", padding: "13px 15px" }}>
+            <Mono color={G.teal} size={7} spacing="0.12em">SYNDEX CROSS-REFERENCE</Mono>
+            <div style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", lineHeight: 1.65, marginBottom: 12, marginTop: 8, fontFamily: "Lato, sans-serif" }}>
+              Search the Syndex case archive for matching presentations from {alert.country} and surrounding region.
+            </div>
+            <button data-testid="button-search-syndex-cases" style={{
+              background: G.teal, border: "none", color: "#fff", borderRadius: 8,
+              padding: "11px 18px", fontFamily: G.mono, fontSize: 9, fontWeight: 700,
+              letterSpacing: "0.1em", cursor: "pointer",
+            }}>
+              SEARCH SYNDEX CASES
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CasesList({ onOpenSpotlight, cases, alerts }: { onOpenSpotlight: (c: Case) => void; cases: Case[]; alerts: Alert[] }) {
   const [, navigate] = useLocation();
     const unresolvedCases = cases.filter(c => !c.resolved).slice(0, 8);
@@ -483,6 +675,8 @@ function Spotlight({ c, onClose }: { c: Case; onClose: () => void }) {
 
 export default function Dashboard() {
   const [selected, setSelected] = useState<MapNode | null>(null);
+  const [selectedOutbreak, setSelectedOutbreak] = useState<OutbreakAlert | null>(null);
+  const [heroSlide, setHeroSlide] = useState<0 | 1>(0);
   const [spotlight, setSpotlight] = useState<Case | null>(null);
   const [utc, setUtc] = useState("");
   const [, navigate] = useLocation();
@@ -644,19 +838,56 @@ export default function Dashboard() {
 
       <div className="syndex-hero">
         <div className="syndex-hero-map" style={{ position: "relative" }}>
-          <WorldMap onSelect={setSelected} onDoubleClick={(node) => {
-            const c = cases.find(cs => cs.id === node.id);
-            if (c) { setSpotlight(c); setSelected(null); }
-          }} selected={selected?.id ?? null} nodes={mapNodes} arcs={mapArcs} />
-          {selected && <NodeCard node={selected} onClose={() => setSelected(null)} onViewCase={(id) => {
-            const c = cases.find(cs => cs.id === id);
-            if (c) { setSpotlight(c); setSelected(null); }
-          }} />}
+          <div style={{
+            position: "absolute", top: 10, left: "50%", transform: "translateX(-50%)", zIndex: 15,
+            display: "flex", gap: 0, background: "rgba(10,22,40,0.85)", backdropFilter: "blur(6px)",
+            borderRadius: 8, border: "1px solid rgba(255,255,255,0.08)", overflow: "hidden",
+          }}>
+            {([["NETWORK", 0], ["OUTBREAKS", 1]] as const).map(([label, idx]) => (
+              <button key={label} data-testid={`hero-tab-${label.toLowerCase()}`}
+                onClick={() => { setHeroSlide(idx as 0 | 1); if (idx === 0) setSelectedOutbreak(null); else setSelected(null); }}
+                style={{
+                  background: heroSlide === idx ? "rgba(10,124,110,0.18)" : "transparent",
+                  border: "none", borderBottom: heroSlide === idx ? `2px solid ${G.teal}` : "2px solid transparent",
+                  fontFamily: G.mono, fontSize: 8, fontWeight: 700, letterSpacing: "0.1em",
+                  color: heroSlide === idx ? G.teal : "rgba(255,255,255,0.35)",
+                  padding: "7px 14px", cursor: "pointer", transition: "all 0.2s ease",
+                }}>
+                {label}
+                {idx === 1 && (
+                  <span style={{
+                    marginLeft: 6, background: heroSlide === 1 ? G.teal : "rgba(255,255,255,0.1)",
+                    color: heroSlide === 1 ? "#fff" : "rgba(255,255,255,0.3)",
+                    borderRadius: 3, padding: "1px 5px", fontSize: 7,
+                  }}>{OUTBREAK_ALERTS.length}</span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {heroSlide === 0 ? (
+            <div style={{ position: "absolute", inset: 0, animation: "fadeUp 0.25s ease" }}>
+              <WorldMap onSelect={setSelected} onDoubleClick={(node) => {
+                const c = cases.find(cs => cs.id === node.id);
+                if (c) { setSpotlight(c); setSelected(null); }
+              }} selected={selected?.id ?? null} nodes={mapNodes} arcs={mapArcs} />
+              {selected && <NodeCard node={selected} onClose={() => setSelected(null)} onViewCase={(id) => {
+                const c = cases.find(cs => cs.id === id);
+                if (c) { setSpotlight(c); setSelected(null); }
+              }} />}
+            </div>
+          ) : (
+            <div style={{ position: "absolute", inset: 0, animation: "fadeUp 0.25s ease" }}>
+              <OutbreakMap alerts={OUTBREAK_ALERTS} onSelect={setSelectedOutbreak} />
+            </div>
+          )}
         </div>
         <div className="syndex-hero-cases">
           <CasesList onOpenSpotlight={setSpotlight} cases={cases} alerts={alerts} />
         </div>
       </div>
+
+      {selectedOutbreak && <OutbreakAlertDrawer alert={selectedOutbreak} onClose={() => setSelectedOutbreak(null)} />}
 
       <div className="syndex-below">
         <div style={{ background: G.navy, padding: "20px 16px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
