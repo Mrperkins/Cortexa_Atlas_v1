@@ -76,7 +76,64 @@ function StatCard({ label, val, unit, delta, index }: { label: string; val: stri
         <span style={{ fontFamily: G.serif, fontSize: 24, color: G.text, lineHeight: 1 }}>{display}</span>
         {unit && <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{unit}</span>}
       </div>
-      <div style={{ fontFamily: G.mono, fontSize: 9, color: G.teal }}>{delta}</div>
+      <div className="animate-delta-pulse" style={{ fontFamily: G.mono, fontSize: 9, color: G.teal }}>{delta}</div>
+      <div style={{ fontFamily: G.mono, fontSize: 8, color: "#9CA3AF", marginTop: 4 }}>UPDATED 4M AGO</div>
+    </div>
+  );
+}
+
+const TICKER_ITEMS = [
+  { flag: "IN", city: "Mumbai", event: "New case submitted", ago: "12s ago" },
+  { flag: "BR", city: "Sao Paulo", event: "SY-8842 matched", ago: "34s ago" },
+  { flag: "JP", city: "Tokyo", event: "Dr. Park joined consult", ago: "1m ago" },
+  { flag: "NG", city: "Lagos", event: "SY-7701 outcome loop closed", ago: "2m ago" },
+  { flag: "DE", city: "Berlin", event: "SYN-B291 cold case sweep triggered", ago: "3m ago" },
+  { flag: "SG", city: "Singapore", event: "SY-4412 -- new specialist notified", ago: "4m ago" },
+  { flag: "EG", city: "Cairo", event: "SY-1055 -- clinical pearl added", ago: "5m ago" },
+  { flag: "GB", city: "London", event: "SY-9284 -- cited in 3 new cases", ago: "6m ago" },
+  { flag: "CN", city: "Shanghai", event: "Rare metabolic cluster -- 4 cases", ago: "7m ago" },
+  { flag: "KE", city: "Nairobi", event: "New Founding Fellow joined", ago: "8m ago" },
+  { flag: "AU", city: "Melbourne", event: "Wilson Disease case study published", ago: "9m ago" },
+  { flag: "CO", city: "Bogota", event: "MDR-TB pivot confirmed", ago: "11m ago" },
+];
+
+function LiveTicker() {
+  return (
+    <div
+      data-testid="live-ticker"
+      style={{
+        background: G.navy,
+        borderLeft: `2px solid ${G.teal}`,
+        height: 36,
+        overflow: "hidden",
+        position: "relative",
+        margin: "0 18px",
+        borderRadius: 6,
+      }}
+    >
+      <style>{`
+        @keyframes ticker {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+      `}</style>
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        height: "100%",
+        animation: "ticker 60s linear infinite",
+        whiteSpace: "nowrap",
+        width: "max-content",
+      }}>
+        {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
+          <div key={i} style={{ display: "inline-flex", alignItems: "center", gap: 6, paddingRight: 48 }}>
+            <span style={{ fontFamily: G.mono, fontSize: 10, color: "#fff" }}>{item.flag} {item.city}</span>
+            <span style={{ color: "#4B5563", fontSize: 10 }}>·</span>
+            <span style={{ fontFamily: G.sans, fontSize: 11, color: "#9CA3AF" }}>{item.event}</span>
+            <span style={{ fontFamily: G.mono, fontSize: 9, color: "#4B5563" }}>{item.ago}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -152,6 +209,10 @@ export default function Dashboard() {
         ].map((s, i) => (
           <StatCard key={i} label={s.label} val={s.val} unit={s.unit} delta={s.delta} index={i} />
         ))}
+      </div>
+
+      <div style={{ padding: "10px 0 0" }}>
+        <LiveTicker />
       </div>
 
       <div style={{ padding: "12px 18px 0" }}>
@@ -269,7 +330,7 @@ export default function Dashboard() {
             VIEW ALL →
           </span>
         </div>
-        <div style={{ background: G.navy, borderRadius: 10, overflow: "hidden" }}>
+        <div style={{ background: G.navy, borderRadius: 10, overflow: "hidden", borderTop: "1px solid rgba(10,124,110,0.25)" }}>
           <div style={{ display: "grid", gridTemplateColumns: "72px 1fr 80px", padding: "9px 14px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
             {["ID", "SYMPTOMS", "STATUS"].map(h => (
               <div key={h} style={{ fontFamily: G.mono, fontSize: 7, color: "#6B7280", letterSpacing: "0.12em", fontWeight: 700 }}>{h}</div>
@@ -294,12 +355,17 @@ export default function Dashboard() {
             >
               <div>
                 <div style={{ fontFamily: G.mono, fontSize: 11, color: G.teal, letterSpacing: "0.04em" }}>{c.id}</div>
-                <div style={{ fontFamily: G.mono, fontSize: 8, color: "#6B7280", marginTop: 1 }}>{c.flag}</div>
+                <div style={{ fontFamily: G.mono, fontSize: 9, color: "#6B7280", marginTop: 1 }}>{c.flag}</div>
               </div>
-              <div style={{ fontSize: 11, color: "#E5E0D8", lineHeight: 1.4, paddingRight: 8 }}>
+              <div style={{ fontSize: 12, color: "#B0BCCA", lineHeight: 1.4, paddingRight: 8, fontFamily: G.sans }}>
                 {c.symptoms.split(",")[0]}
               </div>
-              <Pill label="OPEN" type="teal" small />
+              <span style={{
+                fontFamily: G.mono, fontSize: 8, fontWeight: 700, letterSpacing: "0.1em",
+                color: G.teal, background: `${G.teal}15`, border: `1px solid ${G.teal}40`,
+                borderRadius: 5, padding: "2px 7px", display: "inline-block",
+                boxShadow: "0 0 8px rgba(10,124,110,0.3)",
+              }}>OPEN</span>
             </div>
           ))}
         </div>
@@ -307,34 +373,44 @@ export default function Dashboard() {
 
       <div style={{ padding: "18px 18px 0" }}>
         <div style={{ fontFamily: G.serif, fontSize: 20, color: G.text, marginBottom: 12 }}>Trending Clinical Clusters</div>
-        {vectors.map((v, i) => (
-          <div
-            key={v.code}
-            data-testid={`vector-card-${v.code}`}
-            className="animate-fade-up"
-            style={{
-              background: G.panel,
-              borderRadius: 8,
-              padding: "14px 16px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 8,
-              animationDelay: `${0.3 + i * 0.07}s`,
-            }}
-          >
-            <div>
-              <div style={{ fontSize: 9, color: G.teal, letterSpacing: "0.1em", marginBottom: 4, fontFamily: G.mono }}>
-                VECTOR {v.code}
+        <div style={{ borderTop: "1px solid rgba(10,124,110,0.25)" }}>
+          {vectors.map((v, i) => {
+            const maxCount = 1248;
+            const numCount = parseInt(v.count.replace(/,/g, ""));
+            const barWidth = Math.round((numCount / maxCount) * 100);
+            return (
+              <div
+                key={v.code}
+                data-testid={`vector-card-${v.code}`}
+                className="animate-fade-up"
+                style={{
+                  background: G.panel,
+                  borderRadius: 8,
+                  padding: "14px 16px",
+                  marginBottom: 8,
+                  marginTop: i === 0 ? 8 : 0,
+                  animationDelay: `${0.3 + i * 0.07}s`,
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 9, color: G.teal, letterSpacing: "0.1em", marginBottom: 4, fontFamily: G.mono }}>
+                      VECTOR {v.code}
+                    </div>
+                    <div style={{ fontSize: 14, color: "#fff", fontWeight: 700, fontFamily: G.sans, marginBottom: 6 }}>{v.name}</div>
+                    <div style={{ height: 2, background: "#2A3444", borderRadius: 1, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: `${barWidth}%`, background: G.teal, borderRadius: 1 }} />
+                    </div>
+                  </div>
+                  <div style={{ textAlign: "right", marginLeft: 16 }}>
+                    <div style={{ fontFamily: G.serif, fontSize: 28, color: "#fff", lineHeight: 1 }}>{v.count}</div>
+                    <div style={{ fontSize: 9, color: v.up ? G.teal : "#6B7280", letterSpacing: "0.08em", fontFamily: G.mono }}>{v.delta}</div>
+                  </div>
+                </div>
               </div>
-              <div style={{ fontSize: 14, color: "#E5E0D8", fontWeight: 500 }}>{v.name}</div>
-            </div>
-            <div style={{ textAlign: "right" }}>
-              <div style={{ fontFamily: G.serif, fontSize: 28, color: "#fff", lineHeight: 1 }}>{v.count}</div>
-              <div style={{ fontSize: 9, color: v.up ? G.teal : "#6B7280", letterSpacing: "0.08em", fontFamily: G.mono }}>{v.delta}</div>
-            </div>
-          </div>
-        ))}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

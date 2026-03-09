@@ -115,16 +115,16 @@ export default function Archive() {
             <div style={{ display: "grid", gridTemplateColumns: "72px 1fr 100px", padding: "12px 14px 6px", gap: 4, alignItems: "start" }}>
               <div>
                 <div style={{ fontFamily: G.mono, fontSize: 11, color: G.teal, letterSpacing: "0.04em" }}>{c.id}</div>
-                <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginTop: 2 }}>{c.flag} {c.loc}</div>
+                <div style={{ marginTop: 2 }}><span style={{ fontFamily: G.mono, fontSize: 13, fontWeight: 700, color: G.text, letterSpacing: "0.04em" }}>{c.flag}</span> <span style={{ fontFamily: G.sans, fontSize: 11, color: "#5A544C" }}>{c.loc}</span></div>
               </div>
               <div style={{ fontSize: 12, color: G.text, lineHeight: 1.45, paddingRight: 8 }}>{c.symptoms}</div>
               <div>
                 {c.resolved ? (
-                  <div style={{ fontFamily: G.serif, fontSize: 11, color: G.text, fontStyle: "italic", lineHeight: 1.35 }}>{c.dx}</div>
+                  <div style={{ fontFamily: G.serif, fontSize: 15, color: G.navy, fontStyle: "italic", lineHeight: 1.35 }}>{c.dx}</div>
                 ) : (
                   <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                     <Dot color={G.amber} pulse />
-                    <span style={{ fontSize: 11, color: G.muted, fontStyle: "italic" }}>Pending…</span>
+                    <span style={{ fontFamily: G.serif, fontSize: 15, color: G.amber, fontStyle: "italic" }}>Pending…</span>
                   </div>
                 )}
                 <div style={{ marginTop: 5 }}>

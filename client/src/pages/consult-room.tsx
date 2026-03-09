@@ -277,8 +277,8 @@ export default function ConsultRoom() {
                 style={{
                   background: G.navy,
                   borderLeft: `3px solid ${G.teal}`,
-                  color: "#E5E0D8",
-                  borderRadius: "10px 10px 10px 4px",
+                  color: "#D1D9E6",
+                  borderRadius: "0 12px 12px 12px",
                   padding: "12px 14px",
                   maxWidth: "85%",
                   fontSize: 13,
@@ -323,7 +323,7 @@ export default function ConsultRoom() {
             <div style={{
               background: G.navy,
               borderLeft: `3px solid ${G.teal}`,
-              borderRadius: "10px 10px 10px 4px",
+              borderRadius: "0 12px 12px 12px",
               padding: "14px 18px",
               display: "flex",
               alignItems: "center",
@@ -370,7 +370,7 @@ export default function ConsultRoom() {
               fontWeight: 700,
               cursor: isDisabled ? "not-allowed" : "pointer",
               letterSpacing: "0.08em",
-              opacity: isDisabled ? 0.4 : 1,
+              opacity: isDisabled ? 0.5 : 1,
               transition: "opacity 0.2s",
             }}
           >

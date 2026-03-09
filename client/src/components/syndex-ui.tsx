@@ -11,12 +11,12 @@ export function Dot({ color, pulse = false }: { color: string; pulse?: boolean }
 }
 
 export function Pill({ label, type, small }: { label: string; type: string; small?: boolean }) {
-  const colors: Record<string, { bg: string; text: string; border: string }> = {
+  const colors: Record<string, { bg: string; text: string; border: string; glow?: string }> = {
     resolved: { bg: `${G.green}15`, text: G.green, border: `${G.green}40` },
     open: { bg: `${G.amber}15`, text: G.amber, border: `${G.amber}40` },
     critical: { bg: `${G.critical}15`, text: G.critical, border: `${G.critical}40` },
     urgent: { bg: `${G.amber}15`, text: G.amber, border: `${G.amber}40` },
-    teal: { bg: `${G.teal}15`, text: G.teal, border: `${G.teal}40` },
+    teal: { bg: `${G.teal}15`, text: G.teal, border: `${G.teal}40`, glow: "0 0 8px rgba(10,124,110,0.3)" },
     gold: { bg: `${G.gold}15`, text: G.gold, border: `${G.gold}40` },
   };
   const c = colors[type] || colors.open;
@@ -34,6 +34,7 @@ export function Pill({ label, type, small }: { label: string; type: string; smal
         borderRadius: 5,
         padding: small ? "2px 7px" : "3px 10px",
         display: "inline-block",
+        boxShadow: c.glow || "none",
       }}
     >
       {label}

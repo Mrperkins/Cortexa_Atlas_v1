@@ -7,6 +7,30 @@ import { Search, ArrowLeft, ArrowRight, Quote, Share2, BookOpen } from "lucide-r
 
 const FILTER_PILLS = ["All", "Rare Diseases", "Neurology", "Tropical", "Infectious", "Oncology", "Inflammatory"];
 
+const SPECIALTY_MAP: Record<string, string> = {
+  "VH": "VIRAL HAEM.",
+  "NR": "NEUROLOGY",
+  "PD": "PAEDIATRICS",
+  "ID": "INFECTIOUS DIS.",
+  "GN": "GENETICS",
+  "HM": "HAEMATOLOGY",
+  "ZN": "ZOONOTIC",
+  "OC": "ONCOLOGY",
+  "RD": "RARE DISEASE",
+  "IM": "IMMUNOLOGY",
+  "RH": "RHEUMATOLOGY",
+  "CD": "CARDIOLOGY",
+  "NI": "NEURO-IMMUNOLOGY",
+  "EP": "EPIDEMIOLOGY",
+  "DR": "DERMATOLOGY",
+  "EN": "ENDOCRINOLOGY",
+};
+
+function getSpecialtyAbbrev(emoji: string, specialty: string): string {
+  if (SPECIALTY_MAP[emoji]) return SPECIALTY_MAP[emoji];
+  return specialty.toUpperCase();
+}
+
 function matchesFilter(study: CaseStudy, filter: string): boolean {
   if (filter === "All") return true;
   const f = filter.toLowerCase();
@@ -18,6 +42,54 @@ function matchesFilter(study: CaseStudy, filter: string): boolean {
   if (f === "oncology") return fields.some(x => x.includes("oncology"));
   if (f === "inflammatory") return fields.some(x => x.includes("inflammatory"));
   return true;
+}
+
+function renderPivotWithDiagnosis(pivotText: string, isDark = false) {
+  const diagnosisPatterns = [
+    /\b([A-Z][a-z]+(?:'s)?(?:\s+(?:syndrome|disease|fever|virus|encephalitis|meningitis|lymphoma|carcinoma|sarcoma|neuropathy|myopathy|disorder|deficiency|infection|tuberculosis|malaria|leukemia|anemia|hepatitis))+)/g,
+    /\b((?:Chronic|Acute|Progressive|Autoimmune|Hereditary|Idiopathic|Familial)\s+[A-Za-z\s]+(?:syndrome|disease|disorder|neuropathy|deficiency))/g,
+    /\b([A-Z][a-z]+'s\s+(?:disease|syndrome))/g,
+  ];
+
+  const parts: Array<{ text: string; isDiagnosis: boolean }> = [];
+  let remaining = pivotText.length > 140 && !isDark ? pivotText.substring(0, 140) + "..." : pivotText;
+  let foundMatch = false;
+
+  for (const pattern of diagnosisPatterns) {
+    const matches = Array.from(remaining.matchAll(pattern));
+    if (matches.length > 0) {
+      foundMatch = true;
+      let lastIndex = 0;
+      for (const match of matches) {
+        const idx = match.index!;
+        if (idx > lastIndex) {
+          parts.push({ text: remaining.slice(lastIndex, idx), isDiagnosis: false });
+        }
+        parts.push({ text: match[1], isDiagnosis: true });
+        lastIndex = idx + match[0].length;
+      }
+      if (lastIndex < remaining.length) {
+        parts.push({ text: remaining.slice(lastIndex), isDiagnosis: false });
+      }
+      break;
+    }
+  }
+
+  if (!foundMatch) {
+    return <>{remaining}</>;
+  }
+
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.isDiagnosis ? (
+          <span key={i} style={{ fontFamily: G.serif, fontStyle: "italic", color: isDark ? "#E5E0D8" : G.navy }}>{part.text}</span>
+        ) : (
+          <span key={i}>{part.text}</span>
+        )
+      )}
+    </>
+  );
 }
 
 function StudyDetail({ study, onBack }: { study: CaseStudy; onBack: () => void }) {
@@ -121,7 +193,7 @@ function StudyDetail({ study, onBack }: { study: CaseStudy; onBack: () => void }
           <div style={{ fontFamily: G.mono, fontSize: 8, color: `${G.teal}80`, letterSpacing: "0.1em", marginBottom: 10 }}>
             DIAGNOSTIC PIVOT
           </div>
-          <div style={{ fontSize: 13, color: "#C5CDD8", lineHeight: 1.8 }}>{study.pivot}</div>
+          <div style={{ fontSize: 13, color: "#C5CDD8", lineHeight: 1.8 }}>{renderPivotWithDiagnosis(study.pivot, true)}</div>
         </div>
 
         <div style={{
@@ -346,15 +418,16 @@ export default function CaseStudyLibrary() {
                 background: G.white,
                 border: `1px solid ${isHovered ? `${G.teal}40` : G.border}`,
                 borderRadius: 10,
-                padding: "16px",
                 marginBottom: 10,
                 cursor: "pointer",
                 transition: "all 0.15s ease",
                 transform: isHovered ? "translateY(-1px)" : "translateY(0)",
+                overflow: "hidden",
                 boxShadow: isHovered ? `0 4px 12px ${G.teal}15` : "none",
                 animationDelay: `${i * 0.04}s`,
               }}
             >
+              <div style={{ padding: "16px 16px 12px 16px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                 <span style={{
                   fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
@@ -363,7 +436,7 @@ export default function CaseStudyLibrary() {
                 }}>
                   {s.id}
                 </span>
-                <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{s.flag} {s.loc}</span>
+                <span style={{ fontFamily: G.sans, fontSize: 12, color: "#5A544C" }}><span style={{ fontFamily: G.mono, fontSize: 13, fontWeight: 700, color: G.text }}>{s.flag}</span> {s.loc}</span>
                 <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>· {s.date}</span>
               </div>
 
@@ -388,7 +461,7 @@ export default function CaseStudyLibrary() {
                   DIAGNOSTIC PIVOT
                 </div>
                 <div style={{ fontSize: 12, color: G.text, lineHeight: 1.6, opacity: 0.85 }}>
-                  {s.pivot.length > 140 ? s.pivot.substring(0, 140) + "..." : s.pivot}
+                  {renderPivotWithDiagnosis(s.pivot)}
                 </div>
               </div>
 
@@ -418,6 +491,64 @@ export default function CaseStudyLibrary() {
                   <BookOpen size={12} />
                   READ
                 </button>
+              </div>
+              </div>
+
+              <div
+                data-testid={`strip-specialty-${s.id}`}
+                style={{
+                  height: 48,
+                  background: "linear-gradient(135deg, #0A1628 0%, #1B4F8A 100%)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "0 16px",
+                  gap: 8,
+                  position: "relative",
+                }}
+              >
+                <div style={{
+                  position: "absolute",
+                  inset: 0,
+                  backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px)",
+                  pointerEvents: "none",
+                }} />
+                <span style={{
+                  fontFamily: G.mono,
+                  fontSize: 8,
+                  fontWeight: 700,
+                  letterSpacing: "0.12em",
+                  color: G.teal,
+                  position: "relative",
+                  zIndex: 1,
+                }}>
+                  {getSpecialtyAbbrev(s.emoji, s.specialty)}
+                </span>
+                <div style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                  position: "relative",
+                  zIndex: 1,
+                }}>
+                  <span style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: "50%",
+                    background: G.teal,
+                    display: "inline-block",
+                    flexShrink: 0,
+                  }} />
+                  <span style={{
+                    fontFamily: G.mono,
+                    fontSize: 8,
+                    fontWeight: 700,
+                    letterSpacing: "0.1em",
+                    color: G.teal,
+                  }}>
+                    PEER REVIEWED
+                  </span>
+                </div>
               </div>
             </div>
           );
