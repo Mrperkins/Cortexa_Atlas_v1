@@ -33,8 +33,8 @@ export default function Archive() {
             CASE STUDIES →
           </button>
         </div>
-        <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, letterSpacing: "0.08em" }}>
-          14,202 cases · 89 countries · 71% resolution
+        <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>
+          14,202 cases -- 89 countries -- 71% resolution
         </div>
       </div>
 
@@ -145,7 +145,7 @@ export default function Archive() {
             {!c.resolved && c.aiNote && (
               <div style={{ padding: "0 14px 8px", display: "flex", gap: 6 }}>
                 <span style={{ fontFamily: G.mono, fontSize: 9, color: G.amber, flexShrink: 0 }}>◎</span>
-                <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{c.aiNote}</span>
+                <span style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>{c.aiNote}</span>
               </div>
             )}
             {!c.resolved && (

@@ -114,7 +114,7 @@ export default function OutcomeLoop() {
       {caseData && (
         <div style={{ padding: "12px 18px", borderBottom: `1px solid ${G.border}`, background: G.warm }}>
           <div style={{ fontSize: 12, color: G.text, fontWeight: 600 }}>{caseData.symptoms}</div>
-          <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginTop: 2 }}>{caseData.flag} {caseData.loc}</div>
+          <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted, marginTop: 2 }}>{caseData.flag} {caseData.loc}</div>
         </div>
       )}
 

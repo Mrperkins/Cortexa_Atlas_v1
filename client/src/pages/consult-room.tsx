@@ -107,7 +107,7 @@ export default function ConsultRoom() {
               <Avatar initials={s.initials} size={28} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: G.text }}>{s.name}</div>
-                <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{s.specialty}</div>
+                <div style={{ fontFamily: G.sans, fontSize: 8, color: G.muted }}>{s.specialty}</div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <Dot color={s.status === "active" ? G.green : G.amber} />

@@ -31,7 +31,7 @@ export default function Leaderboard() {
     <div style={{ flex: 1, overflowY: "auto", paddingBottom: 80, background: G.bg }}>
       <div style={{ background: G.white, borderBottom: `1px solid ${G.border}`, padding: "14px 18px" }}>
         <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 13, letterSpacing: "0.1em", color: G.text }}>REPUTATION RANKS</div>
-        <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, letterSpacing: "0.08em", marginTop: 2 }}>Raw points never shown publicly · Tier badge only</div>
+        <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted, marginTop: 2 }}>Raw points never shown publicly -- Tier badge only</div>
       </div>
 
       <div style={{ display: "flex", gap: 0, borderBottom: `1px solid ${G.border}`, background: G.white }}>
@@ -105,7 +105,7 @@ export default function Leaderboard() {
               />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: G.text, marginBottom: 2 }}>{d.name}</div>
-                <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, marginBottom: 4 }}>{d.spec} · {d.country}</div>
+                <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted, marginBottom: 4 }}>{d.spec} -- {d.country}</div>
                 <TierBadge tier={d.tier} />
               </div>
               <div style={{ textAlign: "right", flexShrink: 0 }}>

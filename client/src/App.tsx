@@ -164,7 +164,7 @@ function Router() {
       style={{
         background: G.bg,
         height: "100svh",
-        fontFamily: G.mono,
+        fontFamily: G.sans,
         maxWidth: 480,
         margin: "0 auto",
         display: "flex",

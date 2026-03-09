@@ -80,7 +80,7 @@ function NotifCard({
         <div style={{ fontFamily: G.sans, fontSize: 13, fontWeight: 700, color: G.text, marginBottom: 2, lineHeight: 1.3 }}>
           {title}
         </div>
-        <div style={{ fontFamily: G.mono, fontSize: 10, color: subtitleColor || G.muted, lineHeight: 1.3 }}>
+        <div style={{ fontFamily: G.sans, fontSize: 10, color: subtitleColor || G.muted, lineHeight: 1.3 }}>
           {subtitle}
         </div>
       </div>
@@ -200,7 +200,7 @@ export default function Notifications() {
         </button>
         <div>
           <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 13, letterSpacing: "0.1em", color: G.text }}>NOTIFICATIONS</div>
-          <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, letterSpacing: "0.08em" }}>
+          <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>
             {alerts.length + activityNotifs.length} alerts
           </div>
         </div>

@@ -13,7 +13,7 @@ export default function CaseDetail() {
   if (isLoading || !caseData) {
     return (
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", background: G.bg }}>
-        <div style={{ fontFamily: G.mono, fontSize: 12, color: G.muted }}>Loading case...</div>
+        <div style={{ fontFamily: G.sans, fontSize: 12, color: G.muted }}>Loading case...</div>
       </div>
     );
   }
@@ -122,7 +122,7 @@ export default function CaseDetail() {
               <Avatar initials={caseData.crackedBy.split(" ").map(w => w[0]).join("").slice(0, 2)} size={28} />
               <div>
                 <div style={{ fontSize: 11, color: "#E5E0D8", fontWeight: 600 }}>{caseData.crackedBy}</div>
-                {caseData.crackedBySpec && <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{caseData.crackedBySpec}</div>}
+                {caseData.crackedBySpec && <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>{caseData.crackedBySpec}</div>}
               </div>
             </div>
           )}
@@ -367,7 +367,7 @@ export default function CaseDetail() {
                 <Avatar initials={s.initials} size={32} />
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: G.text }}>{s.name}</div>
-                  <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{s.specialty} · {s.countryFlag}</div>
+                  <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>{s.specialty} -- {s.countryFlag}</div>
                 </div>
                 <TierBadge tier={s.tier} />
               </div>

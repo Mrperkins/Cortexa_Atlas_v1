@@ -180,7 +180,7 @@ export default function CaseSubmission() {
           </button>
           <div>
             <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 11, letterSpacing: "0.1em", color: G.text }}>NEW CASE SUBMISSION</div>
-            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.08em" }}>SELECT MODE</div>
+            <div style={{ fontFamily: G.sans, fontSize: 8, color: G.muted }}>SELECT MODE</div>
           </div>
         </div>
         <div style={{ padding: "20px 18px", display: "flex", flexDirection: "column", gap: 12 }}>
@@ -197,7 +197,7 @@ export default function CaseSubmission() {
                 </div>
                 <div>
                   <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: "0.06em", color: G.text, fontFamily: G.mono }}>ONGOING CASE</div>
-                  <div style={{ fontSize: 10, color: G.muted, fontFamily: G.mono, letterSpacing: "0.06em" }}>Active clinical question</div>
+                  <div style={{ fontSize: 10, color: G.muted, fontFamily: G.sans }}>Active clinical question</div>
                 </div>
               </div>
               <span style={{ fontFamily: G.mono, fontSize: 10, fontWeight: 700, color: G.critical, background: `${G.critical}12`, border: `1px solid ${G.critical}30`, borderRadius: 5, padding: "3px 8px" }}>+500 PTS</span>
@@ -220,7 +220,7 @@ export default function CaseSubmission() {
                 </div>
                 <div>
                   <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: "0.06em", color: G.text, fontFamily: G.mono }}>CASE STUDY</div>
-                  <div style={{ fontSize: 10, color: G.muted, fontFamily: G.mono, letterSpacing: "0.06em" }}>Resolved teaching case</div>
+                  <div style={{ fontSize: 10, color: G.muted, fontFamily: G.sans }}>Resolved teaching case</div>
                 </div>
               </div>
               <span style={{ fontFamily: G.mono, fontSize: 10, fontWeight: 700, color: G.teal, background: `${G.teal}12`, border: `1px solid ${G.teal}30`, borderRadius: 5, padding: "3px 8px" }}>+1,000 PTS</span>
@@ -244,7 +244,7 @@ export default function CaseSubmission() {
         </button>
         <div style={{ flex: 1 }}>
           <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 11, letterSpacing: "0.1em", color: G.text }}>NEW CASE</div>
-          <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.08em" }}>{mode === "ongoing" ? "ONGOING CASE" : "CASE STUDY"}</div>
+          <div style={{ fontFamily: G.sans, fontSize: 8, color: G.muted }}>{mode === "ongoing" ? "ONGOING CASE" : "CASE STUDY"}</div>
         </div>
         <span style={{ fontFamily: G.mono, fontSize: 9, fontWeight: 700, color: accentColor, background: `${accentColor}12`, border: `1px solid ${accentColor}30`, borderRadius: 5, padding: "2px 8px" }}>
           {mode === "ongoing" ? "ONGOING" : "STUDY"}

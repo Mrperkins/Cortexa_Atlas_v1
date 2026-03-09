@@ -121,7 +121,7 @@ export default function Dashboard() {
             <SyndexLogo />
             <span style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 15, letterSpacing: "0.1em", color: G.text }}>SYNDEX</span>
           </div>
-          <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, letterSpacing: "0.1em" }}>GLOBAL INTELLIGENCE MESH</div>
+          <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted, letterSpacing: "0.05em" }}>GLOBAL INTELLIGENCE MESH</div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <button

@@ -273,7 +273,7 @@ export default function CaseStudyLibrary() {
           </button>
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 13, letterSpacing: "0.1em", color: G.text }}>CASE STUDY LIBRARY</div>
-            <div style={{ fontFamily: G.mono, fontSize: 9, color: G.muted, letterSpacing: "0.08em" }}>{studies.length} published studies</div>
+            <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>{studies.length} published studies</div>
           </div>
         </div>
 
@@ -328,7 +328,7 @@ export default function CaseStudyLibrary() {
 
       <div style={{ padding: "12px 18px" }}>
         {filtered.length === 0 && (
-          <div style={{ textAlign: "center", padding: "40px 0", fontFamily: G.mono, fontSize: 12, color: G.muted }}>
+          <div style={{ textAlign: "center", padding: "40px 0", fontFamily: G.sans, fontSize: 12, color: G.muted }}>
             No case studies found
           </div>
         )}
@@ -393,7 +393,7 @@ export default function CaseStudyLibrary() {
               </div>
 
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                <div style={{ fontFamily: G.mono, fontSize: 10, color: G.muted }}>
+                <div style={{ fontFamily: G.sans, fontSize: 10, color: G.muted }}>
                   {s.author}
                 </div>
                 <button
