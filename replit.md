@@ -6,7 +6,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 ## Architecture
 - **Frontend**: React + TypeScript + Vite, styled with Tailwind CSS + inline styles matching Syndex brand
 - **Backend**: Express.js with REST API endpoints
-- **AI**: Anthropic Claude (claude-sonnet-4-20250514) via Replit AI Integrations for differential diagnosis, consult room, image analysis, and pivot suggestions
+- **AI**: Anthropic Claude (claude-sonnet-4-6) via Replit AI Integrations for differential diagnosis, consult room, image analysis, and pivot suggestions
 - **Storage**: In-memory (MemStorage) with rich mock clinical data — no database
 - **Routing**: wouter for client-side routing
 

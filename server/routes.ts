@@ -12,7 +12,7 @@ const anthropic = new Anthropic({
 
 async function callClaude(messages: { role: "user" | "assistant"; content: string }[], system: string, maxTokens = 1024): Promise<string> {
   const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-20250514",
+    model: "claude-sonnet-4-6",
     max_tokens: maxTokens,
     system,
     messages,
@@ -241,8 +241,8 @@ Return ONLY valid JSON in this format:
       const fetchRes = await fetch(url);
       if (!fetchRes.ok) return res.status(502).json({ message: "PubMed abstract unavailable" });
       const text = await fetchRes.text();
-      const match = text.match(/Abstract\n+([\s\S]+?)(?:\n\nPMID|\n\nCopyright|$)/i);
-      const abstract = match ? match[1].trim().slice(0, 2000) : text.slice(0, 1500);
+      const match = text.match(/(?:Abstract|ABSTRACT)\s*\n+([\s\S]+?)(?:\n\n(?:PMID|Copyright|DOI|©)|$)/i);
+      const abstract = match ? match[1].trim().slice(0, 2000) : text.trim().slice(0, 1500);
       res.json({ abstract });
     } catch (e: any) {
       console.error("Abstract fetch error:", e);
@@ -268,7 +268,7 @@ CRITICAL RULES:
 
   app.post("/api/sourcer/extract", async (req, res) => {
     try {
-      const { article, specialty, region } = req.body;
+      const { article, specialty } = req.body;
       if (!article?.title) return res.status(400).json({ message: "article with title required" });
 
       const caseId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -281,7 +281,6 @@ Journal: ${article.journal || "Unknown"} (${article.pubDate || "Unknown"})
 Abstract: ${article.abstract || "(abstract not available -- infer from title)"}
 
 TARGET SPECIALTY: ${specialty || "General"}
-TARGET REGION: ${region || "Unknown"}
 
 Return ONLY this JSON structure (no markdown):
 {
