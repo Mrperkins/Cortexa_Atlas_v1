@@ -170,6 +170,57 @@ export const differentialRequestSchema = z.object({
 export type CaseSubmission = z.infer<typeof caseSubmissionSchema>;
 export type DifferentialRequest = z.infer<typeof differentialRequestSchema>;
 
+export interface ProfileStats {
+  casesContributed: number;
+  casesCracked: number;
+  caseStudiesPublished: number;
+  avgResponseTime: string;
+  totalPoints: number;
+  consultSessions: number;
+  seenThisFlags: number;
+  openCasesActive: number;
+}
+
+export interface ActivityItem {
+  id: string;
+  type: "contributed" | "cracked" | "study_published" | "consult" | "outcome_closed" | "seen_this" | "joined";
+  title: string;
+  subtitle: string;
+  caseId?: string;
+  timestamp: string;
+  points?: number;
+}
+
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  unlocked: boolean;
+  category: "diagnostic" | "collaboration" | "speed" | "milestone";
+}
+
+export interface PointBreakdown {
+  source: string;
+  pointsPerAction: number;
+  count: number;
+  total: number;
+}
+
+export interface UserProfile {
+  clinician: Clinician;
+  stats: ProfileStats;
+  casesContributed: Case[];
+  casesCracked: Case[];
+  caseStudiesAuthored: CaseStudy[];
+  openCases: Case[];
+  activity: ActivityItem[];
+  achievements: Achievement[];
+  pointsBreakdown: PointBreakdown[];
+  memberSince: string;
+  nextTier: { name: string; requirement: string; progress: number } | null;
+  leaderboardRanks: { diagnostic?: number; responder?: number; regional?: number };
+}
+
 export interface User {
   id: string;
   username: string;

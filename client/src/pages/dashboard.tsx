@@ -134,9 +134,13 @@ export default function Dashboard() {
               <div style={{ position: "absolute", top: -4, right: -4, width: 16, height: 16, borderRadius: "50%", background: G.critical, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, color: "#fff", fontWeight: 700 }}>{unread}</div>
             )}
           </button>
-          <div style={{ background: G.navy, color: G.teal, border: `1px solid ${G.teal}40`, borderRadius: 6, padding: "5px 10px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.08em" }}>
-            CONSULTANT ◈◈◈◈
-          </div>
+          <button
+            data-testid="button-profile"
+            onClick={() => navigate("/profile")}
+            style={{ background: G.navy, color: G.teal, border: `1px solid ${G.teal}40`, borderRadius: 6, padding: "5px 10px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" }}
+          >
+            SC ◈◈◈◈
+          </button>
         </div>
       </div>
 

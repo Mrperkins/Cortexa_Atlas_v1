@@ -1,4 +1,4 @@
-import type { Case, Alert, CaseStudy, Clinician, LeaderboardEntry, TrendingVector } from "@shared/schema";
+import type { Case, Alert, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 const CASES: Case[] = [
@@ -189,6 +189,7 @@ export interface IStorage {
   getSpecialists(): Clinician[];
   getLeaderboard(type: string): LeaderboardEntry[];
   getVectors(): TrendingVector[];
+  getUserProfile(): UserProfile;
 }
 
 export class MemStorage implements IStorage {
@@ -231,6 +232,86 @@ export class MemStorage implements IStorage {
   getSpecialists(): Clinician[] { return this.specialists; }
   getLeaderboard(type: string): LeaderboardEntry[] { return this.leaderboard[type] || []; }
   getVectors(): TrendingVector[] { return this.vectors; }
+
+  getUserProfile(): UserProfile {
+    const userId = "SC";
+    const clinician = this.specialists.find(s => s.id === userId)!;
+
+    const casesContributed = this.cases.filter(c => c.experts.includes(userId));
+    const casesCracked = this.cases.filter(c => c.crackedBy === clinician.name);
+    const openCases = casesContributed.filter(c => !c.resolved);
+    const caseStudiesAuthored: CaseStudy[] = [];
+
+    const stats: ProfileStats = {
+      casesContributed: casesContributed.length,
+      casesCracked: casesCracked.length,
+      caseStudiesPublished: caseStudiesAuthored.length,
+      avgResponseTime: clinician.responseTime || "~20m avg",
+      totalPoints: clinician.reputationScore,
+      consultSessions: casesContributed.length,
+      seenThisFlags: 2,
+      openCasesActive: openCases.length,
+    };
+
+    const activity: ActivityItem[] = [
+      { id: "a1", type: "contributed", title: "Specialist routed to SY-4412", subtitle: "Progressive ataxia, Visual auras -- Singapore", caseId: "SY-4412", timestamp: "Oct 24, 2023", points: 200 },
+      { id: "a2", type: "consult", title: "Consult session on SY-1055", subtitle: "FMF differential discussed -- Cairo, Egypt", caseId: "SY-1055", timestamp: "Nov 3, 2023", points: 400 },
+      { id: "a3", type: "contributed", title: "Contributed to SY-7701", subtitle: "MDR-TB cluster analysis -- Lagos, Nigeria", caseId: "SY-7701", timestamp: "Sep 15, 2023", points: 200 },
+      { id: "a4", type: "contributed", title: "Specialist routed to SY-8842", subtitle: "Heavy metal cluster investigation -- Brazil", caseId: "SY-8842", timestamp: "Nov 1, 2023", points: 200 },
+      { id: "a5", type: "seen_this", title: "Flagged pattern on SY-4412", subtitle: "Similar ataxia presentation recognised from prior case", caseId: "SY-4412", timestamp: "Oct 25, 2023", points: 350 },
+      { id: "a6", type: "consult", title: "Fastest responder -- SY-4412", subtitle: "Response time: 4.1 minutes", caseId: "SY-4412", timestamp: "Oct 24, 2023", points: 400 },
+      { id: "a7", type: "joined", title: "Joined Syndex Health", subtitle: "Account verified -- Neurology, Singapore", timestamp: "Aug 1, 2023" },
+    ];
+
+    const achievements: Achievement[] = [
+      { id: "ach1", name: "First Responder", description: "Responded to first case within 5 minutes", unlocked: true, category: "speed" },
+      { id: "ach2", name: "10 Consults", description: "Participated in 10 clinical consultations", unlocked: true, category: "collaboration" },
+      { id: "ach3", name: "Global Contributor", description: "Contributed to cases across 3+ countries", unlocked: true, category: "milestone" },
+      { id: "ach4", name: "Speed Demon", description: "#1 fastest average response time", unlocked: true, category: "speed" },
+      { id: "ach5", name: "Pivot Finder", description: "Confirmed 5 diagnostic pivots", unlocked: true, category: "diagnostic" },
+      { id: "ach6", name: "Case Cracker", description: "Directly resolved a case as lead specialist", unlocked: false, category: "diagnostic" },
+      { id: "ach7", name: "Published Scholar", description: "Authored a published case study", unlocked: false, category: "milestone" },
+      { id: "ach8", name: "Mentor", description: "Guided 10 residents through consultations", unlocked: false, category: "collaboration" },
+      { id: "ach9", name: "100 Pivots", description: "Contributed to 100 diagnostic pivots", unlocked: false, category: "diagnostic" },
+      { id: "ach10", name: "Fellow Nominee", description: "Nominated for Fellow of Syndex by 5 Consultants", unlocked: false, category: "milestone" },
+    ];
+
+    const pointsBreakdown: PointBreakdown[] = [
+      { source: "Case contributions", pointsPerAction: 200, count: casesContributed.length, total: casesContributed.length * 200 },
+      { source: "Consult responses (<4h)", pointsPerAction: 400, count: 12, total: 4800 },
+      { source: "Confirmed pivots", pointsPerAction: 800, count: 3, total: 2400 },
+      { source: "\"I've Seen This\" connections", pointsPerAction: 350, count: 2, total: 700 },
+      { source: "Outcome loops closed", pointsPerAction: 1000, count: 1, total: 1000 },
+      { source: "Case submissions", pointsPerAction: 500, count: 0, total: 0 },
+    ];
+
+    const diagnosticRank = this.leaderboard.diagnostic?.find(e => e.initials === userId)?.rank;
+    const responderRank = this.leaderboard.responder?.find(e => e.initials === userId)?.rank;
+    const regionalRank = this.leaderboard.regional?.find(e => e.initials === userId)?.rank;
+
+    return {
+      clinician,
+      stats,
+      casesContributed,
+      casesCracked,
+      caseStudiesAuthored,
+      openCases,
+      activity,
+      achievements,
+      pointsBreakdown,
+      memberSince: "August 2023",
+      nextTier: {
+        name: "Fellow of Syndex",
+        requirement: "Top 2% globally + peer-nominated by 5 Consultants",
+        progress: 68,
+      },
+      leaderboardRanks: {
+        diagnostic: diagnosticRank,
+        responder: responderRank,
+        regional: regionalRank,
+      },
+    };
+  }
 }
 
 export const storage = new MemStorage();

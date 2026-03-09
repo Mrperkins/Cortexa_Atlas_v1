@@ -88,6 +88,10 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(storage.getVectors());
   });
 
+  app.get("/api/profile", (_req, res) => {
+    res.json(storage.getUserProfile());
+  });
+
   app.post("/api/outcomes", (req, res) => {
     try {
       const data = outcomeSubmissionSchema.parse(req.body);

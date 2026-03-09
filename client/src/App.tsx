@@ -14,6 +14,7 @@ import Notifications from "@/pages/notifications";
 import OutcomeLoop from "@/pages/outcome-loop";
 import ImageAnnotator from "@/pages/image-annotator";
 import CaseStudyLibrary from "@/pages/case-study-library";
+import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
 
 function BottomNav() {
@@ -183,6 +184,7 @@ function Router() {
           <Route path="/outcome/:id" component={OutcomeLoop} />
           <Route path="/annotate/:id" component={ImageAnnotator} />
           <Route path="/case-studies" component={CaseStudyLibrary} />
+          <Route path="/profile" component={Profile} />
           <Route component={NotFound} />
         </Switch>
       </div>
