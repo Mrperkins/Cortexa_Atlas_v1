@@ -95,7 +95,7 @@ export default function ConsultRoom() {
       <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: "16px 18px" }}>
         {messages.length === 0 && (
           <div style={{ textAlign: "center", padding: "40px 20px" }}>
-            <div style={{ fontSize: 32, marginBottom: 12 }}>🧠</div>
+            <div style={{ fontFamily: G.mono, fontSize: 20, color: G.teal, marginBottom: 12, fontWeight: 700 }}>Dx</div>
             <div style={{ fontFamily: G.serif, fontSize: 18, color: G.text, marginBottom: 8 }}>AI Consult Room</div>
             <div style={{ fontSize: 12, color: G.muted, lineHeight: 1.6, maxWidth: 280, margin: "0 auto" }}>
               Discuss this case with the Syndex AI consultant. Ask about differentials, investigations, or clinical reasoning.

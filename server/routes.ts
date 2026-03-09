@@ -38,7 +38,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       const newId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
       const newCase = {
         id: newId,
-        flag: "\u{1F30D}",
+        flag: "XX",
         loc: data.country || "Unknown",
         country: data.country || "Unknown",
         symptoms: data.symptoms?.join(", ") || data.narrative.slice(0, 80),

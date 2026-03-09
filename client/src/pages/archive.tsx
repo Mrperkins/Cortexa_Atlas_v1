@@ -131,7 +131,7 @@ export default function Archive() {
             </div>
             {c.cracked && (
               <div style={{ padding: "0 14px 10px", display: "flex", alignItems: "flex-start", gap: 6 }}>
-                <span style={{ fontFamily: G.mono, fontSize: 9, color: G.teal, flexShrink: 0, marginTop: 1 }}>⚡</span>
+                <span style={{ fontFamily: G.mono, fontSize: 9, color: G.teal, flexShrink: 0, marginTop: 1 }}>+</span>
                 <span style={{ fontSize: 10, color: "#6B7280" }}>
                   <span style={{ fontFamily: G.mono, fontWeight: 700, letterSpacing: "0.07em", color: G.text }}>CRACKED: </span>
                   <span>{c.cracked.slice(0, 70)}{c.cracked.length > 70 ? "…" : ""}</span>

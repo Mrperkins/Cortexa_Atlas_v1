@@ -177,7 +177,7 @@ export default function ImageAnnotator() {
             opacity: analysisMutation.isPending ? 0.7 : 1, transition: "all 0.15s",
           }}
         >
-          {analysisMutation.isPending ? <><Spinner color={G.teal} size={5} />ANALYSING…</> : "⚡ RUN AI FINDINGS OVERLAY"}
+          {analysisMutation.isPending ? <><Spinner color={G.teal} size={5} />ANALYSING...</> : "RUN AI FINDINGS OVERLAY"}
         </button>
       </div>
 
@@ -185,7 +185,7 @@ export default function ImageAnnotator() {
         <div className="animate-fade-up" style={{ padding: "0 18px" }}>
           <div style={{ background: G.navy, borderRadius: 12, padding: "16px", marginBottom: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", fontWeight: 700 }}>⚡ AI FINDINGS OVERLAY</div>
+              <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", fontWeight: 700 }}>AI FINDINGS OVERLAY</div>
               <div style={{
                 fontFamily: G.mono, fontSize: 9,
                 color: concernColor[aiFindings.concern_level] || G.muted,

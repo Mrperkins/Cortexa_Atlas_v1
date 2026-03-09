@@ -66,7 +66,7 @@ export default function CaseSubmission() {
   if (submitted) {
     return (
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32, gap: 20, textAlign: "center", background: G.bg }}>
-        <div style={{ width: 64, height: 64, borderRadius: "50%", background: G.greenBg, border: `2px solid ${G.green}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}>✓</div>
+        <div style={{ width: 64, height: 64, borderRadius: "50%", background: G.greenBg, border: `2px solid ${G.green}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 24, color: G.green, fontWeight: 700 }}>OK</div>
         <div style={{ fontFamily: G.serif, fontSize: 26, color: G.text }}>Case Submitted</div>
         <div data-testid="text-new-case-id" style={{ fontSize: 14, color: G.teal, fontFamily: G.mono, letterSpacing: "0.06em" }}>{createdId}</div>
         <div style={{ background: G.warm, border: `1px solid ${G.border}`, borderRadius: 10, padding: "14px 16px", width: "100%", fontSize: 12, color: G.muted, lineHeight: 1.8, textAlign: "left" }}>
@@ -101,7 +101,7 @@ export default function CaseSubmission() {
           {[
             { id: "record", icon: "↑", title: "FULL RECORD PUSH", sub: "Upload EHR export, PDF, or DICOM. AI extracts features." },
             { id: "guided", icon: "◫", title: "GUIDED FORM", sub: "Step-by-step structured entry with live AI differential." },
-            { id: "hybrid", icon: "⚡", title: "RECORD + NARRATIVE", sub: "Maximum accuracy. Recommended for complex cases." },
+            { id: "hybrid", icon: "+", title: "RECORD + NARRATIVE", sub: "Maximum accuracy. Recommended for complex cases." },
           ].map(m => (
             <div
               key={m.id}

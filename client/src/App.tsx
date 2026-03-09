@@ -23,7 +23,7 @@ function BottomNav() {
     { id: "/", icon: "▦", label: "NETWORK" },
     { id: "/archive", icon: "◫", label: "ARCHIVE" },
     { id: "/submit", icon: "+", label: "SUBMIT", special: true },
-    { id: "/notifications", icon: "🔔", label: "ALERTS" },
+    { id: "/notifications", icon: "!", label: "ALERTS" },
     { id: "/leaderboard", icon: "◈", label: "RANKS" },
   ];
 

@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 
 const CASES: Case[] = [
   {
-    id: "SY-9284", flag: "\u{1F1EC}\u{1F1E7}", loc: "London, UK", country: "United Kingdom",
+    id: "SY-9284", flag: "GB", loc: "London, UK", country: "United Kingdom",
     symptoms: "Acute bilateral tremors, Jaundice, Dysarthria", tags: ["NEUROLOGICAL", "HEPATIC"],
     resolved: true, dx: "Wilson Disease",
     cracked: "Serum ceruloplasmin <0.1 g/L ordered at 48h post-admission \u2014 prompted by Kayser-Fleischer rings on slit-lamp",
@@ -27,7 +27,7 @@ const CASES: Case[] = [
     ],
   },
   {
-    id: "SY-4412", flag: "\u{1F1F8}\u{1F1EC}", loc: "Singapore", country: "Singapore",
+    id: "SY-4412", flag: "SG", loc: "Singapore", country: "Singapore",
     symptoms: "Progressive ataxia, Visual auras, Dysarthria, Cognitive decline",
     tags: ["NEUROLOGICAL", "OCULAR"], resolved: false, dx: null,
     aiNote: "98% match \u2014 Anti-NMDA Receptor Encephalitis \u00b7 CSF pending",
@@ -41,7 +41,7 @@ const CASES: Case[] = [
     ],
   },
   {
-    id: "SY-1055", flag: "\u{1F1EA}\u{1F1EC}", loc: "Cairo, Egypt", country: "Egypt",
+    id: "SY-1055", flag: "EG", loc: "Cairo, Egypt", country: "Egypt",
     symptoms: "Cyclical fever, Renal insufficiency, Serositis", tags: ["INFLAMMATORY", "RENAL"],
     resolved: true, dx: "Familial Mediterranean Fever (Type B)",
     cracked: "Ancestral history mapping + MEFV gene panel (exon 10 mutation M694V) \u2014 ordered after recognising Sephardic Jewish ancestry in 3-generation family tree",
@@ -64,7 +64,7 @@ const CASES: Case[] = [
     ],
   },
   {
-    id: "SY-7701", flag: "\u{1F1F3}\u{1F1EC}", loc: "Lagos, Nigeria", country: "Nigeria",
+    id: "SY-7701", flag: "NG", loc: "Lagos, Nigeria", country: "Nigeria",
     symptoms: "Persistent dry cough, Anorexia, Night sweats, Weight loss",
     tags: ["RESPIRATORY", "INFECTIOUS"], resolved: true, dx: "MDR-Tuberculosis",
     cracked: "Mobile whole-genome sequencing deployed in high-density transit hubs \u2014 identified rifampicin resistance gene rpoB within 48h",
@@ -87,7 +87,7 @@ const CASES: Case[] = [
     ],
   },
   {
-    id: "SY-8842", flag: "\u{1F1E7}\u{1F1F7}", loc: "Minas Gerais, Brazil", country: "Brazil",
+    id: "SY-8842", flag: "BR", loc: "Minas Gerais, Brazil", country: "Brazil",
     symptoms: "Neurological tremor, Hypokalemia, Fatigue, Muscle weakness",
     tags: ["NEUROLOGICAL", "TOXIC"], resolved: false, dx: null,
     aiNote: "Analysis ongoing \u2014 suspected heavy metal contamination \u2014 cluster of 4 similar cases in same municipality",
@@ -102,7 +102,7 @@ const CASES: Case[] = [
     ],
   },
   {
-    id: "SY-9921", flag: "\u{1F1EE}\u{1F1E9}", loc: "Banda Aceh, Indonesia", country: "Indonesia",
+    id: "SY-9921", flag: "ID", loc: "Banda Aceh, Indonesia", country: "Indonesia",
     symptoms: "Acute febrile illness, Retro-orbital pain, Petechiae",
     tags: ["INFECTIOUS", "TROPICAL"], resolved: true, dx: "Dengue Hemorrhagic Fever",
     cracked: "Cross-referencing rainfall vectors with atypical IgM serology",
@@ -127,47 +127,47 @@ const CASES: Case[] = [
 ];
 
 const ALERTS: Alert[] = [
-  { id: "SYN-B291", conf: 98, dx: "Anti-NMDA Receptor Encephalitis", loc: "Berlin, DE", flag: "\u{1F1E9}\u{1F1EA}", ago: "2m", caseId: "SY-4412", type: "match" },
-  { id: "SYN-X912", conf: 92, dx: "Bickerstaff Brainstem Encephalitis", loc: "Tokyo, JP", flag: "\u{1F1EF}\u{1F1F5}", ago: "11m", caseId: "SY-4412", type: "match" },
-  { id: "SYN-1847", conf: 87, dx: "Wilson's Disease retroactive match", loc: "London, UK", flag: "\u{1F1EC}\u{1F1E7}", ago: "34m", caseId: "SY-9284", type: "cold_sweep" },
-  { id: "SYN-9021", conf: null, dx: null, loc: "Singapore", flag: "\u{1F1F8}\u{1F1EC}", ago: "1h", caseId: "SY-4412", type: "seen_this", docName: "Dr. Park Junho, Seoul" },
-  { id: "SYN-3310", conf: 79, dx: "Toxic heavy metal neuropathy cluster", loc: "S\u00e3o Paulo, BR", flag: "\u{1F1E7}\u{1F1F7}", ago: "2h", caseId: "SY-8842", type: "match" },
+  { id: "SYN-B291", conf: 98, dx: "Anti-NMDA Receptor Encephalitis", loc: "Berlin, DE", flag: "DE", ago: "2m", caseId: "SY-4412", type: "match" },
+  { id: "SYN-X912", conf: 92, dx: "Bickerstaff Brainstem Encephalitis", loc: "Tokyo, JP", flag: "JP", ago: "11m", caseId: "SY-4412", type: "match" },
+  { id: "SYN-1847", conf: 87, dx: "Wilson's Disease retroactive match", loc: "London, UK", flag: "GB", ago: "34m", caseId: "SY-9284", type: "cold_sweep" },
+  { id: "SYN-9021", conf: null, dx: null, loc: "Singapore", flag: "SG", ago: "1h", caseId: "SY-4412", type: "seen_this", docName: "Dr. Park Junho, Seoul" },
+  { id: "SYN-3310", conf: 79, dx: "Toxic heavy metal neuropathy cluster", loc: "S\u00e3o Paulo, BR", flag: "BR", ago: "2h", caseId: "SY-8842", type: "match" },
 ];
 
 const CASE_STUDIES: CaseStudy[] = [
-  { id: "CS-4921", flag: "\u{1F1F3}\u{1F1EC}", loc: "Nigeria", specialty: "VIRAL HAEM.", title: "Atypical Presentation of Lassa Fever in Urban Settings", pivot: "Initial severe malaria ruled out by negative RDT. Follow-up genomic sequencing identified Lassa virus lineages after 11 days of deterioration.", author: "Dr. Elena Rossi", authorSpec: "Rare Disease \u00b7 Fellow of Syndex", date: "Oct 12, 2023", emoji: "\u{1F9A0}", tags: ["infectious", "tropical"] },
-  { id: "CS-5104", flag: "\u{1F1E7}\u{1F1F7}", loc: "Brazil", specialty: "PAEDIATRICS", title: "Multisystem Inflammatory Syndrome in Pediatric Zika Survivors", pivot: "Neurological symptoms masked underlying cardiac dysfunction. MRI confirmed late-stage inflammatory response not captured on echocardiogram.", author: "Dr. Marcus Silva", authorSpec: "Paediatrics \u00b7 Consultant", date: "Sep 28, 2023", emoji: "\u{1F9D2}", tags: ["tropical", "infectious"] },
-  { id: "CS-8291", flag: "\u{1F1E9}\u{1F1EA}", loc: "Berlin, Germany", specialty: "NEURO-RAD", title: "Atypical Presentation of Neuromyelitis Optica Spectrum Disorder", pivot: "LETM covering 3.5 vertebral segments identified only on manual T2 contrast adjustment \u2014 missed on two prior automated reads.", author: "Dr. H. M\u00fcller", authorSpec: "Neurology \u00b7 Charit\u00e9 Berlin", date: "Jan 15, 2024", emoji: "\u{1F9E0}", tags: ["neuro", "rare"] },
-  { id: "CS-3389", flag: "\u{1F1FB}\u{1F1F3}", loc: "Vietnam", specialty: "ZOONOTIC", title: "Avian Influenza H5N1: Clusters in Rural Communes", pivot: "Zoonotic transmission confirmed via environmental sampling after cluster of severe respiratory distress in poultry handlers.", author: "Dr. Nguyen Thi Lan", authorSpec: "Infectious Disease \u00b7 Consultant", date: "Aug 15, 2023", emoji: "\u{1F9EA}", tags: ["tropical", "infectious"] },
-  { id: "CS-4402", flag: "\u{1F1EF}\u{1F1F5}", loc: "Osaka, Japan", specialty: "ONCOLOGY", title: "Novel Targeted Therapy for Refractory Follicular Lymphoma", pivot: "CRISPR-based genomic sequencing revealed a protein mutation bypass not captured in standard lymphoma panels, opening a new therapeutic avenue.", author: "Dr. Kenji Nakamura", authorSpec: "Oncology \u00b7 Osaka University", date: "Feb 2, 2024", emoji: "\u{1F3AF}", tags: ["oncology", "rare"] },
-  { id: "CS-2201", flag: "\u{1F1F8}\u{1F1E6}", loc: "Saudi Arabia", specialty: "RARE DISEASE", title: "PFAPA Syndrome in an Adult \u2014 Delayed Diagnosis of 22 Years", pivot: "Tonsillar biopsy during attack showing neutrophilic infiltrate, combined with IL-6 elevation, triggered tonsillectomy which was curative.", author: "Dr. Khaled Al-Rashidi", authorSpec: "Rheumatology \u00b7 Consultant", date: "Mar 1, 2024", emoji: "\u{1F525}", tags: ["rare", "inflammatory"] },
+  { id: "CS-4921", flag: "NG", loc: "Nigeria", specialty: "VIRAL HAEM.", title: "Atypical Presentation of Lassa Fever in Urban Settings", pivot: "Initial severe malaria ruled out by negative RDT. Follow-up genomic sequencing identified Lassa virus lineages after 11 days of deterioration.", author: "Dr. Elena Rossi", authorSpec: "Rare Disease \u00b7 Fellow of Syndex", date: "Oct 12, 2023", emoji: "VH", tags: ["infectious", "tropical"] },
+  { id: "CS-5104", flag: "BR", loc: "Brazil", specialty: "PAEDIATRICS", title: "Multisystem Inflammatory Syndrome in Pediatric Zika Survivors", pivot: "Neurological symptoms masked underlying cardiac dysfunction. MRI confirmed late-stage inflammatory response not captured on echocardiogram.", author: "Dr. Marcus Silva", authorSpec: "Paediatrics \u00b7 Consultant", date: "Sep 28, 2023", emoji: "PD", tags: ["tropical", "infectious"] },
+  { id: "CS-8291", flag: "DE", loc: "Berlin, Germany", specialty: "NEURO-RAD", title: "Atypical Presentation of Neuromyelitis Optica Spectrum Disorder", pivot: "LETM covering 3.5 vertebral segments identified only on manual T2 contrast adjustment \u2014 missed on two prior automated reads.", author: "Dr. H. M\u00fcller", authorSpec: "Neurology \u00b7 Charit\u00e9 Berlin", date: "Jan 15, 2024", emoji: "NR", tags: ["neuro", "rare"] },
+  { id: "CS-3389", flag: "VN", loc: "Vietnam", specialty: "ZOONOTIC", title: "Avian Influenza H5N1: Clusters in Rural Communes", pivot: "Zoonotic transmission confirmed via environmental sampling after cluster of severe respiratory distress in poultry handlers.", author: "Dr. Nguyen Thi Lan", authorSpec: "Infectious Disease \u00b7 Consultant", date: "Aug 15, 2023", emoji: "ZN", tags: ["tropical", "infectious"] },
+  { id: "CS-4402", flag: "JP", loc: "Osaka, Japan", specialty: "ONCOLOGY", title: "Novel Targeted Therapy for Refractory Follicular Lymphoma", pivot: "CRISPR-based genomic sequencing revealed a protein mutation bypass not captured in standard lymphoma panels, opening a new therapeutic avenue.", author: "Dr. Kenji Nakamura", authorSpec: "Oncology \u00b7 Osaka University", date: "Feb 2, 2024", emoji: "OC", tags: ["oncology", "rare"] },
+  { id: "CS-2201", flag: "SA", loc: "Saudi Arabia", specialty: "RARE DISEASE", title: "PFAPA Syndrome in an Adult \u2014 Delayed Diagnosis of 22 Years", pivot: "Tonsillar biopsy during attack showing neutrophilic infiltrate, combined with IL-6 elevation, triggered tonsillectomy which was curative.", author: "Dr. Khaled Al-Rashidi", authorSpec: "Rheumatology \u00b7 Consultant", date: "Mar 1, 2024", emoji: "RD", tags: ["rare", "inflammatory"] },
 ];
 
 const SPECIALISTS: Clinician[] = [
-  { id: "MT", name: "Dr. Marcus Thorne", initials: "MT", specialty: "Neurology", tier: 5, country: "\u{1F1E9}\u{1F1EA}", countryFlag: "\u{1F1E9}\u{1F1EA}", status: "active", responseTime: "~12m avg", badge: "FELLOW OF SYNDEX", reputationScore: 12400, pivots: 38 },
-  { id: "ER", name: "Dr. Elena Rossi", initials: "ER", specialty: "Rare Disease", tier: 5, country: "\u{1F1EE}\u{1F1F9}", countryFlag: "\u{1F1EE}\u{1F1F9}", status: "active", responseTime: "~4m avg", badge: "FELLOW OF SYNDEX", reputationScore: 15200, pivots: 47 },
-  { id: "SC", name: "Dr. Sarah Chen", initials: "SC", specialty: "Neurology", tier: 4, country: "\u{1F1F8}\u{1F1EC}", countryFlag: "\u{1F1F8}\u{1F1EC}", status: "notified", responseTime: "~20m avg", badge: "CONSULTANT", reputationScore: 9800, pivots: 28 },
-  { id: "PK", name: "Dr. Park Junho", initials: "PK", specialty: "Neurology", tier: 4, country: "\u{1F1F0}\u{1F1F7}", countryFlag: "\u{1F1F0}\u{1F1F7}", status: "pending", responseTime: "~35m avg", badge: "CONSULTANT", reputationScore: 7600, pivots: 19 },
+  { id: "MT", name: "Dr. Marcus Thorne", initials: "MT", specialty: "Neurology", tier: 5, country: "DE", countryFlag: "DE", status: "active", responseTime: "~12m avg", badge: "FELLOW OF SYNDEX", reputationScore: 12400, pivots: 38 },
+  { id: "ER", name: "Dr. Elena Rossi", initials: "ER", specialty: "Rare Disease", tier: 5, country: "IT", countryFlag: "IT", status: "active", responseTime: "~4m avg", badge: "FELLOW OF SYNDEX", reputationScore: 15200, pivots: 47 },
+  { id: "SC", name: "Dr. Sarah Chen", initials: "SC", specialty: "Neurology", tier: 4, country: "SG", countryFlag: "SG", status: "notified", responseTime: "~20m avg", badge: "CONSULTANT", reputationScore: 9800, pivots: 28 },
+  { id: "PK", name: "Dr. Park Junho", initials: "PK", specialty: "Neurology", tier: 4, country: "KR", countryFlag: "KR", status: "pending", responseTime: "~35m avg", badge: "CONSULTANT", reputationScore: 7600, pivots: 19 },
 ];
 
 const LEADERBOARD: Record<string, LeaderboardEntry[]> = {
   diagnostic: [
-    { rank: 1, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "\u{1F1EE}\u{1F1F9}", pivots: 47, tier: 5, badge: "FELLOW OF SYNDEX" },
-    { rank: 2, initials: "AF", name: "Prof. Al-Fayed", spec: "Genetics", country: "\u{1F1F8}\u{1F1E6}", pivots: 41, tier: 5, badge: "FELLOW OF SYNDEX" },
-    { rank: 3, initials: "MT", name: "Dr. Marcus Thorne", spec: "Neurology", country: "\u{1F1E9}\u{1F1EA}", pivots: 38, tier: 4, badge: "CONSULTANT" },
-    { rank: 4, initials: "AB", name: "Dr. Amina Bello", spec: "Infectious Disease", country: "\u{1F1F3}\u{1F1EC}", pivots: 31, tier: 4, badge: "CONSULTANT" },
-    { rank: 5, initials: "SC", name: "Dr. Sarah Chen", spec: "Neurology", country: "\u{1F1F8}\u{1F1EC}", pivots: 28, tier: 4, badge: "CONSULTANT" },
-    { rank: 6, initials: "DS", name: "Dr. Dian Santoso", spec: "Tropical Medicine", country: "\u{1F1EE}\u{1F1E9}", pivots: 22, tier: 3, badge: "ATTENDING" },
+    { rank: 1, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "IT", pivots: 47, tier: 5, badge: "FELLOW OF SYNDEX" },
+    { rank: 2, initials: "AF", name: "Prof. Al-Fayed", spec: "Genetics", country: "SA", pivots: 41, tier: 5, badge: "FELLOW OF SYNDEX" },
+    { rank: 3, initials: "MT", name: "Dr. Marcus Thorne", spec: "Neurology", country: "DE", pivots: 38, tier: 4, badge: "CONSULTANT" },
+    { rank: 4, initials: "AB", name: "Dr. Amina Bello", spec: "Infectious Disease", country: "NG", pivots: 31, tier: 4, badge: "CONSULTANT" },
+    { rank: 5, initials: "SC", name: "Dr. Sarah Chen", spec: "Neurology", country: "SG", pivots: 28, tier: 4, badge: "CONSULTANT" },
+    { rank: 6, initials: "DS", name: "Dr. Dian Santoso", spec: "Tropical Medicine", country: "ID", pivots: 22, tier: 3, badge: "ATTENDING" },
   ],
   responder: [
-    { rank: 1, initials: "SC", name: "Dr. Sarah Chen", spec: "Neurology", country: "\u{1F1F8}\u{1F1EC}", metric: "4.1m avg", tier: 4 },
-    { rank: 2, initials: "MT", name: "Dr. Marcus Thorne", spec: "Neurology", country: "\u{1F1E9}\u{1F1EA}", metric: "6.8m avg", tier: 4 },
-    { rank: 3, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "\u{1F1EE}\u{1F1F9}", metric: "9.2m avg", tier: 5 },
+    { rank: 1, initials: "SC", name: "Dr. Sarah Chen", spec: "Neurology", country: "SG", metric: "4.1m avg", tier: 4 },
+    { rank: 2, initials: "MT", name: "Dr. Marcus Thorne", spec: "Neurology", country: "DE", metric: "6.8m avg", tier: 4 },
+    { rank: 3, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "IT", metric: "9.2m avg", tier: 5 },
   ],
   regional: [
-    { rank: 1, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "\u{1F1EE}\u{1F1F9}", metric: "47 pivots", region: "Europe", tier: 5 },
-    { rank: 2, initials: "AB", name: "Dr. Amina Bello", spec: "Infectious Disease", country: "\u{1F1F3}\u{1F1EC}", metric: "31 pivots", region: "Africa", tier: 4 },
-    { rank: 3, initials: "DS", name: "Dr. Dian Santoso", spec: "Tropical Medicine", country: "\u{1F1EE}\u{1F1E9}", metric: "22 pivots", region: "E. Asia", tier: 3 },
+    { rank: 1, initials: "ER", name: "Dr. Elena Rossi", spec: "Rare Disease", country: "IT", metric: "47 pivots", region: "Europe", tier: 5 },
+    { rank: 2, initials: "AB", name: "Dr. Amina Bello", spec: "Infectious Disease", country: "NG", metric: "31 pivots", region: "Africa", tier: 4 },
+    { rank: 3, initials: "DS", name: "Dr. Dian Santoso", spec: "Tropical Medicine", country: "ID", metric: "22 pivots", region: "E. Asia", tier: 3 },
   ],
 };
 

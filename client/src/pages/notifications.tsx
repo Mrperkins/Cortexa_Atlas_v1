@@ -9,9 +9,9 @@ export default function Notifications() {
   const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
 
   const extraNotifs = [
-    { id: "N-001", type: "outcome", title: "Outcome Submitted — SY-9284", sub: "Wilson Disease confirmed · +1000 pts", ago: "3h", emoji: "✓" },
+    { id: "N-001", type: "outcome", title: "Outcome Submitted -- SY-9284", sub: "Wilson Disease confirmed + 1000 pts", ago: "3h", emoji: "OK" },
     { id: "N-002", type: "tier", title: "Tier Promotion Available", sub: "You've reached 10+ consults — Consultant tier unlocked", ago: "1d", emoji: "◈" },
-    { id: "N-003", type: "study", title: "New Case Study Published", sub: "PFAPA Syndrome in Adult — Dr. Al-Rashidi · Saudi Arabia", ago: "2d", emoji: "📄" },
+    { id: "N-003", type: "study", title: "New Case Study Published", sub: "PFAPA Syndrome in Adult -- Dr. Al-Rashidi, Saudi Arabia", ago: "2d", emoji: "CS" },
   ];
 
   return (
@@ -50,8 +50,8 @@ export default function Notifications() {
             }}
           >
             <div style={{ flexShrink: 0, textAlign: "center", minWidth: 36 }}>
-              {a.type === "seen_this" ? <div style={{ fontSize: 20 }}>👁</div>
-                : a.type === "cold_sweep" ? <div style={{ fontSize: 20 }}>🔄</div>
+              {a.type === "seen_this" ? <div style={{ fontFamily: G.mono, fontSize: 12, color: G.amber, fontWeight: 700 }}>EYE</div>
+                : a.type === "cold_sweep" ? <div style={{ fontFamily: G.mono, fontSize: 12, color: G.teal, fontWeight: 700 }}>CSW</div>
                 : <>
                     <div style={{ fontFamily: G.serif, fontSize: 20, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{a.conf}%</div>
                     <div style={{ fontFamily: G.mono, fontSize: 7, color: G.muted }}>CONF</div>

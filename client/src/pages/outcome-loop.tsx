@@ -38,7 +38,7 @@ export default function OutcomeLoop() {
   if (submitted) {
     return (
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32, gap: 20, textAlign: "center", background: G.bg }}>
-        <div style={{ width: 64, height: 64, borderRadius: "50%", background: G.greenBg, border: `2px solid ${G.green}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}>✓</div>
+        <div style={{ width: 64, height: 64, borderRadius: "50%", background: G.greenBg, border: `2px solid ${G.green}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 24, color: G.green, fontWeight: 700 }}>OK</div>
         <div style={{ fontFamily: G.serif, fontSize: 24, color: G.text }}>Outcome Recorded</div>
         <div style={{ fontFamily: G.mono, fontSize: 12, color: G.teal }}>+1,000 REPUTATION POINTS</div>
         <div style={{ fontSize: 13, color: G.muted, lineHeight: 1.6 }}>
@@ -74,7 +74,7 @@ export default function OutcomeLoop() {
 
       <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ background: `${G.gold}08`, border: `1px solid ${G.gold}30`, borderRadius: 10, padding: "14px", display: "flex", gap: 10 }}>
-          <span style={{ fontSize: 18 }}>🏆</span>
+          <span style={{ fontFamily: G.mono, fontSize: 14, color: G.gold, fontWeight: 700 }}>PTS</span>
           <div>
             <div style={{ fontFamily: G.mono, fontSize: 9, color: G.gold, letterSpacing: "0.1em", fontWeight: 700, marginBottom: 4 }}>OUTCOME LOOP CLOSURE</div>
             <div style={{ fontSize: 12, color: G.text, lineHeight: 1.5 }}>Closing the outcome loop earns 1,000 reputation points and contributes to the global case matching library.</div>
@@ -149,7 +149,7 @@ export default function OutcomeLoop() {
           }}
         >
           {submitMutation.isPending ? <Spinner color="#fff" size={5} /> : null}
-          {submitMutation.isPending ? "SUBMITTING…" : "✓ CLOSE OUTCOME LOOP · +1000 PTS"}
+          {submitMutation.isPending ? "SUBMITTING..." : "CLOSE OUTCOME LOOP + 1000 PTS"}
         </button>
       </div>
     </div>

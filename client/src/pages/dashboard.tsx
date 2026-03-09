@@ -29,7 +29,7 @@ export default function Dashboard() {
             onClick={() => navigate("/notifications")}
             style={{ position: "relative", background: G.white, border: `1px solid ${G.border}`, borderRadius: 8, width: 36, height: 36, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}
           >
-            🔔
+            !
             {unread > 0 && (
               <div style={{ position: "absolute", top: -4, right: -4, width: 16, height: 16, borderRadius: "50%", background: G.critical, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, color: "#fff", fontWeight: 700 }}>{unread}</div>
             )}
@@ -120,9 +120,9 @@ export default function Dashboard() {
           >
             <div style={{ flexShrink: 0, textAlign: "center", minWidth: 36 }}>
               {a.type === "seen_this" ? (
-                <div style={{ fontSize: 22 }}>👁</div>
+                <div style={{ fontFamily: G.mono, fontSize: 14, color: G.amber, fontWeight: 700 }}>EYE</div>
               ) : a.type === "cold_sweep" ? (
-                <div style={{ fontSize: 22 }}>🔄</div>
+                <div style={{ fontFamily: G.mono, fontSize: 14, color: G.teal, fontWeight: 700 }}>CSW</div>
               ) : (
                 <>
                   <div style={{ fontFamily: G.serif, fontSize: 22, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{a.conf}%</div>

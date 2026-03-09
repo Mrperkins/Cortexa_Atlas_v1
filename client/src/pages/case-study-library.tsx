@@ -39,7 +39,7 @@ export default function CaseStudyLibrary() {
           </div>
 
           <div style={{ background: G.navy, borderRadius: 12, padding: "16px", marginBottom: 14, border: `1px solid ${G.teal}30` }}>
-            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", fontWeight: 700, marginBottom: 8 }}>⚡ DIAGNOSTIC PIVOT</div>
+            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", fontWeight: 700, marginBottom: 8 }}>DIAGNOSTIC PIVOT</div>
             <div style={{ fontSize: 13, color: "#C5CDD8", lineHeight: 1.7 }}>{selectedStudy.pivot}</div>
           </div>
 

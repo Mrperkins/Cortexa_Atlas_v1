@@ -44,7 +44,7 @@ export default function CaseDetail() {
       {caseData.resolved && caseData.cracked && (
         <div style={{ margin: "0 18px 14px", background: G.navy, borderRadius: 12, padding: "16px", border: `1px solid ${G.teal}30` }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", fontWeight: 700 }}>⚡ WHAT CRACKED IT</div>
+            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", fontWeight: 700 }}>WHAT CRACKED IT</div>
             <div style={{ fontFamily: G.mono, fontSize: 9, color: G.gold }}>{caseData.diagnosisTime} DAYS</div>
           </div>
           <div style={{ fontFamily: G.serif, fontSize: 20, color: "#fff", marginBottom: 8 }}>{caseData.dx}</div>
@@ -103,7 +103,7 @@ export default function CaseDetail() {
         <div style={{ margin: "0 18px 14px" }}>
           <SectionLabel text="CLINICAL PEARL" />
           <div style={{ background: `${G.gold}08`, border: `1px solid ${G.gold}30`, borderRadius: 10, padding: "14px", fontSize: 13, color: G.text, lineHeight: 1.7, fontStyle: "italic" }}>
-            💡 {caseData.pearl}
+            PEARL: {caseData.pearl}
           </div>
         </div>
       )}
@@ -174,7 +174,7 @@ export default function CaseDetail() {
               onClick={() => navigate(`/consult/${caseData.id}`)}
               style={{ width: "100%", background: G.navy, border: "none", color: "#fff", borderRadius: 10, padding: "14px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
             >
-              💬 OPEN CONSULT ROOM
+              OPEN CONSULT ROOM
             </button>
           )}
           {!caseData.resolved && (
@@ -183,7 +183,7 @@ export default function CaseDetail() {
               onClick={() => navigate(`/outcome/${caseData.id}`)}
               style={{ width: "100%", background: G.white, border: `1px solid ${G.teal}`, color: G.teal, borderRadius: 10, padding: "14px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
             >
-              ✓ CLOSE OUTCOME LOOP
+              CLOSE OUTCOME LOOP
             </button>
           )}
           <button
@@ -191,7 +191,7 @@ export default function CaseDetail() {
             onClick={() => navigate(`/annotate/${caseData.id}`)}
             style={{ width: "100%", background: G.white, border: `1px solid ${G.border}`, color: G.text, borderRadius: 10, padding: "14px", fontFamily: G.mono, fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
           >
-            🔬 IMAGE ANNOTATOR
+            IMAGE ANNOTATOR
           </button>
         </div>
       </div>

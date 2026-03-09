@@ -63,6 +63,13 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - `client/src/components/syndex-ui.tsx` — Shared UI components
 - `client/src/index.css` — Syndex-themed CSS variables
 
+## Design Constraints
+- **No emojis**: All emoji characters have been replaced with text alternatives throughout the codebase
+  - Country flags use 2-letter ISO codes (GB, SG, DE, etc.)
+  - CaseStudy `emoji` field uses 2-letter specialty codes (VH, PD, NR, ZN, OC, RD)
+  - UI icons replaced with text/symbols: bell->"!", eye->"EYE", sweep->"CSW", checkmark->"OK", trophy->"PTS", brain->"Dx"
+  - New cases get flag "XX" as default
+
 ## Dependencies
 - `@anthropic-ai/sdk` — Claude AI
 - `framer-motion` — Animations
