@@ -1,0 +1,73 @@
+Here it is:
+
+Follow-up polish pass — make Syndex feel like a global platform
+Please make the following targeted visual and UX improvements. Do not restructure any existing screens — these are additive enhancements only.
+
+1. LIVE ACTIVITY TICKER — Dashboard (highest priority)
+Add a horizontally auto-scrolling ticker strip directly below the 3-stat grid and above the SUBMIT CTA button. Dark navy background (#0A1628), full width, height 36px, no pause on hover.
+Ticker items (loop continuously, gap between each: 48px):
+
+🇮🇳 Mumbai · New case submitted · 12s ago
+🇧🇷 São Paulo · SY-8842 matched · 34s ago
+🇯🇵 Tokyo · Dr. Park joined consult · 1m ago
+🇳🇬 Lagos · SY-7701 outcome loop closed · 2m ago
+🇩🇪 Berlin · SYN-B291 cold case sweep triggered · 3m ago
+🇸🇬 Singapore · SY-4412 — new specialist notified · 4m ago
+🇪🇬 Cairo · SY-1055 — clinical pearl added · 5m ago
+🇬🇧 London · SY-9284 — cited in 3 new cases · 6m ago
+🇨🇳 Shanghai · Rare metabolic cluster — 4 cases · 7m ago
+🇰🇪 Nairobi · New Founding Fellow joined · 8m ago
+🇦🇺 Melbourne · Wilson Disease case study published · 9m ago
+🇨🇴 Bogotá · MDR-TB pivot confirmed · 11m ago
+
+
+Item style: flag emoji + city in DM Mono 10px white · dot separator · event text in Lato 11px #9CA3AF · timestamp in DM Mono 9px #4B5563. Teal left border (2px) on the strip. Use CSS animation @keyframes ticker with transform: translateX — pure CSS scroll, no JS scroll libraries.
+
+2. STAT CARDS — Dashboard
+	∙	The stat numbers (4.2, 14,202, 71%) must be in Instrument Serif, not DM Mono. They should feel like display numbers, not data labels.
+	∙	Add a subtle pulsing teal glow on the delta lines (↓ -0.8 days, ↑ +12% this week) — CSS animation: pulse 2s infinite on the color opacity, not the element itself
+	∙	Add “UPDATED 4M AGO” in DM Mono 8px #9CA3AF below each stat card
+	∙	The “LIVE” dot on Global Match Alerts: add animation: pulse 1.5s infinite — it should visibly breathe
+
+3. DIAGNOSIS NAMES — Archive rows and Case Study cards
+Every confirmed diagnosis name must render in Instrument Serif italic:
+	∙	In Archive rows: “Wilson Disease”, “Familial Mediterranean Fever (Type B)”, “MDR-Tuberculosis” — all italic serif, ~15px, dark navy
+	∙	In Case Study Library cards: the title is already serif which is correct, but the diagnosis in the DIAGNOSTIC PIVOT block should also be serif italic if a specific diagnosis is named
+	∙	In the Active Cases navy table: “Pending…” should be amber + italic serif, not mono
+
+4. CASE STUDY LIBRARY CARDS — image strip
+Each card needs a dark visual strip at the bottom (below the READ button row). This is a 48px height block at the very bottom of the card, flush with the card border-radius, with:
+	∙	Background: linear-gradient(135deg, #0A1628 0%, #1B4F8A 100%)
+	∙	Subtle scan-line texture: repeating-linear-gradient overlay at 3% opacity
+	∙	Left side: specialty tag in DM Mono 8px teal — e.g. “VIRAL HAEM.” / “PAEDIATRIC NEUROL.” / “NEURO-IMMUNOLOGY”
+	∙	Right side: small teal dot + “PEER REVIEWED” in DM Mono 8px teal, or for open/active cards: amber dot + “ACTIVE”
+
+5. TRENDING CLINICAL CLUSTERS — Dashboard navy panel
+	∙	Vector count numbers (1,248 / 412 / 892) should be Instrument Serif, ~28px, white — they should feel like Bloomberg terminal data, not body text
+	∙	Add a 1px teal top border on the entire panel at 25% opacity — border-top: 1px solid rgba(10,124,110,0.25)
+	∙	Vector names (“Dengue Variant B”, “Unknown Respiratory”, “Lyme-like Vector”) should be Lato bold 14px white, not mono
+	∙	Each row should have a thin progress bar underneath the vector name — width proportional to the count (V-81 = 100%, CLUSTER_X = 33%, L-04 = 71%) — height 2px, teal fill, warm grey track
+
+6. GEOGRAPHY — make flags prominent on Case Study cards and Archive rows
+	∙	In Archive rows: flag emoji should be 16px (currently too small), and the location text (e.g. “GB London, UK”) should be Lato 11px #5A544C — slightly warmer and more readable than pure grey
+	∙	In Case Study Library cards: flag + location should sit on its own line directly below the CS-XXXX chip, in Lato 12px with the flag at 16px
+	∙	On the Dashboard active cases navy table: add the flag emoji before the country code — “🇸🇬 SG” not just “SG”
+
+7. ACTIVE CASES TABLE — navy panel depth
+	∙	Add border-top: 1px solid rgba(10,124,110,0.25) to the top of the navy panel
+	∙	Each row divider should be border-bottom: 1px solid rgba(255,255,255,0.05) — barely visible white, not a hard grey line
+	∙	The symptom text should be Lato 12px #B0BCCA (slightly blue-tinted cream) not pure white — creates depth
+	∙	Teal OPEN pills: add a very subtle teal glow box-shadow: 0 0 8px rgba(10,124,110,0.3)
+
+8. CONSULT ROOM — verify and reinforce
+Confirm these are implemented exactly as specified:
+	∙	AI message bubbles: background #0A1628, border-left: 3px solid #0A7C6E, border-radius 0 12px 12px 12px, text color #D1D9E6 (cream), “SYNDEX AI” label in DM Mono teal 9px
+	∙	Loading state: three bouncing dots in teal (CSS bounce animation), NOT a spinner
+	∙	“I’ve Seen This” banner: amber background tint, amber border, dismissable with ×
+	∙	Cold Case Sweep banner: teal background tint, appears via setTimeout 4000ms after AI responds
+	∙	Input bar: background #F4F1EC (warm), teal SEND button, disabled at 50% opacity when input empty
+If any of these are wrong, fix them now.
+
+One sentence summary of what this pass achieves: After these changes, opening the dashboard should feel like tuning into a live global intelligence feed — not opening a well-designed app.
+
+That’s the brief. Want me to also write the Case Detail polish pass separately — the “What Cracked It” card depth, the radial teal glow, and the dotted timeline checkpoints?​​​​​​​​​​​​​​​​
