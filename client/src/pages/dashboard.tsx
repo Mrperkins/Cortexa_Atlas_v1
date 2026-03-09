@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, memo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import type { Case, Alert, TrendingVector } from "@shared/schema";
+import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Line } from "react-simple-maps";
 
-const ll = (lat: number, lng: number) => ({ x: lng + 180, y: 90 - lat });
+const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
 const NODES = [
   { id: "SY-4412", city: "Singapore", flag: "\u{1F1F8}\u{1F1EC}", lat: 1.35, lng: 103.82, urgent: true, resolved: false, dx: "Unknown encephalitis", day: 4 },
@@ -88,68 +89,86 @@ function Mono({ children, size = 8, color = G.muted, spacing = "0.12em" }: { chi
   return <span style={{ fontFamily: G.mono, fontSize: size, color, letterSpacing: spacing }}>{children}</span>;
 }
 
+const GeoBackground = memo(function GeoBackground() {
+  return (
+    <Geographies geography={GEO_URL}>
+      {({ geographies }) =>
+        geographies.map((geo) => (
+          <Geography
+            key={geo.rsmKey}
+            geography={geo}
+            fill="#0D1B2A"
+            stroke="rgba(255,255,255,0.07)"
+            strokeWidth={0.4}
+            style={{
+              default: { outline: "none" },
+              hover: { outline: "none", fill: "#12243A" },
+              pressed: { outline: "none" },
+            }}
+          />
+        ))
+      }
+    </Geographies>
+  );
+});
+
 function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => void; selected: string | null }) {
   const [ready, setReady] = useState(false);
   useEffect(() => { const t = setTimeout(() => setReady(true), 300); return () => clearTimeout(t); }, []);
 
   return (
     <div data-testid="world-map" style={{ position: "absolute", inset: 0, background: G.navy, overflow: "hidden" }}>
-      <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.04 }}>
-        <defs>
-          <pattern id="map-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-            <path d="M28 0L0 0 0 28" fill="none" stroke="white" strokeWidth="0.5" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#map-grid)" />
-      </svg>
+      <div style={{ position: "absolute", inset: 0, opacity: ready ? 1 : 0, transition: "opacity 0.8s" }}>
+        <ComposableMap
+          projection="geoMercator"
+          projectionConfig={{ scale: 120, center: [20, 15] }}
+          style={{ width: "100%", height: "100%" }}
+        >
+          <ZoomableGroup>
+            <GeoBackground />
 
-      <svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: ready ? 1 : 0, transition: "opacity 1s" }}>
-        <line x1="0" y1="90" x2="360" y2="90" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" strokeDasharray="3 8" />
-        <line x1="0" y1="66.5" x2="360" y2="66.5" stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" />
-        <line x1="0" y1="113.5" x2="360" y2="113.5" stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" />
+            {ARCS.map((arc, i) => (
+              <Line
+                key={i}
+                from={[arc.a.lng, arc.a.lat]}
+                to={[arc.b.lng, arc.b.lat]}
+                stroke={arc.color}
+                strokeWidth={1.2}
+                strokeLinecap="round"
+                style={{ opacity: 0, animation: `arcIn 1.8s ${arc.delay}s ease forwards` }}
+              />
+            ))}
 
-        {ARCS.map((arc, i) => {
-          const a = ll(arc.a.lat, arc.a.lng);
-          const b = ll(arc.b.lat, arc.b.lng);
-          const mx = (a.x + b.x) / 2;
-          const my = Math.min(a.y, b.y) - 28;
-          return (
-            <path key={i} d={`M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`}
-              fill="none" stroke={arc.color} strokeWidth="0.9" opacity="0"
-              strokeDasharray="400" strokeDashoffset="0"
-              style={{ animation: `arcIn 1.8s ${arc.delay}s ease forwards` }} />
-          );
-        })}
+            {NODES.map((n, i) => {
+              const isSel = selected === n.id;
+              const color = n.resolved ? G.teal : n.urgent ? "#C0392B" : G.amber;
+              const r = n.urgent && !n.resolved ? 6 : 4.5;
+              return (
+                <Marker key={n.id} coordinates={[n.lng, n.lat]}>
+                  <g data-testid={`map-node-${n.id}`} onClick={() => onSelect(isSel ? null : n)} style={{ cursor: "pointer" }}>
+                    {n.urgent && !n.resolved && (
+                      <circle r={r + 8} fill={color} opacity="0.06" style={{ animation: `pulseRing 2.5s ${i * 0.25}s infinite` }} />
+                    )}
+                    <circle r={r + 2.5} fill={color} opacity="0.18"
+                      style={{ animation: `nodeIn 0.4s ${0.8 + i * 0.06}s ease both` }} />
+                    <circle r={r} fill={color} opacity={isSel ? 1 : 0.88}
+                      style={{ animation: `nodeIn 0.4s ${0.8 + i * 0.06}s ease both`, filter: isSel ? `drop-shadow(0 0 5px ${color})` : "none" }} />
+                    <circle r={r * 0.35} fill="rgba(255,255,255,0.75)"
+                      style={{ animation: `nodeIn 0.4s ${0.8 + i * 0.06}s ease both` }} />
+                  </g>
+                </Marker>
+              );
+            })}
+          </ZoomableGroup>
+        </ComposableMap>
+      </div>
 
-        {NODES.map((n, i) => {
-          const p = ll(n.lat, n.lng);
-          const isSel = selected === n.id;
-          const color = n.resolved ? G.teal : n.urgent ? "#C0392B" : G.amber;
-          const r = n.urgent && !n.resolved ? 5 : 3.8;
-          return (
-            <g key={n.id} data-testid={`map-node-${n.id}`} onClick={() => onSelect(isSel ? null : n)} style={{ cursor: "pointer" }}
-              transform={`translate(${p.x},${p.y})`}>
-              {n.urgent && !n.resolved && (
-                <circle r={r + 7} fill={color} opacity="0.06" style={{ animation: `pulseRing 2.5s ${i * 0.25}s infinite` }} />
-              )}
-              <circle r={r + 2} fill={color} opacity="0.18"
-                style={{ animation: `nodeIn 0.4s ${0.8 + i * 0.06}s ease both` }} />
-              <circle r={r} fill={color} opacity={isSel ? 1 : 0.88}
-                style={{ animation: `nodeIn 0.4s ${0.8 + i * 0.06}s ease both`, filter: isSel ? `drop-shadow(0 0 4px ${color})` : "none" }} />
-              <circle r={r * 0.38} fill="rgba(255,255,255,0.75)"
-                style={{ animation: `nodeIn 0.4s ${0.8 + i * 0.06}s ease both` }} />
-            </g>
-          );
-        })}
-      </svg>
-
-      <div style={{ position: "absolute", top: 12, left: 14, display: "flex", alignItems: "center", gap: 7 }}>
+      <div style={{ position: "absolute", top: 12, left: 14, display: "flex", alignItems: "center", gap: 7, pointerEvents: "none" }}>
         <LiveDot size={5} />
         <Mono color="rgba(255,255,255,0.4)" size={8} spacing="0.14em">LIVE GLOBAL NETWORK</Mono>
       </div>
 
-      <div style={{ position: "absolute", bottom: 12, left: 14, display: "flex", gap: 20 }}>
+      <div style={{ position: "absolute", bottom: 12, left: 14, display: "flex", gap: 20, pointerEvents: "none" }}>
         {([["14,202", "CASES"], ["89", "COUNTRIES"], ["71%", "RESOLVED"]] as const).map(([v, l]) => (
           <div key={l}>
             <div style={{ fontFamily: G.serif, fontSize: 17, color: "#fff", lineHeight: 1 }}>{v}</div>
@@ -158,7 +177,7 @@ function WorldMap({ onSelect, selected }: { onSelect: (node: MapNode | null) => 
         ))}
       </div>
 
-      <div style={{ position: "absolute", bottom: 12, right: 14, display: "flex", flexDirection: "column", gap: 5 }}>
+      <div style={{ position: "absolute", bottom: 12, right: 14, display: "flex", flexDirection: "column", gap: 5, pointerEvents: "none" }}>
         {([["#C0392B", "URGENT"], [G.amber, "OPEN"], [G.teal, "RESOLVED"]] as const).map(([c, l]) => (
           <div key={l} style={{ display: "flex", alignItems: "center", gap: 5 }}>
             <div style={{ width: 5, height: 5, borderRadius: "50%", background: c }} />

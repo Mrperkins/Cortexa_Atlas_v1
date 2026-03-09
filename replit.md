@@ -29,7 +29,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 ## Key Pages
 | Route | Page | Description |
 |-------|------|-------------|
-| `/` | Dashboard | Full-width responsive dashboard (bypasses 480px container). Features: sticky navy top nav with UTC clock + urgent badge, live ticker with flag emojis, interactive SVG world map hero with 12 clickable case nodes + animated arcs (portrait: map above cases list, landscape: side-by-side), spotlight bottom-sheet drawer with AI differential, platform impact stats, AI match alerts + recently cracked in 2-col grid, trending clinical clusters on navy, specialists online panel |
+| `/` | Dashboard | Full-width responsive dashboard (bypasses 480px container). Features: clean top nav (logo + UTC clock + urgent badge + profile avatar), live ticker with flag emojis, interactive world map hero using React Simple Maps (real geography with country boundaries, 12 clickable case markers + animated arcs, pan/zoom via ZoomableGroup, dark navy-styled countries), bottom navigation bar (NETWORK/ARCHIVE/SUBMIT/ALERTS/RANKS/PROFILE), spotlight bottom-sheet drawer with AI differential, platform impact stats, AI match alerts + recently cracked in 2-col grid, trending clinical clusters on navy, specialists online panel |
 | `/archive` | Archive | Filterable global case archive with tabs, hover states, CRACKED signature |
 | `/case/:id` | Case Detail | Full clinical record: pivot card with glow, ML confidence widget (animated on unresolved), differential with strikethrough, gold pearl, timeline, action center with teal consult + amber outcome buttons always visible |
 | `/submit` | Case Submission | Dual-mode (Ongoing/Study) with full field sets, live AI differential engine |
