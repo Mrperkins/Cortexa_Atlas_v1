@@ -481,6 +481,141 @@ function OutbreakAlertDrawer({ alert, onClose }: { alert: OutbreakAlert; onClose
   );
 }
 
+function ClusterDrawer({ vector, onClose }: { vector: TrendingVector; onClose: () => void }) {
+  const [, navigate] = useLocation();
+  const { data: clusterCases = [], isLoading } = useQuery<Case[]>({
+    queryKey: ["/api/vectors", vector.name, "cases"],
+    queryFn: async () => {
+      const res = await fetch(`/api/vectors/${encodeURIComponent(vector.name)}/cases?limit=20`);
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+  });
+
+  return (
+    <div data-testid="cluster-drawer" style={{ position: "fixed", inset: 0, zIndex: 300, display: "flex", alignItems: "flex-end" }}>
+      <div data-testid="cluster-drawer-backdrop" onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(10,22,40,0.55)", backdropFilter: "blur(4px)" }} />
+      <div style={{
+        position: "relative", width: "100%", maxWidth: 640, margin: "0 auto",
+        background: G.navy, borderRadius: "20px 20px 0 0",
+        maxHeight: "82vh", overflowY: "auto", animation: "slideUp 0.22s ease",
+      }}>
+        <div style={{ display: "flex", justifyContent: "center", padding: "10px 0 0" }}>
+          <div style={{ width: 36, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.15)" }} />
+        </div>
+
+        <div style={{ padding: "14px 20px 38px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <LiveDot color={G.teal} size={5} />
+              <Mono color="rgba(255,255,255,0.4)" size={9} spacing="0.1em">CLINICAL CLUSTER</Mono>
+            </div>
+            <button data-testid="button-close-cluster-drawer" onClick={onClose}
+              style={{ background: "rgba(255,255,255,0.07)", border: "none", color: "rgba(255,255,255,0.5)",
+                borderRadius: 6, padding: "5px 11px", cursor: "pointer", fontFamily: G.mono, fontSize: 8 }}>
+              x CLOSE
+            </button>
+          </div>
+
+          <Mono color={G.teal} size={9} spacing="0.07em">{vector.code}</Mono>
+          <div style={{ fontSize: 22, fontWeight: 700, color: "#fff", lineHeight: 1.35, marginBottom: 6, marginTop: 5 }}>{vector.name}</div>
+          <div style={{ fontFamily: G.sans, fontSize: 13, color: "rgba(255,255,255,0.5)", marginBottom: 18 }}>
+            {vector.count} indexed cases {vector.delta}
+          </div>
+
+          <div style={{ display: "flex", gap: 0, marginBottom: 18, borderRadius: 10, overflow: "hidden" }}>
+            {([
+              ["INDEXED", vector.count, "#fff"],
+              ["TREND", vector.delta, vector.up ? G.teal : "#C0392B"],
+              ["MATCHING", isLoading ? "--" : String(clusterCases.length), G.teal],
+            ] as [string, string, string][]).map(([l, v, c]) => (
+              <div key={l} style={{ flex: 1, padding: "12px 14px", background: "rgba(255,255,255,0.04)", borderRight: "1px solid rgba(255,255,255,0.05)" }}>
+                <div style={{ fontFamily: G.serif, fontSize: 20, color: c, lineHeight: 1 }}>{v}</div>
+                <Mono color="rgba(255,255,255,0.25)" size={7} spacing="0.1em">{l}</Mono>
+              </div>
+            ))}
+          </div>
+
+          {isLoading ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "20px 0" }}>
+              <div style={{ width: 14, height: 14, border: "2px solid rgba(255,255,255,0.1)", borderTop: `2px solid ${G.teal}`, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+              <Mono color="rgba(255,255,255,0.4)" size={9}>Loading cases...</Mono>
+            </div>
+          ) : clusterCases.length === 0 ? (
+            <div style={{ padding: "20px 0", textAlign: "center" }}>
+              <Mono color="rgba(255,255,255,0.3)" size={9}>No matching cases found</Mono>
+            </div>
+          ) : (
+            <div>
+              <Mono color="rgba(255,255,255,0.25)" size={7} spacing="0.12em">MATCHING CASES</Mono>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
+                {clusterCases.map(c => (
+                  <button key={c.id} data-testid={`cluster-case-${c.id}`}
+                    onClick={() => { onClose(); navigate(`/case/${c.id}`); }}
+                    style={{
+                      display: "flex", alignItems: "center", gap: 12,
+                      background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)",
+                      borderRadius: 10, padding: "11px 14px", cursor: "pointer",
+                      textAlign: "left", width: "100%",
+                      transition: "background 0.15s",
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.08)")}
+                    onMouseLeave={e => (e.currentTarget.style.background = "rgba(255,255,255,0.04)")}
+                  >
+                    <div style={{
+                      width: 32, height: 32, borderRadius: "50%",
+                      background: c.resolved ? `${G.teal}22` : `${G.gold}22`,
+                      border: `1px solid ${c.resolved ? G.teal : G.gold}40`,
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      fontFamily: G.mono, fontSize: 8, color: c.resolved ? G.teal : G.gold,
+                      flexShrink: 0,
+                    }}>
+                      {c.resolved ? "\u2713" : "?"}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
+                        <Mono color={G.teal} size={8}>{c.id}</Mono>
+                        <span style={{ fontSize: 11, color: "rgba(255,255,255,0.35)" }}>{c.flag}</span>
+                      </div>
+                      <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", lineHeight: 1.4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {c.dx || c.symptoms}
+                      </div>
+                      <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
+                        <Mono color="rgba(255,255,255,0.25)" size={7}>{c.loc}</Mono>
+                        <Mono color={c.resolved ? G.teal : G.gold} size={7}>{c.resolved ? "RESOLVED" : "OPEN"}</Mono>
+                      </div>
+                    </div>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div style={{ marginTop: 18, background: "rgba(10,124,110,0.12)", borderLeft: `2px solid ${G.teal}`, borderRadius: "0 10px 10px 0", padding: "13px 15px" }}>
+            <Mono color={G.teal} size={7} spacing="0.12em">EXPLORE FURTHER</Mono>
+            <div style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", lineHeight: 1.65, marginBottom: 12, marginTop: 8, fontFamily: "Lato, sans-serif" }}>
+              Browse the full archive for all {vector.name.toLowerCase()} cases or generate a differential diagnosis.
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button data-testid="button-cluster-archive" onClick={() => { onClose(); navigate("/archive"); }}
+                style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)", color: "#fff", borderRadius: 8, padding: "10px 16px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", cursor: "pointer" }}>
+                VIEW ARCHIVE
+              </button>
+              <button data-testid="button-cluster-ddx" onClick={() => { onClose(); navigate("/ddx"); }}
+                style={{ background: G.teal, border: "none", color: "#fff", borderRadius: 8, padding: "10px 16px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", cursor: "pointer" }}>
+                GENERATE DDx
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CasesList({ onOpenSpotlight, cases, alerts }: { onOpenSpotlight: (c: Case) => void; cases: Case[]; alerts: Alert[] }) {
   const [, navigate] = useLocation();
     const unresolvedCases = cases.filter(c => !c.resolved).slice(0, 15);
@@ -734,6 +869,7 @@ function Spotlight({ c, onClose }: { c: Case; onClose: () => void }) {
 export default function Dashboard() {
   const [selected, setSelected] = useState<MapNode | null>(null);
   const [selectedOutbreak, setSelectedOutbreak] = useState<OutbreakAlert | null>(null);
+  const [selectedCluster, setSelectedCluster] = useState<TrendingVector | null>(null);
   const [heroSlide, setHeroSlide] = useState<0 | 1>(0);
   const [spotlight, setSpotlight] = useState<Case | null>(null);
   const [utc, setUtc] = useState("");
@@ -1007,6 +1143,7 @@ export default function Dashboard() {
       </div>
 
       {selectedOutbreak && <OutbreakAlertDrawer alert={selectedOutbreak} onClose={() => setSelectedOutbreak(null)} />}
+      {selectedCluster && <ClusterDrawer vector={selectedCluster} onClose={() => setSelectedCluster(null)} />}
 
       <div className="syndex-below">
           {heroSlide === 0 ? (
@@ -1137,15 +1274,25 @@ export default function Dashboard() {
                       const maxCount = Math.max(...vectors.map(x => parseInt(x.count.replace(/,/g, "")) || 0), 1);
                       const pct = Math.round((countNum / maxCount) * 100);
                       return (
-                      <div key={v.code} data-testid={`cluster-${v.code}`} style={{ padding: "14px 16px", borderBottom: i < arr.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none" }}>
+                      <div key={v.code} data-testid={`cluster-${v.code}`}
+                        onClick={() => setSelectedCluster(v)}
+                        style={{ padding: "14px 16px", borderBottom: i < arr.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none", cursor: "pointer", transition: "background 0.15s" }}
+                        onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.06)")}
+                        onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+                      >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
                           <div>
                             <Mono color="rgba(255,255,255,0.22)" size={7} spacing="0.1em">VECTOR {v.code}</Mono>
                             <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginTop: 3 }}>{v.name}</div>
                           </div>
-                          <div style={{ textAlign: "right" }}>
-                            <div style={{ fontFamily: G.serif, fontSize: 26, color: "#fff", lineHeight: 1 }}>{v.count}</div>
-                            <Mono color={v.delta.startsWith("+") ? G.teal : G.muted} size={8}>{v.delta}</Mono>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <div style={{ textAlign: "right" }}>
+                              <div style={{ fontFamily: G.serif, fontSize: 26, color: "#fff", lineHeight: 1 }}>{v.count}</div>
+                              <Mono color={v.delta.startsWith("+") ? G.teal : G.muted} size={8}>{v.delta}</Mono>
+                            </div>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="9 18 15 12 9 6" />
+                            </svg>
                           </div>
                         </div>
                         <div style={{ height: 2, background: "rgba(255,255,255,0.06)", borderRadius: 1, marginBottom: 5 }}>

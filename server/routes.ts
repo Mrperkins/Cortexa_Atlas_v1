@@ -330,6 +330,20 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getVectors());
   });
 
+  app.get("/api/vectors/:name/cases", async (req, res) => {
+    try {
+      const tag = decodeURIComponent(req.params.name);
+      const limit = Math.min(parseInt(req.query.limit as string) || 20, 50);
+      const cases = await storage.getCases();
+      const matched = cases
+        .filter(c => c.tags.some(t => t.toUpperCase().trim() === tag.toUpperCase().trim()))
+        .slice(0, limit);
+      res.json(matched);
+    } catch (e: any) {
+      res.status(500).json({ message: "Failed to fetch vector cases" });
+    }
+  });
+
   app.get("/api/profile", async (_req, res) => {
     res.json(await storage.getUserProfile());
   });
