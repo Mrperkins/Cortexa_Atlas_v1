@@ -346,6 +346,15 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           Paste a clinical presentation and receive an AI-ranked differential diagnosis with confidence scores, red flags, and recommended workup.
         </div>
 
+        {!result && !loading && (
+          <div style={{ textAlign: "center", padding: "16px 20px 20px" }}>
+            <div style={{ fontFamily: G.serif, fontSize: 22, fontStyle: "italic", color: G2.text2, marginBottom: 6 }}>
+              Describe the case below
+            </div>
+            <Mono color={G.muted} size={9}>The more clinical detail you provide, the more precise the differential.</Mono>
+          </div>
+        )}
+
         <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
           <textarea
             ref={textRef}
@@ -393,14 +402,6 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           </div>
         )}
         <DDxResult result={result} loading={loading} onOpenCase={onOpenCase} />
-        {!result && !loading && (
-          <div style={{ textAlign: "center", padding: "40px 20px" }}>
-            <div style={{ fontFamily: G.serif, fontSize: 22, fontStyle: "italic", color: G2.text2, marginBottom: 10 }}>
-              Describe the case above
-            </div>
-            <Mono color={G.muted} size={9}>The more clinical detail you provide, the more precise the differential.</Mono>
-          </div>
-        )}
       </div>
     </div>
   );
