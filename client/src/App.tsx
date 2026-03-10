@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { G } from "@/lib/constants";
+import HomePage from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
 import SyndexOutbreaks from "@/pages/outbreaks";
 import Archive from "@/pages/archive";
@@ -24,7 +25,7 @@ function BottomNav() {
   const [location, navigate] = useLocation();
 
   const navItems = [
-    { id: "/", label: "NETWORK", special: false },
+    { id: "/feed", label: "FEED", special: false },
     { id: "/archive", label: "ARCHIVE", special: false },
     { id: "/ddx", label: "SUBMIT", special: true },
     { id: "/notifications", label: "ALERTS", special: false },
@@ -36,7 +37,6 @@ function BottomNav() {
   if (hideNav) return null;
 
   const isActive = (id: string) => {
-    if (id === "/") return location === "/";
     return location.startsWith(id);
   };
 
@@ -77,7 +77,7 @@ function BottomNav() {
             }}
           >
             <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              {n.id === "/" && (
+              {n.id === "/feed" && (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={iconColor} strokeWidth="1.8" strokeLinecap="round">
                   <circle cx="12" cy="6" r="2" />
                   <circle cx="6" cy="18" r="2" />
@@ -177,7 +177,6 @@ function Router() {
     >
       <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", minHeight: 0 }}>
         <Switch>
-          <Route path="/" component={Dashboard} />
           <Route path="/archive" component={Archive} />
           <Route path="/case/:id" component={CaseDetail} />
           <Route path="/submit" component={CaseSubmission} />
@@ -196,10 +195,20 @@ function Router() {
   );
 }
 
+function FullWidthWithNav({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+      <div style={{ flex: 1, overflow: "auto" }}>{children}</div>
+      <BottomNav />
+    </div>
+  );
+}
+
 function App() {
   const [location] = useLocation();
   const isSourcer = location.startsWith("/sourcer");
   const isDdx = location.startsWith("/ddx");
+  const isFeed = location.startsWith("/feed");
   const isHome = location === "/" || location === "";
   const isOutbreaks = location.startsWith("/outbreaks");
 
@@ -212,16 +221,17 @@ function App() {
             <Route path="/sourcer" component={CaseSourcer} />
           </Switch>
         ) : isDdx ? (
-          <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
-            <div style={{ flex: 1, overflow: "auto" }}>
-              <Switch>
-                <Route path="/ddx" component={DDxPage} />
-              </Switch>
-            </div>
-            <BottomNav />
-          </div>
-        ) : isHome ? (
+          <FullWidthWithNav>
+            <Switch>
+              <Route path="/ddx" component={DDxPage} />
+            </Switch>
+          </FullWidthWithNav>
+        ) : isFeed ? (
           <Dashboard />
+        ) : isHome ? (
+          <FullWidthWithNav>
+            <HomePage />
+          </FullWidthWithNav>
         ) : isOutbreaks ? (
           <SyndexOutbreaks />
         ) : (

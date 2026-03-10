@@ -404,7 +404,7 @@ export default function SyndexOutbreaks() {
         borderBottom: "1px solid rgba(255,255,255,0.05)",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <button data-testid="button-back-to-network" onClick={() => navigate("/")} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", padding: 0 }}>
+          <button data-testid="button-back-to-network" onClick={() => navigate("/feed")} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", padding: 0 }}>
             <svg viewBox="0 0 20 20" width="17" height="17">
               <circle cx="10" cy="4.5" r="2.3" fill={G.teal} />
               <circle cx="3.5" cy="15.5" r="2" fill={G.blue} />
@@ -539,7 +539,7 @@ export default function SyndexOutbreaks() {
         paddingBottom: "env(safe-area-inset-bottom, 0px)", flexShrink: 0,
       }}>
         {[
-          { id: "/", label: "NETWORK", active: false },
+          { id: "/feed", label: "FEED", active: false },
           { id: "/outbreaks", label: "OUTBREAKS", active: true },
           { id: "/archive", label: "ARCHIVE", active: false },
           { id: "/notifications", label: "ALERTS", active: false },
@@ -552,7 +552,7 @@ export default function SyndexOutbreaks() {
               color: n.active ? G.teal : G.muted, transition: "color 0.15s", fontFamily: G.mono,
             }}>
             <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              {n.label === "NETWORK" && (
+              {n.label === "FEED" && (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={n.active ? G.teal : G.muted} strokeWidth="1.8" strokeLinecap="round">
                   <circle cx="12" cy="6" r="2" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" />
                   <circle cx="18" cy="10" r="2" /><circle cx="6" cy="10" r="2" />

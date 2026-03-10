@@ -1327,7 +1327,7 @@ export default function Dashboard() {
           transition: "background 0.3s, border-color 0.3s",
         }}>
           {(heroSlide === 0 ? [
-            { id: "/", label: "NETWORK", icon: "network" },
+            { id: "/feed", label: "FEED", icon: "network" },
             { id: "/archive", label: "ARCHIVE", icon: "archive" },
             { id: "/ddx", label: "SUBMIT", icon: "submit" },
             { id: "/notifications", label: "ALERTS", icon: "alerts" },
@@ -1341,13 +1341,13 @@ export default function Dashboard() {
             { id: "/leaderboard", label: "RANKS", icon: "ranks" },
             { id: "/profile", label: "PROFILE", icon: "profile" },
           ]).map(n => {
-            const active = heroSlide === 0 ? n.id === "/" : n.id === "outbreaks-home";
+            const active = heroSlide === 0 ? n.id === "/feed" : n.id === "outbreaks-home";
             const isSubmit = n.icon === "submit";
             const color = active ? (heroSlide === 1 ? "#C0392B" : G.teal) : (heroSlide === 1 ? "rgba(255,255,255,0.35)" : G.muted);
             return (
               <button key={n.id} data-testid={`nav-${n.label.toLowerCase().replace(" ", "-")}`} onClick={() => {
                 if (n.id === "outbreaks-home") { /* already in outbreak mode */ }
-                else if (n.id === "/") { /* already home */ }
+                else if (n.id === "/feed") { /* already on feed */ }
                 else navigate(n.id);
               }}
                 style={{

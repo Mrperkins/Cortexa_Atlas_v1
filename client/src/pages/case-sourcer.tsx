@@ -310,7 +310,7 @@ export default function CaseSourcer() {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <button
             data-testid="button-back-sourcer"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/feed")}
             style={{ background: "none", border: "none", color: G.teal, cursor: "pointer", display: "flex", alignItems: "center" }}
           >
             <ArrowLeft size={18} />
