@@ -613,11 +613,11 @@ export default function SyndexOutbreaks() {
         paddingBottom: "env(safe-area-inset-bottom, 0px)", flexShrink: 0,
       }}>
         {[
+          { id: "/", label: "HOME", active: false },
           { id: "/feed", label: "FEED", active: false },
           { id: "/outbreaks", label: "OUTBREAKS", active: true },
-          { id: "/archive", label: "ARCHIVE", active: false },
+          { id: "/ddx", label: "SUBMIT", active: false },
           { id: "/notifications", label: "ALERTS", active: false },
-          { id: "/leaderboard", label: "RANKS", active: false },
         ].map(n => (
           <button key={n.id} data-testid={`outbreaks-nav-${n.label.toLowerCase()}`} onClick={() => navigate(n.id)}
             style={{
@@ -626,6 +626,12 @@ export default function SyndexOutbreaks() {
               color: n.active ? G.teal : G.muted, transition: "color 0.15s", fontFamily: G.mono,
             }}>
             <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {n.label === "HOME" && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={n.active ? G.teal : G.muted} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+              )}
               {n.label === "FEED" && (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={n.active ? G.teal : G.muted} strokeWidth="1.8" strokeLinecap="round">
                   <circle cx="12" cy="6" r="2" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" />
@@ -640,21 +646,17 @@ export default function SyndexOutbreaks() {
                   <path d="M2 12h20" /><path d="M12 2a15 15 0 014 10 15 15 0 01-4 10" /><path d="M12 2a15 15 0 00-4 10 15 15 0 004 10" />
                 </svg>
               )}
-              {n.label === "ARCHIVE" && (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={n.active ? G.teal : G.muted} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="18" height="4" rx="1" /><path d="M3 7v11a2 2 0 002 2h14a2 2 0 002-2V7" /><line x1="10" y1="12" x2="14" y2="12" />
-                </svg>
-              )}
               {n.label === "ALERTS" && (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={n.active ? G.teal : G.muted} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 01-3.46 0" />
                 </svg>
               )}
-              {n.label === "RANKS" && (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={n.active ? G.teal : G.muted} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M6 9H4.5a2.5 2.5 0 010-5C7 4 7 7 7 7" /><path d="M18 9h1.5a2.5 2.5 0 000-5C17 4 17 7 17 7" />
-                  <path d="M4 22h16" /><path d="M10 22V2h4v20" /><path d="M6 22V10h4" /><path d="M14 10h4v12" />
-                </svg>
+              {n.label === "SUBMIT" && (
+                <div style={{ width: 28, height: 28, borderRadius: "50%", background: G.teal, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={G.white} strokeWidth="2.5" strokeLinecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </div>
               )}
             </span>
             <span style={{ fontSize: 8, letterSpacing: "0.1em" }}>{n.label}</span>

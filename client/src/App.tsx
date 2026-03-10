@@ -25,11 +25,11 @@ function BottomNav() {
   const [location, navigate] = useLocation();
 
   const navItems = [
+    { id: "/", label: "HOME", special: false },
     { id: "/feed", label: "FEED", special: false },
-    { id: "/archive", label: "ARCHIVE", special: false },
     { id: "/ddx", label: "SUBMIT", special: true },
+    { id: "/archive", label: "ARCHIVE", special: false },
     { id: "/notifications", label: "ALERTS", special: false },
-    { id: "/leaderboard", label: "RANKS", special: false },
   ];
 
   const hideNav = location.startsWith("/consult") || location.startsWith("/submit") || location.startsWith("/outcome") || location.startsWith("/sourcer");
@@ -37,6 +37,7 @@ function BottomNav() {
   if (hideNav) return null;
 
   const isActive = (id: string) => {
+    if (id === "/") return location === "/";
     return location.startsWith(id);
   };
 
@@ -77,6 +78,12 @@ function BottomNav() {
             }}
           >
             <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {n.id === "/" && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={iconColor} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+              )}
               {n.id === "/feed" && (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={iconColor} strokeWidth="1.8" strokeLinecap="round">
                   <circle cx="12" cy="6" r="2" />

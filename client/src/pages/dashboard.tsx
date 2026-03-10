@@ -1327,19 +1327,17 @@ export default function Dashboard() {
           transition: "background 0.3s, border-color 0.3s",
         }}>
           {(heroSlide === 0 ? [
+            { id: "/", label: "HOME", icon: "home" },
             { id: "/feed", label: "FEED", icon: "network" },
-            { id: "/archive", label: "ARCHIVE", icon: "archive" },
             { id: "/ddx", label: "SUBMIT", icon: "submit" },
+            { id: "/archive", label: "ARCHIVE", icon: "archive" },
             { id: "/notifications", label: "ALERTS", icon: "alerts" },
-            { id: "/leaderboard", label: "RANKS", icon: "ranks" },
-            { id: "/profile", label: "PROFILE", icon: "profile" },
           ] : [
+            { id: "/", label: "HOME", icon: "home" },
             { id: "outbreaks-home", label: "OUTBREAKS", icon: "outbreaks" },
             { id: "/outbreaks", label: "FULL VIEW", icon: "fullview" },
             { id: "/ddx", label: "SUBMIT", icon: "submit" },
             { id: "/notifications", label: "ALERTS", icon: "alerts" },
-            { id: "/leaderboard", label: "RANKS", icon: "ranks" },
-            { id: "/profile", label: "PROFILE", icon: "profile" },
           ]).map(n => {
             const active = heroSlide === 0 ? n.id === "/feed" : n.id === "outbreaks-home";
             const isSubmit = n.icon === "submit";
@@ -1356,6 +1354,12 @@ export default function Dashboard() {
                   color, fontFamily: G.mono, transition: "color 0.15s",
                 }}>
                 <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  {n.icon === "home" && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                      <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                  )}
                   {n.icon === "network" && (
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round">
                       <circle cx="12" cy="6" r="2" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" />
