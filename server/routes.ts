@@ -214,6 +214,41 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getAlerts());
   });
 
+  let outbreakCache: { data: any[]; timestamp: number } = { data: [], timestamp: 0 };
+  const OUTBREAK_CACHE_TTL = 90 * 1000;
+
+  app.get("/api/outbreaks", async (_req, res) => {
+    try {
+      const now = Date.now();
+      if (outbreakCache.data.length > 0 && now - outbreakCache.timestamp < OUTBREAK_CACHE_TTL) {
+        return res.json(outbreakCache.data);
+      }
+      const clusters = await storage.getOutbreakClusters();
+      outbreakCache = { data: clusters, timestamp: now };
+      res.json(clusters);
+    } catch (e) {
+      console.error("[outbreaks] Error:", e);
+      if (outbreakCache.data.length > 0) {
+        res.json(outbreakCache.data);
+      } else {
+        res.status(500).json({ error: "Failed to compute outbreak clusters" });
+      }
+    }
+  });
+
+  app.post("/api/outbreaks/refresh", async (_req, res) => {
+    try {
+      outbreakCache.timestamp = 0;
+      const clusters = await storage.getOutbreakClusters();
+      outbreakCache = { data: clusters, timestamp: Date.now() };
+      broadcastEvent("outbreak:update", { count: clusters.length });
+      res.json({ ok: true, count: clusters.length });
+    } catch (e) {
+      console.error("[outbreaks] Refresh error:", e);
+      res.status(500).json({ error: "Failed to refresh outbreaks" });
+    }
+  });
+
   app.get("/api/specialists", async (_req, res) => {
     res.json(await storage.getSpecialists());
   });

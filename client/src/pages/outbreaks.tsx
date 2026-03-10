@@ -1,12 +1,32 @@
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, useMemo, memo } from "react";
 import { useLocation } from "wouter";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { G } from "@/lib/constants";
 import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Graticule } from "react-simple-maps";
 import {
-  OUTBREAK_ALERTS, OUTBREAK_SOURCES, OUTBREAK_STUDIES, OUTBREAK_TICKER,
+  OUTBREAK_ALERTS as SEED_ALERTS, OUTBREAK_SOURCES, OUTBREAK_STUDIES,
   SEV_COLOR, DCLS_COLOR, REGION_NORM, REGIONS, DCLASSES, SEVERITIES,
   type OutbreakAlert, type OutbreakSource, type Severity,
 } from "@/lib/outbreak-data";
+
+const FLAG_MAP: Record<string, string> = {
+  "Thailand": "\u{1F1F9}\u{1F1ED}", "Nigeria": "\u{1F1F3}\u{1F1EC}", "DRC": "\u{1F1E8}\u{1F1E9}",
+  "Germany": "\u{1F1E9}\u{1F1EA}", "United States": "\u{1F1FA}\u{1F1F8}", "Brazil": "\u{1F1E7}\u{1F1F7}",
+  "Sudan": "\u{1F1F8}\u{1F1E9}", "Ethiopia": "\u{1F1EA}\u{1F1F9}", "South Africa": "\u{1F1FF}\u{1F1E6}",
+  "India": "\u{1F1EE}\u{1F1F3}", "Indonesia": "\u{1F1EE}\u{1F1E9}", "Bangladesh": "\u{1F1E7}\u{1F1E9}",
+  "China": "\u{1F1E8}\u{1F1F3}", "Japan": "\u{1F1EF}\u{1F1F5}", "South Korea": "\u{1F1F0}\u{1F1F7}",
+  "United Kingdom": "\u{1F1EC}\u{1F1E7}", "France": "\u{1F1EB}\u{1F1F7}", "Italy": "\u{1F1EE}\u{1F1F9}",
+  "Spain": "\u{1F1EA}\u{1F1F8}", "Australia": "\u{1F1E6}\u{1F1FA}", "Mexico": "\u{1F1F2}\u{1F1FD}",
+  "Canada": "\u{1F1E8}\u{1F1E6}", "Egypt": "\u{1F1EA}\u{1F1EC}", "Turkey": "\u{1F1F9}\u{1F1F7}",
+  "Kenya": "\u{1F1F0}\u{1F1EA}", "Colombia": "\u{1F1E8}\u{1F1F4}", "Philippines": "\u{1F1F5}\u{1F1ED}",
+  "South Sudan": "\u{1F1F8}\u{1F1F8}", "Czech Republic": "\u{1F1E8}\u{1F1FF}",
+  "Iran": "\u{1F1EE}\u{1F1F7}", "Pakistan": "\u{1F1F5}\u{1F1F0}", "Saudi Arabia": "\u{1F1F8}\u{1F1E6}",
+  "Ghana": "\u{1F1EC}\u{1F1ED}", "Argentina": "\u{1F1E6}\u{1F1F7}", "Peru": "\u{1F1F5}\u{1F1EA}",
+  "Vietnam": "\u{1F1FB}\u{1F1F3}", "Malaysia": "\u{1F1F2}\u{1F1FE}", "Singapore": "\u{1F1F8}\u{1F1EC}",
+  "Russia": "\u{1F1F7}\u{1F1FA}", "Poland": "\u{1F1F5}\u{1F1F1}", "Sweden": "\u{1F1F8}\u{1F1EA}",
+  "Israel": "\u{1F1EE}\u{1F1F1}", "Uganda": "\u{1F1FA}\u{1F1EC}", "Tanzania": "\u{1F1F9}\u{1F1FF}",
+  "Nepal": "\u{1F1F3}\u{1F1F5}", "Cambodia": "\u{1F1F0}\u{1F1ED}", "Morocco": "\u{1F1F2}\u{1F1E6}",
+};
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
@@ -362,6 +382,43 @@ export default function SyndexOutbreaks() {
   const [selected, setSelected] = useState<OutbreakAlert | null>(null);
   const [utc, setUtc] = useState("");
   const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
+
+  const { data: liveAlerts, isLoading } = useQuery<OutbreakAlert[]>({
+    queryKey: ["/api/outbreaks"],
+    refetchInterval: 60000,
+  });
+
+  const allAlerts = useMemo(() => {
+    if (!liveAlerts || liveAlerts.length === 0) return SEED_ALERTS;
+    const seedIds = new Set(SEED_ALERTS.map(a => a.id));
+    const merged = [...SEED_ALERTS];
+    for (const a of liveAlerts) {
+      if (!seedIds.has(a.id)) merged.push(a);
+    }
+    const sevOrder: Record<string, number> = { critical: 0, high: 1, moderate: 2, watch: 3 };
+    merged.sort((a, b) => (sevOrder[a.severity] ?? 4) - (sevOrder[b.severity] ?? 4) || (b.cases ?? 0) - (a.cases ?? 0));
+    return merged;
+  }, [liveAlerts]);
+
+  const ticker = useMemo(() => {
+    return allAlerts.slice(0, 12).map(a => ({
+      flag: FLAG_MAP[a.country] || "\u{1F310}",
+      text: `${a.country} -- ${a.disease} -- ${a.cases?.toLocaleString() || "--"} cases`,
+      urgent: a.severity === "critical",
+    }));
+  }, [allAlerts]);
+
+  useEffect(() => {
+    const es = new EventSource("/api/events");
+    es.addEventListener("outbreak:update", () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/outbreaks"] });
+    });
+    es.addEventListener("case:new", () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/outbreaks"] });
+    });
+    return () => es.close();
+  }, [queryClient]);
 
   useEffect(() => {
     const tick = () => {
@@ -373,7 +430,7 @@ export default function SyndexOutbreaks() {
     return () => clearInterval(t);
   }, []);
 
-  const filtered = OUTBREAK_ALERTS.filter(a => {
+  const filtered = allAlerts.filter(a => {
     if (region !== "All" && REGION_NORM[a.region] !== region) return false;
     if (dclass !== "All" && a.dclass.toLowerCase() !== dclass.toLowerCase()) return false;
     if (sev !== "All" && a.severity.toLowerCase() !== sev.toLowerCase()) return false;
@@ -385,8 +442,8 @@ export default function SyndexOutbreaks() {
     return true;
   });
 
-  const critCount = OUTBREAK_ALERTS.filter(a => a.severity === "critical").length;
-  const novelCount = OUTBREAK_ALERTS.filter(a => a.novel).length;
+  const critCount = allAlerts.filter(a => a.severity === "critical").length;
+  const novelCount = allAlerts.filter(a => a.novel).length;
 
   const TABS = [
     { id: "alerts", label: "ALERTS", badge: filtered.length },
@@ -439,7 +496,7 @@ export default function SyndexOutbreaks() {
         <div style={{ fontFamily: G.mono, fontSize: 8, color: "#C0392B", letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>LIVE</div>
         <div style={{ overflow: "hidden", flex: 1 }}>
           <div style={{ display: "flex", animation: "ticker 42s linear infinite", width: "max-content" }}>
-            {[...OUTBREAK_TICKER, ...OUTBREAK_TICKER].map((t, i) => (
+            {[...ticker, ...ticker].map((t, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, padding: "0 20px", borderRight: "1px solid rgba(255,255,255,0.04)", whiteSpace: "nowrap" }}>
                 <span style={{ fontSize: 11 }}>{t.flag}</span>
                 <Mono color={t.urgent ? "#C0392B" : "rgba(255,255,255,0.42)"} size={8.5}>{t.text}</Mono>
@@ -454,7 +511,7 @@ export default function SyndexOutbreaks() {
         borderBottom: "1px solid rgba(255,255,255,0.04)",
       }}>
         {[
-          { v: OUTBREAK_ALERTS.length, l: "ACTIVE ALERTS", c: "#fff" },
+          { v: allAlerts.length, l: "ACTIVE ALERTS", c: "#fff" },
           { v: critCount, l: "CRITICAL", c: "#C0392B" },
           { v: novelCount, l: "NOVEL/UNKNOWN", c: G.gold },
           { v: OUTBREAK_SOURCES.length, l: "DATA FEEDS", c: G.teal },
@@ -492,6 +549,23 @@ export default function SyndexOutbreaks() {
           </button>
         ))}
       </div>
+
+      {isLoading && (
+        <div data-testid="outbreak-loading" style={{ background: G.warm, padding: "8px 16px", display: "flex", alignItems: "center", gap: 8, borderBottom: `1px solid ${G.border}` }}>
+          <LiveDot color={G.teal} size={4} />
+          <Mono color={G.muted} size={8}>Loading live outbreak intelligence...</Mono>
+        </div>
+      )}
+
+      {liveAlerts && liveAlerts.length > 0 && (
+        <div data-testid="outbreak-live-indicator" style={{ background: "rgba(10,124,110,0.06)", padding: "6px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${G.border}` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <LiveDot color={G.teal} size={4} />
+            <Mono color={G.teal} size={8}>LIVE -- {liveAlerts.length} dynamic clusters from {allAlerts.length} total alerts</Mono>
+          </div>
+          <Mono color={G.muted} size={7}>Auto-refreshing</Mono>
+        </div>
+      )}
 
       <div style={{ flex: 1, overflowY: "auto", maxWidth: 700, width: "100%", margin: "0 auto" }}>
         {(view === "alerts" || view === "map") && (

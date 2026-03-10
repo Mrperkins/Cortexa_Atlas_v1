@@ -21,32 +21,44 @@ export function useSSE() {
       setStatus("connected");
     };
 
+    const handleEvent = (type: string) => {
+      if (type === "connected") {
+        setStatus("connected");
+        return;
+      }
+
+      setLastEvent({ type, time: Date.now() });
+
+      if (type === "case:new" || type === "case:resolved") {
+        queryClient.invalidateQueries({ queryKey: ["/api/cases"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/case-studies"] });
+      }
+      if (type === "alert:new") {
+        queryClient.invalidateQueries({ queryKey: ["/api/alerts"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+      }
+      if (type === "stats:update") {
+        queryClient.invalidateQueries({ queryKey: ["/api/vectors"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/specialists"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/leaderboard"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      }
+      if (type === "outbreak:update") {
+        queryClient.invalidateQueries({ queryKey: ["/api/outbreaks"] });
+      }
+    };
+
+    const eventTypes = ["connected", "case:new", "case:resolved", "alert:new", "stats:update", "outbreak:update"];
+    for (const type of eventTypes) {
+      es.addEventListener(type, (event) => {
+        try { handleEvent(type); } catch {}
+      });
+    }
+
     es.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        const type = data.type;
-
-        if (type === "connected") {
-          setStatus("connected");
-          return;
-        }
-
-        setLastEvent({ type, time: Date.now() });
-
-        if (type === "case:new" || type === "case:resolved") {
-          queryClient.invalidateQueries({ queryKey: ["/api/cases"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/case-studies"] });
-        }
-        if (type === "alert:new") {
-          queryClient.invalidateQueries({ queryKey: ["/api/alerts"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
-        }
-        if (type === "stats:update") {
-          queryClient.invalidateQueries({ queryKey: ["/api/vectors"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/specialists"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/leaderboard"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
-        }
+        if (data.type) handleEvent(data.type);
       } catch {}
     };
 

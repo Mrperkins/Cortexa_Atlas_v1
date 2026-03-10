@@ -67,6 +67,22 @@ const INGESTION_SPECIALTIES = [
   "Neurology", "Infectious Disease", "Rare Disease", "Cardiology",
   "Oncology", "Rheumatology", "Pulmonology", "Haematology",
   "Dermatology", "Paediatrics", "Tropical Medicine", "Genetics",
+  "Endocrinology", "Nephrology", "Gastroenterology", "Ophthalmology",
+  "Emergency Medicine", "Critical Care", "Toxicology", "Immunology",
+  "Hepatology", "Allergy", "Vascular Medicine", "Neonatology",
+];
+
+const OUTBREAK_QUERIES = [
+  "disease outbreak case report", "emerging infectious disease",
+  "novel pathogen case report", "epidemic surveillance clinical",
+  "drug-resistant infection case", "zoonotic disease transmission",
+  "arboviral infection case report", "hemorrhagic fever clinical",
+  "respiratory outbreak cluster", "foodborne illness outbreak",
+  "antimicrobial resistance case", "nosocomial infection cluster",
+  "vector-borne disease emergence", "pandemic preparedness clinical",
+  "travel-associated infection case", "occupational disease outbreak",
+  "waterborne disease outbreak", "vaccine-preventable outbreak",
+  "bioterrorism agent case report", "climate-linked disease emergence",
 ];
 
 const BULK_QUERIES = [
@@ -331,11 +347,56 @@ async function runIngestionCycle() {
 
       await storage.refreshSpecialistDynamics();
       broadcastEvent("stats:update");
+
+      broadcastEvent("outbreak:update", { source: "ingestion" });
     }
 
     console.log(`[auto-ingest] Cycle complete: ${imported} new cases from ${specialty}`);
   } catch (e) {
     console.error("[auto-ingest] Cycle error:", e);
+  }
+}
+
+let outbreakQueryIndex = 0;
+async function runOutbreakIngestion() {
+  const query = OUTBREAK_QUERIES[outbreakQueryIndex % OUTBREAK_QUERIES.length];
+  outbreakQueryIndex++;
+
+  const lastUsed = usedQueries.get(query);
+  if (lastUsed && Date.now() - lastUsed < QUERY_COOLDOWN_MS) {
+    console.log(`[outbreak-ingest] Query on cooldown, skipping: ${query}`);
+    return;
+  }
+  usedQueries.set(query, Date.now());
+
+  console.log(`[outbreak-ingest] Starting cycle for: ${query}`);
+  try {
+    const allArticles = await fetchArticlesForQuery(query, 5);
+    console.log(`[outbreak-ingest] Found ${allArticles.length} unique articles`);
+
+    const toProcess = allArticles.slice(0, 6);
+    let imported = 0;
+    for (const article of toProcess) {
+      const id = await extractAndImportArticle(article, "Infectious Disease");
+      if (id) {
+        imported++;
+        broadcastEvent("case:new", { id });
+        console.log(`[outbreak-ingest] Imported case ${id}`);
+      }
+      await new Promise(r => setTimeout(r, 800));
+    }
+
+    if (imported > 0) {
+      const { generateCaseAlerts } = await import("./matching");
+      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      broadcastEvent("alert:new");
+      await storage.computeTrendingVectors();
+      broadcastEvent("stats:update");
+      broadcastEvent("outbreak:update", { source: "outbreak-ingestion" });
+    }
+    console.log(`[outbreak-ingest] Cycle complete: ${imported} new cases`);
+  } catch (e) {
+    console.error("[outbreak-ingest] Cycle error:", e);
   }
 }
 
@@ -493,6 +554,7 @@ async function runWHOIngestion() {
       await storage.computeTrendingVectors();
       await storage.refreshSpecialistDynamics();
       broadcastEvent("stats:update");
+      broadcastEvent("outbreak:update", { source: "WHO" });
     }
     console.log(`[auto-ingest] WHO cycle complete: ${imported} new cases`);
   } catch (e) {
@@ -542,6 +604,7 @@ async function runWHOIngestion() {
   }
   setTimeout(() => continuousBulkIngestion().catch(console.error), 10000);
   setInterval(() => runIngestionCycle().catch(console.error), 10 * 60 * 1000);
+  setInterval(() => runOutbreakIngestion().catch(console.error), 15 * 60 * 1000);
   setInterval(() => runWHOIngestion().catch(console.error), 30 * 60 * 1000);
 
   setInterval(async () => {
