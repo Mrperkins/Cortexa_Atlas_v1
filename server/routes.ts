@@ -8,6 +8,10 @@ import { generateCaseAlerts } from "./matching";
 import { sseClients, broadcastEvent } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+import crypto from "crypto";
 
 export async function searchPubMed(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
@@ -148,7 +152,68 @@ export async function callClaude(messages: { role: "user" | "assistant"; content
   return "";
 }
 
+const uploadsDir = path.join(process.cwd(), "uploads");
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+
+const uploadStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, uploadsDir),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const id = crypto.randomBytes(12).toString("hex");
+    cb(null, `${id}${ext}`);
+  },
+});
+
+const upload = multer({
+  storage: uploadStorage,
+  limits: { fileSize: 25 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = [
+      "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff",
+      "application/pdf",
+      "application/dicom", "application/octet-stream",
+      "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "text/plain", "text/csv",
+    ];
+    if (allowed.includes(file.mimetype) || file.originalname.match(/\.(dcm|dicom)$/i)) {
+      cb(null, true);
+    } else {
+      cb(new Error(`Unsupported file type: ${file.mimetype}`));
+    }
+  },
+});
+
 export async function registerRoutes(server: Server, app: Express): Promise<void> {
+  app.post("/api/uploads", upload.array("files", 20), (req, res) => {
+    const files = req.files as Express.Multer.File[];
+    if (!files || files.length === 0) {
+      res.status(400).json({ message: "No files uploaded" });
+      return;
+    }
+    const result = files.map(f => ({
+      id: path.basename(f.filename, path.extname(f.filename)),
+      name: f.originalname,
+      size: f.size,
+      type: f.mimetype,
+      filename: f.filename,
+    }));
+    res.json({ files: result });
+  });
+
+  app.get("/api/uploads/:filename", (req, res) => {
+    const filename = path.basename(req.params.filename);
+    const filePath = path.resolve(uploadsDir, filename);
+    if (!filePath.startsWith(path.resolve(uploadsDir))) {
+      res.status(403).json({ message: "Forbidden" });
+      return;
+    }
+    if (!fs.existsSync(filePath)) {
+      res.status(404).json({ message: "File not found" });
+      return;
+    }
+    res.sendFile(filePath);
+  });
+
   app.get("/api/events", (req, res) => {
     res.writeHead(200, {
       "Content-Type": "text/event-stream",

@@ -44,7 +44,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | `/case-studies` | Case Study Library | Filter pills, card layout with diagnostic pivot, detail view with hero card |
 | `/profile` | User Profile | Editable personal dashboard: navy header with tier/reputation (EDIT button toggles inline form for name/specialty/country/institution/bio/response time), bio + institution cards below header, stats grid, contribution tabs, activity feed, achievements, points breakdown, tier ladder. PUT /api/profile persists overrides in KV store. |
 | `/sourcer` | Case Sourcer | Full-width desktop admin tool: search 6 sources (PubMed, Europe PMC, OpenAlex, Semantic Scholar, CrossRef, WHO DON) individually or "PULL ALL SOURCES" bulk mode. Extract cases via Claude AI, import to PostgreSQL (max 50/batch). Renders outside 480px mobile container. |
-| `/ddx` | DDx Generator + Case Review | Full-width page with two tabs: (1) DDx Generator — enter clinical presentation, get AI-ranked differential with confidence bars, rationale, key discriminating tests, red flags, clinical pivot insight, and immediate workup actions. Example prompts provided. "OPEN CASE" CTA switches to Case Review tab. (2) Case Review Portal — 5-step wizard (Patient demographics, Timeline, Workup with symptom tags + labs/imaging/priorTx, Narrative + question for network, Review + submit). Submits real cases to /api/cases. Back button returns to dashboard. |
+| `/ddx` | DDx Generator + Case Review | Full-width page with two tabs, each with explanatory description text. (1) DDx Generator — enter clinical presentation, get AI-ranked differential with confidence bars, rationale, key discriminating tests, red flags, clinical pivot insight, and immediate workup actions. Bulk file upload (drag-and-drop + click-to-browse) for imaging, charts, reports below textarea. Example prompts provided. "OPEN CASE" CTA switches to Case Review tab. (2) Case Review Portal — 5-step wizard (Patient demographics, Timeline, Workup with symptom tags + labs/imaging/priorTx + bulk file upload for imaging/charts/reports, Narrative + question for network, Review + submit with attachment count). Submits real cases to /api/cases with file metadata. Back button returns to dashboard. |
 
 ## API Endpoints
 | Method | Path | Description |
@@ -61,6 +61,8 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | POST | `/api/consult/message` | AI consultation |
 | POST | `/api/differential` | AI differential diagnosis |
 | POST | `/api/ddx/generate` | Rich DDx Generator — returns ranked differential with confidence/rationale/keyTests, redFlags, pivot, immediateActions |
+| POST | `/api/uploads` | Bulk file upload (multer, up to 20 files, 25 MB each). Accepts images, DICOM, PDFs, docs. Returns file metadata (id, name, size, type, filename) |
+| GET | `/api/uploads/:filename` | Serve uploaded file by filename (path-traversal protected) |
 | POST | `/api/image-analysis` | AI image findings |
 | POST | `/api/pivot-suggestions` | AI pivot analysis for outcome loop |
 | GET | `/api/profile` | Current user profile with stats, contributions, activity, achievements, points |

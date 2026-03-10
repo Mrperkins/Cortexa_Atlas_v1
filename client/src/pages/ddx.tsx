@@ -1,7 +1,18 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
+
+interface UploadedFile {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+  filename: string;
+  status: "pending" | "uploading" | "done" | "error";
+  file?: File;
+  progress?: number;
+}
 
 const G2 = { text2: "#5A544C", borderStrong: "rgba(28,25,21,0.16)" };
 
@@ -158,6 +169,139 @@ function DDxResult({ result, loading, onOpenCase }: { result: DDxResultData | nu
   );
 }
 
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function fileTypeIcon(type: string, name: string): string {
+  if (type.startsWith("image/") || name.match(/\.(dcm|dicom)$/i)) return "\u{1F4CB}";
+  if (type === "application/pdf") return "\u{1F4C4}";
+  if (type.includes("word") || type.includes("document")) return "\u{1F4DD}";
+  return "\u{1F4CE}";
+}
+
+function BulkUpload({ files, onChange, label }: { files: UploadedFile[]; onChange: (f: UploadedFile[]) => void; label?: string }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragOver, setDragOver] = useState(false);
+
+  const uploadFiles = useCallback(async (newFiles: File[]) => {
+    const pending: UploadedFile[] = newFiles.map(f => ({
+      id: Math.random().toString(36).slice(2),
+      name: f.name,
+      size: f.size,
+      type: f.type,
+      filename: "",
+      status: "uploading" as const,
+      file: f,
+    }));
+    const merged = [...files, ...pending];
+    onChange(merged);
+
+    const formData = new FormData();
+    newFiles.forEach(f => formData.append("files", f));
+
+    try {
+      const res = await fetch("/api/uploads", { method: "POST", body: formData });
+      if (!res.ok) throw new Error("Upload failed");
+      const data = await res.json();
+      const uploaded: UploadedFile[] = data.files.map((f: any) => ({
+        id: f.id,
+        name: f.name,
+        size: f.size,
+        type: f.type,
+        filename: f.filename,
+        status: "done" as const,
+      }));
+      onChange([...files, ...uploaded]);
+    } catch {
+      onChange([...files, ...pending.map(p => ({ ...p, status: "error" as const }))]);
+    }
+  }, [files, onChange]);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    const dropped = Array.from(e.dataTransfer.files);
+    if (dropped.length) uploadFiles(dropped);
+  }, [uploadFiles]);
+
+  const handleSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(e.target.files || []);
+    if (selected.length) uploadFiles(selected);
+    e.target.value = "";
+  }, [uploadFiles]);
+
+  const removeFile = (id: string) => {
+    onChange(files.filter(f => f.id !== id));
+  };
+
+  return (
+    <div data-testid="bulk-upload" style={{ marginBottom: 16 }}>
+      <Label color={G2.text2}>{label || "ATTACHMENTS -- IMAGING, CHARTS, REPORTS (OPTIONAL)"}</Label>
+      <div
+        data-testid="upload-dropzone"
+        onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={handleDrop}
+        onClick={() => inputRef.current?.click()}
+        style={{
+          border: `2px dashed ${dragOver ? G.teal : G.border}`,
+          borderRadius: 12,
+          background: dragOver ? `${G.teal}08` : G.white,
+          padding: "20px 16px",
+          textAlign: "center",
+          cursor: "pointer",
+          transition: "all 0.2s",
+        }}
+      >
+        <input ref={inputRef} type="file" multiple onChange={handleSelect}
+          accept="image/*,.pdf,.doc,.docx,.txt,.csv,.dcm,.dicom"
+          style={{ display: "none" }} data-testid="input-file-upload" />
+        <div style={{ marginBottom: 8 }}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={dragOver ? G.teal : G.muted} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <div style={{ fontFamily: G.sans, fontSize: 13, color: dragOver ? G.teal : G2.text2, marginBottom: 4 }}>
+          Drop files here or click to browse
+        </div>
+        <Mono color={G.muted} size={8}>
+          Images, DICOM, PDFs, charts, care reports -- up to 25 MB each
+        </Mono>
+      </div>
+
+      {files.length > 0 && (
+        <div data-testid="upload-file-list" style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
+          {files.map(f => (
+            <div key={f.id} data-testid={`upload-file-${f.id}`} style={{
+              display: "flex", alignItems: "center", gap: 10,
+              background: G.white, border: `1px solid ${G.border}`, borderRadius: 8,
+              padding: "8px 12px",
+            }}>
+              <span style={{ fontSize: 16, flexShrink: 0 }}>{fileTypeIcon(f.type, f.name)}</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 12, color: G.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.name}</div>
+                <Mono color={G.muted} size={8}>{formatFileSize(f.size)}</Mono>
+              </div>
+              {f.status === "uploading" && <Spinner />}
+              {f.status === "done" && <span style={{ color: G.teal, fontSize: 14 }}>&#10003;</span>}
+              {f.status === "error" && <Mono color="#C0392B" size={8}>FAILED</Mono>}
+              <button data-testid={`button-remove-file-${f.id}`} onClick={(e) => { e.stopPropagation(); removeFile(f.id); }}
+                style={{ background: "none", border: "none", color: G.muted, fontSize: 16, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>
+                &times;
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const EXAMPLE_PROMPTS = [
   "28F with 3 weeks of progressive ataxia, visual auras, and behavioural change. CSF: 12 lymphocytes. MRI: mild T2 changes hippocampi.",
   "45M, returning from West Africa, fever day 7, splenomegaly, thrombocytopenia 48k, ALT 3x normal. Blood film inconclusive.",
@@ -172,6 +316,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const [error, setError] = useState("");
   const [charCount, setCharCount] = useState(0);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const [attachments, setAttachments] = useState<UploadedFile[]>([]);
 
   const handleGenerate = async () => {
     if (!input.trim() || loading) return;
@@ -192,10 +337,13 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
       <div style={{ background: G.bg, padding: "20px 20px 0" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
           <LiveDot size={5} />
           <Mono color={G.muted} size={9}>AI DIFFERENTIAL GENERATOR</Mono>
           <span style={{ marginLeft: "auto", fontFamily: G.mono, fontSize: 8, color: G.muted }}>Powered by Claude</span>
+        </div>
+        <div data-testid="text-ddx-description" style={{ fontFamily: G.sans, fontSize: 12, color: G2.text2, lineHeight: 1.6, marginBottom: 14 }}>
+          Paste a clinical presentation and receive an AI-ranked differential diagnosis with confidence scores, red flags, and recommended workup.
         </div>
 
         <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
@@ -220,6 +368,8 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
             </button>
           </div>
         </div>
+
+        <BulkUpload files={attachments} onChange={setAttachments} />
 
         <div style={{ marginBottom: 16 }}>
           <Mono color={G.muted} size={7.5}>QUICK EXAMPLES</Mono>
@@ -360,12 +510,15 @@ function CaseReviewPortal() {
   const [priorTx, setPriorTx] = useState("");
   const [narrative, setNarrative] = useState("");
   const [question, setQuestion] = useState("");
+  const [caseAttachments, setCaseAttachments] = useState<UploadedFile[]>([]);
 
   const [submitError, setSubmitError] = useState("");
   const handleSubmit = async () => {
     setSubmitting(true);
     setSubmitError("");
     try {
+      const doneFiles = caseAttachments.filter(f => f.status === "done");
+      const attachmentMeta = doneFiles.map(f => ({ id: f.id, name: f.name, size: f.size, type: f.type, filename: f.filename }));
       const body = {
         mode: "ongoing",
         ageRange: patient.age,
@@ -377,12 +530,13 @@ function CaseReviewPortal() {
         symptoms: symptoms,
         specialty: patient.specialty,
         duration: timeline.duration,
-        narrative: `${narrative}\n\nOnset: ${timeline.onset}\nProgression: ${timeline.progression}\nPrior episodes: ${timeline.priorEpisodes}\nLabs: ${labs}\nImaging: ${imaging}\nPrior Tx: ${priorTx}`,
+        narrative: `${narrative}\n\nOnset: ${timeline.onset}\nProgression: ${timeline.progression}\nPrior episodes: ${timeline.priorEpisodes}\nLabs: ${labs}\nImaging: ${imaging}\nPrior Tx: ${priorTx}${attachmentMeta.length ? `\n\nAttached files: ${attachmentMeta.map(f => f.name).join(", ")}` : ""}`,
         investigations: [],
         workingDx: "",
         ruledOut: ruled,
         urgency: patient.urgency,
         question: question,
+        attachments: attachmentMeta,
       };
       const res = await apiRequest("POST", "/api/cases", body);
       const data = await res.json();
@@ -432,7 +586,7 @@ function CaseReviewPortal() {
           ))}
         </div>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 24 }}>
-          <button data-testid="button-submit-another" onClick={() => { setSubmitted(false); setStep(0); setPatient({ age: "", sex: "", country: "", facility: "", specialty: "", urgency: "Urgent", consent: false }); setNarrative(""); setSymptoms([]); setRuled([]); setQuestion(""); }}
+          <button data-testid="button-submit-another" onClick={() => { setSubmitted(false); setStep(0); setPatient({ age: "", sex: "", country: "", facility: "", specialty: "", urgency: "Urgent", consent: false }); setNarrative(""); setSymptoms([]); setRuled([]); setQuestion(""); setCaseAttachments([]); }}
             style={{ background: "transparent", border: `1px solid ${G2.borderStrong}`, color: G2.text2,
               borderRadius: 9, padding: "11px 22px", fontFamily: G.mono, fontSize: 9, letterSpacing: "0.1em", cursor: "pointer" }}>
             SUBMIT ANOTHER CASE
@@ -465,7 +619,10 @@ function CaseReviewPortal() {
       <div style={{ padding: "20px", minHeight: 400 }}>
         {step === 0 && (
           <div data-testid="step-patient" style={{ animation: "fadeUp 0.3s ease" }}>
-            <div style={{ fontFamily: G.serif, fontSize: 20, fontStyle: "italic", color: G.text, marginBottom: 18 }}>Patient & Case Details</div>
+            <div style={{ fontFamily: G.serif, fontSize: 20, fontStyle: "italic", color: G.text, marginBottom: 6 }}>Patient & Case Details</div>
+            <div data-testid="text-casereview-description" style={{ fontFamily: G.sans, fontSize: 12, color: G2.text2, lineHeight: 1.6, marginBottom: 18 }}>
+              Submit a de-identified case to the global Syndex network for specialist matching, peer review, and AI-powered case analysis. Attach imaging, charts, and reports at any step.
+            </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <FieldGroup label="AGE">
                 <TInput value={patient.age} onChange={v => setPatient({ ...patient, age: v })} placeholder="e.g. 28" type="number" />
@@ -539,6 +696,8 @@ function CaseReviewPortal() {
               <TArea value={imaging} onChange={setImaging} rows={3}
                 placeholder="MRI findings, CT reports, biopsy results, EEG, EMG, or other procedures." />
             </FieldGroup>
+            <BulkUpload files={caseAttachments} onChange={setCaseAttachments}
+              label="UPLOAD FILES -- IMAGING, PATIENT CHARTS, CARE REPORTS" />
             <FieldGroup label="PRIOR TREATMENTS TRIED">
               <TArea value={priorTx} onChange={setPriorTx} rows={2}
                 placeholder="What has been tried? Any response? Include doses where relevant." />
@@ -576,8 +735,9 @@ function CaseReviewPortal() {
                 { l: "SYMPTOMS", v: symptoms.slice(0, 3).join(", ") + (symptoms.length > 3 ? ` +${symptoms.length - 3} more` : "") },
                 { l: "RULED OUT", v: ruled.slice(0, 2).join(", ") || "None listed" },
                 { l: "QUESTION", v: question.slice(0, 80) + (question.length > 80 ? "..." : "") },
-              ].map((row, i) => (
-                <div key={row.l} style={{ display: "flex", gap: 14, padding: "10px 14px", borderBottom: i < 6 ? `1px solid ${G.border}` : "none" }}>
+                { l: "ATTACHMENTS", v: caseAttachments.filter(f => f.status === "done").length > 0 ? `${caseAttachments.filter(f => f.status === "done").length} file(s) uploaded` : "None" },
+              ].map((row, i, arr) => (
+                <div key={row.l} style={{ display: "flex", gap: 14, padding: "10px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none" }}>
                   <Mono color={G.muted} size={8}>{row.l}</Mono>
                   <span style={{ fontSize: 12, color: G.text, flex: 1 }}>{row.v || "\u2014"}</span>
                 </div>
