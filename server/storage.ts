@@ -546,11 +546,27 @@ export class DatabaseStorage implements IStorage {
   async getUserProfile(): Promise<UserProfile> {
     const userId = "SC";
     const specialists = await this.getSpecialists();
-    const clinician = specialists.find(s => s.id === userId)!;
+    let clinician = { ...specialists.find(s => s.id === userId)! };
     const allCases = await this.getCases();
 
+    const originalName = clinician.name;
+    const overridesJson = await this.getKV("user_profile_overrides");
+    let institution: string | undefined;
+    let bio: string | undefined;
+    if (overridesJson) {
+      try {
+        const overrides = JSON.parse(overridesJson);
+        if (overrides.displayName !== undefined && overrides.displayName !== "") clinician.name = overrides.displayName;
+        if (overrides.specialty !== undefined && overrides.specialty !== "") clinician.specialty = overrides.specialty;
+        if (overrides.country !== undefined && overrides.country !== "") clinician.country = overrides.country;
+        if (overrides.responseTimeGoal !== undefined && overrides.responseTimeGoal !== "") clinician.responseTime = overrides.responseTimeGoal;
+        institution = overrides.institution;
+        bio = overrides.bio;
+      } catch {}
+    }
+
     const casesContributed = allCases.filter(c => c.experts.includes(userId));
-    const casesCracked = allCases.filter(c => c.crackedBy === clinician?.name);
+    const casesCracked = allCases.filter(c => c.crackedBy === originalName || c.crackedBy === clinician.name);
     const openCases = casesContributed.filter(c => !c.resolved);
     const caseStudiesAuthored: CaseStudy[] = [];
 
@@ -647,6 +663,8 @@ export class DatabaseStorage implements IStorage {
         responder: responderRank,
         regional: regionalRank,
       },
+      institution,
+      bio,
     };
   }
 

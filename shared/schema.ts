@@ -334,7 +334,20 @@ export interface UserProfile {
   memberSince: string;
   nextTier: { name: string; requirement: string; progress: number } | null;
   leaderboardRanks: { diagnostic?: number; responder?: number; regional?: number };
+  institution?: string;
+  bio?: string;
 }
+
+export const profileUpdateSchema = z.object({
+  displayName: z.string().min(1).max(100).optional(),
+  specialty: z.string().max(100).optional(),
+  country: z.string().max(100).optional(),
+  institution: z.string().max(200).optional(),
+  bio: z.string().max(1000).optional(),
+  responseTimeGoal: z.string().max(50).optional(),
+});
+
+export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
 
 export interface User {
   id: string;

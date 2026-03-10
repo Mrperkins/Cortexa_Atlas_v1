@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G, getTierInfo, TIER_INFO } from "@/lib/constants";
 import { Avatar, Pill, Spinner, SectionLabel, TierBadge } from "@/components/syndex-ui";
 import type { UserProfile, Case, CaseStudy, ActivityItem, Achievement, PointBreakdown } from "@shared/schema";
-import { ArrowLeft, ExternalLink, Clock, Zap, BookOpen, MessageSquare, Users, Target, Award, Lock, ChevronRight } from "lucide-react";
+import { ArrowLeft, ExternalLink, Clock, Zap, BookOpen, MessageSquare, Users, Target, Award, Lock, ChevronRight, Pencil, X, Check } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 type TabId = "cases" | "contributions" | "studies" | "activity";
 
@@ -78,6 +80,175 @@ function ProfileHeader({ profile }: { profile: UserProfile }) {
         {profile.leaderboardRanks.regional && (
           <RankChip label="REGIONAL" rank={profile.leaderboardRanks.regional} />
         )}
+      </div>
+    </div>
+  );
+}
+
+interface EditFormData {
+  displayName: string;
+  specialty: string;
+  country: string;
+  institution: string;
+  bio: string;
+  responseTimeGoal: string;
+}
+
+function EditProfileForm({ profile, onClose }: { profile: UserProfile; onClose: () => void }) {
+  const { toast } = useToast();
+  const [form, setForm] = useState<EditFormData>({
+    displayName: profile.clinician.name,
+    specialty: profile.clinician.specialty,
+    country: profile.clinician.country,
+    institution: profile.institution || "",
+    bio: profile.bio || "",
+    responseTimeGoal: profile.clinician.responseTime || "",
+  });
+
+  const mutation = useMutation({
+    mutationFn: async (data: EditFormData) => {
+      const res = await apiRequest("PUT", "/api/profile", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      toast({ title: "Profile updated", description: "Your changes have been saved." });
+      onClose();
+    },
+    onError: (err: any) => {
+      toast({ title: "Save failed", description: err.message || "Please try again.", variant: "destructive" });
+    },
+  });
+
+  const handleChange = (field: keyof EditFormData, value: string) => {
+    setForm(prev => ({ ...prev, [field]: value }));
+  };
+
+  const inputStyle = {
+    width: "100%",
+    background: "rgba(255,255,255,0.08)",
+    border: "1px solid rgba(255,255,255,0.15)",
+    borderRadius: 8,
+    padding: "10px 12px",
+    fontFamily: G.sans,
+    fontSize: 14,
+    color: G.white,
+    outline: "none",
+  } as const;
+
+  const labelStyle = {
+    fontFamily: G.mono,
+    fontSize: 8,
+    letterSpacing: "0.14em",
+    color: `${G.white}70`,
+    marginBottom: 6,
+    display: "block",
+  } as const;
+
+  return (
+    <div data-testid="edit-profile-form" style={{ background: G.navy, padding: "20px 18px 24px", borderRadius: "0 0 16px 16px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+        <span style={{ fontFamily: G.serif, fontSize: 20, color: G.white }}>Edit Profile</span>
+        <button data-testid="button-cancel-edit" onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: `${G.white}70`, padding: 4 }}>
+          <X size={18} />
+        </button>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div>
+          <label style={labelStyle}>DISPLAY NAME</label>
+          <input
+            data-testid="input-display-name"
+            value={form.displayName}
+            onChange={e => handleChange("displayName", e.target.value)}
+            style={inputStyle}
+            placeholder="Your name"
+          />
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          <div>
+            <label style={labelStyle}>SPECIALTY</label>
+            <input
+              data-testid="input-specialty"
+              value={form.specialty}
+              onChange={e => handleChange("specialty", e.target.value)}
+              style={inputStyle}
+              placeholder="e.g. Neurology"
+            />
+          </div>
+          <div>
+            <label style={labelStyle}>COUNTRY</label>
+            <input
+              data-testid="input-country"
+              value={form.country}
+              onChange={e => handleChange("country", e.target.value)}
+              style={inputStyle}
+              placeholder="e.g. SG"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label style={labelStyle}>INSTITUTION / AFFILIATION</label>
+          <input
+            data-testid="input-institution"
+            value={form.institution}
+            onChange={e => handleChange("institution", e.target.value)}
+            style={inputStyle}
+            placeholder="e.g. Johns Hopkins, WHO, Independent"
+          />
+        </div>
+
+        <div>
+          <label style={labelStyle}>BIO</label>
+          <textarea
+            data-testid="input-bio"
+            value={form.bio}
+            onChange={e => handleChange("bio", e.target.value)}
+            rows={3}
+            style={{ ...inputStyle, resize: "vertical", lineHeight: 1.55 }}
+            placeholder="Brief clinical background or research focus..."
+          />
+        </div>
+
+        <div>
+          <label style={labelStyle}>RESPONSE TIME GOAL</label>
+          <input
+            data-testid="input-response-time"
+            value={form.responseTimeGoal}
+            onChange={e => handleChange("responseTimeGoal", e.target.value)}
+            style={inputStyle}
+            placeholder="e.g. ~20m avg"
+          />
+        </div>
+      </div>
+
+      <div style={{ display: "flex", gap: 10, marginTop: 24 }}>
+        <button
+          data-testid="button-cancel-edit-bottom"
+          onClick={onClose}
+          style={{
+            flex: 1, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)",
+            borderRadius: 8, padding: "11px 0", fontFamily: G.mono, fontSize: 10, fontWeight: 700,
+            letterSpacing: "0.1em", color: `${G.white}80`, cursor: "pointer",
+          }}
+        >
+          CANCEL
+        </button>
+        <button
+          data-testid="button-save-profile"
+          onClick={() => mutation.mutate(form)}
+          disabled={mutation.isPending}
+          style={{
+            flex: 1, background: G.teal, border: "none",
+            borderRadius: 8, padding: "11px 0", fontFamily: G.mono, fontSize: 10, fontWeight: 700,
+            letterSpacing: "0.1em", color: G.white, cursor: mutation.isPending ? "wait" : "pointer",
+            opacity: mutation.isPending ? 0.7 : 1,
+          }}
+        >
+          {mutation.isPending ? "SAVING..." : "SAVE CHANGES"}
+        </button>
       </div>
     </div>
   );
@@ -638,6 +809,7 @@ function TierLadder({ currentTier }: { currentTier: number }) {
 export default function Profile() {
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState<TabId>("contributions");
+  const [editing, setEditing] = useState(false);
 
   const { data: profile, isLoading } = useQuery<UserProfile>({
     queryKey: ["/api/profile"],
@@ -653,7 +825,7 @@ export default function Profile() {
 
   return (
     <div data-testid="profile-page" style={{ flex: 1, overflowY: "auto", paddingBottom: 80 }}>
-      <div style={{ padding: "12px 18px 0", position: "relative", zIndex: 2 }}>
+      <div style={{ padding: "12px 18px 0", position: "relative", zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <button
           data-testid="button-back"
           onClick={() => navigate("/")}
@@ -674,9 +846,61 @@ export default function Profile() {
           <ArrowLeft size={14} />
           BACK
         </button>
+        {!editing && (
+          <button
+            data-testid="button-edit-profile"
+            onClick={() => setEditing(true)}
+            style={{
+              background: "none",
+              border: `1px solid ${G.border}`,
+              borderRadius: 6,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: 5,
+              fontFamily: G.mono,
+              fontSize: 9,
+              fontWeight: 700,
+              color: G.teal,
+              letterSpacing: "0.1em",
+              padding: "5px 10px",
+            }}
+          >
+            <Pencil size={11} />
+            EDIT
+          </button>
+        )}
       </div>
 
-      <ProfileHeader profile={profile} />
+      {editing ? (
+        <EditProfileForm profile={profile} onClose={() => setEditing(false)} />
+      ) : (
+        <ProfileHeader profile={profile} />
+      )}
+
+      {!editing && profile.bio && (
+        <div style={{ padding: "10px 18px 0" }}>
+          <div style={{
+            background: G.white, border: `1px solid ${G.border}`, borderRadius: 10,
+            padding: "12px 14px",
+          }}>
+            <div style={{ fontFamily: G.mono, fontSize: 7, letterSpacing: "0.12em", color: G.muted, marginBottom: 6 }}>BIO</div>
+            <div data-testid="text-bio" style={{ fontFamily: G.sans, fontSize: 13, color: G.text, lineHeight: 1.55 }}>{profile.bio}</div>
+          </div>
+        </div>
+      )}
+
+      {!editing && profile.institution && (
+        <div style={{ padding: "8px 18px 0" }}>
+          <div style={{
+            background: G.white, border: `1px solid ${G.border}`, borderRadius: 10,
+            padding: "10px 14px", display: "flex", alignItems: "center", gap: 8,
+          }}>
+            <div style={{ fontFamily: G.mono, fontSize: 7, letterSpacing: "0.12em", color: G.muted }}>INSTITUTION</div>
+            <div data-testid="text-institution" style={{ fontFamily: G.sans, fontSize: 13, color: G.text }}>{profile.institution}</div>
+          </div>
+        </div>
+      )}
 
       <div style={{ marginTop: 12 }}>
         <StatsGrid profile={profile} />

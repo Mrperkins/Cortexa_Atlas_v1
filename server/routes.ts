@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
-import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema } from "@shared/schema";
+import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema, profileUpdateSchema } from "@shared/schema";
 import type { Case, CaseStudy } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateCaseAlerts } from "./matching";
@@ -267,6 +267,28 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
 
   app.get("/api/profile", async (_req, res) => {
     res.json(await storage.getUserProfile());
+  });
+
+  app.put("/api/profile", async (req, res) => {
+    try {
+      const data = profileUpdateSchema.parse(req.body);
+      const existingJson = await storage.getKV("user_profile_overrides");
+      let existing: Record<string, any> = {};
+      if (existingJson) {
+        try { existing = JSON.parse(existingJson); } catch {}
+      }
+      const merged = { ...existing };
+      if (data.displayName !== undefined) merged.displayName = data.displayName;
+      if (data.specialty !== undefined) merged.specialty = data.specialty;
+      if (data.country !== undefined) merged.country = data.country;
+      if (data.institution !== undefined) merged.institution = data.institution;
+      if (data.bio !== undefined) merged.bio = data.bio;
+      if (data.responseTimeGoal !== undefined) merged.responseTimeGoal = data.responseTimeGoal;
+      await storage.setKV("user_profile_overrides", JSON.stringify(merged));
+      res.json(await storage.getUserProfile());
+    } catch (e: any) {
+      res.status(400).json({ message: e.message });
+    }
   });
 
   app.post("/api/outcomes", async (req, res) => {
