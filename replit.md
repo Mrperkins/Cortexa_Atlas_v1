@@ -109,11 +109,12 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - **Signature elements**: "CRACKED BY:" line on every resolved case in lists. "What Cracked It" navy card with teal glow. AI messages with teal left border.
 
 ## Deployment & Ingestion
-- **Deployment target**: `vm` (always-on, supports persistent background ingestion)
+- **Deployment target**: `cloudrun` (autoscale)
 - **Build**: `npm run build` (Vite frontend + esbuild server bundle -> dist/)
 - **Run (prod)**: `node ./dist/index.cjs`
-- **Bulk ingestion**: 150+ disease queries in BULK_QUERIES array, processes 12 queries/batch x 8 articles each, 3-way parallel Claude extraction. `bulkQueryIndex` persisted in `kv_store` table to survive restarts.
-- **Continuous loop**: Runs on startup (10s delay), targets 1500+ cases, switches to maintenance mode after target reached. Regular ingestion continues every 10 min.
+- **Runtime migrations**: `runStartupMigrations()` in `server/db.ts` adds missing columns (e.g. `ontology`) at server boot — handles prod DB schema sync since `db:push` can't run during build
+- **Ingestion**: DISABLED (all schedulers commented out in `server/index.ts`). Code preserved for re-enabling. Was: bulk ingestion (150+ disease queries), auto-ingest every 10 min, outbreak ingest every 15 min, WHO ingest every 30 min.
+- **API payload optimisation**: `/api/cases` returns slim objects (no ontology, presentation, pearl, treatment, timeline, source metadata) — ~1.9 MB vs 5.6 MB full. Individual `/api/cases/:id` returns full case data.
 - **KV store**: `kv_store` table (key varchar PK, value text) for persistent state (bulkQueryIndex, etc.)
 
 ## PWA

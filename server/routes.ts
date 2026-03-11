@@ -227,8 +227,29 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     req.on("close", () => { clearInterval(keepAlive); sseClients.delete(res); });
   });
 
-  app.get("/api/cases", async (_req, res) => {
-    res.json(await storage.getCases());
+  app.get("/api/cases", async (req, res) => {
+    const cases = await storage.getCases();
+    const slim = cases.map(c => ({
+      id: c.id,
+      flag: c.flag,
+      loc: c.loc,
+      country: c.country,
+      symptoms: c.symptoms,
+      tags: c.tags,
+      resolved: c.resolved,
+      dx: c.dx,
+      cracked: c.cracked,
+      crackedBy: c.crackedBy,
+      crackedBySpec: c.crackedBySpec,
+      diagnosisTime: c.diagnosisTime,
+      dxDate: c.dxDate,
+      outcome: c.outcome,
+      source: c.source,
+      keyMarker: c.keyMarker,
+      aiNote: c.aiNote,
+      differential: c.differential,
+    }));
+    res.json(slim);
   });
 
   app.get("/api/cases/:id", async (req, res) => {
