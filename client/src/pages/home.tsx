@@ -145,7 +145,7 @@ export default function HomePage() {
               <line x1="10" y1="6.8" x2="16.5" y2="13.5" stroke={G.teal} strokeWidth="0.7" opacity="0.4" />
               <line x1="10" y1="6.8" x2="10" y2="9.4" stroke={G.teal} strokeWidth="0.7" opacity="0.5" />
             </svg>
-            <span data-testid="text-logo" style={{ fontFamily: G.mono, fontSize: 14, fontWeight: 700, letterSpacing: "0.16em", color: G.navy }}>SYNDEX</span>
+            <span data-testid="text-logo" style={{ fontFamily: G.mono, fontSize: 14, fontWeight: 700, letterSpacing: "0.16em", color: G.navy }}>CORTEXA</span>
           </div>
 
           <h1 data-testid="text-hero-title" style={{

@@ -49,7 +49,7 @@ function MLConfidenceWidget({ resolved }: { resolved: boolean }) {
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, position: "relative" }}>
         <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", fontWeight: 700 }}>
-          SYNDEX ML
+          CORTEXA ML
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           {!resolved && (

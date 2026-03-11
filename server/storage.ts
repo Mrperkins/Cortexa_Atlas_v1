@@ -9,7 +9,7 @@ const SEED_CASES: Case[] = [
     symptoms: "Acute bilateral tremors, Jaundice, Dysarthria", tags: ["NEUROLOGICAL", "HEPATIC"],
     resolved: true, dx: "Wilson Disease",
     cracked: "Serum ceruloplasmin <0.1 g/L ordered at 48h post-admission \u2014 prompted by Kayser-Fleischer rings on slit-lamp",
-    crackedBy: "Dr. Elena Rossi", crackedBySpec: "Rare Disease \u00b7 Fellow of Syndex",
+    crackedBy: "Dr. Elena Rossi", crackedBySpec: "Rare Disease \u00b7 Fellow of Cortexa",
     diagnosisTime: "2.2", dxDate: "Oct 14, 2023",
     keyMarker: "Ceruloplasmin <0.1 g/L", response: "D-Penicillamine + Zinc",
     differential: [
@@ -48,7 +48,7 @@ const SEED_CASES: Case[] = [
     symptoms: "Cyclical fever, Renal insufficiency, Serositis", tags: ["INFLAMMATORY", "RENAL"],
     resolved: true, dx: "Familial Mediterranean Fever (Type B)",
     cracked: "Ancestral history mapping + MEFV gene panel (exon 10 mutation M694V) \u2014 ordered after recognising Sephardic Jewish ancestry in 3-generation family tree",
-    crackedBy: "Prof. Al-Fayed", crackedBySpec: "Genetics \u00b7 Fellow of Syndex",
+    crackedBy: "Prof. Al-Fayed", crackedBySpec: "Genetics \u00b7 Fellow of Cortexa",
     diagnosisTime: "1.4", dxDate: "Nov 4, 2023",
     keyMarker: "MEFV M694V homozygous", response: "Colchicine 0.5mg BD",
     differential: [
@@ -139,7 +139,7 @@ const SEED_ALERTS: Alert[] = [
 ];
 
 const SEED_CASE_STUDIES: CaseStudy[] = [
-  { id: "CS-4921", flag: "NG", loc: "Nigeria", specialty: "VIRAL HAEM.", title: "Atypical Presentation of Lassa Fever in Urban Settings", pivot: "Initial severe malaria ruled out by negative RDT. Follow-up genomic sequencing identified Lassa virus lineages after 11 days of deterioration.", author: "Dr. Elena Rossi", authorSpec: "Rare Disease \u00b7 Fellow of Syndex", date: "Oct 12, 2023", emoji: "VH", tags: ["infectious", "tropical"] },
+  { id: "CS-4921", flag: "NG", loc: "Nigeria", specialty: "VIRAL HAEM.", title: "Atypical Presentation of Lassa Fever in Urban Settings", pivot: "Initial severe malaria ruled out by negative RDT. Follow-up genomic sequencing identified Lassa virus lineages after 11 days of deterioration.", author: "Dr. Elena Rossi", authorSpec: "Rare Disease \u00b7 Fellow of Cortexa", date: "Oct 12, 2023", emoji: "VH", tags: ["infectious", "tropical"] },
   { id: "CS-5104", flag: "BR", loc: "Brazil", specialty: "PAEDIATRICS", title: "Multisystem Inflammatory Syndrome in Pediatric Zika Survivors", pivot: "Neurological symptoms masked underlying cardiac dysfunction. MRI confirmed late-stage inflammatory response not captured on echocardiogram.", author: "Dr. Marcus Silva", authorSpec: "Paediatrics \u00b7 Consultant", date: "Sep 28, 2023", emoji: "PD", tags: ["tropical", "infectious"] },
   { id: "CS-8291", flag: "DE", loc: "Berlin, Germany", specialty: "NEURO-RAD", title: "Atypical Presentation of Neuromyelitis Optica Spectrum Disorder", pivot: "LETM covering 3.5 vertebral segments identified only on manual T2 contrast adjustment \u2014 missed on two prior automated reads.", author: "Dr. H. M\u00fcller", authorSpec: "Neurology \u00b7 Charit\u00e9 Berlin", date: "Jan 15, 2024", emoji: "NR", tags: ["neuro", "rare"] },
   { id: "CS-3389", flag: "VN", loc: "Vietnam", specialty: "ZOONOTIC", title: "Avian Influenza H5N1: Clusters in Rural Communes", pivot: "Zoonotic transmission confirmed via environmental sampling after cluster of severe respiratory distress in poultry handlers.", author: "Dr. Nguyen Thi Lan", authorSpec: "Infectious Disease \u00b7 Consultant", date: "Aug 15, 2023", emoji: "ZN", tags: ["tropical", "infectious"] },
@@ -148,8 +148,8 @@ const SEED_CASE_STUDIES: CaseStudy[] = [
 ];
 
 const SEED_SPECIALISTS: Clinician[] = [
-  { id: "MT", name: "Dr. Marcus Thorne", initials: "MT", specialty: "Neurology", tier: 5, country: "DE", countryFlag: "DE", status: "active", responseTime: "~12m avg", badge: "FELLOW OF SYNDEX", reputationScore: 12400, pivots: 38 },
-  { id: "ER", name: "Dr. Elena Rossi", initials: "ER", specialty: "Rare Disease", tier: 5, country: "IT", countryFlag: "IT", status: "active", responseTime: "~4m avg", badge: "FELLOW OF SYNDEX", reputationScore: 15200, pivots: 47 },
+  { id: "MT", name: "Dr. Marcus Thorne", initials: "MT", specialty: "Neurology", tier: 5, country: "DE", countryFlag: "DE", status: "active", responseTime: "~12m avg", badge: "FELLOW OF CORTEXA", reputationScore: 12400, pivots: 38 },
+  { id: "ER", name: "Dr. Elena Rossi", initials: "ER", specialty: "Rare Disease", tier: 5, country: "IT", countryFlag: "IT", status: "active", responseTime: "~4m avg", badge: "FELLOW OF CORTEXA", reputationScore: 15200, pivots: 47 },
   { id: "SC", name: "Dr. Sarah Chen", initials: "SC", specialty: "Neurology", tier: 4, country: "SG", countryFlag: "SG", status: "notified", responseTime: "~20m avg", badge: "CONSULTANT", reputationScore: 9800, pivots: 28 },
   { id: "PK", name: "Dr. Park Junho", initials: "PK", specialty: "Neurology", tier: 4, country: "KR", countryFlag: "KR", status: "pending", responseTime: "~35m avg", badge: "CONSULTANT", reputationScore: 7600, pivots: 19 },
 ];
@@ -607,7 +607,7 @@ export class DatabaseStorage implements IStorage {
     activity.push({
       id: "a-joined",
       type: "joined",
-      title: "Joined Syndex Health",
+      title: "Joined Cortexa Health",
       subtitle: `Account verified -- ${clinician?.specialty || "Specialist"}, ${clinician?.country || "Global"}`,
       timestamp: "Aug 1, 2023",
     });
@@ -623,7 +623,7 @@ export class DatabaseStorage implements IStorage {
       { id: "ach7", name: "Published Scholar", description: "Authored a published case study", unlocked: caseStudiesAuthored.length > 0, category: "milestone" },
       { id: "ach8", name: "Mentor", description: "Guided 10 residents through consultations", unlocked: false, category: "collaboration" },
       { id: "ach9", name: "100 Pivots", description: "Contributed to 100 diagnostic pivots", unlocked: (clinician?.pivots || 0) >= 100, category: "diagnostic" },
-      { id: "ach10", name: "Fellow Nominee", description: "Nominated for Fellow of Syndex by 5 Consultants", unlocked: (clinician?.tier || 0) >= 5, category: "milestone" },
+      { id: "ach10", name: "Fellow Nominee", description: "Nominated for Fellow of Cortexa by 5 Consultants", unlocked: (clinician?.tier || 0) >= 5, category: "milestone" },
     ];
 
     const pivotCount = clinician?.pivots || 0;
@@ -654,7 +654,7 @@ export class DatabaseStorage implements IStorage {
       pointsBreakdown,
       memberSince: "August 2023",
       nextTier: {
-        name: (clinician?.tier || 0) >= 5 ? "Founding Fellow" : (clinician?.tier || 0) >= 4 ? "Fellow of Syndex" : "Consultant",
+        name: (clinician?.tier || 0) >= 5 ? "Founding Fellow" : (clinician?.tier || 0) >= 4 ? "Fellow of Cortexa" : "Consultant",
         requirement: (clinician?.tier || 0) >= 5 ? "First 100 clinicians, permanent" : (clinician?.tier || 0) >= 4 ? "Top 2% globally + peer-nominated by 5 Consultants" : "Top 15% in specialty, 10+ consults",
         progress: Math.min(100, Math.round(((clinician?.pivots || 0) / 50) * 100)),
       },
@@ -824,7 +824,7 @@ export class DatabaseStorage implements IStorage {
       const title = `${displayTag} -- ${countryCount} ${countryCount > 1 ? "countries" : "country"}, ${caseCount} indexed cases`;
 
       const recentCase = cluster.cases[cluster.cases.length - 1];
-      const source = recentCase?.source === "WHO" ? "WHO DON" : recentCase?.source || "Syndex";
+      const source = recentCase?.source === "WHO" ? "WHO DON" : recentCase?.source || "Cortexa";
 
       const dxSamples = [...new Set(cluster.cases.map((c: any) => c.dx).filter(Boolean))].slice(0, 3);
       const summary = `${caseCount} cases across ${countryCount} ${countryCount > 1 ? "countries" : "country"}. ${unresolvedCount} unresolved. Top diagnoses: ${dxSamples.join("; ") || "Under investigation"}.`;
@@ -872,7 +872,7 @@ export class DatabaseStorage implements IStorage {
 
       outbreaks.push({
         id: `OB-${String(idx++).padStart(3, "0")}`,
-        source: "Syndex",
+        source: "Cortexa",
         title: `${country} -- ${displayTag} cluster, ${caseCount} cases`,
         disease: displayTag,
         country,

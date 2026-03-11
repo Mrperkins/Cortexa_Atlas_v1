@@ -174,7 +174,7 @@ function buildTickerData(cases: Case[], alerts: Alert[]) {
     });
   }
   if (items.length === 0) {
-    items.push({ flag: FLAG_MAP.XX, city: "Network", msg: "Syndex Health -- monitoring active", urgent: false });
+    items.push({ flag: FLAG_MAP.XX, city: "Network", msg: "Cortexa Health -- monitoring active", urgent: false });
   }
   return items;
 }
@@ -463,16 +463,16 @@ function OutbreakAlertDrawer({ alert, onClose }: { alert: OutbreakAlert; onClose
           </div>
 
           <div style={{ background: "rgba(10,124,110,0.12)", borderLeft: `2px solid ${G.teal}`, borderRadius: "0 10px 10px 0", padding: "13px 15px" }}>
-            <Mono color={G.teal} size={7} spacing="0.12em">SYNDEX CROSS-REFERENCE</Mono>
+            <Mono color={G.teal} size={7} spacing="0.12em">CORTEXA CROSS-REFERENCE</Mono>
             <div style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", lineHeight: 1.65, marginBottom: 12, marginTop: 8, fontFamily: "Lato, sans-serif" }}>
-              Search the Syndex case archive for matching presentations from {alert.country} and surrounding region.
+              Search the Cortexa case archive for matching presentations from {alert.country} and surrounding region.
             </div>
             <button data-testid="button-search-syndex-cases" style={{
               background: G.teal, border: "none", color: "#fff", borderRadius: 8,
               padding: "11px 18px", fontFamily: G.mono, fontSize: 9, fontWeight: 700,
               letterSpacing: "0.1em", cursor: "pointer",
             }}>
-              SEARCH SYNDEX CASES
+              SEARCH CORTEXA CASES
             </button>
           </div>
         </div>
@@ -1010,7 +1010,7 @@ export default function Dashboard() {
             <line x1="8.7" y1="10.2" x2="5.2" y2="14" stroke={G.blue} strokeWidth="1.1" />
             <line x1="11.3" y1="10.2" x2="14.8" y2="14" stroke={G.cyan} strokeWidth="1.1" />
           </svg>
-          <span data-testid="text-syndex-logo" style={{ fontFamily: G.mono, fontSize: 13, fontWeight: 700, color: "#fff", letterSpacing: "0.12em" }}>SYNDEX</span>
+          <span data-testid="text-syndex-logo" style={{ fontFamily: G.mono, fontSize: 13, fontWeight: 700, color: "#fff", letterSpacing: "0.12em" }}>CORTEXA</span>
           <div data-testid="indicator-sse-status" style={{
             display: "flex", alignItems: "center", gap: 5,
             background: sseStatus === "connected"
@@ -1066,7 +1066,7 @@ export default function Dashboard() {
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 2v10m0 0l-3-3m3 3l3-3M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke={G.teal} strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span style={{ fontFamily: G.mono, fontSize: 9, color: "rgba(255,255,255,0.75)", letterSpacing: "0.06em" }}>INSTALL SYNDEX FOR OFFLINE ACCESS</span>
+            <span style={{ fontFamily: G.mono, fontSize: 9, color: "rgba(255,255,255,0.75)", letterSpacing: "0.06em" }}>INSTALL CORTEXA FOR OFFLINE ACCESS</span>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button data-testid="button-install-app" onClick={handleInstall} style={{
@@ -1583,13 +1583,13 @@ export default function Dashboard() {
                   <line x1="8.7" y1="10.2" x2="5.2" y2="14" stroke={G.blue} strokeWidth="1.1" />
                   <line x1="11.3" y1="10.2" x2="14.8" y2="14" stroke={G.cyan} strokeWidth="1.1" />
                 </svg>
-                <span style={{ fontFamily: G.serif, fontSize: 22, color: "#fff" }}>Syndex Health</span>
+                <span style={{ fontFamily: G.serif, fontSize: 22, color: "#fff" }}>Cortexa Health</span>
               </div>
               <div style={{ fontFamily: G.mono, fontSize: 8, letterSpacing: "0.14em", color: G.teal }}>CLINICAL INTELLIGENCE PLATFORM</div>
             </div>
             <div style={{ padding: "18px 20px 24px" }}>
               <p style={{ fontFamily: "Lato, sans-serif", fontSize: 14, color: G.text, lineHeight: 1.65, margin: "0 0 14px" }}>
-                Syndex Health is a global clinical intelligence network that connects clinicians, researchers, and AI to accelerate rare and complex case resolution. The platform ingests case reports from PubMed, Europe PMC, WHO Disease Outbreak News, OpenAlex, and CrossRef -- then applies Claude-powered AI to extract structured clinical data, generate differential diagnoses, and detect cross-regional disease patterns in real time.
+                Cortexa Health is a global clinical intelligence network that connects clinicians, researchers, and AI to accelerate rare and complex case resolution. The platform ingests case reports from PubMed, Europe PMC, WHO Disease Outbreak News, OpenAlex, and CrossRef -- then applies Claude-powered AI to extract structured clinical data, generate differential diagnoses, and detect cross-regional disease patterns in real time.
               </p>
               <p style={{ fontFamily: "Lato, sans-serif", fontSize: 14, color: G.text, lineHeight: 1.65, margin: "0 0 16px" }}>
                 The matching engine identifies diagnostic overlaps across geographies, enabling specialists to collaborate on cases they may never otherwise encounter. Real-time outbreak surveillance integrates 80+ global data feeds for immediate threat detection.

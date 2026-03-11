@@ -187,16 +187,16 @@ function AlertDrawer({ alert, onClose }: { alert: OutbreakAlert; onClose: () => 
             ))}
           </div>
           <div style={{ background: "rgba(10,124,110,0.12)", borderLeft: `2px solid ${G.teal}`, borderRadius: "0 10px 10px 0", padding: "13px 15px" }}>
-            <Mono color={G.teal} size={7} spacing="0.12em">SYNDEX CROSS-REFERENCE</Mono>
+            <Mono color={G.teal} size={7} spacing="0.12em">CORTEXA CROSS-REFERENCE</Mono>
             <div style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", lineHeight: 1.65, marginBottom: 12, marginTop: 8, fontFamily: G.sans }}>
-              Search the Syndex case archive for matching presentations from {alert.country} and surrounding region.
+              Search the Cortexa case archive for matching presentations from {alert.country} and surrounding region.
             </div>
             <button data-testid="button-search-cases-from-drawer" onClick={() => navigate(`/archive?q=${encodeURIComponent(alert.disease)}`)} style={{
               background: G.teal, border: "none", color: "#fff", borderRadius: 8,
               padding: "11px 18px", fontFamily: G.mono, fontSize: 9, fontWeight: 700,
               letterSpacing: "0.1em", cursor: "pointer",
             }}>
-              SEARCH SYNDEX CASES
+              SEARCH CORTEXA CASES
             </button>
           </div>
         </div>
@@ -332,7 +332,7 @@ function SourcesView() {
         <Mono color="rgba(255,255,255,0.3)" size={7} spacing="0.12em">BACKEND AGGREGATOR</Mono>
         <div style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", lineHeight: 1.65, marginBottom: 14, marginTop: 8, fontFamily: G.sans }}>
           Python script with all {OUTBREAK_SOURCES.length} feeds. Supabase storage, rate limiting, deduplication,
-          cron scheduling (alerts every 15 min, epi daily), and automatic Syndex case cross-reference hook.
+          cron scheduling (alerts every 15 min, epi daily), and automatic Cortexa case cross-reference hook.
         </div>
         <div style={{ fontFamily: G.mono, fontSize: 9, color: G.teal, background: "rgba(10,124,110,0.1)", border: "1px solid rgba(10,124,110,0.2)", borderRadius: 8, padding: "10px 12px", lineHeight: 1.8 }}>
           syndex_outbreak_aggregator.py
@@ -373,7 +373,7 @@ function LiteratureView() {
   );
 }
 
-export default function SyndexOutbreaks() {
+export default function CortexaOutbreaks() {
   const [view, setView] = useState("alerts");
   const [region, setRegion] = useState("All");
   const [dclass, setDclass] = useState("All");
@@ -472,7 +472,7 @@ export default function SyndexOutbreaks() {
               <line x1="11.3" y1="10.2" x2="14.8" y2="14" stroke={G.cyan} strokeWidth="1.1" />
             </svg>
           </button>
-          <span style={{ fontFamily: G.mono, fontSize: 12, fontWeight: 700, color: "#fff", letterSpacing: "0.12em" }}>SYNDEX</span>
+          <span style={{ fontFamily: G.mono, fontSize: 12, fontWeight: 700, color: "#fff", letterSpacing: "0.12em" }}>CORTEXA</span>
           <span style={{ fontFamily: G.mono, fontSize: 8, color: "rgba(255,255,255,0.18)", letterSpacing: "0.08em" }}>OUTBREAKS</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

@@ -166,7 +166,7 @@ async function extractAndImportArticle(article: any, specialty: string): Promise
     const existing = await storage.getCase(caseId);
     if (existing) return null;
 
-    const prompt = `Extract this case report into Syndex format JSON.
+    const prompt = `Extract this case report into Cortexa format JSON.
 
 ARTICLE:
 Title: ${article.title}
@@ -240,7 +240,7 @@ Return ONLY this JSON structure (no markdown):
       experts: [],
       timeline: [
         { label: "Published", time: article.pubDate || "Imported", done: true },
-        { label: "Auto-imported to Syndex", time: new Date().toLocaleDateString(), done: true },
+        { label: "Auto-imported to Cortexa", time: new Date().toLocaleDateString(), done: true },
       ],
       source: article.source || "PubMed",
       pmid: article.pmid || null,

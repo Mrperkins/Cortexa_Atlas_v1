@@ -50,7 +50,7 @@ export async function searchEuropePMC(query: string, maxResults: number) {
 
 export async function searchOpenAlex(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
-  const url = `https://api.openalex.org/works?search=${encodeURIComponent(searchTerm)}&filter=type:article&per_page=${maxResults}&sort=relevance_score:desc&mailto=syndex@example.com`;
+  const url = `https://api.openalex.org/works?search=${encodeURIComponent(searchTerm)}&filter=type:article&per_page=${maxResults}&sort=relevance_score:desc&mailto=cortexa@example.com`;
   const searchRes = await fetch(url);
   if (!searchRes.ok) return [];
   const data = await searchRes.json() as any;
@@ -87,8 +87,8 @@ export async function searchSemanticScholar(query: string, maxResults: number) {
 
 export async function searchCrossRef(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
-  const url = `https://api.crossref.org/works?query=${encodeURIComponent(searchTerm)}&rows=${maxResults}&filter=type:journal-article&sort=relevance&order=desc&mailto=syndex@example.com`;
-  const searchRes = await fetch(url, { headers: { "User-Agent": "SyndexHealth/1.0 (mailto:syndex@example.com)" } });
+  const url = `https://api.crossref.org/works?query=${encodeURIComponent(searchTerm)}&rows=${maxResults}&filter=type:journal-article&sort=relevance&order=desc&mailto=cortexa@example.com`;
+  const searchRes = await fetch(url, { headers: { "User-Agent": "CortexaHealth/1.0 (mailto:cortexa@example.com)" } });
   if (!searchRes.ok) return [];
   const data = await searchRes.json() as any;
   return (data.message?.items || []).map((r: any) => {
@@ -119,9 +119,9 @@ export async function searchWHO(query: string, maxResults: number) {
   });
 }
 
-export const EXTRACTION_SYSTEM_PROMPT = `You are a clinical case extraction AI for the Syndex Health platform -- a global clinical intelligence network.
+export const EXTRACTION_SYSTEM_PROMPT = `You are a clinical case extraction AI for the Cortexa Health platform -- a global clinical intelligence network.
 
-Extract structured data from medical case reports to populate the Syndex case database.
+Extract structured data from medical case reports to populate the Cortexa case database.
 
 CRITICAL RULES:
 
@@ -393,7 +393,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   app.post("/api/consult/message", async (req, res) => {
     try {
       const data = consultMessageSchema.parse(req.body);
-      const systemPrompt = data.systemContext || "You are an expert clinical AI consultant on the Syndex Health platform. You help clinicians with differential diagnosis, suggest investigations, and discuss clinical reasoning. Be concise, evidence-based, and practical. Format your responses clearly with bullet points where appropriate.";
+      const systemPrompt = data.systemContext || "You are an expert clinical AI consultant on the Cortexa Health platform. You help clinicians with differential diagnosis, suggest investigations, and discuss clinical reasoning. Be concise, evidence-based, and practical. Format your responses clearly with bullet points where appropriate.";
       const reply = await callClaude(data.messages, systemPrompt, 1024);
       res.json({ reply });
     } catch (e: any) {
@@ -426,7 +426,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
-      const systemPrompt = `You are a world-class clinical diagnostic AI for Syndex, a global clinical intelligence platform used by specialist physicians.
+      const systemPrompt = `You are a world-class clinical diagnostic AI for Cortexa, a global clinical intelligence platform used by specialist physicians.
 
 When given a clinical presentation, generate a structured differential diagnosis in JSON format only. No preamble, no markdown fences, just valid JSON.
 
@@ -489,7 +489,7 @@ Rules:
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
 
-      const systemPrompt = `You are the Syndex Multi-Disciplinary Panel — a team of eight senior specialist consultants independently reviewing a clinical case.
+      const systemPrompt = `You are the Cortexa Multi-Disciplinary Panel — a team of eight senior specialist consultants independently reviewing a clinical case.
 
 Each specialist reviews the presentation through their own lens and produces an independent assessment. You then synthesise their findings into a unified panel recommendation.
 
@@ -676,7 +676,7 @@ Return ONLY valid JSON in this format:
       if (!article?.title) return res.status(400).json({ message: "article with title required" });
 
       const caseId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
-      const prompt = `Extract this case report into Syndex format JSON.
+      const prompt = `Extract this case report into Cortexa format JSON.
 
 ARTICLE:
 Title: ${article.title}
@@ -775,7 +775,7 @@ Return ONLY this JSON structure (no markdown):
           experts: [],
           timeline: [
             { label: "Published", time: c.date || "Imported", done: true },
-            { label: "Imported to Syndex", time: new Date().toLocaleDateString(), done: true },
+            { label: "Imported to Cortexa", time: new Date().toLocaleDateString(), done: true },
           ],
           source: c.source || "PubMed",
           pmid: c.pmid || null,

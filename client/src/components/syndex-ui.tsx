@@ -129,7 +129,7 @@ export function SectionLabel({ text }: { text: string }) {
   );
 }
 
-export function SyndexLogo({ size = 20 }: { size?: number }) {
+export function CortexaLogo({ size = 20 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} data-testid="syndex-logo">
       <line x1="12" y1="4" x2="4" y2="10" stroke={G.teal} strokeWidth="1.1" opacity="0.6" />

@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { G } from "@/lib/constants";
 import HomePage from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
-import SyndexOutbreaks from "@/pages/outbreaks";
+import CortexaOutbreaks from "@/pages/outbreaks";
 import Archive from "@/pages/archive";
 import CaseDetail from "@/pages/case-detail";
 import CaseSubmission from "@/pages/case-submission";
@@ -240,7 +240,7 @@ function App() {
             <HomePage />
           </FullWidthWithNav>
         ) : isOutbreaks ? (
-          <SyndexOutbreaks />
+          <CortexaOutbreaks />
         ) : (
           <Router />
         )}

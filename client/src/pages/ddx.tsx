@@ -455,7 +455,7 @@ function PanelResult({ result, loading, onOpenCase }: { result: PanelResultData 
       <div style={{ background: G.warm, border: `1px solid ${G2.borderStrong}`, borderRadius: 12, padding: "13px 15px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, color: G.text, marginBottom: 3 }}>Submit for formal case review</div>
-          <Mono color={G.muted} size={8}>Connect with real specialists on the Syndex network.</Mono>
+          <Mono color={G.muted} size={8}>Connect with real specialists on the Cortexa network.</Mono>
         </div>
         <button data-testid="button-open-case-from-panel" onClick={onOpenCase} style={{ background: G.teal, border: "none", color: "#fff", borderRadius: 9, padding: "10px 16px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", whiteSpace: "nowrap", cursor: "pointer" }}>
           OPEN CASE
@@ -911,7 +911,7 @@ function CaseReviewPortal() {
         </div>
         <div data-testid="text-submitted-case-id" style={{ fontFamily: G.mono, fontSize: 12, color: G.teal, marginBottom: 20 }}>{caseId}</div>
         <div style={{ fontSize: 14, color: G2.text2, lineHeight: 1.75, maxWidth: 400, margin: "0 auto 24px" }}>
-          Your case is now in the Syndex archive. AI matching is running. You'll receive specialist connections within 24 hours. Critical cases are escalated immediately.
+          Your case is now in the Cortexa archive. AI matching is running. You'll receive specialist connections within 24 hours. Critical cases are escalated immediately.
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 320, margin: "0 auto" }}>
           {[
@@ -965,7 +965,7 @@ function CaseReviewPortal() {
           <div data-testid="step-patient" style={{ animation: "fadeUp 0.3s ease" }}>
             <div style={{ fontFamily: G.serif, fontSize: 20, fontStyle: "italic", color: G.text, marginBottom: 6 }}>Patient & Case Details</div>
             <div data-testid="text-casereview-description" style={{ fontFamily: G.sans, fontSize: 12, color: G2.text2, lineHeight: 1.6, marginBottom: 18 }}>
-              Submit a de-identified case to the global Syndex network for specialist matching, peer review, and AI-powered case analysis. Attach imaging, charts, and reports at any step.
+              Submit a de-identified case to the global Cortexa network for specialist matching, peer review, and AI-powered case analysis. Attach imaging, charts, and reports at any step.
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <FieldGroup label="AGE">
@@ -1114,7 +1114,7 @@ function CaseReviewPortal() {
                 padding: "14px", fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 10, cursor: "pointer",
                 opacity: submitting ? 0.7 : 1 }}>
-              {submitting ? <><Spinner light /> SUBMITTING...</> : "SUBMIT TO SYNDEX NETWORK"}
+              {submitting ? <><Spinner light /> SUBMITTING...</> : "SUBMIT TO CORTEXA NETWORK"}
             </button>
           </div>
         )}
@@ -1163,7 +1163,7 @@ export default function DDxPage() {
               <line x1="10" y1="6.8" x2="16.5" y2="13.5" stroke={G.teal} strokeWidth="0.7" opacity="0.4" />
               <line x1="10" y1="6.8" x2="10" y2="9.4" stroke={G.teal} strokeWidth="0.7" opacity="0.5" />
             </svg>
-            <span style={{ fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: G.navy }}>SYNDEX</span>
+            <span style={{ fontFamily: G.mono, fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: G.navy }}>CORTEXA</span>
           </button>
         </div>
         <div style={{ display: "flex", gap: 0, background: G.warm, borderRadius: 7, border: `1px solid ${G.border}`, overflow: "hidden" }}>

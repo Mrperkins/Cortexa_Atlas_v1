@@ -1,10 +1,10 @@
-# Syndex Health — Global Clinical Intelligence Platform
+# Cortexa Health — Global Clinical Intelligence Platform
 
 ## Overview
-A clinical intelligence platform for global case matching, AI-powered differential diagnosis, real-time specialist consultation, and clinician reputation tracking. Built as a fullstack JavaScript application aligned with the Syndex Health Full Platform Build Brief.
+A clinical intelligence platform for global case matching, AI-powered differential diagnosis, real-time specialist consultation, and clinician reputation tracking. Built as a fullstack JavaScript application aligned with the Cortexa Health Full Platform Build Brief.
 
 ## Architecture
-- **Frontend**: React + TypeScript + Vite, styled with Tailwind CSS + inline styles matching Syndex brand
+- **Frontend**: React + TypeScript + Vite, styled with Tailwind CSS + inline styles matching Cortexa brand
 - **Backend**: Express.js with REST API endpoints
 - **AI**: Anthropic Claude (claude-sonnet-4-6) via Replit AI Integrations for differential diagnosis, consult room, image analysis, and pivot suggestions
 - **Database**: PostgreSQL via Drizzle ORM (tables: cases, alerts, case_studies, specialists, trending_vectors, kv_store). Seeded on first run if empty.
@@ -24,7 +24,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 2. Fellow — 5 contributions, 1 case submitted
 3. Attending — 20 contributions, 3 diagnostic pivots
 4. Consultant — Top 15% in specialty, 10+ consults
-5. Fellow of Syndex — Top 2% globally, peer-nominated
+5. Fellow of Cortexa — Top 2% globally, peer-nominated
 6. Founding Fellow — First 100 clinicians, permanent
 
 ## Key Pages
@@ -91,9 +91,9 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - `client/src/lib/constants.ts` — Brand colors, fonts, tier system
 - `client/src/lib/outbreak-data.ts` — Shared outbreak types, 15 alerts, 21 sources, 8 studies, ticker data, filter constants. Used by both dashboard and outbreaks page.
 - `client/src/pages/outbreaks.tsx` — Full outbreak intelligence page with 4-tab view, filters, map, literature, sources, alert drawer
-- `client/src/components/syndex-ui.tsx` — Shared UI components (Dot, Pill, Avatar, TierBadge, SyndexLogo, SectionLabel, Spinner)
+- `client/src/components/syndex-ui.tsx` — Shared UI components (Dot, Pill, Avatar, TierBadge, CortexaLogo, SectionLabel, Spinner)
 - `client/src/pages/case-sourcer.tsx` — Case Sourcer admin tool with 6-source selector + "PULL ALL SOURCES" bulk mode (full-width desktop)
-- `client/src/index.css` — Syndex-themed CSS variables + dashboard responsive classes (.syndex-shell, .syndex-hero, .syndex-hero-map, .syndex-hero-cases, .syndex-below, .syndex-grid-2) + keyframe animations (pulseRing, pulseDot, ticker, breathe, arcIn, nodeIn)
+- `client/src/index.css` — Cortexa-themed CSS variables + dashboard responsive classes (.syndex-shell, .syndex-hero, .syndex-hero-map, .syndex-hero-cases, .syndex-below, .syndex-grid-2) + keyframe animations (pulseRing, pulseDot, ticker, breathe, arcIn, nodeIn)
 
 ## Design Constraints
 - **No emojis** (with exception): Text alternatives or Lucide icons used throughout

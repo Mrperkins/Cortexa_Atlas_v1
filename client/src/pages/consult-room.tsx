@@ -47,7 +47,7 @@ export default function ConsultRoom() {
       const res = await apiRequest("POST", "/api/consult/message", {
         caseId: id,
         messages: updated,
-        systemContext: `You are an expert clinical AI consultant on Syndex Health. Case ${id}: ${caseData?.symptoms || "Unknown"}. Location: ${caseData?.loc || "Unknown"}. ${caseData?.presentation || ""}. Help with differential diagnosis and clinical reasoning. Be concise and evidence-based.`,
+        systemContext: `You are an expert clinical AI consultant on Cortexa Health. Case ${id}: ${caseData?.symptoms || "Unknown"}. Location: ${caseData?.loc || "Unknown"}. ${caseData?.presentation || ""}. Help with differential diagnosis and clinical reasoning. Be concise and evidence-based.`,
       });
       return res.json();
     },
@@ -240,7 +240,7 @@ export default function ConsultRoom() {
             <div style={{ fontFamily: G.mono, fontSize: 20, color: G.teal, marginBottom: 12, fontWeight: 700 }}>Dx</div>
             <div style={{ fontFamily: G.serif, fontSize: 18, color: G.text, marginBottom: 8 }}>AI Consult Room</div>
             <div style={{ fontSize: 12, color: G.muted, lineHeight: 1.6, maxWidth: 280, margin: "0 auto" }}>
-              Discuss this case with the Syndex AI consultant. Ask about differentials, investigations, or clinical reasoning.
+              Discuss this case with the Cortexa AI consultant. Ask about differentials, investigations, or clinical reasoning.
             </div>
           </div>
         )}
@@ -264,7 +264,7 @@ export default function ConsultRoom() {
                 letterSpacing: "0.1em",
                 color: m.role === "user" ? G.muted : G.teal,
               }}>
-                {m.role === "user" ? "YOU" : "SYNDEX AI"}
+                {m.role === "user" ? "YOU" : "CORTEXA AI"}
               </span>
               {timestamps[i] && (
                 <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>
@@ -319,7 +319,7 @@ export default function ConsultRoom() {
               marginBottom: 14,
             }}
           >
-            <span style={{ fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", color: G.teal, marginBottom: 4 }}>SYNDEX AI</span>
+            <span style={{ fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", color: G.teal, marginBottom: 4 }}>CORTEXA AI</span>
             <div style={{
               background: G.navy,
               borderLeft: `3px solid ${G.teal}`,

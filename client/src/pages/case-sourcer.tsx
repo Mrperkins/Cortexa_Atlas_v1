@@ -264,9 +264,9 @@ export default function CaseSourcer() {
     });
   };
 
-  const importToSyndex = async () => {
+  const importToCortexa = async () => {
     if (!extractedCases.length) return;
-    addLog(`Importing ${extractedCases.length} cases to Syndex...`, "ai");
+    addLog(`Importing ${extractedCases.length} cases to Cortexa...`, "ai");
     try {
       const res = await apiRequest("POST", "/api/sourcer/import", { cases: extractedCases });
       const data = await res.json();
@@ -283,9 +283,9 @@ export default function CaseSourcer() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "syndex_cases.json";
+    a.download = "cortexa_cases.json";
     a.click();
-    addLog(`Exported ${extractedCases.length} cases to syndex_cases.json`, "success");
+    addLog(`Exported ${extractedCases.length} cases to cortexa_cases.json`, "success");
   };
 
   const tabs = [
@@ -317,7 +317,7 @@ export default function CaseSourcer() {
           </button>
           <div>
             <div style={{ fontFamily: G.mono, fontSize: 12, fontWeight: 700, color: "#fff", letterSpacing: "0.1em" }}>CASE SOURCER</div>
-            <div style={{ fontFamily: G.sans, fontSize: 8, color: "#6B7280" }}>PUBMED -- CLAUDE -- SYNDEX</div>
+            <div style={{ fontFamily: G.sans, fontSize: 8, color: "#6B7280" }}>PUBMED -- CLAUDE -- CORTEXA</div>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -470,7 +470,7 @@ export default function CaseSourcer() {
             {extractedCases.length > 0 && (
               <button
                 data-testid="button-import-syndex"
-                onClick={importToSyndex}
+                onClick={importToCortexa}
                 style={{
                   background: G.navy, border: `1px solid ${G.teal}40`, color: G.teal,
                   borderRadius: 8, padding: "10px 14px", fontFamily: G.mono, fontSize: 11,
@@ -599,7 +599,7 @@ export default function CaseSourcer() {
                 <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
                   <button
                     data-testid="button-import-syndex-main"
-                    onClick={importToSyndex}
+                    onClick={importToCortexa}
                     style={{
                       flex: 1, background: G.teal, border: "none", color: "#fff",
                       borderRadius: 8, padding: "10px", fontFamily: G.mono, fontSize: 11,
@@ -607,7 +607,7 @@ export default function CaseSourcer() {
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                     }}
                   >
-                    <Upload size={13} /> IMPORT {extractedCases.length} TO SYNDEX
+                    <Upload size={13} /> IMPORT {extractedCases.length} TO CORTEXA
                   </button>
                   <button
                     data-testid="button-export-json"
@@ -736,7 +736,7 @@ export default function CaseSourcer() {
                 <div style={{ textAlign: "center", padding: "40px 16px" }}>
                   <div style={{ fontFamily: G.serif, fontSize: 18, color: G.text, marginBottom: 6 }}>No Cases to Export</div>
                   <div style={{ fontSize: 13, color: G.muted, lineHeight: 1.6 }}>
-                    Extract cases first, then import to Syndex or download as JSON.
+                    Extract cases first, then import to Cortexa or download as JSON.
                   </div>
                 </div>
               ) : (
@@ -744,7 +744,7 @@ export default function CaseSourcer() {
                   <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
                     <button
                       data-testid="button-import-syndex-export"
-                      onClick={importToSyndex}
+                      onClick={importToCortexa}
                       style={{
                         flex: 1, background: G.teal, border: "none", color: "#fff",
                         borderRadius: 8, padding: "12px", fontFamily: G.mono, fontSize: 11,
@@ -752,7 +752,7 @@ export default function CaseSourcer() {
                         display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                       }}
                     >
-                      <Upload size={13} /> IMPORT {extractedCases.length} TO SYNDEX
+                      <Upload size={13} /> IMPORT {extractedCases.length} TO CORTEXA
                     </button>
                     <button
                       data-testid="button-export-json-main"
