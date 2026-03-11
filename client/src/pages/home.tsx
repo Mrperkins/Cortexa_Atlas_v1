@@ -32,7 +32,7 @@ interface OutbreakCluster {
 const TOOLS = [
   {
     title: "Live Feed",
-    desc: "Real-time global case submissions, interactive maps, outbreak alerts, and AI match intelligence.",
+    desc: "Live global case feed with AI-driven pattern matching, outbreak alerts, and specialist intelligence for complex presentations.",
     route: "/feed",
     color: G.teal,
     testId: "card-tool-feed",
@@ -47,7 +47,7 @@ const TOOLS = [
   },
   {
     title: "DDx Generator",
-    desc: "AI-powered differential diagnosis from clinical presentations. Ranked differentials with confidence and key tests.",
+    desc: "Submit a difficult presentation and receive an AI-ranked differential with confidence scores, or convene a virtual specialist panel for deeper analysis.",
     route: "/ddx",
     color: G.blue,
     testId: "card-tool-ddx",
@@ -60,7 +60,7 @@ const TOOLS = [
   },
   {
     title: "Case Archive",
-    desc: "Search and filter the full indexed case database. Explore diagnoses, clinical pearls, and pivots.",
+    desc: "Search across indexed case reports from global literature. Filter by diagnosis, region, and specialty to find precedents for your toughest cases.",
     route: "/archive",
     color: G.cyan,
     testId: "card-tool-archive",
@@ -72,7 +72,7 @@ const TOOLS = [
   },
   {
     title: "Outbreak Intelligence",
-    desc: "Live global outbreak monitoring with severity tracking, literature feeds, and surveillance sources.",
+    desc: "Real-time surveillance of emerging disease clusters worldwide, with severity scoring, case cross-referencing, and early warning intelligence.",
     route: "/outbreaks",
     color: "#C0392B",
     testId: "card-tool-outbreaks",
@@ -84,7 +84,7 @@ const TOOLS = [
   },
   {
     title: "Profile",
-    desc: "Your clinician profile, tier progress, contribution history, and achievement badges.",
+    desc: "Your clinician identity on the network. Track contributions, tier progression, diagnostic pivots, and reputation across the community.",
     route: "/profile",
     color: G.gold,
     testId: "card-tool-profile",
@@ -152,10 +152,10 @@ export default function HomePage() {
             fontFamily: G.serif, fontSize: 30, fontStyle: "italic", color: G.navy,
             lineHeight: 1.25, marginBottom: 12, fontWeight: 400,
           }}>
-            Global Clinical Intelligence
+            Where the hardest cases get solved
           </h1>
           <p style={{ fontFamily: G.sans, fontSize: 14, color: G.muted, lineHeight: 1.65, maxWidth: 380, margin: "0 auto 28px" }}>
-            A collaborative mesh of clinicians, case data, and AI -- surfacing diagnostic patterns across borders in real time.
+            Cortexa is a clinical intelligence sharing platform that connects specialists worldwide to crack the most diagnostically challenging cases -- powered by AI, indexed literature, and collective expertise.
           </p>
 
           <button

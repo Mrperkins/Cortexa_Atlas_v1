@@ -652,8 +652,8 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         </div>
         <div data-testid="text-ddx-description" style={{ fontFamily: G.sans, fontSize: 12, color: G2.text2, lineHeight: 1.6, marginBottom: 14 }}>
           {mode === "panel"
-            ? "Submit a clinical case for review by eight virtual specialist consultants. Each provides an independent assessment, then a synthesis reconciles their findings."
-            : "Paste a clinical presentation and receive an AI-ranked differential diagnosis with confidence scores, red flags, and recommended workup."}
+            ? "Convene a virtual panel of eight specialist consultants to independently review a challenging case. Each provides their assessment, then a synthesis reconciles the findings into a unified recommendation."
+            : "Paste a complex clinical presentation and receive an AI-ranked differential with confidence-weighted scores, discriminating tests, red flags, and the pivotal insight that could crack the case."}
         </div>
 
         <div data-testid="ddx-mode-toggle" style={{ display: "flex", background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: 3, marginBottom: 14 }}>

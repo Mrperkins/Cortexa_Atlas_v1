@@ -1585,23 +1585,23 @@ export default function Dashboard() {
                 </svg>
                 <span style={{ fontFamily: G.serif, fontSize: 22, color: "#fff" }}>Cortexa Health</span>
               </div>
-              <div style={{ fontFamily: G.mono, fontSize: 8, letterSpacing: "0.14em", color: G.teal }}>CLINICAL INTELLIGENCE PLATFORM</div>
+              <div style={{ fontFamily: G.mono, fontSize: 8, letterSpacing: "0.14em", color: G.teal }}>CLINICAL INTELLIGENCE SHARING PLATFORM</div>
             </div>
             <div style={{ padding: "18px 20px 24px" }}>
               <p style={{ fontFamily: "Lato, sans-serif", fontSize: 14, color: G.text, lineHeight: 1.65, margin: "0 0 14px" }}>
-                Cortexa Health is a global clinical intelligence network that connects clinicians, researchers, and AI to accelerate rare and complex case resolution. The platform ingests case reports from PubMed, Europe PMC, WHO Disease Outbreak News, OpenAlex, and CrossRef -- then applies Claude-powered AI to extract structured clinical data, generate differential diagnoses, and detect cross-regional disease patterns in real time.
+                Cortexa is a clinical intelligence sharing platform built for the cases that don't have easy answers. It connects clinicians and researchers worldwide with AI-powered tools to accelerate diagnosis and resolution of the most complex, rare, and diagnostically challenging presentations. The platform continuously indexes case reports from PubMed, Europe PMC, WHO Disease Outbreak News, OpenAlex, and CrossRef -- extracting structured clinical data, generating differential diagnoses, and detecting cross-regional disease patterns in real time.
               </p>
               <p style={{ fontFamily: "Lato, sans-serif", fontSize: 14, color: G.text, lineHeight: 1.65, margin: "0 0 16px" }}>
-                The matching engine identifies diagnostic overlaps across geographies, enabling specialists to collaborate on cases they may never otherwise encounter. Real-time outbreak surveillance integrates 80+ global data feeds for immediate threat detection.
+                The matching engine identifies diagnostic overlaps across geographies, enabling specialists to collaborate on cases they may never otherwise encounter. A virtual multi-disciplinary panel can be convened for any presentation, and real-time outbreak surveillance provides early warning intelligence across global data feeds.
               </p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 {[
-                  "Multi-source automated ingestion",
-                  "AI-powered case intelligence",
+                  "Complex case resolution engine",
+                  "AI-powered differential diagnosis",
                   "Cross-regional pattern detection",
-                  "Real-time outbreak monitoring",
+                  "Real-time outbreak surveillance",
                   "Global specialist network",
-                  "SSE live event streaming",
+                  "Multi-disciplinary panel review",
                 ].map(f => (
                   <div key={f} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 0" }}>
                     <div style={{ width: 5, height: 5, borderRadius: "50%", background: G.teal, flexShrink: 0 }} />
