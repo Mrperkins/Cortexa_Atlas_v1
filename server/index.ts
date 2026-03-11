@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import compression from "compression";
 import { registerRoutes, searchPubMed, searchEuropePMC, searchOpenAlex, searchCrossRef, searchWHO, callClaude, EXTRACTION_SYSTEM_PROMPT } from "./routes";
 import { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
@@ -9,6 +10,7 @@ import { runStartupMigrations } from "./db";
 import type { Case, CaseStudy } from "@shared/schema";
 
 const app = express();
+app.use(compression());
 const httpServer = createServer(app);
 
 declare module "http" {

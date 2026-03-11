@@ -1,0 +1,1009 @@
+“””
+╔══════════════════════════════════════════════════════════════════════════════╗
+║              CORTEXIA ATLAS — ARCHIVE PERFORMANCE FIX                       ║
+║              Single file. Copy-paste into Replit. Run.                      ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  PLACEHOLDERS TO REPLACE:                                                   ║
+║  - DATABASE_URL        → your PostgreSQL connection string                  ║
+║  - ANTHROPIC_API_KEY   → your Anthropic API key                             ║
+║  - CORS_ORIGIN         → your frontend URL (or * for dev)                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+WHAT THIS FIXES:
+
+- Archive was loading ALL 1,600+ cases into the frontend on dashboard mount
+- Replaced with server-side pagination (20 cases per page)
+- pgvector matching now runs as a DB query — never loads full archive
+- Virtual scroll ready: frontend fetches next page as user scrolls
+- Semantic search fires a single ANN query, returns top-K only
+- Dashboard loads only aggregate stats, not raw case data
+
+INSTALL (Replit shell):
+pip install fastapi uvicorn sqlalchemy psycopg2-binary pgvector   
+anthropic python-dotenv sentence-transformers
+“””
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# IMPORTS
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+import os
+import json
+import math
+from typing import Optional, List
+from contextlib import asynccontextmanager
+
+import anthropic
+from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
+from sqlalchemy import (
+create_engine, Column, String, Text, Float, Integer,
+DateTime, Boolean, JSON, func, text
+)
+from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from sqlalchemy.dialects.postgresql import ARRAY
+from pgvector.sqlalchemy import Vector
+from sentence_transformers import SentenceTransformer
+from datetime import datetime
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# CONFIG — REPLACE THESE
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+DATABASE_URL   = os.getenv(“DATABASE_URL”,   “postgresql://user:password@host:5432/cortexia”)
+ANTHROPIC_KEY  = os.getenv(“ANTHROPIC_API_KEY”, “YOUR_ANTHROPIC_API_KEY”)
+CORS_ORIGIN    = os.getenv(“CORS_ORIGIN”,    “*”)
+EMBED_MODEL    = “all-MiniLM-L6-v2”   # fast, free, runs locally
+VECTOR_DIM     = 384                   # dimension for all-MiniLM-L6-v2
+PAGE_SIZE      = 20                    # cases per page — never more
+MATCH_TOP_K    = 10                    # max cases returned by vector match
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# DATABASE SETUP
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+engine       = create_engine(DATABASE_URL, pool_pre_ping=True, pool_size=10)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+Base         = declarative_base()
+
+def get_db():
+db = SessionLocal()
+try:
+yield db
+finally:
+db.close()
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# MODELS
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+class ClinicalCase(Base):
+“””
+The core ontology object. Maps to your 7-type clinical schema.
+50+ fields collapsed to essentials here — extend as needed.
+“””
+**tablename** = “clinical_cases”
+
+```
+id                  = Column(String,   primary_key=True)
+object_type         = Column(String,   nullable=False, default="ClinicalCase")
+                      # One of: ClinicalCase | Presentation | Diagnosis |
+                      #         Clinician | Specialist | OutbreakSignal | Institution
+
+# ── Core clinical fields ──────────────────────────────────────────────
+title               = Column(String,   nullable=False)
+presentation        = Column(Text)
+symptoms_raw        = Column(Text)                    # free text intake
+symptoms_snomed     = Column(JSON,     default=list)  # [{code, term, system}]
+diagnosis_confirmed = Column(String)
+diagnosis_icd10     = Column(String)
+diagnosis_omim      = Column(String)
+diagnosis_orphanet  = Column(String)
+specialty           = Column(String)
+organ_systems       = Column(JSON,     default=list)  # list of strings
+labs                = Column(JSON,     default=dict)  # {ferritin, eos, ...}
+timeline_months     = Column(Float)                   # diagnostic odyssey length
+clinicians_seen     = Column(Integer,  default=0)
+resolved            = Column(Boolean,  default=False)
+resolution_notes    = Column(Text)
+outcome             = Column(String)                  # recovered|ongoing|deceased|unknown
+
+# ── Rare disease pathway flags ────────────────────────────────────────
+rare_disease_flag   = Column(Boolean,  default=False)
+rare_triggers       = Column(JSON,     default=list)  # which triggers fired
+
+# ── Outbreak intelligence ─────────────────────────────────────────────
+geography_country   = Column(String)
+geography_region    = Column(String)
+outbreak_signals    = Column(JSON,     default=list)  # matched outbreak IDs
+
+# ── Attribution ───────────────────────────────────────────────────────
+submitted_by        = Column(String)                  # clinician ID
+source              = Column(String,   default="submission")
+                      # submission | scrape | import | api
+source_url          = Column(String)
+founding_fellow     = Column(Boolean,  default=False)
+
+# ── Vector embedding (pgvector) ───────────────────────────────────────
+embedding           = Column(Vector(VECTOR_DIM))      # semantic search vector
+
+# ── Timestamps ───────────────────────────────────────────────────────
+created_at          = Column(DateTime, default=datetime.utcnow)
+updated_at          = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+resolved_at         = Column(DateTime)
+```
+
+class MDTAnalysis(Base):
+“”“Stores each specialist’s analysis for a given case.”””
+**tablename** = “mdt_analyses”
+
+```
+id           = Column(Integer,  primary_key=True, autoincrement=True)
+case_id      = Column(String,   nullable=False, index=True)
+specialist   = Column(String,   nullable=False)  # dr_chen | dr_osei | etc.
+specialty    = Column(String)
+differentials = Column(JSON,   default=list)     # [{diagnosis, confidence, reasoning}]
+primary_dx   = Column(String)
+confidence   = Column(Float)
+reasoning    = Column(Text)
+dissent_flag = Column(Boolean,  default=False)   # disagrees with panel majority
+created_at   = Column(DateTime, default=datetime.utcnow)
+```
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# EMBEDDING MODEL (runs locally, no API cost)
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+embedder = None
+
+def get_embedder():
+global embedder
+if embedder is None:
+embedder = SentenceTransformer(EMBED_MODEL)
+return embedder
+
+def embed_text(text: str) -> List[float]:
+model = get_embedder()
+vec = model.encode(text, normalize_embeddings=True)
+return vec.tolist()
+
+def build_case_text(case_data: dict) -> str:
+“”“Concatenate key clinical fields for embedding.”””
+parts = [
+case_data.get(“title”, “”),
+case_data.get(“presentation”, “”),
+case_data.get(“symptoms_raw”, “”),
+case_data.get(“specialty”, “”),
+“ “.join(case_data.get(“organ_systems”, [])),
+case_data.get(“diagnosis_confirmed”, “”),
+]
+return “ “.join(p for p in parts if p)
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# RARE DISEASE PATHWAY — AUTO TRIGGER
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+def evaluate_rare_triggers(case_data: dict, similarity_score: float = 1.0) -> List[str]:
+“””
+Returns list of triggered rare disease escalation flags.
+Fires when any of the 6 clinical criteria are met.
+“””
+triggers = []
+labs = case_data.get(“labs”, {})
+
+```
+if case_data.get("timeline_months", 0) > 6:
+    triggers.append("diagnostic_odyssey_6mo")
+
+if case_data.get("clinicians_seen", 0) > 3:
+    triggers.append("three_plus_clinicians_no_dx")
+
+ferritin = labs.get("ferritin")
+if ferritin and float(ferritin) > 10000:
+    triggers.append("ferritin_gt_10000_hlh_pathway")
+
+organ_systems = case_data.get("organ_systems", [])
+if len(organ_systems) >= 3:
+    triggers.append("multi_system_three_plus_organs")
+
+eosinophils = labs.get("eosinophils_absolute")
+if eosinophils and float(eosinophils) > 1.5:
+    triggers.append("eosinophilia_gt_1_5")
+
+if similarity_score < 0.40:
+    triggers.append("novel_presentation_similarity_lt_0_40")
+
+return triggers
+```
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# MDT AI PANEL — 8 SPECIALISTS
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+SPECIALISTS = [
+{
+“id”:       “dr_chen”,
+“name”:     “Dr. Chen”,
+“specialty”: “Infectious Disease”,
+“persona”:  “You are Dr. Chen, a senior infectious disease specialist with 20 years of clinical experience. You think in terms of pathogens, vectors, geographic exposure, immune response, and temporal patterns of infection. You are particularly attuned to travel history, animal exposure, and unusual presentations of common infections.”
+},
+{
+“id”:       “dr_osei”,
+“name”:     “Dr. Osei”,
+“specialty”: “Neurology”,
+“persona”:  “You are Dr. Osei, a consultant neurologist specialising in demyelinating disease, movement disorders, and neuro-inflammatory conditions. You approach cases by mapping symptom onset, progression, and topography to neuroanatomical localisations.”
+},
+{
+“id”:       “dr_patel”,
+“name”:     “Dr. Patel”,
+“specialty”: “Rheumatology & Immunology”,
+“persona”:  “You are Dr. Patel, a rheumatologist and clinical immunologist. You specialise in systemic autoimmune and autoinflammatory conditions, with deep expertise in undifferentiated connective tissue disease, vasculitis, and overlap syndromes.”
+},
+{
+“id”:       “dr_nakamura”,
+“name”:     “Dr. Nakamura”,
+“specialty”: “Haematology”,
+“persona”:  “You are Dr. Nakamura, a consultant haematologist. You think in terms of blood dyscrasias, haemophagocytic syndromes, bone marrow pathology, and coagulation disorders. You are particularly alert to ferritin, LDH, and cytopenias as systemic distress signals.”
+},
+{
+“id”:       “dr_mbeki”,
+“name”:     “Dr. Mbeki”,
+“specialty”: “Rare Disease & Undiagnosed”,
+“persona”:  “You are Dr. Mbeki, a rare disease and undiagnosed conditions specialist with expertise in OMIM, Orphanet, and HPO phenotyping. You approach every case as a potential rare or ultra-rare condition and are deeply familiar with inborn errors of metabolism, autoinflammatory syndromes, and genotype-phenotype correlations.”
+},
+{
+“id”:       “dr_santos”,
+“name”:     “Dr. Santos”,
+“specialty”: “Gastroenterology & Hepatology”,
+“persona”:  “You are Dr. Santos, a gastroenterologist and hepatologist. You approach cases through the lens of gut-systemic connections, liver dysfunction, malabsorption, and inflammatory bowel pathology. You are alert to multi-system cases where GI involvement may be a primary or secondary driver.”
+},
+{
+“id”:       “dr_al_rashid”,
+“name”:     “Dr. Al-Rashid”,
+“specialty”: “Endocrinology & Metabolism”,
+“persona”:  “You are Dr. Al-Rashid, an endocrinologist and metabolic medicine specialist. You evaluate cases for hormonal dysregulation, metabolic syndrome, inborn errors of metabolism, and endocrine-immune interactions that may present as multi-system illness.”
+},
+{
+“id”:       “dr_fischer”,
+“name”:     “Dr. Fischer”,
+“specialty”: “Emergency & Acute Medicine”,
+“persona”:  “You are Dr. Fischer, an emergency physician with expertise in acute undifferentiated illness, resuscitation, and high-acuity presentations. You think in probabilities, time-critical diagnoses, and must-not-miss differentials. You are the voice of urgency on the panel.”
+},
+]
+
+def run_specialist(specialist: dict, case_text: str, client: anthropic.Anthropic) -> dict:
+“””
+Runs a single specialist against the case.
+Returns structured differential with confidence scores.
+“””
+prompt = f”””
+{specialist[‘persona’]}
+
+You are participating in a multidisciplinary team (MDT) panel review for Cortexia Atlas, a clinical intelligence platform.
+
+CASE PRESENTATION:
+{case_text}
+
+Your task:
+
+1. Produce your top 3 differential diagnoses ranked by likelihood
+1. For each: provide a confidence score (0.0–1.0) and your clinical reasoning
+1. Flag any URGENT or time-critical considerations
+1. Note if you DISSENT from what you expect other specialists might conclude
+
+Respond ONLY in this exact JSON format, no preamble:
+{{
+“specialist”: “{specialist[‘id’]}”,
+“primary_dx”: “most likely diagnosis”,
+“confidence”: 0.0,
+“differentials”: [
+{{“diagnosis”: “”, “confidence”: 0.0, “reasoning”: “”}},
+{{“diagnosis”: “”, “confidence”: 0.0, “reasoning”: “”}},
+{{“diagnosis”: “”, “confidence”: 0.0, “reasoning”: “”}}
+],
+“urgent_flag”: false,
+“urgent_note”: “”,
+“dissent”: false,
+“dissent_note”: “”,
+“summary”: “2-3 sentence clinical synthesis from your specialty perspective”
+}}
+“””
+
+```
+response = client.messages.create(
+    model="claude-sonnet-4-20250514",
+    max_tokens=1000,
+    messages=[{"role": "user", "content": prompt}]
+)
+
+raw = response.content[0].text.strip()
+# Strip markdown fences if present
+raw = raw.replace("```json", "").replace("```", "").strip()
+
+try:
+    return json.loads(raw)
+except json.JSONDecodeError:
+    return {
+        "specialist": specialist["id"],
+        "primary_dx": "Parse error",
+        "confidence": 0.0,
+        "differentials": [],
+        "urgent_flag": False,
+        "urgent_note": "",
+        "dissent": False,
+        "dissent_note": "",
+        "summary": raw[:500]
+    }
+```
+
+def detect_panel_dissent(analyses: List[dict]) -> List[dict]:
+“””
+Surfaces disagreement between specialists as diagnostic signal.
+Marks specialists whose primary_dx differs from the panel majority.
+“””
+primary_dxs = [a.get(“primary_dx”, “”).lower().strip() for a in analyses if a.get(“primary_dx”)]
+if not primary_dxs:
+return analyses
+
+```
+# Find the majority dx (most common)
+from collections import Counter
+majority_dx = Counter(primary_dxs).most_common(1)[0][0]
+
+for analysis in analyses:
+    pdx = analysis.get("primary_dx", "").lower().strip()
+    if pdx and pdx != majority_dx:
+        analysis["dissent_flag"] = True
+    else:
+        analysis["dissent_flag"] = False
+
+return analyses
+```
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# PYDANTIC SCHEMAS
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+class CaseSubmit(BaseModel):
+id:                  Optional[str]   = None
+title:               str
+presentation:        str
+symptoms_raw:        Optional[str]   = “”
+specialty:           Optional[str]   = “”
+organ_systems:       Optional[List[str]] = []
+labs:                Optional[dict]  = {}
+timeline_months:     Optional[float] = 0
+clinicians_seen:     Optional[int]   = 0
+geography_country:   Optional[str]   = “”
+geography_region:    Optional[str]   = “”
+submitted_by:        Optional[str]   = “anonymous”
+source:              Optional[str]   = “submission”
+source_url:          Optional[str]   = “”
+
+class CaseOut(BaseModel):
+id:                  str
+title:               str
+specialty:           Optional[str]
+organ_systems:       Optional[List[str]]
+diagnosis_confirmed: Optional[str]
+resolved:            bool
+rare_disease_flag:   bool
+geography_country:   Optional[str]
+source:              Optional[str]
+created_at:          datetime
+
+```
+class Config:
+    from_attributes = True
+```
+
+class PaginatedCases(BaseModel):
+cases:      List[CaseOut]
+total:      int
+page:       int
+pages:      int
+page_size:  int
+
+class MatchResult(BaseModel):
+case:       CaseOut
+similarity: float
+
+class DashboardStats(BaseModel):
+total_cases:       int
+resolved_cases:    int
+rare_disease_cases: int
+active_cases:      int
+top_specialties:   List[dict]
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# APP INIT
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+# Create tables if they don’t exist
+Base.metadata.create_all(bind=engine)
+# Enable pgvector extension
+with engine.connect() as conn:
+conn.execute(text(“CREATE EXTENSION IF NOT EXISTS vector”))
+conn.commit()
+# Warm up embedder
+get_embedder()
+yield
+
+app = FastAPI(
+title=“Cortexia Atlas API”,
+description=“The intelligence layer of medicine.”,
+version=“1.0.0”,
+lifespan=lifespan
+)
+
+app.add_middleware(
+CORSMiddleware,
+allow_origins=[CORS_ORIGIN],
+allow_credentials=True,
+allow_methods=[”*”],
+allow_headers=[”*”],
+)
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ROUTES
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Dashboard stats (NEVER returns raw cases) ─────────────────────────────
+
+@app.get(”/api/dashboard”, response_model=DashboardStats)
+def get_dashboard_stats(db: Session = Depends(get_db)):
+“””
+Returns aggregate stats only.
+This is what the dashboard loads on mount — not the archive.
+“””
+total        = db.query(func.count(ClinicalCase.id)).scalar()
+resolved     = db.query(func.count(ClinicalCase.id)).filter(ClinicalCase.resolved == True).scalar()
+rare         = db.query(func.count(ClinicalCase.id)).filter(ClinicalCase.rare_disease_flag == True).scalar()
+active       = total - resolved
+
+```
+# Top 5 specialties by case count
+specialty_rows = (
+    db.query(ClinicalCase.specialty, func.count(ClinicalCase.id).label("count"))
+    .filter(ClinicalCase.specialty.isnot(None))
+    .group_by(ClinicalCase.specialty)
+    .order_by(func.count(ClinicalCase.id).desc())
+    .limit(5)
+    .all()
+)
+top_specialties = [{"specialty": r.specialty, "count": r.count} for r in specialty_rows]
+
+return DashboardStats(
+    total_cases=total or 0,
+    resolved_cases=resolved or 0,
+    rare_disease_cases=rare or 0,
+    active_cases=active or 0,
+    top_specialties=top_specialties
+)
+```
+
+# ── Paginated archive — 20 cases at a time ────────────────────────────────
+
+@app.get(”/api/cases”, response_model=PaginatedCases)
+def list_cases(
+page:      int            = Query(1,    ge=1),
+specialty: Optional[str]  = Query(None),
+resolved:  Optional[bool] = Query(None),
+rare_only: bool           = Query(False),
+source:    Optional[str]  = Query(None),
+db:        Session        = Depends(get_db)
+):
+“””
+Paginated archive. Returns PAGE_SIZE cases per call.
+Frontend requests next page as user scrolls — never loads full archive.
+“””
+query = db.query(ClinicalCase)
+
+```
+if specialty:
+    query = query.filter(ClinicalCase.specialty.ilike(f"%{specialty}%"))
+if resolved is not None:
+    query = query.filter(ClinicalCase.resolved == resolved)
+if rare_only:
+    query = query.filter(ClinicalCase.rare_disease_flag == True)
+if source:
+    query = query.filter(ClinicalCase.source == source)
+
+total  = query.count()
+pages  = math.ceil(total / PAGE_SIZE) if total else 1
+offset = (page - 1) * PAGE_SIZE
+
+cases = (
+    query
+    .order_by(ClinicalCase.created_at.desc())
+    .offset(offset)
+    .limit(PAGE_SIZE)
+    .all()
+)
+
+return PaginatedCases(
+    cases=cases,
+    total=total,
+    page=page,
+    pages=pages,
+    page_size=PAGE_SIZE
+)
+```
+
+# ── Single case detail ────────────────────────────────────────────────────
+
+@app.get(”/api/cases/{case_id}”)
+def get_case(case_id: str, db: Session = Depends(get_db)):
+case = db.query(ClinicalCase).filter(ClinicalCase.id == case_id).first()
+if not case:
+raise HTTPException(status_code=404, detail=“Case not found”)
+return case
+
+# ── Submit new case ───────────────────────────────────────────────────────
+
+@app.post(”/api/cases”)
+def submit_case(payload: CaseSubmit, db: Session = Depends(get_db)):
+“””
+Accepts a new case submission.
+- Generates embedding for pgvector matching
+- Evaluates rare disease triggers
+- Stores to DB (does NOT load archive)
+“””
+import uuid
+
+```
+# Build embedding from clinical text
+case_text = build_case_text(payload.dict())
+embedding = embed_text(case_text)
+
+# Check rare disease triggers
+# Run a fast vector match first to get the similarity score
+top_match = db.execute(
+    text("""
+        SELECT 1 - (embedding <=> CAST(:vec AS vector)) AS similarity
+        FROM clinical_cases
+        ORDER BY embedding <=> CAST(:vec AS vector)
+        LIMIT 1
+    """),
+    {"vec": str(embedding)}
+).fetchone()
+
+top_similarity = float(top_match[0]) if top_match else 1.0
+triggers = evaluate_rare_triggers(payload.dict(), similarity_score=top_similarity)
+
+case = ClinicalCase(
+    id                = payload.id or str(uuid.uuid4()),
+    title             = payload.title,
+    presentation      = payload.presentation,
+    symptoms_raw      = payload.symptoms_raw,
+    specialty         = payload.specialty,
+    organ_systems     = payload.organ_systems,
+    labs              = payload.labs,
+    timeline_months   = payload.timeline_months,
+    clinicians_seen   = payload.clinicians_seen,
+    geography_country = payload.geography_country,
+    geography_region  = payload.geography_region,
+    submitted_by      = payload.submitted_by,
+    source            = payload.source,
+    source_url        = payload.source_url,
+    embedding         = embedding,
+    rare_disease_flag = len(triggers) > 0,
+    rare_triggers     = triggers,
+)
+
+db.add(case)
+db.commit()
+db.refresh(case)
+
+return {
+    "case_id":          case.id,
+    "rare_disease_flag": case.rare_disease_flag,
+    "rare_triggers":    case.rare_triggers,
+    "message":          "Case indexed successfully"
+}
+```
+
+# ── pgvector semantic match — NEVER loads full archive ───────────────────
+
+@app.post(”/api/cases/match”)
+def match_cases(payload: CaseSubmit, db: Session = Depends(get_db)):
+“””
+Runs ANN vector search against the archive.
+Returns top-K similar cases — single DB query, sub-500ms.
+Archive is NOT loaded into memory.
+“””
+case_text = build_case_text(payload.dict())
+embedding = embed_text(case_text)
+
+```
+results = db.execute(
+    text(f"""
+        SELECT
+            id, title, specialty, organ_systems, diagnosis_confirmed,
+            resolved, rare_disease_flag, geography_country, source, created_at,
+            1 - (embedding <=> CAST(:vec AS vector)) AS similarity
+        FROM clinical_cases
+        WHERE embedding IS NOT NULL
+        ORDER BY embedding <=> CAST(:vec AS vector)
+        LIMIT :k
+    """),
+    {"vec": str(embedding), "k": MATCH_TOP_K}
+).fetchall()
+
+matches = []
+for row in results:
+    matches.append({
+        "id":                  row.id,
+        "title":               row.title,
+        "specialty":           row.specialty,
+        "organ_systems":       row.organ_systems,
+        "diagnosis_confirmed": row.diagnosis_confirmed,
+        "resolved":            row.resolved,
+        "rare_disease_flag":   row.rare_disease_flag,
+        "geography_country":   row.geography_country,
+        "source":              row.source,
+        "created_at":          str(row.created_at),
+        "similarity":          round(float(row.similarity), 4)
+    })
+
+return {
+    "matches":  matches,
+    "count":    len(matches),
+    "top_score": matches[0]["similarity"] if matches else 0.0
+}
+```
+
+# ── MDT AI Panel ──────────────────────────────────────────────────────────
+
+@app.post(”/api/cases/{case_id}/mdt”)
+def run_mdt_panel(case_id: str, db: Session = Depends(get_db)):
+“””
+Runs all 8 specialist AI models against the case.
+Surfaces disagreement between specialists as diagnostic signal.
+Stores results to mdt_analyses table.
+“””
+case = db.query(ClinicalCase).filter(ClinicalCase.id == case_id).first()
+if not case:
+raise HTTPException(status_code=404, detail=“Case not found”)
+
+```
+case_text = f"""
+```
+
+Title: {case.title}
+Presentation: {case.presentation}
+Symptoms: {case.symptoms_raw}
+Specialty: {case.specialty}
+Organ Systems Involved: {’, ‘.join(case.organ_systems or [])}
+Labs: {json.dumps(case.labs or {})}
+Diagnostic Timeline: {case.timeline_months} months
+Clinicians Seen: {case.clinicians_seen}
+Geography: {case.geography_country} / {case.geography_region}
+Rare Disease Triggers: {’, ’.join(case.rare_triggers or []) or ‘None’}
+“””
+
+```
+client = anthropic.Anthropic(api_key=ANTHROPIC_KEY)
+
+analyses = []
+for specialist in SPECIALISTS:
+    result = run_specialist(specialist, case_text, client)
+    analyses.append(result)
+
+# Detect panel disagreement — this is diagnostic signal
+analyses = detect_panel_dissent(analyses)
+
+# Persist to DB
+for analysis in analyses:
+    mdt = MDTAnalysis(
+        case_id      = case_id,
+        specialist   = analysis.get("specialist"),
+        specialty    = next(
+            (s["specialty"] for s in SPECIALISTS if s["id"] == analysis.get("specialist")), ""
+        ),
+        differentials = analysis.get("differentials", []),
+        primary_dx   = analysis.get("primary_dx"),
+        confidence   = analysis.get("confidence", 0.0),
+        reasoning    = analysis.get("summary", ""),
+        dissent_flag = analysis.get("dissent_flag", False),
+    )
+    db.add(mdt)
+
+db.commit()
+
+# Surface dissenting specialists
+dissenters = [
+    a for a in analyses if a.get("dissent_flag")
+]
+
+return {
+    "case_id":     case_id,
+    "analyses":    analyses,
+    "dissent_count": len(dissenters),
+    "dissenters":  [a["specialist"] for a in dissenters],
+    "panel_size":  len(analyses)
+}
+```
+
+# ── Retrieve stored MDT analyses for a case ───────────────────────────────
+
+@app.get(”/api/cases/{case_id}/mdt”)
+def get_mdt_analyses(case_id: str, db: Session = Depends(get_db)):
+analyses = (
+db.query(MDTAnalysis)
+.filter(MDTAnalysis.case_id == case_id)
+.order_by(MDTAnalysis.confidence.desc())
+.all()
+)
+if not analyses:
+raise HTTPException(status_code=404, detail=“No MDT analyses found for this case”)
+
+```
+return {
+    "case_id":  case_id,
+    "analyses": [
+        {
+            "specialist":   a.specialist,
+            "specialty":    a.specialty,
+            "primary_dx":   a.primary_dx,
+            "confidence":   a.confidence,
+            "differentials": a.differentials,
+            "reasoning":    a.reasoning,
+            "dissent_flag": a.dissent_flag,
+        }
+        for a in analyses
+    ]
+}
+```
+
+# ── Resolve a case and index it back into the archive ─────────────────────
+
+@app.patch(”/api/cases/{case_id}/resolve”)
+def resolve_case(
+case_id:          str,
+confirmed_diagnosis: str,
+resolution_notes: str  = “”,
+outcome:          str  = “recovered”,
+db:               Session = Depends(get_db)
+):
+“””
+When a case resolves, the confirmed diagnosis is indexed back.
+The archive grows denser. The next similar case resolves faster.
+“””
+case = db.query(ClinicalCase).filter(ClinicalCase.id == case_id).first()
+if not case:
+raise HTTPException(status_code=404, detail=“Case not found”)
+
+```
+case.resolved            = True
+case.diagnosis_confirmed = confirmed_diagnosis
+case.resolution_notes    = resolution_notes
+case.outcome             = outcome
+case.resolved_at         = datetime.utcnow()
+
+# Re-embed with confirmed diagnosis included for richer matching
+updated_text = build_case_text({
+    "title":               case.title,
+    "presentation":        case.presentation,
+    "symptoms_raw":        case.symptoms_raw,
+    "specialty":           case.specialty,
+    "organ_systems":       case.organ_systems or [],
+    "diagnosis_confirmed": confirmed_diagnosis,
+})
+case.embedding = embed_text(updated_text)
+
+db.commit()
+
+return {
+    "case_id":   case_id,
+    "resolved":  True,
+    "diagnosis": confirmed_diagnosis,
+    "message":   "Case resolved and indexed into archive"
+}
+```
+
+# ── Semantic text search (non-vector, fast full-text) ─────────────────────
+
+@app.get(”/api/search”)
+def search_cases(
+q:    str            = Query(…, min_length=2),
+page: int            = Query(1, ge=1),
+db:   Session        = Depends(get_db)
+):
+“””
+Full-text search across title, presentation, symptoms, and diagnosis.
+Paginated — never loads full archive.
+“””
+term   = f”%{q}%”
+query  = db.query(ClinicalCase).filter(
+ClinicalCase.title.ilike(term)            |
+ClinicalCase.presentation.ilike(term)     |
+ClinicalCase.symptoms_raw.ilike(term)     |
+ClinicalCase.diagnosis_confirmed.ilike(term)
+)
+total  = query.count()
+pages  = math.ceil(total / PAGE_SIZE) if total else 1
+offset = (page - 1) * PAGE_SIZE
+cases  = query.order_by(ClinicalCase.created_at.desc()).offset(offset).limit(PAGE_SIZE).all()
+
+```
+return {
+    "query":  q,
+    "total":  total,
+    "page":   page,
+    "pages":  pages,
+    "cases":  [
+        {
+            "id":                  c.id,
+            "title":               c.title,
+            "specialty":           c.specialty,
+            "diagnosis_confirmed": c.diagnosis_confirmed,
+            "resolved":            c.resolved,
+            "rare_disease_flag":   c.rare_disease_flag,
+            "created_at":          str(c.created_at),
+        }
+        for c in cases
+    ]
+}
+```
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# BUILT-IN TEST UI (opens at / in browser)
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.get(”/”, response_class=HTMLResponse)
+def ui():
+return “””
+
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Cortexia Atlas — API Test Console</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;600;700&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0a0d14; color:#e2e8f0; font-family:'Instrument Sans',sans-serif; min-height:100vh; }
+  .header { padding:28px 40px 20px; border-bottom:1px solid rgba(255,255,255,0.06); }
+  .logo { font-size:11px; font-family:'DM Mono',monospace; letter-spacing:0.15em; color:#64748b; text-transform:uppercase; margin-bottom:6px; }
+  h1 { font-size:24px; font-weight:700; letter-spacing:-0.02em; }
+  h1 span { color:#38bdf8; }
+  .subtitle { font-size:13px; color:#64748b; margin-top:4px; font-family:'DM Mono',monospace; }
+  .main { display:grid; grid-template-columns:1fr 1fr; gap:20px; padding:28px 40px; max-width:1200px; }
+  .panel { background:#111827; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:20px; }
+  .panel h2 { font-size:13px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:#94a3b8; margin-bottom:16px; }
+  textarea, input[type=text] { width:100%; background:#0a0d14; border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px 12px; color:#e2e8f0; font-family:'DM Mono',monospace; font-size:12px; outline:none; resize:vertical; }
+  textarea:focus, input:focus { border-color:rgba(56,189,248,0.4); }
+  button { margin-top:10px; padding:9px 18px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.35); border-radius:6px; color:#38bdf8; font-family:'DM Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.06em; cursor:pointer; text-transform:uppercase; }
+  button:hover { background:rgba(56,189,248,0.25); }
+  .result { margin-top:14px; background:#0a0d14; border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:12px; font-family:'DM Mono',monospace; font-size:11px; color:#94a3b8; max-height:280px; overflow-y:auto; white-space:pre-wrap; word-break:break-all; }
+  .status { display:inline-block; margin-top:8px; font-size:10px; font-family:'DM Mono',monospace; padding:3px 8px; border-radius:4px; }
+  .ok { background:rgba(52,211,153,0.1); color:#34d399; border:1px solid rgba(52,211,153,0.2); }
+  .err { background:rgba(248,113,113,0.1); color:#f87171; border:1px solid rgba(248,113,113,0.2); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">Cortexia Health Systems</div>
+  <h1>CORTEXIA <span>ATLAS</span></h1>
+  <div class="subtitle">API Console · Archive pagination active · pgvector matching live</div>
+</div>
+<div class="main">
+
+  <div class="panel">
+    <h2>Dashboard Stats</h2>
+    <button onclick="fetchStats()">Load Stats</button>
+    <div id="stats-result" class="result">// click to load</div>
+  </div>
+
+  <div class="panel">
+    <h2>Archive (paginated)</h2>
+    Page: <input type="text" id="page-num" value="1" style="width:60px;display:inline-block;margin:0 8px">
+    <button onclick="fetchCases()">Load Page</button>
+    <div id="cases-result" class="result">// 20 cases per page</div>
+  </div>
+
+  <div class="panel">
+    <h2>Submit Case</h2>
+    <textarea id="case-json" rows="8" placeholder='{"title":"Case title","presentation":"Patient presentation...","symptoms_raw":"fever, rash, joint pain","specialty":"Rheumatology","organ_systems":["joints","skin"],"labs":{"ferritin":12000},"timeline_months":8,"clinicians_seen":4}'></textarea>
+    <button onclick="submitCase()">Submit & Index</button>
+    <div id="submit-result" class="result">// result appears here</div>
+  </div>
+
+  <div class="panel">
+    <h2>Semantic Match</h2>
+    <textarea id="match-json" rows="8" placeholder='{"title":"Unknown case","presentation":"Patient with fever, eschar, recent travel to Southeast Asia","symptoms_raw":"fever, eschar, lymphadenopathy","specialty":"Infectious Disease"}'></textarea>
+    <button onclick="matchCase()">Run Vector Match</button>
+    <div id="match-result" class="result">// top-K matches from archive</div>
+  </div>
+
+  <div class="panel">
+    <h2>Run MDT Panel</h2>
+    Case ID: <input type="text" id="mdt-case-id" placeholder="case-uuid-here">
+    <button onclick="runMDT()">Run 8-Specialist Panel</button>
+    <div id="mdt-result" class="result">// MDT analyses appear here</div>
+  </div>
+
+  <div class="panel">
+    <h2>Search Archive</h2>
+    <input type="text" id="search-q" placeholder="fever, eschar, Thailand...">
+    <button onclick="searchCases()">Search</button>
+    <div id="search-result" class="result">// paginated text search</div>
+  </div>
+
+</div>
+<script>
+  const API = "";
+  const show = (id, data, ok=true) => {
+    document.getElementById(id).textContent = JSON.stringify(data, null, 2);
+  };
+  const fetchStats = async () => {
+    const r = await fetch(API+"/api/dashboard");
+    show("stats-result", await r.json());
+  };
+  const fetchCases = async () => {
+    const p = document.getElementById("page-num").value;
+    const r = await fetch(API+`/api/cases?page=${p}`);
+    show("cases-result", await r.json());
+  };
+  const submitCase = async () => {
+    const body = document.getElementById("case-json").value;
+    const r = await fetch(API+"/api/cases", {method:"POST",headers:{"Content-Type":"application/json"},body});
+    show("submit-result", await r.json());
+  };
+  const matchCase = async () => {
+    const body = document.getElementById("match-json").value;
+    const r = await fetch(API+"/api/cases/match", {method:"POST",headers:{"Content-Type":"application/json"},body});
+    show("match-result", await r.json());
+  };
+  const runMDT = async () => {
+    const id = document.getElementById("mdt-case-id").value;
+    show("mdt-result", {status:"Running 8-specialist panel... this takes ~30s"});
+    const r = await fetch(API+`/api/cases/${id}/mdt`, {method:"POST"});
+    show("mdt-result", await r.json());
+  };
+  const searchCases = async () => {
+    const q = document.getElementById("search-q").value;
+    const r = await fetch(API+`/api/search?q=${encodeURIComponent(q)}`);
+    show("search-result", await r.json());
+  };
+</script>
+</body>
+</html>
+"""
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ENTRY POINT
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+if **name** == “**main**”:
+import uvicorn
+uvicorn.run(“main:app”, host=“0.0.0.0”, port=8080, reload=True)

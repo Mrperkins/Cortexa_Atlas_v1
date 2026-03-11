@@ -229,27 +229,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
 
   app.get("/api/cases", async (req, res) => {
     const cases = await storage.getCases();
-    const slim = cases.map(c => ({
-      id: c.id,
-      flag: c.flag,
-      loc: c.loc,
-      country: c.country,
-      symptoms: c.symptoms,
-      tags: c.tags,
-      resolved: c.resolved,
-      dx: c.dx,
-      cracked: c.cracked,
-      crackedBy: c.crackedBy,
-      crackedBySpec: c.crackedBySpec,
-      diagnosisTime: c.diagnosisTime,
-      dxDate: c.dxDate,
-      outcome: c.outcome,
-      source: c.source,
-      keyMarker: c.keyMarker,
-      aiNote: c.aiNote,
-      differential: c.differential,
-    }));
-    res.json(slim);
+    const result = cases.map(({ ontology, ...rest }) => rest);
+    res.json(result);
   });
 
   app.get("/api/cases/:id", async (req, res) => {

@@ -114,7 +114,7 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - **Run (prod)**: `node ./dist/index.cjs`
 - **Runtime migrations**: `runStartupMigrations()` in `server/db.ts` adds missing columns (e.g. `ontology`) at server boot — handles prod DB schema sync since `db:push` can't run during build
 - **Ingestion**: DISABLED (all schedulers commented out in `server/index.ts`). Code preserved for re-enabling. Was: bulk ingestion (150+ disease queries), auto-ingest every 10 min, outbreak ingest every 15 min, WHO ingest every 30 min.
-- **API payload optimisation**: `/api/cases` returns slim objects (no ontology, presentation, pearl, treatment, timeline, source metadata) — ~1.9 MB vs 5.6 MB full. Individual `/api/cases/:id` returns full case data.
+- **API payload optimisation**: gzip compression enabled via `compression` middleware. `/api/cases` returns full case data minus `ontology` (server-side only field). Wire payload: ~1.1 MB gzipped (down from 5.6 MB raw). Individual `/api/cases/:id` returns full case data including ontology.
 - **KV store**: `kv_store` table (key varchar PK, value text) for persistent state (bulkQueryIndex, etc.)
 
 ## PWA
