@@ -524,6 +524,7 @@ Return ONLY valid JSON, no markdown fences, no preamble:
     }
   ],
   "synthesis": {
+    "consensus": "2-3 sentence narrative summary of the panel's unified recommendation — what this case most likely is, the key next steps, and any caveats. Written as a senior attending would dictate.",
     "topDiagnoses": [{"diagnosis": "Full name", "confidence": 90, "supportedBy": ["Dr. Name"], "rationale": "2-3 sentences explaining why this is the leading diagnosis"}],
     "panelDisagreement": "Describe any meaningful disagreement between specialists and what it means clinically. If none, state consensus.",
     "pivot": "The single insight that would crack this case — written in senior consultant voice, 1 paragraph",
@@ -571,6 +572,7 @@ Rules:
       if (!Array.isArray(syn.topDiagnoses)) syn.topDiagnoses = [];
       if (!Array.isArray(syn.immediateActions)) syn.immediateActions = [];
       if (!Array.isArray(syn.redFlags)) syn.redFlags = [];
+      if (typeof syn.consensus !== "string") syn.consensus = "";
       if (typeof syn.panelDisagreement !== "string") syn.panelDisagreement = "";
       if (typeof syn.pivot !== "string") syn.pivot = "";
       for (const p of parsed.panel) {

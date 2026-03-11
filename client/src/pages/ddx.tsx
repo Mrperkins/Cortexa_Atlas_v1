@@ -53,6 +53,7 @@ interface SynthesisDx {
 }
 
 interface PanelSynthesis {
+  consensus?: string;
   topDiagnoses: SynthesisDx[];
   panelDisagreement: string;
   pivot: string;
@@ -289,6 +290,13 @@ function PanelResult({ result, loading, onOpenCase }: { result: PanelResultData 
           <Mono color="rgba(255,255,255,0.4)" size={9} spacing="0.12em">PANEL SYNTHESIS</Mono>
           <span style={{ marginLeft: "auto", fontFamily: G.mono, fontSize: 8, color: "rgba(255,255,255,0.2)" }}>{relevantPanelists.length}/{result.panel.length} SPECIALISTS</span>
         </div>
+
+        {syn.consensus && (
+          <div data-testid="panel-consensus" style={{ background: "rgba(10,124,110,0.12)", borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
+            <Mono color={G.teal} size={8} spacing="0.12em">CONSENSUS STATEMENT</Mono>
+            <div style={{ fontSize: 14, color: "#fff", lineHeight: 1.7, marginTop: 8, fontFamily: G.serif, fontStyle: "italic" }}>{syn.consensus}</div>
+          </div>
+        )}
 
         {syn.topDiagnoses?.map((dx, i) => {
           const color = i === 0 ? G.teal : i === 1 ? G.blue : i === 2 ? G.cyan : "rgba(255,255,255,0.3)";
@@ -607,6 +615,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [attachments, setAttachments] = useState<UploadedFile[]>([]);
   const [mode, setMode] = useState<"quick" | "panel">("quick");
+  const [showExamples, setShowExamples] = useState(false);
 
   const handleGenerate = async () => {
     if (!input.trim() || loading) return;
@@ -703,17 +712,26 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         <BulkUpload files={attachments} onChange={setAttachments} />
 
         <div style={{ marginBottom: 16 }}>
-          <Mono color={G.muted} size={7.5}>QUICK EXAMPLES</Mono>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
-            {EXAMPLE_PROMPTS.map((p, i) => (
-              <button key={i} data-testid={`button-example-${i}`} onClick={() => { setInput(p); setCharCount(p.length); }}
-                style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 8,
-                  padding: "8px 12px", textAlign: "left", color: G2.text2, fontFamily: G.sans, fontSize: 12,
-                  lineHeight: 1.5, cursor: "pointer" }}>
-                {p.length > 90 ? p.slice(0, 90) + "..." : p}
-              </button>
-            ))}
-          </div>
+          <button data-testid="button-toggle-examples" onClick={() => setShowExamples(!showExamples)}
+            style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", padding: "4px 0" }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={G.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+              style={{ transform: showExamples ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+            <Mono color={G.muted} size={7.5}>EXAMPLE PRESENTATIONS</Mono>
+          </button>
+          {showExamples && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8, animation: "fadeIn 0.2s ease" }}>
+              {EXAMPLE_PROMPTS.map((p, i) => (
+                <button key={i} data-testid={`button-example-${i}`} onClick={() => { setInput(p); setCharCount(p.length); }}
+                  style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 8,
+                    padding: "8px 12px", textAlign: "left", color: G2.text2, fontFamily: G.sans, fontSize: 12,
+                    lineHeight: 1.5, cursor: "pointer" }}>
+                  {p.length > 90 ? p.slice(0, 90) + "..." : p}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
