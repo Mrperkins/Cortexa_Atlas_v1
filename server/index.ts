@@ -5,6 +5,7 @@ import { ingestionState } from "./ingestion-state";
 import { storage } from "./storage";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { runStartupMigrations } from "./db";
 import type { Case, CaseStudy } from "@shared/schema";
 
 const app = express();
@@ -563,6 +564,7 @@ async function runWHOIngestion() {
 }
 
 (async () => {
+  await runStartupMigrations();
   await storage.seed();
   await registerRoutes(httpServer, app);
 
