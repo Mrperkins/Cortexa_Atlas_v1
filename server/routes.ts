@@ -482,6 +482,109 @@ Rules:
     }
   });
 
+  app.post("/api/ddx/panel-review", async (req, res) => {
+    try {
+      const { presentation } = req.body;
+      if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
+        return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
+      }
+
+      const systemPrompt = `You are the Syndex Multi-Disciplinary Panel — a team of eight senior specialist consultants independently reviewing a clinical case.
+
+Each specialist reviews the presentation through their own lens and produces an independent assessment. You then synthesise their findings into a unified panel recommendation.
+
+THE PANEL:
+1. Infectious Disease — Dr. Chen
+2. Neurology — Dr. Osei
+3. Rheumatology & Immunology — Dr. Patel
+4. Haematology — Dr. Nakamura
+5. Rare Disease & Undiagnosed — Dr. Mbeki
+6. Gastroenterology & Hepatology — Dr. Santos
+7. Endocrinology & Metabolism — Dr. Al-Rashid
+8. Emergency & Acute Medicine — Dr. Fischer
+
+INSTRUCTIONS:
+- Each specialist ONLY comments if the presentation is relevant to their field. Silent specialists return relevant: false with null fields.
+- Specialists may disagree. Disagreement is signal, not error — surface it explicitly.
+- Confidence scores reflect genuine specialty-weighted probability (0-100).
+- The synthesiser reconciles all inputs and flags where the panel diverges.
+- Be specific and clinical — name exact tests, not generic categories.
+- Write rationales as senior clinicians would speak — concise, precise, evidence-based.
+
+Return ONLY valid JSON, no markdown fences, no preamble:
+
+{
+  "panel": [
+    {
+      "specialist": "Dr. Name — Specialty",
+      "relevant": true,
+      "differential": [{"diagnosis": "Full diagnosis name", "confidence": 85, "rationale": "1-2 sentence clinical reasoning"}],
+      "keyQuestion": "The single most important question this specialist would ask",
+      "urgentTests": ["specific test with detail"]
+    }
+  ],
+  "synthesis": {
+    "topDiagnoses": [{"diagnosis": "Full name", "confidence": 90, "supportedBy": ["Dr. Name"], "rationale": "2-3 sentences explaining why this is the leading diagnosis"}],
+    "panelDisagreement": "Describe any meaningful disagreement between specialists and what it means clinically. If none, state consensus.",
+    "pivot": "The single insight that would crack this case — written in senior consultant voice, 1 paragraph",
+    "immediateActions": ["action in priority order"],
+    "redFlags": ["urgent feature if present"]
+  }
+}
+
+Rules:
+- All 8 specialists must appear in the panel array, even if irrelevant (set relevant: false, differential: null, keyQuestion: null, urgentTests: null)
+- Max 3 differentials per specialist
+- Max 5 top diagnoses in synthesis
+- Confidence should vary genuinely — do not cluster all scores around 80-90
+- panelDisagreement must be substantive if specialists genuinely differ
+- pivot should be the kind of insight that makes a room of senior clinicians nod`;
+
+      const reply = await callClaude(
+        [{ role: "user", content: `Clinical presentation for panel review:\n\n${presentation}` }],
+        systemPrompt,
+        4000,
+      );
+      const clean = reply.replace(/```json|```/g, "").trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(clean);
+      } catch {
+        let fixed = clean;
+        if (!fixed.endsWith("}")) {
+          const lastBrace = fixed.lastIndexOf("}");
+          if (lastBrace > 0) fixed = fixed.substring(0, lastBrace + 1);
+        }
+        const braces = (fixed.match(/\{/g) || []).length - (fixed.match(/\}/g) || []).length;
+        const brackets = (fixed.match(/\[/g) || []).length - (fixed.match(/\]/g) || []).length;
+        for (let i = 0; i < brackets; i++) fixed += "]";
+        for (let i = 0; i < braces; i++) fixed += "}";
+        parsed = JSON.parse(fixed);
+      }
+      if (!parsed.panel || !Array.isArray(parsed.panel)) {
+        parsed.panel = [];
+      }
+      if (!parsed.synthesis || typeof parsed.synthesis !== "object") {
+        parsed.synthesis = { topDiagnoses: [], panelDisagreement: "", pivot: "", immediateActions: [], redFlags: [] };
+      }
+      const syn = parsed.synthesis;
+      if (!Array.isArray(syn.topDiagnoses)) syn.topDiagnoses = [];
+      if (!Array.isArray(syn.immediateActions)) syn.immediateActions = [];
+      if (!Array.isArray(syn.redFlags)) syn.redFlags = [];
+      if (typeof syn.panelDisagreement !== "string") syn.panelDisagreement = "";
+      if (typeof syn.pivot !== "string") syn.pivot = "";
+      for (const p of parsed.panel) {
+        if (typeof p.relevant !== "boolean") p.relevant = !!p.differential;
+        if (p.differential && !Array.isArray(p.differential)) p.differential = null;
+        if (p.urgentTests && !Array.isArray(p.urgentTests)) p.urgentTests = null;
+      }
+      res.json(parsed);
+    } catch (e: any) {
+      console.error("Panel review error:", e);
+      res.status(500).json({ message: "Could not convene panel. Try again." });
+    }
+  });
+
   app.post("/api/pivot-suggestions", async (req, res) => {
     try {
       const { caseId, symptoms, diagnosis, pivot } = req.body;

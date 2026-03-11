@@ -31,6 +31,65 @@ interface DDxResultData {
   immediateActions?: string[];
 }
 
+interface PanelDx {
+  diagnosis: string;
+  confidence: number;
+  rationale: string;
+}
+
+interface PanelSpecialist {
+  specialist: string;
+  relevant: boolean;
+  differential: PanelDx[] | null;
+  keyQuestion: string | null;
+  urgentTests: string[] | null;
+}
+
+interface SynthesisDx {
+  diagnosis: string;
+  confidence: number;
+  supportedBy: string[];
+  rationale: string;
+}
+
+interface PanelSynthesis {
+  topDiagnoses: SynthesisDx[];
+  panelDisagreement: string;
+  pivot: string;
+  immediateActions: string[];
+  redFlags: string[];
+}
+
+interface PanelResultData {
+  panel: PanelSpecialist[];
+  synthesis: PanelSynthesis;
+}
+
+const SPEC_COLORS: Record<string, string> = {
+  "Infectious": "#0A7C6E",
+  "Neurology": "#1B4F8A",
+  "Rheumatology": "#2196A6",
+  "Haematology": "#C9943A",
+  "Rare": "#0A1628",
+  "Gastroenterology": "#8B6914",
+  "Endocrinology": "#6B8E23",
+  "Emergency": "#C0392B",
+};
+
+function getSpecColor(name: string): string {
+  for (const [key, color] of Object.entries(SPEC_COLORS)) {
+    if (name.includes(key)) return color;
+  }
+  return "#5A544C";
+}
+
+function getSpecInitials(name: string): string {
+  const match = name.match(/Dr\.\s+(\w)/);
+  const specMatch = name.match(/—\s*(\w)/);
+  if (match && specMatch) return (match[1] + specMatch[1]).toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+}
+
 function Mono({ children, size = 9, color = G.muted, spacing = "0.06em" }: { children: React.ReactNode; size?: number; color?: string; spacing?: string }) {
   return <span style={{ fontFamily: G.mono, fontSize: size, color, letterSpacing: spacing }}>{children}</span>;
 }
@@ -162,6 +221,235 @@ function DDxResult({ result, loading, onOpenCase }: { result: DDxResultData | nu
           <Mono color={G.muted} size={8}>Open a formal case review and connect with specialists globally.</Mono>
         </div>
         <button data-testid="button-open-case-from-ddx" onClick={onOpenCase} style={{ background: G.teal, border: "none", color: "#fff", borderRadius: 9, padding: "10px 16px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", whiteSpace: "nowrap", cursor: "pointer" }}>
+          OPEN CASE
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PanelResult({ result, loading, onOpenCase }: { result: PanelResultData | null; loading: boolean; onOpenCase: () => void }) {
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+
+  const toggle = (i: number) => {
+    setExpanded(prev => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+  };
+
+  if (loading) {
+    const panelNames = [
+      "Dr. Chen -- Infectious Disease",
+      "Dr. Osei -- Neurology",
+      "Dr. Patel -- Rheumatology",
+      "Dr. Nakamura -- Haematology",
+      "Dr. Mbeki -- Rare Disease",
+      "Dr. Santos -- Gastroenterology",
+      "Dr. Al-Rashid -- Endocrinology",
+      "Dr. Fischer -- Emergency Medicine",
+    ];
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "20px 0" }}>
+        <div style={{ background: G.navy, borderRadius: 12, padding: "16px", marginBottom: 4 }}>
+          <div style={{ height: 12, borderRadius: 4, background: "rgba(255,255,255,0.08)", marginBottom: 10, width: "70%" }} className="shimmer-line" />
+          <div style={{ height: 8, borderRadius: 4, background: "rgba(255,255,255,0.05)", width: "50%" }} className="shimmer-line" />
+        </div>
+        {panelNames.map((name, i) => (
+          <div key={i} style={{ background: "white", borderRadius: 10, padding: "12px 14px", borderLeft: `3px solid ${Object.values(SPEC_COLORS)[i] || G.muted}`, opacity: 1 - i * 0.06, animation: `fadeUp 0.3s ${i * 0.12}s ease both` }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ width: 28, height: 28, borderRadius: "50%", background: `${Object.values(SPEC_COLORS)[i] || G.muted}18`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ width: 8, height: 8, borderRadius: "50%", border: `2px solid ${Object.values(SPEC_COLORS)[i] || G.muted}`, borderTop: `2px solid transparent`, animation: "spin 0.8s linear infinite" }} />
+              </div>
+              <Mono color={G2.text2} size={8}>{name}</Mono>
+            </div>
+          </div>
+        ))}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 0" }}>
+          <Spinner />
+          <Mono color={G.teal} size={9}>Convening specialist panel...</Mono>
+        </div>
+      </div>
+    );
+  }
+
+  if (!result) return null;
+
+  const syn = result.synthesis;
+  const relevantPanelists = result.panel.filter(p => p.relevant);
+  const silentPanelists = result.panel.filter(p => !p.relevant);
+
+  return (
+    <div data-testid="panel-results" style={{ display: "flex", flexDirection: "column", gap: 14, animation: "fadeIn 0.4s ease" }}>
+      <div style={{ background: G.navy, borderRadius: 14, padding: "18px 16px", overflow: "hidden" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+          <LiveDot color={G.teal} size={5} />
+          <Mono color="rgba(255,255,255,0.4)" size={9} spacing="0.12em">PANEL SYNTHESIS</Mono>
+          <span style={{ marginLeft: "auto", fontFamily: G.mono, fontSize: 8, color: "rgba(255,255,255,0.2)" }}>{relevantPanelists.length}/{result.panel.length} SPECIALISTS</span>
+        </div>
+
+        {syn.topDiagnoses?.map((dx, i) => {
+          const color = i === 0 ? G.teal : i === 1 ? G.blue : i === 2 ? G.cyan : "rgba(255,255,255,0.3)";
+          return (
+            <div key={i} data-testid={`panel-dx-${i}`} style={{ background: "rgba(255,255,255,0.05)", borderLeft: `3px solid ${color}`, borderRadius: "0 10px 10px 0", padding: "12px 14px", marginBottom: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontFamily: G.serif, fontSize: 22, color, lineHeight: 1 }}>{dx.confidence}%</span>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: "#fff" }}>{dx.diagnosis}</div>
+                </div>
+                {i === 0 && <Tag color={G.teal}>CONSENSUS</Tag>}
+              </div>
+              <div style={{ height: 2, background: "rgba(255,255,255,0.06)", borderRadius: 1, marginBottom: 8 }}>
+                <div style={{ height: "100%", width: `${dx.confidence}%`, background: color, borderRadius: 1, transition: "width 0.8s ease" }} />
+              </div>
+              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", lineHeight: 1.6, marginBottom: 6 }}>{dx.rationale}</div>
+              <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                {dx.supportedBy?.map(s => (
+                  <span key={s} style={{ fontFamily: G.mono, fontSize: 7, color: "rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.06)", borderRadius: 4, padding: "2px 6px", letterSpacing: "0.06em" }}>{s}</span>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {syn.panelDisagreement && (
+        <div data-testid="panel-disagreement" style={{ background: `${G.gold}12`, border: `1px solid ${G.gold}30`, borderRadius: 12, padding: "13px 15px" }}>
+          <Label color={G.gold}>PANEL DISAGREEMENT</Label>
+          <div style={{ fontSize: 13, color: G.text, lineHeight: 1.65 }}>{syn.panelDisagreement}</div>
+        </div>
+      )}
+
+      {syn.pivot && (
+        <div data-testid="panel-pivot" style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, padding: "14px 16px" }}>
+          <Label color={G.muted}>WHAT WOULD CRACK THIS CASE</Label>
+          <div style={{ fontSize: 14, color: G.text, lineHeight: 1.7, fontStyle: "italic", fontFamily: G.serif }}>{syn.pivot}</div>
+        </div>
+      )}
+
+      {syn.redFlags && syn.redFlags.length > 0 && (
+        <div data-testid="panel-red-flags" style={{ background: "rgba(192,57,43,0.06)", border: "1px solid rgba(192,57,43,0.2)", borderRadius: 12, padding: "13px 15px" }}>
+          <Label color="#C0392B">RED FLAGS -- URGENT ATTENTION</Label>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {syn.redFlags.map((f, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#C0392B", marginTop: 5, flexShrink: 0 }} />
+                <span style={{ fontSize: 13, color: G.text, lineHeight: 1.55 }}>{f}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {syn.immediateActions && syn.immediateActions.length > 0 && (
+        <div data-testid="panel-actions" style={{ background: "rgba(10,124,110,0.08)", border: "1px solid rgba(10,124,110,0.18)", borderRadius: 12, padding: "13px 15px" }}>
+          <Label color={G.teal}>IMMEDIATE WORKUP</Label>
+          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            {syn.immediateActions.map((a, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                <span style={{ fontFamily: G.mono, fontSize: 9, color: G.teal, minWidth: 18, marginTop: 1 }}>{String(i + 1).padStart(2, "0")}</span>
+                <span style={{ fontSize: 13, color: G.text, lineHeight: 1.55 }}>{a}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <Label color={G2.text2}>SPECIALIST ASSESSMENTS</Label>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {relevantPanelists.map((p, i) => {
+            const color = getSpecColor(p.specialist);
+            const initials = getSpecInitials(p.specialist);
+            const isOpen = expanded.has(i);
+            return (
+              <div key={i} data-testid={`panel-specialist-${i}`}
+                style={{ background: "white", border: `1px solid ${G.border}`, borderLeft: `3px solid ${color}`, borderRadius: 12, overflow: "hidden", animation: `fadeUp 0.3s ${i * 0.06}s ease both` }}>
+                <div onClick={() => toggle(i)}
+                  style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", cursor: "pointer" }}>
+                  <div style={{ width: 32, height: 32, borderRadius: "50%", background: `${color}18`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 10, fontWeight: 700, color, flexShrink: 0 }}>
+                    {initials}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: G.text }}>{p.specialist}</div>
+                    {!isOpen && p.keyQuestion && (
+                      <div style={{ fontSize: 11, color: G2.text2, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.keyQuestion}</div>
+                    )}
+                  </div>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={G.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                    style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", flexShrink: 0 }}>
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </div>
+
+                {isOpen && (
+                  <div style={{ padding: "0 14px 14px", animation: "fadeIn 0.2s ease" }}>
+                    {p.keyQuestion && (
+                      <div style={{ background: `${color}08`, border: `1px solid ${color}18`, borderRadius: 8, padding: "9px 11px", marginBottom: 10 }}>
+                        <Mono color={color} size={7.5}>KEY QUESTION</Mono>
+                        <div style={{ fontSize: 12, color: G.text, lineHeight: 1.6, marginTop: 4, fontStyle: "italic" }}>{p.keyQuestion}</div>
+                      </div>
+                    )}
+
+                    {p.differential && p.differential.length > 0 && (
+                      <div style={{ marginBottom: 10 }}>
+                        <Mono color={G2.text2} size={7.5}>DIFFERENTIAL</Mono>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 6 }}>
+                          {p.differential.map((dx, j) => (
+                            <div key={j} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                              <span style={{ fontFamily: G.serif, fontSize: 16, color, lineHeight: 1, minWidth: 32 }}>{dx.confidence}%</span>
+                              <div>
+                                <div style={{ fontSize: 12, fontWeight: 700, color: G.text, marginBottom: 2 }}>{dx.diagnosis}</div>
+                                <div style={{ fontSize: 11, color: G2.text2, lineHeight: 1.55 }}>{dx.rationale}</div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {p.urgentTests && p.urgentTests.length > 0 && (
+                      <div>
+                        <Mono color={G2.text2} size={7.5}>URGENT TESTS</Mono>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 5 }}>
+                          {p.urgentTests.map((t, j) => (
+                            <div key={j} style={{ display: "flex", alignItems: "flex-start", gap: 7 }}>
+                              <span style={{ color, fontSize: 10, marginTop: 1 }}>&#9672;</span>
+                              <span style={{ fontSize: 12, color: G.text, lineHeight: 1.5 }}>{t}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {silentPanelists.length > 0 && (
+            <div style={{ background: G.warm, borderRadius: 10, padding: "10px 14px" }}>
+              <Mono color={G.muted} size={8}>NOT RELEVANT TO THIS CASE</Mono>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+                {silentPanelists.map((p, i) => (
+                  <span key={i} style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, background: "rgba(0,0,0,0.04)", borderRadius: 5, padding: "3px 8px", letterSpacing: "0.06em" }}>
+                    {p.specialist}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div style={{ background: G.warm, border: `1px solid ${G2.borderStrong}`, borderRadius: 12, padding: "13px 15px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: G.text, marginBottom: 3 }}>Submit for formal case review</div>
+          <Mono color={G.muted} size={8}>Connect with real specialists on the Syndex network.</Mono>
+        </div>
+        <button data-testid="button-open-case-from-panel" onClick={onOpenCase} style={{ background: G.teal, border: "none", color: "#fff", borderRadius: 9, padding: "10px 16px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", whiteSpace: "nowrap", cursor: "pointer" }}>
           OPEN CASE
         </button>
       </div>
@@ -313,26 +601,37 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DDxResultData | null>(null);
+  const [panelResult, setPanelResult] = useState<PanelResultData | null>(null);
   const [error, setError] = useState("");
   const [charCount, setCharCount] = useState(0);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [attachments, setAttachments] = useState<UploadedFile[]>([]);
+  const [mode, setMode] = useState<"quick" | "panel">("quick");
 
   const handleGenerate = async () => {
     if (!input.trim() || loading) return;
     setLoading(true);
     setResult(null);
+    setPanelResult(null);
     setError("");
     try {
-      const res = await apiRequest("POST", "/api/ddx/generate", { presentation: input });
-      const data = await res.json();
-      setResult(data);
+      if (mode === "panel") {
+        const res = await apiRequest("POST", "/api/ddx/panel-review", { presentation: input });
+        const data = await res.json();
+        setPanelResult(data);
+      } else {
+        const res = await apiRequest("POST", "/api/ddx/generate", { presentation: input });
+        const data = await res.json();
+        setResult(data);
+      }
     } catch (e: any) {
-      setError("Could not generate differential. Check your presentation and try again.");
+      setError(mode === "panel" ? "Could not convene panel. Check your presentation and try again." : "Could not generate differential. Check your presentation and try again.");
     } finally {
       setLoading(false);
     }
   };
+
+  const hasResult = result || panelResult;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
@@ -343,15 +642,35 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           <span style={{ marginLeft: "auto", fontFamily: G.mono, fontSize: 8, color: G.muted }}>Powered by Claude</span>
         </div>
         <div data-testid="text-ddx-description" style={{ fontFamily: G.sans, fontSize: 12, color: G2.text2, lineHeight: 1.6, marginBottom: 14 }}>
-          Paste a clinical presentation and receive an AI-ranked differential diagnosis with confidence scores, red flags, and recommended workup.
+          {mode === "panel"
+            ? "Submit a clinical case for review by eight virtual specialist consultants. Each provides an independent assessment, then a synthesis reconciles their findings."
+            : "Paste a clinical presentation and receive an AI-ranked differential diagnosis with confidence scores, red flags, and recommended workup."}
         </div>
 
-        {!result && !loading && (
+        <div data-testid="ddx-mode-toggle" style={{ display: "flex", background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: 3, marginBottom: 14 }}>
+          {([["quick", "QUICK DDx"], ["panel", "PANEL REVIEW"]] as const).map(([m, label]) => (
+            <button key={m} data-testid={`button-mode-${m}`}
+              onClick={() => { if (!loading) { setMode(m); setResult(null); setPanelResult(null); setError(""); } }}
+              style={{
+                flex: 1, padding: "8px 0", border: "none", borderRadius: 8, cursor: loading ? "not-allowed" : "pointer",
+                fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
+                background: mode === m ? (m === "panel" ? G.navy : G.teal) : "transparent",
+                color: mode === m ? "#fff" : G.muted,
+                transition: "all 0.2s ease",
+              }}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {!hasResult && !loading && (
           <div style={{ textAlign: "center", padding: "16px 20px 20px" }}>
             <div style={{ fontFamily: G.serif, fontSize: 22, fontStyle: "italic", color: G2.text2, marginBottom: 6 }}>
-              Describe the case below
+              {mode === "panel" ? "Present your case to the panel" : "Describe the case below"}
             </div>
-            <Mono color={G.muted} size={9}>The more clinical detail you provide, the more precise the differential.</Mono>
+            <Mono color={G.muted} size={9}>
+              {mode === "panel" ? "8 specialist consultants will independently review and synthesise their findings." : "The more clinical detail you provide, the more precise the differential."}
+            </Mono>
           </div>
         )}
 
@@ -369,11 +688,14 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 14px", borderTop: `1px solid ${G.border}` }}>
             <Mono color={G.muted} size={8}>{charCount} chars</Mono>
             <button data-testid="button-generate-ddx" onClick={handleGenerate} disabled={!input.trim() || loading}
-              style={{ display: "flex", alignItems: "center", gap: 8, background: !input.trim() ? "rgba(10,124,110,0.3)" : G.teal,
+              style={{ display: "flex", alignItems: "center", gap: 8,
+                background: !input.trim() ? (mode === "panel" ? "rgba(10,22,40,0.3)" : "rgba(10,124,110,0.3)") : (mode === "panel" ? G.navy : G.teal),
                 border: "none", color: "#fff", borderRadius: 8, padding: "9px 18px",
                 fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
                 opacity: !input.trim() ? 0.5 : 1, cursor: "pointer" }}>
-              {loading ? <><Spinner light /> GENERATING</> : "GENERATE DDx"}
+              {loading
+                ? <><Spinner light /> {mode === "panel" ? "CONVENING..." : "GENERATING"}</>
+                : (mode === "panel" ? "CONVENE PANEL" : "GENERATE DDx")}
             </button>
           </div>
         </div>
@@ -401,7 +723,10 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
             <Mono color="#C0392B" size={9}>{error}</Mono>
           </div>
         )}
-        <DDxResult result={result} loading={loading} onOpenCase={onOpenCase} />
+        {mode === "panel"
+          ? <PanelResult result={panelResult} loading={loading} onOpenCase={onOpenCase} />
+          : <DDxResult result={result} loading={loading} onOpenCase={onOpenCase} />
+        }
       </div>
     </div>
   );
