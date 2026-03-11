@@ -8,6 +8,31 @@ export interface CaseTimeline {
   done: boolean;
 }
 
+export interface CaseOntology {
+  dx_type: "COMMON" | "UNCOMMON" | "RARE" | "ULTRA_RARE" | "UNDIAGNOSED" | "WORKING";
+  disease_category: string[];
+  icd10_code: string | null;
+  icd11_code: string | null;
+  orphanet_id: string | null;
+  omim_id: string | null;
+  snomed_ct_concept: string | null;
+  confidence_level: "CONFIRMED" | "PROBABLE" | "POSSIBLE" | "WORKING" | "EXCLUDED";
+  confidence_score: number;
+  diagnostic_odyssey_duration_days: number | null;
+  clinicians_seen_prior: number | null;
+  misdiagnoses_prior: string[];
+  rare_disease_triggers: string[];
+  age_range: string | null;
+  biological_sex: string | null;
+  illness_duration_category: "ACUTE" | "SUBACUTE" | "CHRONIC" | "RELAPSING_REMITTING" | "PROGRESSIVE" | null;
+  trajectory: "IMPROVING" | "STABLE" | "DETERIORATING" | "FLUCTUATING" | "RESOLVED" | "DECEASED" | "UNKNOWN" | null;
+  key_symptom_clusters: string[];
+  key_labs_flags: string[];
+  teaching_case_flag: boolean;
+  data_quality_score: number;
+  enriched_at: string;
+}
+
 export interface Differential {
   num: string;
   name: string;
@@ -45,6 +70,7 @@ export const casesTable = pgTable("cases", {
   sourceAuthors: text("source_authors"),
   sourceJournal: text("source_journal"),
   sourcePubDate: text("source_pub_date"),
+  ontology: jsonb("ontology").$type<CaseOntology>(),
 });
 
 export const alertsTable = pgTable("alerts", {
@@ -163,6 +189,7 @@ export interface Case {
   sourceAuthors?: string;
   sourceJournal?: string;
   sourcePubDate?: string;
+  ontology?: CaseOntology | null;
 }
 
 export interface Alert {

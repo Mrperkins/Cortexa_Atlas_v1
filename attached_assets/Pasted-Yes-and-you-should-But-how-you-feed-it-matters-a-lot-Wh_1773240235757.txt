@@ -1,0 +1,15 @@
+Yes — and you should. But how you feed it matters a lot.
+What this document can do inside the app
+The ontology schema is essentially a system prompt for your entire platform. If Replit’s AI (or any LLM you’re calling) has access to it, every feature — DDx generation, case matching, specialist panel, rare disease triggers — operates with a shared understanding of what objects exist, how they relate, and what the rules are. Without it, you’re prompting blind.
+Three ways to feed it, ranked by sophistication
+Option 1 — Paste as system prompt context (do this now)
+Summarise the key sections into a structured system prompt that you prepend to every Claude API call. Not the full document — the schema skeleton: object types, field names, link types, rare disease triggers, specialist panel personas. Maybe 2,000–3,000 tokens. Fast, free, works today.
+Option 2 — Store as a retrievable knowledge base (do this properly)
+Chunk the document into sections, embed each chunk, store in pgvector. When a clinician submits a case, retrieve the relevant ontology sections and inject them into the prompt dynamically. This way you’re not burning tokens on the full schema for every call — only what’s relevant. This is RAG applied to your own architecture document.
+Option 3 — Implement the schema directly as database structure (the real goal)
+The document isn’t just context for the AI — it’s the actual database schema. Every table, every field, every link type described in the document should become a real PostgreSQL table or pgvector collection. The AI doesn’t read the schema document at runtime — it writes to and reads from the actual ontology. The document becomes the spec, not the runtime.
+
+My recommendation for right now:
+Do Option 1 today — extract the core schema into a condensed system prompt and wire it into every Atlas API call. This immediately improves DDx quality and case matching coherence with zero infrastructure work.
+Then do Option 3 as your primary build milestone — implement the schema as actual database architecture. That’s what turns this from a smart chatbot into the Palantir-equivalent you described.
+Want me to generate the condensed system prompt version now, and separately a PostgreSQL migration file that implements the full schema as real tables?​​​​​​​​​​​​​​​​

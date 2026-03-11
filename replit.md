@@ -80,6 +80,10 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 | POST | `/api/sourcer/import` | Import extracted cases into PostgreSQL (max 50 per batch) |
 | GET | `/api/stats/aggregate` | Platform aggregate stats (totalCases, countries, specialties, journals, sources, resolved, open) |
 | GET | `/api/stats/ingestion` | Live ingestion progress (caseCount, target, status, progress %, queryIndex) |
+| POST | `/api/ontology/enrich-all` | Batch-process all unenriched cases through Cortexia Atlas ontology schema via Claude (batches of 3, 1.5s delay) |
+| GET | `/api/ontology/status` | Current enrichment progress (processed, total, errors, running) |
+| GET | `/api/ontology/stats` | Ontology statistics (dx_type breakdown, disease categories, rare/ultra-rare counts, teaching cases, avg scores) |
+| POST | `/api/ontology/reset` | Clear all ontology data from cases (admin utility) |
 
 ## Key Files
 - `shared/schema.ts` — Types and Zod schemas (Case, Alert, CaseStudy, Clinician, etc.)
@@ -118,6 +122,12 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - **Icons**: icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png (generated from favicon via sharp)
 - **Install prompt**: Dashboard shows branded install banner when `beforeinstallprompt` fires; dismissable with localStorage persistence
 - **Registration**: Service worker registered in `client/src/main.tsx` on window load
+
+## Cortexia Atlas Clinical Ontology
+- **Schema**: `CaseOntology` interface in `shared/schema.ts` — JSONB column `ontology` on cases table
+- **Fields**: dx_type (COMMON/UNCOMMON/RARE/ULTRA_RARE), disease_category array, icd10_code, icd11_code, orphanet_id, omim_id, snomed_ct_concept, confidence_level + score, diagnostic_odyssey_duration_days, clinicians_seen_prior, misdiagnoses_prior, rare_disease_triggers, age_range, biological_sex, illness_duration_category, trajectory, key_symptom_clusters, key_labs_flags, teaching_case_flag, data_quality_score, enriched_at
+- **Enrichment**: POST `/api/ontology/enrich-all` processes cases through Claude with condensed ontology system prompt, normalizes nested/flat response formats
+- **DDx/Panel integration**: Ontology context injected into DDx generator and MDT panel review system prompts (rare disease triggers, disease categories, minority signal policy)
 
 ## Dependencies
 - `@anthropic-ai/sdk` — Claude AI

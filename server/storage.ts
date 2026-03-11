@@ -193,6 +193,7 @@ function caseRowToCase(row: typeof casesTable.$inferSelect): Case {
     sourceAuthors: row.sourceAuthors ?? undefined,
     sourceJournal: row.sourceJournal ?? undefined,
     sourcePubDate: row.sourcePubDate ?? undefined,
+    ontology: (row as any).ontology ?? null,
   };
 }
 
@@ -387,6 +388,7 @@ export class DatabaseStorage implements IStorage {
     if (updates.aiNote !== undefined) updateVals.aiNote = updates.aiNote;
     if (updates.experts !== undefined) updateVals.experts = updates.experts;
     if (updates.timeline !== undefined) updateVals.timeline = updates.timeline;
+    if ((updates as any).ontology !== undefined) updateVals.ontology = (updates as any).ontology;
 
     if (Object.keys(updateVals).length > 0) {
       await db.update(casesTable).set(updateVals).where(eq(casesTable.id, id));

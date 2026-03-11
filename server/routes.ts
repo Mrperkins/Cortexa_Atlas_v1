@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema, profileUpdateSchema } from "@shared/schema";
-import type { Case, CaseStudy } from "@shared/schema";
+import type { Case, CaseStudy, CaseOntology } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateCaseAlerts } from "./matching";
 import { sseClients, broadcastEvent } from "./sse";
@@ -147,8 +147,8 @@ export async function callClaude(messages: { role: "user" | "assistant"; content
     system,
     messages,
   });
-  const block = response.content[0];
-  if (block.type === "text") return block.text;
+  const block = response.content?.[0];
+  if (block && block.type === "text") return block.text;
   return "";
 }
 
@@ -270,6 +270,13 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       broadcastEvent("case:new", { id: newId });
       res.json({ id: newId, case: newCase });
+
+      enrichCaseOntology(newCase as Case).then(async (ontology) => {
+        if (ontology) {
+          await storage.updateCase(newId, { ontology } as any);
+          console.log(`[ontology] Auto-enriched submitted case ${newId}`);
+        }
+      }).catch(err => console.error(`[ontology] Auto-enrich error for ${newId}:`, err.message?.slice(0, 150)));
     } catch (e: any) {
       res.status(400).json({ message: e.message });
     }
@@ -408,7 +415,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       const prompt = `Clinical case narrative: "${data.narrative}". Demographics: ${data.demographics || data.ageRange || "unknown"} ${data.sex || ""}. Return ONLY a JSON array of top 4 differentials: [{"diagnosis":"string","confidence":number (0-100),"basis":"string (max 12 words)","urgency":"high|medium|low","pivot":"string (key confirmatory test, max 10 words)"}]. No other text.`;
       const reply = await callClaude(
         [{ role: "user", content: prompt }],
-        "You are a clinical AI differential engine. Return only valid JSON arrays.",
+        "You are a clinical AI differential engine operating within the Cortexia Atlas ontology. Classify diagnoses by dx_type (COMMON/UNCOMMON/RARE/ULTRA_RARE). Check rare disease triggers: diagnostic odyssey >6mo, multi-system >=3 organs, unusual organism in sterile site, markedly elevated ferritin >10000. Return only valid JSON arrays.",
         800,
       );
       const clean = reply.replace(/```json|```/g, "").trim();
@@ -427,6 +434,12 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
       const systemPrompt = `You are a world-class clinical diagnostic AI for Cortexa, a global clinical intelligence platform used by specialist physicians.
+
+CORTEXIA ATLAS ONTOLOGY CONTEXT:
+You operate within the Cortexia Atlas clinical ontology. Key object types: ClinicalCase (CCX), Presentation (PRS), Diagnosis (DXO).
+Diagnosis classification: dx_type = COMMON | UNCOMMON | RARE | ULTRA_RARE. Disease categories: INFECTIOUS | AUTOIMMUNE | NEOPLASTIC | GENETIC | METABOLIC | NEUROLOGICAL | CARDIOVASCULAR | ENDOCRINE | HAEMATOLOGICAL | TOXICOLOGICAL | ENVIRONMENTAL | PSYCHIATRIC | MULTISYSTEM.
+Rare disease triggers to check: diagnostic odyssey >6mo, >3 clinicians seen without dx, multi-system >=3 organ systems, markedly elevated ferritin >10000, unusual organism in sterile site, unexplained lactic acidosis, family history pattern, episodic with normal interictal periods.
+Always consider rare and ultra-rare diagnoses when triggers are present. Disagreement and minority signals should be surfaced, not suppressed.
 
 When given a clinical presentation, generate a structured differential diagnosis in JSON format only. No preamble, no markdown fences, just valid JSON.
 
@@ -490,6 +503,12 @@ Rules:
       }
 
       const systemPrompt = `You are the Cortexa Multi-Disciplinary Panel — a team of eight senior specialist consultants independently reviewing a clinical case.
+
+CORTEXIA ATLAS ONTOLOGY CONTEXT:
+You operate within the Cortexia Atlas clinical ontology. Key object types: ClinicalCase (CCX), Presentation (PRS), Diagnosis (DXO).
+Diagnosis classification: dx_type = COMMON | UNCOMMON | RARE | ULTRA_RARE. Disease categories: INFECTIOUS | AUTOIMMUNE | NEOPLASTIC | GENETIC | METABOLIC | NEUROLOGICAL | CARDIOVASCULAR | ENDOCRINE | HAEMATOLOGICAL | TOXICOLOGICAL | ENVIRONMENTAL | PSYCHIATRIC | MULTISYSTEM.
+Rare disease triggers to check: diagnostic odyssey >6mo, >3 clinicians seen without dx, multi-system >=3 organ systems, markedly elevated ferritin >10000, unusual organism in sterile site, unexplained lactic acidosis, family history pattern, episodic with normal interictal periods.
+Always consider rare and ultra-rare diagnoses when triggers are present. Disagreement and minority signals should be surfaced, not suppressed. A diagnosis that only one specialist raises is a MINORITY_SIGNAL — it is surfaced prominently, never buried.
 
 Each specialist reviews the presentation through their own lens and produces an independent assessment. You then synthesise their findings into a unified panel recommendation.
 
@@ -813,6 +832,26 @@ Return ONLY this JSON structure (no markdown):
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       broadcastEvent("case:new", { count: imported.length });
       res.json({ imported, count: imported.length, totalCases: allCases.length, totalStudies: allStudies.length });
+
+      if (imported.length > 0 && !ontologyEnrichmentRunning) {
+        (async () => {
+          for (const caseId of imported) {
+            try {
+              const c = await storage.getCase(caseId);
+              if (c && !c.ontology) {
+                const ontology = await enrichCaseOntology(c);
+                if (ontology) {
+                  await storage.updateCase(c.id, { ontology } as any);
+                  console.log(`[ontology] Auto-enriched imported case ${c.id}`);
+                }
+              }
+            } catch (err: any) {
+              console.error(`[ontology] Auto-enrich error for ${caseId}:`, err.message?.slice(0, 150));
+            }
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+        })();
+      }
     } catch (e: any) {
       console.error("Import error:", e);
       res.status(500).json({ message: "Import error", error: e.message });
@@ -971,5 +1010,274 @@ Return ONLY this JSON structure (no markdown):
       console.error("Bulk pull error:", e);
       res.status(500).json({ message: "Bulk pull error" });
     }
+  });
+
+  const ONTOLOGY_ENRICHMENT_PROMPT = `You are the Cortexia Atlas Clinical Ontology Indexer. Your role is to analyze a clinical case and extract structured ontology metadata according to the Cortexia Atlas schema.
+
+OBJECT MODEL:
+The Cortexia Atlas indexes every clinical case into semantic objects: ClinicalCase (CCX), Presentation (PRS), Diagnosis (DXO). You are extracting the DXO and PRS metadata for archival indexing.
+
+DIAGNOSIS OBJECT FIELDS:
+- dx_type: COMMON | UNCOMMON | RARE | ULTRA_RARE | UNDIAGNOSED | WORKING
+  Use RARE for conditions with prevalence <1/2000. ULTRA_RARE for <1/100,000. UNCOMMON for conditions that most generalists see <5 times in a career.
+- disease_category: Array from [INFECTIOUS, AUTOIMMUNE, NEOPLASTIC, GENETIC, METABOLIC, NEUROLOGICAL, CARDIOVASCULAR, ENDOCRINE, HAEMATOLOGICAL, TOXICOLOGICAL, ENVIRONMENTAL, PSYCHIATRIC, MULTISYSTEM, OTHER]
+- icd10_code: ICD-10-CM code (e.g. "E83.01" for Wilson disease). Use the most specific code available.
+- icd11_code: ICD-11 code if known, else null
+- orphanet_id: Orphanet identifier for rare/ultra-rare diseases (e.g. "ORPHA:905"). null if not rare.
+- omim_id: OMIM number for genetic conditions (e.g. "277900"). null if not genetic.
+- snomed_ct_concept: SNOMED CT concept name (not code) for the diagnosis
+- confidence_level: CONFIRMED | PROBABLE | POSSIBLE | WORKING | EXCLUDED
+- confidence_score: Float 0.0-1.0 based on evidence strength in the case
+
+CASE TEMPORAL FIELDS:
+- diagnostic_odyssey_duration_days: Days from first symptom to diagnosis. null if unknown.
+- clinicians_seen_prior: Number of clinicians consulted before diagnosis. null if unknown.
+- illness_duration_category: ACUTE (<14d) | SUBACUTE (14-90d) | CHRONIC (>90d) | RELAPSING_REMITTING | PROGRESSIVE
+- trajectory: IMPROVING | STABLE | DETERIORATING | FLUCTUATING | RESOLVED | DECEASED | UNKNOWN
+
+PATIENT CONTEXT:
+- age_range: NEONATE | INFANT | TODDLER | CHILD | ADOLESCENT | YOUNG_ADULT | ADULT | OLDER_ADULT | ELDERLY. null if unknown.
+- biological_sex: MALE | FEMALE | NOT_RECORDED. null if unknown.
+
+RARE DISEASE TRIGGERS (check ALL that apply):
+- DIAGNOSTIC_ODYSSEY_>6MO: Diagnosis took >6 months
+- MULTIPLE_CLINICIANS_>3: >3 clinicians seen without diagnosis
+- MULTI_SYSTEM_>=3: 3+ unrelated organ systems involved
+- NOVEL_PRESENTATION: Atypical presentation for the diagnosis
+- FAMILY_HISTORY_PATTERN: Hereditary pattern evident
+- EPISODIC_WITH_NORMAL_INTERICTAL: Recurrent episodes with normal intervals
+- MARKEDLY_ELEVATED_FERRITIN: Ferritin >10,000
+- UNUSUAL_ORGANISM_STERILE_SITE: Opportunistic infection
+- UNEXPLAINED_LACTIC_ACIDOSIS: Lactate >5 without clear cause
+Return empty array if none apply.
+
+CLINICAL SIGNAL FIELDS:
+- key_symptom_clusters: Array of the 3-5 most diagnostically significant symptom groupings (e.g. ["ascending weakness + areflexia", "albuminocytologic dissociation"])
+- key_labs_flags: Array of significant lab/investigation flags (e.g. ["PANCYTOPAENIA", "ANION_GAP", "ANA_POSITIVE_SPECKLED"])
+- misdiagnoses_prior: Array of diagnoses previously assigned then excluded. Empty array if none mentioned.
+
+META:
+- teaching_case_flag: true if the case demonstrates a classic diagnostic pivot, rare disease recognition, or important clinical pearl
+- data_quality_score: Float 0.0-1.0 assessing completeness of clinical information in the source case
+
+CRITICAL RULES:
+1. Return ONLY valid JSON - no markdown, no preamble
+2. Use null for genuinely unknown fields - never fabricate
+3. Be precise with ICD-10 codes - use the most specific code
+4. For orphanet_id, only populate for diseases actually in Orphanet
+5. teaching_case_flag should be true for ~30% of cases - those with clear diagnostic pivots or rare disease recognition
+6. data_quality_score reflects the SOURCE data quality, not your enrichment quality`;
+
+  async function enrichCaseOntology(c: Case): Promise<CaseOntology | null> {
+    try {
+      const caseContext = [
+        `Case ID: ${c.id}`,
+        `Location: ${c.loc}, ${c.country}`,
+        `Diagnosis: ${c.dx || "Unknown"}`,
+        `Symptoms: ${c.symptoms}`,
+        c.presentation ? `Presentation: ${c.presentation}` : null,
+        c.cracked ? `Diagnostic Pivot: ${c.cracked}` : null,
+        c.pearl ? `Clinical Pearl: ${c.pearl}` : null,
+        c.treatment ? `Treatment: ${c.treatment}` : null,
+        c.outcome ? `Outcome: ${c.outcome}` : null,
+        c.keyMarker ? `Key Marker: ${c.keyMarker}` : null,
+        c.tags?.length ? `Tags: ${c.tags.join(", ")}` : null,
+        c.differential?.length ? `Differential: ${c.differential.map(d => d.name).join(", ")}` : null,
+        c.resolved ? "Status: Resolved" : "Status: Open/Ongoing",
+      ].filter(Boolean).join("\n");
+
+      const result = await callClaude(
+        [{ role: "user", content: `Analyze this clinical case and extract the Cortexia Atlas ontology metadata:\n\n${caseContext}` }],
+        ONTOLOGY_ENRICHMENT_PROMPT,
+        1200
+      );
+
+      let cleaned = result.trim();
+      if (cleaned.startsWith("```")) {
+        cleaned = cleaned.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
+      }
+
+      const raw = JSON.parse(cleaned);
+      const dx = raw.dx || raw.diagnosis || {};
+      const prs = raw.prs || raw.presentation || raw.case_temporal || {};
+      const meta = raw.meta || {};
+      const patient = raw.patient_context || raw.patient || {};
+      const triggers = raw.rare_disease_triggers || raw.triggers || {};
+
+      const parsed: CaseOntology = {
+        dx_type: dx.dx_type || raw.dx_type || "COMMON",
+        disease_category: dx.disease_category || raw.disease_category || [],
+        icd10_code: dx.icd10_code || raw.icd10_code || null,
+        icd11_code: dx.icd11_code || raw.icd11_code || null,
+        orphanet_id: dx.orphanet_id || raw.orphanet_id || null,
+        omim_id: dx.omim_id || raw.omim_id || null,
+        snomed_ct_concept: dx.snomed_ct_concept || raw.snomed_ct_concept || null,
+        confidence_level: dx.confidence_level || raw.confidence_level || "PROBABLE",
+        confidence_score: typeof (dx.confidence_score ?? raw.confidence_score) === "number" ? (dx.confidence_score ?? raw.confidence_score) : 0.5,
+        diagnostic_odyssey_duration_days: prs.diagnostic_odyssey_duration_days ?? raw.diagnostic_odyssey_duration_days ?? null,
+        clinicians_seen_prior: prs.clinicians_seen_prior ?? raw.clinicians_seen_prior ?? null,
+        misdiagnoses_prior: prs.misdiagnoses_prior || raw.misdiagnoses_prior || [],
+        rare_disease_triggers: (Array.isArray(triggers) ? triggers : raw.rare_disease_triggers) || [],
+        age_range: patient.age_range || prs.age_range || raw.age_range || null,
+        biological_sex: patient.biological_sex || prs.biological_sex || raw.biological_sex || null,
+        illness_duration_category: prs.illness_duration_category || raw.illness_duration_category || null,
+        trajectory: prs.trajectory || raw.trajectory || null,
+        key_symptom_clusters: prs.key_symptom_clusters || raw.key_symptom_clusters || [],
+        key_labs_flags: prs.key_labs_flags || raw.key_labs_flags || [],
+        teaching_case_flag: meta.teaching_case_flag ?? raw.teaching_case_flag ?? false,
+        data_quality_score: typeof (meta.data_quality_score ?? raw.data_quality_score) === "number" ? (meta.data_quality_score ?? raw.data_quality_score) : 0.5,
+        enriched_at: new Date().toISOString(),
+      };
+
+      if (!Array.isArray(parsed.disease_category)) parsed.disease_category = parsed.disease_category ? [parsed.disease_category as any] : [];
+      if (!Array.isArray(parsed.misdiagnoses_prior)) parsed.misdiagnoses_prior = [];
+      if (!Array.isArray(parsed.rare_disease_triggers)) parsed.rare_disease_triggers = [];
+      if (!Array.isArray(parsed.key_symptom_clusters)) parsed.key_symptom_clusters = [];
+      if (!Array.isArray(parsed.key_labs_flags)) parsed.key_labs_flags = [];
+      parsed.confidence_score = Math.max(0, Math.min(1, parsed.confidence_score));
+      parsed.data_quality_score = Math.max(0, Math.min(1, parsed.data_quality_score));
+      const VALID_DX_TYPES = ["COMMON", "UNCOMMON", "RARE", "ULTRA_RARE", "UNDIAGNOSED", "WORKING"];
+      if (!VALID_DX_TYPES.includes(parsed.dx_type)) parsed.dx_type = "COMMON";
+      const VALID_CONF = ["CONFIRMED", "PROBABLE", "POSSIBLE", "WORKING", "EXCLUDED"];
+      if (!VALID_CONF.includes(parsed.confidence_level)) parsed.confidence_level = "PROBABLE";
+
+      return parsed;
+    } catch (err: any) {
+      console.error(`[ontology] Error enriching ${c.id}:`, err.message?.slice(0, 200));
+      return null;
+    }
+  }
+
+  let ontologyEnrichmentRunning = false;
+  let ontologyProgress = { processed: 0, total: 0, errors: 0, running: false };
+
+  app.get("/api/ontology/status", (_req, res) => {
+    res.json(ontologyProgress);
+  });
+
+  app.post("/api/ontology/enrich-all", async (_req, res) => {
+    if (ontologyEnrichmentRunning) {
+      return res.status(409).json({ message: "Enrichment already running", progress: ontologyProgress });
+    }
+
+    ontologyEnrichmentRunning = true;
+    let allCases: Case[];
+    try {
+      allCases = await storage.getCases();
+    } catch (err) {
+      ontologyEnrichmentRunning = false;
+      return res.status(500).json({ message: "Failed to load cases" });
+    }
+    const unenriched = allCases.filter(c => !c.ontology);
+    ontologyProgress = { processed: 0, total: unenriched.length, errors: 0, running: true };
+
+    res.json({ message: "Enrichment started", total: unenriched.length });
+
+    const BATCH_SIZE = 3;
+    const DELAY_MS = 1500;
+
+    (async () => { try {
+    let casesToProcess = unenriched;
+    let sweep = 0;
+    const failedIds = new Set<string>();
+    const MAX_SWEEPS = 3;
+    while (casesToProcess.length > 0) {
+      if (sweep > 0) {
+        console.log(`[ontology] Sweep ${sweep}: found ${casesToProcess.length} new unenriched cases`);
+        ontologyProgress.total += casesToProcess.length;
+      }
+      for (let i = 0; i < casesToProcess.length; i += BATCH_SIZE) {
+        const batch = casesToProcess.slice(i, i + BATCH_SIZE);
+        const promises = batch.map(async (c) => {
+          const ontology = await enrichCaseOntology(c);
+          if (ontology) {
+            await storage.updateCase(c.id, { ontology } as any);
+            ontologyProgress.processed++;
+            console.log(`[ontology] Enriched ${c.id} (${ontologyProgress.processed}/${ontologyProgress.total})`);
+          } else {
+            failedIds.add(c.id);
+            ontologyProgress.errors++;
+            ontologyProgress.processed++;
+          }
+        });
+
+        await Promise.all(promises);
+
+        if (i + BATCH_SIZE < casesToProcess.length) {
+          await new Promise(resolve => setTimeout(resolve, DELAY_MS));
+        }
+
+        if (ontologyProgress.processed % 50 === 0 || ontologyProgress.processed === ontologyProgress.total) {
+          broadcastEvent({ type: "ontology_progress", data: ontologyProgress });
+        }
+      }
+      sweep++;
+      if (sweep > MAX_SWEEPS) {
+        console.log(`[ontology] Max sweeps (${MAX_SWEEPS}) reached. Stopping.`);
+        break;
+      }
+      const freshCases = await storage.getCases();
+      casesToProcess = freshCases.filter(c => !c.ontology && !failedIds.has(c.id));
+    }
+
+    } catch (outerErr: any) {
+      console.error("[ontology] Fatal enrichment error:", outerErr.message);
+    } finally {
+      ontologyEnrichmentRunning = false;
+      ontologyProgress.running = false;
+      console.log(`[ontology] Enrichment complete: ${ontologyProgress.processed - ontologyProgress.errors} succeeded, ${ontologyProgress.errors} errors`);
+      broadcastEvent({ type: "ontology_complete", data: ontologyProgress });
+    }
+    })();
+  });
+
+  app.post("/api/ontology/reset", async (_req, res) => {
+    const allCases = await storage.getCases();
+    const enriched = allCases.filter(c => c.ontology);
+    let cleared = 0;
+    for (const c of enriched) {
+      await storage.updateCase(c.id, { ontology: null } as any);
+      cleared++;
+    }
+    res.json({ cleared });
+  });
+
+  app.get("/api/ontology/stats", async (_req, res) => {
+    const allCases = await storage.getCases();
+    const enriched = allCases.filter(c => c.ontology);
+    const stats = {
+      total: allCases.length,
+      enriched: enriched.length,
+      unenriched: allCases.length - enriched.length,
+      dx_type_breakdown: {} as Record<string, number>,
+      disease_category_breakdown: {} as Record<string, number>,
+      rare_count: 0,
+      ultra_rare_count: 0,
+      teaching_cases: 0,
+      avg_quality_score: 0,
+      avg_confidence_score: 0,
+    };
+
+    let totalQuality = 0;
+    let totalConf = 0;
+    for (const c of enriched) {
+      const o = c.ontology!;
+      stats.dx_type_breakdown[o.dx_type] = (stats.dx_type_breakdown[o.dx_type] || 0) + 1;
+      for (const cat of o.disease_category) {
+        stats.disease_category_breakdown[cat] = (stats.disease_category_breakdown[cat] || 0) + 1;
+      }
+      if (o.dx_type === "RARE") stats.rare_count++;
+      if (o.dx_type === "ULTRA_RARE") stats.ultra_rare_count++;
+      if (o.teaching_case_flag) stats.teaching_cases++;
+      totalQuality += o.data_quality_score;
+      totalConf += o.confidence_score;
+    }
+
+    if (enriched.length > 0) {
+      stats.avg_quality_score = Math.round((totalQuality / enriched.length) * 100) / 100;
+      stats.avg_confidence_score = Math.round((totalConf / enriched.length) * 100) / 100;
+    }
+
+    res.json(stats);
   });
 }
