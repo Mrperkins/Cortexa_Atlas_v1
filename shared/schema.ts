@@ -205,6 +205,20 @@ export interface Alert {
   matchedCaseId?: string;
 }
 
+export interface CaseSummary {
+  id: string;
+  flag: string;
+  loc: string;
+  symptoms: string;
+  resolved: boolean;
+  dx: string | null;
+}
+
+export interface AlertWithCases extends Alert {
+  sourceCase?: CaseSummary;
+  matchedCase?: CaseSummary;
+}
+
 export interface CaseStudy {
   id: string;
   flag: string;

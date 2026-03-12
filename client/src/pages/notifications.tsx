@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import { ChevronRight, Eye, Snowflake, GitMerge, Trophy, BookOpen, CheckCircle, ArrowRight } from "lucide-react";
-import type { Alert, Case } from "@shared/schema";
+import type { AlertWithCases, CaseSummary } from "@shared/schema";
 
-function CaseMiniCard({ c, label, labelColor }: { c: Case; label: string; labelColor: string }) {
+function CaseMiniCard({ c, label, labelColor }: { c: CaseSummary; label: string; labelColor: string }) {
   return (
     <div data-testid={`case-mini-${c.id}`} style={{
       flex: 1, minWidth: 0, padding: "10px 12px",
@@ -47,14 +47,10 @@ function CaseMiniCard({ c, label, labelColor }: { c: Case; label: string; labelC
 
 function MatchAlertCard({
   alert,
-  sourceCase,
-  matchedCase,
   onClick,
   delay = 0,
 }: {
-  alert: Alert;
-  sourceCase: Case | undefined;
-  matchedCase: Case | undefined;
+  alert: AlertWithCases;
   onClick?: () => void;
   delay?: number;
 }) {
@@ -140,17 +136,17 @@ function MatchAlertCard({
       )}
 
       <div style={{ padding: "10px 14px" }}>
-        {sourceCase && matchedCase ? (
+        {alert.sourceCase && alert.matchedCase ? (
           <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-            <CaseMiniCard c={sourceCase} label="SOURCE CASE" labelColor={typeLabelColor} />
+            <CaseMiniCard c={alert.sourceCase} label="SOURCE CASE" labelColor={typeLabelColor} />
             <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
               <ArrowRight size={14} color={typeLabelColor} />
             </div>
-            <CaseMiniCard c={matchedCase} label="MATCHED CASE" labelColor={typeLabelColor} />
+            <CaseMiniCard c={alert.matchedCase} label="MATCHED CASE" labelColor={typeLabelColor} />
           </div>
-        ) : sourceCase ? (
+        ) : alert.sourceCase ? (
           <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-            <CaseMiniCard c={sourceCase} label="SOURCE CASE" labelColor={typeLabelColor} />
+            <CaseMiniCard c={alert.sourceCase} label="SOURCE CASE" labelColor={typeLabelColor} />
             <div style={{
               flex: 1, minWidth: 0, padding: "10px 12px",
               background: `${typeLabelColor}08`, border: `1px dashed ${typeLabelColor}30`, borderRadius: 8,
@@ -181,14 +177,14 @@ function MatchAlertCard({
 
 export default function Notifications() {
   const [, navigate] = useLocation();
-  const { data: alerts = [] } = useQuery<Alert[]>({ queryKey: ["/api/alerts"] });
-  const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
+  const { data: alerts = [] } = useQuery<AlertWithCases[]>({ queryKey: ["/api/alerts"] });
+  const { data: recentCases = [] } = useQuery<any[]>({ queryKey: ["/api/cases/recent"], queryFn: () => fetch("/api/cases/recent?limit=10").then(r => r.json()) });
 
   const activityNotifs = useMemo(() => {
       const items: { id: string; type: string; typeLabel: string; typeLabelColor: string; title: string; subtitle: string; subtitleColor: string; ago: string; bg: string; icon: React.ReactNode; borderColor: string }[] = [];
 
-      const resolvedCases = cases.filter(c => c.resolved && c.dx).slice(0, 3);
-      resolvedCases.forEach((c, i) => {
+      const resolvedCases = recentCases.filter((c: any) => c.resolved && c.dx).slice(0, 3);
+      resolvedCases.forEach((c: any) => {
         items.push({
           id: `N-out-${c.id}`,
           type: "outcome",
@@ -204,8 +200,8 @@ export default function Notifications() {
         });
       });
 
-      const recentImports = cases.filter(c => c.source).slice(0, 3);
-      recentImports.forEach(c => {
+      const recentImports = recentCases.filter((c: any) => c.source).slice(0, 3);
+      recentImports.forEach((c: any) => {
         items.push({
           id: `N-imp-${c.id}`,
           type: "study",
@@ -239,7 +235,7 @@ export default function Notifications() {
       });
 
       return items.slice(0, 8);
-    }, [cases, alerts]);
+    }, [recentCases, alerts]);
 
   return (
     <div style={{ flex: 1, overflowY: "auto", paddingBottom: 80, background: G.bg }}>
@@ -259,22 +255,14 @@ export default function Notifications() {
         <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 10 }}>
           CASE-TO-CASE MATCHES
         </div>
-        {alerts.map((a, i) => {
-          const sourceCase = cases.find(c => c.id === a.caseId);
-          const matchedCase = a.matchedCaseId ? cases.find(c => c.id === a.matchedCaseId) : undefined;
-          return (
-            <MatchAlertCard
-              key={a.id}
-              alert={a}
-              sourceCase={sourceCase}
-              matchedCase={matchedCase}
-              delay={i * 0.06}
-              onClick={() => {
-                if (sourceCase) navigate(`/case/${sourceCase.id}`);
-              }}
-            />
-          );
-        })}
+        {alerts.map((a, i) => (
+          <MatchAlertCard
+            key={a.id}
+            alert={a}
+            delay={i * 0.06}
+            onClick={() => navigate(`/case/${a.caseId}`)}
+          />
+        ))}
 
         <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 10, marginTop: 18 }}>
           ACTIVITY

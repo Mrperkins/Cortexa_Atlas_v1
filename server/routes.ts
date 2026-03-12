@@ -228,9 +228,26 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   });
 
   app.get("/api/cases", async (req, res) => {
-    const cases = await storage.getCases();
-    const result = cases.map(({ ontology, ...rest }) => rest);
+    const page = Math.max(1, parseInt(req.query.page as string) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 30));
+    const search = (req.query.search as string) || undefined;
+    const status = (req.query.status as string) || undefined;
+    const region = (req.query.region as string) || undefined;
+    const result = await storage.getCasesPaginated({ page, limit, search, status, region });
     res.json(result);
+  });
+
+  app.get("/api/cases/map", async (_req, res) => {
+    res.json(await storage.getCasesForMap());
+  });
+
+  app.get("/api/cases/ticker", async (_req, res) => {
+    res.json(await storage.getCasesForTicker(15));
+  });
+
+  app.get("/api/cases/recent", async (req, res) => {
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit as string) || 20));
+    res.json(await storage.getRecentCases(limit));
   });
 
   app.get("/api/cases/:id", async (req, res) => {
@@ -285,7 +302,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   });
 
   app.get("/api/alerts", async (_req, res) => {
-    res.json(await storage.getAlerts());
+    res.json(await storage.getAlertsWithCases());
   });
 
   let outbreakCache: { data: any[]; timestamp: number } = { data: [], timestamp: 0 };

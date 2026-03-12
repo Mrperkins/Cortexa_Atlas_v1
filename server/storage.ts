@@ -1,7 +1,7 @@
-import type { Case, Alert, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown } from "@shared/schema";
+import type { Case, Alert, AlertWithCases, CaseSummary, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown } from "@shared/schema";
 import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable, kvTable } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql, ilike, and, count as drizzleCount } from "drizzle-orm";
 
 const SEED_CASES: Case[] = [
   {
@@ -258,12 +258,57 @@ function vectorRowToVector(row: typeof trendingVectorsTable.$inferSelect): Trend
   };
 }
 
+export interface CaseListItem {
+  id: string;
+  flag: string;
+  loc: string;
+  country: string;
+  symptoms: string;
+  tags: string[];
+  resolved: boolean;
+  dx: string | null;
+  cracked: string | null;
+  crackedBy: string | null;
+  crackedBySpec: string | null;
+  diagnosisTime: string | null;
+  dxDate: string | null;
+  outcome: string | null;
+  source: string | null;
+  keyMarker: string | null;
+  aiNote: string | null;
+  differential: any[];
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
+export interface CaseMapMarker {
+  id: string;
+  flag: string;
+  loc: string;
+  country: string;
+  resolved: boolean;
+  dx: string | null;
+  symptoms: string;
+  crackedBy: string | null;
+  crackedBySpec: string | null;
+}
+
 export interface IStorage {
   getCases(): Promise<Case[]>;
   getCase(id: string): Promise<Case | undefined>;
+  getCasesPaginated(opts: { page: number; limit: number; search?: string; status?: string; region?: string }): Promise<PaginatedResult<CaseListItem>>;
+  getCasesForMap(): Promise<CaseMapMarker[]>;
+  getCasesForTicker(limit: number): Promise<CaseListItem[]>;
+  getRecentCases(limit: number): Promise<Omit<Case, 'ontology'>[]>;
   addCase(c: Case): Promise<Case>;
   updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined>;
   getAlerts(): Promise<Alert[]>;
+  getAlertsWithCases(): Promise<AlertWithCases[]>;
   getCaseStudies(): Promise<CaseStudy[]>;
   addCaseStudy(cs: CaseStudy): Promise<CaseStudy>;
   getSpecialists(): Promise<Clinician[]>;
@@ -346,6 +391,127 @@ export class DatabaseStorage implements IStorage {
     return rows.length > 0 ? caseRowToCase(rows[0]) : undefined;
   }
 
+  private rowToListItem(row: typeof casesTable.$inferSelect): CaseListItem {
+    return {
+      id: row.id,
+      flag: row.flag || "XX",
+      loc: row.loc || "Unknown",
+      country: row.country || "Unknown",
+      symptoms: row.symptoms || "",
+      tags: (row.tags as string[]) || [],
+      resolved: row.resolved ?? false,
+      dx: row.dx || null,
+      cracked: row.cracked || null,
+      crackedBy: row.crackedBy || null,
+      crackedBySpec: row.crackedBySpec || null,
+      diagnosisTime: row.diagnosisTime || null,
+      dxDate: row.dxDate || null,
+      outcome: row.outcome || null,
+      source: row.source || null,
+      keyMarker: row.keyMarker || null,
+      aiNote: row.aiNote || null,
+      differential: (row.differential as any[]) || [],
+    };
+  }
+
+  async getCasesPaginated(opts: { page: number; limit: number; search?: string; status?: string; region?: string }): Promise<PaginatedResult<CaseListItem>> {
+    const { page, limit, search, status, region } = opts;
+    const conditions: any[] = [];
+
+    if (status === "resolved") conditions.push(eq(casesTable.resolved, true));
+    if (status === "open") conditions.push(eq(casesTable.resolved, false));
+    if (search) {
+      conditions.push(sql`(
+        ${casesTable.id} ILIKE ${'%' + search + '%'} OR
+        ${casesTable.symptoms} ILIKE ${'%' + search + '%'} OR
+        ${casesTable.dx} ILIKE ${'%' + search + '%'} OR
+        ${casesTable.country} ILIKE ${'%' + search + '%'} OR
+        ${casesTable.loc} ILIKE ${'%' + search + '%'}
+      )`);
+    }
+    if (region && region !== "all") {
+      conditions.push(sql`${casesTable.country} ILIKE ${'%' + region + '%'}`);
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const [countResult] = await db
+      .select({ count: drizzleCount() })
+      .from(casesTable)
+      .where(whereClause);
+
+    const total = countResult?.count ?? 0;
+    const pages = Math.ceil(total / limit) || 1;
+    const offset = (page - 1) * limit;
+
+    const rows = await db
+      .select()
+      .from(casesTable)
+      .where(whereClause)
+      .orderBy(desc(casesTable.id))
+      .limit(limit)
+      .offset(offset);
+
+    return {
+      items: rows.map(r => this.rowToListItem(r)),
+      total,
+      page,
+      pages,
+    };
+  }
+
+  async getCasesForMap(): Promise<CaseMapMarker[]> {
+    const rows = await db
+      .select({
+        id: casesTable.id,
+        flag: casesTable.flag,
+        loc: casesTable.loc,
+        country: casesTable.country,
+        resolved: casesTable.resolved,
+        dx: casesTable.dx,
+        symptoms: casesTable.symptoms,
+        crackedBy: casesTable.crackedBy,
+        crackedBySpec: casesTable.crackedBySpec,
+      })
+      .from(casesTable)
+      .orderBy(desc(casesTable.id))
+      .limit(5000);
+
+    return rows.map(r => ({
+      id: r.id,
+      flag: r.flag || "XX",
+      loc: r.loc || "Unknown",
+      country: r.country || "Unknown",
+      resolved: r.resolved ?? false,
+      dx: r.dx || null,
+      symptoms: r.symptoms || "",
+      crackedBy: r.crackedBy || null,
+      crackedBySpec: r.crackedBySpec || null,
+    }));
+  }
+
+  async getCasesForTicker(limit: number): Promise<CaseListItem[]> {
+    const rows = await db
+      .select()
+      .from(casesTable)
+      .where(eq(casesTable.resolved, false))
+      .orderBy(desc(casesTable.id))
+      .limit(limit);
+    return rows.map(r => this.rowToListItem(r));
+  }
+
+  async getRecentCases(limit: number): Promise<Omit<Case, 'ontology'>[]> {
+    const rows = await db
+      .select()
+      .from(casesTable)
+      .orderBy(desc(casesTable.id))
+      .limit(limit);
+    return rows.map(r => {
+      const { ontology, ...rest } = r;
+      return rest;
+    });
+  }
+
   async addCase(c: Case): Promise<Case> {
     await db.insert(casesTable).values({
       id: c.id, flag: c.flag, loc: c.loc, country: c.country, symptoms: c.symptoms,
@@ -399,6 +565,44 @@ export class DatabaseStorage implements IStorage {
   async getAlerts(): Promise<Alert[]> {
     const rows = await db.select().from(alertsTable);
     return rows.map(alertRowToAlert);
+  }
+
+  async getAlertsWithCases(): Promise<AlertWithCases[]> {
+    const alerts = await this.getAlerts();
+    const caseIds = new Set<string>();
+    for (const a of alerts) {
+      caseIds.add(a.caseId);
+      if (a.matchedCaseId) caseIds.add(a.matchedCaseId);
+    }
+    const ids = [...caseIds];
+    if (ids.length === 0) return alerts;
+
+    const rows = await db.select({
+      id: casesTable.id,
+      flag: casesTable.flag,
+      loc: casesTable.loc,
+      symptoms: casesTable.symptoms,
+      resolved: casesTable.resolved,
+      dx: casesTable.dx,
+    }).from(casesTable).where(sql`${casesTable.id} = ANY(${ids})`);
+
+    const caseMap = new Map<string, CaseSummary>();
+    for (const r of rows) {
+      caseMap.set(r.id, {
+        id: r.id,
+        flag: r.flag || "XX",
+        loc: r.loc || "Unknown",
+        symptoms: r.symptoms || "",
+        resolved: r.resolved ?? false,
+        dx: r.dx,
+      });
+    }
+
+    return alerts.map(a => ({
+      ...a,
+      sourceCase: caseMap.get(a.caseId),
+      matchedCase: a.matchedCaseId ? caseMap.get(a.matchedCaseId) : undefined,
+    }));
   }
 
   async getCaseStudies(): Promise<CaseStudy[]> {
@@ -680,8 +884,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCaseCount(): Promise<number> {
-    const rows = await db.select({ id: casesTable.id }).from(casesTable);
-    return rows.length;
+    const [result] = await db.select({ count: drizzleCount() }).from(casesTable);
+    return result?.count ?? 0;
   }
 
   async getOutbreakClusters(): Promise<any[]> {
@@ -897,28 +1101,52 @@ export class DatabaseStorage implements IStorage {
     return outbreaks;
   }
 
-  async getAggregateStats(): Promise<{ totalCases: number; countries: number; specialties: number; journals: number; sources: number; resolved: number; open: number }> {
-    const cases = await this.getCases();
-    const countries = new Set(cases.map(c => c.country).filter(c => c && c !== "Unknown"));
-    const specialties = new Set<string>();
-    const journals = new Set<string>();
-    const sources = new Set<string>();
-    for (const c of cases) {
-      if (c.crackedBySpec) {
-        const spec = c.crackedBySpec.split(" -- ")[0].split(" \u00b7 ")[0].trim();
-        if (spec) specialties.add(spec);
-      }
-      if (c.sourceJournal) journals.add(c.sourceJournal);
-      if (c.source) sources.add(c.source);
-    }
+  async getAggregateStats(): Promise<{ totalCases: number; countries: number; specialties: number; journals: number; sources: number; resolved: number; open: number; avgDxTime: string; dxMeasured: number; matchCount: number; resolutionRate: number }> {
+    const [totals] = await db.select({
+      total: drizzleCount(),
+      resolved: sql<number>`COUNT(*) FILTER (WHERE ${casesTable.resolved} = true)`,
+    }).from(casesTable);
+
+    const [countryResult] = await db.select({
+      count: sql<number>`COUNT(DISTINCT ${casesTable.country}) FILTER (WHERE ${casesTable.country} IS NOT NULL AND ${casesTable.country} != 'Unknown')`,
+    }).from(casesTable);
+
+    const [specResult] = await db.select({
+      count: sql<number>`COUNT(DISTINCT SPLIT_PART(SPLIT_PART(${casesTable.crackedBySpec}, ' -- ', 1), ' · ', 1)) FILTER (WHERE ${casesTable.crackedBySpec} IS NOT NULL)`,
+    }).from(casesTable);
+
+    const [journalResult] = await db.select({
+      count: sql<number>`COUNT(DISTINCT ${casesTable.sourceJournal}) FILTER (WHERE ${casesTable.sourceJournal} IS NOT NULL)`,
+    }).from(casesTable);
+
+    const [sourceResult] = await db.select({
+      count: sql<number>`COUNT(DISTINCT ${casesTable.source}) FILTER (WHERE ${casesTable.source} IS NOT NULL)`,
+    }).from(casesTable);
+
+    const [dxTimeResult] = await db.select({
+      avg: sql<string>`COALESCE(ROUND(AVG(${casesTable.diagnosisTime}::numeric), 1)::text, '--')`,
+      measured: sql<number>`COUNT(*) FILTER (WHERE ${casesTable.diagnosisTime} IS NOT NULL AND ${casesTable.diagnosisTime} ~ '^[0-9.]+$')`,
+    }).from(casesTable).where(sql`${casesTable.resolved} = true`);
+
+    const [matchResult] = await db.select({
+      count: sql<number>`COUNT(*) FILTER (WHERE ${alertsTable.type} = 'match')`,
+    }).from(alertsTable);
+
+    const total = totals?.total ?? 0;
+    const resolved = Number(totals?.resolved ?? 0);
+
     return {
-      totalCases: cases.length,
-      countries: countries.size,
-      specialties: specialties.size,
-      journals: journals.size,
-      sources: sources.size,
-      resolved: cases.filter(c => c.resolved).length,
-      open: cases.filter(c => !c.resolved).length,
+      totalCases: total,
+      countries: Number(countryResult?.count ?? 0),
+      specialties: Number(specResult?.count ?? 0),
+      journals: Number(journalResult?.count ?? 0),
+      sources: Number(sourceResult?.count ?? 0),
+      resolved,
+      open: total - resolved,
+      avgDxTime: dxTimeResult?.avg || "--",
+      dxMeasured: Number(dxTimeResult?.measured ?? 0),
+      matchCount: Number(matchResult?.count ?? 0),
+      resolutionRate: total > 0 ? Math.round((resolved / total) * 100) : 0,
     };
   }
 }

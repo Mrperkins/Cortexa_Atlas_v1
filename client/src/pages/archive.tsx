@@ -1,24 +1,47 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import { Dot, Pill } from "@/components/syndex-ui";
 import type { Case } from "@shared/schema";
 
+interface PaginatedCases {
+  items: Case[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
 export default function Archive() {
   const [, navigate] = useLocation();
-  const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
   const [region, setRegion] = useState("ALL REGIONS");
+  const [page, setPage] = useState(1);
   const [hoveredRow, setHoveredRow] = useState<string | null>(null);
 
-  const filtered = cases.filter(c => {
-    const mf = filter === "ALL" || (filter === "RESOLVED" && c.resolved) || (filter === "OPEN" && !c.resolved);
-    const mr = region === "ALL REGIONS" || c.country === region;
-    const mq = !search || [c.symptoms, c.dx || "", c.id, c.loc].some(s => s.toLowerCase().includes(search.toLowerCase()));
-    return mf && mr && mq;
-  });
+  const debounceRef = useState<ReturnType<typeof setTimeout> | null>(null);
+  const handleSearch = useCallback((val: string) => {
+    setSearch(val);
+    if (debounceRef[0]) clearTimeout(debounceRef[0]);
+    debounceRef[0] = setTimeout(() => {
+      setDebouncedSearch(val);
+      setPage(1);
+    }, 300);
+  }, []);
+
+  const statusParam = filter === "RESOLVED" ? "resolved" : filter === "OPEN" ? "open" : "";
+  const regionParam = region === "ALL REGIONS" ? "" : region;
+
+  const queryStr = `/api/cases?page=${page}&limit=30${debouncedSearch ? `&search=${encodeURIComponent(debouncedSearch)}` : ""}${statusParam ? `&status=${statusParam}` : ""}${regionParam ? `&region=${encodeURIComponent(regionParam)}` : ""}`;
+
+  const { data } = useQuery<PaginatedCases>({ queryKey: ["/api/cases", page, debouncedSearch, filter, region] , queryFn: () => fetch(queryStr).then(r => r.json()) });
+  const { data: stats } = useQuery<{ totalCases: number; countries: number; resolved: number }>({ queryKey: ["/api/stats/aggregate"] });
+
+  const cases = data?.items || [];
+  const totalPages = data?.pages || 1;
+  const total = data?.total || 0;
 
   return (
     <div style={{ flex: 1, overflowY: "auto", paddingBottom: 80, background: G.bg }}>
@@ -34,7 +57,7 @@ export default function Archive() {
           </button>
         </div>
         <div data-testid="text-archive-stats" style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>
-          {cases.length.toLocaleString()} cases -- {new Set(cases.map(c => c.country)).size} countries -- {cases.length > 0 ? Math.round((cases.filter(c => c.resolved).length / cases.length) * 100) : 0}% resolution
+          {(stats?.totalCases || total).toLocaleString()} cases -- {stats?.countries || 0} countries -- {stats && stats.totalCases > 0 ? Math.round((stats.resolved / stats.totalCases) * 100) : 0}% resolution
         </div>
       </div>
 
@@ -44,7 +67,7 @@ export default function Archive() {
           <input
             data-testid="input-search-archive"
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => handleSearch(e.target.value)}
             placeholder="Search symptoms, region, diagnosis, ID…"
             style={{ border: "none", background: "none", flex: 1, fontSize: 13, color: G.text, outline: "none" }}
           />
@@ -53,7 +76,7 @@ export default function Archive() {
           <select
             data-testid="select-region"
             value={region}
-            onChange={e => setRegion(e.target.value)}
+            onChange={e => { setRegion(e.target.value); setPage(1); }}
             style={{ border: `1px solid ${G.border}`, borderRadius: 7, padding: "8px 10px", fontSize: 11, color: G.text, background: G.white, cursor: "pointer" }}
           >
             {["ALL REGIONS", "United Kingdom", "Singapore", "Egypt", "Nigeria", "Brazil", "Indonesia"].map(r => (
@@ -63,7 +86,7 @@ export default function Archive() {
           <select
             data-testid="select-status"
             value={filter}
-            onChange={e => setFilter(e.target.value)}
+            onChange={e => { setFilter(e.target.value); setPage(1); }}
             style={{ border: `1px solid ${G.border}`, borderRadius: 7, padding: "8px 10px", fontSize: 11, color: G.text, background: G.white, cursor: "pointer" }}
           >
             {["ALL", "RESOLVED", "OPEN"].map(f => (
@@ -76,7 +99,7 @@ export default function Archive() {
             <button
               key={f}
               data-testid={`button-filter-${f.toLowerCase()}`}
-              onClick={() => setFilter(f)}
+              onClick={() => { setFilter(f); setPage(1); }}
               style={{
                 background: filter === f ? G.navy : G.white,
                 color: filter === f ? G.white : G.muted,
@@ -102,7 +125,7 @@ export default function Archive() {
         ))}
       </div>
       <div style={{ margin: "0 18px", border: `1px solid ${G.border}`, borderTop: "none", borderRadius: "0 0 9px 9px", overflow: "hidden" }}>
-        {filtered.map((c, i) => (
+        {cases.map((c: any, i: number) => (
           <div
             key={c.id}
             data-testid={`archive-row-${c.id}`}
@@ -110,7 +133,7 @@ export default function Archive() {
             onMouseEnter={() => setHoveredRow(c.id)}
             onMouseLeave={() => setHoveredRow(null)}
             className="animate-fade-up"
-            style={{ background: hoveredRow === c.id ? G.warm : G.white, borderBottom: i < filtered.length - 1 ? "1px solid #F0ECE5" : "none", cursor: "pointer", transition: "background 0.12s", animationDelay: `${i * 0.04}s` }}
+            style={{ background: hoveredRow === c.id ? G.warm : G.white, borderBottom: i < cases.length - 1 ? "1px solid #F0ECE5" : "none", cursor: "pointer", transition: "background 0.12s", animationDelay: `${i * 0.04}s` }}
           >
             <div style={{ display: "grid", gridTemplateColumns: "72px 1fr 100px", padding: "12px 14px 6px", gap: 4, alignItems: "start" }}>
               <div>
@@ -161,6 +184,30 @@ export default function Archive() {
           </div>
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "16px 18px" }}>
+          <button
+            data-testid="button-prev-page"
+            disabled={page <= 1}
+            onClick={() => setPage(p => Math.max(1, p - 1))}
+            style={{ background: page <= 1 ? G.warm : G.white, border: `1px solid ${G.border}`, borderRadius: 6, padding: "6px 14px", fontFamily: G.mono, fontSize: 10, cursor: page <= 1 ? "default" : "pointer", color: page <= 1 ? G.muted : G.text }}
+          >
+            PREV
+          </button>
+          <span style={{ fontFamily: G.mono, fontSize: 11, color: G.text }}>
+            {page} / {totalPages}
+          </span>
+          <button
+            data-testid="button-next-page"
+            disabled={page >= totalPages}
+            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+            style={{ background: page >= totalPages ? G.warm : G.white, border: `1px solid ${G.border}`, borderRadius: 6, padding: "6px 14px", fontFamily: G.mono, fontSize: 10, cursor: page >= totalPages ? "default" : "pointer", color: page >= totalPages ? G.muted : G.text }}
+          >
+            NEXT
+          </button>
+        </div>
+      )}
     </div>
   );
 }

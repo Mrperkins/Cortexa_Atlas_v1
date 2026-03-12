@@ -2,7 +2,44 @@ import { useState, useEffect, useMemo, memo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
-import type { Case, Alert, TrendingVector, Clinician } from "@shared/schema";
+import type { Case, Alert, AlertWithCases, CaseSummary, TrendingVector, Clinician } from "@shared/schema";
+
+interface MapMarker {
+  id: string;
+  flag: string;
+  loc: string;
+  country: string;
+  resolved: boolean;
+  dx: string | null;
+  symptoms: string;
+  crackedBy: string | null;
+  crackedBySpec: string | null;
+}
+
+interface TickerCase {
+  id: string;
+  flag: string;
+  loc: string;
+  country: string;
+  symptoms: string;
+  resolved: boolean;
+  dx: string | null;
+  aiNote?: string | null;
+}
+
+interface AggStats {
+  totalCases: number;
+  countries: number;
+  specialties: number;
+  journals: number;
+  sources: number;
+  resolved: number;
+  open: number;
+  avgDxTime: string;
+  dxMeasured: number;
+  matchCount: number;
+  resolutionRate: number;
+}
 import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Line, Graticule } from "react-simple-maps";
 import { useSSE } from "@/hooks/use-sse";
 import { OUTBREAK_ALERTS, OUTBREAK_SOURCES, OUTBREAK_TICKER, REGION_NORM, REGIONS, SEVERITIES, SEV_COLOR, DCLS_COLOR, type OutbreakAlert, type Severity } from "@/lib/outbreak-data";
@@ -144,7 +181,7 @@ interface MapArc {
   opacity: number;
 }
 
-function buildTickerData(cases: Case[], alerts: Alert[]) {
+function buildTickerData(tickerCases: TickerCase[], alerts: Alert[]) {
   const items: { flag: string; city: string; msg: string; urgent: boolean }[] = [];
   const matchAlerts = alerts.filter(a => a.type === "match" && a.conf).sort((a, b) => (b.conf ?? 0) - (a.conf ?? 0)).slice(0, 4);
   for (const a of matchAlerts) {
@@ -164,8 +201,7 @@ function buildTickerData(cases: Case[], alerts: Alert[]) {
       urgent: false,
     });
   }
-  const recent = cases.filter(c => !c.resolved).slice(0, 4);
-  for (const c of recent) {
+  for (const c of tickerCases.slice(0, 4)) {
     items.push({
       flag: FLAG_MAP[c.flag] || FLAG_MAP.XX,
       city: (c.loc || c.country).split(",")[0],
@@ -616,9 +652,8 @@ function ClusterDrawer({ vector, onClose }: { vector: TrendingVector; onClose: (
   );
 }
 
-function CasesList({ onOpenSpotlight, cases, alerts }: { onOpenSpotlight: (c: Case) => void; cases: Case[]; alerts: Alert[] }) {
+function CasesList({ onSelectCase, tickerCases, alerts }: { onSelectCase: (id: string) => void; tickerCases: TickerCase[]; alerts: Alert[] }) {
   const [, navigate] = useLocation();
-    const unresolvedCases = cases.filter(c => !c.resolved).slice(0, 15);
     const matchAlertMap = new Map(alerts.filter(a => a.type === "match" && a.conf).map(a => [a.caseId, a]));
   return (
     <div style={{ height: "100%", overflowY: "auto", background: G.bg }}>
@@ -629,7 +664,7 @@ function CasesList({ onOpenSpotlight, cases, alerts }: { onOpenSpotlight: (c: Ca
         <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>LIVE</div>
         <div style={{ overflow: "hidden", flex: 1 }}>
           <div style={{ display: "flex", animation: "ticker 65s linear infinite", width: "max-content" }}>
-            {[...buildTickerData(cases, alerts), ...buildTickerData(cases, alerts)].map((t, i) => (
+            {[...buildTickerData(tickerCases, alerts), ...buildTickerData(tickerCases, alerts)].map((t, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, padding: "0 20px", borderRight: "1px solid rgba(255,255,255,0.04)", whiteSpace: "nowrap" }}>
                 <span style={{ fontSize: 11 }}>{t.flag}</span>
                 <Mono color={t.urgent ? "#C0392B" : "rgba(255,255,255,0.5)"} size={8.5}>{t.city}</Mono>
@@ -648,15 +683,15 @@ function CasesList({ onOpenSpotlight, cases, alerts }: { onOpenSpotlight: (c: Ca
           <LiveDot color="#C0392B" size={5} />
           <Mono color={G.text} size={8} spacing="0.12em">NEEDS ATTENTION</Mono>
         </div>
-        <Mono color={G.muted} size={8}>{unresolvedCases.length} open</Mono>
+        <Mono color={G.muted} size={8}>{tickerCases.length} open</Mono>
       </div>
 
-      {unresolvedCases.map((c, i) => {
+      {tickerCases.map((c, i) => {
           const alert = matchAlertMap.get(c.id);
           const matchPct = alert ? `${alert.conf}%` : null;
           const cityName = (c.loc || c.country).split(",")[0];
           return (
-            <div key={c.id} data-testid={`active-case-${c.id}`} onClick={() => onOpenSpotlight(c)}
+            <div key={c.id} data-testid={`active-case-${c.id}`} onClick={() => onSelectCase(c.id)}
               style={{
                 padding: "12px 14px", borderBottom: `1px solid ${G.border}`, cursor: "pointer",
                 background: "white", transition: "background 0.15s",
@@ -871,7 +906,7 @@ export default function Dashboard() {
   const [selectedOutbreak, setSelectedOutbreak] = useState<OutbreakAlert | null>(null);
   const [selectedCluster, setSelectedCluster] = useState<TrendingVector | null>(null);
   const [heroSlide, setHeroSlide] = useState<0 | 1>(0);
-  const [spotlight, setSpotlight] = useState<Case | null>(null);
+  const [spotlight, setSpotlight] = useState<string | null>(null);
   const [utc, setUtc] = useState("");
   const [, navigate] = useLocation();
   const { status: sseStatus, lastEvent } = useSSE();
@@ -885,11 +920,13 @@ export default function Dashboard() {
     }
   }, [lastEvent]);
 
-  const { data: cases = [] } = useQuery<Case[]>({ queryKey: ["/api/cases"] });
+  const { data: mapMarkers = [] } = useQuery<MapMarker[]>({ queryKey: ["/api/cases/map"] });
+  const { data: tickerCases = [] } = useQuery<TickerCase[]>({ queryKey: ["/api/cases/ticker"] });
+  const { data: recentCases = [] } = useQuery<any[]>({ queryKey: ["/api/cases/recent"] });
   const { data: alerts = [] } = useQuery<Alert[]>({ queryKey: ["/api/alerts"] });
   const { data: vectors = [] } = useQuery<TrendingVector[]>({ queryKey: ["/api/vectors"] });
   const { data: specialists = [] } = useQuery<Clinician[]>({ queryKey: ["/api/specialists"] });
-  const { data: aggStats } = useQuery<{ totalCases: number; countries: number; specialties: number; journals: number; sources: number; resolved: number; open: number }>({ queryKey: ["/api/stats/aggregate"], refetchInterval: 30000 });
+  const { data: aggStats } = useQuery<AggStats>({ queryKey: ["/api/stats/aggregate"], refetchInterval: 30000 });
   const [showAbout, setShowAbout] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [showInstall, setShowInstall] = useState(false);
@@ -918,40 +955,40 @@ export default function Dashboard() {
     localStorage.setItem("syndex-pwa-dismissed", "1");
   };
 
-  const caseIdsSet = useMemo(() => new Set(cases.map(c => c.id)), [cases]);
+  const markerMap = useMemo(() => new Map(mapMarkers.map(m => [m.id, m])), [mapMarkers]);
   const alertedCaseIds = useMemo(() => new Set(alerts.map(a => a.caseId)), [alerts]);
 
   const mapNodes = useMemo<MapNode[]>(() => {
-    return cases
-      .map(c => {
-        const coords = resolveCoords(c.loc, c.country);
+    return mapMarkers
+      .map(m => {
+        const coords = resolveCoords(m.loc, m.country);
         if (!coords) return null;
         return {
-          id: c.id,
+          id: m.id,
           city: coords.city,
-          flag: FLAG_MAP[c.flag] || FLAG_MAP.XX,
+          flag: FLAG_MAP[m.flag] || FLAG_MAP.XX,
           lat: coords.lat,
           lng: coords.lng,
-          hasAlert: alertedCaseIds.has(c.id),
-          resolved: c.resolved,
-          dx: c.dx || c.symptoms?.split(",")[0] || "Under investigation",
+          hasAlert: alertedCaseIds.has(m.id),
+          resolved: m.resolved,
+          dx: m.dx || m.symptoms?.split(",")[0] || "Under investigation",
         };
       })
       .filter((n): n is MapNode => n !== null);
-  }, [cases, alertedCaseIds]);
+  }, [mapMarkers, alertedCaseIds]);
 
   const mapArcs = useMemo<MapArc[]>(() => {
     const result: MapArc[] = [];
     alerts.forEach((a, i) => {
-      const sourceCase = cases.find(c => c.id === a.caseId);
-      if (!sourceCase) return;
-      const sourceCoords = resolveCoords(sourceCase.loc, sourceCase.country);
+      const sourceMarker = markerMap.get(a.caseId);
+      if (!sourceMarker) return;
+      const sourceCoords = resolveCoords(sourceMarker.loc, sourceMarker.country);
       if (!sourceCoords) return;
 
       let targetCoords: { lat: number; lng: number } | null = null;
       if (a.matchedCaseId) {
-        const matchedCase = cases.find(c => c.id === a.matchedCaseId);
-        if (matchedCase) targetCoords = resolveCoords(matchedCase.loc, matchedCase.country);
+        const matchedMarker = markerMap.get(a.matchedCaseId);
+        if (matchedMarker) targetCoords = resolveCoords(matchedMarker.loc, matchedMarker.country);
       }
       if (!targetCoords) {
         targetCoords = COORD_LOOKUP[a.loc] || null;
@@ -973,15 +1010,9 @@ export default function Dashboard() {
       });
     });
     return result.sort((a, b) => b.opacity - a.opacity).slice(0, 20);
-  }, [cases, alerts]);
+  }, [markerMap, alerts]);
 
   const urgentCount = mapNodes.filter(n => n.hasAlert && !n.resolved).length;
-
-  const safeNavigateToCase = (caseId: string) => {
-    if (caseIdsSet.has(caseId)) {
-      navigate(`/case/${caseId}`);
-    }
-  };
 
   useEffect(() => {
     const tick = () => {
@@ -1113,12 +1144,10 @@ export default function Dashboard() {
           {heroSlide === 0 ? (
             <div style={{ position: "absolute", inset: 0, animation: "fadeUp 0.25s ease" }}>
               <WorldMap onSelect={setSelected} onDoubleClick={(node) => {
-                const c = cases.find(cs => cs.id === node.id);
-                if (c) { setSpotlight(c); setSelected(null); }
+                navigate(`/case/${node.id}`);
               }} selected={selected?.id ?? null} nodes={mapNodes} arcs={mapArcs} />
               {selected && <NodeCard node={selected} onClose={() => setSelected(null)} onViewCase={(id) => {
-                const c = cases.find(cs => cs.id === id);
-                if (c) { setSpotlight(c); setSelected(null); }
+                navigate(`/case/${id}`);
               }} />}
             </div>
           ) : (
@@ -1135,7 +1164,7 @@ export default function Dashboard() {
         </div>
         <div className="syndex-hero-cases">
           {heroSlide === 0 ? (
-            <CasesList onOpenSpotlight={setSpotlight} cases={cases} alerts={alerts} />
+            <CasesList onSelectCase={(id) => navigate(`/case/${id}`)} tickerCases={tickerCases} alerts={alerts} />
           ) : (
             <OutbreakCasesList onSelect={setSelectedOutbreak} alerts={OUTBREAK_ALERTS} />
           )}
@@ -1151,18 +1180,11 @@ export default function Dashboard() {
               <div style={{ background: G.navy, padding: "20px 16px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
                 <Mono color="rgba(255,255,255,0.2)" size={7} spacing="0.16em">PLATFORM IMPACT</Mono>
                 <div style={{ display: "flex", gap: 0, marginTop: 16 }}>
-                  {(() => {
-                      const resolved = cases.filter(c => c.resolved);
-                      const withDxTime = resolved.filter(c => c.diagnosisTime && !isNaN(parseFloat(c.diagnosisTime)));
-                      const avgDx = withDxTime.length > 0 ? (withDxTime.reduce((s, c) => s + parseFloat(c.diagnosisTime!), 0) / withDxTime.length).toFixed(1) : "--";
-                      const matchCount = alerts.filter(a => a.type === "match").length;
-                      const resRate = cases.length > 0 ? Math.round((resolved.length / cases.length) * 100) : 0;
-                      return [
-                        { val: String(avgDx), unit: "DAYS", label: "AVG. DX TIME", delta: `${withDxTime.length} measured` },
-                        { val: String(matchCount), unit: "", label: "CASES MATCHED", delta: `${cases.length} total cases` },
-                        { val: `${resRate}%`, unit: "", label: "RESOLUTION RATE", delta: `${resolved.length} resolved` },
-                      ];
-                    })().map((s, i) => (
+                  {[
+                    { val: aggStats?.avgDxTime || "--", unit: "DAYS", label: "AVG. DX TIME", delta: `${aggStats?.dxMeasured || 0} measured` },
+                    { val: String(aggStats?.matchCount || 0), unit: "", label: "CASES MATCHED", delta: `${aggStats?.totalCases || 0} total cases` },
+                    { val: `${aggStats?.resolutionRate || 0}%`, unit: "", label: "RESOLUTION RATE", delta: `${aggStats?.resolved || 0} resolved` },
+                  ].map((s, i) => (
                     <div key={s.label} data-testid={`stat-impact-${i}`} style={{ flex: 1, padding: "0 0 0 16px", borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
                       <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
                         <span style={{ fontFamily: G.serif, fontSize: 34, color: "#fff", lineHeight: 1 }}>{s.val}</span>
@@ -1225,7 +1247,7 @@ export default function Dashboard() {
                   {alerts.filter(a => a.type === "match" && a.conf).sort((a, b) => (b.conf ?? 0) - (a.conf ?? 0)).slice(0, 3).map((a, i, arr) => {
                       const cityName = a.loc.split(",")[0];
                       return (
-                      <div key={a.id} data-testid={`match-alert-${a.id}`} onClick={() => safeNavigateToCase(a.caseId)}
+                      <div key={a.id} data-testid={`match-alert-${a.id}`} onClick={() => navigate(`/case/${a.caseId}`)}
                         style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer" }}>
                         <div style={{ flexShrink: 0, textAlign: "center", minWidth: 44 }}>
                           <div style={{ fontFamily: G.serif, fontSize: 26, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{a.conf}%</div>
@@ -1246,7 +1268,7 @@ export default function Dashboard() {
                   <div style={{ padding: "12px 14px 10px", borderBottom: `1px solid ${G.border}` }}>
                     <Mono color={G.text} size={8} spacing="0.12em">RECENTLY CRACKED</Mono>
                   </div>
-                  {cases.filter(c => c.resolved && c.cracked).slice(0, 3).map((r, i, arr) => {
+                  {recentCases.filter((c: any) => c.resolved && c.cracked).slice(0, 3).map((r: any, i: number, arr: any[]) => {
                       const cityName = (r.loc || r.country).split(",")[0];
                       return (
                       <div key={r.id} data-testid={`cracked-case-${r.id}`} style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none" }}>
@@ -1560,7 +1582,7 @@ export default function Dashboard() {
           })}
         </div>
 
-      {spotlight && <Spotlight c={spotlight} onClose={() => setSpotlight(null)} />}
+      
 
       {showAbout && (
         <div data-testid="modal-about" onClick={() => setShowAbout(false)} style={{

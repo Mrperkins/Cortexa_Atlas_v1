@@ -49,8 +49,11 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 ## API Endpoints
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/cases` | All cases |
-| GET | `/api/cases/:id` | Single case |
+| GET | `/api/cases` | Paginated cases (query: page, limit, search, status, region) returns `{items, total, page, pages}` |
+| GET | `/api/cases/map` | Lightweight map markers `{id, flag, loc, country, resolved, dx, symptoms, crackedBy, crackedBySpec}` |
+| GET | `/api/cases/ticker` | Top 15 unresolved cases for live ticker |
+| GET | `/api/cases/recent` | Recent cases (limit param, default 20) for activity feeds |
+| GET | `/api/cases/:id` | Single full case detail |
 | POST | `/api/cases` | Submit new case (dual-mode: ongoing/study) |
 | GET | `/api/alerts` | Match alerts |
 | GET | `/api/specialists` | Specialist list |
@@ -113,8 +116,8 @@ A clinical intelligence platform for global case matching, AI-powered differenti
 - **Build**: `npm run build` (Vite frontend + esbuild server bundle -> dist/)
 - **Run (prod)**: `node ./dist/index.cjs`
 - **Runtime migrations**: `runStartupMigrations()` in `server/db.ts` adds missing columns (e.g. `ontology`) at server boot — handles prod DB schema sync since `db:push` can't run during build
-- **Ingestion**: DISABLED (all schedulers commented out in `server/index.ts`). Code preserved for re-enabling. Was: bulk ingestion (150+ disease queries), auto-ingest every 10 min, outbreak ingest every 15 min, WHO ingest every 30 min.
-- **API payload optimisation**: gzip compression enabled via `compression` middleware. `/api/cases` returns full case data minus `ontology` (server-side only field). Wire payload: ~1.1 MB gzipped (down from 5.6 MB raw). Individual `/api/cases/:id` returns full case data including ontology.
+- **Ingestion**: ENABLED — bulk ingestion (150+ disease queries, continuous until 1500+ cases then maintenance mode), auto-ingest every 10 min, outbreak ingest every 15 min, WHO ingest every 30 min. Starts 10s after server boot.
+- **API payload optimisation**: gzip compression enabled via `compression` middleware. `/api/cases` is paginated (default 20/page) — frontend never loads full case list. Lightweight endpoints (`/map`, `/ticker`, `/recent`) serve minimal data for specific UI needs. Individual `/api/cases/:id` returns full case data including ontology. Scales to millions of cases.
 - **KV store**: `kv_store` table (key varchar PK, value text) for persistent state (bulkQueryIndex, etc.)
 
 ## PWA
