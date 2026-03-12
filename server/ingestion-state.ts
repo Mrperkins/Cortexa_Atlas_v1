@@ -1,4 +1,4 @@
 export const ingestionState = {
-  status: "idle" as "idle" | "ingesting" | "maintenance",
+  status: "paused" as "paused" | "idle" | "ingesting" | "maintenance",
   target: 100000,
 };

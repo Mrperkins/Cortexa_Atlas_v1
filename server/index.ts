@@ -594,10 +594,11 @@ async function runWHOIngestion() {
       }
     }
   }
-  setTimeout(() => continuousBulkIngestion().catch(console.error), 10000);
-  setInterval(() => runIngestionCycle().catch(console.error), 10 * 60 * 1000);
-  setInterval(() => runOutbreakIngestion().catch(console.error), 15 * 60 * 1000);
-  setInterval(() => runWHOIngestion().catch(console.error), 30 * 60 * 1000);
+  // Ingestion disabled — uncomment to re-enable
+  // setTimeout(() => continuousBulkIngestion().catch(console.error), 10000);
+  // setInterval(() => runIngestionCycle().catch(console.error), 10 * 60 * 1000);
+  // setInterval(() => runOutbreakIngestion().catch(console.error), 15 * 60 * 1000);
+  // setInterval(() => runWHOIngestion().catch(console.error), 30 * 60 * 1000);
 
   setInterval(async () => {
     try {
