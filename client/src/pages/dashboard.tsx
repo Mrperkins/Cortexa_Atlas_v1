@@ -39,6 +39,10 @@ interface AggStats {
   dxMeasured: number;
   matchCount: number;
   resolutionRate: number;
+  topDiagnoses?: Array<{ dx: string; count: number }>;
+  topCountries?: Array<{ country: string; flag: string; count: number }>;
+  tagDistribution?: Array<{ tag: string; count: number }>;
+  casesByYear?: Array<{ year: string; count: number }>;
 }
 import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Line, Graticule } from "react-simple-maps";
 import { useSSE } from "@/hooks/use-sse";
@@ -1235,6 +1239,53 @@ export default function Dashboard() {
                       ))}
                     </div>
                   </div>
+
+                  {aggStats.topDiagnoses && aggStats.topDiagnoses.length > 0 && (
+                    <div style={{ marginTop: 10, background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
+                      <div style={{ padding: "10px 14px 8px", borderBottom: `1px solid ${G.border}` }}>
+                        <Mono color={G.muted} size={7} spacing="0.14em">TOP DIAGNOSES IN CORPUS</Mono>
+                      </div>
+                      {aggStats.topDiagnoses.slice(0, 5).map((d, i) => {
+                        const maxCount = aggStats.topDiagnoses![0].count;
+                        const pct = Math.round((d.count / maxCount) * 100);
+                        return (
+                          <div key={d.dx} data-testid={`top-dx-${i}`} style={{ padding: "8px 14px", borderBottom: i < 4 ? `1px solid ${G.border}` : "none" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+                              <span style={{ fontFamily: G.body, fontSize: 11, color: G.text, fontWeight: 500, flex: 1, marginRight: 8, lineHeight: 1.3 }}>{d.dx}</span>
+                              <Mono color={G.teal} size={8}>{d.count}</Mono>
+                            </div>
+                            <div style={{ height: 2, background: G.border, borderRadius: 1 }}>
+                              <div style={{ height: 2, width: `${pct}%`, background: G.teal, borderRadius: 1 }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {aggStats.topCountries && aggStats.topCountries.length > 0 && (
+                    <div style={{ marginTop: 10, background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
+                      <div style={{ padding: "10px 14px 8px", borderBottom: `1px solid ${G.border}` }}>
+                        <Mono color={G.muted} size={7} spacing="0.14em">CASES BY COUNTRY</Mono>
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+                        {aggStats.topCountries.slice(0, 6).map((c, i) => (
+                          <div key={c.country} data-testid={`top-country-${i}`} style={{
+                            padding: "8px 12px",
+                            borderRight: i % 2 === 0 ? `1px solid ${G.border}` : "none",
+                            borderBottom: i < 4 ? `1px solid ${G.border}` : "none",
+                            display: "flex", alignItems: "center", gap: 7,
+                          }}>
+                            <span style={{ fontSize: 14 }}>{(() => { try { return c.flag.toUpperCase().replace(/./g, ch => String.fromCodePoint(0x1F1E0 - 65 + ch.codePointAt(0)!)); } catch { return c.flag; } })()}</span>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontFamily: G.body, fontSize: 10, color: G.text, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.country}</div>
+                              <Mono color={G.teal} size={7}>{c.count} cases</Mono>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 

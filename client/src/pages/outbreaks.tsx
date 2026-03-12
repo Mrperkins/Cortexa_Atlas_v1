@@ -390,15 +390,16 @@ export default function CortexaOutbreaks() {
   });
 
   const allAlerts = useMemo(() => {
-    if (!liveAlerts || liveAlerts.length === 0) return SEED_ALERTS;
-    const seedIds = new Set(SEED_ALERTS.map(a => a.id));
-    const merged = [...SEED_ALERTS];
-    for (const a of liveAlerts) {
-      if (!seedIds.has(a.id)) merged.push(a);
-    }
     const sevOrder: Record<string, number> = { critical: 0, high: 1, moderate: 2, watch: 3 };
-    merged.sort((a, b) => (sevOrder[a.severity] ?? 4) - (sevOrder[b.severity] ?? 4) || (b.cases ?? 0) - (a.cases ?? 0));
-    return merged;
+    if (!liveAlerts || liveAlerts.length === 0) {
+      return [...SEED_ALERTS].sort((a, b) =>
+        (sevOrder[a.severity] ?? 4) - (sevOrder[b.severity] ?? 4) || (b.cases ?? 0) - (a.cases ?? 0)
+      );
+    }
+    const sorted = [...liveAlerts].sort((a, b) =>
+      (sevOrder[a.severity] ?? 4) - (sevOrder[b.severity] ?? 4) || (b.cases ?? 0) - (a.cases ?? 0)
+    );
+    return sorted;
   }, [liveAlerts]);
 
   const ticker = useMemo(() => {

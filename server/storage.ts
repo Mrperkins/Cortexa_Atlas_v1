@@ -345,7 +345,14 @@ export interface IStorage {
   setKV(key: string, value: string): Promise<void>;
   getCaseCount(): Promise<number>;
   getOutbreakClusters(): Promise<any[]>;
-  getAggregateStats(): Promise<{ totalCases: number; countries: number; specialties: number; journals: number; sources: number; resolved: number; open: number }>;
+  getAggregateStats(): Promise<{
+    totalCases: number; countries: number; specialties: number; journals: number; sources: number;
+    resolved: number; open: number; avgDxTime: string; dxMeasured: number; matchCount: number;
+    resolutionRate: number; topDiagnoses: Array<{dx: string; count: number}>;
+    topCountries: Array<{country: string; flag: string; count: number}>;
+    tagDistribution: Array<{tag: string; count: number}>;
+    casesByYear: Array<{year: string; count: number}>;
+  }>;
   seed(): Promise<void>;
 }
 
@@ -834,43 +841,119 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getLeaderboard(type: string): Promise<LeaderboardEntry[]> {
-    const specs = await db.select().from(specialistsTable);
-    const clinicians = specs.map(specialistRowToClinician);
-
-    const regionMap: Record<string, string> = {
-      SG: "Asia-Pacific", ID: "Asia-Pacific", JP: "Asia-Pacific", KR: "Asia-Pacific", IN: "Asia-Pacific",
-      DE: "Europe", IT: "Europe", GB: "Europe", FR: "Europe",
-      NG: "Africa", KE: "Africa", ZA: "Africa", GH: "Africa",
-      US: "Americas", BR: "Americas", MX: "Americas",
-      SA: "Middle East", EG: "Middle East", PK: "Middle East",
+    const REGION_MAP: Record<string, string> = {
+      CN: "Asia-Pacific", JP: "Asia-Pacific", KR: "Asia-Pacific", IN: "Asia-Pacific",
+      SG: "Asia-Pacific", ID: "Asia-Pacific", TH: "Asia-Pacific", VN: "Asia-Pacific",
+      AU: "Asia-Pacific", NZ: "Asia-Pacific",
+      DE: "Europe", IT: "Europe", GB: "Europe", FR: "Europe", ES: "Europe",
+      PT: "Europe", NL: "Europe", SE: "Europe", PL: "Europe", GR: "Europe",
+      TR: "Europe", CH: "Europe", AT: "Europe", BE: "Europe", RO: "Europe",
+      RU: "Europe", UA: "Europe", CZ: "Europe",
+      NG: "Africa", KE: "Africa", ZA: "Africa", GH: "Africa", EG: "Africa",
+      ET: "Africa", TZ: "Africa", UG: "Africa", SN: "Africa",
+      US: "Americas", BR: "Americas", MX: "Americas", CA: "Americas",
+      AR: "Americas", CO: "Americas", CL: "Americas", PE: "Americas",
+      SA: "Middle East", IR: "Middle East", IL: "Middle East", AE: "Middle East",
+      PK: "Middle East", LB: "Middle East", JO: "Middle East", IQ: "Middle East",
     };
 
+    const specs = await db.select().from(specialistsTable);
+    const specByName = new Map(specs.map(s => [s.name?.toLowerCase(), s]));
+
+    function makeInitials(name: string): string {
+      return name.replace(/^Dr\.\s*/i, "").split(/\s+/)
+        .map(w => w[0]?.toUpperCase() || "").join("").slice(0, 3);
+    }
+
+    function tierFromRank(rank: number): number {
+      if (rank === 1) return 7;
+      if (rank <= 3) return 6;
+      if (rank <= 7) return 5;
+      if (rank <= 15) return 4;
+      return 3;
+    }
+
     if (type === "diagnostic") {
-      return clinicians
-        .sort((a, b) => b.pivots - a.pivots)
-        .map((c, i) => ({
-          rank: i + 1, initials: c.initials, name: c.name, spec: c.specialty,
-          country: c.countryFlag, pivots: c.pivots, tier: c.tier, badge: c.badge,
-        }));
+      const rows = await db.execute(sql`
+        SELECT cracked_by, cracked_by_spec, flag,
+               COUNT(*) AS cases_cracked,
+               COUNT(*) FILTER (WHERE resolved = true) AS resolved_count
+        FROM cases
+        WHERE cracked_by IS NOT NULL AND cracked_by != '' AND cracked_by != 'Unknown'
+        GROUP BY cracked_by, cracked_by_spec, flag
+        ORDER BY cases_cracked DESC, resolved_count DESC
+        LIMIT 25
+      `);
+      return (rows.rows as any[]).map((r, i) => {
+        const rank = i + 1;
+        const spec = specByName.get(r.cracked_by?.toLowerCase());
+        return {
+          rank,
+          initials: spec?.initials || makeInitials(r.cracked_by || ""),
+          name: r.cracked_by || "Unknown",
+          spec: r.cracked_by_spec || "Specialist",
+          country: r.flag || "XX",
+          pivots: Number(r.cases_cracked),
+          tier: spec?.tier ?? tierFromRank(rank),
+          badge: spec?.badge ?? undefined,
+        };
+      });
     }
+
     if (type === "responder") {
-      return clinicians
-        .filter(c => c.responseTime)
-        .sort((a, b) => parseFloat(a.responseTime || "999") - parseFloat(b.responseTime || "999"))
-        .map((c, i) => ({
-          rank: i + 1, initials: c.initials, name: c.name, spec: c.specialty,
-          country: c.countryFlag, metric: c.responseTime || "--", tier: c.tier,
-        }));
+      const rows = await db.execute(sql`
+        WITH expert_contribs AS (
+          SELECT e.val AS expert_id, COUNT(*) AS cases_contributed
+          FROM cases, jsonb_array_elements_text(experts) AS e(val)
+          GROUP BY expert_id
+        )
+        SELECT s.name, s.initials, s.specialty, s.country_flag, s.tier, s.badge,
+               s.response_time, ec.cases_contributed
+        FROM specialists s
+        LEFT JOIN expert_contribs ec ON ec.expert_id = s.id
+        WHERE s.response_time IS NOT NULL
+        ORDER BY
+          CASE WHEN s.response_time ~ '~?([0-9]+)m' 
+               THEN (regexp_match(s.response_time, '([0-9]+)'))[1]::int 
+               ELSE 999 END ASC,
+          ec.cases_contributed DESC NULLS LAST
+        LIMIT 25
+      `);
+      return (rows.rows as any[]).map((r, i) => ({
+        rank: i + 1,
+        initials: r.initials || makeInitials(r.name || ""),
+        name: r.name || "Unknown",
+        spec: r.specialty || "Specialist",
+        country: r.country_flag || "XX",
+        metric: r.response_time || "--",
+        tier: r.tier ?? tierFromRank(i + 1),
+        badge: r.badge ?? undefined,
+      }));
     }
+
     if (type === "regional") {
-      return clinicians
-        .sort((a, b) => b.pivots - a.pivots)
-        .map((c, i) => ({
-          rank: i + 1, initials: c.initials, name: c.name, spec: c.specialty,
-          country: c.countryFlag, metric: `${c.pivots} pivots`,
-          region: regionMap[c.countryFlag] || "Other", tier: c.tier,
-        }));
+      const rows = await db.execute(sql`
+        SELECT country, flag,
+               COUNT(*) AS cases_cracked,
+               COUNT(DISTINCT cracked_by) AS unique_crackers
+        FROM cases
+        WHERE country IS NOT NULL AND country NOT IN ('Unknown', '') AND flag IS NOT NULL
+        GROUP BY country, flag
+        ORDER BY cases_cracked DESC
+        LIMIT 25
+      `);
+      return (rows.rows as any[]).map((r, i) => ({
+        rank: i + 1,
+        initials: (r.flag || "XX").slice(0, 2),
+        name: r.country || "Unknown",
+        spec: `${r.unique_crackers} specialist${Number(r.unique_crackers) !== 1 ? "s" : ""}`,
+        country: r.flag || "XX",
+        metric: `${r.cases_cracked} cracked`,
+        region: REGION_MAP[r.flag] || "Global",
+        tier: tierFromRank(i + 1),
+      }));
     }
+
     return [];
   }
 
@@ -880,17 +963,70 @@ export class DatabaseStorage implements IStorage {
   }
 
   async computeTrendingVectors(): Promise<void> {
-    const tagCounts = await this.getTagCountsSQL();
+    const result = await db.execute(sql`
+      WITH all_time AS (
+        SELECT tag, COUNT(*) AS total_cnt
+        FROM cases, jsonb_array_elements_text(tags) AS tag
+        GROUP BY tag
+      ),
+      recent AS (
+        SELECT tag, COUNT(*) AS recent_cnt
+        FROM cases, jsonb_array_elements_text(tags) AS tag
+        WHERE imported_at >= NOW() - INTERVAL '2 years'
+        GROUP BY tag
+      ),
+      totals AS (
+        SELECT
+          (SELECT COUNT(*) FROM cases) AS all_n,
+          (SELECT COUNT(*) FROM cases WHERE imported_at >= NOW() - INTERVAL '2 years') AS recent_n
+      )
+      SELECT
+        a.tag,
+        a.total_cnt,
+        COALESCE(r.recent_cnt, 0) AS recent_cnt,
+        totals.all_n,
+        totals.recent_n,
+        CASE
+          WHEN totals.recent_n > 0 AND totals.all_n > 0 THEN
+            ROUND(
+              (COALESCE(r.recent_cnt, 0)::float / NULLIF(totals.recent_n, 0) -
+               a.total_cnt::float / NULLIF(totals.all_n, 0)) /
+              NULLIF(a.total_cnt::float / NULLIF(totals.all_n, 0), 0) * 100
+            )::int
+          ELSE 0
+        END AS delta_pct
+      FROM all_time a
+      LEFT JOIN recent r ON r.tag = a.tag
+      CROSS JOIN totals
+      WHERE a.total_cnt >= 5
+      ORDER BY
+        CASE WHEN totals.recent_n >= 50 THEN
+          ROUND(
+            (COALESCE(r.recent_cnt, 0)::float / NULLIF(totals.recent_n, 0) -
+             a.total_cnt::float / NULLIF(totals.all_n, 0)) /
+            NULLIF(a.total_cnt::float / NULLIF(totals.all_n, 0), 0) * 100
+          )::int
+        ELSE 0 END DESC,
+        a.total_cnt DESC
+      LIMIT 8
+    `);
 
-    const sorted = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const rows = result.rows as Array<{tag: string; total_cnt: string; recent_cnt: string; delta_pct: number}>;
 
-    const vectors: TrendingVector[] = sorted.map(([tag, count], i) => {
-      const prevCount = Math.max(1, count - Math.floor(Math.random() * 3));
-      const delta = Math.round(((count - prevCount) / prevCount) * 100);
+    const vectors: TrendingVector[] = rows.map((r, i) => {
+      const delta = Number(r.delta_pct) || 0;
+      const totalCnt = Number(r.total_cnt);
+      const tagLabel = r.tag
+        .split(/[_\s]+/)
+        .map((w: string) => {
+          if (w.length <= 3) return w.toUpperCase();
+          return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+        })
+        .join(" ");
       return {
         code: `V-${String(i + 1).padStart(2, "0")}`,
-        name: tag.charAt(0) + tag.slice(1).toLowerCase(),
-        count: count.toLocaleString(),
+        name: tagLabel,
+        count: totalCnt.toLocaleString(),
         delta: delta >= 0 ? `+${delta}%` : `${delta}%`,
         up: delta >= 0,
       };
@@ -905,7 +1041,7 @@ export class DatabaseStorage implements IStorage {
       });
     }
     const caseCount = await this.getCaseCount();
-    console.log(`[vectors] Computed ${vectors.length} trending vectors from ${caseCount} cases`);
+    console.log(`[vectors] Computed ${vectors.length} trending vectors from ${caseCount} cases (real deltas)`);
   }
 
   private lastActiveIndex = 0;
@@ -1266,53 +1402,97 @@ export class DatabaseStorage implements IStorage {
     return outbreaks;
   }
 
-  async getAggregateStats(): Promise<{ totalCases: number; countries: number; specialties: number; journals: number; sources: number; resolved: number; open: number; avgDxTime: string; dxMeasured: number; matchCount: number; resolutionRate: number }> {
-    const [totals] = await db.select({
-      total: drizzleCount(),
-      resolved: sql<number>`COUNT(*) FILTER (WHERE ${casesTable.resolved} = true)`,
-    }).from(casesTable);
+  async getAggregateStats(): Promise<{
+    totalCases: number; countries: number; specialties: number; journals: number; sources: number;
+    resolved: number; open: number; avgDxTime: string; dxMeasured: number; matchCount: number;
+    resolutionRate: number; topDiagnoses: Array<{dx: string; count: number}>;
+    topCountries: Array<{country: string; flag: string; count: number}>;
+    tagDistribution: Array<{tag: string; count: number}>;
+    casesByYear: Array<{year: string; count: number}>;
+  }> {
+    const CACHE_KEY = "aggregate_stats_v3";
+    const CACHE_TTL_MS = 5 * 60 * 1000;
 
-    const [countryResult] = await db.select({
-      count: sql<number>`COUNT(DISTINCT ${casesTable.country}) FILTER (WHERE ${casesTable.country} IS NOT NULL AND ${casesTable.country} != 'Unknown')`,
-    }).from(casesTable);
+    const cached = await this.getKV(CACHE_KEY);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (parsed._cachedAt && Date.now() - parsed._cachedAt < CACHE_TTL_MS) {
+          const { _cachedAt, ...data } = parsed;
+          return data;
+        }
+      } catch {}
+    }
 
-    const [specResult] = await db.select({
-      count: sql<number>`COUNT(DISTINCT SPLIT_PART(SPLIT_PART(${casesTable.crackedBySpec}, ' -- ', 1), ' · ', 1)) FILTER (WHERE ${casesTable.crackedBySpec} IS NOT NULL)`,
-    }).from(casesTable);
-
-    const [journalResult] = await db.select({
-      count: sql<number>`COUNT(DISTINCT ${casesTable.sourceJournal}) FILTER (WHERE ${casesTable.sourceJournal} IS NOT NULL)`,
-    }).from(casesTable);
-
-    const [sourceResult] = await db.select({
-      count: sql<number>`COUNT(DISTINCT ${casesTable.source}) FILTER (WHERE ${casesTable.source} IS NOT NULL)`,
-    }).from(casesTable);
-
-    const [dxTimeResult] = await db.select({
-      avg: sql<string>`COALESCE(ROUND(AVG(${casesTable.diagnosisTime}::numeric), 1)::text, '--')`,
-      measured: sql<number>`COUNT(*) FILTER (WHERE ${casesTable.diagnosisTime} IS NOT NULL AND ${casesTable.diagnosisTime} ~ '^[0-9.]+$')`,
-    }).from(casesTable).where(sql`${casesTable.resolved} = true`);
+    const mainResult = await db.execute(sql`
+      SELECT
+        COUNT(*) AS total,
+        COUNT(*) FILTER (WHERE resolved = true) AS resolved,
+        COUNT(DISTINCT country) FILTER (WHERE country IS NOT NULL AND country NOT IN ('Unknown', '')) AS countries,
+        COUNT(DISTINCT SPLIT_PART(SPLIT_PART(cracked_by_spec, ' -- ', 1), ' · ', 1))
+          FILTER (WHERE cracked_by_spec IS NOT NULL) AS specialties,
+        COUNT(DISTINCT source_journal) FILTER (WHERE source_journal IS NOT NULL) AS journals,
+        COUNT(DISTINCT source) FILTER (WHERE source IS NOT NULL) AS sources,
+        COALESCE(ROUND(AVG(CASE WHEN diagnosis_time ~ '^[0-9.]+$' THEN diagnosis_time::numeric END), 1)::text, '--') AS avg_dx_time,
+        COUNT(*) FILTER (WHERE resolved = true AND diagnosis_time ~ '^[0-9.]+$') AS dx_measured
+      FROM cases
+    `);
 
     const [matchResult] = await db.select({
       count: sql<number>`COUNT(*) FILTER (WHERE ${alertsTable.type} = 'match')`,
     }).from(alertsTable);
 
-    const total = totals?.total ?? 0;
-    const resolved = Number(totals?.resolved ?? 0);
+    const topDxRows = await db.execute(sql`
+      SELECT dx, COUNT(*) AS cnt
+      FROM cases
+      WHERE dx IS NOT NULL AND dx != '' AND LENGTH(dx) < 100
+      GROUP BY dx ORDER BY cnt DESC LIMIT 8
+    `);
 
-    return {
+    const topCountryRows = await db.execute(sql`
+      SELECT country, flag, COUNT(*) AS cnt
+      FROM cases
+      WHERE country IS NOT NULL AND country NOT IN ('Unknown', '') AND flag IS NOT NULL
+      GROUP BY country, flag ORDER BY cnt DESC LIMIT 8
+    `);
+
+    const tagRows = await db.execute(sql`
+      SELECT tag, COUNT(*) AS cnt
+      FROM cases, jsonb_array_elements_text(tags) AS tag
+      GROUP BY tag ORDER BY cnt DESC LIMIT 12
+    `);
+
+    const yearRows = await db.execute(sql`
+      SELECT EXTRACT(YEAR FROM imported_at)::text AS year, COUNT(*) AS cnt
+      FROM cases
+      WHERE imported_at IS NOT NULL AND EXTRACT(YEAR FROM imported_at) >= 2000
+      GROUP BY year ORDER BY year ASC
+    `);
+
+    const r = mainResult.rows[0] as any;
+    const total = Number(r?.total ?? 0);
+    const resolved = Number(r?.resolved ?? 0);
+
+    const result = {
       totalCases: total,
-      countries: Number(countryResult?.count ?? 0),
-      specialties: Number(specResult?.count ?? 0),
-      journals: Number(journalResult?.count ?? 0),
-      sources: Number(sourceResult?.count ?? 0),
+      countries: Number(r?.countries ?? 0),
+      specialties: Number(r?.specialties ?? 0),
+      journals: Number(r?.journals ?? 0),
+      sources: Number(r?.sources ?? 0),
       resolved,
       open: total - resolved,
-      avgDxTime: dxTimeResult?.avg || "--",
-      dxMeasured: Number(dxTimeResult?.measured ?? 0),
+      avgDxTime: r?.avg_dx_time || "--",
+      dxMeasured: Number(r?.dx_measured ?? 0),
       matchCount: Number(matchResult?.count ?? 0),
       resolutionRate: total > 0 ? Math.round((resolved / total) * 100) : 0,
+      topDiagnoses: (topDxRows.rows as any[]).map(row => ({ dx: row.dx, count: Number(row.cnt) })),
+      topCountries: (topCountryRows.rows as any[]).map(row => ({ country: row.country, flag: row.flag, count: Number(row.cnt) })),
+      tagDistribution: (tagRows.rows as any[]).map(row => ({ tag: row.tag, count: Number(row.cnt) })),
+      casesByYear: (yearRows.rows as any[]).map(row => ({ year: row.year, count: Number(row.cnt) })),
     };
+
+    await this.setKV(CACHE_KEY, JSON.stringify({ ...result, _cachedAt: Date.now() }));
+    return result;
   }
 }
 

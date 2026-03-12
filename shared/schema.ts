@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pgTable, text, boolean, integer, jsonb, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, integer, jsonb, varchar, timestamp, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
 export interface CaseTimeline {
@@ -71,6 +71,7 @@ export const casesTable = pgTable("cases", {
   sourceJournal: text("source_journal"),
   sourcePubDate: text("source_pub_date"),
   ontology: jsonb("ontology").$type<CaseOntology>(),
+  importedAt: timestamp("imported_at", { withTimezone: true }),
 });
 
 export const alertsTable = pgTable("alerts", {
@@ -129,6 +130,25 @@ export const trendingVectorsTable = pgTable("trending_vectors", {
 export const kvTable = pgTable("kv_store", {
   key: varchar("key", { length: 100 }).primaryKey(),
   value: text("value").notNull(),
+});
+
+export const similarityIndexTable = pgTable("similarity_index", {
+  caseId: varchar("case_id", { length: 20 }).notNull(),
+  similarCaseId: varchar("similar_case_id", { length: 20 }).notNull(),
+  tagScore: real("tag_score").notNull().default(0),
+  dxScore: real("dx_score").notNull().default(0),
+  combinedScore: real("combined_score").notNull().default(0),
+  computedAt: timestamp("computed_at", { withTimezone: true }).defaultNow(),
+});
+
+export const casePromotionScoresTable = pgTable("case_promotion_scores", {
+  caseId: varchar("case_id", { length: 20 }).primaryKey(),
+  dxScore: real("dx_score").notNull().default(0),
+  tagScore: real("tag_score").notNull().default(0),
+  completenessScore: real("completeness_score").notNull().default(0),
+  sourceScore: real("source_score").notNull().default(0),
+  promotionScore: real("promotion_score").notNull().default(0),
+  scoredAt: timestamp("scored_at", { withTimezone: true }).defaultNow(),
 });
 
 export const insertCaseSchema = createInsertSchema(casesTable);
