@@ -7,6 +7,16 @@ import { broadcastEvent } from "./sse";
 
 const SEED_ALERT_IDS = ["SYN-B291", "SYN-X912", "SYN-1847", "SYN-9021", "SYN-3310"];
 
+interface MatchableCase {
+  id: string;
+  flag: string;
+  loc: string;
+  country: string;
+  tags: string[];
+  dx: string | null;
+  resolved: boolean;
+}
+
 let lastGenTime = 0;
 const COOLDOWN_MS = 15000;
 
@@ -27,21 +37,6 @@ function dxSimilarity(a: string | null, b: string | null): number {
   for (const w of wa) if (wb.has(w)) shared++;
   const union = new Set([...wa, ...wb]).size;
   return union > 0 ? shared / union : 0;
-}
-
-function coldSweepMatch(resolved: Case, unresolved: Case): number {
-  if (!resolved.dx || !unresolved.differential?.length) return 0;
-  const dxLower = resolved.dx.toLowerCase();
-  for (const d of unresolved.differential) {
-    if (d.status === "ruled-out") continue;
-    const dName = d.name.toLowerCase();
-    const words = dxLower.split(/\s+/).filter(w => w.length > 3);
-    const matchCount = words.filter(w => dName.includes(w)).length;
-    if (matchCount >= 2 || dName.includes(dxLower) || dxLower.includes(dName)) {
-      return 0.7 + Math.min(matchCount * 0.05, 0.25);
-    }
-  }
-  return 0;
 }
 
 interface CandidateAlert {
@@ -75,7 +70,7 @@ const COUNTRY_TO_FLAG: Record<string, string> = {
   "Bolivia": "BO", "Paraguay": "PY", "Democratic Republic of Congo": "CD",
 };
 
-function resolveFlag(c: Case): string {
+function resolveFlag(c: MatchableCase): string {
   if (c.flag && c.flag !== "XX" && c.flag !== "ZZ" && c.flag !== "UN") return c.flag;
   return COUNTRY_TO_FLAG[c.country] || "XX";
 }
@@ -92,7 +87,7 @@ export async function generateCaseAlerts(): Promise<void> {
   if (now - lastGenTime < COOLDOWN_MS) return;
   lastGenTime = now;
 
-  const cases = await storage.getCases();
+  const cases = await storage.getCaseSample(2000);
   if (cases.length < 2) return;
 
   const resolved = cases.filter(c => c.resolved && c.dx);
@@ -125,11 +120,14 @@ export async function generateCaseAlerts(): Promise<void> {
     }
   }
 
-  for (const r of resolved) {
-    for (const u of unresolved) {
+  for (const r of resolved.slice(0, 500)) {
+    for (const u of unresolved.slice(0, 200)) {
       if (r.country === u.country && r.country !== "Unknown") continue;
-      const score = coldSweepMatch(r, u);
-      if (score > 0) {
+      if (!r.tags?.length || !u.tags?.length) continue;
+      const tOverlap = tagOverlap(r.tags, u.tags);
+      const dSim = dxSimilarity(r.dx, u.dx);
+      const score = tOverlap * 0.5 + dSim * 0.5;
+      if (score >= 0.25) {
         const conf = Math.min(99, Math.round(score * 100));
         candidates.push({
           caseId: u.id,

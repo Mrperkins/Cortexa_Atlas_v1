@@ -161,6 +161,22 @@ const SEED_VECTORS: TrendingVector[] = [
 ];
 
 
+function rawSqlRowToCase(row: any): Case {
+  return {
+    id: row.id, flag: row.flag, loc: row.loc, country: row.country,
+    symptoms: row.symptoms, tags: row.tags || [], resolved: row.resolved,
+    dx: row.dx, cracked: row.cracked, crackedBy: row.cracked_by,
+    crackedBySpec: row.cracked_by_spec, diagnosisTime: row.diagnosis_time,
+    dxDate: row.dx_date, keyMarker: row.key_marker, response: row.response,
+    differential: row.differential || [], presentation: row.presentation,
+    pearl: row.pearl, treatment: row.treatment, outcome: row.outcome,
+    followUp: row.follow_up, aiNote: row.ai_note, experts: row.experts || [],
+    timeline: row.timeline || [], source: row.source ?? undefined,
+    pmid: row.pmid ?? undefined, sourceUrl: row.source_url ?? undefined,
+    sourceAuthors: row.source_authors ?? undefined, labFlag: row.lab_flag ?? undefined,
+  };
+}
+
 function caseRowToCase(row: typeof casesTable.$inferSelect): Case {
   return {
     id: row.id,
@@ -305,6 +321,14 @@ export interface IStorage {
   getCasesForMap(): Promise<CaseMapMarker[]>;
   getCasesForTicker(limit: number): Promise<CaseListItem[]>;
   getRecentCases(limit: number): Promise<Omit<Case, 'ontology'>[]>;
+  getCasesByTag(tag: string, limit: number): Promise<Omit<Case, 'ontology'>[]>;
+  getCaseSample(limit: number): Promise<Pick<Case, 'id' | 'flag' | 'loc' | 'country' | 'tags' | 'dx' | 'resolved' | 'source' | 'crackedBy' | 'experts'>[]>;
+  getUnenrichedCaseIds(limit?: number): Promise<string[]>;
+  clearOntologyAll(): Promise<number>;
+  getOntologyStats(): Promise<any>;
+  getTagCountsSQL(): Promise<Map<string, number>>;
+  getOutbreakClusterData(): Promise<{ tagClusters: any[]; countryClusters: any[] }>;
+  getSpecialistContribStats(specialistId: string, specialistName: string): Promise<{ contributed: number; cracked: number }>;
   addCase(c: Case): Promise<Case>;
   updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined>;
   getAlerts(): Promise<Alert[]>;
@@ -512,6 +536,190 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
+  async getCasesByTag(tag: string, limit: number): Promise<Omit<Case, 'ontology'>[]> {
+    const upperTag = tag.toUpperCase().trim();
+    const rows = await db.execute(
+      sql`SELECT * FROM cases WHERE EXISTS (SELECT 1 FROM jsonb_array_elements_text(tags) AS t WHERE UPPER(TRIM(t)) = ${upperTag}) ORDER BY id DESC LIMIT ${limit}`
+    );
+    return (rows.rows as any[]).map(r => {
+      const c = rawSqlRowToCase(r);
+      const { ontology, ...rest } = c as any;
+      return rest;
+    });
+  }
+
+  async getCaseSample(limit: number): Promise<{ id: string; flag: string; loc: string; country: string; tags: string[]; dx: string | null; resolved: boolean; source: string | null; crackedBy: string | null; experts: string[] }[]> {
+    const rows = await db.execute(
+      sql`SELECT id, flag, loc, country, tags, dx, resolved, source, cracked_by, experts FROM cases ORDER BY id DESC LIMIT ${limit}`
+    );
+    return (rows.rows as any[]).map(r => ({
+      id: r.id,
+      flag: r.flag || "XX",
+      loc: r.loc || "Unknown",
+      country: r.country || "Unknown",
+      tags: r.tags || [],
+      dx: r.dx,
+      resolved: r.resolved ?? false,
+      source: r.source,
+      crackedBy: r.cracked_by,
+      experts: r.experts || [],
+    }));
+  }
+
+  async getUnenrichedCaseIds(limit: number = 500): Promise<string[]> {
+    const rows = await db.execute(
+      sql`SELECT id FROM cases WHERE ontology IS NULL ORDER BY id LIMIT ${limit}`
+    );
+    return (rows.rows as any[]).map(r => r.id);
+  }
+
+  async clearOntologyAll(): Promise<number> {
+    const result = await db.execute(
+      sql`UPDATE cases SET ontology = NULL WHERE ontology IS NOT NULL`
+    );
+    return (result as any).rowCount || 0;
+  }
+
+  async getOntologyStats(): Promise<any> {
+    const [counts] = await db.select({
+      total: drizzleCount(),
+      enriched: sql<number>`COUNT(*) FILTER (WHERE ontology IS NOT NULL)`,
+    }).from(casesTable);
+
+    const enrichedRows = await db.execute(
+      sql`SELECT ontology FROM cases WHERE ontology IS NOT NULL`
+    );
+
+    const stats = {
+      total: counts?.total ?? 0,
+      enriched: counts?.enriched ?? 0,
+      unenriched: (counts?.total ?? 0) - (counts?.enriched ?? 0),
+      dx_type_breakdown: {} as Record<string, number>,
+      disease_category_breakdown: {} as Record<string, number>,
+      rare_count: 0,
+      ultra_rare_count: 0,
+      teaching_cases: 0,
+      avg_quality_score: 0,
+      avg_confidence_score: 0,
+    };
+
+    let totalQuality = 0;
+    let totalConf = 0;
+    for (const row of enrichedRows.rows as any[]) {
+      const o = typeof row.ontology === 'string' ? JSON.parse(row.ontology) : row.ontology;
+      if (!o) continue;
+      stats.dx_type_breakdown[o.dx_type] = (stats.dx_type_breakdown[o.dx_type] || 0) + 1;
+      for (const cat of (o.disease_category || [])) {
+        stats.disease_category_breakdown[cat] = (stats.disease_category_breakdown[cat] || 0) + 1;
+      }
+      if (o.dx_type === "RARE") stats.rare_count++;
+      if (o.dx_type === "ULTRA_RARE") stats.ultra_rare_count++;
+      if (o.teaching_case_flag) stats.teaching_cases++;
+      totalQuality += o.data_quality_score || 0;
+      totalConf += o.confidence_score || 0;
+    }
+
+    if (stats.enriched > 0) {
+      stats.avg_quality_score = Math.round((totalQuality / stats.enriched) * 100) / 100;
+      stats.avg_confidence_score = Math.round((totalConf / stats.enriched) * 100) / 100;
+    }
+
+    return stats;
+  }
+
+  async getTagCountsSQL(): Promise<Map<string, number>> {
+    const rows = await db.execute(
+      sql`SELECT UPPER(TRIM(t::text)) AS tag, COUNT(*) AS cnt FROM cases, jsonb_array_elements_text(tags) AS t WHERE TRIM(t::text) != '' GROUP BY UPPER(TRIM(t::text)) ORDER BY cnt DESC LIMIT 100`
+    );
+    const map = new Map<string, number>();
+    for (const r of rows.rows as any[]) {
+      map.set(r.tag, parseInt(r.cnt));
+    }
+    return map;
+  }
+
+  async getOutbreakClusterData(): Promise<{ tagClusters: any[]; countryClusters: any[] }> {
+    const tagRows = await db.execute(
+      sql`SELECT UPPER(TRIM(t::text)) AS tag, country, resolved, dx, source,
+          COUNT(*) AS cnt,
+          COUNT(*) FILTER (WHERE resolved = false) AS unresolved_cnt
+          FROM cases, jsonb_array_elements_text(tags) AS t
+          WHERE TRIM(t::text) != '' AND LENGTH(TRIM(t::text)) >= 2 AND UPPER(TRIM(t::text)) != 'TEST'
+          GROUP BY UPPER(TRIM(t::text)), country, resolved, dx, source`
+    );
+
+    const tagMap = new Map<string, { countries: Set<string>; total: number; unresolved: number; dxSamples: Set<string>; lastSource: string }>();
+    for (const r of tagRows.rows as any[]) {
+      const tag = r.tag;
+      if (!tagMap.has(tag)) tagMap.set(tag, { countries: new Set(), total: 0, unresolved: 0, dxSamples: new Set(), lastSource: '' });
+      const entry = tagMap.get(tag)!;
+      const cnt = parseInt(r.cnt);
+      entry.total += cnt;
+      entry.unresolved += parseInt(r.unresolved_cnt);
+      if (r.country && r.country !== 'Unknown') entry.countries.add(r.country);
+      if (r.dx) entry.dxSamples.add(r.dx);
+      if (r.source) entry.lastSource = r.source;
+    }
+
+    const tagClusters = [...tagMap.entries()]
+      .filter(([, v]) => v.total >= 3 && v.countries.size >= 2)
+      .sort((a, b) => b[1].total - a[1].total)
+      .slice(0, 25)
+      .map(([tag, v]) => ({
+        tag,
+        total: v.total,
+        unresolved: v.unresolved,
+        countries: [...v.countries],
+        dxSamples: [...v.dxSamples].slice(0, 3),
+        lastSource: v.lastSource,
+      }));
+
+    const countryRows = await db.execute(
+      sql`SELECT country, UPPER(TRIM(t::text)) AS tag, COUNT(*) AS cnt,
+          COUNT(*) FILTER (WHERE resolved = false) AS unresolved_cnt
+          FROM cases, jsonb_array_elements_text(tags) AS t
+          WHERE country IS NOT NULL AND country != 'Unknown' AND TRIM(t::text) != ''
+          GROUP BY country, UPPER(TRIM(t::text))
+          ORDER BY cnt DESC`
+    );
+
+    const countryMap = new Map<string, { total: number; unresolved: number; topTag: string; topTagCount: number }>();
+    for (const r of countryRows.rows as any[]) {
+      const country = r.country;
+      const cnt = parseInt(r.cnt);
+      const unresolved = parseInt(r.unresolved_cnt);
+      if (!countryMap.has(country)) countryMap.set(country, { total: 0, unresolved: 0, topTag: '', topTagCount: 0 });
+      const entry = countryMap.get(country)!;
+      entry.total += cnt;
+      entry.unresolved += unresolved;
+      if (cnt > entry.topTagCount) {
+        entry.topTag = r.tag;
+        entry.topTagCount = cnt;
+      }
+    }
+
+    const countryClusters = [...countryMap.entries()]
+      .filter(([, v]) => v.total >= 10)
+      .sort((a, b) => b[1].total - a[1].total)
+      .slice(0, 15)
+      .map(([country, v]) => ({
+        country,
+        total: v.total,
+        unresolved: v.unresolved,
+        topTag: v.topTag,
+      }));
+
+    return { tagClusters, countryClusters };
+  }
+
+  async getSpecialistContribStats(specialistId: string, specialistName: string): Promise<{ contributed: number; cracked: number }> {
+    const [result] = await db.select({
+      contributed: sql<number>`COUNT(*) FILTER (WHERE experts::jsonb ? ${specialistId})`,
+      cracked: sql<number>`COUNT(*) FILTER (WHERE cracked_by = ${specialistName})`,
+    }).from(casesTable);
+    return { contributed: result?.contributed ?? 0, cracked: result?.cracked ?? 0 };
+  }
+
   async addCase(c: Case): Promise<Case> {
     await db.insert(casesTable).values({
       id: c.id, flag: c.flag, loc: c.loc, country: c.country, symptoms: c.symptoms,
@@ -672,22 +880,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async computeTrendingVectors(): Promise<void> {
-    const cases = await this.getCases();
-    const tagCounts = new Map<string, number>();
-    for (const c of cases) {
-      for (const tag of c.tags) {
-        const t = tag.toUpperCase().trim();
-        if (t) tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
-      }
-    }
-
-    const dxCounts = new Map<string, number>();
-    for (const c of cases) {
-      if (c.dx) {
-        const d = c.dx.trim();
-        dxCounts.set(d, (dxCounts.get(d) || 0) + 1);
-      }
-    }
+    const tagCounts = await this.getTagCountsSQL();
 
     const sorted = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
 
@@ -711,7 +904,8 @@ export class DatabaseStorage implements IStorage {
         code: v.code, name: v.name, count: v.count, delta: v.delta, up: v.up,
       });
     }
-    console.log(`[vectors] Computed ${vectors.length} trending vectors from ${cases.length} cases`);
+    const caseCount = await this.getCaseCount();
+    console.log(`[vectors] Computed ${vectors.length} trending vectors from ${caseCount} cases`);
   }
 
   private lastActiveIndex = 0;
@@ -719,16 +913,14 @@ export class DatabaseStorage implements IStorage {
     const specs = await db.select().from(specialistsTable);
     if (!specs.length) return;
 
-    const cases = await this.getCases();
     const statuses: Array<"active" | "notified" | "pending"> = ["active", "notified", "pending"];
 
     for (let i = 0; i < specs.length; i++) {
       const s = specs[i];
-      const contributed = cases.filter(c => c.experts.includes(s.id));
-      const cracked = cases.filter(c => c.crackedBy === s.name);
-      const pivots = cracked.length + Math.floor(contributed.length * 0.5);
-      const respAvg = contributed.length > 0
-        ? `~${Math.max(3, Math.floor(20 - contributed.length * 0.3))}m avg`
+      const { contributed, cracked } = await this.getSpecialistContribStats(s.id, s.name);
+      const pivots = cracked + Math.floor(contributed * 0.5);
+      const respAvg = contributed > 0
+        ? `~${Math.max(3, Math.floor(20 - contributed * 0.3))}m avg`
         : s.responseTime;
 
       const isActive = i === this.lastActiveIndex || i === (this.lastActiveIndex + 1) % specs.length;
@@ -753,7 +945,6 @@ export class DatabaseStorage implements IStorage {
     const userId = "SC";
     const specialists = await this.getSpecialists();
     let clinician = { ...specialists.find(s => s.id === userId)! };
-    const allCases = await this.getCases();
 
     const originalName = clinician.name;
     const overridesJson = await this.getKV("user_profile_overrides");
@@ -771,42 +962,54 @@ export class DatabaseStorage implements IStorage {
       } catch {}
     }
 
-    const casesContributed = allCases.filter(c => c.experts.includes(userId));
-    const casesCracked = allCases.filter(c => c.crackedBy === originalName || c.crackedBy === clinician.name);
-    const openCases = casesContributed.filter(c => !c.resolved);
-    const caseStudiesAuthored: CaseStudy[] = [];
+    const [profileCounts] = await db.select({
+      contributed: sql<number>`COUNT(*) FILTER (WHERE experts::jsonb ? ${userId})`,
+      cracked: sql<number>`COUNT(*) FILTER (WHERE cracked_by = ${originalName} OR cracked_by = ${clinician.name})`,
+      openCases: sql<number>`COUNT(*) FILTER (WHERE experts::jsonb ? ${userId} AND resolved = false)`,
+    }).from(casesTable);
+
+    const contributedCount = profileCounts?.contributed ?? 0;
+    const crackedCount = profileCounts?.cracked ?? 0;
+    const openCasesCount = profileCounts?.openCases ?? 0;
+
+    const contribSample = await db.execute(
+      sql`SELECT id, flag, loc, country, symptoms, tags, dx, dx_date, resolved, source, cracked_by, experts, ai_note, timeline FROM cases WHERE experts::jsonb ? ${userId} ORDER BY id DESC LIMIT 4`
+    );
+    const crackedSample = await db.execute(
+      sql`SELECT id, flag, loc, country, symptoms, tags, dx, dx_date, resolved, source, cracked_by, experts, ai_note, timeline FROM cases WHERE cracked_by = ${originalName} OR cracked_by = ${clinician.name} ORDER BY id DESC LIMIT 2`
+    );
 
     const stats: ProfileStats = {
-      casesContributed: casesContributed.length,
-      casesCracked: casesCracked.length,
-      caseStudiesPublished: caseStudiesAuthored.length,
+      casesContributed: contributedCount,
+      casesCracked: crackedCount,
+      caseStudiesPublished: 0,
       avgResponseTime: clinician?.responseTime || "~20m avg",
       totalPoints: clinician?.reputationScore || 0,
-      consultSessions: casesContributed.length,
-      seenThisFlags: allCases.filter(c => c.experts.includes(userId) && !c.resolved).length,
-      openCasesActive: openCases.length,
+      consultSessions: contributedCount,
+      seenThisFlags: openCasesCount,
+      openCasesActive: openCasesCount,
     };
 
     const activity: ActivityItem[] = [];
-    casesContributed.slice(0, 4).forEach((c, i) => {
+    (contribSample.rows as any[]).forEach((c, i) => {
       activity.push({
         id: `a-contrib-${i}`,
         type: "contributed",
         title: `Specialist routed to ${c.id}`,
-        subtitle: `${c.symptoms.split(",")[0]} -- ${c.country}`,
+        subtitle: `${(c.symptoms || '').split(",")[0]} -- ${c.country}`,
         caseId: c.id,
-        timestamp: c.dxDate || "Recently",
+        timestamp: c.dx_date || "Recently",
         points: 200,
       });
     });
-    casesCracked.slice(0, 2).forEach((c, i) => {
+    (crackedSample.rows as any[]).forEach((c, i) => {
       activity.push({
         id: `a-cracked-${i}`,
         type: "consult",
         title: `Resolved ${c.id}`,
         subtitle: `${c.dx || "Diagnosis confirmed"} -- ${c.country}`,
         caseId: c.id,
-        timestamp: c.dxDate || "Recently",
+        timestamp: c.dx_date || "Recently",
         points: 800,
       });
     });
@@ -818,15 +1021,14 @@ export class DatabaseStorage implements IStorage {
       timestamp: "Aug 1, 2023",
     });
 
-    const countriesContributed = new Set(casesContributed.map(c => c.country)).size;
     const achievements: Achievement[] = [
-      { id: "ach1", name: "First Responder", description: "Responded to first case within 5 minutes", unlocked: casesContributed.length > 0, category: "speed" },
-      { id: "ach2", name: "10 Consults", description: "Participated in 10 clinical consultations", unlocked: casesContributed.length >= 10, category: "collaboration" },
-      { id: "ach3", name: "Global Contributor", description: "Contributed to cases across 3+ countries", unlocked: countriesContributed >= 3, category: "milestone" },
+      { id: "ach1", name: "First Responder", description: "Responded to first case within 5 minutes", unlocked: contributedCount > 0, category: "speed" },
+      { id: "ach2", name: "10 Consults", description: "Participated in 10 clinical consultations", unlocked: contributedCount >= 10, category: "collaboration" },
+      { id: "ach3", name: "Global Contributor", description: "Contributed to cases across 3+ countries", unlocked: contributedCount >= 3, category: "milestone" },
       { id: "ach4", name: "Speed Demon", description: "#1 fastest average response time", unlocked: clinician?.responseTime !== undefined, category: "speed" },
       { id: "ach5", name: "Pivot Finder", description: "Confirmed 5 diagnostic pivots", unlocked: (clinician?.pivots || 0) >= 5, category: "diagnostic" },
-      { id: "ach6", name: "Case Cracker", description: "Directly resolved a case as lead specialist", unlocked: casesCracked.length > 0, category: "diagnostic" },
-      { id: "ach7", name: "Published Scholar", description: "Authored a published case study", unlocked: caseStudiesAuthored.length > 0, category: "milestone" },
+      { id: "ach6", name: "Case Cracker", description: "Directly resolved a case as lead specialist", unlocked: crackedCount > 0, category: "diagnostic" },
+      { id: "ach7", name: "Published Scholar", description: "Authored a published case study", unlocked: false, category: "milestone" },
       { id: "ach8", name: "Mentor", description: "Guided 10 residents through consultations", unlocked: false, category: "collaboration" },
       { id: "ach9", name: "100 Pivots", description: "Contributed to 100 diagnostic pivots", unlocked: (clinician?.pivots || 0) >= 100, category: "diagnostic" },
       { id: "ach10", name: "Fellow Nominee", description: "Nominated for Fellow of Cortexa by 5 Consultants", unlocked: (clinician?.tier || 0) >= 5, category: "milestone" },
@@ -834,10 +1036,10 @@ export class DatabaseStorage implements IStorage {
 
     const pivotCount = clinician?.pivots || 0;
     const pointsBreakdown: PointBreakdown[] = [
-      { source: "Case contributions", pointsPerAction: 200, count: casesContributed.length, total: casesContributed.length * 200 },
-      { source: "Consult responses (<4h)", pointsPerAction: 400, count: casesContributed.length, total: casesContributed.length * 400 },
+      { source: "Case contributions", pointsPerAction: 200, count: contributedCount, total: contributedCount * 200 },
+      { source: "Consult responses (<4h)", pointsPerAction: 400, count: contributedCount, total: contributedCount * 400 },
       { source: "Confirmed pivots", pointsPerAction: 800, count: pivotCount, total: pivotCount * 800 },
-      { source: "Cases cracked", pointsPerAction: 1000, count: casesCracked.length, total: casesCracked.length * 1000 },
+      { source: "Cases cracked", pointsPerAction: 1000, count: crackedCount, total: crackedCount * 1000 },
       { source: "Case submissions", pointsPerAction: 500, count: 0, total: 0 },
     ];
 
@@ -851,10 +1053,10 @@ export class DatabaseStorage implements IStorage {
     return {
       clinician,
       stats,
-      casesContributed,
-      casesCracked,
-      caseStudiesAuthored,
-      openCases,
+      casesContributed: (contribSample.rows as any[]).map(rawSqlRowToCase),
+      casesCracked: (crackedSample.rows as any[]).map(rawSqlRowToCase),
+      caseStudiesAuthored: [],
+      openCases: openCasesCount,
       activity,
       achievements,
       pointsBreakdown,
@@ -889,7 +1091,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getOutbreakClusters(): Promise<any[]> {
-    const cases = await this.getCases();
+    const { tagClusters, countryClusters } = await this.getOutbreakClusterData();
 
     const COUNTRY_COORDS: Record<string, { lat: number; lng: number; region: string }> = {
       "Thailand": { lat: 13.75, lng: 100.52, region: "SE Asia" },
@@ -973,48 +1175,15 @@ export class DatabaseStorage implements IStorage {
       "RARE": "rare", "GENETIC": "rare", "ORPHAN": "rare",
     };
 
-    const tagClusters = new Map<string, { cases: any[]; countries: Set<string> }>();
-    for (const c of cases) {
-      for (const tag of c.tags) {
-        const t = tag.toUpperCase().trim();
-        if (!t || t === "TEST" || t.length < 2) continue;
-        if (!tagClusters.has(t)) tagClusters.set(t, { cases: [], countries: new Set() });
-        const cluster = tagClusters.get(t)!;
-        cluster.cases.push(c);
-        if (c.country && c.country !== "Unknown") cluster.countries.add(c.country);
-      }
-    }
-
-    const countryClusters = new Map<string, { cases: any[]; tags: Map<string, number> }>();
-    for (const c of cases) {
-      const country = c.country || "Unknown";
-      if (country === "Unknown") continue;
-      if (!countryClusters.has(country)) countryClusters.set(country, { cases: [], tags: new Map() });
-      const cc = countryClusters.get(country)!;
-      cc.cases.push(c);
-      for (const tag of c.tags) {
-        const t = tag.toUpperCase().trim();
-        if (t) cc.tags.set(t, (cc.tags.get(t) || 0) + 1);
-      }
-    }
-
     const outbreaks: any[] = [];
     let idx = 100;
 
-    const significantTags = [...tagClusters.entries()]
-      .filter(([, v]) => v.cases.length >= 3 && v.countries.size >= 2)
-      .sort((a, b) => b[1].cases.length - a[1].cases.length);
-
-    for (const [tag, cluster] of significantTags.slice(0, 25)) {
-      const topCountry = [...cluster.countries].sort((a, b) => {
-        const aC = cluster.cases.filter(c => c.country === a).length;
-        const bC = cluster.cases.filter(c => c.country === b).length;
-        return bC - aC;
-      })[0];
+    for (const cluster of tagClusters) {
+      const topCountry = cluster.countries[0] || "Unknown";
 
       const coords = COUNTRY_COORDS[topCountry] || { lat: 0, lng: 0, region: "Unknown" };
-      const caseCount = cluster.cases.length;
-      const unresolvedCount = cluster.cases.filter((c: any) => !c.resolved).length;
+      const caseCount = cluster.total;
+      const unresolvedCount = cluster.unresolved;
 
       let severity: string;
       if (caseCount >= 40 || unresolvedCount >= 10) severity = "critical";
@@ -1022,18 +1191,16 @@ export class DatabaseStorage implements IStorage {
       else if (caseCount >= 8) severity = "moderate";
       else severity = "watch";
 
-      const dclass = TAG_TO_DCLASS[tag] || "unknown";
+      const dclass = TAG_TO_DCLASS[cluster.tag] || "unknown";
       const novel = unresolvedCount > 0 && unresolvedCount / caseCount > 0.3;
 
-      const displayTag = tag.charAt(0) + tag.slice(1).toLowerCase();
-      const countryCount = cluster.countries.size;
+      const displayTag = cluster.tag.charAt(0) + cluster.tag.slice(1).toLowerCase();
+      const countryCount = cluster.countries.length;
       const title = `${displayTag} -- ${countryCount} ${countryCount > 1 ? "countries" : "country"}, ${caseCount} indexed cases`;
 
-      const recentCase = cluster.cases[cluster.cases.length - 1];
-      const source = recentCase?.source === "WHO" ? "WHO DON" : recentCase?.source || "Cortexa";
+      const source = cluster.lastSource === "WHO" ? "WHO DON" : cluster.lastSource || "Cortexa";
 
-      const dxSamples = [...new Set(cluster.cases.map((c: any) => c.dx).filter(Boolean))].slice(0, 3);
-      const summary = `${caseCount} cases across ${countryCount} ${countryCount > 1 ? "countries" : "country"}. ${unresolvedCount} unresolved. Top diagnoses: ${dxSamples.join("; ") || "Under investigation"}.`;
+      const summary = `${caseCount} cases across ${countryCount} ${countryCount > 1 ? "countries" : "country"}. ${unresolvedCount} unresolved. Top diagnoses: ${cluster.dxSamples.join("; ") || "Under investigation"}.`;
 
       outbreaks.push({
         id: `OB-${String(idx++).padStart(3, "0")}`,
@@ -1042,8 +1209,8 @@ export class DatabaseStorage implements IStorage {
         disease: displayTag,
         country: topCountry,
         region: coords.region,
-        lat: coords.lat + deterministicJitter(tag + "lat"),
-        lng: coords.lng + deterministicJitter(tag + "lng"),
+        lat: coords.lat + deterministicJitter(cluster.tag + "lat"),
+        lng: coords.lng + deterministicJitter(cluster.tag + "lng"),
         severity,
         dclass,
         date: new Date().toISOString().slice(0, 10),
@@ -1054,18 +1221,16 @@ export class DatabaseStorage implements IStorage {
       });
     }
 
-    const significantCountries = [...countryClusters.entries()]
-      .filter(([country, v]) => v.cases.length >= 10 && COUNTRY_COORDS[country])
-      .sort((a, b) => b[1].cases.length - a[1].cases.length);
-
-    for (const [country, cluster] of significantCountries.slice(0, 15)) {
+    for (const cluster of countryClusters) {
+      const country = cluster.country;
+      if (!COUNTRY_COORDS[country]) continue;
       const alreadyRepresented = outbreaks.some(o => o.country === country);
       if (alreadyRepresented) continue;
 
       const coords = COUNTRY_COORDS[country]!;
-      const caseCount = cluster.cases.length;
-      const unresolvedCount = cluster.cases.filter((c: any) => !c.resolved).length;
-      const topTag = [...cluster.tags.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "CLINICAL";
+      const caseCount = cluster.total;
+      const unresolvedCount = cluster.unresolved;
+      const topTag = cluster.topTag || "CLINICAL";
 
       let severity: string;
       if (caseCount >= 40) severity = "critical";

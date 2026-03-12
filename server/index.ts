@@ -392,8 +392,8 @@ async function runOutbreakIngestion() {
 }
 
 async function runBulkIngestion(batchSize: number = 10) {
-  const cases = await storage.getCases();
-  console.log(`[bulk-ingest] Starting bulk ingestion. Current case count: ${cases.length}`);
+  const caseCount = await storage.getCaseCount();
+  console.log(`[bulk-ingest] Starting bulk ingestion. Current case count: ${caseCount}`);
 
   const queriesToRun = BULK_QUERIES.slice(bulkQueryIndex, bulkQueryIndex + batchSize);
   if (queriesToRun.length === 0) {
@@ -572,18 +572,18 @@ async function runWHOIngestion() {
 
   async function continuousBulkIngestion() {
     let caseCount = await storage.getCaseCount();
-    console.log(`[bulk-ingest] Continuous ingestion starting. Current: ${caseCount} cases. Target: 1500+`);
+    console.log(`[bulk-ingest] Continuous ingestion starting. Current: ${caseCount} cases. Target: 100000+`);
     ingestionState.status = "ingesting";
 
     while (true) {
       try {
         caseCount = await storage.getCaseCount();
-        if (caseCount >= 1500) {
+        if (caseCount >= 100000) {
           console.log(`[bulk-ingest] Target reached: ${caseCount} cases. Switching to maintenance mode.`);
           ingestionState.status = "maintenance";
           break;
         }
-        console.log(`[bulk-ingest] Progress: ${caseCount} cases (${Math.round((caseCount/1500)*100)}%). Query index: ${bulkQueryIndex}. Running next batch...`);
+        console.log(`[bulk-ingest] Progress: ${caseCount} cases (${Math.round((caseCount/100000)*100)}%). Query index: ${bulkQueryIndex}. Running next batch...`);
         await runBulkIngestion(12).catch(e => console.error("[bulk-ingest] batch error:", e));
         await storage.setKV("bulkQueryIndex", String(bulkQueryIndex)).catch(() => {});
         await runWHOIngestion().catch(e => console.error("[bulk-ingest] WHO error:", e));

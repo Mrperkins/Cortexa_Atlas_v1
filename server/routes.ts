@@ -360,10 +360,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     try {
       const tag = decodeURIComponent(req.params.name);
       const limit = Math.min(parseInt(req.query.limit as string) || 20, 50);
-      const cases = await storage.getCases();
-      const matched = cases
-        .filter(c => c.tags.some(t => t.toUpperCase().trim() === tag.toUpperCase().trim()))
-        .slice(0, limit);
+      const matched = await storage.getCasesByTag(tag, limit);
       res.json(matched);
     } catch (e: any) {
       res.status(500).json({ message: "Failed to fetch vector cases" });
@@ -846,11 +843,11 @@ Return ONLY this JSON structure (no markdown):
         }
       }
 
-      const allCases = await storage.getCases();
+      const totalCases = await storage.getCaseCount();
       const allStudies = await storage.getCaseStudies();
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       broadcastEvent("case:new", { count: imported.length });
-      res.json({ imported, count: imported.length, totalCases: allCases.length, totalStudies: allStudies.length });
+      res.json({ imported, count: imported.length, totalCases, totalStudies: allStudies.length });
 
       if (imported.length > 0 && !ontologyEnrichmentRunning) {
         (async () => {
@@ -966,7 +963,7 @@ Return ONLY this JSON structure (no markdown):
     try {
       const caseCount = await storage.getCaseCount();
       const queryIndex = await storage.getKV("bulkQueryIndex");
-      const target = 1500;
+      const target = ingestionState.target;
       const status = ingestionState.status;
       const progress = Math.min(100, Math.round((caseCount / target) * 100));
       res.json({
@@ -1180,34 +1177,35 @@ CRITICAL RULES:
     }
 
     ontologyEnrichmentRunning = true;
-    let allCases: Case[];
+    let unenrichedIds: string[];
     try {
-      allCases = await storage.getCases();
+      unenrichedIds = await storage.getUnenrichedCaseIds(5000);
     } catch (err) {
       ontologyEnrichmentRunning = false;
       return res.status(500).json({ message: "Failed to load cases" });
     }
-    const unenriched = allCases.filter(c => !c.ontology);
-    ontologyProgress = { processed: 0, total: unenriched.length, errors: 0, running: true };
+    ontologyProgress = { processed: 0, total: unenrichedIds.length, errors: 0, running: true };
 
-    res.json({ message: "Enrichment started", total: unenriched.length });
+    res.json({ message: "Enrichment started", total: unenrichedIds.length });
 
     const BATCH_SIZE = 3;
     const DELAY_MS = 1500;
 
     (async () => { try {
-    let casesToProcess = unenriched;
+    let idsToProcess = unenrichedIds;
     let sweep = 0;
     const failedIds = new Set<string>();
     const MAX_SWEEPS = 3;
-    while (casesToProcess.length > 0) {
+    while (idsToProcess.length > 0) {
       if (sweep > 0) {
-        console.log(`[ontology] Sweep ${sweep}: found ${casesToProcess.length} new unenriched cases`);
-        ontologyProgress.total += casesToProcess.length;
+        console.log(`[ontology] Sweep ${sweep}: found ${idsToProcess.length} new unenriched cases`);
+        ontologyProgress.total += idsToProcess.length;
       }
-      for (let i = 0; i < casesToProcess.length; i += BATCH_SIZE) {
-        const batch = casesToProcess.slice(i, i + BATCH_SIZE);
-        const promises = batch.map(async (c) => {
+      for (let i = 0; i < idsToProcess.length; i += BATCH_SIZE) {
+        const batchIds = idsToProcess.slice(i, i + BATCH_SIZE);
+        const promises = batchIds.map(async (caseId) => {
+          const c = await storage.getCase(caseId);
+          if (!c) { ontologyProgress.processed++; return; }
           const ontology = await enrichCaseOntology(c);
           if (ontology) {
             await storage.updateCase(c.id, { ontology } as any);
@@ -1222,7 +1220,7 @@ CRITICAL RULES:
 
         await Promise.all(promises);
 
-        if (i + BATCH_SIZE < casesToProcess.length) {
+        if (i + BATCH_SIZE < idsToProcess.length) {
           await new Promise(resolve => setTimeout(resolve, DELAY_MS));
         }
 
@@ -1235,8 +1233,8 @@ CRITICAL RULES:
         console.log(`[ontology] Max sweeps (${MAX_SWEEPS}) reached. Stopping.`);
         break;
       }
-      const freshCases = await storage.getCases();
-      casesToProcess = freshCases.filter(c => !c.ontology && !failedIds.has(c.id));
+      const freshIds = await storage.getUnenrichedCaseIds(5000);
+      idsToProcess = freshIds.filter(id => !failedIds.has(id));
     }
 
     } catch (outerErr: any) {
@@ -1251,52 +1249,12 @@ CRITICAL RULES:
   });
 
   app.post("/api/ontology/reset", async (_req, res) => {
-    const allCases = await storage.getCases();
-    const enriched = allCases.filter(c => c.ontology);
-    let cleared = 0;
-    for (const c of enriched) {
-      await storage.updateCase(c.id, { ontology: null } as any);
-      cleared++;
-    }
+    const cleared = await storage.clearOntologyAll();
     res.json({ cleared });
   });
 
   app.get("/api/ontology/stats", async (_req, res) => {
-    const allCases = await storage.getCases();
-    const enriched = allCases.filter(c => c.ontology);
-    const stats = {
-      total: allCases.length,
-      enriched: enriched.length,
-      unenriched: allCases.length - enriched.length,
-      dx_type_breakdown: {} as Record<string, number>,
-      disease_category_breakdown: {} as Record<string, number>,
-      rare_count: 0,
-      ultra_rare_count: 0,
-      teaching_cases: 0,
-      avg_quality_score: 0,
-      avg_confidence_score: 0,
-    };
-
-    let totalQuality = 0;
-    let totalConf = 0;
-    for (const c of enriched) {
-      const o = c.ontology!;
-      stats.dx_type_breakdown[o.dx_type] = (stats.dx_type_breakdown[o.dx_type] || 0) + 1;
-      for (const cat of o.disease_category) {
-        stats.disease_category_breakdown[cat] = (stats.disease_category_breakdown[cat] || 0) + 1;
-      }
-      if (o.dx_type === "RARE") stats.rare_count++;
-      if (o.dx_type === "ULTRA_RARE") stats.ultra_rare_count++;
-      if (o.teaching_case_flag) stats.teaching_cases++;
-      totalQuality += o.data_quality_score;
-      totalConf += o.confidence_score;
-    }
-
-    if (enriched.length > 0) {
-      stats.avg_quality_score = Math.round((totalQuality / enriched.length) * 100) / 100;
-      stats.avg_confidence_score = Math.round((totalConf / enriched.length) * 100) / 100;
-    }
-
+    const stats = await storage.getOntologyStats();
     res.json(stats);
   });
 }
