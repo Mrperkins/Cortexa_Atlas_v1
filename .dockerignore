@@ -1,0 +1,46 @@
+# Dependencies — reinstalled during build stages
+node_modules/
+
+# Build output — regenerated during build
+dist/
+
+# Sensitive data — must never be baked into the image
+.env
+.env.*
+database_dump.sql
+
+# Replit system files
+.replit
+.upm/
+.config/
+.local/
+.cache/
+.breakpoints
+replit_zip_error_log.txt
+.replignore
+__pycache__/
+
+# Attached / uploaded assets (source only, served via dist after build)
+attached_assets/
+uploads/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Editor artifacts
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Test & coverage output
+coverage/
+*.test.ts
+
+# Logs
+*.log
+npm-debug.log*
+
+# TypeScript build info cache
+*.tsbuildinfo

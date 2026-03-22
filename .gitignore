@@ -5,3 +5,18 @@ server/public
 vite.config.ts.*
 *.tar.gz
 uploads
+
+# Sensitive data — never commit
+.env
+.env.*
+database_dump.sql
+
+# Replit system files
+.replit
+.upm/
+.config/
+.local/
+.cache/
+.breakpoints
+replit_zip_error_log.txt
+*.tsbuildinfo
