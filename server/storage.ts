@@ -356,6 +356,7 @@ export interface IStorage {
   buildSimilarityIndex(): Promise<void>;
   getSimilarCases(caseId: string, limit?: number): Promise<Case[]>;
   searchCasesByText(query: string, limit?: number): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>>;
+  searchCasesByVector(vecStr: string, limit?: number): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>>;
   seed(): Promise<void>;
 }
 
@@ -1500,16 +1501,88 @@ export class DatabaseStorage implements IStorage {
 
   async buildSimilarityIndex(): Promise<void> {
     const start = Date.now();
+
+    const embRows = await db.execute(sql`
+      SELECT COUNT(*) AS cnt FROM cases WHERE embedding IS NOT NULL
+    `);
+    const embCount = Number((embRows.rows[0] as any)?.cnt || 0);
+
+    if (embCount >= 50) {
+      await this._buildSimilarityIndexVector();
+    } else {
+      await this._buildSimilarityIndexHeuristic();
+    }
+    console.log(`[similarity] Index build completed in ${Date.now() - start}ms`);
+  }
+
+  private async _buildSimilarityIndexVector(): Promise<void> {
+    const rows = await db.execute(sql`
+      SELECT id, tags, embedding
+      FROM cases
+      WHERE embedding IS NOT NULL AND tags IS NOT NULL AND jsonb_array_length(tags) > 0
+    `);
+    const cases = rows.rows as Array<{ id: string; tags: string[]; embedding: string }>;
+    if (cases.length < 2) return;
+
+    function tagJaccard(a: string[], b: string[]): number {
+      const sa = new Set(a.map(t => t.toUpperCase()));
+      const sb = new Set(b.map(t => t.toUpperCase()));
+      let shared = 0;
+      for (const t of sa) if (sb.has(t)) shared++;
+      const union = new Set([...sa, ...sb]).size;
+      return union > 0 ? shared / union : 0;
+    }
+
+    const allInserts: Array<{ caseId: string; similarCaseId: string; tagScore: number; dxScore: number; combinedScore: number }> = [];
+
+    for (const c of cases) {
+      try {
+        const nearRows = await db.execute(sql`
+          SELECT b.id, b.tags,
+                 1 - (a.embedding <=> b.embedding) AS cosine_sim
+          FROM cases a
+          JOIN cases b ON b.id != a.id AND b.embedding IS NOT NULL
+          WHERE a.id = ${c.id}
+          ORDER BY a.embedding <=> b.embedding
+          LIMIT 15
+        `);
+
+        const cTags: string[] = Array.isArray(c.tags) ? c.tags : [];
+        for (const nb of nearRows.rows as any[]) {
+          const cosSim = Math.max(0, Number(nb.cosine_sim));
+          const nbTags: string[] = Array.isArray(nb.tags) ? nb.tags : [];
+          const tagScore = tagJaccard(cTags, nbTags);
+          const combined = cosSim * 0.8 + tagScore * 0.2;
+          if (combined > 0.05) {
+            allInserts.push({
+              caseId: c.id,
+              similarCaseId: nb.id,
+              tagScore,
+              dxScore: cosSim,
+              combinedScore: combined,
+            });
+          }
+        }
+      } catch {}
+    }
+
+    await db.execute(sql`TRUNCATE TABLE similarity_index`);
+    const BATCH_SIZE = 500;
+    for (let i = 0; i < allInserts.length; i += BATCH_SIZE) {
+      const batch = allInserts.slice(i, i + BATCH_SIZE);
+      await db.insert(similarityIndexTable).values(batch);
+    }
+    console.log(`[similarity][vector] Built ${allInserts.length} pairs from ${cases.length} embedded cases`);
+  }
+
+  private async _buildSimilarityIndexHeuristic(): Promise<void> {
     const rows = await db.execute(sql`
       SELECT id, tags, dx, symptoms
       FROM cases
       WHERE tags IS NOT NULL AND jsonb_array_length(tags) > 0
     `);
     const cases = rows.rows as Array<{ id: string; tags: string[]; dx: string | null; symptoms: string }>;
-    if (cases.length < 2) {
-      console.log("[similarity] Not enough cases to build index");
-      return;
-    }
+    if (cases.length < 2) return;
 
     const tagIndex = new Map<string, Set<string>>();
     for (const c of cases) {
@@ -1520,7 +1593,6 @@ export class DatabaseStorage implements IStorage {
         tagIndex.get(upper)!.add(c.id);
       }
     }
-
     const caseMap = new Map(cases.map(c => [c.id, c]));
 
     function tagJaccard(a: string[], b: string[]): number {
@@ -1571,23 +1643,16 @@ export class DatabaseStorage implements IStorage {
 
       scored.sort((a, b) => b.combined - a.combined);
       for (const s of scored.slice(0, 10)) {
-        allInserts.push({
-          caseId: c.id,
-          similarCaseId: s.id,
-          tagScore: s.tagScore,
-          dxScore: s.dxScore,
-          combinedScore: s.combined,
-        });
+        allInserts.push({ caseId: c.id, similarCaseId: s.id, tagScore: s.tagScore, dxScore: s.dxScore, combinedScore: s.combined });
       }
     }
 
     await db.execute(sql`TRUNCATE TABLE similarity_index`);
     const BATCH_SIZE = 500;
     for (let i = 0; i < allInserts.length; i += BATCH_SIZE) {
-      const batch = allInserts.slice(i, i + BATCH_SIZE);
-      await db.insert(similarityIndexTable).values(batch);
+      await db.insert(similarityIndexTable).values(allInserts.slice(i, i + BATCH_SIZE));
     }
-    console.log(`[similarity] Built index: ${allInserts.length} pairs from ${cases.length} cases in ${Date.now() - start}ms`);
+    console.log(`[similarity][heuristic] Built ${allInserts.length} pairs from ${cases.length} cases`);
   }
 
   async getSimilarCases(caseId: string, limit: number = 6): Promise<Case[]> {
@@ -1621,15 +1686,27 @@ export class DatabaseStorage implements IStorage {
         LIMIT ${limit}
       `);
       return (rows.rows as any[]).map(r => ({
-        id: r.id,
-        flag: r.flag,
-        loc: r.loc,
-        symptoms: r.symptoms,
-        dx: r.dx,
-        cracked: r.cracked,
-        pearl: r.pearl,
-        tags: r.tags || [],
-        resolved: r.resolved,
+        id: r.id, flag: r.flag, loc: r.loc, symptoms: r.symptoms,
+        dx: r.dx, cracked: r.cracked, pearl: r.pearl, tags: r.tags || [], resolved: r.resolved,
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  async searchCasesByVector(vecStr: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>> {
+    try {
+      const rows = await db.execute(sql`
+        SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
+               1 - (embedding <=> ${vecStr}::vector) AS cosine_sim
+        FROM cases
+        WHERE embedding IS NOT NULL AND resolved = true
+        ORDER BY embedding <=> ${vecStr}::vector
+        LIMIT ${limit}
+      `);
+      return (rows.rows as any[]).map(r => ({
+        id: r.id, flag: r.flag, loc: r.loc, symptoms: r.symptoms,
+        dx: r.dx, cracked: r.cracked, pearl: r.pearl, tags: r.tags || [], resolved: r.resolved,
       }));
     } catch {
       return [];

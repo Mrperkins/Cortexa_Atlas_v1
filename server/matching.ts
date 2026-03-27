@@ -1,7 +1,7 @@
 import type { Case, Alert } from "@shared/schema";
 import { alertsTable } from "@shared/schema";
 import { db } from "./db";
-import { like } from "drizzle-orm";
+import { sql, like } from "drizzle-orm";
 import { storage } from "./storage";
 import { broadcastEvent } from "./sse";
 
@@ -87,57 +87,70 @@ export async function generateCaseAlerts(): Promise<void> {
   if (now - lastGenTime < COOLDOWN_MS) return;
   lastGenTime = now;
 
-  const cases = await storage.getCaseSample(2000);
-  if (cases.length < 2) return;
-
-  const resolved = cases.filter(c => c.resolved && c.dx);
-  const unresolved = cases.filter(c => !c.resolved);
   const candidates: CandidateAlert[] = [];
 
-  for (let i = 0; i < cases.length; i++) {
-    for (let j = i + 1; j < cases.length; j++) {
-      const a = cases[i], b = cases[j];
-      if (a.country === b.country && a.country !== "Unknown") continue;
-      if (!a.tags?.length || !b.tags?.length) continue;
+  try {
+    const simRows = await db.execute(sql`
+      SELECT si.case_id, si.similar_case_id, si.combined_score,
+             a.dx AS a_dx, a.country AS a_country, a.loc AS a_loc, a.flag AS a_flag, a.tags AS a_tags, a.resolved AS a_resolved,
+             b.dx AS b_dx, b.country AS b_country, b.loc AS b_loc, b.flag AS b_flag, b.tags AS b_tags, b.resolved AS b_resolved
+      FROM similarity_index si
+      JOIN cases a ON a.id = si.case_id
+      JOIN cases b ON b.id = si.similar_case_id
+      WHERE si.combined_score >= 0.15
+        AND (a.country != b.country OR a.country = 'Unknown')
+      ORDER BY si.combined_score DESC
+      LIMIT 2000
+    `);
 
-      const tOverlap = tagOverlap(a.tags, b.tags);
-      const dSim = dxSimilarity(a.dx, b.dx);
-      const combined = tOverlap * 0.6 + dSim * 0.4;
+    for (const row of simRows.rows as any[]) {
+      const conf = Math.min(99, Math.round(Number(row.combined_score) * 100 + 15));
+      const dx = row.a_dx || row.b_dx || "Clinical similarity";
+      const type: "match" | "cold_sweep" = (row.a_resolved || row.b_resolved) ? "cold_sweep" : "match";
+      candidates.push({
+        caseId: row.case_id,
+        matchedCaseId: row.similar_case_id,
+        conf,
+        type,
+        dx: `${dx} -- cross-regional pattern`,
+        loc: row.b_loc || row.b_country,
+        flag: row.b_flag || "XX",
+      });
+    }
+  } catch {
+    const cases = await storage.getCaseSample(2000);
+    if (cases.length < 2) return;
 
-      if (combined >= 0.15 && (tOverlap >= 0.2 || dSim >= 0.3)) {
-        const conf = Math.min(99, Math.round(combined * 100 + 15));
-        const dx = a.dx || b.dx || a.tags[0] || "Clinical similarity";
-        candidates.push({
-          caseId: a.id,
-          matchedCaseId: b.id,
-          conf,
-          type: "match",
-          dx: `${dx} -- cross-regional pattern`,
-          loc: b.loc || b.country,
-          flag: resolveFlag(b),
-        });
+    const resolved = cases.filter(c => c.resolved && c.dx);
+    const unresolved = cases.filter(c => !c.resolved);
+
+    for (let i = 0; i < cases.length; i++) {
+      for (let j = i + 1; j < cases.length; j++) {
+        const a = cases[i], b = cases[j];
+        if (a.country === b.country && a.country !== "Unknown") continue;
+        if (!a.tags?.length || !b.tags?.length) continue;
+        const tOverlap = tagOverlap(a.tags, b.tags);
+        const dSim = dxSimilarity(a.dx, b.dx);
+        const combined = tOverlap * 0.6 + dSim * 0.4;
+        if (combined >= 0.15 && (tOverlap >= 0.2 || dSim >= 0.3)) {
+          const conf = Math.min(99, Math.round(combined * 100 + 15));
+          const dx = a.dx || b.dx || a.tags[0] || "Clinical similarity";
+          candidates.push({ caseId: a.id, matchedCaseId: b.id, conf, type: "match", dx: `${dx} -- cross-regional pattern`, loc: b.loc || b.country, flag: resolveFlag(b) });
+        }
       }
     }
-  }
 
-  for (const r of resolved.slice(0, 500)) {
-    for (const u of unresolved.slice(0, 200)) {
-      if (r.country === u.country && r.country !== "Unknown") continue;
-      if (!r.tags?.length || !u.tags?.length) continue;
-      const tOverlap = tagOverlap(r.tags, u.tags);
-      const dSim = dxSimilarity(r.dx, u.dx);
-      const score = tOverlap * 0.5 + dSim * 0.5;
-      if (score >= 0.25) {
-        const conf = Math.min(99, Math.round(score * 100));
-        candidates.push({
-          caseId: u.id,
-          matchedCaseId: r.id,
-          conf,
-          type: "cold_sweep",
-          dx: `${r.dx} -- retroactive match`,
-          loc: r.loc || r.country,
-          flag: resolveFlag(r),
-        });
+    for (const r of resolved.slice(0, 500)) {
+      for (const u of unresolved.slice(0, 200)) {
+        if (r.country === u.country && r.country !== "Unknown") continue;
+        if (!r.tags?.length || !u.tags?.length) continue;
+        const tOverlap = tagOverlap(r.tags, u.tags);
+        const dSim = dxSimilarity(r.dx, u.dx);
+        const score = tOverlap * 0.5 + dSim * 0.5;
+        if (score >= 0.25) {
+          const conf = Math.min(99, Math.round(score * 100));
+          candidates.push({ caseId: u.id, matchedCaseId: r.id, conf, type: "cold_sweep", dx: `${r.dx} -- retroactive match`, loc: r.loc || r.country, flag: resolveFlag(r) });
+        }
       }
     }
   }
@@ -175,5 +188,5 @@ export async function generateCaseAlerts(): Promise<void> {
   if (diverse.length > 0) {
     broadcastEvent("alert:new", { count: diverse.length });
   }
-  console.log(`[matching] Generated ${diverse.length} auto-alerts from ${cases.length} cases`);
+  console.log(`[matching] Generated ${diverse.length} auto-alerts from similarity index`);
 }

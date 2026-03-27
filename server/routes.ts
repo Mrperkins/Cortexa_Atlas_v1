@@ -8,6 +8,7 @@ import { generateCaseAlerts } from "./matching";
 import { sseClients, broadcastEvent } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
+import { embedText, getEmbeddingStatus } from "./embeddings";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -461,7 +462,26 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
 
-      const groundingCases = await storage.searchCasesByText(presentation, 6).catch(() => []);
+      let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
+      try {
+        const embStatus = getEmbeddingStatus();
+        if (!embStatus.running && embStatus.done > 100) {
+          const vec = await embedText(presentation);
+          const vecStr = `[${vec.join(",")}]`;
+          groundingCases = await storage.searchCasesByVector(vecStr, 6);
+        }
+        if (groundingCases.length < 3) {
+          const ftsResults = await storage.searchCasesByText(presentation, 6);
+          const existing = new Set(groundingCases.map(c => c.id));
+          for (const c of ftsResults) {
+            if (!existing.has(c.id)) {
+              groundingCases.push(c);
+              if (groundingCases.length >= 8) break;
+            }
+          }
+        }
+      } catch {}
+
       let corpusBlock = "";
       if (groundingCases.length > 0) {
         const lines = groundingCases.map((c, i) => {
