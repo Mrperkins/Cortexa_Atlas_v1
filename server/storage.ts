@@ -1,5 +1,5 @@
 import type { Case, Alert, AlertWithCases, CaseSummary, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown } from "@shared/schema";
-import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable, kvTable } from "@shared/schema";
+import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable, kvTable, similarityIndexTable } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, ilike, and, count as drizzleCount } from "drizzle-orm";
 
@@ -353,6 +353,9 @@ export interface IStorage {
     tagDistribution: Array<{tag: string; count: number}>;
     casesByYear: Array<{year: string; count: number}>;
   }>;
+  buildSimilarityIndex(): Promise<void>;
+  getSimilarCases(caseId: string, limit?: number): Promise<Case[]>;
+  searchCasesByText(query: string, limit?: number): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>>;
   seed(): Promise<void>;
 }
 
@@ -1493,6 +1496,144 @@ export class DatabaseStorage implements IStorage {
 
     await this.setKV(CACHE_KEY, JSON.stringify({ ...result, _cachedAt: Date.now() }));
     return result;
+  }
+
+  async buildSimilarityIndex(): Promise<void> {
+    const start = Date.now();
+    const rows = await db.execute(sql`
+      SELECT id, tags, dx, symptoms
+      FROM cases
+      WHERE tags IS NOT NULL AND jsonb_array_length(tags) > 0
+    `);
+    const cases = rows.rows as Array<{ id: string; tags: string[]; dx: string | null; symptoms: string }>;
+    if (cases.length < 2) {
+      console.log("[similarity] Not enough cases to build index");
+      return;
+    }
+
+    const tagIndex = new Map<string, Set<string>>();
+    for (const c of cases) {
+      const tags: string[] = Array.isArray(c.tags) ? c.tags : [];
+      for (const tag of tags) {
+        const upper = tag.toUpperCase();
+        if (!tagIndex.has(upper)) tagIndex.set(upper, new Set());
+        tagIndex.get(upper)!.add(c.id);
+      }
+    }
+
+    const caseMap = new Map(cases.map(c => [c.id, c]));
+
+    function tagJaccard(a: string[], b: string[]): number {
+      const sa = new Set(a.map(t => t.toUpperCase()));
+      const sb = new Set(b.map(t => t.toUpperCase()));
+      let shared = 0;
+      for (const t of sa) if (sb.has(t)) shared++;
+      const union = new Set([...sa, ...sb]).size;
+      return union > 0 ? shared / union : 0;
+    }
+
+    function wordSim(a: string | null, b: string | null, minLen = 3): number {
+      if (!a || !b) return 0;
+      const wa = new Set(a.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > minLen));
+      const wb = new Set(b.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > minLen));
+      let shared = 0;
+      for (const w of wa) if (wb.has(w)) shared++;
+      const union = new Set([...wa, ...wb]).size;
+      return union > 0 ? shared / union : 0;
+    }
+
+    const allInserts: Array<{ caseId: string; similarCaseId: string; tagScore: number; dxScore: number; combinedScore: number }> = [];
+
+    for (const c of cases) {
+      const tags: string[] = Array.isArray(c.tags) ? c.tags : [];
+      if (!tags.length) continue;
+
+      const candidateIds = new Set<string>();
+      for (const tag of tags) {
+        const cids = tagIndex.get(tag.toUpperCase());
+        if (cids) for (const cid of cids) candidateIds.add(cid);
+      }
+      candidateIds.delete(c.id);
+
+      const scored: Array<{ id: string; tagScore: number; dxScore: number; combined: number }> = [];
+      for (const cid of candidateIds) {
+        const other = caseMap.get(cid);
+        if (!other) continue;
+        const otherTags: string[] = Array.isArray(other.tags) ? other.tags : [];
+        const tagScore = tagJaccard(tags, otherTags);
+        const dxScore = wordSim(c.dx, other.dx, 3);
+        const symScore = wordSim(c.symptoms, other.symptoms, 4);
+        const combined = tagScore * 0.5 + dxScore * 0.3 + symScore * 0.2;
+        if (combined > 0.05) {
+          scored.push({ id: cid, tagScore, dxScore, combined });
+        }
+      }
+
+      scored.sort((a, b) => b.combined - a.combined);
+      for (const s of scored.slice(0, 10)) {
+        allInserts.push({
+          caseId: c.id,
+          similarCaseId: s.id,
+          tagScore: s.tagScore,
+          dxScore: s.dxScore,
+          combinedScore: s.combined,
+        });
+      }
+    }
+
+    await db.execute(sql`TRUNCATE TABLE similarity_index`);
+    const BATCH_SIZE = 500;
+    for (let i = 0; i < allInserts.length; i += BATCH_SIZE) {
+      const batch = allInserts.slice(i, i + BATCH_SIZE);
+      await db.insert(similarityIndexTable).values(batch);
+    }
+    console.log(`[similarity] Built index: ${allInserts.length} pairs from ${cases.length} cases in ${Date.now() - start}ms`);
+  }
+
+  async getSimilarCases(caseId: string, limit: number = 6): Promise<Case[]> {
+    const rows = await db.execute(sql`
+      SELECT c.id, c.flag, c.loc, c.country, c.symptoms, c.tags, c.resolved,
+             c.dx, c.cracked, c.cracked_by, c.cracked_by_spec, c.diagnosis_time,
+             c.dx_date, c.key_marker, c.response, c.differential, c.presentation,
+             c.pearl, c.treatment, c.outcome, c.follow_up, c.ai_note,
+             c.experts, c.timeline, c.source, c.pmid, c.source_url,
+             c.source_authors, c.source_journal, c.source_pub_date,
+             si.combined_score
+      FROM similarity_index si
+      JOIN cases c ON c.id = si.similar_case_id
+      WHERE si.case_id = ${caseId}
+      ORDER BY si.combined_score DESC
+      LIMIT ${limit}
+    `);
+    return rows.rows.map(rawSqlRowToCase);
+  }
+
+  async searchCasesByText(query: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>> {
+    if (!query || query.trim().length < 3) return [];
+    try {
+      const rows = await db.execute(sql`
+        SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
+               ts_rank(search_vec, plainto_tsquery('english', ${query.trim()})) AS rank
+        FROM cases
+        WHERE search_vec @@ plainto_tsquery('english', ${query.trim()})
+          AND resolved = true
+        ORDER BY rank DESC
+        LIMIT ${limit}
+      `);
+      return (rows.rows as any[]).map(r => ({
+        id: r.id,
+        flag: r.flag,
+        loc: r.loc,
+        symptoms: r.symptoms,
+        dx: r.dx,
+        cracked: r.cracked,
+        pearl: r.pearl,
+        tags: r.tags || [],
+        resolved: r.resolved,
+      }));
+    } catch {
+      return [];
+    }
   }
 }
 

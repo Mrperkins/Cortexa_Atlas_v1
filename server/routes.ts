@@ -250,6 +250,17 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getRecentCases(limit));
   });
 
+  app.get("/api/cases/:id/similar", async (req, res) => {
+    try {
+      const limit = Math.min(10, Math.max(1, parseInt(req.query.limit as string) || 6));
+      const cases = await storage.getSimilarCases(req.params.id, limit);
+      res.json(cases);
+    } catch (e: any) {
+      console.error("[similar] Error:", e.message);
+      res.status(500).json({ message: "Failed to fetch similar cases" });
+    }
+  });
+
   app.get("/api/cases/:id", async (req, res) => {
     const c = await storage.getCase(req.params.id);
     if (!c) return res.status(404).json({ message: "Case not found" });
@@ -449,6 +460,17 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
+
+      const groundingCases = await storage.searchCasesByText(presentation, 6).catch(() => []);
+      let corpusBlock = "";
+      if (groundingCases.length > 0) {
+        const lines = groundingCases.map((c, i) => {
+          const tags = (c.tags || []).slice(0, 4).join(", ");
+          return `Case ${i + 1} [${c.id} | ${c.flag} ${c.loc}]: ${c.symptoms}${c.dx ? ` → DIAGNOSIS: ${c.dx}` : ""}${c.cracked ? ` | PIVOT: ${c.cracked}` : ""}${c.pearl ? ` | PEARL: ${c.pearl}` : ""}${tags ? ` | TAGS: ${tags}` : ""}`;
+        });
+        corpusBlock = `\n\nCORTEXA CORPUS GROUNDING (${groundingCases.length} similar resolved cases from the global database — use these patterns to sharpen your differential and pivot):\n${lines.join("\n")}`;
+      }
+
       const systemPrompt = `You are a world-class clinical diagnostic AI for Cortexa, a global clinical intelligence platform used by specialist physicians.
 
 CORTEXIA ATLAS ONTOLOGY CONTEXT:
@@ -481,10 +503,11 @@ Rules:
 - Confidence should reflect genuine probability given the findings, not be uniformly high
 - Red flags: only include genuinely urgent features, 0-4 items
 - Immediate actions: 3-5 specific, actionable, prioritised steps
-- Pivot: write this as the insight a senior consultant would offer -- the one thing that changes everything`;
+- Pivot: write this as the insight a senior consultant would offer -- the one thing that changes everything
+- If corpus grounding cases are provided, reference their diagnostic pivots when relevant to this presentation`;
 
       const reply = await callClaude(
-        [{ role: "user", content: `Clinical presentation: ${presentation}` }],
+        [{ role: "user", content: `Clinical presentation: ${presentation}${corpusBlock}` }],
         systemPrompt,
         2500,
       );

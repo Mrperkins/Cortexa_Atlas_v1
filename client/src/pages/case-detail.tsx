@@ -5,6 +5,102 @@ import { G } from "@/lib/constants";
 import { Pill, Avatar, TierBadge, SectionLabel, Dot } from "@/components/syndex-ui";
 import type { Case, Clinician } from "@shared/schema";
 
+function SimilarCasesRail({ caseId, navigate }: { caseId: string; navigate: (path: string) => void }) {
+  const { data: similar = [], isLoading } = useQuery<Case[]>({
+    queryKey: ["/api/cases", caseId, "similar"],
+    queryFn: () => fetch(`/api/cases/${caseId}/similar?limit=6`).then(r => r.json()),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  if (isLoading) {
+    return (
+      <div style={{ margin: "0 18px 14px" }}>
+        <SectionLabel text="SIMILAR CASES" />
+        <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 4 }}>
+          {[1, 2, 3].map(i => (
+            <div key={i} style={{ minWidth: 180, height: 100, background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, opacity: 0.5 }} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!similar.length) return null;
+
+  return (
+    <div style={{ margin: "0 18px 14px" }}>
+      <SectionLabel text="SIMILAR CASES" />
+      <div
+        data-testid="similar-cases-rail"
+        style={{
+          display: "flex",
+          gap: 10,
+          overflowX: "auto",
+          paddingBottom: 6,
+          scrollbarWidth: "none",
+        }}
+      >
+        {similar.map(c => (
+          <button
+            key={c.id}
+            data-testid={`similar-case-card-${c.id}`}
+            onClick={() => navigate(`/cases/${c.id}`)}
+            style={{
+              minWidth: 190,
+              maxWidth: 210,
+              background: G.white,
+              border: `1px solid ${G.border}`,
+              borderRadius: 10,
+              padding: "12px",
+              cursor: "pointer",
+              textAlign: "left",
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              flexShrink: 0,
+              transition: "border-color 0.15s",
+            }}
+            onMouseEnter={e => (e.currentTarget.style.borderColor = G.teal)}
+            onMouseLeave={e => (e.currentTarget.style.borderColor = G.border)}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <span style={{ fontSize: 12 }}>{c.flag}</span>
+                <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.06em" }}>{c.id}</span>
+              </div>
+              <Pill label={c.resolved ? "RESOLVED" : "OPEN"} type={c.resolved ? "resolved" : "open"} small />
+            </div>
+            <div
+              style={{
+                fontFamily: G.sans,
+                fontSize: 11,
+                color: G.text,
+                lineHeight: 1.4,
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {c.symptoms}
+            </div>
+            {c.dx && (
+              <div style={{ fontFamily: G.serif, fontSize: 12, color: G.teal, lineHeight: 1.3 }}>
+                {c.dx}
+              </div>
+            )}
+            {(c.tags || []).slice(0, 3).map(tag => (
+              <span key={tag} style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, background: `${G.teal}10`, border: `1px solid ${G.teal}22`, borderRadius: 3, padding: "1px 6px", letterSpacing: "0.07em", display: "inline-block", marginRight: 2 }}>
+                {tag}
+              </span>
+            ))}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const ML_TICK_VALUES = [94.2, 95.8, 96.1, 94.7, 95.4, 96.3, 95.1];
 
 function MLConfidenceWidget({ resolved }: { resolved: boolean }) {
@@ -393,6 +489,8 @@ export default function CaseDetail() {
           </div>
         </div>
       )}
+
+      <SimilarCasesRail caseId={caseData.id} navigate={navigate} />
 
       {caseData.resolved && caseData.pearl && (
         <div style={{ margin: "0 18px 14px" }}>

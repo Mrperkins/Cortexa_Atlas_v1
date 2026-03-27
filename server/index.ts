@@ -564,6 +564,10 @@ async function runWHOIngestion() {
   await storage.computeTrendingVectors().catch(e => console.error("[vectors] startup error:", e));
   await storage.refreshSpecialistDynamics().catch(e => console.error("[specialists] startup error:", e));
 
+  setTimeout(() => {
+    storage.buildSimilarityIndex().catch(e => console.error("[similarity] startup build error:", e));
+  }, 3000);
+
   const savedIndex = await storage.getKV("bulkQueryIndex").catch(() => null);
   if (savedIndex) {
     bulkQueryIndex = parseInt(savedIndex) || 0;
