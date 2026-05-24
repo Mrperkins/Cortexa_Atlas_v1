@@ -49,7 +49,7 @@ export async function runStartupMigrations() {
       console.log("[db] search_vec backfill complete");
     }
 
-    // Migrate embedding column to 1536 dims (OpenAI text-embedding-3-small)
+    // Migrate embedding column to 1024 dims (Voyage AI voyage-medical-2)
     const embColCheck = await client.query(`
       SELECT a.atttypmod
       FROM pg_attribute a
@@ -58,16 +58,18 @@ export async function runStartupMigrations() {
     `);
     if (embColCheck.rows.length > 0) {
       const dim = (embColCheck.rows[0].atttypmod as number) - 4;
-      if (dim !== 1536) {
+      if (dim !== 1024) {
         await client.query(`ALTER TABLE cases DROP COLUMN embedding`);
         await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_ivfflat`);
-        console.log(`[db] Dropped old embedding column (dim=${dim}), migrating to 1536`);
+        await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_hnsw`);
+        console.log(`[db] Dropped old embedding column (dim=${dim}), migrating to 1024`);
       }
     } else {
       await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_ivfflat`);
+      await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_hnsw`);
     }
-    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS embedding vector(1536)`);
-    console.log("[db] embedding vector(1536) column ready");
+    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS embedding vector(1024)`);
+    console.log("[db] embedding vector(1024) column ready");
 
     await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_search_vec ON cases USING gin(search_vec)`);
 
