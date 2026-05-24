@@ -354,6 +354,8 @@ export interface IStorage {
     casesByYear: Array<{year: string; count: number}>;
   }>;
   buildSimilarityIndex(): Promise<void>;
+  boostResolvedCaseSimilarity(caseId: string): Promise<void>;
+  getPlatformAccuracyStats(): Promise<{ hits: number; total: number; rate: number }>;
   getSimilarCases(caseId: string, limit?: number): Promise<Case[]>;
   searchCasesByText(query: string, limit?: number): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>>;
   searchCasesByVector(vecStr: string, limit?: number): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>>;
@@ -1517,11 +1519,11 @@ export class DatabaseStorage implements IStorage {
 
   private async _buildSimilarityIndexVector(): Promise<void> {
     const rows = await db.execute(sql`
-      SELECT id, tags, embedding
+      SELECT id, tags, embedding, resolved
       FROM cases
       WHERE embedding IS NOT NULL AND tags IS NOT NULL AND jsonb_array_length(tags) > 0
     `);
-    const cases = rows.rows as Array<{ id: string; tags: string[]; embedding: string }>;
+    const cases = rows.rows as Array<{ id: string; tags: string[]; embedding: string; resolved: boolean }>;
     if (cases.length < 2) return;
 
     function tagJaccard(a: string[], b: string[]): number {
@@ -1538,7 +1540,7 @@ export class DatabaseStorage implements IStorage {
     for (const c of cases) {
       try {
         const nearRows = await db.execute(sql`
-          SELECT b.id, b.tags,
+          SELECT b.id, b.tags, b.resolved,
                  1 - (a.embedding <=> b.embedding) AS cosine_sim
           FROM cases a
           JOIN cases b ON b.id != a.id AND b.embedding IS NOT NULL
@@ -1552,7 +1554,9 @@ export class DatabaseStorage implements IStorage {
           const cosSim = Math.max(0, Number(nb.cosine_sim));
           const nbTags: string[] = Array.isArray(nb.tags) ? nb.tags : [];
           const tagScore = tagJaccard(cTags, nbTags);
-          const combined = cosSim * 0.8 + tagScore * 0.2;
+          // Boost pairs where at least one case is resolved (confirmed diagnosis)
+          const boost = (c.resolved || nb.resolved) ? 1.15 : 1.0;
+          const combined = (cosSim * 0.8 + tagScore * 0.2) * boost;
           if (combined > 0.05) {
             allInserts.push({
               caseId: c.id,
@@ -1655,6 +1659,57 @@ export class DatabaseStorage implements IStorage {
     console.log(`[similarity][heuristic] Built ${allInserts.length} pairs from ${cases.length} cases`);
   }
 
+  async boostResolvedCaseSimilarity(caseId: string): Promise<void> {
+    try {
+      const caseRow = await db.execute(sql`
+        SELECT id, tags, embedding, resolved FROM cases WHERE id = ${caseId}
+      `);
+      const c = caseRow.rows[0] as any;
+      if (!c?.embedding) return;
+
+      function tagJaccard(a: string[], b: string[]): number {
+        const sa = new Set(a.map(t => t.toUpperCase()));
+        const sb = new Set(b.map(t => t.toUpperCase()));
+        let shared = 0;
+        for (const t of sa) if (sb.has(t)) shared++;
+        const union = new Set([...sa, ...sb]).size;
+        return union > 0 ? shared / union : 0;
+      }
+
+      const nearRows = await db.execute(sql`
+        SELECT b.id, b.tags, b.resolved,
+               1 - (a.embedding <=> b.embedding) AS cosine_sim
+        FROM cases a
+        JOIN cases b ON b.id != a.id AND b.embedding IS NOT NULL
+        WHERE a.id = ${caseId}
+        ORDER BY a.embedding <=> b.embedding
+        LIMIT 20
+      `);
+
+      await db.execute(sql`DELETE FROM similarity_index WHERE case_id = ${caseId}`);
+
+      const cTags: string[] = Array.isArray(c.tags) ? c.tags : [];
+      const inserts = [];
+      for (const nb of nearRows.rows as any[]) {
+        const cosSim = Math.max(0, Number(nb.cosine_sim));
+        const nbTags: string[] = Array.isArray(nb.tags) ? nb.tags : [];
+        const tagScore = tagJaccard(cTags, nbTags);
+        const boost = (c.resolved || nb.resolved) ? 1.15 : 1.0;
+        const combined = (cosSim * 0.8 + tagScore * 0.2) * boost;
+        if (combined > 0.05) {
+          inserts.push({ caseId, similarCaseId: nb.id, tagScore, dxScore: cosSim, combinedScore: combined });
+        }
+      }
+
+      if (inserts.length > 0) {
+        await db.insert(similarityIndexTable).values(inserts);
+      }
+      console.log(`[similarity] Boosted resolved case ${caseId}: ${inserts.length} pairs updated`);
+    } catch (err: any) {
+      console.error(`[similarity] boostResolvedCaseSimilarity error:`, err.message);
+    }
+  }
+
   async getSimilarCases(caseId: string, limit: number = 6): Promise<Case[]> {
     const rows = await db.execute(sql`
       SELECT c.id, c.flag, c.loc, c.country, c.symptoms, c.tags, c.resolved,
@@ -1691,6 +1746,23 @@ export class DatabaseStorage implements IStorage {
       }));
     } catch {
       return [];
+    }
+  }
+
+  async getPlatformAccuracyStats(): Promise<{ hits: number; total: number; rate: number }> {
+    try {
+      const rows = await db.execute(sql`
+        SELECT
+          COUNT(*) FILTER (WHERE platform_suggested_dx IS NOT NULL AND resolved = true) AS total,
+          COUNT(*) FILTER (WHERE (ontology->>'platformHit')::boolean = true) AS hits
+        FROM cases
+      `);
+      const row = rows.rows[0] as any;
+      const total = Number(row?.total || 0);
+      const hits = Number(row?.hits || 0);
+      return { hits, total, rate: total > 0 ? Math.round((hits / total) * 100) : 0 };
+    } catch {
+      return { hits: 0, total: 0, rate: 0 };
     }
   }
 

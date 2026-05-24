@@ -29,6 +29,7 @@ interface DDxResultData {
   redFlags?: string[];
   pivot?: string;
   immediateActions?: string[];
+  refinementNotes?: string;
 }
 
 interface PanelDx {
@@ -138,6 +139,12 @@ function DDxResult({ result, loading, onOpenCase }: { result: DDxResultData | nu
 
   return (
     <div data-testid="ddx-results" style={{ display: "flex", flexDirection: "column", gap: 14, animation: "fadeIn 0.4s ease" }}>
+      {result.refinementNotes && (
+        <div data-testid="ddx-refinement-notes" style={{ background: `${G.teal}10`, border: `1px solid ${G.teal}28`, borderRadius: 12, padding: "12px 15px" }}>
+          <Label color={G.teal}>BAYESIAN UPDATE</Label>
+          <div style={{ fontSize: 13, color: G.text, lineHeight: 1.65 }}>{result.refinementNotes}</div>
+        </div>
+      )}
       {result.differential?.length > 0 && (
         <div>
           <Label color={G2.text2}>RANKED DIFFERENTIAL</Label>
@@ -605,16 +612,207 @@ const EXAMPLE_PROMPTS = [
   "8yo with recurrent episodes of peritonitis, no surgical cause found. Parents from Egypt. CRP 180 during episodes.",
 ];
 
+function StreamingPreview({ text }: { text: string }) {
+  const isJson = text.trimStart().startsWith("{");
+  const preview = text.length > 600 ? text.slice(-600) : text;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "20px 0" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+        <LiveDot size={5} />
+        <Mono color={G.teal} size={9}>AI GENERATING DIFFERENTIAL</Mono>
+        <span style={{ marginLeft: "auto", fontFamily: G.mono, fontSize: 8, color: G.muted }}>{text.length} chars</span>
+      </div>
+      <div style={{ background: G.navy, borderRadius: 12, padding: "14px 16px", minHeight: 120, overflow: "hidden", position: "relative" }}>
+        <pre style={{ fontFamily: G.mono, fontSize: 10, color: "rgba(255,255,255,0.6)", lineHeight: 1.7, margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
+          {isJson ? preview : text.slice(0, 400)}
+          <span style={{ display: "inline-block", width: 7, height: 13, background: G.teal, verticalAlign: "middle", animation: "pulseDot 1s infinite", marginLeft: 1 }} />
+        </pre>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {[1, 2, 3].map(i => (
+          <div key={i} style={{ background: "white", borderRadius: 10, padding: "13px 15px", opacity: 1 - i * 0.25 }}>
+            <div style={{ height: 9, borderRadius: 4, background: "rgba(0,0,0,0.05)", marginBottom: 8, width: `${75 - i * 10}%` }} className="shimmer-line" />
+            <div style={{ height: 7, borderRadius: 4, background: "rgba(0,0,0,0.04)", width: "55%" }} className="shimmer-line" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RefinePanel({ result, presentation, onRefined }: { result: DDxResultData; presentation: string; onRefined: (r: DDxResultData) => void }) {
+  const [open, setOpen] = useState(false);
+  const [newFindings, setNewFindings] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleRefine = async () => {
+    if (!newFindings.trim() || loading) return;
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/ddx/refine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          presentation,
+          newFindings: newFindings.trim(),
+          priorDifferential: result.differential.map(d => ({ diagnosis: d.diagnosis, confidence: d.confidence, rationale: d.rationale })),
+        }),
+      });
+      if (!res.ok) throw new Error("Refinement failed");
+      const data = await res.json();
+      onRefined(data);
+      setNewFindings("");
+      setOpen(false);
+    } catch {
+      setError("Could not refine differential. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, overflow: "hidden" }}>
+      <div onClick={() => setOpen(!open)} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 15px", cursor: "pointer" }}>
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: G.text, marginBottom: 2 }}>Refine with new findings</div>
+          <Mono color={G.muted} size={8}>Add new labs, imaging, or clinical changes to update confidence scores.</Mono>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={G.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", flexShrink: 0 }}>
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </div>
+      {open && (
+        <div style={{ padding: "0 15px 14px", animation: "fadeIn 0.2s ease" }}>
+          <textarea
+            data-testid="input-refine-findings"
+            value={newFindings}
+            onChange={e => setNewFindings(e.target.value)}
+            placeholder="What changed? e.g. Ferritin 4200, ANA now 1:640, failed broad-spectrum antibiotics, new rash on extensor surfaces..."
+            rows={3}
+            style={{ width: "100%", background: G.bg, border: `1px solid ${G.border}`, borderRadius: 8, padding: "10px 12px", fontFamily: G.sans, fontSize: 13, color: G.text, lineHeight: 1.6, resize: "vertical" }}
+          />
+          {error && <div style={{ fontFamily: G.mono, fontSize: 8, color: "#C0392B", marginTop: 6 }}>{error}</div>}
+          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 10 }}>
+            <button data-testid="button-refine-ddx" onClick={handleRefine} disabled={!newFindings.trim() || loading}
+              style={{ background: newFindings.trim() ? G.teal : G.muted, border: "none", color: "#fff", borderRadius: 8, padding: "9px 18px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, opacity: !newFindings.trim() ? 0.4 : 1 }}>
+              {loading ? <><div style={{ width: 12, height: 12, border: "2px solid rgba(255,255,255,0.3)", borderTop: "2px solid #fff", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} /> REFINING...</> : "REFINE DIFFERENTIAL"}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RareDiseaseSearch() {
+  const [symptoms, setSymptoms] = useState<string[]>([]);
+  const [symptomInput, setSymptomInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [results, setResults] = useState<any[] | null>(null);
+  const [error, setError] = useState("");
+
+  const addSymptom = () => {
+    const s = symptomInput.trim();
+    if (s && !symptoms.includes(s)) { setSymptoms([...symptoms, s]); setSymptomInput(""); }
+  };
+
+  const handleSearch = async () => {
+    if (!symptoms.length || loading) return;
+    setLoading(true);
+    setError("");
+    setResults(null);
+    try {
+      const res = await fetch(`/api/rare-disease/phenotype?symptoms=${encodeURIComponent(symptoms.join(","))}`);
+      if (!res.ok) throw new Error("Search failed");
+      const data = await res.json();
+      setResults(data);
+    } catch {
+      setError("Could not fetch rare disease data. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getName = (entity: any): string =>
+    entity["Preferred term"] ?? entity?.Name?.[0]?.label ?? entity?.name ?? "Unknown disease";
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 0" }}>
+      <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, padding: "14px 15px" }}>
+        <Label color={G2.text2}>SYMPTOMS / PHENOTYPE TERMS (add one at a time)</Label>
+        <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+          <input
+            data-testid="input-rare-symptom"
+            value={symptomInput}
+            onChange={e => setSymptomInput(e.target.value)}
+            onKeyDown={e => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addSymptom(); } }}
+            placeholder="e.g. ataxia, hepatosplenomegaly, Kayser-Fleischer rings"
+            style={{ flex: 1, background: G.bg, border: `1px solid ${G.border}`, borderRadius: 8, padding: "9px 12px", fontFamily: G.sans, fontSize: 13, color: G.text }}
+          />
+          <button onClick={addSymptom} style={{ background: G.teal, border: "none", color: "#fff", borderRadius: 7, padding: "9px 14px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, cursor: "pointer" }}>ADD</button>
+        </div>
+        {symptoms.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 12 }}>
+            {symptoms.map(s => (
+              <span key={s} style={{ display: "flex", alignItems: "center", gap: 5, background: `${G.teal}18`, border: `1px solid ${G.teal}30`, borderRadius: 6, padding: "4px 9px", fontFamily: G.mono, fontSize: 9, color: G.teal }}>
+                {s}
+                <button onClick={() => setSymptoms(symptoms.filter(x => x !== s))} style={{ background: "none", border: "none", color: G.teal, fontSize: 12, lineHeight: 1, padding: 0, cursor: "pointer" }}>&times;</button>
+              </span>
+            ))}
+          </div>
+        )}
+        <button data-testid="button-rare-disease-search" onClick={handleSearch} disabled={!symptoms.length || loading}
+          style={{ width: "100%", background: symptoms.length ? G.navy : G.muted, border: "none", color: "#fff", borderRadius: 9, padding: "11px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.12em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer", opacity: !symptoms.length ? 0.4 : 1 }}>
+          {loading ? <><div style={{ width: 14, height: 14, border: "2px solid rgba(255,255,255,0.2)", borderTop: "2px solid #fff", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} /> SEARCHING ORPHANET...</> : "SEARCH ORPHANET DATABASE"}
+        </button>
+      </div>
+
+      {error && <div style={{ background: "rgba(192,57,43,0.08)", border: "1px solid rgba(192,57,43,0.2)", borderRadius: 10, padding: "12px 14px" }}><Mono color="#C0392B" size={9}>{error}</Mono></div>}
+
+      {results !== null && (
+        results.length === 0 ? (
+          <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, padding: "20px", textAlign: "center" }}>
+            <div style={{ fontSize: 13, color: G2.text2, marginBottom: 6 }}>No Orphanet entities matched these terms.</div>
+            <Mono color={G.muted} size={8}>Try broader phenotype terms, or configure ORPHANET_API_KEY for full access.</Mono>
+          </div>
+        ) : (
+          <div>
+            <Label color={G2.text2}>ORPHANET MATCHES — {results.length} ENTITIES</Label>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {results.map((entity: any, i: number) => (
+                <div key={i} data-testid={`rare-disease-result-${i}`} style={{ background: G.white, border: `1px solid ${G.border}`, borderLeft: `3px solid ${G.navy}`, borderRadius: 12, padding: "12px 14px", animation: `fadeUp 0.3s ${i * 0.07}s ease both` }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: G.text, lineHeight: 1.3, flex: 1, marginRight: 10 }}>{getName(entity)}</div>
+                    {entity.ORPHAcode && <Tag color={G.navy}>ORPHA:{entity.ORPHAcode}</Tag>}
+                  </div>
+                  {entity["Preferred term"] && entity.Name?.[0]?.label && entity["Preferred term"] !== entity.Name[0].label && (
+                    <Mono color={G.muted} size={8}>{entity.Name[0].label}</Mono>
+                  )}
+                  {entity.Prevalence && <div style={{ fontSize: 12, color: G2.text2, marginTop: 4 }}>Prevalence: {entity.Prevalence}</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
 function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DDxResultData | null>(null);
   const [panelResult, setPanelResult] = useState<PanelResultData | null>(null);
+  const [streamingText, setStreamingText] = useState("");
   const [error, setError] = useState("");
   const [charCount, setCharCount] = useState(0);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [attachments, setAttachments] = useState<UploadedFile[]>([]);
-  const [mode, setMode] = useState<"quick" | "panel">("quick");
+  const [mode, setMode] = useState<"quick" | "panel" | "rare">("quick");
   const [showExamples, setShowExamples] = useState(false);
 
   const handleGenerate = async () => {
@@ -622,6 +820,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
     setLoading(true);
     setResult(null);
     setPanelResult(null);
+    setStreamingText("");
     setError("");
     try {
       if (mode === "panel") {
@@ -629,18 +828,53 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         const data = await res.json();
         setPanelResult(data);
       } else {
-        const res = await apiRequest("POST", "/api/ddx/generate", { presentation: input });
-        const data = await res.json();
-        setResult(data);
+        const res = await fetch("/api/ddx/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ presentation: input }),
+        });
+        if (!res.ok || !res.body) throw new Error("Stream unavailable");
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let rawBuffer = "";
+        let accumulated = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          rawBuffer += decoder.decode(value, { stream: true });
+          const lines = rawBuffer.split("\n");
+          rawBuffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const payload = line.slice(6).trim();
+            try {
+              const event = JSON.parse(payload);
+              if (event.error) throw new Error(event.error);
+              if (event.done) {
+                const parsed = JSON.parse(accumulated);
+                setResult(parsed);
+                setStreamingText("");
+              } else if (typeof event.delta === "string") {
+                accumulated += event.delta;
+                setStreamingText(accumulated);
+              }
+            } catch (parseErr) {
+              // malformed SSE line — skip
+            }
+          }
+        }
       }
     } catch (e: any) {
+      setStreamingText("");
       setError(mode === "panel" ? "Could not convene panel. Check your presentation and try again." : "Could not generate differential. Check your presentation and try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const hasResult = result || panelResult;
+  const hasResult = result || panelResult || streamingText;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
@@ -653,17 +887,19 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         <div data-testid="text-ddx-description" style={{ fontFamily: G.sans, fontSize: 12, color: G2.text2, lineHeight: 1.6, marginBottom: 14 }}>
           {mode === "panel"
             ? "Convene a virtual panel of eight specialist consultants to independently review a challenging case. Each provides their assessment, then a synthesis reconciles the findings into a unified recommendation."
+            : mode === "rare"
+            ? "Search the Orphanet rare disease knowledge base by phenotype. Enter individual symptoms or clinical findings to retrieve matching rare disease entities with ORPHA codes."
             : "Paste a complex clinical presentation and receive an AI-ranked differential with confidence-weighted scores, discriminating tests, red flags, and the pivotal insight that could crack the case."}
         </div>
 
         <div data-testid="ddx-mode-toggle" style={{ display: "flex", background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: 3, marginBottom: 14 }}>
-          {([["quick", "QUICK DDx"], ["panel", "PANEL REVIEW"]] as const).map(([m, label]) => (
+          {([["quick", "QUICK DDx", G.teal], ["panel", "PANEL REVIEW", G.navy], ["rare", "RARE DISEASE", "#6B3FA0"]] as const).map(([m, label, activeColor]) => (
             <button key={m} data-testid={`button-mode-${m}`}
-              onClick={() => { if (!loading) { setMode(m); setResult(null); setPanelResult(null); setError(""); } }}
+              onClick={() => { if (!loading) { setMode(m); setResult(null); setPanelResult(null); setStreamingText(""); setError(""); } }}
               style={{
                 flex: 1, padding: "8px 0", border: "none", borderRadius: 8, cursor: loading ? "not-allowed" : "pointer",
                 fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
-                background: mode === m ? (m === "panel" ? G.navy : G.teal) : "transparent",
+                background: mode === m ? activeColor : "transparent",
                 color: mode === m ? "#fff" : G.muted,
                 transition: "all 0.2s ease",
               }}>
@@ -672,7 +908,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           ))}
         </div>
 
-        {!hasResult && !loading && (
+        {!hasResult && !loading && mode !== "rare" && (
           <div style={{ textAlign: "center", padding: "16px 20px 20px" }}>
             <div style={{ fontFamily: G.serif, fontSize: 22, fontStyle: "italic", color: G2.text2, marginBottom: 6 }}>
               {mode === "panel" ? "Present your case to the panel" : "Describe the case below"}
@@ -683,7 +919,13 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           </div>
         )}
 
-        <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
+        {mode === "rare" && (
+          <div style={{ padding: "0 0 4px" }}>
+            <RareDiseaseSearch />
+          </div>
+        )}
+
+        <div style={{ display: mode === "rare" ? "none" : undefined, background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
           <textarea
             ref={textRef}
             data-testid="input-ddx-presentation"
@@ -709,9 +951,9 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           </div>
         </div>
 
-        <BulkUpload files={attachments} onChange={setAttachments} />
+        {mode !== "rare" && <BulkUpload files={attachments} onChange={setAttachments} />}
 
-        <div style={{ marginBottom: 16 }}>
+        <div style={{ display: mode === "rare" ? "none" : undefined, marginBottom: 16 }}>
           <button data-testid="button-toggle-examples" onClick={() => setShowExamples(!showExamples)}
             style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", padding: "4px 0" }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={G.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
@@ -743,7 +985,14 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         )}
         {mode === "panel"
           ? <PanelResult result={panelResult} loading={loading} onOpenCase={onOpenCase} />
-          : <DDxResult result={result} loading={loading} onOpenCase={onOpenCase} />
+          : mode === "rare"
+          ? null
+          : streamingText && !result
+            ? <StreamingPreview text={streamingText} />
+            : <>
+                <DDxResult result={result} loading={loading && !streamingText} onOpenCase={onOpenCase} />
+                {result && <RefinePanel result={result} presentation={input} onRefined={r => setResult(r)} />}
+              </>
         }
       </div>
     </div>

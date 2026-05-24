@@ -1,12 +1,12 @@
 import express, { type Request, Response, NextFunction } from "express";
 import compression from "compression";
 import { registerRoutes, searchPubMed, searchEuropePMC, searchOpenAlex, searchCrossRef, searchWHO, callClaude, EXTRACTION_SYSTEM_PROMPT } from "./routes";
-import { broadcastEvent } from "./sse";
+import { broadcastEvent, initSSEListener } from "./sse";
 import { ingestionState } from "./ingestion-state";
 import { storage } from "./storage";
 import { serveStatic } from "./static";
 import { createServer } from "http";
-import { runStartupMigrations, rebuildIVFFlatIfReady } from "./db";
+import { runStartupMigrations } from "./db";
 import { computeCaseEmbeddings, getEmbeddingStatus } from "./embeddings";
 import type { Case, CaseStudy } from "@shared/schema";
 
@@ -556,6 +556,7 @@ async function runWHOIngestion() {
 
 (async () => {
   await runStartupMigrations();
+  await initSSEListener().catch(err => console.error("[sse] LISTEN init failed:", err.message));
   await storage.seed();
   await registerRoutes(httpServer, app);
 
@@ -568,7 +569,6 @@ async function runWHOIngestion() {
   setTimeout(async () => {
     try {
       await computeCaseEmbeddings();
-      await rebuildIVFFlatIfReady();
       await storage.buildSimilarityIndex();
       broadcastEvent("stats:update");
     } catch (e) {

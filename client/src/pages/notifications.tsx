@@ -1,7 +1,8 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
+import { apiRequest } from "@/lib/queryClient";
 import { ChevronRight, Eye, Snowflake, GitMerge, Trophy, BookOpen, CheckCircle, ArrowRight } from "lucide-react";
 import type { AlertWithCases, CaseSummary } from "@shared/schema";
 
@@ -54,6 +55,7 @@ function MatchAlertCard({
   onClick?: () => void;
   delay?: number;
 }) {
+  const queryClient = useQueryClient();
   const isSeenThis = alert.type === "seen_this";
   const isColdSweep = alert.type === "cold_sweep";
 
@@ -66,6 +68,11 @@ function MatchAlertCard({
     : isColdSweep
     ? <Snowflake size={16} color={G.cyan} />
     : <GitMerge size={16} color={G.teal} />;
+
+  const confirmMutation = useMutation({
+    mutationFn: () => apiRequest("POST", `/api/alerts/${alert.id}/confirm`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/alerts"] }),
+  });
 
   return (
     <div
@@ -114,6 +121,24 @@ function MatchAlertCard({
               </div>
               <div style={{ fontFamily: G.mono, fontSize: 6, color: G.muted, letterSpacing: "0.1em" }}>CONF</div>
             </div>
+          )}
+          {alert.confirmed ? (
+            <div style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.08em", whiteSpace: "nowrap" }}>
+              CONFIRMED ✓
+            </div>
+          ) : (
+            <button
+              onClick={e => { e.stopPropagation(); confirmMutation.mutate(); }}
+              disabled={confirmMutation.isPending}
+              style={{
+                background: "transparent", border: `1px solid ${typeLabelColor}40`, color: typeLabelColor,
+                borderRadius: 6, padding: "5px 9px", fontFamily: G.mono, fontSize: 7,
+                letterSpacing: "0.08em", cursor: "pointer", whiteSpace: "nowrap",
+                opacity: confirmMutation.isPending ? 0.5 : 1,
+              }}
+            >
+              {confirmMutation.isPending ? "..." : "CONFIRM"}
+            </button>
           )}
           <ChevronRight size={16} color={G.muted} />
         </div>

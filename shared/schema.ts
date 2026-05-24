@@ -62,6 +62,8 @@ export const casesTable = pgTable("cases", {
   outcome: text("outcome"),
   followUp: text("follow_up"),
   aiNote: text("ai_note"),
+  sourceNetwork: varchar("source_network", { length: 50 }).default("cortexa"),
+  platformSuggestedDx: text("platform_suggested_dx"),
   experts: jsonb("experts").$type<string[]>().notNull().default([]),
   timeline: jsonb("timeline").$type<CaseTimeline[]>().notNull().default([]),
   source: text("source"),
@@ -85,6 +87,7 @@ export const alertsTable = pgTable("alerts", {
   type: text("type").notNull(),
   docName: text("doc_name"),
   matchedCaseId: text("matched_case_id"),
+  confirmed: boolean("confirmed").notNull().default(false),
 });
 
 export const caseStudiesTable = pgTable("case_studies", {
@@ -201,6 +204,8 @@ export interface Case {
   outcome?: string | null;
   followUp?: string | null;
   aiNote?: string | null;
+  sourceNetwork?: string | null;
+  platformSuggestedDx?: string | null;
   experts: string[];
   timeline: CaseTimeline[];
   source?: string;
@@ -223,6 +228,7 @@ export interface Alert {
   type: string;
   docName?: string;
   matchedCaseId?: string;
+  confirmed?: boolean;
 }
 
 export interface CaseSummary {
@@ -334,6 +340,7 @@ export const caseSubmissionSchema = z.object({
   outcome: z.string().optional(),
   followUp: z.string().optional(),
   hindsight: z.string().optional(),
+  ddxSuggestion: z.string().optional(),
 });
 
 export const differentialRequestSchema = z.object({
@@ -341,6 +348,16 @@ export const differentialRequestSchema = z.object({
   demographics: z.string().optional(),
   ageRange: z.string().optional(),
   sex: z.string().optional(),
+});
+
+export const ddxRefineSchema = z.object({
+  presentation: z.string().min(20),
+  newFindings: z.string().min(5),
+  priorDifferential: z.array(z.object({
+    diagnosis: z.string(),
+    confidence: z.number(),
+    rationale: z.string().optional(),
+  })),
 });
 
 export type CaseSubmission = z.infer<typeof caseSubmissionSchema>;
