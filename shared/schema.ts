@@ -228,6 +228,7 @@ export interface Alert {
   type: string;
   docName?: string;
   matchedCaseId?: string;
+  confirmed?: boolean;
 }
 
 export interface CaseSummary {

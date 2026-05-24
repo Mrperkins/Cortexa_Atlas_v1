@@ -99,6 +99,7 @@ const TOOLS = [
 export default function HomePage() {
   const [, navigate] = useLocation();
   const { data: stats } = useQuery<AggStats>({ queryKey: ["/api/stats/aggregate"] });
+  const { data: accuracy } = useQuery<{ hits: number; total: number; rate: number }>({ queryKey: ["/api/stats/accuracy"], refetchInterval: 60000, staleTime: 30000 });
   const { data: ingestion } = useQuery<IngestionStatus>({ queryKey: ["/api/stats/ingestion"] });
   const { data: outbreaks } = useQuery<OutbreakCluster[]>({ queryKey: ["/api/outbreaks"] });
   const { status: sseStatus } = useSSE();
@@ -190,6 +191,24 @@ export default function HomePage() {
                 <Mono size={6.5} color={G.muted} spacing="0.12em">{s.label}</Mono>
               </div>
             ))}
+          </div>
+        )}
+
+        {accuracy && accuracy.total >= 10 && (
+          <div data-testid="stat-ai-accuracy" style={{
+            background: G.white, border: `1px solid ${G.border}`, borderRadius: 12,
+            padding: "12px 18px", marginBottom: 24, display: "flex", alignItems: "center", justifyContent: "space-between",
+          }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ width: 8, height: 8, borderRadius: "50%", background: G.teal }} />
+              <Mono size={8} color={G.muted} spacing="0.12em">AI DIAGNOSTIC ACCURACY</Mono>
+            </div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+              <div style={{ fontFamily: G.serif, fontSize: 24, fontStyle: "italic", color: G.teal, lineHeight: 1 }}>
+                {Math.round(accuracy.rate * 100)}%
+              </div>
+              <Mono size={7} color={G.muted}>{accuracy.hits}/{accuracy.total} CASES</Mono>
+            </div>
           </div>
         )}
 
