@@ -49,23 +49,85 @@ export async function runStartupMigrations() {
       console.log("[db] search_vec backfill complete");
     }
 
-    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS embedding vector(256)`);
-    console.log("[db] embedding vector(256) column ready");
+    // Migrate embedding column to 1536 dims (OpenAI text-embedding-3-small)
+    const embColCheck = await client.query(`
+      SELECT a.atttypmod
+      FROM pg_attribute a
+      JOIN pg_class c ON c.oid = a.attrelid
+      WHERE c.relname = 'cases' AND a.attname = 'embedding' AND NOT a.attisdropped
+    `);
+    if (embColCheck.rows.length > 0) {
+      const dim = (embColCheck.rows[0].atttypmod as number) - 4;
+      if (dim !== 1536) {
+        await client.query(`ALTER TABLE cases DROP COLUMN embedding`);
+        await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_ivfflat`);
+        console.log(`[db] Dropped old embedding column (dim=${dim}), migrating to 1536`);
+      }
+    } else {
+      await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_ivfflat`);
+    }
+    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS embedding vector(1536)`);
+    console.log("[db] embedding vector(1536) column ready");
 
     await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_search_vec ON cases USING gin(search_vec)`);
 
-    const embCnt = await client.query(`SELECT COUNT(*) AS cnt FROM cases WHERE embedding IS NOT NULL`);
-    if (Number(embCnt.rows[0]?.cnt) >= 100) {
-      await client.query(`
-        CREATE INDEX IF NOT EXISTS idx_cases_embedding_ivfflat
-        ON cases USING ivfflat (embedding vector_cosine_ops)
-        WITH (lists = 50)
-      `);
-      console.log("[db] IVFFlat index ready");
-    }
+    // HNSW index — better recall and performance than IVFFlat, no minimum row count required
+    await client.query(`
+      CREATE INDEX IF NOT EXISTS idx_cases_embedding_hnsw
+      ON cases USING hnsw (embedding vector_cosine_ops)
+      WITH (m = 16, ef_construction = 64)
+    `);
+    console.log("[db] HNSW index ready");
+
+    await client.query(`ALTER TABLE alerts ADD COLUMN IF NOT EXISTS confirmed boolean DEFAULT false`);
+    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS source_network varchar(50) DEFAULT 'cortexa'`);
+    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS platform_suggested_dx text`);
 
     await client.query(`CREATE INDEX IF NOT EXISTS idx_similarity_case_id ON similarity_index(case_id, combined_score DESC)`);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_similarity_similar_id ON similarity_index(similar_case_id)`);
+
+    // CDC triggers — fire pg_notify on case/alert changes so LISTEN clients receive events
+    await client.query(`
+      CREATE OR REPLACE FUNCTION notify_case_change() RETURNS trigger AS $$
+      DECLARE payload jsonb;
+      BEGIN
+        IF TG_OP = 'INSERT' THEN
+          payload := jsonb_build_object('type', 'case:new', 'id', NEW.id);
+        ELSIF TG_OP = 'UPDATE' AND OLD.resolved = false AND NEW.resolved = true THEN
+          payload := jsonb_build_object('type', 'case:resolved', 'id', NEW.id);
+        ELSE
+          RETURN NEW;
+        END IF;
+        PERFORM pg_notify('cortexa_events', payload::text);
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+    `);
+    await client.query(`DROP TRIGGER IF EXISTS trg_cases_notify ON cases`);
+    await client.query(`
+      CREATE TRIGGER trg_cases_notify
+      AFTER INSERT OR UPDATE ON cases
+      FOR EACH ROW EXECUTE FUNCTION notify_case_change()
+    `);
+
+    await client.query(`
+      CREATE OR REPLACE FUNCTION notify_alert_insert() RETURNS trigger AS $$
+      BEGIN
+        PERFORM pg_notify('cortexa_events',
+          jsonb_build_object('type', 'alert:new', 'id', NEW.id)::text
+        );
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+    `);
+    await client.query(`DROP TRIGGER IF EXISTS trg_alerts_notify ON alerts`);
+    await client.query(`
+      CREATE TRIGGER trg_alerts_notify
+      AFTER INSERT ON alerts
+      FOR EACH ROW EXECUTE FUNCTION notify_alert_insert()
+    `);
+
+    console.log("[db] CDC triggers ready");
   } catch (err: any) {
     console.error("[db] Startup migration error:", err.message);
   } finally {
@@ -73,22 +135,3 @@ export async function runStartupMigrations() {
   }
 }
 
-export async function rebuildIVFFlatIfReady(): Promise<void> {
-  const client = await pool.connect();
-  try {
-    const result = await client.query(`SELECT COUNT(*) AS cnt FROM cases WHERE embedding IS NOT NULL`);
-    const cnt = Number(result.rows[0]?.cnt || 0);
-    if (cnt >= 100) {
-      await client.query(`
-        CREATE INDEX IF NOT EXISTS idx_cases_embedding_ivfflat
-        ON cases USING ivfflat (embedding vector_cosine_ops)
-        WITH (lists = 50)
-      `);
-      console.log(`[db] IVFFlat index (re)built for ${cnt} embeddings`);
-    }
-  } catch (err: any) {
-    console.error("[db] IVFFlat rebuild error:", err.message);
-  } finally {
-    client.release();
-  }
-}

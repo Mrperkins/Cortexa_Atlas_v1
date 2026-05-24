@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
+import { sql } from "drizzle-orm";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema, profileUpdateSchema } from "@shared/schema";
 import type { Case, CaseStudy, CaseOntology } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
@@ -153,6 +155,173 @@ export async function callClaude(messages: { role: "user" | "assistant"; content
   return "";
 }
 
+// ── Literature RAG helpers ────────────────────────────────────────────────────
+
+function extractClinicalTerms(presentation: string): string {
+  const capitalized = presentation.slice(0, 300).match(/\b[A-Z][a-z]{3,}(?:\s+[A-Z][a-z]{3,}){0,2}/g);
+  if (capitalized && capitalized.length >= 2) return capitalized.slice(0, 5).join(" ");
+  return presentation.slice(0, 80);
+}
+
+async function fetchLiteratureContext(presentation: string, limit = 3): Promise<string> {
+  try {
+    const terms = extractClinicalTerms(presentation);
+    const articles = await searchPubMed(`${terms} case report`, limit + 2);
+    if (!articles || !(articles as any[]).length) return "";
+
+    const abstractPromises = (articles as any[]).slice(0, limit).map(async (a: any) => {
+      if (!a?.pmid) return null;
+      try {
+        const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=${a.pmid}&rettype=abstract&retmode=text`;
+        const fetchRes = await fetch(url, { signal: AbortSignal.timeout(4000) });
+        if (!fetchRes.ok) return null;
+        const text = await fetchRes.text();
+        const match = text.match(/(?:Abstract|ABSTRACT)\s*\n+([\s\S]+?)(?:\n\n(?:PMID|Copyright|DOI|©)|$)/i);
+        const abstract = match ? match[1].trim().slice(0, 350) : text.trim().slice(0, 350);
+        return { title: a.title as string, abstract };
+      } catch {
+        return null;
+      }
+    });
+
+    const results = (await Promise.all(abstractPromises)).filter(Boolean) as Array<{ title: string; abstract: string }>;
+    if (!results.length) return "";
+
+    const lines = results.map((r, i) => `[LIT-${i + 1}] ${r.title}\n${r.abstract}`);
+    return `\n\nLITERATURE EVIDENCE (${results.length} recent PubMed case reports — use patterns here to sharpen differential and pivot):\n${lines.join("\n\n")}`;
+  } catch {
+    return "";
+  }
+}
+
+function repairJson(raw: string): string {
+  let fixed = raw.replace(/```json|```/g, "").trim();
+  if (!fixed.endsWith("}")) {
+    const lastBrace = fixed.lastIndexOf("}");
+    if (lastBrace > 0) fixed = fixed.substring(0, lastBrace + 1);
+  }
+  const braces = (fixed.match(/\{/g) || []).length - (fixed.match(/\}/g) || []).length;
+  const brackets = (fixed.match(/\[/g) || []).length - (fixed.match(/\]/g) || []).length;
+  for (let i = 0; i < brackets; i++) fixed += "]";
+  for (let i = 0; i < braces; i++) fixed += "}";
+  return fixed;
+}
+
+// ── Parallel specialist panel prompts ────────────────────────────────────────
+
+const SPECIALIST_CONFIGS = [
+  {
+    name: "Dr. Chen — Infectious Disease",
+    system: `You are Dr. Chen, Infectious Disease consultant on the Cortexa diagnostic panel.
+Review the clinical presentation through an infectious disease lens ONLY.
+Return ONLY valid JSON, no markdown:
+{"relevant":true,"differential":[{"diagnosis":"Full name","confidence":80,"rationale":"1-2 sentence reasoning"}],"keyQuestion":"Most important question you would ask","urgentTests":["Specific test with detail"]}
+Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If no infectious component: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
+  },
+  {
+    name: "Dr. Osei — Neurology",
+    system: `You are Dr. Osei, Neurology consultant on the Cortexa diagnostic panel.
+Review the clinical presentation through a neurology lens ONLY.
+Return ONLY valid JSON, no markdown:
+{"relevant":true,"differential":[{"diagnosis":"Full name","confidence":80,"rationale":"1-2 sentence reasoning"}],"keyQuestion":"Most important question you would ask","urgentTests":["Specific test with detail"]}
+Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If no neurological component: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
+  },
+  {
+    name: "Dr. Patel — Rheumatology & Immunology",
+    system: `You are Dr. Patel, Rheumatology & Immunology consultant on the Cortexa diagnostic panel.
+Review the clinical presentation through a rheumatology/immunology lens ONLY.
+Return ONLY valid JSON, no markdown:
+{"relevant":true,"differential":[{"diagnosis":"Full name","confidence":80,"rationale":"1-2 sentence reasoning"}],"keyQuestion":"Most important question you would ask","urgentTests":["Specific test with detail"]}
+Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If not relevant: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
+  },
+  {
+    name: "Dr. Nakamura — Haematology",
+    system: `You are Dr. Nakamura, Haematology consultant on the Cortexa diagnostic panel.
+Review the clinical presentation through a haematology lens ONLY.
+Return ONLY valid JSON, no markdown:
+{"relevant":true,"differential":[{"diagnosis":"Full name","confidence":80,"rationale":"1-2 sentence reasoning"}],"keyQuestion":"Most important question you would ask","urgentTests":["Specific test with detail"]}
+Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If not relevant: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
+  },
+  {
+    name: "Dr. Mbeki — Rare Disease & Undiagnosed",
+    system: `You are Dr. Mbeki, Rare Disease & Undiagnosed Conditions consultant on the Cortexa diagnostic panel.
+Your role is to surface diagnoses others miss — rare, ultra-rare, and undiagnosed conditions.
+Rare disease triggers: diagnostic odyssey >6mo, >3 clinicians without dx, multi-system ≥3 organs, ferritin >10000, unusual organisms, unexplained lactic acidosis, family history pattern, episodic with normal interictal periods.
+Return ONLY valid JSON, no markdown:
+{"relevant":true,"differential":[{"diagnosis":"Full name","confidence":80,"rationale":"1-2 sentence reasoning"}],"keyQuestion":"Most important question you would ask","urgentTests":["Specific test with detail"]}
+Rules: max 3 differentials. Always provide at least one rare/ultra-rare diagnosis if ANY trigger is present. Vary confidence genuinely.`,
+  },
+  {
+    name: "Dr. Santos — Gastroenterology & Hepatology",
+    system: `You are Dr. Santos, Gastroenterology & Hepatology consultant on the Cortexa diagnostic panel.
+Review the clinical presentation through a GI/hepatology lens ONLY.
+Return ONLY valid JSON, no markdown:
+{"relevant":true,"differential":[{"diagnosis":"Full name","confidence":80,"rationale":"1-2 sentence reasoning"}],"keyQuestion":"Most important question you would ask","urgentTests":["Specific test with detail"]}
+Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If not relevant: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
+  },
+  {
+    name: "Dr. Al-Rashid — Endocrinology & Metabolism",
+    system: `You are Dr. Al-Rashid, Endocrinology & Metabolism consultant on the Cortexa diagnostic panel.
+Review the clinical presentation through an endocrinology/metabolism lens ONLY.
+Return ONLY valid JSON, no markdown:
+{"relevant":true,"differential":[{"diagnosis":"Full name","confidence":80,"rationale":"1-2 sentence reasoning"}],"keyQuestion":"Most important question you would ask","urgentTests":["Specific test with detail"]}
+Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If not relevant: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
+  },
+  {
+    name: "Dr. Fischer — Emergency & Acute Medicine",
+    system: `You are Dr. Fischer, Emergency & Acute Medicine consultant on the Cortexa diagnostic panel.
+Review the clinical presentation with an emergency/acute medicine perspective — focus on time-critical diagnoses and immediate actions.
+Return ONLY valid JSON, no markdown:
+{"relevant":true,"differential":[{"diagnosis":"Full name","confidence":80,"rationale":"1-2 sentence reasoning"}],"keyQuestion":"Most important question you would ask","urgentTests":["Specific test with detail"]}
+Rules: max 3 differentials ranked by confidence. Flag any life-threatening diagnoses. Vary confidence genuinely.`,
+  },
+] as const;
+
+const SYNTHESIS_SYSTEM_PROMPT = `You are the Cortexa Diagnostic Synthesis AI. You have received independent assessments from 8 specialist consultants and must synthesise them into a unified panel recommendation.
+
+CORTEXIA ATLAS ONTOLOGY CONTEXT:
+Diagnosis classification: dx_type = COMMON | UNCOMMON | RARE | ULTRA_RARE. A diagnosis raised by only one specialist is a MINORITY_SIGNAL — surface it prominently, never bury it. Disagreement between specialists is clinically valuable — it narrows the differential.
+
+Return ONLY valid JSON, no markdown:
+{
+  "synthesis": {
+    "consensus": "2-3 sentence narrative: what this case most likely is, key next steps, caveats. Written as a senior attending would dictate.",
+    "topDiagnoses": [{"diagnosis": "Full name", "confidence": 90, "supportedBy": ["Dr. Name"], "rationale": "2-3 sentences"}],
+    "panelDisagreement": "Describe meaningful disagreement between specialists and clinical significance. State consensus if none.",
+    "pivot": "The single insight that would crack this case — senior consultant voice, 1 paragraph",
+    "immediateActions": ["action in priority order"],
+    "redFlags": ["urgent feature if present"]
+  }
+}
+
+Rules: max 5 topDiagnoses. Confidence must vary genuinely. immediateActions: 3-5 items. redFlags: 0-4 items.`;
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+const BAYESIAN_REFINE_SYSTEM_PROMPT = `You are a world-class clinical diagnostic AI updating a differential diagnosis given new clinical findings.
+
+Analyse how each new finding shifts the probability of each prior diagnosis (Bayesian reasoning). Be specific: does this finding increase, decrease, or eliminate each diagnosis, and why?
+
+Return ONLY valid JSON, no markdown:
+{
+  "differential": [
+    {
+      "diagnosis": "Full diagnosis name",
+      "category": "Disease category",
+      "confidence": 85,
+      "rationale": "Updated 2-3 sentence reasoning incorporating new findings",
+      "keyTests": ["Specific next test"]
+    }
+  ],
+  "refinementNotes": "1-2 paragraph explanation of how the new findings shifted the differential and why — written as a senior clinician explaining their reasoning",
+  "pivot": "Updated pivot — the single most important next diagnostic step given everything known so far",
+  "redFlags": ["Any new urgent features introduced by the new findings"]
+}
+
+Rules: re-rank by updated confidence. Remove eliminated diagnoses. Add new ones if findings point elsewhere. Confidence must reflect genuine updated probability.`;
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 const uploadsDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 
@@ -298,6 +467,10 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         followUp: data.followUp || null,
       };
       await storage.addCase(newCase);
+      // Store platform DDx suggestion for accuracy tracking
+      if (data.ddxSuggestion) {
+        await db.execute(sql`UPDATE cases SET platform_suggested_dx = ${data.ddxSuggestion} WHERE id = ${newId}`);
+      }
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       broadcastEvent("case:new", { id: newId });
       res.json({ id: newId, case: newCase });
@@ -418,10 +591,43 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       });
       if (!updated) return res.status(404).json({ message: "Case not found" });
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
-      broadcastEvent("case:resolved", { id: req.params.id });
+      storage.boostResolvedCaseSimilarity(data.caseId).catch(e => console.error("[similarity] boost error:", e));
+
+      // Diagnostic accuracy: compare platform suggestion against confirmed diagnosis
+      (async () => {
+        try {
+          const caseRow = await db.execute(sql`SELECT platform_suggested_dx FROM cases WHERE id = ${data.caseId}`);
+          const suggestedDx: string | null = (caseRow.rows[0] as any)?.platform_suggested_dx || null;
+          if (suggestedDx && data.diagnosis) {
+            const wa = new Set(suggestedDx.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3));
+            const wb = new Set(data.diagnosis.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3));
+            let shared = 0;
+            for (const w of wa) if (wb.has(w)) shared++;
+            const union = new Set([...wa, ...wb]).size;
+            const hit = union > 0 && shared / union >= 0.4;
+            await db.execute(sql`
+              UPDATE cases SET ontology = jsonb_set(
+                COALESCE(ontology, '{}'::jsonb), '{platformHit}', ${hit}::text::jsonb
+              ) WHERE id = ${data.caseId}
+            `);
+          }
+        } catch {}
+      })();
+
+      broadcastEvent("case:resolved", { id: data.caseId });
       res.json(updated);
     } catch (e: any) {
       res.status(400).json({ message: e.message });
+    }
+  });
+
+  app.post("/api/alerts/:id/confirm", async (req, res) => {
+    try {
+      await db.execute(sql`UPDATE alerts SET confirmed = true WHERE id = ${req.params.id}`);
+      broadcastEvent("alert:confirmed", { id: req.params.id });
+      res.json({ ok: true });
+    } catch (e: any) {
+      res.status(500).json({ message: "Could not confirm alert" });
     }
   });
 
@@ -463,24 +669,29 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       }
 
       let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
-      try {
-        const embStatus = getEmbeddingStatus();
-        if (!embStatus.running && embStatus.done > 100) {
-          const vec = await embedText(presentation);
-          const vecStr = `[${vec.join(",")}]`;
-          groundingCases = await storage.searchCasesByVector(vecStr, 6);
-        }
-        if (groundingCases.length < 3) {
-          const ftsResults = await storage.searchCasesByText(presentation, 6);
-          const existing = new Set(groundingCases.map(c => c.id));
-          for (const c of ftsResults) {
-            if (!existing.has(c.id)) {
-              groundingCases.push(c);
-              if (groundingCases.length >= 8) break;
+      const [litContext] = await Promise.all([
+        fetchLiteratureContext(presentation, 3).catch(() => ""),
+        (async () => {
+          try {
+            const embStatus = getEmbeddingStatus();
+            if (!embStatus.running && embStatus.done > 0) {
+              const vec = await embedText(presentation);
+              const vecStr = `[${vec.join(",")}]`;
+              groundingCases = await storage.searchCasesByVector(vecStr, 6);
             }
-          }
-        }
-      } catch {}
+            if (groundingCases.length < 3) {
+              const ftsResults = await storage.searchCasesByText(presentation, 6);
+              const existing = new Set(groundingCases.map(c => c.id));
+              for (const c of ftsResults) {
+                if (!existing.has(c.id)) {
+                  groundingCases.push(c);
+                  if (groundingCases.length >= 8) break;
+                }
+              }
+            }
+          } catch {}
+        })(),
+      ]);
 
       let corpusBlock = "";
       if (groundingCases.length > 0) {
@@ -527,25 +738,15 @@ Rules:
 - If corpus grounding cases are provided, reference their diagnostic pivots when relevant to this presentation`;
 
       const reply = await callClaude(
-        [{ role: "user", content: `Clinical presentation: ${presentation}${corpusBlock}` }],
+        [{ role: "user", content: `Clinical presentation: ${presentation}${litContext}${corpusBlock}` }],
         systemPrompt,
-        2500,
+        2800,
       );
-      const clean = reply.replace(/```json|```/g, "").trim();
       let parsed;
       try {
-        parsed = JSON.parse(clean);
+        parsed = JSON.parse(reply.replace(/```json|```/g, "").trim());
       } catch {
-        let fixed = clean;
-        if (!fixed.endsWith("}")) {
-          const lastBrace = fixed.lastIndexOf("}");
-          if (lastBrace > 0) fixed = fixed.substring(0, lastBrace + 1);
-        }
-        const braces = (fixed.match(/\{/g) || []).length - (fixed.match(/\}/g) || []).length;
-        const brackets = (fixed.match(/\[/g) || []).length - (fixed.match(/\]/g) || []).length;
-        for (let i = 0; i < brackets; i++) fixed += "]";
-        for (let i = 0; i < braces; i++) fixed += "}";
-        parsed = JSON.parse(fixed);
+        parsed = JSON.parse(repairJson(reply));
       }
       res.json(parsed);
     } catch (e: any) {
@@ -561,109 +762,178 @@ Rules:
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
 
-      const systemPrompt = `You are the Cortexa Multi-Disciplinary Panel — a team of eight senior specialist consultants independently reviewing a clinical case.
+      // Fetch literature context in parallel with specialist calls
+      const litContext = await fetchLiteratureContext(presentation, 3).catch(() => "");
+      const userMsg = `Clinical presentation:\n\n${presentation}${litContext}`;
 
-CORTEXIA ATLAS ONTOLOGY CONTEXT:
-You operate within the Cortexia Atlas clinical ontology. Key object types: ClinicalCase (CCX), Presentation (PRS), Diagnosis (DXO).
-Diagnosis classification: dx_type = COMMON | UNCOMMON | RARE | ULTRA_RARE. Disease categories: INFECTIOUS | AUTOIMMUNE | NEOPLASTIC | GENETIC | METABOLIC | NEUROLOGICAL | CARDIOVASCULAR | ENDOCRINE | HAEMATOLOGICAL | TOXICOLOGICAL | ENVIRONMENTAL | PSYCHIATRIC | MULTISYSTEM.
-Rare disease triggers to check: diagnostic odyssey >6mo, >3 clinicians seen without dx, multi-system >=3 organ systems, markedly elevated ferritin >10000, unusual organism in sterile site, unexplained lactic acidosis, family history pattern, episodic with normal interictal periods.
-Always consider rare and ultra-rare diagnoses when triggers are present. Disagreement and minority signals should be surfaced, not suppressed. A diagnosis that only one specialist raises is a MINORITY_SIGNAL — it is surfaced prominently, never buried.
-
-Each specialist reviews the presentation through their own lens and produces an independent assessment. You then synthesise their findings into a unified panel recommendation.
-
-THE PANEL:
-1. Infectious Disease — Dr. Chen
-2. Neurology — Dr. Osei
-3. Rheumatology & Immunology — Dr. Patel
-4. Haematology — Dr. Nakamura
-5. Rare Disease & Undiagnosed — Dr. Mbeki
-6. Gastroenterology & Hepatology — Dr. Santos
-7. Endocrinology & Metabolism — Dr. Al-Rashid
-8. Emergency & Acute Medicine — Dr. Fischer
-
-INSTRUCTIONS:
-- Each specialist ONLY comments if the presentation is relevant to their field. Silent specialists return relevant: false with null fields.
-- Specialists may disagree. Disagreement is signal, not error — surface it explicitly.
-- Confidence scores reflect genuine specialty-weighted probability (0-100).
-- The synthesiser reconciles all inputs and flags where the panel diverges.
-- Be specific and clinical — name exact tests, not generic categories.
-- Write rationales as senior clinicians would speak — concise, precise, evidence-based.
-
-Return ONLY valid JSON, no markdown fences, no preamble:
-
-{
-  "panel": [
-    {
-      "specialist": "Dr. Name — Specialty",
-      "relevant": true,
-      "differential": [{"diagnosis": "Full diagnosis name", "confidence": 85, "rationale": "1-2 sentence clinical reasoning"}],
-      "keyQuestion": "The single most important question this specialist would ask",
-      "urgentTests": ["specific test with detail"]
-    }
-  ],
-  "synthesis": {
-    "consensus": "2-3 sentence narrative summary of the panel's unified recommendation — what this case most likely is, the key next steps, and any caveats. Written as a senior attending would dictate.",
-    "topDiagnoses": [{"diagnosis": "Full name", "confidence": 90, "supportedBy": ["Dr. Name"], "rationale": "2-3 sentences explaining why this is the leading diagnosis"}],
-    "panelDisagreement": "Describe any meaningful disagreement between specialists and what it means clinically. If none, state consensus.",
-    "pivot": "The single insight that would crack this case — written in senior consultant voice, 1 paragraph",
-    "immediateActions": ["action in priority order"],
-    "redFlags": ["urgent feature if present"]
-  }
-}
-
-Rules:
-- All 8 specialists must appear in the panel array, even if irrelevant (set relevant: false, differential: null, keyQuestion: null, urgentTests: null)
-- Max 3 differentials per specialist
-- Max 5 top diagnoses in synthesis
-- Confidence should vary genuinely — do not cluster all scores around 80-90
-- panelDisagreement must be substantive if specialists genuinely differ
-- pivot should be the kind of insight that makes a room of senior clinicians nod`;
-
-      const reply = await callClaude(
-        [{ role: "user", content: `Clinical presentation for panel review:\n\n${presentation}` }],
-        systemPrompt,
-        4000,
+      // Launch all 8 specialists in parallel — each with an independent system prompt
+      const specialistResults = await Promise.allSettled(
+        SPECIALIST_CONFIGS.map(spec =>
+          callClaude([{ role: "user", content: userMsg }], spec.system, 1000)
+            .then(reply => {
+              let parsed: any;
+              try { parsed = JSON.parse(reply.replace(/```json|```/g, "").trim()); }
+              catch { parsed = JSON.parse(repairJson(reply)); }
+              return { specialist: spec.name, ...parsed };
+            })
+            .catch(() => ({
+              specialist: spec.name, relevant: false, differential: null,
+              keyQuestion: null, urgentTests: null,
+            }))
+        )
       );
-      const clean = reply.replace(/```json|```/g, "").trim();
-      let parsed;
-      try {
-        parsed = JSON.parse(clean);
-      } catch {
-        let fixed = clean;
-        if (!fixed.endsWith("}")) {
-          const lastBrace = fixed.lastIndexOf("}");
-          if (lastBrace > 0) fixed = fixed.substring(0, lastBrace + 1);
+
+      const panel = specialistResults.map(r =>
+        r.status === "fulfilled" ? r.value : {
+          specialist: "Unknown", relevant: false, differential: null,
+          keyQuestion: null, urgentTests: null,
         }
-        const braces = (fixed.match(/\{/g) || []).length - (fixed.match(/\}/g) || []).length;
-        const brackets = (fixed.match(/\[/g) || []).length - (fixed.match(/\]/g) || []).length;
-        for (let i = 0; i < brackets; i++) fixed += "]";
-        for (let i = 0; i < braces; i++) fixed += "}";
-        parsed = JSON.parse(fixed);
-      }
-      if (!parsed.panel || !Array.isArray(parsed.panel)) {
-        parsed.panel = [];
-      }
-      if (!parsed.synthesis || typeof parsed.synthesis !== "object") {
-        parsed.synthesis = { topDiagnoses: [], panelDisagreement: "", pivot: "", immediateActions: [], redFlags: [] };
-      }
-      const syn = parsed.synthesis;
-      if (!Array.isArray(syn.topDiagnoses)) syn.topDiagnoses = [];
-      if (!Array.isArray(syn.immediateActions)) syn.immediateActions = [];
-      if (!Array.isArray(syn.redFlags)) syn.redFlags = [];
-      if (typeof syn.consensus !== "string") syn.consensus = "";
-      if (typeof syn.panelDisagreement !== "string") syn.panelDisagreement = "";
-      if (typeof syn.pivot !== "string") syn.pivot = "";
-      for (const p of parsed.panel) {
+      );
+
+      // Normalise panel entries
+      for (const p of panel) {
         if (typeof p.relevant !== "boolean") p.relevant = !!p.differential;
         if (p.differential && !Array.isArray(p.differential)) p.differential = null;
         if (p.urgentTests && !Array.isArray(p.urgentTests)) p.urgentTests = null;
       }
-      res.json(parsed);
+
+      // Synthesis call — receives all specialist outputs + original context
+      const synthReply = await callClaude(
+        [{
+          role: "user",
+          content: `Original presentation: ${presentation}${litContext}\n\nSpecialist assessments:\n${JSON.stringify(panel, null, 2)}`,
+        }],
+        SYNTHESIS_SYSTEM_PROMPT,
+        2500,
+      );
+
+      let synthesis: any;
+      try {
+        const synthParsed = JSON.parse(synthReply.replace(/```json|```/g, "").trim());
+        synthesis = synthParsed.synthesis || synthParsed;
+      } catch {
+        try {
+          const synthParsed = JSON.parse(repairJson(synthReply));
+          synthesis = synthParsed.synthesis || synthParsed;
+        } catch {
+          synthesis = {};
+        }
+      }
+
+      if (!Array.isArray(synthesis.topDiagnoses)) synthesis.topDiagnoses = [];
+      if (!Array.isArray(synthesis.immediateActions)) synthesis.immediateActions = [];
+      if (!Array.isArray(synthesis.redFlags)) synthesis.redFlags = [];
+      if (typeof synthesis.consensus !== "string") synthesis.consensus = "";
+      if (typeof synthesis.panelDisagreement !== "string") synthesis.panelDisagreement = "";
+      if (typeof synthesis.pivot !== "string") synthesis.pivot = "";
+
+      res.json({ panel, synthesis });
     } catch (e: any) {
       console.error("Panel review error:", e);
       res.status(500).json({ message: "Could not convene panel. Try again." });
     }
   });
+
+  // Bayesian DDx refinement — update differential posteriors given new findings
+  app.post("/api/ddx/refine", async (req, res) => {
+    try {
+      const { ddxRefineSchema } = await import("@shared/schema");
+      const data = ddxRefineSchema.parse(req.body);
+      const priorJson = JSON.stringify(data.priorDifferential, null, 2);
+      const reply = await callClaude(
+        [{
+          role: "user",
+          content: `Original presentation: ${data.presentation}\n\nNew clinical findings: ${data.newFindings}\n\nPrior differential:\n${priorJson}`,
+        }],
+        BAYESIAN_REFINE_SYSTEM_PROMPT,
+        1800,
+      );
+      let parsed: any;
+      try { parsed = JSON.parse(reply.replace(/```json|```/g, "").trim()); }
+      catch { parsed = JSON.parse(repairJson(reply)); }
+      if (!Array.isArray(parsed.differential)) parsed.differential = [];
+      if (typeof parsed.refinementNotes !== "string") parsed.refinementNotes = "";
+      if (typeof parsed.pivot !== "string") parsed.pivot = "";
+      if (!Array.isArray(parsed.redFlags)) parsed.redFlags = [];
+      res.json(parsed);
+    } catch (e: any) {
+      console.error("DDx refine error:", e);
+      res.status(400).json({ message: e.message || "Could not refine differential." });
+    }
+  });
+
+  // Streaming DDx — same corpus grounding as /api/ddx/generate but streamed token-by-token
+  app.post("/api/ddx/stream", async (req, res) => {
+    const { presentation } = req.body;
+    if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
+      return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
+    }
+
+    let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
+    const [litContext] = await Promise.all([
+      fetchLiteratureContext(presentation, 3).catch(() => ""),
+      (async () => {
+        try {
+          const embStatus = getEmbeddingStatus();
+          if (!embStatus.running && embStatus.done > 0) {
+            const vec = await embedText(presentation);
+            groundingCases = await storage.searchCasesByVector(`[${vec.join(",")}]`, 6);
+          }
+          if (groundingCases.length < 3) {
+            const fts = await storage.searchCasesByText(presentation, 6);
+            const seen = new Set(groundingCases.map(c => c.id));
+            for (const c of fts) {
+              if (!seen.has(c.id)) { groundingCases.push(c); if (groundingCases.length >= 8) break; }
+            }
+          }
+        } catch {}
+      })(),
+    ]);
+
+    let corpusBlock = "";
+    if (groundingCases.length > 0) {
+      const lines = groundingCases.map((c, i) => {
+        const tags = (c.tags || []).slice(0, 4).join(", ");
+        return `Case ${i + 1} [${c.id} | ${c.flag} ${c.loc}]: ${c.symptoms}${c.dx ? ` → DIAGNOSIS: ${c.dx}` : ""}${c.cracked ? ` | PIVOT: ${c.cracked}` : ""}${c.pearl ? ` | PEARL: ${c.pearl}` : ""}${tags ? ` | TAGS: ${tags}` : ""}`;
+      });
+      corpusBlock = `\n\nCORTEXA CORPUS GROUNDING (${groundingCases.length} similar resolved cases):\n${lines.join("\n")}`;
+    }
+
+    const DDX_STREAM_SYSTEM = `You are a world-class clinical diagnostic AI for Cortexa. Generate a structured differential diagnosis in JSON format only. No preamble, no markdown fences, just valid JSON.
+Return: {"differential":[{"diagnosis":"Full name","category":"Category","confidence":94,"rationale":"2-3 sentence reasoning","keyTests":["test1"]}],"redFlags":["urgent finding"],"pivot":"Senior consultant insight paragraph","immediateActions":["action1"]}
+Rules: max 5 differentials ranked by confidence, specific tests, genuine confidence variance, 0-4 red flags, 3-5 immediate actions.
+If corpus grounding cases are provided, reference their diagnostic pivots when relevant.`;
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+
+    try {
+      const stream = anthropic.messages.stream({
+        model: "claude-sonnet-4-6",
+        max_tokens: 2800,
+        system: DDX_STREAM_SYSTEM,
+        messages: [{ role: "user", content: `Clinical presentation: ${presentation}${litContext}${corpusBlock}` }],
+      });
+
+      for await (const event of stream) {
+        if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+          res.write(`data: ${JSON.stringify({ delta: event.delta.text })}\n\n`);
+        }
+      }
+      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+      res.end();
+    } catch (e: any) {
+      if (!res.headersSent) {
+        res.status(500).json({ message: "Stream error" });
+      } else {
+        res.write(`data: ${JSON.stringify({ error: e.message })}\n\n`);
+        res.end();
+      }
+    }
+  });
+
 
   app.post("/api/pivot-suggestions", async (req, res) => {
     try {
@@ -1299,5 +1569,114 @@ CRITICAL RULES:
   app.get("/api/ontology/stats", async (_req, res) => {
     const stats = await storage.getOntologyStats();
     res.json(stats);
+  });
+
+  // ── Rare Disease Knowledge Graph (Orphanet) ────────────────────────────────
+
+  app.get("/api/rare-disease/phenotype", async (req, res) => {
+    try {
+      const symptoms = ((req.query.symptoms as string) || "").split(",").map(s => s.trim()).filter(Boolean);
+      if (!symptoms.length) return res.status(400).json({ message: "symptoms parameter required" });
+
+      const cacheKey = `orphanet:${crypto.createHash("md5").update(symptoms.join(",")).digest("hex")}`;
+      const cached = await storage.getKV(cacheKey);
+      if (cached) {
+        try {
+          const { data, cachedAt } = JSON.parse(cached);
+          if (Date.now() - cachedAt < 86400000) return res.json(data); // 24h TTL
+        } catch {}
+      }
+
+      const results: any[] = [];
+      for (const symptom of symptoms.slice(0, 3)) {
+        try {
+          const url = `https://api.orphacode.org/EN/ClinicalEntity/approximation/Name/${encodeURIComponent(symptom)}`;
+          const fetchRes = await fetch(url, {
+            headers: process.env.ORPHANET_API_KEY ? { "apiKey": process.env.ORPHANET_API_KEY } : {},
+            signal: AbortSignal.timeout(4000),
+          });
+          if (fetchRes.ok) {
+            const data = await fetchRes.json() as any[];
+            results.push(...(Array.isArray(data) ? data : []).slice(0, 3));
+          }
+        } catch {}
+      }
+
+      await storage.setKV(cacheKey, JSON.stringify({ data: results, cachedAt: Date.now() }));
+      res.json(results);
+    } catch (e: any) {
+      res.status(500).json({ message: "Orphanet query failed" });
+    }
+  });
+
+  // ── Federated Case Network ─────────────────────────────────────────────────
+
+  app.post("/api/federate/push", async (req, res) => {
+    const apiKey = req.headers["x-cortexa-network-key"];
+    if (!process.env.FEDERATION_API_KEY) return res.status(503).json({ message: "Federation not configured" });
+    if (!apiKey || apiKey !== process.env.FEDERATION_API_KEY) return res.status(401).json({ message: "Unauthorized" });
+
+    try {
+      const { cases: incomingCases, networkName } = req.body as { cases: any[]; networkName: string };
+      if (!Array.isArray(incomingCases) || !networkName) {
+        return res.status(400).json({ message: "cases array and networkName required" });
+      }
+
+      let imported = 0;
+      for (const c of incomingCases.slice(0, 50)) {
+        if (!c.id || !c.symptoms) continue;
+        // Deduplicate by PMID or case ID
+        if (c.pmid) {
+          const existing = await db.execute(sql`SELECT id FROM cases WHERE pmid = ${c.pmid} LIMIT 1`);
+          if ((existing.rows as any[]).length > 0) continue;
+        } else {
+          const existing = await db.execute(sql`SELECT id FROM cases WHERE id = ${c.id} LIMIT 1`);
+          if ((existing.rows as any[]).length > 0) continue;
+        }
+        const caseToAdd = { ...c, sourceNetwork: networkName };
+        await storage.addCase(caseToAdd);
+        imported++;
+      }
+
+      broadcastEvent("stats:update");
+      res.json({ imported, total: incomingCases.length });
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
+    }
+  });
+
+  app.get("/api/federate/export", async (req, res) => {
+    const apiKey = req.headers["x-cortexa-network-key"];
+    if (!process.env.FEDERATION_API_KEY) return res.status(503).json({ message: "Federation not configured" });
+    if (!apiKey || apiKey !== process.env.FEDERATION_API_KEY) return res.status(401).json({ message: "Unauthorized" });
+
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = Math.min(parseInt(req.query.limit as string) || 100, 500);
+      const offset = (page - 1) * limit;
+      const rows = await db.execute(sql`
+        SELECT id, flag, loc, country, symptoms, tags, resolved, dx, cracked,
+               presentation, pearl, treatment, outcome, source, pmid, source_url,
+               source_authors, source_journal, source_pub_date, ontology
+        FROM cases
+        WHERE source_network = 'cortexa' AND resolved = true
+        ORDER BY id DESC
+        LIMIT ${limit} OFFSET ${offset}
+      `);
+      res.json({ cases: rows.rows, page, limit });
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
+    }
+  });
+
+  // ── Diagnostic Accuracy Tracking ──────────────────────────────────────────
+
+  app.get("/api/stats/accuracy", async (_req, res) => {
+    try {
+      const stats = await storage.getPlatformAccuracyStats();
+      res.json(stats);
+    } catch (e: any) {
+      res.status(500).json({ message: "Accuracy stats error" });
+    }
   });
 }

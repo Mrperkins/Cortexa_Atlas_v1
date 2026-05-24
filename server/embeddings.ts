@@ -1,116 +1,49 @@
+import OpenAI from "openai";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
 
-const EMBED_DIM = 256;
-const VOCAB_SIZE = 512;
+const EMBED_DIM = 1536;
+const EMBED_MODEL = "text-embedding-3-small";
+const BATCH_SIZE = 100;
 
-let vocabulary: string[] | null = null;
-let idfWeights: Map<string, number> | null = null;
 let embeddingProgress = 0;
 let embeddingTotal = 0;
 let embeddingRunning = false;
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 export function getEmbeddingStatus() {
   return { running: embeddingRunning, done: embeddingProgress, total: embeddingTotal };
 }
 
-async function buildVocabulary(): Promise<{ vocab: string[]; idf: Map<string, number> }> {
-  const rows = await db.execute(sql`
-    SELECT
-      COALESCE(symptoms, '') || ' ' ||
-      COALESCE(dx, '') || ' ' ||
-      COALESCE(presentation, '') || ' ' ||
-      COALESCE(cracked, '') || ' ' ||
-      COALESCE(pearl, '') || ' ' ||
-      COALESCE(treatment, '') || ' ' ||
-      array_to_string(
-        ARRAY(SELECT t FROM jsonb_array_elements_text(COALESCE(tags, '[]'::jsonb)) AS t),
-        ' '
-      ) AS doc_text
-    FROM cases
-    WHERE symptoms IS NOT NULL
-  `);
-
-  const docs = (rows.rows as any[]).map(r => tokenize(r.doc_text || ""));
-  const df = new Map<string, number>();
-
-  for (const tokens of docs) {
-    const uniq = new Set(tokens);
-    for (const t of uniq) {
-      df.set(t, (df.get(t) || 0) + 1);
-    }
-  }
-
-  const N = docs.length;
-  const sorted = [...df.entries()]
-    .filter(([, cnt]) => cnt >= 2 && cnt < N * 0.9)
-    .sort((a, b) => {
-      const idfA = Math.log((N + 1) / (a[1] + 1));
-      const idfB = Math.log((N + 1) / (b[1] + 1));
-      return idfB - idfA;
-    })
-    .slice(0, VOCAB_SIZE)
-    .map(([term]) => term);
-
-  const idf = new Map<string, number>();
-  for (const term of sorted) {
-    const cnt = df.get(term) || 1;
-    idf.set(term, Math.log((N + 1) / (cnt + 1)) + 1);
-  }
-
-  return { vocab: sorted, idf };
+async function embedBatch(texts: string[]): Promise<number[][]> {
+  const response = await openai.embeddings.create({
+    model: EMBED_MODEL,
+    input: texts,
+    dimensions: EMBED_DIM,
+  });
+  return response.data.sort((a, b) => a.index - b.index).map(d => d.embedding);
 }
 
-export function tokenize(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s_-]/g, " ")
-    .split(/\s+/)
-    .filter(w => w.length >= 3 && w.length <= 30 && !/^\d+$/.test(w));
-}
-
-export function computeEmbedding(text: string, vocab: string[], idf: Map<string, number>): number[] {
-  const tokens = tokenize(text);
-  const tf = new Map<string, number>();
-  for (const t of tokens) {
-    tf.set(t, (tf.get(t) || 0) + 1);
+export async function embedText(text: string): Promise<number[]> {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("OPENAI_API_KEY not set — cannot generate embeddings");
   }
-  const maxTf = Math.max(...tf.values(), 1);
-
-  const vec = new Array(EMBED_DIM).fill(0);
-  for (let i = 0; i < EMBED_DIM; i++) {
-    const term = vocab[i];
-    if (!term) break;
-    const tfVal = (tf.get(term) || 0) / maxTf;
-    const idfVal = idf.get(term) || 0;
-    vec[i] = tfVal * idfVal;
-  }
-
-  const norm = Math.sqrt(vec.reduce((s, v) => s + v * v, 0));
-  if (norm > 0) {
-    for (let i = 0; i < vec.length; i++) vec[i] /= norm;
-  }
+  const [vec] = await embedBatch([text.slice(0, 8000)]);
   return vec;
-}
-
-export async function ensureVocabulary(): Promise<{ vocab: string[]; idf: Map<string, number> }> {
-  if (vocabulary && idfWeights) {
-    return { vocab: vocabulary, idf: idfWeights };
-  }
-  const { vocab, idf } = await buildVocabulary();
-  vocabulary = vocab;
-  idfWeights = idf;
-  return { vocab, idf };
 }
 
 export async function computeCaseEmbeddings(): Promise<void> {
   if (embeddingRunning) return;
+  if (!process.env.OPENAI_API_KEY) {
+    console.warn("[embed] OPENAI_API_KEY not set — skipping embedding computation");
+    return;
+  }
   embeddingRunning = true;
 
   try {
-    const { vocab, idf } = await ensureVocabulary();
-    console.log(`[embed] Vocabulary built: ${vocab.length} clinical terms`);
-
     const nullRows = await db.execute(sql`
       SELECT id,
         COALESCE(symptoms, '') || ' ' ||
@@ -137,33 +70,32 @@ export async function computeCaseEmbeddings(): Promise<void> {
       return;
     }
 
-    console.log(`[embed] Computing embeddings for ${toProcess.length} cases...`);
+    console.log(`[embed] Computing OpenAI embeddings for ${toProcess.length} cases...`);
 
-    const BATCH = 50;
-    for (let i = 0; i < toProcess.length; i += BATCH) {
-      const batch = toProcess.slice(i, i + BATCH);
+    for (let i = 0; i < toProcess.length; i += BATCH_SIZE) {
+      const batch = toProcess.slice(i, i + BATCH_SIZE);
+      const texts = batch.map(row => (row.doc_text || "").slice(0, 8000));
 
-      for (const row of batch) {
-        const vec = computeEmbedding(row.doc_text || "", vocab, idf);
-        const vecStr = `[${vec.join(",")}]`;
-        await db.execute(sql`
-          UPDATE cases SET embedding = ${vecStr}::vector WHERE id = ${row.id}
-        `);
-        embeddingProgress++;
+      try {
+        const vectors = await embedBatch(texts);
+        for (let j = 0; j < batch.length; j++) {
+          const vecStr = `[${vectors[j].join(",")}]`;
+          await db.execute(sql`
+            UPDATE cases SET embedding = ${vecStr}::vector WHERE id = ${batch[j].id}
+          `);
+          embeddingProgress++;
+        }
+      } catch (err: any) {
+        console.error(`[embed] Batch ${i}–${i + batch.length} failed:`, err.message);
       }
 
-      if (i + BATCH < toProcess.length) {
-        await new Promise(r => setTimeout(r, 200));
+      if (i + BATCH_SIZE < toProcess.length) {
+        await new Promise(r => setTimeout(r, 500));
       }
     }
 
-    console.log(`[embed] Embedding computation complete: ${embeddingProgress}/${embeddingTotal} cases`);
+    console.log(`[embed] Complete: ${embeddingProgress}/${embeddingTotal} cases embedded`);
   } finally {
     embeddingRunning = false;
   }
-}
-
-export async function embedText(text: string): Promise<number[]> {
-  const { vocab, idf } = await ensureVocabulary();
-  return computeEmbedding(text, vocab, idf);
 }
