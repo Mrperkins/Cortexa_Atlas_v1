@@ -605,11 +605,40 @@ const EXAMPLE_PROMPTS = [
   "8yo with recurrent episodes of peritonitis, no surgical cause found. Parents from Egypt. CRP 180 during episodes.",
 ];
 
+function StreamingPreview({ text }: { text: string }) {
+  const isJson = text.trimStart().startsWith("{");
+  const preview = text.length > 600 ? text.slice(-600) : text;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "20px 0" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+        <LiveDot size={5} />
+        <Mono color={G.teal} size={9}>AI GENERATING DIFFERENTIAL</Mono>
+        <span style={{ marginLeft: "auto", fontFamily: G.mono, fontSize: 8, color: G.muted }}>{text.length} chars</span>
+      </div>
+      <div style={{ background: G.navy, borderRadius: 12, padding: "14px 16px", minHeight: 120, overflow: "hidden", position: "relative" }}>
+        <pre style={{ fontFamily: G.mono, fontSize: 10, color: "rgba(255,255,255,0.6)", lineHeight: 1.7, margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
+          {isJson ? preview : text.slice(0, 400)}
+          <span style={{ display: "inline-block", width: 7, height: 13, background: G.teal, verticalAlign: "middle", animation: "pulseDot 1s infinite", marginLeft: 1 }} />
+        </pre>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {[1, 2, 3].map(i => (
+          <div key={i} style={{ background: "white", borderRadius: 10, padding: "13px 15px", opacity: 1 - i * 0.25 }}>
+            <div style={{ height: 9, borderRadius: 4, background: "rgba(0,0,0,0.05)", marginBottom: 8, width: `${75 - i * 10}%` }} className="shimmer-line" />
+            <div style={{ height: 7, borderRadius: 4, background: "rgba(0,0,0,0.04)", width: "55%" }} className="shimmer-line" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DDxResultData | null>(null);
   const [panelResult, setPanelResult] = useState<PanelResultData | null>(null);
+  const [streamingText, setStreamingText] = useState("");
   const [error, setError] = useState("");
   const [charCount, setCharCount] = useState(0);
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -622,6 +651,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
     setLoading(true);
     setResult(null);
     setPanelResult(null);
+    setStreamingText("");
     setError("");
     try {
       if (mode === "panel") {
@@ -629,18 +659,53 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         const data = await res.json();
         setPanelResult(data);
       } else {
-        const res = await apiRequest("POST", "/api/ddx/generate", { presentation: input });
-        const data = await res.json();
-        setResult(data);
+        const res = await fetch("/api/ddx/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ presentation: input }),
+        });
+        if (!res.ok || !res.body) throw new Error("Stream unavailable");
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let rawBuffer = "";
+        let accumulated = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          rawBuffer += decoder.decode(value, { stream: true });
+          const lines = rawBuffer.split("\n");
+          rawBuffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const payload = line.slice(6).trim();
+            try {
+              const event = JSON.parse(payload);
+              if (event.error) throw new Error(event.error);
+              if (event.done) {
+                const parsed = JSON.parse(accumulated);
+                setResult(parsed);
+                setStreamingText("");
+              } else if (typeof event.delta === "string") {
+                accumulated += event.delta;
+                setStreamingText(accumulated);
+              }
+            } catch (parseErr) {
+              // malformed SSE line — skip
+            }
+          }
+        }
       }
     } catch (e: any) {
+      setStreamingText("");
       setError(mode === "panel" ? "Could not convene panel. Check your presentation and try again." : "Could not generate differential. Check your presentation and try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const hasResult = result || panelResult;
+  const hasResult = result || panelResult || streamingText;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
@@ -659,7 +724,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         <div data-testid="ddx-mode-toggle" style={{ display: "flex", background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: 3, marginBottom: 14 }}>
           {([["quick", "QUICK DDx"], ["panel", "PANEL REVIEW"]] as const).map(([m, label]) => (
             <button key={m} data-testid={`button-mode-${m}`}
-              onClick={() => { if (!loading) { setMode(m); setResult(null); setPanelResult(null); setError(""); } }}
+              onClick={() => { if (!loading) { setMode(m); setResult(null); setPanelResult(null); setStreamingText(""); setError(""); } }}
               style={{
                 flex: 1, padding: "8px 0", border: "none", borderRadius: 8, cursor: loading ? "not-allowed" : "pointer",
                 fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
@@ -743,7 +808,9 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         )}
         {mode === "panel"
           ? <PanelResult result={panelResult} loading={loading} onOpenCase={onOpenCase} />
-          : <DDxResult result={result} loading={loading} onOpenCase={onOpenCase} />
+          : streamingText && !result
+            ? <StreamingPreview text={streamingText} />
+            : <DDxResult result={result} loading={loading && !streamingText} onOpenCase={onOpenCase} />
         }
       </div>
     </div>
