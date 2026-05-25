@@ -1,13 +1,17 @@
 import express, { type Request, Response, NextFunction } from "express";
 import compression from "compression";
+import cors from "cors";
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import { registerRoutes, searchPubMed, searchEuropePMC, searchOpenAlex, searchCrossRef, searchWHO, callClaude, EXTRACTION_SYSTEM_PROMPT } from "./routes";
 import { broadcastEvent, initSSEListener } from "./sse";
 import { ingestionState } from "./ingestion-state";
 import { storage } from "./storage";
 import { serveStatic } from "./static";
 import { createServer } from "http";
-import { runStartupMigrations } from "./db";
+import { runStartupMigrations, pool } from "./db";
 import { computeCaseEmbeddings, getEmbeddingStatus } from "./embeddings";
+import { registerSmartRoutes } from "./smart-fhir";
 import type { Case, CaseStudy } from "@shared/schema";
 
 const app = express();
@@ -29,6 +33,21 @@ app.use(
 );
 
 app.use(express.urlencoded({ extended: false }));
+
+app.use(cors({ origin: true, credentials: true }));
+
+const PgStore = connectPgSimple(session);
+app.use(session({
+  store: new PgStore({ pool: pool as any, tableName: "smart_sessions", createTableIfMissing: true }),
+  secret: process.env.SESSION_SECRET ?? "cortexa-smart-dev-secret",
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    maxAge: 3600000,
+  },
+}));
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -559,6 +578,7 @@ async function runWHOIngestion() {
   await initSSEListener().catch(err => console.error("[sse] LISTEN init failed:", err.message));
   await storage.seed();
   await registerRoutes(httpServer, app);
+  registerSmartRoutes(app);
 
   const { generateCaseAlerts } = await import("./matching");
   generateCaseAlerts().catch(e => console.error("[matching] startup error:", e));

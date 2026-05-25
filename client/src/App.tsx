@@ -22,6 +22,8 @@ import Profile from "@/pages/profile";
 import CaseSourcer from "@/pages/case-sourcer";
 import DDxPage from "@/pages/ddx";
 import NotFound from "@/pages/not-found";
+import SmartLaunch from "@/pages/smart-launch";
+import SmartApp from "@/pages/smart-app";
 
 function BottomNav() {
   const [location, navigate] = useLocation();
@@ -36,7 +38,7 @@ function BottomNav() {
     { id: "/notifications", label: "ALERTS", special: false },
   ];
 
-  const hideNav = location.startsWith("/consult") || location.startsWith("/submit") || location.startsWith("/outcome") || location.startsWith("/sourcer");
+  const hideNav = location.startsWith("/consult") || location.startsWith("/submit") || location.startsWith("/outcome") || location.startsWith("/sourcer") || location.startsWith("/smart");
 
   if (hideNav) return null;
 
@@ -224,13 +226,19 @@ function App() {
   const isFeed = location.startsWith("/feed");
   const isHome = location === "/" || location === "";
   const isOutbreaks = location.startsWith("/outbreaks");
+  const isSmart = location.startsWith("/smart");
 
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
         <ErrorBoundary>
-          {isSourcer ? (
+          {isSmart ? (
+            <Switch>
+              <Route path="/smart/launch" component={SmartLaunch} />
+              <Route path="/smart/app" component={SmartApp} />
+            </Switch>
+          ) : isSourcer ? (
             <Switch>
               <Route path="/sourcer" component={CaseSourcer} />
             </Switch>
