@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { G } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -802,6 +803,62 @@ function RareDiseaseSearch() {
   );
 }
 
+function PrecedentRail({ diagnoses }: { diagnoses: string[] }) {
+  const topDx = diagnoses[0] || "";
+  const { data: precedents = [] } = useQuery<any[]>({
+    queryKey: ["/api/cases/precedents", topDx],
+    queryFn: () => fetch(`/api/cases/precedents?dx=${encodeURIComponent(topDx)}&limit=3`).then(r => r.json()),
+    enabled: topDx.length > 3,
+    staleTime: 60000,
+  });
+
+  if (!precedents.length) return null;
+
+  return (
+    <div style={{ marginTop: 16, padding: "14px", background: `${G.teal}06`, border: `1px solid ${G.teal}22`, borderRadius: 12 }}>
+      <div style={{ fontFamily: G.mono, fontSize: 8, fontWeight: 700, letterSpacing: "0.12em", color: G.teal, marginBottom: 10 }}>
+        REAL-WORLD PRECEDENTS — GLOBAL REGISTRY ({precedents.length} SOLVED CASES)
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {precedents.map((p: any) => (
+          <div key={p.id} style={{
+            background: G.white, borderRadius: 8, padding: "10px 12px",
+            border: `1px solid ${G.border}`,
+          }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 5 }}>
+              <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{p.flag}</span>
+              <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{p.loc}</span>
+              {p.diagnosisTime && (
+                <span style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.06em", marginLeft: "auto" }}>
+                  CRACKED IN {p.diagnosisTime}
+                </span>
+              )}
+            </div>
+            <div style={{ fontFamily: G.serif, fontSize: 13, fontStyle: "italic", fontWeight: 700, color: G.teal, lineHeight: 1.3, marginBottom: 5 }}>
+              {p.dx}
+            </div>
+            {p.crackedBy && (
+              <div style={{ fontFamily: G.sans, fontSize: 10, color: G.text, marginBottom: 5 }}>
+                <span style={{ fontWeight: 700 }}>{p.crackedBy}</span>
+                {p.crackedBySpec && <span style={{ color: G.muted }}> · {p.crackedBySpec}</span>}
+              </div>
+            )}
+            {p.treatment && (
+              <div style={{ fontFamily: G.sans, fontSize: 10, color: G.text, lineHeight: 1.4, background: G.bg, borderRadius: 5, padding: "5px 7px" }}>
+                <span style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.08em", fontWeight: 700 }}>Rx </span>
+                {(p.treatment as string).slice(0, 120)}{p.treatment.length > 120 ? "…" : ""}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted, marginTop: 8, lineHeight: 1.4 }}>
+        These are verified case outcomes from the Cortexa global registry — not AI-generated suggestions.
+      </div>
+    </div>
+  );
+}
+
 function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -991,6 +1048,9 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
             ? <StreamingPreview text={streamingText} />
             : <>
                 <DDxResult result={result} loading={loading && !streamingText} onOpenCase={onOpenCase} />
+                {result && result.differential?.length > 0 && (
+                  <PrecedentRail diagnoses={result.differential.slice(0, 3).map((d: any) => d.diagnosis)} />
+                )}
                 {result && <RefinePanel result={result} presentation={input} onRefined={r => setResult(r)} />}
               </>
         }

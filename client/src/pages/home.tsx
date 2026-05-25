@@ -102,6 +102,11 @@ export default function HomePage() {
   const { data: accuracy } = useQuery<{ hits: number; total: number; rate: number }>({ queryKey: ["/api/stats/accuracy"], refetchInterval: 60000, staleTime: 30000 });
   const { data: ingestion } = useQuery<IngestionStatus>({ queryKey: ["/api/stats/ingestion"] });
   const { data: outbreaks } = useQuery<OutbreakCluster[]>({ queryKey: ["/api/outbreaks"] });
+  const { data: recentSolutions = [] } = useQuery<any[]>({
+    queryKey: ["/api/cases/recent-solutions"],
+    queryFn: () => fetch("/api/cases/recent-solutions?limit=6").then(r => r.json()),
+    staleTime: 30000,
+  });
   const { status: sseStatus } = useSSE();
 
   const activeOutbreaks = outbreaks?.length ?? 0;
@@ -247,6 +252,55 @@ export default function HomePage() {
             ))}
           </div>
         </div>
+
+        {recentSolutions.length > 0 && (
+          <div style={{ marginBottom: 28 }}>
+            <div style={{ fontFamily: G.mono, fontSize: 8, fontWeight: 700, letterSpacing: "0.14em", color: G.teal, marginBottom: 10 }}>
+              RECENTLY CRACKED — GLOBAL REGISTRY
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {recentSolutions.map((s: any) => (
+                <button
+                  key={s.id}
+                  onClick={() => navigate(`/case/${s.id}`)}
+                  style={{
+                    width: "100%", textAlign: "left", background: G.white, cursor: "pointer",
+                    border: `1px solid ${G.border}`, borderRadius: 10, padding: "12px 14px",
+                    display: "flex", alignItems: "flex-start", gap: 12,
+                  }}
+                >
+                  <div style={{
+                    width: 32, height: 32, borderRadius: 8, background: `${G.teal}12`,
+                    display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                  }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={G.teal} strokeWidth="2.5" strokeLinecap="round">
+                      <path d="M22 11.08V12a10 10 0 11-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
+                      <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{s.flag}</span>
+                      <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{s.loc}</span>
+                      {s.diagnosisTime && (
+                        <span style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.06em", marginLeft: "auto" }}>
+                          {s.diagnosisTime}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontFamily: G.serif, fontSize: 14, fontStyle: "italic", fontWeight: 700, color: G.navy, lineHeight: 1.3, marginBottom: 3 }}>
+                      {s.dx}
+                    </div>
+                    {s.crackedBy && (
+                      <div style={{ fontFamily: G.sans, fontSize: 10, color: G.muted }}>
+                        {s.crackedBy}{s.crackedBySpec ? ` · ${s.crackedBySpec}` : ""}
+                      </div>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {activityItems.length > 0 && (
           <div data-testid="live-pulse" style={{ marginBottom: 32 }}>

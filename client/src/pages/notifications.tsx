@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
-import { ChevronRight, Eye, Snowflake, GitMerge, Trophy, BookOpen, CheckCircle, ArrowRight } from "lucide-react";
+import { ChevronRight, Eye, Snowflake, GitMerge, Trophy, BookOpen, CheckCircle, ArrowRight, Zap } from "lucide-react";
 import type { AlertWithCases, CaseSummary } from "@shared/schema";
 
 function CaseMiniCard({ c, label, labelColor }: { c: CaseSummary; label: string; labelColor: string }) {
@@ -46,6 +46,52 @@ function CaseMiniCard({ c, label, labelColor }: { c: CaseSummary; label: string;
   );
 }
 
+function SolutionCard({ c, labelColor }: { c: CaseSummary; labelColor: string }) {
+  return (
+    <div style={{
+      flex: 1, minWidth: 0, padding: "10px 12px",
+      background: `${G.teal}08`, border: `1px solid ${G.teal}30`, borderRadius: 8,
+    }}>
+      <div style={{ fontFamily: G.mono, fontSize: 7, fontWeight: 700, letterSpacing: "0.1em", color: G.teal, marginBottom: 5 }}>
+        SOLUTION FOUND
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 6 }}>
+        <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{c.flag}</span>
+        <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{c.loc}</span>
+      </div>
+      {c.dx && (
+        <div style={{
+          fontFamily: G.serif, fontSize: 13, fontStyle: "italic", fontWeight: 700,
+          color: G.teal, lineHeight: 1.3, marginBottom: 6,
+        }}>
+          {c.dx}
+        </div>
+      )}
+      {c.crackedBy && (
+        <div style={{ fontFamily: G.sans, fontSize: 10, color: G.text, marginBottom: 4 }}>
+          <span style={{ fontWeight: 700 }}>{c.crackedBy}</span>
+          {c.crackedBySpec && <span style={{ color: G.muted }}> · {c.crackedBySpec}</span>}
+        </div>
+      )}
+      {c.treatment && (
+        <div style={{
+          fontFamily: G.sans, fontSize: 10, color: G.text, lineHeight: 1.4,
+          background: G.white, borderRadius: 5, padding: "5px 7px",
+          border: `1px solid ${G.border}`, marginBottom: 4,
+        }}>
+          <span style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.08em", fontWeight: 700 }}>Rx </span>
+          {c.treatment.slice(0, 100)}{c.treatment.length > 100 ? "…" : ""}
+        </div>
+      )}
+      {c.diagnosisTime && (
+        <div style={{ fontFamily: G.mono, fontSize: 7, color: G.muted, letterSpacing: "0.06em" }}>
+          CRACKED IN {c.diagnosisTime}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MatchAlertCard({
   alert,
   onClick,
@@ -58,13 +104,16 @@ function MatchAlertCard({
   const queryClient = useQueryClient();
   const isSeenThis = alert.type === "seen_this";
   const isColdSweep = alert.type === "cold_sweep";
+  const hasSolution = isColdSweep && alert.matchedCase?.resolved && (alert.matchedCase?.treatment || alert.matchedCase?.crackedBy);
 
-  const typeLabel = isSeenThis ? "I'VE SEEN THIS" : isColdSweep ? "COLD CASE SWEEP" : "MATCH ALERT";
-  const typeLabelColor = isSeenThis ? G.amber : isColdSweep ? G.cyan : G.teal;
-  const borderColor = isSeenThis ? G.amberBorder : isColdSweep ? `${G.cyan}30` : `${G.teal}25`;
+  const typeLabel = isSeenThis ? "I'VE SEEN THIS" : hasSolution ? "SOLUTION FOUND" : isColdSweep ? "COLD CASE SWEEP" : "MATCH ALERT";
+  const typeLabelColor = isSeenThis ? G.amber : hasSolution ? G.teal : isColdSweep ? G.cyan : G.teal;
+  const borderColor = hasSolution ? `${G.teal}35` : isSeenThis ? G.amberBorder : isColdSweep ? `${G.cyan}30` : `${G.teal}25`;
 
   const icon = isSeenThis
     ? <Eye size={16} color={G.amber} />
+    : hasSolution
+    ? <Zap size={16} color={G.teal} />
     : isColdSweep
     ? <Snowflake size={16} color={G.cyan} />
     : <GitMerge size={16} color={G.teal} />;
@@ -93,6 +142,7 @@ function MatchAlertCard({
         padding: "10px 14px",
         display: "flex", alignItems: "center", justifyContent: "space-between",
         borderBottom: `1px solid ${G.border}`,
+        background: hasSolution ? `${G.teal}06` : "transparent",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{
@@ -144,7 +194,7 @@ function MatchAlertCard({
         </div>
       </div>
 
-      {alert.dx && (
+      {alert.dx && !hasSolution && (
         <div style={{ padding: "8px 14px", borderBottom: `1px solid ${G.border}` }}>
           <div style={{ fontFamily: G.serif, fontSize: 15, fontStyle: "italic", fontWeight: 700, color: G.text, lineHeight: 1.35 }}>
             {alert.dx}
@@ -161,7 +211,15 @@ function MatchAlertCard({
       )}
 
       <div style={{ padding: "10px 14px" }}>
-        {alert.sourceCase && alert.matchedCase ? (
+        {hasSolution && alert.sourceCase && alert.matchedCase ? (
+          <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+            <CaseMiniCard c={alert.sourceCase} label="YOUR CASE" labelColor={G.teal} />
+            <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
+              <ArrowRight size={14} color={G.teal} />
+            </div>
+            <SolutionCard c={alert.matchedCase} labelColor={G.teal} />
+          </div>
+        ) : alert.sourceCase && alert.matchedCase ? (
           <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
             <CaseMiniCard c={alert.sourceCase} label="SOURCE CASE" labelColor={typeLabelColor} />
             <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
@@ -204,6 +262,9 @@ export default function Notifications() {
   const [, navigate] = useLocation();
   const { data: alerts = [] } = useQuery<AlertWithCases[]>({ queryKey: ["/api/alerts"] });
   const { data: recentCases = [] } = useQuery<any[]>({ queryKey: ["/api/cases/recent"], queryFn: () => fetch("/api/cases/recent?limit=10").then(r => r.json()) });
+
+  const solutionAlerts = alerts.filter(a => a.type === "cold_sweep" && a.matchedCase?.resolved && (a.matchedCase?.treatment || a.matchedCase?.crackedBy));
+  const otherAlerts = alerts.filter(a => !solutionAlerts.includes(a));
 
   const activityNotifs = useMemo(() => {
       const items: { id: string; type: string; typeLabel: string; typeLabelColor: string; title: string; subtitle: string; subtitleColor: string; ago: string; bg: string; icon: React.ReactNode; borderColor: string }[] = [];
@@ -271,23 +332,46 @@ export default function Notifications() {
         <div>
           <div style={{ fontFamily: G.mono, fontWeight: 700, fontSize: 13, letterSpacing: "0.1em", color: G.text }}>AI MATCH INTELLIGENCE</div>
           <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>
-            {alerts.length} match alerts -- {activityNotifs.length} activity
+            {solutionAlerts.length > 0 && <span style={{ color: G.teal, fontWeight: 700 }}>{solutionAlerts.length} solutions found</span>}
+            {solutionAlerts.length > 0 && otherAlerts.length > 0 && " -- "}
+            {otherAlerts.length > 0 && `${otherAlerts.length} match alerts`}
+            {" -- "}{activityNotifs.length} activity
           </div>
         </div>
       </div>
 
       <div style={{ padding: "14px 18px 0" }}>
-        <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 10 }}>
-          CASE-TO-CASE MATCHES
-        </div>
-        {alerts.map((a, i) => (
-          <MatchAlertCard
-            key={a.id}
-            alert={a}
-            delay={i * 0.06}
-            onClick={() => navigate(`/case/${a.caseId}`)}
-          />
-        ))}
+        {solutionAlerts.length > 0 && (
+          <>
+            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 10 }}>
+              SOLUTIONS FOUND — GLOBAL REGISTRY MATCH
+            </div>
+            {solutionAlerts.map((a, i) => (
+              <MatchAlertCard
+                key={a.id}
+                alert={a}
+                delay={i * 0.06}
+                onClick={() => navigate(`/case/${a.caseId}`)}
+              />
+            ))}
+          </>
+        )}
+
+        {otherAlerts.length > 0 && (
+          <>
+            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 10, marginTop: solutionAlerts.length > 0 ? 18 : 0 }}>
+              CASE-TO-CASE MATCHES
+            </div>
+            {otherAlerts.map((a, i) => (
+              <MatchAlertCard
+                key={a.id}
+                alert={a}
+                delay={i * 0.06}
+                onClick={() => navigate(`/case/${a.caseId}`)}
+              />
+            ))}
+          </>
+        )}
 
         <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 10, marginTop: 18 }}>
           ACTIVITY

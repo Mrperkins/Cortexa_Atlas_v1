@@ -466,6 +466,46 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getRecentCases(limit));
   });
 
+  app.get("/api/cases/recent-solutions", async (req, res) => {
+    try {
+      const limit = Math.min(12, Math.max(1, parseInt(req.query.limit as string) || 6));
+      const rows = await db.execute(sql`
+        SELECT id, flag, loc, country, dx, cracked_by AS "crackedBy", cracked_by_spec AS "crackedBySpec",
+               diagnosis_time AS "diagnosisTime", dx_date AS "dxDate", pearl, treatment
+        FROM cases
+        WHERE resolved = true AND dx IS NOT NULL AND cracked_by IS NOT NULL
+        ORDER BY imported_at DESC NULLS LAST, id DESC
+        LIMIT ${limit}
+      `);
+      res.json(rows.rows);
+    } catch (e: any) {
+      res.status(500).json({ message: "Failed to fetch recent solutions" });
+    }
+  });
+
+  app.get("/api/cases/precedents", async (req, res) => {
+    try {
+      const dxQuery = ((req.query.dx as string) || "").trim();
+      const limit = Math.min(5, Math.max(1, parseInt(req.query.limit as string) || 3));
+      if (!dxQuery || dxQuery.length < 3) return res.json([]);
+
+      const rows = await db.execute(sql`
+        SELECT id, flag, loc, country, dx, cracked AS "cracked", cracked_by AS "crackedBy",
+               cracked_by_spec AS "crackedBySpec", diagnosis_time AS "diagnosisTime",
+               dx_date AS "dxDate", treatment, outcome, pearl, key_marker AS "keyMarker", symptoms, tags
+        FROM cases
+        WHERE resolved = true
+          AND dx IS NOT NULL
+          AND dx ILIKE ${'%' + dxQuery.replace(/[%_]/g, '\\$&') + '%'}
+        ORDER BY id DESC
+        LIMIT ${limit}
+      `);
+      res.json(rows.rows);
+    } catch (e: any) {
+      res.status(500).json({ message: "Failed to fetch precedents" });
+    }
+  });
+
   app.get("/api/cases/:id/similar", async (req, res) => {
     try {
       const limit = Math.min(10, Math.max(1, parseInt(req.query.limit as string) || 6));
