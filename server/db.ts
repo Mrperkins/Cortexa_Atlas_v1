@@ -88,6 +88,11 @@ export async function runStartupMigrations() {
     await client.query(`CREATE INDEX IF NOT EXISTS idx_similarity_case_id ON similarity_index(case_id, combined_score DESC)`);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_similarity_similar_id ON similarity_index(similar_case_id)`);
 
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_resolved ON cases(resolved)`);
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_country ON cases(country)`);
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_cracked_by ON cases(cracked_by)`);
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_dx ON cases(dx text_pattern_ops) WHERE dx IS NOT NULL`);
+
     // CDC triggers — fire pg_notify on case/alert changes so LISTEN clients receive events
     await client.query(`
       CREATE OR REPLACE FUNCTION notify_case_change() RETURNS trigger AS $$

@@ -1,6 +1,7 @@
 import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
+import type { AlertWithCases } from "@shared/schema";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { G } from "@/lib/constants";
@@ -23,6 +24,8 @@ import NotFound from "@/pages/not-found";
 
 function BottomNav() {
   const [location, navigate] = useLocation();
+  const { data: alerts = [] } = useQuery<AlertWithCases[]>({ queryKey: ["/api/alerts"], staleTime: 30000 });
+  const unreadCount = alerts.filter(a => !a.confirmed).length;
 
   const navItems = [
     { id: "/", label: "HOME", special: false },
@@ -126,27 +129,29 @@ function BottomNav() {
                     <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
                     <path d="M13.73 21a2 2 0 01-3.46 0" />
                   </svg>
-                  <span
-                    data-testid="badge-unread-count"
-                    style={{
-                      position: "absolute",
-                      top: -4,
-                      right: -6,
-                      width: 14,
-                      height: 14,
-                      borderRadius: "50%",
-                      background: G.critical,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 8,
-                      color: "#fff",
-                      fontWeight: 700,
-                      lineHeight: 1,
-                    }}
-                  >
-                    2
-                  </span>
+                  {unreadCount > 0 && (
+                    <span
+                      data-testid="badge-unread-count"
+                      style={{
+                        position: "absolute",
+                        top: -4,
+                        right: -6,
+                        width: 14,
+                        height: 14,
+                        borderRadius: "50%",
+                        background: G.critical,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 8,
+                        color: "#fff",
+                        fontWeight: 700,
+                        lineHeight: 1,
+                      }}
+                    >
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  )}
                 </>
               )}
               {n.id === "/leaderboard" && (

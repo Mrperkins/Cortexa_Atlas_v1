@@ -166,6 +166,15 @@ function extractClinicalTerms(presentation: string): string {
 async function fetchLiteratureContext(presentation: string, limit = 3): Promise<string> {
   try {
     const terms = extractClinicalTerms(presentation);
+    const cacheKey = `lit:${crypto.createHash("md5").update(terms).digest("hex")}`;
+    try {
+      const cached = await storage.getKV(cacheKey);
+      if (cached) {
+        const { data, cachedAt } = JSON.parse(cached);
+        if (Date.now() - cachedAt < 7200000) return data; // 2h TTL
+      }
+    } catch {}
+
     const articles = await searchPubMed(`${terms} case report`, limit + 2);
     if (!articles || !(articles as any[]).length) return "";
 
@@ -188,7 +197,9 @@ async function fetchLiteratureContext(presentation: string, limit = 3): Promise<
     if (!results.length) return "";
 
     const lines = results.map((r, i) => `[LIT-${i + 1}] ${r.title}\n${r.abstract}`);
-    return `\n\nLITERATURE EVIDENCE (${results.length} recent PubMed case reports — use patterns here to sharpen differential and pivot):\n${lines.join("\n\n")}`;
+    const output = `\n\nLITERATURE EVIDENCE (${results.length} recent PubMed case reports — use patterns here to sharpen differential and pivot):\n${lines.join("\n\n")}`;
+    try { await storage.setKV(cacheKey, JSON.stringify({ data: output, cachedAt: Date.now() })); } catch {}
+    return output;
   } catch {
     return "";
   }
@@ -360,14 +371,49 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       res.status(400).json({ message: "No files uploaded" });
       return;
     }
-    const result = files.map(f => ({
+
+    const rejected: string[] = [];
+    const accepted: typeof files = [];
+
+    for (const f of files) {
+      const ext = path.extname(f.originalname).toLowerCase();
+      if (ext === ".dcm" || ext === ".dicom") {
+        const buf = Buffer.alloc(132);
+        let fd: number | null = null;
+        try {
+          fd = fs.openSync(f.path, "r");
+          fs.readSync(fd, buf, 0, 132, 0);
+          const magic = buf.slice(128, 132).toString("ascii");
+          if (magic !== "DICM") {
+            fs.unlinkSync(f.path);
+            rejected.push(f.originalname);
+            continue;
+          }
+        } catch {
+          if (fd !== null) try { fs.closeSync(fd); } catch {}
+          try { fs.unlinkSync(f.path); } catch {}
+          rejected.push(f.originalname);
+          continue;
+        } finally {
+          if (fd !== null) try { fs.closeSync(fd); } catch {}
+        }
+      }
+      accepted.push(f);
+    }
+
+    if (rejected.length > 0 && accepted.length === 0) {
+      res.status(400).json({ message: `Invalid DICOM files (bad magic bytes): ${rejected.join(", ")}` });
+      return;
+    }
+
+    const result = accepted.map(f => ({
       id: path.basename(f.filename, path.extname(f.filename)),
       name: f.originalname,
       size: f.size,
       type: f.mimetype,
       filename: f.filename,
     }));
-    res.json({ files: result });
+    res.json({ files: result, ...(rejected.length > 0 ? { rejected } : {}) });
   });
 
   app.get("/api/uploads/:filename", (req, res) => {
@@ -440,7 +486,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   app.post("/api/cases", async (req, res) => {
     try {
       const data = caseSubmissionSchema.parse(req.body);
-      const newId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newId = `SY-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
       const newCase = {
         id: newId,
         flag: "XX",
@@ -910,6 +956,9 @@ If corpus grounding cases are provided, reference their diagnostic pivots when r
     res.setHeader("X-Accel-Buffering", "no");
 
     try {
+      let aborted = false;
+      res.on("close", () => { aborted = true; });
+
       const stream = anthropic.messages.stream({
         model: "claude-sonnet-4-6",
         max_tokens: 2800,
@@ -918,12 +967,15 @@ If corpus grounding cases are provided, reference their diagnostic pivots when r
       });
 
       for await (const event of stream) {
+        if (aborted) { stream.abort(); break; }
         if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
           res.write(`data: ${JSON.stringify({ delta: event.delta.text })}\n\n`);
         }
       }
-      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-      res.end();
+      if (!aborted) {
+        res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        res.end();
+      }
     } catch (e: any) {
       if (!res.headersSent) {
         res.status(500).json({ message: "Stream error" });
@@ -1023,7 +1075,7 @@ Return ONLY valid JSON in this format:
       const { article, specialty } = req.body;
       if (!article?.title) return res.status(400).json({ message: "article with title required" });
 
-      const caseId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
+      const caseId = `SY-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
       const prompt = `Extract this case report into Cortexa format JSON.
 
 ARTICLE:
@@ -1099,7 +1151,7 @@ Return ONLY this JSON structure (no markdown):
         if (existing) continue;
 
         const newCase: Case = {
-          id: c.id || `SY-${Math.floor(1000 + Math.random() * 9000)}`,
+          id: c.id || `SY-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
           flag: c.flag || "XX",
           loc: c.loc || "Unknown",
           country: c.country || "Unknown",
@@ -1137,7 +1189,7 @@ Return ONLY this JSON structure (no markdown):
 
         if (c.resolved && c.pivot) {
           const study: CaseStudy = {
-            id: `CS-${Math.floor(1000 + Math.random() * 9000)}`,
+            id: `CS-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
             flag: newCase.flag,
             loc: newCase.loc,
             specialty: c.specialty || "General",

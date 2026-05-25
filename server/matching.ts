@@ -29,10 +29,12 @@ function tagOverlap(a: string[], b: string[]): number {
   return union > 0 ? shared / union : 0;
 }
 
+const MED_ABBR = new Set(["TB","IGM","WBC","ALT","TSH","CNS","ANA","HIV","SLE","CLL","CRP","ESR","ECG","EEG","MRI","CT","LP","CSF","DIC","AML","CML","ALL","SJS","TEN","HUS","TTP","DKA","SIAD","IBD","IBS","MS","ALS","SMA"]);
+
 function dxSimilarity(a: string | null, b: string | null): number {
   if (!a || !b) return 0;
-  const wa = new Set(a.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3));
-  const wb = new Set(b.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3));
+  const wa = new Set(a.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3 || MED_ABBR.has(w.toUpperCase())));
+  const wb = new Set(b.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3 || MED_ABBR.has(w.toUpperCase())));
   let shared = 0;
   for (const w of wa) if (wb.has(w)) shared++;
   const union = new Set([...wa, ...wb]).size;
@@ -75,11 +77,14 @@ function resolveFlag(c: MatchableCase): string {
   return COUNTRY_TO_FLAG[c.country] || "XX";
 }
 
-function timeAgo(): string {
-  const mins = [2, 5, 8, 12, 18, 25, 34, 42, 55];
-  const m = mins[Math.floor(Math.random() * mins.length)];
-  if (m < 60) return `${m}m`;
-  return `${Math.floor(m / 60)}h`;
+function timeAgo(createdAt?: Date): string {
+  if (!createdAt) return "0m";
+  const diffMs = Date.now() - createdAt.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  if (diffMins < 60) return `${diffMins}m`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `${diffHours}h`;
+  return `${Math.floor(diffHours / 24)}d`;
 }
 
 export async function generateCaseAlerts(): Promise<void> {
@@ -97,14 +102,14 @@ export async function generateCaseAlerts(): Promise<void> {
       FROM similarity_index si
       JOIN cases a ON a.id = si.case_id
       JOIN cases b ON b.id = si.similar_case_id
-      WHERE si.combined_score >= 0.15
+      WHERE si.combined_score >= 0.45
         AND (a.country != b.country OR a.country = 'Unknown')
       ORDER BY si.combined_score DESC
       LIMIT 2000
     `);
 
     for (const row of simRows.rows as any[]) {
-      const conf = Math.min(99, Math.round(Number(row.combined_score) * 100 + 15));
+      const conf = Math.min(99, Math.round(Number(row.combined_score) * 100));
       const dx = row.a_dx || row.b_dx || "Clinical similarity";
       const type: "match" | "cold_sweep" = (row.a_resolved || row.b_resolved) ? "cold_sweep" : "match";
       candidates.push({
@@ -118,7 +123,7 @@ export async function generateCaseAlerts(): Promise<void> {
       });
     }
   } catch {
-    const cases = await storage.getCaseSample(2000);
+    const cases = await storage.getCaseSample(500);
     if (cases.length < 2) return;
 
     const resolved = cases.filter(c => c.resolved && c.dx);
@@ -132,8 +137,8 @@ export async function generateCaseAlerts(): Promise<void> {
         const tOverlap = tagOverlap(a.tags, b.tags);
         const dSim = dxSimilarity(a.dx, b.dx);
         const combined = tOverlap * 0.6 + dSim * 0.4;
-        if (combined >= 0.15 && (tOverlap >= 0.2 || dSim >= 0.3)) {
-          const conf = Math.min(99, Math.round(combined * 100 + 15));
+        if (combined >= 0.45 && (tOverlap >= 0.35 || dSim >= 0.45)) {
+          const conf = Math.min(99, Math.round(combined * 100));
           const dx = a.dx || b.dx || a.tags[0] || "Clinical similarity";
           candidates.push({ caseId: a.id, matchedCaseId: b.id, conf, type: "match", dx: `${dx} -- cross-regional pattern`, loc: b.loc || b.country, flag: resolveFlag(b) });
         }
@@ -147,7 +152,7 @@ export async function generateCaseAlerts(): Promise<void> {
         const tOverlap = tagOverlap(r.tags, u.tags);
         const dSim = dxSimilarity(r.dx, u.dx);
         const score = tOverlap * 0.5 + dSim * 0.5;
-        if (score >= 0.25) {
+        if (score >= 0.40) {
           const conf = Math.min(99, Math.round(score * 100));
           candidates.push({ caseId: u.id, matchedCaseId: r.id, conf, type: "cold_sweep", dx: `${r.dx} -- retroactive match`, loc: r.loc || r.country, flag: resolveFlag(r) });
         }
