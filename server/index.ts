@@ -627,6 +627,11 @@ async function runWHOIngestion() {
     } catch (e) { console.error("[specialists] refresh error:", e); }
   }, 5 * 60 * 1000);
 
+  setInterval(async () => {
+    const { generateCaseAlerts } = await import("./matching");
+    generateCaseAlerts().catch(e => console.error("[sweep] scheduled cold sweep error:", e));
+  }, 5 * 60 * 1000);
+
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";

@@ -73,13 +73,15 @@ export async function runStartupMigrations() {
 
     await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_search_vec ON cases USING gin(search_vec)`);
 
-    // HNSW index — better recall and performance than IVFFlat, no minimum row count required
+    // HNSW index — m=8 halves RAM vs default (m=16) at ~0.5% recall cost.
+    // Safe at 100k × 1024-dim vectors; drop-and-recreate is instant at seed-data scale.
+    await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_hnsw`);
     await client.query(`
-      CREATE INDEX IF NOT EXISTS idx_cases_embedding_hnsw
+      CREATE INDEX idx_cases_embedding_hnsw
       ON cases USING hnsw (embedding vector_cosine_ops)
-      WITH (m = 16, ef_construction = 64)
+      WITH (m = 8, ef_construction = 32)
     `);
-    console.log("[db] HNSW index ready");
+    console.log("[db] HNSW index ready (m=8, ef_construction=32)");
 
     await client.query(`ALTER TABLE alerts ADD COLUMN IF NOT EXISTS confirmed boolean DEFAULT false`);
     await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS source_network varchar(50) DEFAULT 'cortexa'`);

@@ -15,6 +15,13 @@ interface UploadedFile {
   progress?: number;
 }
 
+interface CitationRef {
+  tag: string;
+  title: string;
+  pmid: string;
+  url: string;
+}
+
 const G2 = { text2: "#5A544C", borderStrong: "rgba(28,25,21,0.16)" };
 
 interface DxItem {
@@ -616,7 +623,27 @@ const EXAMPLE_PROMPTS = [
   "8yo with recurrent episodes of peritonitis, no surgical cause found. Parents from Egypt. CRP 180 during episodes.",
 ];
 
-function StreamingPreview({ text }: { text: string }) {
+function renderWithCitations(text: string, refs: CitationRef[]): React.ReactNode[] {
+  if (!refs.length) return [<span key="t">{text}</span>];
+  const parts = text.split(/(\[LIT-\d+\])/g);
+  return parts.map((part, i) => {
+    const m = part.match(/^\[LIT-(\d+)\]$/);
+    if (m) {
+      const ref = refs[parseInt(m[1]) - 1];
+      if (ref) {
+        return (
+          <a key={i} href={ref.url} target="_blank" rel="noreferrer"
+            style={{ color: G.teal, fontFamily: G.mono, fontSize: 10, fontWeight: 700, textDecoration: "none" }}
+            title={ref.title}
+          >{part}</a>
+        );
+      }
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
+function StreamingPreview({ text, refs }: { text: string; refs: CitationRef[] }) {
   const isJson = text.trimStart().startsWith("{");
   const preview = text.length > 600 ? text.slice(-600) : text;
   return (
@@ -628,7 +655,7 @@ function StreamingPreview({ text }: { text: string }) {
       </div>
       <div style={{ background: G.navy, borderRadius: 12, padding: "14px 16px", minHeight: 120, overflow: "hidden", position: "relative" }}>
         <pre style={{ fontFamily: G.mono, fontSize: 10, color: "rgba(255,255,255,0.6)", lineHeight: 1.7, margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
-          {isJson ? preview : text.slice(0, 400)}
+          {isJson ? preview : renderWithCitations(text.slice(0, 400), refs)}
           <span style={{ display: "inline-block", width: 7, height: 13, background: G.teal, verticalAlign: "middle", animation: "pulseDot 1s infinite", marginLeft: 1 }} />
         </pre>
       </div>
@@ -920,6 +947,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const [result, setResult] = useState<DDxResultData | null>(null);
   const [panelResult, setPanelResult] = useState<PanelResultData | null>(null);
   const [streamingText, setStreamingText] = useState("");
+  const [streamRefs, setStreamRefs] = useState<CitationRef[]>([]);
   const [error, setError] = useState("");
   const [charCount, setCharCount] = useState(0);
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -933,6 +961,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
     setResult(null);
     setPanelResult(null);
     setStreamingText("");
+    setStreamRefs([]);
     setError("");
     try {
       if (mode === "panel") {
@@ -964,7 +993,9 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
             try {
               const event = JSON.parse(payload);
               if (event.error) throw new Error(event.error);
-              if (event.done) {
+              if (event.type === "citations" && Array.isArray(event.refs)) {
+                setStreamRefs(event.refs);
+              } else if (event.done) {
                 const parsed = JSON.parse(accumulated);
                 setResult(parsed);
                 setStreamingText("");
@@ -1100,7 +1131,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           : mode === "rare"
           ? null
           : streamingText && !result
-            ? <StreamingPreview text={streamingText} />
+            ? <StreamingPreview text={streamingText} refs={streamRefs} />
             : <>
                 <DDxResult result={result} loading={loading && !streamingText} onOpenCase={onOpenCase} />
                 {result && result.differential?.length > 0 && (

@@ -167,20 +167,33 @@ function extractClinicalTerms(presentation: string): string {
   return presentation.slice(0, 80);
 }
 
-async function fetchLiteratureContext(presentation: string, limit = 3): Promise<string> {
+interface CitationRef {
+  tag: string;
+  title: string;
+  pmid: string;
+  url: string;
+}
+
+interface LiteratureResult {
+  text: string;
+  refs: CitationRef[];
+}
+
+async function fetchLiteratureContext(presentation: string, limit = 3): Promise<LiteratureResult> {
+  const empty: LiteratureResult = { text: "", refs: [] };
   try {
     const terms = extractClinicalTerms(presentation);
     const cacheKey = `lit:${crypto.createHash("md5").update(terms).digest("hex")}`;
     try {
       const cached = await storage.getKV(cacheKey);
       if (cached) {
-        const { data, cachedAt } = JSON.parse(cached);
-        if (Date.now() - cachedAt < 7200000) return data; // 2h TTL
+        const { data, refs, cachedAt } = JSON.parse(cached);
+        if (Date.now() - cachedAt < 7200000) return { text: data, refs: refs ?? [] };
       }
     } catch {}
 
     const articles = await searchPubMed(`${terms} case report`, limit + 2);
-    if (!articles || !(articles as any[]).length) return "";
+    if (!articles || !(articles as any[]).length) return empty;
 
     const abstractPromises = (articles as any[]).slice(0, limit).map(async (a: any) => {
       if (!a?.pmid) return null;
@@ -191,21 +204,27 @@ async function fetchLiteratureContext(presentation: string, limit = 3): Promise<
         const text = await fetchRes.text();
         const match = text.match(/(?:Abstract|ABSTRACT)\s*\n+([\s\S]+?)(?:\n\n(?:PMID|Copyright|DOI|©)|$)/i);
         const abstract = match ? match[1].trim().slice(0, 350) : text.trim().slice(0, 350);
-        return { title: a.title as string, abstract };
+        return { title: a.title as string, abstract, pmid: String(a.pmid) };
       } catch {
         return null;
       }
     });
 
-    const results = (await Promise.all(abstractPromises)).filter(Boolean) as Array<{ title: string; abstract: string }>;
-    if (!results.length) return "";
+    const results = (await Promise.all(abstractPromises)).filter(Boolean) as Array<{ title: string; abstract: string; pmid: string }>;
+    if (!results.length) return empty;
 
+    const refs: CitationRef[] = results.map((r, i) => ({
+      tag: `[LIT-${i + 1}]`,
+      title: r.title,
+      pmid: r.pmid,
+      url: `https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`,
+    }));
     const lines = results.map((r, i) => `[LIT-${i + 1}] ${r.title}\n${r.abstract}`);
-    const output = `\n\nLITERATURE EVIDENCE (${results.length} recent PubMed case reports — use patterns here to sharpen differential and pivot):\n${lines.join("\n\n")}`;
-    try { await storage.setKV(cacheKey, JSON.stringify({ data: output, cachedAt: Date.now() })); } catch {}
-    return output;
+    const text = `\n\nLITERATURE EVIDENCE (${results.length} recent PubMed case reports — use patterns here to sharpen differential and pivot):\n${lines.join("\n\n")}`;
+    try { await storage.setKV(cacheKey, JSON.stringify({ data: text, refs, cachedAt: Date.now() })); } catch {}
+    return { text, refs };
   } catch {
-    return "";
+    return empty;
   }
 }
 
@@ -778,8 +797,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       }
 
       let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
-      const [litContext] = await Promise.all([
-        fetchLiteratureContext(presentation, 3).catch(() => ""),
+      const [litResult] = await Promise.all([
+        fetchLiteratureContext(presentation, 3).catch(() => ({ text: "", refs: [] as CitationRef[] })),
         (async () => {
           try {
             const embStatus = getEmbeddingStatus();
@@ -801,6 +820,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
           } catch {}
         })(),
       ]);
+      const litContext = litResult.text;
 
       let corpusBlock = "";
       if (groundingCases.length > 0) {
@@ -872,7 +892,7 @@ Rules:
       }
 
       // Fetch literature context in parallel with specialist calls
-      const litContext = await fetchLiteratureContext(presentation, 3).catch(() => "");
+      const { text: litContext } = await fetchLiteratureContext(presentation, 3).catch(() => ({ text: "", refs: [] as CitationRef[] }));
       const userMsg = `Clinical presentation:\n\n${presentation}${litContext}`;
 
       // Launch all 8 specialists in parallel — each with an independent system prompt
@@ -979,8 +999,8 @@ Rules:
     }
 
     let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
-    const [litContext] = await Promise.all([
-      fetchLiteratureContext(presentation, 3).catch(() => ""),
+    const [litResult] = await Promise.all([
+      fetchLiteratureContext(presentation, 3).catch(() => ({ text: "", refs: [] as CitationRef[] })),
       (async () => {
         try {
           const embStatus = getEmbeddingStatus();
@@ -998,6 +1018,8 @@ Rules:
         } catch {}
       })(),
     ]);
+    const litContext = litResult.text;
+    const litRefs = litResult.refs;
 
     let corpusBlock = "";
     if (groundingCases.length > 0) {
@@ -1017,6 +1039,10 @@ If corpus grounding cases are provided, reference their diagnostic pivots when r
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
+
+    if (litRefs.length > 0) {
+      res.write(`data: ${JSON.stringify({ type: "citations", refs: litRefs })}\n\n`);
+    }
 
     try {
       let aborted = false;
