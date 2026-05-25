@@ -805,13 +805,19 @@ export class DatabaseStorage implements IStorage {
       symptoms: casesTable.symptoms,
       resolved: casesTable.resolved,
       dx: casesTable.dx,
+      tags: casesTable.tags,
       crackedBy: casesTable.crackedBy,
       crackedBySpec: casesTable.crackedBySpec,
+      cracked: casesTable.cracked,
       treatment: casesTable.treatment,
       outcome: casesTable.outcome,
       pearl: casesTable.pearl,
       keyMarker: casesTable.keyMarker,
       diagnosisTime: casesTable.diagnosisTime,
+      source: casesTable.source,
+      pmid: casesTable.pmid,
+      sourceUrl: casesTable.sourceUrl,
+      sourceJournal: casesTable.sourceJournal,
     }).from(casesTable).where(sql`${casesTable.id} = ANY(${ids})`);
 
     const caseMap = new Map<string, CaseSummary>();
@@ -823,13 +829,19 @@ export class DatabaseStorage implements IStorage {
         symptoms: r.symptoms || "",
         resolved: r.resolved ?? false,
         dx: r.dx,
+        tags: r.tags ?? [],
         crackedBy: r.crackedBy,
         crackedBySpec: r.crackedBySpec,
+        cracked: r.cracked,
         treatment: r.treatment,
         outcome: r.outcome,
         pearl: r.pearl,
         keyMarker: r.keyMarker,
         diagnosisTime: r.diagnosisTime,
+        source: r.source,
+        pmid: r.pmid,
+        sourceUrl: r.sourceUrl,
+        sourceJournal: r.sourceJournal,
       });
     }
 

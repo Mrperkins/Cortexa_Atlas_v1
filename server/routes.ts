@@ -492,7 +492,9 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       const rows = await db.execute(sql`
         SELECT id, flag, loc, country, dx, cracked AS "cracked", cracked_by AS "crackedBy",
                cracked_by_spec AS "crackedBySpec", diagnosis_time AS "diagnosisTime",
-               dx_date AS "dxDate", treatment, outcome, pearl, key_marker AS "keyMarker", symptoms, tags
+               dx_date AS "dxDate", treatment, outcome, pearl, key_marker AS "keyMarker",
+               symptoms, tags, source, pmid, source_url AS "sourceUrl",
+               source_journal AS "sourceJournal", source_authors AS "sourceAuthors"
         FROM cases
         WHERE resolved = true
           AND dx IS NOT NULL

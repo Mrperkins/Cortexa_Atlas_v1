@@ -816,44 +816,96 @@ function PrecedentRail({ diagnoses }: { diagnoses: string[] }) {
 
   return (
     <div style={{ marginTop: 16, padding: "14px", background: `${G.teal}06`, border: `1px solid ${G.teal}22`, borderRadius: 12 }}>
-      <div style={{ fontFamily: G.mono, fontSize: 8, fontWeight: 700, letterSpacing: "0.12em", color: G.teal, marginBottom: 10 }}>
-        REAL-WORLD PRECEDENTS — GLOBAL REGISTRY ({precedents.length} SOLVED CASES)
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+        <div style={{ fontFamily: G.mono, fontSize: 8, fontWeight: 700, letterSpacing: "0.12em", color: G.teal }}>
+          REAL-WORLD PRECEDENTS — GLOBAL REGISTRY
+        </div>
+        <div style={{ fontFamily: G.mono, fontSize: 7, color: G.muted }}>
+          {precedents.length} SOLVED CASE{precedents.length !== 1 ? "S" : ""}
+        </div>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {precedents.map((p: any) => (
-          <div key={p.id} style={{
-            background: G.white, borderRadius: 8, padding: "10px 12px",
-            border: `1px solid ${G.border}`,
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 5 }}>
-              <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{p.flag}</span>
-              <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{p.loc}</span>
-              {p.diagnosisTime && (
-                <span style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.06em", marginLeft: "auto" }}>
-                  CRACKED IN {p.diagnosisTime}
-                </span>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {precedents.map((p: any) => {
+          const citation = p.sourceJournal || p.source;
+          const linkUrl = p.sourceUrl || (p.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/` : null);
+          return (
+            <div key={p.id} style={{
+              background: G.white, borderRadius: 8, padding: "11px 12px",
+              border: `1px solid ${G.border}`,
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 5 }}>
+                <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{p.flag}</span>
+                <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{p.loc}</span>
+                {citation && (
+                  <span style={{
+                    fontFamily: G.mono, fontSize: 7, color: G.teal, fontWeight: 700,
+                    letterSpacing: "0.05em", marginLeft: "auto",
+                  }}>
+                    {(citation as string).slice(0, 22)}
+                  </span>
+                )}
+              </div>
+
+              <div style={{ fontFamily: G.serif, fontSize: 13, fontStyle: "italic", fontWeight: 700, color: G.teal, lineHeight: 1.3, marginBottom: 6 }}>
+                {p.dx}
+              </div>
+
+              {p.cracked && (
+                <div style={{
+                  background: G.bg, borderRadius: 5, padding: "6px 8px",
+                  border: `1px solid ${G.border}`, marginBottom: 6,
+                }}>
+                  <div style={{ fontFamily: G.mono, fontSize: 6, fontWeight: 700, color: G.teal, letterSpacing: "0.08em", marginBottom: 3 }}>
+                    DIAGNOSTIC TEST
+                  </div>
+                  <div style={{ fontFamily: G.sans, fontSize: 10, color: G.text, lineHeight: 1.4 }}>
+                    {(p.cracked as string).slice(0, 130)}{p.cracked.length > 130 ? "…" : ""}
+                  </div>
+                </div>
               )}
-            </div>
-            <div style={{ fontFamily: G.serif, fontSize: 13, fontStyle: "italic", fontWeight: 700, color: G.teal, lineHeight: 1.3, marginBottom: 5 }}>
-              {p.dx}
-            </div>
-            {p.crackedBy && (
-              <div style={{ fontFamily: G.sans, fontSize: 10, color: G.text, marginBottom: 5 }}>
-                <span style={{ fontWeight: 700 }}>{p.crackedBy}</span>
-                {p.crackedBySpec && <span style={{ color: G.muted }}> · {p.crackedBySpec}</span>}
+
+              {p.treatment && (
+                <div style={{
+                  background: G.bg, borderRadius: 5, padding: "6px 8px",
+                  border: `1px solid ${G.border}`, marginBottom: 6,
+                }}>
+                  <div style={{ fontFamily: G.mono, fontSize: 6, fontWeight: 700, color: G.teal, letterSpacing: "0.08em", marginBottom: 3 }}>
+                    THERAPEUTIC PROTOCOL
+                  </div>
+                  <div style={{ fontFamily: G.sans, fontSize: 10, color: G.text, lineHeight: 1.4 }}>
+                    {(p.treatment as string).slice(0, 130)}{p.treatment.length > 130 ? "…" : ""}
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                {p.crackedBy && (
+                  <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>
+                    <span style={{ fontWeight: 700, color: G.text }}>{p.crackedBy}</span>
+                    {p.crackedBySpec && <span> · {p.crackedBySpec}</span>}
+                    {p.diagnosisTime && <span style={{ color: G.teal }}> · {p.diagnosisTime}</span>}
+                  </div>
+                )}
+                {linkUrl && (
+                  <a
+                    href={linkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ display: "flex", alignItems: "center", gap: 3, color: G.teal, textDecoration: "none", marginLeft: "auto" }}
+                  >
+                    <span style={{ fontFamily: G.mono, fontSize: 7, letterSpacing: "0.06em" }}>PRIMARY SOURCE</span>
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke={G.teal} strokeWidth="2.5" strokeLinecap="round">
+                      <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                  </a>
+                )}
               </div>
-            )}
-            {p.treatment && (
-              <div style={{ fontFamily: G.sans, fontSize: 10, color: G.text, lineHeight: 1.4, background: G.bg, borderRadius: 5, padding: "5px 7px" }}>
-                <span style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.08em", fontWeight: 700 }}>Rx </span>
-                {(p.treatment as string).slice(0, 120)}{p.treatment.length > 120 ? "…" : ""}
-              </div>
-            )}
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </div>
       <div style={{ fontFamily: G.sans, fontSize: 9, color: G.muted, marginTop: 8, lineHeight: 1.4 }}>
-        These are verified case outcomes from the Cortexa global registry — not AI-generated suggestions.
+        Verified case outcomes from the global registry — not AI-generated suggestions.
       </div>
     </div>
   );

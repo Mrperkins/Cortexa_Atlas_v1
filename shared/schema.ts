@@ -238,13 +238,19 @@ export interface CaseSummary {
   symptoms: string;
   resolved: boolean;
   dx: string | null;
+  tags?: string[];
   crackedBy?: string | null;
   crackedBySpec?: string | null;
+  cracked?: string | null;
   treatment?: string | null;
   outcome?: string | null;
   pearl?: string | null;
   keyMarker?: string | null;
   diagnosisTime?: string | null;
+  source?: string | null;
+  pmid?: string | null;
+  sourceUrl?: string | null;
+  sourceJournal?: string | null;
 }
 
 export interface AlertWithCases extends Alert {
