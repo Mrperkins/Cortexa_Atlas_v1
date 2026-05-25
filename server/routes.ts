@@ -364,6 +364,27 @@ const upload = multer({
   },
 });
 
+import type { Request, Response, NextFunction } from "express";
+
+function createRateLimiter(max: number, windowMs: number) {
+  const map = new Map<string, number[]>();
+  return (req: Request, res: Response, next: NextFunction) => {
+    const ip = req.ip ?? "unknown";
+    const now = Date.now();
+    const hits = (map.get(ip) ?? []).filter(t => now - t < windowMs);
+    if (hits.length >= max) {
+      res.status(429).json({ error: "Rate limit exceeded — please wait before retrying" });
+      return;
+    }
+    hits.push(now);
+    map.set(ip, hits);
+    next();
+  };
+}
+
+const ddxLimiter = createRateLimiter(10, 60_000);
+const queryLimiter = createRateLimiter(30, 60_000);
+
 export async function registerRoutes(server: Server, app: Express): Promise<void> {
   app.post("/api/uploads", upload.array("files", 20), (req, res) => {
     const files = req.files as Express.Multer.File[];
@@ -466,7 +487,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getRecentCases(limit));
   });
 
-  app.get("/api/cases/recent-solutions", async (req, res) => {
+  app.get("/api/cases/recent-solutions", queryLimiter, async (req, res) => {
     try {
       const limit = Math.min(12, Math.max(1, parseInt(req.query.limit as string) || 6));
       const rows = await db.execute(sql`
@@ -483,7 +504,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/cases/precedents", async (req, res) => {
+  app.get("/api/cases/precedents", queryLimiter, async (req, res) => {
     try {
       const dxQuery = ((req.query.dx as string) || "").trim();
       const limit = Math.min(5, Math.max(1, parseInt(req.query.limit as string) || 3));
@@ -749,7 +770,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/ddx/generate", async (req, res) => {
+  app.post("/api/ddx/generate", ddxLimiter, async (req, res) => {
     try {
       const { presentation } = req.body;
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
@@ -843,7 +864,7 @@ Rules:
     }
   });
 
-  app.post("/api/ddx/panel-review", async (req, res) => {
+  app.post("/api/ddx/panel-review", ddxLimiter, async (req, res) => {
     try {
       const { presentation } = req.body;
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
@@ -951,7 +972,7 @@ Rules:
   });
 
   // Streaming DDx — same corpus grounding as /api/ddx/generate but streamed token-by-token
-  app.post("/api/ddx/stream", async (req, res) => {
+  app.post("/api/ddx/stream", ddxLimiter, async (req, res) => {
     const { presentation } = req.body;
     if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
       return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });

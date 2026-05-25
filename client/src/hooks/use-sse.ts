@@ -8,6 +8,7 @@ export function useSSE() {
   const [lastEvent, setLastEvent] = useState<{ type: string; time: number } | null>(null);
   const esRef = useRef<EventSource | null>(null);
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const retryCountRef = useRef(0);
 
   const connect = useCallback(() => {
     if (esRef.current) {
@@ -23,6 +24,7 @@ export function useSSE() {
 
     const handleEvent = (type: string) => {
       if (type === "connected") {
+        retryCountRef.current = 0;
         setStatus("connected");
         return;
       }
@@ -66,7 +68,9 @@ export function useSSE() {
       setStatus("reconnecting");
       es.close();
       esRef.current = null;
-      retryRef.current = setTimeout(connect, 3000);
+      const delay = Math.min(30000, 1000 * Math.pow(2, retryCountRef.current));
+      retryCountRef.current += 1;
+      retryRef.current = setTimeout(connect, delay);
     };
   }, []);
 

@@ -1,10 +1,10 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { G } from "@/lib/constants";
 import { Spinner, SectionLabel } from "@/components/syndex-ui";
-import { Upload, X, Plus, ArrowLeft, AlertTriangle, Beaker, BookOpen } from "lucide-react";
+import { Upload, X, Plus, ArrowLeft, AlertTriangle, Beaker, BookOpen, Globe, ChevronDown, ChevronUp } from "lucide-react";
 
 interface DiffItem {
   diagnosis: string;
@@ -12,6 +12,20 @@ interface DiffItem {
   basis: string;
   urgency: string;
   pivot: string;
+}
+
+const DRAFT_KEY = "cortexa_draft";
+
+interface PrecedentCase {
+  id: string;
+  flag: string;
+  loc: string;
+  dx: string | null;
+  crackedBy: string | null;
+  crackedBySpec: string | null;
+  diagnosisTime: string | null;
+  treatment: string | null;
+  pearl: string | null;
 }
 
 function TagInput({ tags, onChange, placeholder, testId }: { tags: string[]; onChange: (t: string[]) => void; placeholder: string; testId: string }) {
@@ -105,6 +119,65 @@ export default function CaseSubmission() {
   const [differential, setDifferential] = useState<DiffItem[]>([]);
   const [loadingDiff, setLoadingDiff] = useState(false);
   const diffTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [showInsight, setShowInsight] = useState(false);
+
+  useEffect(() => {
+    if (submitted) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.mode) setMode(d.mode);
+      if (d.ageRange) setAgeRange(d.ageRange);
+      if (d.sex) setSex(d.sex);
+      if (d.ethnicity) setEthnicity(d.ethnicity);
+      if (d.country) setCountry(d.country);
+      if (d.region) setRegion(d.region);
+      if (d.setting) setSetting(d.setting);
+      if (d.symptoms) setSymptoms(d.symptoms);
+      if (d.specialty) setSpecialty(d.specialty);
+      if (d.duration) setDuration(d.duration);
+      if (d.narrative) setNarrative(d.narrative);
+      if (d.investigations) setInvestigations(d.investigations);
+      if (d.workingDx) setWorkingDx(d.workingDx);
+      if (d.ruledOut) setRuledOut(d.ruledOut);
+      if (d.urgency) setUrgency(d.urgency);
+      if (d.question) setQuestion(d.question);
+      if (d.finalDx) setFinalDx(d.finalDx);
+      if (d.icd10) setIcd10(d.icd10);
+      if (d.pivotTest) setPivotTest(d.pivotTest);
+      if (d.pivotWhy) setPivotWhy(d.pivotWhy);
+      if (d.pivotTimeline) setPivotTimeline(d.pivotTimeline);
+      if (d.pearls) setPearls(d.pearls);
+      if (d.treatment) setTreatment(d.treatment);
+      if (d.outcome) setOutcome(d.outcome);
+      if (d.followUp) setFollowUp(d.followUp);
+      if (d.hindsight) setHindsight(d.hindsight);
+      setDraftRestored(true);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (submitted) return;
+    if (draftSaveTimer.current) clearTimeout(draftSaveTimer.current);
+    draftSaveTimer.current = setTimeout(() => {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          mode, ageRange, sex, ethnicity, country, region, setting,
+          symptoms, specialty, duration, narrative, investigations,
+          workingDx, ruledOut, urgency, question,
+          finalDx, icd10, pivotTest, pivotWhy, pivotTimeline, pearls,
+          treatment, outcome, followUp, hindsight,
+        }));
+      } catch {}
+    }, 1000);
+    return () => { if (draftSaveTimer.current) clearTimeout(draftSaveTimer.current); };
+  }, [mode, ageRange, sex, ethnicity, country, region, setting, symptoms, specialty, duration, narrative,
+      investigations, workingDx, ruledOut, urgency, question, finalDx, icd10, pivotTest, pivotWhy,
+      pivotTimeline, pearls, treatment, outcome, followUp, hindsight, submitted]);
 
   const submitMutation = useMutation({
     mutationFn: async () => {
@@ -122,6 +195,7 @@ export default function CaseSubmission() {
       queryClient.invalidateQueries({ queryKey: ["/api/cases"] });
       setCreatedId(data.id);
       setSubmitted(true);
+      try { localStorage.removeItem(DRAFT_KEY); } catch {}
     },
   });
 
@@ -140,6 +214,18 @@ export default function CaseSubmission() {
     } catch { /* ignore */ }
     setLoadingDiff(false);
   }, [ageRange, sex, ethnicity, country]);
+
+  const insightDx = (differential[0]?.diagnosis ?? workingDx ?? finalDx ?? "").trim();
+
+  const { data: preSubmitCases = [] } = useQuery<PrecedentCase[]>({
+    queryKey: ["/api/cases/precedents", insightDx],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/cases/precedents?dx=${encodeURIComponent(insightDx)}&limit=3`);
+      return res.json();
+    },
+    enabled: insightDx.length >= 3 && narrative.length >= 30,
+    staleTime: 60_000,
+  });
 
   const handleNarrativeChange = (val: string) => {
     setNarrative(val);
@@ -252,6 +338,22 @@ export default function CaseSubmission() {
       </div>
 
       <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 20 }}>
+
+        {draftRestored && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: `${G.amber}10`, border: `1px solid ${G.amber}40`, borderLeft: `3px solid ${G.amber}`, borderRadius: 8, padding: "10px 14px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ width: 6, height: 6, borderRadius: "50%", background: G.amber, flexShrink: 0 }} />
+              <span style={{ fontFamily: G.mono, fontSize: 10, fontWeight: 700, color: G.amber, letterSpacing: "0.1em" }}>DRAFT RESTORED</span>
+              <span style={{ fontSize: 11, color: G.muted }}>Your previous session was recovered.</span>
+            </div>
+            <button
+              onClick={() => { try { localStorage.removeItem(DRAFT_KEY); } catch {} setDraftRestored(false); }}
+              style={{ background: "none", border: "none", cursor: "pointer", color: G.muted, display: "flex", alignItems: "center", padding: 4 }}
+            >
+              <X size={13} />
+            </button>
+          </div>
+        )}
 
         <div>
           <SectionLabel text="PATIENT CONTEXT" />
@@ -482,6 +584,48 @@ export default function CaseSubmission() {
           <div style={{ width: 8, height: 8, borderRadius: "50%", background: G.green }} />
           <span style={{ fontFamily: G.mono, fontSize: 10, color: G.teal, fontWeight: 700, letterSpacing: "0.08em" }}>AUTO-DEIDENTIFICATION ACTIVE</span>
         </div>
+
+        {preSubmitCases.length > 0 && (
+          <div style={{ border: `1.5px solid ${G.amber}50`, borderRadius: 10, overflow: "hidden" }}>
+            <button
+              onClick={() => setShowInsight(v => !v)}
+              style={{ width: "100%", background: `${G.amber}10`, border: "none", padding: "12px 14px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer", textAlign: "left" }}
+            >
+              <Globe size={14} color={G.amber} style={{ flexShrink: 0 }} />
+              <div style={{ flex: 1 }}>
+                <span style={{ fontFamily: G.mono, fontSize: 9, fontWeight: 700, color: G.amber, letterSpacing: "0.12em" }}>
+                  BEFORE YOU SUBMIT — {preSubmitCases.length} RESOLVED CASE{preSubmitCases.length > 1 ? "S" : ""} MATCH THIS PRESENTATION
+                </span>
+              </div>
+              {showInsight ? <ChevronUp size={14} color={G.amber} /> : <ChevronDown size={14} color={G.amber} />}
+            </button>
+            {showInsight && (
+              <div style={{ overflowX: "auto", display: "flex", gap: 10, padding: "12px 14px", background: G.white }}>
+                {preSubmitCases.map(c => (
+                  <a
+                    key={c.id}
+                    href={`/case/${c.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: "none", flexShrink: 0, width: 200, background: G.warm, border: `1px solid ${G.border}`, borderRadius: 8, padding: "10px 12px", display: "flex", flexDirection: "column", gap: 5 }}
+                  >
+                    <div style={{ fontSize: 11, color: G.muted, fontFamily: G.mono }}>{c.flag} {c.loc}</div>
+                    <div style={{ fontFamily: G.serif, fontSize: 13, color: G.navy, lineHeight: 1.3 }}>{c.dx}</div>
+                    {c.treatment && (
+                      <div style={{ fontSize: 10, color: G.text, lineHeight: 1.4 }}>{c.treatment.slice(0, 60)}{c.treatment.length > 60 ? "…" : ""}</div>
+                    )}
+                    {(c.crackedBy || c.crackedBySpec) && (
+                      <div style={{ fontFamily: G.mono, fontSize: 9, color: G.teal, marginTop: 2 }}>
+                        {c.crackedBySpec ?? c.crackedBy}{c.diagnosisTime ? ` · ${c.diagnosisTime}` : ""}
+                      </div>
+                    )}
+                    <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.08em", marginTop: 2 }}>VIEW FULL CASE →</div>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         <button
           data-testid="button-submit-to-mesh"

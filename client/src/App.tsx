@@ -5,6 +5,7 @@ import type { AlertWithCases } from "@shared/schema";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { G } from "@/lib/constants";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import HomePage from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
 import CortexaOutbreaks from "@/pages/outbreaks";
@@ -228,27 +229,29 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        {isSourcer ? (
-          <Switch>
-            <Route path="/sourcer" component={CaseSourcer} />
-          </Switch>
-        ) : isDdx ? (
-          <FullWidthWithNav>
+        <ErrorBoundary>
+          {isSourcer ? (
             <Switch>
-              <Route path="/ddx" component={DDxPage} />
+              <Route path="/sourcer" component={CaseSourcer} />
             </Switch>
-          </FullWidthWithNav>
-        ) : isFeed ? (
-          <Dashboard />
-        ) : isHome ? (
-          <FullWidthWithNav>
-            <HomePage />
-          </FullWidthWithNav>
-        ) : isOutbreaks ? (
-          <CortexaOutbreaks />
-        ) : (
-          <Router />
-        )}
+          ) : isDdx ? (
+            <FullWidthWithNav>
+              <Switch>
+                <Route path="/ddx" component={DDxPage} />
+              </Switch>
+            </FullWidthWithNav>
+          ) : isFeed ? (
+            <Dashboard />
+          ) : isHome ? (
+            <FullWidthWithNav>
+              <HomePage />
+            </FullWidthWithNav>
+          ) : isOutbreaks ? (
+            <CortexaOutbreaks />
+          ) : (
+            <Router />
+          )}
+        </ErrorBoundary>
       </TooltipProvider>
     </QueryClientProvider>
   );
