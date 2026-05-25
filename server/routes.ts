@@ -245,6 +245,7 @@ function repairJson(raw: string): string {
 
 const SPECIALIST_CONFIGS = [
   {
+    key: "infectious-disease",
     name: "Dr. Chen — Infectious Disease",
     system: `You are Dr. Chen, Infectious Disease consultant on the Cortexa diagnostic panel.
 Review the clinical presentation through an infectious disease lens ONLY.
@@ -253,6 +254,7 @@ Return ONLY valid JSON, no markdown:
 Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If no infectious component: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
   },
   {
+    key: "neurology",
     name: "Dr. Osei — Neurology",
     system: `You are Dr. Osei, Neurology consultant on the Cortexa diagnostic panel.
 Review the clinical presentation through a neurology lens ONLY.
@@ -261,6 +263,7 @@ Return ONLY valid JSON, no markdown:
 Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If no neurological component: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
   },
   {
+    key: "rheumatology",
     name: "Dr. Patel — Rheumatology & Immunology",
     system: `You are Dr. Patel, Rheumatology & Immunology consultant on the Cortexa diagnostic panel.
 Review the clinical presentation through a rheumatology/immunology lens ONLY.
@@ -269,6 +272,7 @@ Return ONLY valid JSON, no markdown:
 Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If not relevant: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
   },
   {
+    key: "haematology",
     name: "Dr. Nakamura — Haematology",
     system: `You are Dr. Nakamura, Haematology consultant on the Cortexa diagnostic panel.
 Review the clinical presentation through a haematology lens ONLY.
@@ -277,6 +281,7 @@ Return ONLY valid JSON, no markdown:
 Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If not relevant: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
   },
   {
+    key: "rare-disease",
     name: "Dr. Mbeki — Rare Disease & Undiagnosed",
     system: `You are Dr. Mbeki, Rare Disease & Undiagnosed Conditions consultant on the Cortexa diagnostic panel.
 Your role is to surface diagnoses others miss — rare, ultra-rare, and undiagnosed conditions.
@@ -286,6 +291,7 @@ Return ONLY valid JSON, no markdown:
 Rules: max 3 differentials. Always provide at least one rare/ultra-rare diagnosis if ANY trigger is present. Vary confidence genuinely.`,
   },
   {
+    key: "gastroenterology",
     name: "Dr. Santos — Gastroenterology & Hepatology",
     system: `You are Dr. Santos, Gastroenterology & Hepatology consultant on the Cortexa diagnostic panel.
 Review the clinical presentation through a GI/hepatology lens ONLY.
@@ -294,6 +300,7 @@ Return ONLY valid JSON, no markdown:
 Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If not relevant: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
   },
   {
+    key: "endocrinology",
     name: "Dr. Al-Rashid — Endocrinology & Metabolism",
     system: `You are Dr. Al-Rashid, Endocrinology & Metabolism consultant on the Cortexa diagnostic panel.
 Review the clinical presentation through an endocrinology/metabolism lens ONLY.
@@ -302,6 +309,7 @@ Return ONLY valid JSON, no markdown:
 Rules: max 3 differentials ranked by confidence. Vary confidence genuinely. If not relevant: {"relevant":false,"differential":null,"keyQuestion":null,"urgentTests":null}`,
   },
   {
+    key: "emergency",
     name: "Dr. Fischer — Emergency & Acute Medicine",
     system: `You are Dr. Fischer, Emergency & Acute Medicine consultant on the Cortexa diagnostic panel.
 Review the clinical presentation with an emergency/acute medicine perspective — focus on time-critical diagnoses and immediate actions.
@@ -309,9 +317,10 @@ Return ONLY valid JSON, no markdown:
 {"relevant":true,"differential":[{"diagnosis":"Full name","confidence":80,"rationale":"1-2 sentence reasoning"}],"keyQuestion":"Most important question you would ask","urgentTests":["Specific test with detail"]}
 Rules: max 3 differentials ranked by confidence. Flag any life-threatening diagnoses. Vary confidence genuinely.`,
   },
-] as const;
+];
 
-const SYNTHESIS_SYSTEM_PROMPT = `You are the Cortexa Diagnostic Synthesis AI. You have received independent assessments from 8 specialist consultants and must synthesise them into a unified panel recommendation.
+function buildSynthesisPrompt(count: number): string {
+  return `You are the Cortexa Diagnostic Synthesis AI. You have received independent assessments from ${count} specialist consultant${count !== 1 ? "s" : ""} and must synthesise them into a unified panel recommendation.
 
 CORTEXIA ATLAS ONTOLOGY CONTEXT:
 Diagnosis classification: dx_type = COMMON | UNCOMMON | RARE | ULTRA_RARE. A diagnosis raised by only one specialist is a MINORITY_SIGNAL — surface it prominently, never bury it. Disagreement between specialists is clinically valuable — it narrows the differential.
@@ -329,6 +338,7 @@ Return ONLY valid JSON, no markdown:
 }
 
 Rules: max 5 topDiagnoses. Confidence must vary genuinely. immediateActions: 3-5 items. redFlags: 0-4 items.`;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -560,6 +570,70 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     } catch (e: any) {
       console.error("[similar] Error:", e.message);
       res.status(500).json({ message: "Failed to fetch similar cases" });
+    }
+  });
+
+  // Instant live match — bypasses cold similarity_index, runs real-time FTS+vector search.
+  // Use immediately after case submission before the index is updated.
+  app.post("/api/cases/:id/instant-match", async (req, res) => {
+    try {
+      const caseData = await storage.getCase(req.params.id);
+      if (!caseData) return res.status(404).json({ message: "Case not found" });
+
+      const queryText = [
+        caseData.presentation,
+        caseData.symptoms,
+        (caseData.tags || []).join(" "),
+        caseData.dx,
+      ].filter(Boolean).join(" ").slice(0, 2000);
+
+      let matches: any[] = [];
+      let method = "fts";
+
+      // Try vector search first if embeddings are ready
+      const embStatus = getEmbeddingStatus();
+      if (!embStatus.running && embStatus.done > 0) {
+        try {
+          const vec = await embedText(queryText);
+          matches = await storage.searchCasesByVector(`[${vec.join(",")}]`, 12);
+          method = "vector";
+        } catch { /* fall through to FTS */ }
+      }
+
+      // Supplement / fall back with full-text search
+      if (matches.length < 3) {
+        const fts = await storage.searchCasesByText(queryText, 12).catch(() => [] as typeof matches);
+        const seen = new Set(matches.map(m => m.id));
+        for (const m of fts) {
+          if (!seen.has(m.id)) { matches.push(m); seen.add(m.id); }
+          if (matches.length >= 14) break;
+        }
+        if (method !== "vector") method = "fts";
+        else method = "vector+fts";
+      }
+
+      // Score with tag overlap, exclude self
+      const caseTags = new Set((caseData.tags || []).map((t: string) => t.toUpperCase()));
+      const scored = matches
+        .filter(m => m.id !== caseData.id)
+        .map(m => {
+          const mTags = new Set<string>((m.tags || []).map((t: string) => t.toUpperCase()));
+          let tagScore = 0;
+          if (caseTags.size > 0 && mTags.size > 0) {
+            let shared = 0;
+            for (const t of Array.from(caseTags)) if (mTags.has(t)) shared++;
+            tagScore = shared / Math.max(caseTags.size, mTags.size);
+          }
+          const conf = Math.min(97, Math.round(45 + tagScore * 52));
+          return { ...m, conf };
+        })
+        .sort((a, b) => b.conf - a.conf)
+        .slice(0, 6);
+
+      res.json({ matches: scored, method, caseId: caseData.id });
+    } catch (e: any) {
+      console.error("[instant-match] error:", e.message);
+      res.status(500).json({ message: "Instant match failed" });
     }
   });
 
@@ -884,20 +958,31 @@ Rules:
     }
   });
 
+  // List available specialists for the selective panel UI
+  app.get("/api/ddx/specialists", (_req, res) => {
+    res.json(SPECIALIST_CONFIGS.map(s => ({ key: s.key, name: s.name })));
+  });
+
   app.post("/api/ddx/panel-review", ddxLimiter, async (req, res) => {
     try {
-      const { presentation } = req.body;
+      const { presentation, specialists: selectedKeys } = req.body;
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
+
+      // Filter to selected specialists, default to all if none specified or invalid
+      const configs = Array.isArray(selectedKeys) && selectedKeys.length > 0
+        ? SPECIALIST_CONFIGS.filter(s => selectedKeys.includes(s.key))
+        : SPECIALIST_CONFIGS;
+      const activeConfigs = configs.length > 0 ? configs : SPECIALIST_CONFIGS;
 
       // Fetch literature context in parallel with specialist calls
       const { text: litContext } = await fetchLiteratureContext(presentation, 3).catch(() => ({ text: "", refs: [] as CitationRef[] }));
       const userMsg = `Clinical presentation:\n\n${presentation}${litContext}`;
 
-      // Launch all 8 specialists in parallel — each with an independent system prompt
+      // Launch selected specialists in parallel — each with an independent system prompt
       const specialistResults = await Promise.allSettled(
-        SPECIALIST_CONFIGS.map(spec =>
+        activeConfigs.map(spec =>
           callClaude([{ role: "user", content: userMsg }], spec.system, 1000)
             .then(reply => {
               let parsed: any;
@@ -932,7 +1017,7 @@ Rules:
           role: "user",
           content: `Original presentation: ${presentation}${litContext}\n\nSpecialist assessments:\n${JSON.stringify(panel, null, 2)}`,
         }],
-        SYNTHESIS_SYSTEM_PROMPT,
+        buildSynthesisPrompt(panel.filter(p => p.relevant).length || panel.length),
         2500,
       );
 

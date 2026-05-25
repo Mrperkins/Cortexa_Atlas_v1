@@ -244,7 +244,7 @@ function DDxResult({ result, loading, onOpenCase }: { result: DDxResultData | nu
   );
 }
 
-function PanelResult({ result, loading, onOpenCase }: { result: PanelResultData | null; loading: boolean; onOpenCase: () => void }) {
+function PanelResult({ result, loading, onOpenCase, selectedSpecialistCount }: { result: PanelResultData | null; loading: boolean; onOpenCase: () => void; selectedSpecialistCount: number }) {
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
 
   const toggle = (i: number) => {
@@ -288,7 +288,7 @@ function PanelResult({ result, loading, onOpenCase }: { result: PanelResultData 
             <Spinner />
             <Mono color={G.teal} size={9}>Convening specialist panel...</Mono>
           </div>
-          <Mono color={G.muted} size={8}>8 specialist AI agents in parallel — est. 20–30 seconds</Mono>
+          <Mono color={G.muted} size={8}>{selectedSpecialistCount} specialist AI agent{selectedSpecialistCount !== 1 ? "s" : ""} in parallel — est. {selectedSpecialistCount <= 3 ? "10–15" : "20–30"} seconds</Mono>
         </div>
       </div>
     );
@@ -941,6 +941,11 @@ function PrecedentRail({ diagnoses }: { diagnoses: string[] }) {
   );
 }
 
+const ALL_SPECIALIST_KEYS = [
+  "infectious-disease","neurology","rheumatology","haematology",
+  "rare-disease","gastroenterology","endocrinology","emergency",
+];
+
 function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -953,10 +958,15 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [attachments, setAttachments] = useState<UploadedFile[]>([]);
   const [mode, setMode] = useState<"quick" | "panel" | "rare">("quick");
+  const [selectedSpecialists, setSelectedSpecialists] = useState<string[]>(ALL_SPECIALIST_KEYS);
   const [showExamples, setShowExamples] = useState(false);
+  const { data: specialistList = [] } = useQuery<{ key: string; name: string }[]>({
+    queryKey: ["/api/ddx/specialists"],
+    staleTime: Infinity,
+  });
 
   const handleGenerate = async () => {
-    if (!input.trim() || loading) return;
+    if (!input.trim() || loading || (mode === "panel" && selectedSpecialists.length === 0)) return;
     setLoading(true);
     setResult(null);
     setPanelResult(null);
@@ -965,7 +975,10 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
     setError("");
     try {
       if (mode === "panel") {
-        const res = await apiRequest("POST", "/api/ddx/panel-review", { presentation: input });
+        const specialists = selectedSpecialists.length > 0 && selectedSpecialists.length < ALL_SPECIALIST_KEYS.length
+          ? selectedSpecialists
+          : undefined;
+        const res = await apiRequest("POST", "/api/ddx/panel-review", { presentation: input, specialists });
         const data = await res.json();
         setPanelResult(data);
       } else {
@@ -1051,13 +1064,61 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           ))}
         </div>
 
+        {/* Specialist selector — panel mode only, hidden once results appear */}
+        {mode === "panel" && !hasResult && !loading && specialistList.length > 0 && (
+          <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+              <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, fontWeight: 700, letterSpacing: "0.06em" }}>SELECT SPECIALISTS ({selectedSpecialists.length}/{specialistList.length})</span>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button onClick={() => setSelectedSpecialists(ALL_SPECIALIST_KEYS)}
+                  style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                  ALL
+                </button>
+                <button onClick={() => setSelectedSpecialists([])}
+                  style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                  CLEAR
+                </button>
+              </div>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {specialistList.map(s => {
+                const active = selectedSpecialists.includes(s.key);
+                const shortName = s.name.split(" — ")[1] ?? s.name;
+                return (
+                  <button key={s.key}
+                    onClick={() => setSelectedSpecialists(prev =>
+                      prev.includes(s.key) ? prev.filter(k => k !== s.key) : [...prev, s.key]
+                    )}
+                    style={{
+                      fontFamily: G.mono, fontSize: 8, letterSpacing: "0.04em",
+                      padding: "4px 9px", borderRadius: 20, cursor: "pointer",
+                      border: `1px solid ${active ? G.navy : G.border}`,
+                      background: active ? G.navy : "transparent",
+                      color: active ? "#fff" : G.muted,
+                      transition: "all 0.15s",
+                    }}>
+                    {shortName}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedSpecialists.length === 0 && (
+              <span style={{ fontFamily: G.mono, fontSize: 8, color: G.critical, marginTop: 6, display: "block", letterSpacing: "0.06em" }}>
+                Select at least one specialist to run the panel.
+              </span>
+            )}
+          </div>
+        )}
+
         {!hasResult && !loading && mode !== "rare" && (
           <div style={{ textAlign: "center", padding: "16px 20px 20px" }}>
             <div style={{ fontFamily: G.serif, fontSize: 22, fontStyle: "italic", color: G2.text2, marginBottom: 6 }}>
               {mode === "panel" ? "Present your case to the panel" : "Describe the case below"}
             </div>
             <Mono color={G.muted} size={9}>
-              {mode === "panel" ? "8 specialist consultants will independently review and synthesise their findings." : "The more clinical detail you provide, the more precise the differential."}
+              {mode === "panel"
+                ? `${selectedSpecialists.length} specialist consultant${selectedSpecialists.length !== 1 ? "s" : ""} will independently review and synthesise their findings.`
+                : "The more clinical detail you provide, the more precise the differential."}
             </Mono>
           </div>
         )}
@@ -1127,7 +1188,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           </div>
         )}
         {mode === "panel"
-          ? <PanelResult result={panelResult} loading={loading} onOpenCase={onOpenCase} />
+          ? <PanelResult result={panelResult} loading={loading} onOpenCase={onOpenCase} selectedSpecialistCount={selectedSpecialists.length} />
           : mode === "rare"
           ? null
           : streamingText && !result
