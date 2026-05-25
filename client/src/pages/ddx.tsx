@@ -276,9 +276,12 @@ function PanelResult({ result, loading, onOpenCase }: { result: PanelResultData 
             </div>
           </div>
         ))}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 0" }}>
-          <Spinner />
-          <Mono color={G.teal} size={9}>Convening specialist panel...</Mono>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, padding: "8px 0" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Spinner />
+            <Mono color={G.teal} size={9}>Convening specialist panel...</Mono>
+          </div>
+          <Mono color={G.muted} size={8}>8 specialist AI agents in parallel — est. 20–30 seconds</Mono>
         </div>
       </div>
     );

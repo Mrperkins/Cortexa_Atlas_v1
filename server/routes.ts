@@ -15,6 +15,10 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import crypto from "crypto";
+import PQueue from "p-queue";
+import pRetry from "p-retry";
+
+const ontologyQueue = new PQueue({ concurrency: 2 });
 
 export async function searchPubMed(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
@@ -580,16 +584,11 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       if (data.ddxSuggestion) {
         await db.execute(sql`UPDATE cases SET platform_suggested_dx = ${data.ddxSuggestion} WHERE id = ${newId}`);
       }
-      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      pRetry(() => generateCaseAlerts(), { retries: 1, minTimeout: 5000 })
+        .catch(e => console.error("[matching] alert generation failed:", e));
       broadcastEvent("case:new", { id: newId });
       res.json({ id: newId, case: newCase });
-
-      enrichCaseOntology(newCase as Case).then(async (ontology) => {
-        if (ontology) {
-          await storage.updateCase(newId, { ontology } as any);
-          console.log(`[ontology] Auto-enriched submitted case ${newId}`);
-        }
-      }).catch(err => console.error(`[ontology] Auto-enrich error for ${newId}:`, err.message?.slice(0, 150)));
+      queueOntologyEnrichment(newId, newCase as Case);
     } catch (e: any) {
       res.status(400).json({ message: e.message });
     }
@@ -699,7 +698,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         outcome: "Resolved via outcome loop",
       });
       if (!updated) return res.status(404).json({ message: "Case not found" });
-      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      pRetry(() => generateCaseAlerts(), { retries: 1, minTimeout: 5000 })
+        .catch(e => console.error("[matching] alert generation failed:", e));
       storage.boostResolvedCaseSimilarity(data.caseId).catch(e => console.error("[similarity] boost error:", e));
 
       // Diagnostic accuracy: compare platform suggestion against confirmed diagnosis
@@ -1273,26 +1273,16 @@ Return ONLY this JSON structure (no markdown):
 
       const totalCases = await storage.getCaseCount();
       const allStudies = await storage.getCaseStudies();
-      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      pRetry(() => generateCaseAlerts(), { retries: 1, minTimeout: 5000 })
+        .catch(e => console.error("[matching] alert generation failed:", e));
       broadcastEvent("case:new", { count: imported.length });
       res.json({ imported, count: imported.length, totalCases, totalStudies: allStudies.length });
 
-      if (imported.length > 0 && !ontologyEnrichmentRunning) {
+      if (imported.length > 0) {
         (async () => {
           for (const caseId of imported) {
-            try {
-              const c = await storage.getCase(caseId);
-              if (c && !c.ontology) {
-                const ontology = await enrichCaseOntology(c);
-                if (ontology) {
-                  await storage.updateCase(c.id, { ontology } as any);
-                  console.log(`[ontology] Auto-enriched imported case ${c.id}`);
-                }
-              }
-            } catch (err: any) {
-              console.error(`[ontology] Auto-enrich error for ${caseId}:`, err.message?.slice(0, 150));
-            }
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            const c = await storage.getCase(caseId).catch(() => null);
+            if (c && !c.ontology) queueOntologyEnrichment(c.id, c);
           }
         })();
       }
@@ -1590,6 +1580,28 @@ CRITICAL RULES:
       console.error(`[ontology] Error enriching ${c.id}:`, err.message?.slice(0, 200));
       return null;
     }
+  }
+
+  function queueOntologyEnrichment(caseId: string, caseObj: Case) {
+    ontologyQueue.add(() =>
+      pRetry(
+        async () => {
+          const ontology = await enrichCaseOntology(caseObj);
+          if (ontology) await storage.updateCase(caseId, { ontology } as any);
+        },
+        {
+          retries: 3,
+          minTimeout: 5000,
+          factor: 2,
+          onFailedAttempt: err =>
+            console.error(`[ontology] attempt ${err.attemptNumber} failed for ${caseId}:`, err.message),
+        }
+      ).catch(err => {
+        console.error(`[ontology] permanent failure for ${caseId} after retries:`, err.message);
+        storage.setKV(`ontology_fail:${caseId}`, JSON.stringify({ error: err.message, at: Date.now() }))
+          .catch(() => {});
+      })
+    );
   }
 
   let ontologyEnrichmentRunning = false;

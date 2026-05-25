@@ -566,15 +566,23 @@ async function runWHOIngestion() {
   await storage.computeTrendingVectors().catch(e => console.error("[vectors] startup error:", e));
   await storage.refreshSpecialistDynamics().catch(e => console.error("[specialists] startup error:", e));
 
-  setTimeout(async () => {
+  async function runEmbeddingPipeline(attempt = 0) {
     try {
       await computeCaseEmbeddings();
       await storage.buildSimilarityIndex();
       broadcastEvent("stats:update");
-    } catch (e) {
-      console.error("[embed] startup pipeline error:", e);
+    } catch (e: any) {
+      console.error(`[embed] pipeline attempt ${attempt + 1} failed:`, e.message);
+      if (attempt < 2) {
+        const retryDelay = 30_000 * (attempt + 1);
+        console.log(`[embed] retrying in ${retryDelay / 1000}s...`);
+        setTimeout(() => runEmbeddingPipeline(attempt + 1), retryDelay);
+      } else {
+        console.error("[embed] pipeline failed after 3 attempts — cases will be unembedded until next restart");
+      }
     }
-  }, 3000);
+  }
+  setTimeout(() => runEmbeddingPipeline(), 3000);
 
   const savedIndex = await storage.getKV("bulkQueryIndex").catch(() => null);
   if (savedIndex) {
