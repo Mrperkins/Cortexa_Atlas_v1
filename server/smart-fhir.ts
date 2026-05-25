@@ -10,7 +10,10 @@ declare module "express-session" {
       tokenUrl: string;
       state: string;
       accessToken?: string;
+      refreshToken?: string;
+      expiresAt?: number;       // ms timestamp
       patientId?: string;
+      encounterId?: string;
     };
   }
 }
@@ -24,6 +27,8 @@ const SMART_SCOPES = [
   "patient/AllergyIntolerance.read",
   "patient/Encounter.read",
 ].join(" ");
+
+// ── FHIR helpers ──────────────────────────────────────────────────────────────
 
 async function fhirGet(url: string, headers: Record<string, string>): Promise<any> {
   const res = await fetch(url, { headers, signal: AbortSignal.timeout(8000) });
@@ -41,11 +46,13 @@ function calcAge(birthDate: string): number {
   return Math.floor((Date.now() - new Date(birthDate).getTime()) / (365.25 * 24 * 3600 * 1000));
 }
 
-function ageRange(age: number): string {
+function toAgeRange(age: number): string {
   if (age <= 0) return "Unknown";
   const decade = Math.floor(age / 10) * 10;
   return `${decade}-${decade + 9}`;
 }
+
+// ── Patient context ───────────────────────────────────────────────────────────
 
 export interface PatientContext {
   displayName: string;
@@ -53,6 +60,7 @@ export interface PatientContext {
   ageRange: string;
   sex: string;
   country: string;
+  chiefComplaint: string;
   conditionNames: string[];
   medNames: string[];
   abnormalObs: string[];
@@ -68,6 +76,7 @@ function buildPatientContext(
   observationsResult: PromiseSettledResult<any>,
   medicationsResult: PromiseSettledResult<any>,
   allergiesResult: PromiseSettledResult<any>,
+  encounterResult: PromiseSettledResult<any>,
 ): PatientContext {
   const patient = patientResult.status === "fulfilled" ? patientResult.value : {};
 
@@ -82,6 +91,14 @@ function buildPatientContext(
     "Unknown Patient";
 
   const country = patient?.address?.[0]?.country ?? "Unknown";
+
+  // Chief complaint from Encounter
+  const encounter = encounterResult.status === "fulfilled" ? encounterResult.value : null;
+  const chiefComplaint =
+    encounter?.reasonCode?.[0]?.text ??
+    encounter?.reasonCode?.[0]?.coding?.[0]?.display ??
+    encounter?.type?.[0]?.text ??
+    "";
 
   const conditionResources = bundleResources(conditionsResult);
   const conditionNames = conditionResources
@@ -116,6 +133,7 @@ function buildPatientContext(
 
   const narrativeParts = [
     `Patient: ${age > 0 ? `${age}yo` : "age unknown"} ${sex}`,
+    chiefComplaint ? `Chief Complaint: ${chiefComplaint}` : "",
     conditionNames.length ? `Active Problems: ${conditionNames.join(", ")}` : "",
     medNames.length ? `Current Medications: ${medNames.join(", ")}` : "",
     abnormalObs.length ? `Abnormal Labs/Vitals: ${abnormalObs.join(", ")}` : "",
@@ -125,9 +143,10 @@ function buildPatientContext(
   return {
     displayName,
     age,
-    ageRange: ageRange(age),
+    ageRange: toAgeRange(age),
     sex,
     country,
+    chiefComplaint,
     conditionNames,
     medNames,
     abnormalObs,
@@ -138,12 +157,52 @@ function buildPatientContext(
   };
 }
 
-function requireSmartSession(req: Request, res: Response, next: NextFunction) {
-  if (!req.session?.smart?.accessToken) {
-    return res.status(401).json({ error: "No active SMART session — relaunch from Epic" });
-  }
-  next();
+// ── Token refresh middleware ──────────────────────────────────────────────────
+
+function makeRequireSmartSession(clientId: string | undefined, clientSecret: string | undefined) {
+  return async function requireSmartSession(req: Request, res: Response, next: NextFunction) {
+    const smart = req.session?.smart;
+    if (!smart?.accessToken) {
+      return res.status(401).json({ error: "session_expired", message: "No active SMART session — relaunch from Epic" });
+    }
+
+    // Proactively refresh if token expires within 5 minutes
+    if (smart.expiresAt && Date.now() > smart.expiresAt - 5 * 60 * 1000) {
+      if (!smart.refreshToken || !clientId || !clientSecret) {
+        return res.status(401).json({ error: "session_expired", message: "Session expired — relaunch from Epic" });
+      }
+      try {
+        const tokenRes = await fetch(smart.tokenUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "refresh_token",
+            refresh_token: smart.refreshToken,
+            client_id: clientId,
+            client_secret: clientSecret,
+          }).toString(),
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!tokenRes.ok) throw new Error(`refresh HTTP ${tokenRes.status}`);
+        const tokens: any = await tokenRes.json();
+        req.session.smart = {
+          ...smart,
+          accessToken: tokens.access_token,
+          refreshToken: tokens.refresh_token ?? smart.refreshToken,
+          expiresAt: Date.now() + (tokens.expires_in ?? 3600) * 1000,
+        };
+        console.log("[smart] token refreshed silently");
+      } catch (err: any) {
+        console.error("[smart] token refresh failed:", err.message);
+        return res.status(401).json({ error: "session_expired", message: "Session expired — relaunch from Epic" });
+      }
+    }
+
+    next();
+  };
 }
+
+// ── Route registration ────────────────────────────────────────────────────────
 
 export function registerSmartRoutes(app: Express): void {
   const clientId = process.env.EPIC_CLIENT_ID;
@@ -151,7 +210,20 @@ export function registerSmartRoutes(app: Express): void {
   const appBaseUrl = (process.env.APP_BASE_URL ?? `http://localhost:${process.env.PORT ?? 5000}`).replace(/\/$/, "");
   const port = process.env.PORT ?? 5000;
 
-  // ── 1. EHR Launch (Epic opens this URL) ──────────────────────────────────────
+  const requireSmartSession = makeRequireSmartSession(clientId, clientSecret);
+
+  // Gap 1: Allow Epic Hyperspace to embed /smart routes in an iframe.
+  // Must come before any route handlers so headers are set on all /smart responses.
+  app.use("/smart", (_req: Request, res: Response, next: NextFunction) => {
+    res.removeHeader("X-Frame-Options");
+    res.setHeader(
+      "Content-Security-Policy",
+      "frame-ancestors 'self' https://*.epic.com https://*.epichosted.com https://*.epichospital.com",
+    );
+    next();
+  });
+
+  // ── 1. EHR Launch ────────────────────────────────────────────────────────────
   app.get("/smart/launch", async (req: Request, res: Response) => {
     const { iss, launch } = req.query as { iss?: string; launch?: string };
 
@@ -186,7 +258,7 @@ export function registerSmartRoutes(app: Express): void {
     }
   });
 
-  // ── 2. OAuth Callback ─────────────────────────────────────────────────────────
+  // ── 2. OAuth Callback ────────────────────────────────────────────────────────
   app.get("/smart/callback", async (req: Request, res: Response) => {
     const { code, state, error, error_description } = req.query as Record<string, string>;
 
@@ -224,10 +296,13 @@ export function registerSmartRoutes(app: Express): void {
       req.session.smart = {
         ...smart,
         accessToken: tokens.access_token,
+        refreshToken: tokens.refresh_token,
+        expiresAt: Date.now() + (tokens.expires_in ?? 3600) * 1000,
         patientId: tokens.patient ?? "",
+        encounterId: tokens.encounter ?? "",
       };
 
-      console.log(`[smart] session established — patient: ${tokens.patient ?? "none"}`);
+      console.log(`[smart] session established — patient: ${tokens.patient ?? "none"}, encounter: ${tokens.encounter ?? "none"}`);
       res.redirect("/smart/app");
     } catch (err: any) {
       console.error("[smart] callback error:", err.message);
@@ -237,21 +312,25 @@ export function registerSmartRoutes(app: Express): void {
 
   // ── 3. Patient Context (FHIR → Atlas schema) ─────────────────────────────────
   app.get("/smart/patient-context", requireSmartSession, async (req: Request, res: Response) => {
-    const { accessToken, patientId, fhirBase } = req.session.smart!;
+    const { accessToken, patientId, fhirBase, encounterId } = req.session.smart!;
     const headers = { Authorization: `Bearer ${accessToken}`, Accept: "application/fhir+json" };
 
-    const [patient, conditions, observations, medications, allergies] = await Promise.allSettled([
+    // Gap 3: fetch Encounter in parallel — provides chief complaint for DDx context
+    const [patient, conditions, observations, medications, allergies, encounter] = await Promise.allSettled([
       fhirGet(`${fhirBase}/Patient/${patientId}`, headers),
       fhirGet(`${fhirBase}/Condition?patient=${patientId}&clinical-status=active&_count=20`, headers),
       fhirGet(`${fhirBase}/Observation?patient=${patientId}&_sort=-date&_count=15`, headers),
       fhirGet(`${fhirBase}/MedicationRequest?patient=${patientId}&status=active&_count=10`, headers),
       fhirGet(`${fhirBase}/AllergyIntolerance?patient=${patientId}&_count=10`, headers),
+      encounterId
+        ? fhirGet(`${fhirBase}/Encounter/${encounterId}`, headers)
+        : Promise.resolve(null),
     ]);
 
-    res.json(buildPatientContext(patient, conditions, observations, medications, allergies));
+    res.json(buildPatientContext(patient, conditions, observations, medications, allergies, encounter));
   });
 
-  // ── 4. DDx Proxy (patient context → Atlas DDx) ───────────────────────────────
+  // ── 4. DDx Proxy ─────────────────────────────────────────────────────────────
   app.post("/smart/ddx", requireSmartSession, async (req: Request, res: Response) => {
     const { presentation, mode } = req.body as { presentation: string; mode?: string };
     if (!presentation || presentation.trim().length < 20) {
@@ -302,10 +381,10 @@ export function registerSmartRoutes(app: Express): void {
     }
   });
 
-  // ── Dev helper: sandbox session inject (sandbox only, no-op in production) ───
+  // ── Dev helper: sandbox session inject (dev only) ────────────────────────────
   if (process.env.NODE_ENV !== "production") {
     app.post("/smart/dev-session", (req: Request, res: Response) => {
-      const { accessToken, patientId, fhirBase } = req.body;
+      const { accessToken, patientId, encounterId, fhirBase } = req.body;
       req.session.smart = {
         iss: fhirBase,
         fhirBase,
@@ -313,7 +392,9 @@ export function registerSmartRoutes(app: Express): void {
         tokenUrl: "",
         state: "dev",
         accessToken,
+        expiresAt: Date.now() + 8 * 3600 * 1000, // 8-hour dev session
         patientId,
+        encounterId: encounterId ?? "",
       };
       res.json({ ok: true });
     });

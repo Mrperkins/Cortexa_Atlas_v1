@@ -7,6 +7,7 @@ interface PatientContext {
   ageRange: string;
   sex: string;
   country: string;
+  chiefComplaint: string;
   conditionNames: string[];
   medNames: string[];
   abnormalObs: string[];
@@ -81,12 +82,18 @@ function Spinner() {
 function PatientBanner({ ctx }: { ctx: PatientContext }) {
   return (
     <div style={{ padding: "10px 14px", background: G.navy, borderBottom: `1px solid rgba(255,255,255,0.07)` }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 6 }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 4 }}>
         <span style={{ fontFamily: G.serif, fontSize: 14, color: "#fff", fontWeight: 700 }}>
           {ctx.displayName}
         </span>
         <Mono color="rgba(255,255,255,0.45)">{ctx.age > 0 ? `${ctx.age}yo` : ""} {ctx.sex}</Mono>
       </div>
+      {ctx.chiefComplaint && (
+        <div style={{ marginBottom: 5 }}>
+          <Mono color={G.gold}>CC: </Mono>
+          <Mono color="rgba(255,255,255,0.85)">{ctx.chiefComplaint}</Mono>
+        </div>
+      )}
       {ctx.conditionNames.length > 0 && (
         <div style={{ marginBottom: 4 }}>
           <Mono color="rgba(255,255,255,0.35)">ACTIVE: </Mono>
@@ -215,7 +222,10 @@ export default function SmartApp() {
       .then(async r => {
         if (!r.ok) {
           const body = await r.json().catch(() => ({ error: r.statusText }));
-          throw new Error(body.error ?? r.statusText);
+          const msg = body.error === "session_expired"
+            ? "Session expired — close this panel and relaunch Cortexa from your Epic chart."
+            : (body.message ?? body.error ?? r.statusText);
+          throw new Error(msg);
         }
         return r.json();
       })
