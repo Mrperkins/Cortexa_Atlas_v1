@@ -8,6 +8,18 @@ export interface CaseTimeline {
   done: boolean;
 }
 
+// One step of a point-of-care decision trajectory (Phase 2). Carries only relative
+// timing (minutes since encounter start) — never wall-clock — so it is PHI-safe.
+export interface TrajectoryStep {
+  seq: number;
+  tOffsetMin: number;
+  tool: string;
+  kind: string; // "recommendation" | "calculation" | "alert" | "action" | "override"
+  action: string;
+  accepted: boolean | null;
+  overrideOf?: string;
+}
+
 export interface CaseOntology {
   dx_type: "COMMON" | "UNCOMMON" | "RARE" | "ULTRA_RARE" | "UNDIAGNOSED" | "WORKING";
   disease_category: string[];
@@ -74,6 +86,11 @@ export const casesTable = pgTable("cases", {
   sourcePubDate: text("source_pub_date"),
   ontology: jsonb("ontology").$type<CaseOntology>(),
   importedAt: timestamp("imported_at", { withTimezone: true }),
+  // Phase 2: point-of-care trajectory capture
+  trajectorySteps: jsonb("trajectory_steps").$type<TrajectoryStep[]>().default([]),
+  trajectoryText: text("trajectory_text"),
+  sessionRef: varchar("session_ref", { length: 80 }),
+  origin: varchar("origin", { length: 20 }).default("literature"),
 });
 
 export const alertsTable = pgTable("alerts", {
@@ -215,6 +232,10 @@ export interface Case {
   sourceJournal?: string;
   sourcePubDate?: string;
   ontology?: CaseOntology | null;
+  trajectorySteps?: TrajectoryStep[];
+  trajectoryText?: string | null;
+  sessionRef?: string | null;
+  origin?: string | null;
 }
 
 export interface Alert {

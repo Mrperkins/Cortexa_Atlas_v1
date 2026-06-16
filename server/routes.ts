@@ -10,7 +10,7 @@ import { generateCaseAlerts } from "./matching";
 import { sseClients, broadcastEvent } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
-import { embedText, getEmbeddingStatus } from "./embeddings";
+import { embedText, getEmbeddingStatus, computeCaseEmbeddings } from "./embeddings";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -1625,18 +1625,32 @@ CRITICAL RULES:
       let imported = 0;
       for (const c of incomingCases.slice(0, 50)) {
         if (!c.id || !c.symptoms) continue;
-        // Deduplicate by PMID or case ID
-        if (c.pmid) {
+        const sessionRef = c.session_ref ?? c.sessionRef ?? null;
+        // Deduplicate by session_ref (point-of-care), then PMID, then case ID
+        if (sessionRef) {
+          const existing = await db.execute(sql`SELECT id FROM cases WHERE session_ref = ${sessionRef} LIMIT 1`);
+          if ((existing.rows as any[]).length > 0) continue;
+        } else if (c.pmid) {
           const existing = await db.execute(sql`SELECT id FROM cases WHERE pmid = ${c.pmid} LIMIT 1`);
           if ((existing.rows as any[]).length > 0) continue;
         } else {
           const existing = await db.execute(sql`SELECT id FROM cases WHERE id = ${c.id} LIMIT 1`);
           if ((existing.rows as any[]).length > 0) continue;
         }
-        const caseToAdd = { ...c, sourceNetwork: networkName };
+        const caseToAdd = {
+          ...c,
+          sourceNetwork: networkName,
+          trajectorySteps: c.trajectory_steps ?? c.trajectorySteps ?? [],
+          trajectoryText: c.trajectory_text ?? c.trajectoryText ?? null,
+          sessionRef,
+          origin: c.origin ?? (sessionRef ? "point_of_care" : "literature"),
+        };
         await storage.addCase(caseToAdd);
         imported++;
       }
+
+      // Make freshly-pushed point-of-care cases searchable (lazy embed job is idempotent).
+      if (imported > 0) computeCaseEmbeddings().catch((e: any) => console.error("[embeddings] push trigger:", e?.message));
 
       broadcastEvent("stats:update");
       res.json({ imported, total: incomingCases.length });

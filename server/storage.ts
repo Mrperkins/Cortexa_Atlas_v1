@@ -746,6 +746,10 @@ export class DatabaseStorage implements IStorage {
       source: c.source, pmid: c.pmid, sourceUrl: c.sourceUrl,
       sourceAuthors: c.sourceAuthors, sourceJournal: c.sourceJournal,
       sourcePubDate: c.sourcePubDate,
+      trajectorySteps: c.trajectorySteps || [],
+      trajectoryText: c.trajectoryText ?? null,
+      sessionRef: c.sessionRef ?? null,
+      origin: c.origin ?? "literature",
     }).onConflictDoNothing();
     return c;
   }
