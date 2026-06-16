@@ -1,4 +1,4 @@
-import type { Case, Alert, AlertWithCases, CaseSummary, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown } from "@shared/schema";
+import type { Case, Alert, AlertWithCases, CaseSummary, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown, TrajectoryStep } from "@shared/schema";
 import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable, kvTable, similarityIndexTable } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, ilike, and, count as drizzleCount } from "drizzle-orm";
@@ -1770,10 +1770,11 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async searchCasesByVector(vecStr: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>> {
+  async searchCasesByVector(vecStr: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin: string | null; outcome: string | null; diagnosisTime: string | null; trajectorySteps: TrajectoryStep[] }>> {
     try {
       const rows = await db.execute(sql`
         SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
+               origin, outcome, diagnosis_time, trajectory_steps,
                1 - (embedding <=> ${vecStr}::vector) AS cosine_sim
         FROM cases
         WHERE embedding IS NOT NULL AND resolved = true
@@ -1783,6 +1784,8 @@ export class DatabaseStorage implements IStorage {
       return (rows.rows as any[]).map(r => ({
         id: r.id, flag: r.flag, loc: r.loc, symptoms: r.symptoms,
         dx: r.dx, cracked: r.cracked, pearl: r.pearl, tags: r.tags || [], resolved: r.resolved,
+        origin: r.origin ?? null, outcome: r.outcome ?? null, diagnosisTime: r.diagnosis_time ?? null,
+        trajectorySteps: (r.trajectory_steps as TrajectoryStep[]) || [],
       }));
     } catch {
       return [];

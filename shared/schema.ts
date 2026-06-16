@@ -318,11 +318,14 @@ export interface OutcomeSubmission {
 }
 
 export const outcomeSubmissionSchema = z.object({
-  caseId: z.string(),
+  caseId: z.string().optional(),
+  sessionRef: z.string().optional(), // Phase 3: backfill a point-of-care case by its pseudonymous session ref
   diagnosis: z.string().min(1),
   pivot: z.string().min(1),
   treatment: z.string(),
   daysToResolution: z.string(),
+}).refine((d) => Boolean(d.caseId || d.sessionRef), {
+  message: "Either caseId or sessionRef is required",
 });
 
 export const consultMessageSchema = z.object({
