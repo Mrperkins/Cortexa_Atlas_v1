@@ -52,8 +52,10 @@ descriptive text (paid; MIM *numbers* via MONDO xref are fine).
 
 1. Stand up Atlas (`DATABASE_URL`, pgvector, `VOYAGE_API_KEY` for embeddings).
 2. Download the dataset (e.g. DDXPlus release + `release_evidences.json` /
-   `release_conditions.json`) and write a small loader that parses it into the
-   adapter — confirm field names against the release you pulled.
+   `release_conditions.json`). For DDXPlus use `sources/ddxplusLoader.ts`:
+   `ddxplusFromRows(rows, evidencesJson, conditionsJson)` — pass CSV rows parsed
+   with any CSV lib (it handles the Python-literal list cells). Confirm header
+   names against the release you pulled.
 3. Run:
    ```bash
    ATLAS_BASE_URL=http://localhost:5000 \
