@@ -1700,12 +1700,16 @@ CRITICAL RULES:
       const page = parseInt(req.query.page as string) || 1;
       const limit = Math.min(parseInt(req.query.limit as string) || 100, 500);
       const offset = (page - 1) * limit;
+      // Federate resolved cortexa cases AND resolved point-of-care trajectories.
+      // De-identified trajectory_text/steps cross the boundary; session_ref (the
+      // pseudonymous key) is deliberately NOT exported so it never federates.
       const rows = await db.execute(sql`
         SELECT id, flag, loc, country, symptoms, tags, resolved, dx, cracked,
                presentation, pearl, treatment, outcome, source, pmid, source_url,
-               source_authors, source_journal, source_pub_date, ontology
+               source_authors, source_journal, source_pub_date, ontology,
+               origin, trajectory_text, trajectory_steps
         FROM cases
-        WHERE source_network = 'cortexa' AND resolved = true
+        WHERE (source_network = 'cortexa' OR origin = 'point_of_care') AND resolved = true
         ORDER BY id DESC
         LIMIT ${limit} OFFSET ${offset}
       `);
