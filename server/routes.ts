@@ -7,6 +7,8 @@ import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, 
 import type { Case, CaseStudy, CaseOntology } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateCaseAlerts } from "./matching";
+import { reviewEncounter } from "./denial/engine";
+import type { DenialEncounterInput } from "@shared/denial";
 import { sseClients, broadcastEvent } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
@@ -660,6 +662,40 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     } catch (e: any) {
       console.error("Consult error:", e);
       res.status(500).json({ message: "AI consultation error", error: e.message });
+    }
+  });
+
+  // Denial-prevention review (Phase 2 / WS-2b). Thin clients (Co-pilot EMS, Epic-store
+  // hospital app) post DE-IDENTIFIED encounter signals + a billing profile; the engine
+  // returns documentation gaps, denial-risk scoring, code suggestions, and CDI queries.
+  app.post("/api/denial/review", requireReadAuth, async (req, res) => {
+    try {
+      const body = req.body || {};
+      const profile = body.profile;
+      if (profile !== "ems" && profile !== "hospital") {
+        return res.status(400).json({ message: "profile must be 'ems' or 'hospital'." });
+      }
+      const asStr = (v: unknown) => (typeof v === "string" ? v : undefined);
+      const asStrArr = (v: unknown) =>
+        Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : undefined;
+      const input: DenialEncounterInput = {
+        profile,
+        chiefComplaint: asStr(body.chiefComplaint),
+        primaryImpression: asStr(body.primaryImpression),
+        narrativeText: asStr(body.narrativeText)?.slice(0, 50000),
+        age: typeof body.age === "number" ? body.age : undefined,
+        vitalsCaptured: asStrArr(body.vitalsCaptured),
+        proceduresPerformed: asStrArr(body.proceduresPerformed),
+        medicationsGiven: asStrArr(body.medicationsGiven),
+        transportDestination: asStr(body.transportDestination),
+        transported: typeof body.transported === "boolean" ? body.transported : undefined,
+        allergyStatusDocumented:
+          typeof body.allergyStatusDocumented === "boolean" ? body.allergyStatusDocumented : undefined,
+      };
+      res.json(reviewEncounter(input));
+    } catch (error: any) {
+      console.error("Denial review error:", error);
+      res.status(500).json({ message: error?.message || "Denial review failed" });
     }
   });
 
