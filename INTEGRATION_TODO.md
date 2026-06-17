@@ -79,3 +79,21 @@ SMART core+client, seeding, security flags, CI) is implemented and offline-verif
   unconfirmed diagnoses. It's exposed for an explicit action.
 - All Atlas/loop integration is additive and **degrades to a no-op** when `ATLAS_BASE_URL`
   is unset — Co-Pilot runs fully standalone.
+
+## Phase 2 follow-ups — infra / data (deferred, need decisions or runtime)
+
+The denial engine + all client logic are built and verified (offline proofs). These
+remaining Phase 2 items need infrastructure, licensed data, or product decisions and
+were intentionally not built in-sandbox:
+
+- [ ] **RCM dashboard UI + persistence.** Endpoints exist (`/api/denial/summary`,
+      `/api/denial/package`). Needs a denial-review table (+ storage) and an internal-user
+      auth model (the federation key is server-to-server, not for a browser) before a real
+      dashboard can be shipped/verified.
+- [ ] **Real code/payer data.** Replace the illustrative seed (ICD-10 `G93.41`/`J96.01`,
+      NEMSIS `eDisposition.01`, seed payer configs) with licensed ICD-10-CM/CPT/NEMSIS
+      dictionaries + payer policy feeds (+ BAAs). Engine logic is data-independent.
+- [ ] **Learned denial patterns.** Wire denial outcomes into Atlas's existing outcome loop
+      so the network learns which documentation gets denied (de-identified, over time).
+- [ ] **Live runtime verification.** `/api/denial/*` endpoints are typechecked but not yet
+      exercised against a running server + the Co-pilot/Epic clients end-to-end.
