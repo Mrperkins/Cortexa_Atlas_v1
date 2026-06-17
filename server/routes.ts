@@ -8,7 +8,32 @@ import type { Case, CaseStudy, CaseOntology } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateCaseAlerts } from "./matching";
 import { reviewEncounter } from "./denial/engine";
+import { listPayers } from "./denial/payerConfig";
+import { summarizeAssessments, buildDocumentationPackage } from "./denial/analytics";
 import type { DenialEncounterInput } from "@shared/denial";
+
+/** Coerce an untrusted request body into a de-identified DenialEncounterInput. */
+function coerceDenialInput(body: any): DenialEncounterInput {
+  const b = body || {};
+  const asStr = (v: unknown) => (typeof v === "string" ? v : undefined);
+  const asStrArr = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : undefined;
+  return {
+    profile: b.profile === "hospital" ? "hospital" : "ems",
+    payerId: asStr(b.payerId),
+    chiefComplaint: asStr(b.chiefComplaint),
+    primaryImpression: asStr(b.primaryImpression),
+    narrativeText: asStr(b.narrativeText)?.slice(0, 50000),
+    age: typeof b.age === "number" ? b.age : undefined,
+    vitalsCaptured: asStrArr(b.vitalsCaptured),
+    proceduresPerformed: asStrArr(b.proceduresPerformed),
+    medicationsGiven: asStrArr(b.medicationsGiven),
+    transportDestination: asStr(b.transportDestination),
+    transported: typeof b.transported === "boolean" ? b.transported : undefined,
+    allergyStatusDocumented:
+      typeof b.allergyStatusDocumented === "boolean" ? b.allergyStatusDocumented : undefined,
+  };
+}
 import { sseClients, broadcastEvent } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
@@ -680,6 +705,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : undefined;
       const input: DenialEncounterInput = {
         profile,
+        payerId: asStr(body.payerId),
         chiefComplaint: asStr(body.chiefComplaint),
         primaryImpression: asStr(body.primaryImpression),
         narrativeText: asStr(body.narrativeText)?.slice(0, 50000),
@@ -696,6 +722,37 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     } catch (error: any) {
       console.error("Denial review error:", error);
       res.status(500).json({ message: error?.message || "Denial review failed" });
+    }
+  });
+
+  // List available payer rule configurations (for client selection).
+  app.get("/api/denial/payers", requireReadAuth, (_req, res) => {
+    res.json({ payers: listPayers() });
+  });
+
+  // RCM analytics (WS-2c): review a batch of de-identified encounters and return the
+  // aggregate denial-risk summary (risk distribution, top findings, rework exposure).
+  app.post("/api/denial/summary", requireReadAuth, async (req, res) => {
+    try {
+      const encounters = Array.isArray(req.body?.encounters) ? req.body.encounters.slice(0, 1000) : [];
+      const perClaim = typeof req.body?.perClaimReworkCost === "number" ? req.body.perClaimReworkCost : undefined;
+      const assessments = encounters.map((e: any) => reviewEncounter(coerceDenialInput(e)));
+      res.json(summarizeAssessments(assessments, perClaim));
+    } catch (error: any) {
+      console.error("Denial summary error:", error);
+      res.status(500).json({ message: error?.message || "Denial summary failed" });
+    }
+  });
+
+  // RFI / appeal packaging (#14): review one encounter and return an attachable
+  // documentation package (risk, gaps, CDI queries, summary text).
+  app.post("/api/denial/package", requireReadAuth, async (req, res) => {
+    try {
+      const input = coerceDenialInput(req.body);
+      res.json(buildDocumentationPackage(input, reviewEncounter(input)));
+    } catch (error: any) {
+      console.error("Denial package error:", error);
+      res.status(500).json({ message: error?.message || "Denial package failed" });
     }
   });
 

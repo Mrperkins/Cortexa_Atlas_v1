@@ -5,6 +5,7 @@
 // risk scoring + banding, CDI query generation, and profile isolation.
 
 import { reviewEncounter } from "./engine.ts";
+import { listPayers } from "./payerConfig.ts";
 import type { DenialEncounterInput } from "../../shared/denial.ts";
 
 let failures = 0;
@@ -82,6 +83,20 @@ check("low-risk chart has no findings", clean.findings.length === 0);
 check("clean chart -> risk score 0", clean.riskScore === 0);
 check("clean chart -> low band", clean.riskBand === "low");
 check("risk score never exceeds 100", emsNoDest.riskScore <= 100);
+
+// --- Payer-specific rule configs (#20) -------------------------------------
+console.log("payer rule configs:");
+const necOnly = (payerId?: string) =>
+  reviewEncounter(base({ payerId, transported: true, transportDestination: "General Hospital", narrativeText: "Routine transport." }));
+const baseNec = necOnly();
+const maNec = necOnly("medicare-advantage-generic");
+check("base payer-less review bands transport-necessity as moderate", baseNec.riskBand === "moderate");
+check("Medicare Advantage config escalates it to high risk", maNec.riskBand === "high");
+check("applied payer name surfaced", maNec.appliedPayer === "Medicare Advantage (generic)");
+check("MA escalates the finding severity to critical", maNec.findings.some((f) => f.ruleId === "ems-transport-medical-necessity" && f.severity === "critical"));
+const unknownPayer = necOnly("does-not-exist");
+check("unknown payer falls back to base rules", unknownPayer.riskBand === "moderate" && unknownPayer.appliedPayer === undefined);
+check("listPayers returns seed configs", listPayers().length >= 2 && listPayers().every((p) => !!p.payerId && !!p.name));
 
 console.log(`\n${failures === 0 ? "PASS" : "FAIL"} — ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

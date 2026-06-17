@@ -19,6 +19,8 @@ export type BillingProfile = "ems" | "hospital";
 /** Profile-agnostic, de-identified encounter signals the engine reasons over. */
 export interface DenialEncounterInput {
   profile: BillingProfile;
+  /** Optional payer id — selects a payer-specific rule configuration when present. */
+  payerId?: string;
   chiefComplaint?: string;
   primaryImpression?: string;
   /** Free-text narrative (used for keyword presence checks, e.g. "12-lead ECG"). */
@@ -71,11 +73,59 @@ export type RiskBand = "low" | "moderate" | "high";
 
 export interface DenialAssessment {
   profile: BillingProfile;
+  /** Name of the payer rule configuration applied, if any. */
+  appliedPayer?: string;
   findings: DenialFinding[];
   cdiQueries: CdiQuery[];
   /** 0–100; higher = more likely to be denied or to trigger a payer/CDI query. */
   riskScore: number;
   riskBand: RiskBand;
+}
+
+/** Per-rule override a payer config can apply (e.g. make a rule critical). */
+export interface PayerRuleOverride {
+  weight?: number;
+  severity?: DenialSeverity;
+}
+
+/**
+ * A payer-specific rule configuration. Lets "Payer A vs Payer B" require different things
+ * (pain point #20) by enabling a subset of rules and/or overriding their weight/severity —
+ * all as data, so configs can be loaded/updated without code changes.
+ */
+export interface PayerRuleConfig {
+  payerId: string;
+  name: string;
+  profile: BillingProfile;
+  /** If present, only these rule ids are active for this payer. */
+  enabledRuleIds?: string[];
+  /** Per-rule weight/severity overrides. */
+  overrides?: Record<string, PayerRuleOverride>;
+}
+
+/** Aggregate denial-risk analytics for an RCM/CFO view (WS-2c). */
+export interface RcmSummary {
+  totalEncounters: number;
+  byRiskBand: Record<RiskBand, number>;
+  highRiskCount: number;
+  averageRiskScore: number;
+  /** Most frequent findings across the batch. */
+  topFindings: Array<{ ruleId: string; message: string; count: number }>;
+  /** Estimated rework exposure = high-risk encounters × per-claim rework cost. */
+  estimatedReworkCost: number;
+  perClaimReworkCost: number;
+}
+
+/** A documentation package suitable for attaching to an RFI / appeal (#14). */
+export interface DocumentationPackage {
+  profile: BillingProfile;
+  appliedPayer?: string;
+  riskBand: RiskBand;
+  riskScore: number;
+  gaps: DenialFinding[];
+  cdiQueries: CdiQuery[];
+  /** Human-readable, RFI-ready summary text. */
+  summary: string;
 }
 
 /**

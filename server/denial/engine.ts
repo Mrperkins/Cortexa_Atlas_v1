@@ -15,7 +15,7 @@ import type {
   DenialFinding,
   RiskBand,
 } from "../../shared/denial.ts";
-import { getRulesForProfile } from "./rules.ts";
+import { resolvePayerRules } from "./payerConfig.ts";
 
 const RISK_CAP = 100;
 
@@ -25,9 +25,9 @@ function bandFor(score: number): RiskBand {
   return "low";
 }
 
-/** Run the denial review for a single encounter. */
+/** Run the denial review for a single encounter (optionally payer-specific). */
 export function reviewEncounter(input: DenialEncounterInput): DenialAssessment {
-  const rules = getRulesForProfile(input.profile);
+  const { rules, appliedPayer } = resolvePayerRules(input.profile, input.payerId);
   const findings: DenialFinding[] = [];
   const cdiQueries: CdiQuery[] = [];
   let score = 0;
@@ -61,6 +61,7 @@ export function reviewEncounter(input: DenialEncounterInput): DenialAssessment {
   const hasCritical = findings.some((f) => f.severity === "critical");
   return {
     profile: input.profile,
+    appliedPayer,
     findings,
     cdiQueries,
     riskScore,
