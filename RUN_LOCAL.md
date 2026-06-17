@@ -41,12 +41,19 @@ Drives, against the running server:
 The first three phases are key-free. The `ddx` step is skipped (non-fatal) if the
 instance has no `VOYAGE_API_KEY` / Anthropic key.
 
-## 3. Seed the corpus (cold-start, optional)
+## 3. Seed the corpus (cold-start)
 
-With Atlas up and a `VOYAGE_API_KEY` set, seed commercially-licensed cases so the
-sync-read channel returns matches (see `server/seed/README.md`). For DDXPlus:
-download the release, then feed rows through `server/seed/sources/ddxplusLoader.ts`
-and `server/seed/seedAtlas.ts`.
+**Quick demo seed (no dataset download, no keys):** 10 synthetic CC0 teaching cases —
+the loop has matchable content immediately (text-search grounding works even before a
+Voyage key; vector grounding kicks in once `VOYAGE_API_KEY` is set):
+
+```bash
+ATLAS_BASE_URL=http://localhost:5000 node --experimental-strip-types scripts/seed-demo.mjs
+```
+
+**Real corpora:** with a `VOYAGE_API_KEY` set, seed commercially-licensed cases (see
+`server/seed/README.md`). For DDXPlus: download the release, then feed rows through
+`server/seed/sources/ddxplusLoader.ts` and `server/seed/seedAtlas.ts`.
 
 ## Security flags (default OFF — opt-in hardening)
 
