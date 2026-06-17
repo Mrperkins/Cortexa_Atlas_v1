@@ -85,6 +85,14 @@ export async function runStartupMigrations() {
     await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS source_network varchar(50) DEFAULT 'cortexa'`);
     await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS platform_suggested_dx text`);
 
+    // Phase 2: point-of-care trajectory capture
+    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS trajectory_steps jsonb DEFAULT '[]'::jsonb`);
+    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS trajectory_text text`);
+    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS session_ref varchar(80)`);
+    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS origin varchar(20) DEFAULT 'literature'`);
+    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS license varchar(40) DEFAULT 'UNKNOWN'`);
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_session_ref ON cases(session_ref)`);
+
     await client.query(`CREATE INDEX IF NOT EXISTS idx_similarity_case_id ON similarity_index(case_id, combined_score DESC)`);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_similarity_similar_id ON similarity_index(similar_case_id)`);
 

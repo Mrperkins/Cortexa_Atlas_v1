@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  # Fast, dependency-free verification: offline proofs + syntax checks. Deterministic.
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Offline proofs (no deps/DB/network)
+        run: |
+          node --experimental-strip-types server/seed/verify.seed.ts
+          node --experimental-strip-types server/seed/sources/verify.ddxplusLoader.ts
+          node --experimental-strip-types server/seed/sources/verify.demoCases.ts
+          node --experimental-strip-types scripts/seed-demo.mjs --dry-run
+      - name: Syntax check edited server modules
+        run: |
+          for f in shared/schema.ts server/db.ts server/storage.ts server/embeddings.ts server/routes.ts; do
+            node --check --experimental-strip-types "$f"
+          done
+
+  # NOTE: a full `npm run check` (tsc) job is intentionally omitted — the repo builds
+  # with esbuild, and tsc currently has a pre-existing backlog (ES5 target / Set
+  # iteration, Case.labFlag, source null-vs-undefined). Re-add once that is green.
+  # Tracked in TODO.md.

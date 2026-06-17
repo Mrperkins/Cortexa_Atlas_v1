@@ -65,6 +65,7 @@ export async function computeCaseEmbeddings(): Promise<void> {
         COALESCE(cracked, '') || ' ' ||
         COALESCE(pearl, '') || ' ' ||
         COALESCE(treatment, '') || ' ' ||
+        COALESCE(trajectory_text, '') || ' ' ||
         array_to_string(
           ARRAY(SELECT t FROM jsonb_array_elements_text(COALESCE(tags, '[]'::jsonb)) AS t),
           ' '

@@ -10,7 +10,8 @@ import { generateCaseAlerts } from "./matching";
 import { sseClients, broadcastEvent } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
-import { embedText, getEmbeddingStatus } from "./embeddings";
+import { embedText, getEmbeddingStatus, computeCaseEmbeddings } from "./embeddings";
+import { isCommercialUseOk } from "./seed/license";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -353,6 +354,17 @@ const upload = multer({
   },
 });
 
+// Optional read auth: when ATLAS_REQUIRE_AUTH=true, gate read/outcome/ddx endpoints on
+// the federation key. Defaults OFF so existing callers keep working with no change.
+function requireReadAuth(req: any, res: any, next: any) {
+  if (process.env.ATLAS_REQUIRE_AUTH !== "true") return next();
+  const key = req.headers["x-cortexa-network-key"];
+  if (!process.env.FEDERATION_API_KEY || key !== process.env.FEDERATION_API_KEY) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  next();
+}
+
 export async function registerRoutes(server: Server, app: Express): Promise<void> {
   app.post("/api/uploads", upload.array("files", 20), (req, res) => {
     const files = req.files as Express.Multer.File[];
@@ -431,7 +443,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/cases/:id", async (req, res) => {
+  app.get("/api/cases/:id", requireReadAuth, async (req, res) => {
     const c = await storage.getCase(req.params.id);
     if (!c) return res.status(404).json({ message: "Case not found" });
     res.json(c);
@@ -578,10 +590,18 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/outcomes", async (req, res) => {
+  app.post("/api/outcomes", requireReadAuth, async (req, res) => {
     try {
       const data = outcomeSubmissionSchema.parse(req.body);
-      const updated = await storage.updateCase(data.caseId, {
+      // Resolve the case id from the pseudonymous session ref when backfilling a
+      // point-of-care trajectory (Co-Pilot never holds Atlas's generated id).
+      let caseId = data.caseId ?? null;
+      if (!caseId && data.sessionRef) {
+        const row = await db.execute(sql`SELECT id FROM cases WHERE session_ref = ${data.sessionRef} LIMIT 1`);
+        caseId = (row.rows[0] as any)?.id ?? null;
+      }
+      if (!caseId) return res.status(404).json({ message: "Case not found for caseId/sessionRef" });
+      const updated = await storage.updateCase(caseId, {
         resolved: true,
         dx: data.diagnosis,
         cracked: data.pivot,
@@ -591,12 +611,12 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       });
       if (!updated) return res.status(404).json({ message: "Case not found" });
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
-      storage.boostResolvedCaseSimilarity(data.caseId).catch(e => console.error("[similarity] boost error:", e));
+      storage.boostResolvedCaseSimilarity(caseId).catch(e => console.error("[similarity] boost error:", e));
 
       // Diagnostic accuracy: compare platform suggestion against confirmed diagnosis
       (async () => {
         try {
-          const caseRow = await db.execute(sql`SELECT platform_suggested_dx FROM cases WHERE id = ${data.caseId}`);
+          const caseRow = await db.execute(sql`SELECT platform_suggested_dx FROM cases WHERE id = ${caseId}`);
           const suggestedDx: string | null = (caseRow.rows[0] as any)?.platform_suggested_dx || null;
           if (suggestedDx && data.diagnosis) {
             const wa = new Set(suggestedDx.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3));
@@ -608,13 +628,13 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
             await db.execute(sql`
               UPDATE cases SET ontology = jsonb_set(
                 COALESCE(ontology, '{}'::jsonb), '{platformHit}', ${hit}::text::jsonb
-              ) WHERE id = ${data.caseId}
+              ) WHERE id = ${caseId}
             `);
           }
         } catch {}
       })();
 
-      broadcastEvent("case:resolved", { id: data.caseId });
+      broadcastEvent("case:resolved", { id: caseId });
       res.json(updated);
     } catch (e: any) {
       res.status(400).json({ message: e.message });
@@ -661,21 +681,29 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/ddx/generate", async (req, res) => {
+  app.post("/api/ddx/generate", requireReadAuth, async (req, res) => {
     try {
-      const { presentation } = req.body;
+      const { presentation, trajectory, mode } = req.body;
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
+      // Phase 3: trajectory-aware matching. When the caller passes the in-progress
+      // decision trajectory, fold it into the embedded text so matching favours cases
+      // whose management path resembles this one (not just the presentation).
+      const trajectorySteps: any[] = Array.isArray(trajectory) ? trajectory : [];
+      const trajectoryText = trajectorySteps
+        .map((s: any) => `T+${s.tOffsetMin ?? 0}m [${s.tool ?? ""}] ${s.action ?? ""}`)
+        .join("; ");
+      const embedInput = (mode === "trajectory" && trajectoryText) ? `${presentation}\n${trajectoryText}` : presentation;
 
-      let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
+      let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin?: string | null; outcome?: string | null; diagnosisTime?: string | null; trajectorySteps?: any[] }> = [];
       const [litContext] = await Promise.all([
         fetchLiteratureContext(presentation, 3).catch(() => ""),
         (async () => {
           try {
             const embStatus = getEmbeddingStatus();
             if (!embStatus.running && embStatus.done > 0) {
-              const vec = await embedText(presentation);
+              const vec = await embedText(embedInput);
               const vecStr = `[${vec.join(",")}]`;
               groundingCases = await storage.searchCasesByVector(vecStr, 6);
             }
@@ -748,6 +776,22 @@ Rules:
       } catch {
         parsed = JSON.parse(repairJson(reply));
       }
+      // Phase 3: surface similar resolved trajectories + their post-pivot next actions.
+      // For each matched real trajectory, nextActions = the steps that case took AFTER
+      // the point the current encounter has reached.
+      const queryLen = trajectorySteps.length;
+      parsed.similarTrajectories = groundingCases
+        .filter((c) => Array.isArray(c.trajectorySteps) && c.trajectorySteps.length > 0)
+        .slice(0, 5)
+        .map((c) => ({
+          caseId: c.id,
+          dx: c.dx,
+          cracked: c.cracked,
+          outcome: c.outcome ?? null,
+          daysToResolution: c.diagnosisTime ?? null,
+          nextActions: (c.trajectorySteps as any[]).slice(queryLen).map((s) => s.action).filter(Boolean).slice(0, 6),
+        }));
+
       res.json(parsed);
     } catch (e: any) {
       console.error("DDx generate error:", e);
@@ -1093,10 +1137,19 @@ Return ONLY this JSON structure (no markdown):
       if (!Array.isArray(cases) || !cases.length) return res.status(400).json({ message: "cases array required" });
       if (cases.length > 50) return res.status(400).json({ message: "Maximum 50 cases per import batch" });
 
+      // License admission: when ATLAS_STRICT_LICENSE=true, only commercially-usable
+      // licensed cases enter the corpus. Defaults OFF so existing imports are unaffected;
+      // every case still records its declared license for provenance.
+      const strictLicense = process.env.ATLAS_STRICT_LICENSE === "true";
       const imported: string[] = [];
+      let rejectedLicense = 0;
       for (const c of cases) {
         const existing = await storage.getCase(c.id);
         if (existing) continue;
+        if (strictLicense && !isCommercialUseOk(c.license)) {
+          rejectedLicense++;
+          continue;
+        }
 
         const newCase: Case = {
           id: c.id || `SY-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -1131,6 +1184,7 @@ Return ONLY this JSON structure (no markdown):
           sourceAuthors: c.sourceAuthors || c.authors || null,
           sourceJournal: c.sourceJournal || c.journal || null,
           sourcePubDate: c.sourcePubDate || c.pubDate || null,
+          license: c.license || "UNKNOWN",
         };
         await storage.addCase(newCase);
         imported.push(newCase.id);
@@ -1160,7 +1214,7 @@ Return ONLY this JSON structure (no markdown):
       const allStudies = await storage.getCaseStudies();
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       broadcastEvent("case:new", { count: imported.length });
-      res.json({ imported, count: imported.length, totalCases, totalStudies: allStudies.length });
+      res.json({ imported, count: imported.length, rejectedLicense, totalCases, totalStudies: allStudies.length });
 
       if (imported.length > 0 && !ontologyEnrichmentRunning) {
         (async () => {
@@ -1625,18 +1679,32 @@ CRITICAL RULES:
       let imported = 0;
       for (const c of incomingCases.slice(0, 50)) {
         if (!c.id || !c.symptoms) continue;
-        // Deduplicate by PMID or case ID
-        if (c.pmid) {
+        const sessionRef = c.session_ref ?? c.sessionRef ?? null;
+        // Deduplicate by session_ref (point-of-care), then PMID, then case ID
+        if (sessionRef) {
+          const existing = await db.execute(sql`SELECT id FROM cases WHERE session_ref = ${sessionRef} LIMIT 1`);
+          if ((existing.rows as any[]).length > 0) continue;
+        } else if (c.pmid) {
           const existing = await db.execute(sql`SELECT id FROM cases WHERE pmid = ${c.pmid} LIMIT 1`);
           if ((existing.rows as any[]).length > 0) continue;
         } else {
           const existing = await db.execute(sql`SELECT id FROM cases WHERE id = ${c.id} LIMIT 1`);
           if ((existing.rows as any[]).length > 0) continue;
         }
-        const caseToAdd = { ...c, sourceNetwork: networkName };
+        const caseToAdd = {
+          ...c,
+          sourceNetwork: networkName,
+          trajectorySteps: c.trajectory_steps ?? c.trajectorySteps ?? [],
+          trajectoryText: c.trajectory_text ?? c.trajectoryText ?? null,
+          sessionRef,
+          origin: c.origin ?? (sessionRef ? "point_of_care" : "literature"),
+        };
         await storage.addCase(caseToAdd);
         imported++;
       }
+
+      // Make freshly-pushed point-of-care cases searchable (lazy embed job is idempotent).
+      if (imported > 0) computeCaseEmbeddings().catch((e: any) => console.error("[embeddings] push trigger:", e?.message));
 
       broadcastEvent("stats:update");
       res.json({ imported, total: incomingCases.length });
@@ -1654,12 +1722,16 @@ CRITICAL RULES:
       const page = parseInt(req.query.page as string) || 1;
       const limit = Math.min(parseInt(req.query.limit as string) || 100, 500);
       const offset = (page - 1) * limit;
+      // Federate resolved cortexa cases AND resolved point-of-care trajectories.
+      // De-identified trajectory_text/steps cross the boundary; session_ref (the
+      // pseudonymous key) is deliberately NOT exported so it never federates.
       const rows = await db.execute(sql`
         SELECT id, flag, loc, country, symptoms, tags, resolved, dx, cracked,
                presentation, pearl, treatment, outcome, source, pmid, source_url,
-               source_authors, source_journal, source_pub_date, ontology
+               source_authors, source_journal, source_pub_date, ontology,
+               origin, trajectory_text, trajectory_steps
         FROM cases
-        WHERE source_network = 'cortexa' AND resolved = true
+        WHERE (source_network = 'cortexa' OR origin = 'point_of_care') AND resolved = true
         ORDER BY id DESC
         LIMIT ${limit} OFFSET ${offset}
       `);

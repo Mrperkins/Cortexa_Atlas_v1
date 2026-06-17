@@ -1,0 +1,44 @@
+# Local Atlas stack for live-validation of the Co-Pilot <-> Atlas loop.
+#   docker compose up --build
+# Then exercise the loop:  node scripts/e2e-smoke.mjs
+#
+# Postgres uses the pgvector image so the vector(1024) column + HNSW index work.
+# The Atlas server runs its idempotent migrations on boot (ALTER ... IF NOT EXISTS).
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: cortexa
+      POSTGRES_PASSWORD: cortexa
+      POSTGRES_DB: atlas
+    ports:
+      - "5432:5432"
+    volumes:
+      - atlas_pgdata:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cortexa -d atlas"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  atlas:
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      DATABASE_URL: postgres://cortexa:cortexa@db:5432/atlas
+      FEDERATION_API_KEY: ${FEDERATION_API_KEY:-dev-federation-key}
+      # Optional — only the /api/ddx/generate LLM+embedding path needs these.
+      # The push / outcome / export loop works without them.
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
+      AI_INTEGRATIONS_ANTHROPIC_API_KEY: ${AI_INTEGRATIONS_ANTHROPIC_API_KEY:-}
+      AI_INTEGRATIONS_ANTHROPIC_BASE_URL: ${AI_INTEGRATIONS_ANTHROPIC_BASE_URL:-}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  atlas_pgdata:
