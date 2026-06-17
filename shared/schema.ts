@@ -91,6 +91,7 @@ export const casesTable = pgTable("cases", {
   trajectoryText: text("trajectory_text"),
   sessionRef: varchar("session_ref", { length: 80 }),
   origin: varchar("origin", { length: 20 }).default("literature"),
+  license: varchar("license", { length: 40 }).default("UNKNOWN"),
 });
 
 export const alertsTable = pgTable("alerts", {
@@ -236,6 +237,7 @@ export interface Case {
   trajectoryText?: string | null;
   sessionRef?: string | null;
   origin?: string | null;
+  license?: string | null;
 }
 
 export interface Alert {

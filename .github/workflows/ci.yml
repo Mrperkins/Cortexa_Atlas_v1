@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  # Fast, dependency-free verification: offline proofs + syntax checks. Deterministic.
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Offline proofs (no deps/DB/network)
+        run: |
+          node --experimental-strip-types server/seed/verify.seed.ts
+          node --experimental-strip-types server/seed/sources/verify.ddxplusLoader.ts
+      - name: Syntax check edited server modules
+        run: |
+          for f in shared/schema.ts server/db.ts server/storage.ts server/embeddings.ts server/routes.ts; do
+            node --check --experimental-strip-types "$f"
+          done
+
+  # Full typecheck. Informational for now (pre-existing strictness may surface);
+  # promote to required once green.
+  typecheck:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check

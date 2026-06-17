@@ -84,6 +84,7 @@ check("import id is deterministic + namespaced", imp.id === seedCaseId(DDXPLUS_S
 check("import id stable across runs", imp.id === "SEED-DDXPLUS-R7");
 check("symptoms flattened to string", typeof imp.symptoms === "string" && imp.symptoms.includes("fever"));
 check("synthetic case sets no pivot (no misleading CaseStudy)", imp.pivot === undefined);
+check("carries source license for provenance/admission", imp.license === "CC-BY-4.0");
 check("provenance carries CC-BY attribution", imp.sourceAuthors === DDXPLUS_SOURCE.attribution);
 check("resolved defaults true", imp.resolved === true);
 

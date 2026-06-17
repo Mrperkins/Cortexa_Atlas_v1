@@ -11,6 +11,7 @@ import { sseClients, broadcastEvent } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
 import { embedText, getEmbeddingStatus, computeCaseEmbeddings } from "./embeddings";
+import { isCommercialUseOk } from "./seed/license";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -353,6 +354,17 @@ const upload = multer({
   },
 });
 
+// Optional read auth: when ATLAS_REQUIRE_AUTH=true, gate read/outcome/ddx endpoints on
+// the federation key. Defaults OFF so existing callers keep working with no change.
+function requireReadAuth(req: any, res: any, next: any) {
+  if (process.env.ATLAS_REQUIRE_AUTH !== "true") return next();
+  const key = req.headers["x-cortexa-network-key"];
+  if (!process.env.FEDERATION_API_KEY || key !== process.env.FEDERATION_API_KEY) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  next();
+}
+
 export async function registerRoutes(server: Server, app: Express): Promise<void> {
   app.post("/api/uploads", upload.array("files", 20), (req, res) => {
     const files = req.files as Express.Multer.File[];
@@ -431,7 +443,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/cases/:id", async (req, res) => {
+  app.get("/api/cases/:id", requireReadAuth, async (req, res) => {
     const c = await storage.getCase(req.params.id);
     if (!c) return res.status(404).json({ message: "Case not found" });
     res.json(c);
@@ -578,7 +590,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/outcomes", async (req, res) => {
+  app.post("/api/outcomes", requireReadAuth, async (req, res) => {
     try {
       const data = outcomeSubmissionSchema.parse(req.body);
       // Resolve the case id from the pseudonymous session ref when backfilling a
@@ -669,7 +681,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/ddx/generate", async (req, res) => {
+  app.post("/api/ddx/generate", requireReadAuth, async (req, res) => {
     try {
       const { presentation, trajectory, mode } = req.body;
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
@@ -1125,10 +1137,19 @@ Return ONLY this JSON structure (no markdown):
       if (!Array.isArray(cases) || !cases.length) return res.status(400).json({ message: "cases array required" });
       if (cases.length > 50) return res.status(400).json({ message: "Maximum 50 cases per import batch" });
 
+      // License admission: when ATLAS_STRICT_LICENSE=true, only commercially-usable
+      // licensed cases enter the corpus. Defaults OFF so existing imports are unaffected;
+      // every case still records its declared license for provenance.
+      const strictLicense = process.env.ATLAS_STRICT_LICENSE === "true";
       const imported: string[] = [];
+      let rejectedLicense = 0;
       for (const c of cases) {
         const existing = await storage.getCase(c.id);
         if (existing) continue;
+        if (strictLicense && !isCommercialUseOk(c.license)) {
+          rejectedLicense++;
+          continue;
+        }
 
         const newCase: Case = {
           id: c.id || `SY-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -1163,6 +1184,7 @@ Return ONLY this JSON structure (no markdown):
           sourceAuthors: c.sourceAuthors || c.authors || null,
           sourceJournal: c.sourceJournal || c.journal || null,
           sourcePubDate: c.sourcePubDate || c.pubDate || null,
+          license: c.license || "UNKNOWN",
         };
         await storage.addCase(newCase);
         imported.push(newCase.id);
@@ -1192,7 +1214,7 @@ Return ONLY this JSON structure (no markdown):
       const allStudies = await storage.getCaseStudies();
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       broadcastEvent("case:new", { count: imported.length });
-      res.json({ imported, count: imported.length, totalCases, totalStudies: allStudies.length });
+      res.json({ imported, count: imported.length, rejectedLicense, totalCases, totalStudies: allStudies.length });
 
       if (imported.length > 0 && !ontologyEnrichmentRunning) {
         (async () => {

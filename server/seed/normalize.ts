@@ -45,6 +45,7 @@ export function normalizeCase(source: SeedSource, c: SeedCase): ImportCase {
     outcome: c.outcome ?? null,
     // Only set pivot for resolved cases so the endpoint mints a CaseStudy.
     pivot: resolved ? c.cracked ?? undefined : undefined,
+    license: source.license,
     source: source.name,
     pmid: c.pmid ?? null,
     sourceUrl: c.sourceUrl ?? source.sourceUrl ?? null,

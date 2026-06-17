@@ -750,6 +750,7 @@ export class DatabaseStorage implements IStorage {
       trajectoryText: c.trajectoryText ?? null,
       sessionRef: c.sessionRef ?? null,
       origin: c.origin ?? "literature",
+      license: c.license ?? "UNKNOWN",
     }).onConflictDoNothing();
     return c;
   }

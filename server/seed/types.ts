@@ -67,6 +67,7 @@ export interface ImportCase {
   pivot?: string;
   specialty?: string;
   title?: string;
+  license?: string; // provenance — admitted by Atlas under ATLAS_STRICT_LICENSE
   source: string;
   pmid: string | null;
   sourceUrl: string | null;

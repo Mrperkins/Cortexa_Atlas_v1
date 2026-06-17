@@ -48,6 +48,14 @@ sync-read channel returns matches (see `server/seed/README.md`). For DDXPlus:
 download the release, then feed rows through `server/seed/sources/ddxplusLoader.ts`
 and `server/seed/seedAtlas.ts`.
 
+## Security flags (default OFF — opt-in hardening)
+
+- `ATLAS_REQUIRE_AUTH=true` — require the federation key (`x-cortexa-network-key`) on
+  the read/outcome/ddx endpoints (`/api/cases/:id`, `/api/outcomes`, `/api/ddx/generate`).
+- `ATLAS_STRICT_LICENSE=true` — `/api/sourcer/import` admits only cases whose declared
+  `license` is commercially usable (CC0/CC-BY/CC-BY-SA/US-PD/HPO); others are rejected
+  and counted in the response. Every admitted case records its `license` regardless.
+
 ## Notes
 
 - Without Docker you can run `npm install && npm run dev` against any Postgres with
