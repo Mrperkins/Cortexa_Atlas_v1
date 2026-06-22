@@ -113,9 +113,29 @@ keep behavior the landing page promises; migrate, don't silently drop, existing 
 and keep the test suite green (write tests for rewritten code). Prefer reusing existing
 services/patterns over new dependencies; justify any new runtime dependency in the commit.
 
-## CODE DOCUMENTATION STANDARD (write for a human technical co-founder)
+## FDA CLEARANCE POSTURE & TRACEABILITY (read before coding)
+The product is pursuing **FDA clearance** (510(k)/De Novo) as Software as a Medical
+Device — a higher bar than the CDS-exemption fast-path. This makes the code an auditable
+design artifact under **21 CFR 820.30, IEC 62304, ISO 14971, 21 CFR Part 11**. Two
+binding consequences for you:
+1. **Follow `docs/CODE_STANDARD.md` as the engineering law of record** (it governs both
+   repos). It is not optional.
+2. **Maintain traceability continuously.** Every safety-relevant change ties code →
+   requirement → risk → test via greppable tags: `@implements REQ-… / @mitigates RISK-… /
+   @verifiedBy TEST-…`. The requirement scheme + seeded safety requirements are in
+   `docs/regulatory/SOFTWARE_REQUIREMENTS_SPECIFICATION.md`; hazards in
+   `docs/regulatory/RISK_MANAGEMENT_FILE.md`; the trace in
+   `docs/regulatory/TRACEABILITY_MATRIX.md`. **A `REQ-` with no verifying `TEST-` is a
+   release blocker.** Add new `REQ-`/`RISK-`/`TEST-` IDs as you implement, and keep the
+   Design History File (`docs/regulatory/`) current — populate it *during* the work, never
+   retrofit it. Build the trace generator (`scripts/build-traceability.mjs`) early.
+Treat the regulatory docs in `docs/regulatory/` as living deliverables you own alongside
+the code.
+
+## CODE DOCUMENTATION STANDARD (write for a human technical co-founder + an FDA auditor)
 All code you write or rewrite must be **thoroughly commented so a human software
-engineer or non-author technical co-founder can read and fully understand it.** Specifically:
+engineer or non-author technical co-founder can read and fully understand it** — and so a
+regulatory auditor can trace intent. Follow `docs/CODE_STANDARD.md` §3. Specifically:
 - A header comment on each file/module: what it does, where it sits in the architecture,
   and its key inputs/outputs.
 - Comments that explain **why**, not just what — the clinical or architectural reasoning,
@@ -277,11 +297,16 @@ codebase + these artifacts — not prose suggestions.
 - [ ] Run/approve a retrospective clinical validation (chart review); stop quoting internal
       accuracy metrics as if peer-reviewed until then.
 
-### B. Regulatory (FDA SaMD)
-- [ ] Engage health-tech regulatory counsel; obtain a written CDS-exemption (Cures Act
-      §3060) determination, or commit to De Novo/510(k).
-- [ ] Request the FDA Pre-Submission meeting.
-- [ ] Commission a formal FMEA + IEC 62304 lifecycle docs.
+### B. Regulatory (FDA clearance — 510(k)/De Novo)
+- [ ] Engage health-tech regulatory counsel; confirm the clearance pathway and predicate
+      (510(k)) vs De Novo determination. (Note any CDS-exemption argument as a fallback,
+      but plan for clearance.)
+- [ ] Request the FDA Pre-Submission (Pre-Sub) meeting.
+- [ ] Decide on a Quality Management System (ISO 13485) and own the Design History File
+      (`docs/regulatory/`) — sign off the SRS, Risk Management File residual-risk and
+      benefit-risk conclusions (these are your sign-offs, not the agent's).
+- [ ] Commission the formal FMEA + human-factors/usability validation (IEC 62366-1) +
+      the clinical validation study.
 
 ### C. Privacy / HIPAA / data
 - [ ] Formal de-identification review (Safe Harbor or Expert Determination) before any
