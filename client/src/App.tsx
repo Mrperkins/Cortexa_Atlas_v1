@@ -20,6 +20,7 @@ import Profile from "@/pages/profile";
 import CaseSourcer from "@/pages/case-sourcer";
 import DDxPage from "@/pages/ddx";
 import NotFound from "@/pages/not-found";
+import DemoPage from "@/pages/demo";
 
 function BottomNav() {
   const [location, navigate] = useLocation();
@@ -213,6 +214,7 @@ function FullWidthWithNav({ children }: { children: React.ReactNode }) {
 
 function App() {
   const [location] = useLocation();
+  const isDemo = location.startsWith("/demo");
   const isSourcer = location.startsWith("/sourcer");
   const isDdx = location.startsWith("/ddx");
   const isFeed = location.startsWith("/feed");
@@ -223,7 +225,11 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        {isSourcer ? (
+        {isDemo ? (
+          <Switch>
+            <Route path="/demo" component={DemoPage} />
+          </Switch>
+        ) : isSourcer ? (
           <Switch>
             <Route path="/sourcer" component={CaseSourcer} />
           </Switch>
