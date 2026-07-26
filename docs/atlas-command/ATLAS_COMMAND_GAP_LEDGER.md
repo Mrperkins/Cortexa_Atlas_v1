@@ -1,0 +1,311 @@
+# Atlas Command Gap Ledger
+
+**Repository baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
+**Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
+
+## 1. Ledger rules
+
+Status values:
+
+- `PRESERVE` — capability exists and needs a compatibility/parity guard.
+- `PARTIAL` — useful implementation exists but does not meet the target contract.
+- `NOT_STARTED` — no credible implementation found at the baseline.
+- `IN_PROGRESS` — implementation exists on the active wave branch but is not merged.
+- `BLOCKED_OWNER` — requires a legal, clinical, infrastructure, licensing, or product decision.
+- `VERIFIED` — implementation and required evidence are merged and rechecked.
+- `DEFERRED` — explicitly moved with a documented reason; never means silently omitted.
+
+Ledger update rules:
+
+1. Update status and evidence in the same PR as the implementation.
+2. `VERIFIED` requires tests/evaluation, not code presence alone.
+3. Preserve baseline paths/functions in evidence until their migration is complete.
+4. Add newly discovered gaps rather than expanding an existing row until it becomes untestable.
+5. Do not close a row by relabeling or hiding the unsafe behavior.
+
+## 2. Current preservation inventory
+
+| ID | Capability to preserve | Baseline evidence | Required migration/parity guard |
+|---|---|---|---|
+| PRES-001 | Case archive and pagination | `client/src/pages/archive.tsx`; `GET /api/cases`; `getCasesPaginated` | Legacy route contract test plus canonical Case projection |
+| PRES-002 | Case detail/submission | `case-detail.tsx`, `case-submission.tsx`; `GET/POST /api/cases` | Adapter from legacy Case DTO to canonical Case/Patient/Encounter objects |
+| PRES-003 | DDx generation/refinement/stream | `ddx.tsx`; `/api/ddx/generate`, `/refine`, `/stream` | Safety/provenance envelope; legacy response compatibility tests |
+| PRES-004 | Specialist panel | `/api/ddx/panel-review`; DDx panel UI | Structured contribution/huddle adapter with independent-opinion behavior retained |
+| PRES-005 | Similar-case retrieval | `similarity_index`, pgvector/HNSW, text search, `/similar` | Tenant/environment-scoped vector/text retrieval and quality evaluation |
+| PRES-006 | Literature sourcing | `case-sourcer.tsx`; sourcer search/extract/import endpoints | Metadata-only path; license/provenance/review enforcement |
+| PRES-007 | Ontology enrichment | `CaseOntology`; ontology routes/stats | Migrate into normalized concepts/assertions without losing original JSON |
+| PRES-008 | Consult rooms | `consult-room.tsx`; `/api/consult/message` | Authenticated investigation contribution/huddle projection |
+| PRES-009 | Outcome loop | `outcome-loop.tsx`; `/api/outcomes` | OutcomeConfirmation event, certainty/evidence, and cold-case reanalysis |
+| PRES-010 | Case studies | `case-study-library.tsx`; `case_studies` | KnowledgeRecord/TeachingRecord projection and license/permission state |
+| PRES-011 | Alerts and notifications | `alerts`; `notifications.tsx`; SSE/CDC | Generalized Signal/Subscription notifications with legacy adapter |
+| PRES-012 | Profiles/leaderboards | `specialists`; `profile.tsx`; `leaderboard.tsx` | Verified identity/expertise evidence; prevent popularity-as-competence |
+| PRES-013 | Current map/surveillance UI | `outbreaks.tsx`; `/api/outbreaks`; `/api/cases/map` | Truth-corrected Signal/Command Map replacement; no unsupported metrics |
+| PRES-014 | Copilot trajectory loop | `trajectory_steps`, `session_ref`, `/api/federate/*` | Preserve no-op degradation, pseudonymization, tenancy, consent, idempotency |
+| PRES-015 | Denial-prevention engine | `shared/denial.ts`; `server/denial/*`; `/api/denial/*` | Preserve pure engine; govern payer data, persistence, auth, outcomes, UI |
+| PRES-016 | Synthetic seed/local smoke | `server/seed`; `seed-demo.mjs`; `e2e-smoke.mjs` | Environment isolation and production hard-disable |
+| PRES-017 | Multi-instance real-time updates | `server/sse.ts`; PostgreSQL `LISTEN/NOTIFY` triggers | Authenticated tenant/environment channels with replay/gap handling |
+
+## 3. P0 — Truth, privacy, security, and assurance
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| TRUTH-001 | No `data_environment` on current tables/objects in `shared/schema.ts` | Environment on every canonical object/event/audit/export/evaluation; hard-isolation tests | 1 | NOT_STARTED |
+| TRUTH-002 | `outbreaks.tsx` falls back to `OUTBREAK_ALERTS` when API is empty | Production returns honest empty state; demo banner and hard-separated demo store | 1 | NOT_STARTED |
+| TRUTH-003 | Seed alerts in `outbreak-data.ts` contain dated 2025 events presented as alerts | Seed records labeled synthetic at record and screen level; excluded from production/export/federation/evaluation | 1 | NOT_STARTED |
+| TRUTH-004 | `getOutbreakClusters()` treats archive tag counts as outbreaks | Legacy outbreak endpoint disabled/compatibility-labeled; generalized Signal model used | 1 | NOT_STARTED |
+| TRUTH-005 | `getOutbreakClusters()` invents current date, coordinates, severity, novelty, and deaths | No unsupported field emitted; explicit missingness; regression tests for every prohibited fabrication | 1 | NOT_STARTED |
+| TRUTH-006 | Country cluster deaths use `floor(unresolved * .15)`; tag deaths use `floor(cases * .02)` | Formulas removed; verified mortality source required | 1 | NOT_STARTED |
+| TRUTH-007 | “Outbreak Intelligence” and live-count copy overstate derived case clusters | All product copy matches recorded source/method/review state | 1 | NOT_STARTED |
+| TRUTH-008 | Source screen says feeds are connected and “pull now” from constants | ConnectorHealth-backed status only; unconfigured sources displayed honestly | 1 | NOT_STARTED |
+| TRUTH-009 | Static literature/outbreak study items can appear current | Knowledge records carry source/retrieved time/license/review/environment; static demo clearly labeled | 1 | NOT_STARTED |
+| PRIV-001 | Multer `diskStorage` writes upload to `uploads/` before any de-identification | Quarantine-first streamed workflow with isolated access | 1 | NOT_STARTED |
+| PRIV-002 | Upload validation trusts client MIME/extension and allows octet-stream | Signature/container validation, sandboxed extraction, fail-closed policy | 1 | NOT_STARTED |
+| PRIV-003 | No malware/active-content scan | Tested scanning service/adapter with quarantine state transitions | 1 | NOT_STARTED |
+| PRIV-004 | No media-specific PHI extraction/redaction | Document/image/DICOM/waveform policies and detectors with synthetic leak tests | 1 | NOT_STARTED |
+| PRIV-005 | Uploaded original is served by filename from local disk | Identified bytes never exposed by generic route; authorized derivative access only | 1 | NOT_STARTED |
+| PRIV-006 | No redaction preview/human publication approval | Review artifact and approval event required before network visibility | 1 | NOT_STARTED |
+| PRIV-007 | No original/quarantine retention/deletion evidence | Policy-driven deletion job, result event, audit, recovery/error tests | 1 | NOT_STARTED |
+| PRIV-008 | Logs include raw paths/errors and lack PHI-safe structured policy | Redaction-safe structured logger and log leak tests | 1 | NOT_STARTED |
+| PRIV-009 | Existing Copilot de-id remains heuristic per `INTEGRATION_TODO.md` | Formal Safe Harbor/Expert Determination decision and evaluated boundary | 1 | BLOCKED_OWNER |
+| PRIV-010 | External model/embedding PHI terms and BAAs undecided | Approved vendor/self-host path, DPA/BAA, allowed-field contract | 1 | BLOCKED_OWNER |
+| AUTH-001 | `ATLAS_REQUIRE_AUTH` defaults off | Production fail-closed auth; startup refuses unsafe production config | 1 | NOT_STARTED |
+| AUTH-002 | Shared federation key is used as optional human/read guard | Human OIDC/session auth and separate service identities | 1 | NOT_STARTED |
+| AUTH-003 | Most routes, SSE, uploads, cases, alerts, sourcer, ontology, and federation are unguarded | Route inventory has authenticated policy and negative tests | 1 | NOT_STARTED |
+| AUTH-004 | No Organization/Tenant/User/Role/Policy objects | Canonical identity/tenant schema and trusted request context | 1 | NOT_STARTED |
+| AUTH-005 | No row/query/vector/cache tenant isolation | Database constraints/RLS or equivalent plus cross-tenant tests | 1 | NOT_STARTED |
+| AUTH-006 | No ABAC purpose-of-use or resource-scope enforcement | Versioned policy decisions for patient/facility/investigation/region/source | 1 | NOT_STARTED |
+| AUTH-007 | No consent/data-use enforcement | Consent grants/directives evaluated at read, action, export, training | 1 | NOT_STARTED |
+| AUTH-008 | No break-glass workflow | Justification, time box, notification, audit, post-review, tests | 1 | NOT_STARTED |
+| AUTH-009 | No credential rotation/revocation/session lifecycle | Expiring/revocable keys/tokens and rotation runbook/tests | 1 | NOT_STARTED |
+| AUTH-010 | No rate limits/abuse controls | Actor/tenant/IP/route budgets, backoff, observability, load tests | 1 | NOT_STARTED |
+| AUTH-011 | No suspicious-access detection | Alert rules for enumeration, unusual volume, cross-scope attempts | 1 | NOT_STARTED |
+| AUDIT-001 | No first-class immutable clinical/security audit store | Append-only audit events with integrity and retention policy | 1 | NOT_STARTED |
+| AUDIT-002 | SSE/CDC payloads lack tenant/environment context and authorization | Scoped channels, authorization, sequence/replay, disconnect tests | 1 | NOT_STARTED |
+| LIT-001 | Sourcer prompt explicitly says infer from title when abstract absent | Insufficient content creates `metadata_only`; patient matching excluded | 1 | NOT_STARTED |
+| LIT-002 | Client explicitly logs “will infer from title” | UI blocks clinical extraction or routes to metadata-only review | 1 | NOT_STARTED |
+| LIT-003 | Extraction provenance/review/license is incomplete at assertion level | Source snapshot, extraction method/version, reviewer, permitted uses | 1 | NOT_STARTED |
+| LIT-004 | Retraction/correction handling absent | Source retraction/correction events and downstream invalidation | 3 | NOT_STARTED |
+| ENG-001 | CI intentionally omits full `npm run check` | Typecheck backlog fixed; typecheck required on PR/main | 1 | PARTIAL |
+| ENG-002 | Package scripts have no unit/integration/e2e test entry points | Layered test scripts and required CI matrix | 1 | NOT_STARTED |
+| ENG-003 | Existing offline proofs cover only seed/denial slices | Preserve proofs and add full application test coverage | 1 | PARTIAL |
+| ENG-004 | No PostgreSQL/pgvector integration CI | Ephemeral Postgres+pgvector job with migrations and API tests | 1 | NOT_STARTED |
+| ENG-005 | PostGIS not installed or tested | PostGIS extension/migrations/spatial integration tests | 1 | NOT_STARTED |
+| ENG-006 | No browser accessibility/security/multi-tenant/load/DR suites | Required suites defined in master directive and running in CI/release | 1–3 | NOT_STARTED |
+| ENG-007 | Startup migrations catch errors and continue after logging | Migration failure fails startup; versioned migration history and checksums | 1 | NOT_STARTED |
+| ENG-008 | Inline migration can drop embedding column on dimension mismatch | Non-destructive versioned migration/backfill/swap/rollback | 1 | NOT_STARTED |
+| ENG-009 | No secrets scanning or explicit secret lifecycle | CI secret/dependency scans, secret manager contract, rotation runbook | 1 | NOT_STARTED |
+| ENG-010 | Route request logs have no PHI/privacy classification | Safe structured logging and test fixture proving no payload/identifier leakage | 1 | NOT_STARTED |
+| OPS-001 | No production readiness/config validation | Environment schema; production startup hard-stops on unsafe settings | 1 | NOT_STARTED |
+| OPS-002 | No backup/restore/disaster recovery evidence | RPO/RTO, encrypted backups, restore drills, replay verification | 3 | NOT_STARTED |
+| OPS-003 | No SLOs/health/readiness for domains/connectors/projections | Health/readiness, metrics, alerts, runbooks, synthetic probes | 1–3 | NOT_STARTED |
+
+## 4. Canonical ontology and event foundation
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| ONT-001 | Schema centers on eight tables; clinical truth is primarily `cases` + JSON | First-class target objects from ontology spec exist with tenant/environment/provenance | 1 | NOT_STARTED |
+| ONT-002 | No Patient object | Patient identity boundary, pseudonym/linkage policy, consent, authorized projection | 1 | NOT_STARTED |
+| ONT-003 | No Encounter object | Encounter type/status/times/facility/source relationships | 1 | NOT_STARTED |
+| ONT-004 | No typed Observation/Lab/Exam/Symptom objects | Source-preserving typed observations with units, code, quality, time | 1 | NOT_STARTED |
+| ONT-005 | Diagnosis is `dx` plus ontology JSON; excluded/entered-error semantics weak | DiagnosisAssertion with state, certainty, evidence, author, corrections | 1 | NOT_STARTED |
+| ONT-006 | Disease categories/tags are strings | Versioned DiseaseConcept registry with hierarchy/synonyms/codes | 1 | NOT_STARTED |
+| ONT-007 | No Organization/Facility/Location objects | First-class network/geospatial entities and precision | 1 | NOT_STARTED |
+| ONT-008 | No DataSource/Connector/License/PermittedUse model | Source and connector governance objects with health records | 1 | NOT_STARTED |
+| ONT-009 | No Signal/Cluster/Investigation/Action first-class records | Objects and state machines implemented per ontology | 1–2 | NOT_STARTED |
+| ONT-010 | Specialist row lacks identity/license/evidence model | Clinician + Credential + ExpertiseEvidence + Availability | 1–2 | NOT_STARTED |
+| ONT-011 | No Consent/DataUseGrant object | Consent/purpose/legal-basis model and policy hooks | 1 | NOT_STARTED |
+| ONT-012 | No generic relationship/evidence assertion model | Typed relationships with provenance, validity, and correction | 1 | NOT_STARTED |
+| ONT-013 | No common data-quality/missingness vocabulary | Enums and validators from ontology spec | 1 | NOT_STARTED |
+| ONT-014 | No field/assertion-level provenance | Provenance references on every imported/derived assertion | 1 | NOT_STARTED |
+| ONT-015 | No normalized event envelope/store | Append-only event store with idempotency/version/correlation | 1 | NOT_STARTED |
+| ONT-016 | Current state mutates Case rows directly | Projectors/reducers create reproducible read models | 1 | NOT_STARTED |
+| ONT-017 | Correction/retraction uses ordinary update semantics | Supersede/retract/entered-error/correction events; original retained | 1 | NOT_STARTED |
+| ONT-018 | Time semantics are strings/inconsistent | Occurred/observed/recorded/imported/effective/corrected time model | 1 | NOT_STARTED |
+| ONT-019 | No terminology mapping record | Original/normalized values, map version, confidence, reviewer | 1 | NOT_STARTED |
+| ONT-020 | No unit normalization semantics | UCUM canonical values, original units, conversion/version/validation | 1 | NOT_STARTED |
+| ONT-021 | No replay/migration parity harness | Replay determinism, projector versioning, legacy parity reports | 1 | NOT_STARTED |
+| ONT-022 | Legacy clients depend on current Case DTO/routes | Versioned compatibility API/projections and deprecation telemetry | 1 | NOT_STARTED |
+
+## 5. Disease and Signal Explorer
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| FILT-001 | Archive supports text, region, open/resolved | Shared query language/API powers archive and canonical stores | 1–2 | NOT_STARTED |
+| FILT-002 | Outbreak page uses region/class/severity/search hard-coded arrays | Explorer uses concepts/facets from registries | 2 | NOT_STARTED |
+| FILT-003 | Disease classes limited to viral/bacterial/parasitic/prion/rare/unknown | Full disease hierarchy seeded/versioned per filter spec | 1 | NOT_STARTED |
+| FILT-004 | No symptom/phenotype concept search | Normalized phenotype search preserving original wording | 1–2 | NOT_STARTED |
+| FILT-005 | No diagnosis-state facet beyond resolved/open | Full assertion-state filter and explicit excluded/entered-error separation | 1–2 | NOT_STARTED |
+| FILT-006 | No signal-mode facets | Modes from burden through specialist availability | 2 | NOT_STARTED |
+| FILT-007 | Population filters absent | Authorized age/sex/pregnancy/comorbidity/exposure/etc. facets | 2 | NOT_STARTED |
+| FILT-008 | Geography/time comparisons/custom polygons absent | PostGIS boundaries, periods, prior/seasonal comparison | 2 | NOT_STARTED |
+| FILT-009 | Data-quality/provenance/source filters absent | Full data-quality facet set and source independence | 2 | NOT_STARTED |
+| FILT-010 | No readable query summary | Deterministic natural-language query rendering and API preview | 2 | NOT_STARTED |
+| FILT-011 | No saved views/pins/sharing/cohort comparison | Governed saved query objects and comparison UX | 2 | NOT_STARTED |
+| FILT-012 | No subscriptions from filter query | Subscription conditions reuse identical query semantics | 2 | NOT_STARTED |
+| FILT-013 | No privacy-budget/differencing protection | Query planner enforces minimum cells, scope, and anti-differencing | 2 | NOT_STARTED |
+| FILT-014 | No query versioning/reproducibility | Versioned normalized query, terminology snapshot, as-of time, hash | 2 | NOT_STARTED |
+
+## 6. Command, map, investigations, actions, and notifications
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| CMD-001 | App has mixed routing and a 480px shell for many views | One role-aware responsive Command shell; mobile case views preserved | 2 | NOT_STARTED |
+| CMD-002 | Primary navigation does not match Command domains | Nine-domain navigation with authorization-driven visibility | 2 | NOT_STARTED |
+| CMD-003 | No command queue | Prioritized, explainable queues for signals/patients/cases/tasks/data quality | 2 | NOT_STARTED |
+| CMD-004 | No unified intelligence panel | Selection panel shows why/evidence/confidence/sources/limits/actions | 2 | NOT_STARTED |
+| CMD-005 | No cross-domain live event timeline | Authorized canonical event timeline with sequence/replay | 2 | NOT_STARTED |
+| MAP-001 | `/api/cases/map` returns limited Case fields, max 5,000 | Server-aggregated map query/tiles with normalized time/disease/source/quality | 2 | NOT_STARTED |
+| MAP-002 | Country coordinates are hard-coded and jittered | PostGIS locations/geocoding review/precision/source | 2 | NOT_STARTED |
+| MAP-003 | No aggregation/small-cell/obfuscation rules | Policy-driven cells/tiles/zoom/obfuscation and privacy tests | 2 | NOT_STARTED |
+| MAP-004 | No burden/syndromic/risk/delay/expertise/capacity modes | All required map modes implemented with authorized data | 2–3 | NOT_STARTED |
+| MAP-005 | No region/custom polygon/time animation | PostGIS regions, saved polygons, time windows/animation | 2 | NOT_STARTED |
+| INV-001 | “Open cases” are not first-class investigations | Investigation object/types/lifecycle/owner/permissions | 1–2 | NOT_STARTED |
+| INV-002 | No evidence board/hypothesis evidence graph | Supporting/contradicting/missing evidence with provenance | 2 | NOT_STARTED |
+| INV-003 | No investigation task/decision/action timeline | Typed events and projections for tasks, decisions, actions | 2 | NOT_STARTED |
+| INV-004 | No merge/split/close/after-action workflow | Authorized transitions, lineage, outcomes, audit | 2 | NOT_STARTED |
+| ACT-001 | No general workflow/action engine | Assign/request/escalate/cohort/summary/handoff/reanalysis actions | 2 | NOT_STARTED |
+| ACT-002 | Actions lack common actor/reason/target/due/status/evidence result | Canonical Action schema/state machine and tests | 2 | NOT_STARTED |
+| ACT-003 | No human-approved external write-back workflow | Preview/approve/commit/confirm/reconcile; synthetic sandbox first | 3 | NOT_STARTED |
+| SUB-001 | Notifications are static/general rather than query subscriptions | Disease/syndrome/geography/facility/cohort/case/investigation/device/expert subscriptions | 2 | NOT_STARTED |
+| SUB-002 | No digest/threshold/quiet-hours/escalation settings | Full delivery controls and “why received” explanation | 2 | NOT_STARTED |
+| SUB-003 | No durable delivery/idempotency/escalation audit | Notification delivery state, retry, dedup, receipt, audit | 2 | NOT_STARTED |
+
+## 7. Mystery cases, collaboration, and expertise
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| CASE-001 | Existing case detail is not a canonical case capsule | Generated/reviewable capsule with required fields and provenance | 2 | PARTIAL |
+| CASE-002 | Consult message is freeform | Structured contribution types plus safe free text | 2 | PARTIAL |
+| CASE-003 | No hypothesis-specific evidence/consensus/minority state | Evidence board and contribution-to-hypothesis relationships | 2 | NOT_STARTED |
+| CASE-004 | Panel calls exist but controlled reveal/documented disagreement is absent | Independent opinions, controlled reveal, synthesis, minority preservation | 2 | PARTIAL |
+| CASE-005 | Outcome loop lacks complete causal learning fields | Diagnosis certainty/evidence/crack/treatment/response/helpful/misleading/time/permission | 2 | PARTIAL |
+| CASE-006 | No automatic governed cold-case sweep | Outcome event triggers scoped reanalysis with notification and audit | 2 | NOT_STARTED |
+| EXP-001 | Specialists have name/specialty/tier/points but no verified identity/license | Credential verification and institutional relationships | 2 | PARTIAL |
+| EXP-002 | Expertise depends on profile/points, not evidence graph | Weighted, explainable ExpertiseEvidence model | 2 | NOT_STARTED |
+| EXP-003 | Ranking can reward volume/popularity | Outcome-confirmed usefulness metrics with bias/gaming controls | 2 | NOT_STARTED |
+| EXP-004 | No explainable clinician matching | Matching reason cites similar confirmed cases, pivots, setting, availability | 2 | NOT_STARTED |
+| EXP-005 | No secure cross-institution consult lifecycle | Async/live request, response expectation, escalation, translation, audit | 2 | PARTIAL |
+| EXP-006 | Conflicts of interest/availability/preferences absent or weak | Profile controls and matching policy | 2 | NOT_STARTED |
+
+## 8. Real signal intelligence
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| SIG-001 | Tag/country fixed thresholds substitute for surveillance | Versioned signal pipeline over normalized events | 2 | NOT_STARTED |
+| SIG-002 | Inputs do not cover chief complaints/labs/meds/procedures/EMS/admissions/etc. | Capability-based event mappings and source-quality rules | 2–3 | NOT_STARTED |
+| SIG-003 | No encounter/report deduplication | Patient/encounter/source-aware idempotency and dedup evidence | 1–2 | NOT_STARTED |
+| SIG-004 | No expected baseline by geography/facility/hour/day/season | Versioned baseline service with missingness and backfill tests | 2 | NOT_STARTED |
+| SIG-005 | No anomaly method/evaluation harness | At least one deterministic/statistical method with calibration/eval | 2 | NOT_STARTED |
+| SIG-006 | No independent-source triangulation | Source lineage/dependence graph and minimum-source policy | 2 | NOT_STARTED |
+| SIG-007 | No feed/coding/facility-change confounder checks | Confounder records and reviewer explanation | 2 | NOT_STARTED |
+| SIG-008 | No temporal/geographic/exposure/trajectory grouping | Cluster candidates with explicit method/version | 2 | NOT_STARTED |
+| SIG-009 | No human-review lifecycle | Full Signal lifecycle transitions and queue | 2 | NOT_STARTED |
+| SIG-010 | No merge/split/downgrade/close explanation | Lineage and reviewer reasons preserved | 2 | NOT_STARTED |
+| SIG-011 | Required observed/expected/window/source/facility/method fields absent | Signal detail contract complete or explicitly unavailable | 2 | NOT_STARTED |
+| SIG-012 | Public-health escalation workflow absent | Authorized, human-approved, jurisdiction-aware action | 2–3 | NOT_STARTED |
+| SIG-013 | Environmental/One Health/wastewater/poison/capacity inputs absent | Governed connector capabilities; not falsely shown live | 3 | NOT_STARTED |
+| SIG-014 | False-alert/missed-event metrics absent | Outcome-confirmed evaluation and monitoring | 2–3 | NOT_STARTED |
+
+## 9. Longitudinal patient intelligence
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| PAT-001 | No first-class patient/encounter timeline | Authorized longitudinal projection from canonical events | 1–3 | NOT_STARTED |
+| PAT-002 | No personalized baseline model | Versioned baseline definitions for vitals/labs/function/etc. | 3 | NOT_STARTED |
+| PAT-003 | No abrupt/drift/variability/repeat/return-to-baseline detection | Evaluated change detectors with explainable outputs | 3 | NOT_STARTED |
+| PAT-004 | No treatment-associated or cross-biomarker relationship detection | Versioned, reviewed methods and contradiction evidence | 3 | NOT_STARTED |
+| PAT-005 | No utilization/known-trajectory resemblance signal | Tenant-scoped temporal matching and evaluation | 3 | NOT_STARTED |
+| PAT-006 | No standard PatientReviewSignal explanation | Required baseline/window/evidence/limits/urgency fields | 3 | NOT_STARTED |
+| PAT-007 | Heart failure module absent | Weight/edema/BNP/HR/BP/renal/dyspnea/activity/admission-risk module | 3 | NOT_STARTED |
+| PAT-008 | Stroke module absent | Focal symptoms/BP/AF/anticoagulation/TIA/vascular/function module | 3 | NOT_STARTED |
+| PAT-009 | MS/demyelinating module absent | Relapse/imaging/adherence/infection/disability/fatigue/mobility module | 3 | NOT_STARTED |
+| PAT-010 | Dementia/cognitive module absent | Cognition/function/med/falls/delirium/sleep/behavior/caregiver/reversible module | 3 | NOT_STARTED |
+| PAT-011 | No clinician review/acknowledgment/override calibration loop | Reviewed signal state, reason, action/outcome, calibration | 3 | NOT_STARTED |
+| PAT-012 | No patient experience/consent view | Understandable verified progress, requests, contacts, consent; no speculative list | 3 | NOT_STARTED |
+
+## 10. Connector, federation, role, research, and enterprise scope
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| CONN-001 | No generic connector manifest/instance framework | Manifest, capability discovery, version negotiation, service identity | 1–3 | NOT_STARTED |
+| CONN-002 | No standard mapping/sync/idempotency/retry/revocation contract | Contract SDK/test kit and connector state machine | 1–3 | NOT_STARTED |
+| CONN-003 | FHIR/SMART work is external/incomplete per `INTEGRATION_TODO.md` | Synthetic sandbox connector and live owner validation decision | 3 | BLOCKED_OWNER |
+| CONN-004 | HL7 v2/NEMSIS/ePCR/lab/radiology/pharmacy/claims/registry adapters absent in Atlas | Prioritized synthetic connector implementations/contracts | 3 | NOT_STARTED |
+| CONN-005 | External population source connectors are mostly names/search helpers | Real connector instances with license/health/coverage evidence | 3 | NOT_STARTED |
+| CONN-006 | License enforcement is feature-flagged and source-level only | Production fail-closed permitted-use policy on ingest/query/export/train | 1 | PARTIAL |
+| FED-001 | Federation uses shared key and case export | Tenant/service auth, policy, environment, consent, provenance, revocation | 3 | PARTIAL |
+| FED-002 | No privacy-preserving regional/federated analytics | Approved aggregate query protocol, minimum cells, audit, evaluation | 3 | NOT_STARTED |
+| FED-003 | No multi-facility capacity/transfer intelligence | Facility capabilities, capacity events, transfer relationships, map/ops | 3 | NOT_STARTED |
+| ROLE-001 | No explicit role-specific shells/queues | Clinician/specialist/public-health/command/researcher/patient experiences | 2–3 | NOT_STARTED |
+| RES-001 | No governed de-identified cohort workflow | Approval, reproducible query, provenance, permitted use, export controls | 3 | NOT_STARTED |
+| RES-002 | No research export review/expiration/revocation | Dataset artifact lifecycle and audit | 3 | NOT_STARTED |
+| WB-001 | No approved EHR write-back transaction | Preview/approve/commit/confirm/reconcile/idempotency/rollback | 3 | NOT_STARTED |
+| WB-002 | No external notification/public-health jurisdiction policy | Human approval, recipient verification, jurisdiction/purpose, audit | 3 | NOT_STARTED |
+
+## 11. Outcomes, evaluation, and learning
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| OUT-001 | Outcome loop captures a limited case result | Canonical outcome, certainty, evidence, interventions, response, attribution | 2 | PARTIAL |
+| OUT-002 | Accuracy metric is simple platform hit rate | Defined denominators, calibration, uncertainty, subgroup/source quality | 2–3 | PARTIAL |
+| OUT-003 | No signal-to-review/review-to-action operational metrics | Event-derived metrics with SLO dashboards | 2 | NOT_STARTED |
+| OUT-004 | No confirmation/false-alert/missed-event signal metrics | Outcome-confirmed surveillance evaluation | 2–3 | NOT_STARTED |
+| OUT-005 | No governed intervention acceptance/outcome attribution | Decision/action/outcome lineage and cautious supported claims | 2–3 | NOT_STARTED |
+| ML-001 | No governed training/evaluation dataset object | Dataset version, lineage, consent/license/environment/outcome gates | 3 | NOT_STARTED |
+| ML-002 | No model registry/evaluation/promotion/rollback | Model/prompt/workflow versions, thresholds, eval, approval, monitoring | 1–3 | NOT_STARTED |
+| ML-003 | No protection from feedback loops/model-authored labels | Confirmed human/source outcomes only; leakage and circularity tests | 3 | NOT_STARTED |
+| ML-004 | Similar-case quality lacks production evaluation | Curated/licensed synthetic/de-identified benchmark and retrieval metrics | 1–3 | PARTIAL |
+| ML-005 | No drift/calibration/subgroup monitoring | Monitors, thresholds, rollback/disable and incident process | 3 | NOT_STARTED |
+
+## 12. UX and maintainability
+
+| ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
+|---|---|---|---|---|
+| UX-001 | `dashboard.tsx`, `ddx.tsx`, `profile.tsx`, `case-sourcer.tsx`, and `outbreaks.tsx` are large and inline-styled | Incremental domain components and design tokens with parity tests | 2 | PARTIAL |
+| UX-002 | Routing is conditional outside a unified route tree | Role-aware route configuration and guarded deep links | 2 | NOT_STARTED |
+| UX-003 | Mixed desktop/mobile containers | Desktop-first Command plus responsive mobile case workflows | 2 | NOT_STARTED |
+| UX-004 | No shared provenance/confidence/data-quality visual language | Reusable badges/panels with accessible explanations | 2 | NOT_STARTED |
+| UX-005 | Accessibility test coverage absent | WCAG 2.2 AA target, automated and manual evidence | 2 | NOT_STARTED |
+| UX-006 | No shared global filter drawer/evidence board/action/audit components | Component set from master directive | 2 | NOT_STARTED |
+| UX-007 | Empty/loading/error/degraded/demo states are inconsistent | Standard truthful states and degraded-mode behavior | 1–2 | NOT_STARTED |
+
+## 13. Owner decisions and external prerequisites
+
+| ID | Decision/prerequisite | Why it blocks activation | Needed by |
+|---|---|---|---|
+| OWN-001 | Identity provider and organization provisioning model | Human auth, tenant membership, SSO/session lifecycle | Wave 1 production activation |
+| OWN-002 | PostgreSQL deployment, PostGIS/pgvector versions, backup target | Integration, geospatial, migration, DR tests | Wave 1 |
+| OWN-003 | PHI de-identification standard: Safe Harbor vs Expert Determination | Upload and cross-tenant/network publication | Wave 1 activation |
+| OWN-004 | Malware scanning and document/image extraction services | Quarantine pipeline production implementation | Wave 1 activation |
+| OWN-005 | Voyage/Anthropic BAA or self-hosted embedding/model path | PHI-adjacent AI and vector processing | Before real PHI |
+| OWN-006 | Consent/purpose-of-use policy and legal bases | Patient/cohort/network/research access | Wave 1–3 |
+| OWN-007 | Licensed terminology and payer-policy sources | Clinical coding/filtering/denial claims | Wave 1–3 |
+| OWN-008 | Public-health escalation partners/jurisdictions | External alerts/actions | Wave 2–3 |
+| OWN-009 | Clinician credential verification provider/process | Verified expertise network | Wave 2 activation |
+| OWN-010 | EHR/ePCR connector access and write-back governance | Live connector/write-back validation | Wave 3 |
+| OWN-011 | Outcome capture at EMS handoff vs receiving-facility confirmation | Learning-label quality and Copilot UX | Wave 2 |
+| OWN-012 | Research governance/IRB/data-access committee process | Cohort export/model learning | Wave 3 |
+
+## 14. Release-level completion
+
+### Wave 1 is complete only when
+
+- every P0 unsafe behavior is removed, disabled, or truthfully isolated;
+- auth/tenant/environment/consent/provenance/event foundations exist;
+- current features pass compatibility tests;
+- full typecheck and foundational CI gates are required;
+- migrations, replay, backfill, and rollback are demonstrated with synthetic data.
+
+### Wave 2 is complete only when
+
+- the minimum credible Atlas Command continuous workflow passes end to end;
+- Disease and Signal Explorer powers the shared query surfaces;
+- map output is aggregated and privacy-enforced;
+- signal lifecycle, investigations, actions, clinician matching, outcome loop, saved views, and subscriptions work on canonical data;
+- existing case/DDx/collaboration capabilities remain available.
+
+### Wave 3 is complete only when
+
+- longitudinal modules and enterprise/federation/research/write-back capabilities meet their governance gates;
+- backup/restore/DR, load, security, model governance, and rollout evidence is complete;
+- every ledger row is `VERIFIED`, or explicitly `DEFERRED` with owner, reason, non-impact proof, and future acceptance criteria.
