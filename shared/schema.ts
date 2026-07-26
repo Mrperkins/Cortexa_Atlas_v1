@@ -311,10 +311,18 @@ export const tenantMembershipsTable = pgTable(
       .notNull(),
     principalId: varchar("principal_id", { length: 100 }).notNull(),
     roles: jsonb("roles").$type<AtlasRole[]>().notNull().default([]),
+    permittedPurposes: jsonb("permitted_purposes")
+      .$type<PurposeOfUse[]>()
+      .notNull()
+      .default([]),
     facilityIds: jsonb("facility_ids").$type<string[]>().notNull().default([]),
     regionIds: jsonb("region_ids").$type<string[]>().notNull().default([]),
+    patientIds: jsonb("patient_ids").$type<string[]>().notNull().default([]),
+    investigationIds: jsonb("investigation_ids").$type<string[]>().notNull().default([]),
     active: boolean("active").notNull().default(true),
+    validUntil: timestamp("valid_until", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   table => [
     uniqueIndex("uq_membership_tenant_principal").on(
@@ -358,6 +366,93 @@ export const consentDirectivesTable = pgTable(
       table.dataEnvironment,
       table.validFrom,
       table.validUntil,
+    ),
+  ],
+);
+
+export const credentialRevocationsTable = pgTable(
+  "credential_revocations",
+  {
+    id: varchar("id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    tokenId: varchar("token_id", { length: 160 }),
+    principalId: varchar("principal_id", { length: 100 }),
+    reason: text("reason").notNull(),
+    revokedBy: varchar("revoked_by", { length: 100 }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+  },
+  table => [
+    index("idx_credential_revocation_token").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.tokenId,
+    ),
+    index("idx_credential_revocation_principal").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.principalId,
+    ),
+  ],
+);
+
+export type BreakGlassStatus =
+  | "active"
+  | "expired"
+  | "review_pending"
+  | "reviewed"
+  | "revoked";
+
+export const breakGlassAccessTable = pgTable(
+  "break_glass_access",
+  {
+    id: varchar("id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    actorId: varchar("actor_id", { length: 100 }).notNull(),
+    tokenId: varchar("token_id", { length: 160 }).notNull(),
+    permission: varchar("permission", { length: 100 }).notNull(),
+    resourceType: varchar("resource_type", { length: 100 }).notNull(),
+    resourceId: varchar("resource_id", { length: 160 }),
+    justification: text("justification").notNull(),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    status: varchar("status", { length: 30 })
+      .$type<BreakGlassStatus>()
+      .notNull()
+      .default("active"),
+    notificationStatus: varchar("notification_status", { length: 30 })
+      .$type<"pending" | "sent" | "failed" | "not_required">()
+      .notNull()
+      .default("pending"),
+    reviewOutcome: text("review_outcome"),
+    reviewedBy: varchar("reviewed_by", { length: 100 }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    requestId: varchar("request_id", { length: 100 }).notNull(),
+    correlationId: varchar("correlation_id", { length: 100 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    uniqueIndex("uq_break_glass_request").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.tokenId,
+      table.requestId,
+      table.permission,
+    ),
+    index("idx_break_glass_review").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.status,
+      table.expiresAt,
     ),
   ],
 );
@@ -452,6 +547,7 @@ export const domainEventsTable = pgTable(
     correlationId: varchar("correlation_id", { length: 100 }).notNull(),
     causationId: varchar("causation_id", { length: 100 }),
     supersedesEventId: varchar("supersedes_event_id", { length: 100 }),
+    idempotencyKey: varchar("idempotency_key", { length: 180 }),
     payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
     integrityHash: varchar("integrity_hash", { length: 128 }).notNull(),
   },
@@ -472,6 +568,76 @@ export const domainEventsTable = pgTable(
       table.dataEnvironment,
       table.correlationId,
     ),
+    uniqueIndex("uq_domain_events_idempotency").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.idempotencyKey,
+    ),
+  ],
+);
+
+export type EventOutboxStatus =
+  | "pending"
+  | "processing"
+  | "delivered"
+  | "failed";
+
+export const eventOutboxTable = pgTable(
+  "event_outbox",
+  {
+    outboxId: varchar("outbox_id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    eventId: varchar("event_id", { length: 100 }).notNull(),
+    topic: varchar("topic", { length: 160 }).notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    status: varchar("status", { length: 30 })
+      .$type<EventOutboxStatus>()
+      .notNull()
+      .default("pending"),
+    attemptCount: integer("attempt_count").notNull().default(0),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    uniqueIndex("uq_event_outbox_event_topic").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.eventId,
+      table.topic,
+    ),
+    index("idx_event_outbox_delivery").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.status,
+      table.nextAttemptAt,
+    ),
+  ],
+);
+
+export const eventProjectorCheckpointsTable = pgTable(
+  "event_projector_checkpoints",
+  {
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    projectorName: varchar("projector_name", { length: 120 }).notNull(),
+    lastEventId: varchar("last_event_id", { length: 100 }),
+    lastRecordedAt: timestamp("last_recorded_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({
+      columns: [table.tenantId, table.dataEnvironment, table.projectorName],
+    }),
   ],
 );
 
@@ -519,8 +685,12 @@ export type QuarantineStatus =
   | "quarantined"
   | "awaiting_review"
   | "approved"
+  | "publishing"
+  | "deleting"
+  | "recovering"
   | "rejected"
   | "published"
+  | "recovery_required"
   | "deleted"
   | "scan_failed";
 
@@ -548,7 +718,13 @@ export const quarantineArtifactsTable = pgTable(
     quarantinePath: text("quarantine_path"),
     derivativePath: text("derivative_path"),
     derivativeMimeType: varchar("derivative_mime_type", { length: 160 }),
+    derivativeSha256: varchar("derivative_sha256", { length: 64 }),
     publishedPath: text("published_path"),
+    stagedPath: text("staged_path"),
+    pendingOperation: varchar("pending_operation", { length: 40 }),
+    operationId: varchar("operation_id", { length: 100 }),
+    lastError: text("last_error"),
+    recoveryRequired: boolean("recovery_required").notNull().default(false),
     extractionMethod: varchar("extraction_method", { length: 100 }),
     deidentificationMethod: varchar("deidentification_method", { length: 100 }),
     phiFindings: jsonb("phi_findings")

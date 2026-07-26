@@ -76,4 +76,15 @@ assert.match(routesSource, /publicationRequiresHumanApproval/);
 assert.doesNotMatch(routesSource, /sendFile\(filePath\)/);
 assert.doesNotMatch(routesSource, /filename:\s*f\.filename/);
 
+const quarantineSource = readFileSync(
+  new URL("./quarantine.ts", import.meta.url),
+  "utf8",
+);
+assert.match(quarantineSource, /appendDomainEventInTransaction/);
+assert.match(quarantineSource, /upload\.publication_staged/);
+assert.match(quarantineSource, /recovery_required/);
+assert.match(quarantineSource, /recoverInterruptedUploadOperations/);
+assert.match(quarantineSource, /fs\.copyFile/);
+assert.doesNotMatch(quarantineSource, /async function movePrivateFile/);
+
 console.log("upload-quarantine proof passed");

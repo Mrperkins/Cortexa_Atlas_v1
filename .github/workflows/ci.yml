@@ -22,10 +22,11 @@ jobs:
           node --experimental-strip-types scripts/seed-demo.mjs --dry-run
           node --experimental-strip-types server/safety/verify.truth.ts
           node --experimental-strip-types server/security/verify.security.ts
+          node --experimental-strip-types server/security/verify.governance.ts
           node --experimental-strip-types server/uploads/verify.uploads.ts
       - name: Syntax check edited server modules
         run: |
-          for f in shared/schema.ts shared/runtime.ts shared/security.ts server/db.ts server/db/command-foundation.ts server/storage.ts server/embeddings.ts server/routes.ts server/safety/truth.ts server/safety/verify.truth.ts server/security/token.ts server/security/auth.ts server/security/audit.ts server/security/verify.security.ts server/uploads/inspection.ts server/uploads/deidentify.ts server/uploads/malware.ts server/uploads/quarantine.ts server/uploads/verify.uploads.ts; do
+          for f in shared/schema.ts shared/runtime.ts shared/security.ts server/db.ts server/db/command-foundation.ts server/db/command-governance.ts server/events/outbox.ts server/storage.ts server/embeddings.ts server/routes.ts server/sse.ts server/safety/truth.ts server/safety/verify.truth.ts server/security/token.ts server/security/auth.ts server/security/audit.ts server/security/consent-policy.ts server/security/deployment-scope.ts server/security/governance.ts server/security/verify.security.ts server/security/verify.governance.ts server/uploads/inspection.ts server/uploads/deidentify.ts server/uploads/malware.ts server/uploads/quarantine.ts server/uploads/verify.uploads.ts; do
             node --check --experimental-strip-types "$f"
           done
 

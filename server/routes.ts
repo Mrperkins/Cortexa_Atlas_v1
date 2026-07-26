@@ -6,6 +6,11 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema, profileUpdateSchema } from "@shared/schema";
 import { securityAuditEventsTable } from "@shared/schema";
 import type { Case, CaseStudy, CaseOntology } from "@shared/schema";
+import {
+  ATLAS_PERMISSIONS,
+  PURPOSES_OF_USE,
+  type PurposeOfUse,
+} from "@shared/security";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateCaseAlerts } from "./matching";
 import { reviewEncounter } from "./denial/engine";
@@ -53,6 +58,12 @@ import {
   getAtlasContext,
   requireAtlasPermission,
 } from "./security/auth";
+import {
+  listBreakGlassUses,
+  recordConsentDirective,
+  reviewBreakGlassUse,
+  revokeCredential,
+} from "./security/governance";
 import {
   getArtifactFile,
   getArtifactMetadata,
@@ -457,6 +468,176 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     });
   });
 
+  app.post(
+    "/api/administration/credential-revocations",
+    requireAdministration,
+    async (req, res) => {
+      try {
+        const tokenId =
+          typeof req.body?.tokenId === "string" ? req.body.tokenId.trim() : null;
+        const principalId =
+          typeof req.body?.principalId === "string"
+            ? req.body.principalId.trim()
+            : null;
+        const reason =
+          typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
+        const expiresAt =
+          typeof req.body?.expiresAt === "string"
+            ? new Date(req.body.expiresAt)
+            : null;
+        if (expiresAt && !Number.isFinite(expiresAt.getTime())) {
+          return res.status(400).json({ message: "expiresAt must be an ISO date" });
+        }
+        const result = await revokeCredential(getAtlasContext(req), {
+          tokenId,
+          principalId,
+          reason,
+          expiresAt,
+        });
+        res.status(result.replayed ? 200 : 201).json(result);
+      } catch (error) {
+        res.status(422).json({
+          message: "Credential revocation rejected",
+          code:
+            error instanceof Error
+              ? error.message
+              : "credential_revocation_rejected",
+        });
+      }
+    },
+  );
+
+  app.post(
+    "/api/administration/consent-directives",
+    requireAdministration,
+    async (req, res) => {
+      try {
+        const allowedStatuses = new Set([
+          "active",
+          "denied",
+          "withdrawn",
+          "expired",
+        ]);
+        if (!allowedStatuses.has(req.body?.status)) {
+          return res.status(400).json({ message: "Invalid consent status" });
+        }
+        const rawPurposes = Array.isArray(req.body?.purposes)
+          ? req.body.purposes
+          : [];
+        if (
+          rawPurposes.some(
+            (purpose: unknown) =>
+              typeof purpose !== "string" ||
+              !PURPOSES_OF_USE.includes(purpose as PurposeOfUse),
+          )
+        ) {
+          return res.status(400).json({ message: "Invalid consent purpose" });
+        }
+        const rawUses = Array.isArray(req.body?.permittedUses)
+          ? req.body.permittedUses
+          : [];
+        if (
+          rawUses.some(
+            (use: unknown) =>
+              typeof use !== "string" ||
+              (use !== "*" && !ATLAS_PERMISSIONS.includes(use as any)),
+          )
+        ) {
+          return res.status(400).json({ message: "Invalid permitted use" });
+        }
+        const validFrom =
+          typeof req.body?.validFrom === "string"
+            ? new Date(req.body.validFrom)
+            : new Date();
+        const validUntil =
+          typeof req.body?.validUntil === "string"
+            ? new Date(req.body.validUntil)
+            : null;
+        if (
+          !Number.isFinite(validFrom.getTime()) ||
+          (validUntil && !Number.isFinite(validUntil.getTime()))
+        ) {
+          return res.status(400).json({ message: "Invalid consent validity date" });
+        }
+        const result = await recordConsentDirective(getAtlasContext(req), {
+          subjectRef:
+            typeof req.body?.subjectRef === "string" ? req.body.subjectRef : "",
+          status: req.body.status,
+          purposes: rawPurposes as PurposeOfUse[],
+          permittedUses: rawUses as string[],
+          source: typeof req.body?.source === "string" ? req.body.source : "",
+          provenance:
+            req.body?.provenance &&
+            typeof req.body.provenance === "object" &&
+            !Array.isArray(req.body.provenance)
+              ? req.body.provenance
+              : {},
+          validFrom,
+          validUntil,
+        });
+        res.status(result.replayed ? 200 : 201).json(result);
+      } catch (error) {
+        res.status(422).json({
+          message: "Consent directive rejected",
+          code:
+            error instanceof Error
+              ? error.message
+              : "consent_directive_rejected",
+        });
+      }
+    },
+  );
+
+  app.get(
+    "/api/administration/break-glass",
+    requireAdministration,
+    async (req, res) => {
+      const requestedStatus =
+        typeof req.query.status === "string" ? req.query.status : null;
+      const status =
+        requestedStatus === "review_pending" ||
+        requestedStatus === "reviewed" ||
+        requestedStatus === "revoked"
+          ? requestedStatus
+          : null;
+      const records = await listBreakGlassUses(
+        getAtlasContext(req),
+        status,
+        Number(req.query.limit) || 50,
+      );
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ records });
+    },
+  );
+
+  app.post(
+    "/api/administration/break-glass/:id/review",
+    requireAdministration,
+    async (req, res) => {
+      try {
+        const reviewed = await reviewBreakGlassUse(
+          getAtlasContext(req),
+          routeParam(req.params.id),
+          typeof req.body?.outcome === "string" ? req.body.outcome : "",
+        );
+        if (!reviewed) {
+          return res.status(409).json({
+            message: "Break-glass use is not awaiting review",
+          });
+        }
+        res.json({ reviewed: true });
+      } catch (error) {
+        res.status(422).json({
+          message: "Break-glass review rejected",
+          code:
+            error instanceof Error
+              ? error.message
+              : "break_glass_review_rejected",
+        });
+      }
+    },
+  );
+
   const requireUploadRead = requireAtlasPermission("upload:read", {
     allowedPurposes: ["treatment", "healthcare_operations", "research"],
     resourceType: "quarantine_artifact",
@@ -682,6 +863,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     registerSseClient(res, {
       tenantId: context.principal.tenantId,
       dataEnvironment: context.dataEnvironment,
+      roles: context.principal.roles,
     });
     const keepAlive = setInterval(() => { try { res.write(": ping\n\n"); } catch { clearInterval(keepAlive); } }, 25000);
     req.on("close", () => { clearInterval(keepAlive); removeSseClient(res); });

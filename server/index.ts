@@ -12,6 +12,7 @@ import type { Case, CaseStudy } from "@shared/schema";
 import { assertSecurityConfiguration } from "./security/auth";
 import { assertUploadSecurityConfiguration } from "./uploads/malware";
 import { hasSufficientClinicalContent } from "./safety/truth";
+import { startEventOutboxWorker } from "./events/outbox";
 
 const app = express();
 app.use(compression());
@@ -570,6 +571,8 @@ async function runWHOIngestion() {
   assertUploadSecurityConfiguration();
   await runStartupMigrations();
   await initSSEListener().catch(err => console.error("[sse] LISTEN init failed:", err.message));
+  const stopOutboxWorker = startEventOutboxWorker();
+  httpServer.once("close", stopOutboxWorker);
   await storage.seed();
   await registerRoutes(httpServer, app);
 

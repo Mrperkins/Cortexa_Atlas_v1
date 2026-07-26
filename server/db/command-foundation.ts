@@ -258,6 +258,7 @@ async function createFoundationTables(client: PoolClient): Promise<void> {
       quarantine_path text,
       derivative_path text,
       derivative_mime_type varchar(160),
+      derivative_sha256 varchar(64),
       published_path text,
       extraction_method varchar(100),
       deidentification_method varchar(100),

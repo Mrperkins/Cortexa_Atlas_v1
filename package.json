@@ -10,8 +10,9 @@
     "check": "tsc",
     "test:truth": "node --experimental-strip-types server/safety/verify.truth.ts",
     "test:security": "node --experimental-strip-types server/security/verify.security.ts",
+    "test:governance": "node --experimental-strip-types server/security/verify.governance.ts",
     "test:uploads": "node --experimental-strip-types server/uploads/verify.uploads.ts",
-    "test:safety": "npm run test:truth && npm run test:security && npm run test:uploads",
+    "test:safety": "npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

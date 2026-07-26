@@ -5,12 +5,20 @@ import {
   type AtlasPermission,
   type AtlasPrincipal,
   type AtlasRequestContext,
+  type PolicyDecision,
   type PolicyInput,
   type PurposeOfUse,
   type ResourceScope,
 } from "../../shared/security.ts";
+import { db } from "../db.ts";
 import { getRuntimeInfo } from "../safety/truth";
-import { recordSecurityAudit } from "./audit";
+import { recordSecurityAuditInTransaction } from "./audit";
+import {
+  evaluateConsent,
+  persistBreakGlassUseInTransaction,
+  resolveGovernedPrincipal,
+  type ConsentDecision,
+} from "./governance";
 import { parseJwt, verifyParsedJwt } from "./token";
 
 declare global {
@@ -190,7 +198,7 @@ async function resolveSigningKey(kid: string | undefined): Promise<KeyObject> {
   return staticKey;
 }
 
-async function jwtPrincipal(req: Request): Promise<AtlasPrincipal> {
+async function jwtPrincipal(req: Request, now = new Date()): Promise<AtlasPrincipal> {
   const parsed = parseJwt(bearerToken(req));
   const key = await resolveSigningKey(parsed.header.kid);
   const runtime = getRuntimeInfo();
@@ -211,7 +219,7 @@ async function jwtPrincipal(req: Request): Promise<AtlasPrincipal> {
   ) {
     throw new Error("cross_organization_token_denied");
   }
-  return principal;
+  return resolveGovernedPrincipal(principal, runtime.dataEnvironment, now);
 }
 
 function safeRequestId(value: string | undefined): string {
@@ -223,7 +231,10 @@ export const atlasSecurityContext: RequestHandler = async (req, res, next) => {
   try {
     const now = new Date();
     const mode = resolveAuthMode();
-    const principal = mode === "synthetic" ? syntheticPrincipal(now) : await jwtPrincipal(req);
+    const principal =
+      mode === "synthetic"
+        ? syntheticPrincipal(now)
+        : await jwtPrincipal(req, now);
     req.atlasContext = {
       requestId: safeRequestId(req.header("x-request-id")),
       correlationId: safeRequestId(req.header("x-correlation-id")),
@@ -315,21 +326,38 @@ export interface PermissionMiddlewareOptions {
 async function persistDecision(
   context: AtlasRequestContext,
   permission: AtlasPermission,
-  decision: ReturnType<typeof evaluatePolicy>,
+  decision: PolicyDecision,
+  consent: ConsentDecision,
   req: Request,
   options: PermissionMiddlewareOptions,
 ): Promise<void> {
-  await recordSecurityAudit(context, {
-    action: permission,
-    resourceType: options.resourceType ?? "api_route",
-    resourceId: options.resourceId?.(req) ?? req.path,
-    decision: decision.allowed ? "allow" : "deny",
-    reason: decision.reason,
-    metadata: {
-      method: req.method,
-      breakGlassUsed: decision.breakGlassUsed,
-      ...(options.auditMetadata?.(req) ?? {}),
-    },
+  const resourceType = options.resourceType ?? "api_route";
+  const resourceId = options.resourceId?.(req) ?? req.path;
+  await db.transaction(async tx => {
+    let breakGlassUseId: string | null = null;
+    if (decision.allowed && decision.breakGlassUsed) {
+      breakGlassUseId = await persistBreakGlassUseInTransaction(tx, context, {
+        permission,
+        resourceType,
+        resourceId,
+      });
+    }
+    await recordSecurityAuditInTransaction(tx, context, {
+      action: permission,
+      resourceType,
+      resourceId,
+      decision: decision.allowed ? "allow" : "deny",
+      reason: decision.reason,
+      metadata: {
+        method: req.method,
+        breakGlassUsed: decision.breakGlassUsed,
+        breakGlassUseId,
+        consentDecision: consent.reason,
+        consentDirectiveId: consent.directiveId,
+        consentSubjectRef: consent.subjectRef,
+        ...(options.auditMetadata?.(req) ?? {}),
+      },
+    });
   });
 }
 
@@ -348,9 +376,49 @@ export function requireAtlasPermission(
         ...(options.resource?.(req) ?? {}),
       },
     };
-    const decision = evaluatePolicy(context.principal, policyInput);
+    let decision = evaluatePolicy(context.principal, policyInput);
+    let consent: ConsentDecision = {
+      allowed: true,
+      reason: "consent_not_evaluated_policy_denied",
+      directiveId: null,
+      subjectRef: policyInput.resource?.patientId
+        ? `patient:${policyInput.resource.patientId}`
+        : null,
+    };
+    if (decision.allowed) {
+      try {
+        consent = await evaluateConsent(
+          context,
+          permission,
+          policyInput.resource ?? {},
+        );
+        if (!consent.allowed) {
+          decision = {
+            allowed: false,
+            reason: consent.reason,
+            permission,
+            breakGlassUsed: false,
+          };
+        }
+      } catch (error) {
+        console.error("[security] Consent evaluation failed", {
+          requestId: context.requestId,
+          permission,
+          error:
+            error instanceof Error
+              ? error.message
+              : "consent_evaluation_failed",
+        });
+        res.status(503).json({
+          message: "Consent policy unavailable",
+          code: "ATLAS_CONSENT_UNAVAILABLE",
+          requestId: context.requestId,
+        });
+        return;
+      }
+    }
     try {
-      await persistDecision(context, permission, decision, req, options);
+      await persistDecision(context, permission, decision, consent, req, options);
     } catch (error) {
       console.error("[security] Mandatory audit write failed", {
         requestId: context.requestId,

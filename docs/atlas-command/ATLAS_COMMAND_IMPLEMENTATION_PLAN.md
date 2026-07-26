@@ -167,15 +167,36 @@ These changes ship early in the Wave 1 PR and are independently reviewable.
 - dependency-free truth, security, migration-parity, upload, PHI-redaction, and malware proofs in CI plus a focused strict typecheck during development;
 - the detailed operational boundary and remaining work in [`WAVE_1_SECURITY_UPLOAD_FOUNDATION.md`](./WAVE_1_SECURITY_UPLOAD_FOUNDATION.md).
 
-This checkpoint is `IN_PROGRESS`, not a Wave 1 exit. Production identity-provider/login integration, complete legacy query/vector/cache isolation, consent resolution, credential revocation and break-glass operations, complete media de-identification, canonical clinical objects, idempotency/outbox/replay/projections, full-repository typecheck, and the complete assurance matrix remain open. Production activation remains prohibited.
+The next integrated checkpoint on the same draft branch additionally provides:
+
+- forced PostgreSQL row-level isolation for every current legacy and canonical table,
+  driven by validated tenant/organization/environment connection settings, with
+  production refusal for superuser or `BYPASSRLS` roles;
+- database-authoritative active principal/membership/purpose/scope resolution and
+  token/principal revocation on every JWT authentication;
+- patient-scoped consent resolution, governed consent/revocation APIs, durable
+  break-glass use records, role-targeted internal notification, and independent review;
+- semantic event idempotency, an advisory-lock concurrency boundary, a transactional
+  outbox with retry/stale-claim handling, and projector checkpoint storage;
+- event-atomic upload transitions, derivative integrity hashes, staged publication, and
+  recoverable rejection/retention/publication filesystem operations;
+- a second versioned governance migration plus dependency-free governance/outbox and
+  recovery regression proofs.
+
+This checkpoint is `IN_PROGRESS`, not a Wave 1 exit. Production identity-provider/login
+selection, multi-tenant-in-one-process isolation, first-class Patient linkage for complete
+consent coverage, suspicious-access response, complete media de-identification, canonical
+clinical objects, inbox/replay/projectors, full-repository typecheck, PostgreSQL fault and
+RLS integration tests, and the complete assurance matrix remain open. Production activation
+remains prohibited.
 
 | Wave 1 slice | Implemented in this checkpoint | Required before exit |
 |---|---|---|
-| 1.2 Test/migration | Versioned additive foundation SQL; migration parity proof; staging/production migration hard failure | Full migration ledger/checksums, up/down/restore rehearsal, Postgres/pgvector/PostGIS integration, full typecheck and assurance matrix |
-| 1.3 Identity/policy | Signed service/human-compatible JWT boundary, trusted context, tenant/environment/request policy, rate limits, immutable audit | Production IdP/session integration, consent resolution, revocation, suspicious-access/break-glass operations, exhaustive isolation tests |
-| 1.4 Upload safety | Pre-persistence inspection/scan, private quarantine, deterministic redaction candidates, review, derivative publication, deletion | Approved production scanner/PHI processors, complete document/DICOM/media handling, failure-recovery and integration suites |
+| 1.2 Test/migration | Two versioned additive SQL migrations; parity/governance proofs; staging/production migration hard failure | Checksummed migration runner, up/down/restore rehearsal, Postgres/pgvector/PostGIS integration, full typecheck and assurance matrix |
+| 1.3 Identity/policy | Signed JWT boundary, database-authoritative active identity/membership, forced RLS, purpose/scope/consent decisions, revocation, durable break-glass notification/review, rate limits, immutable audit | Production IdP/session adapter, first-class patient/object links for complete consent, suspicious-access response, distributed limits, exhaustive isolation tests |
+| 1.4 Upload safety | Pre-persistence inspection/scan, private quarantine, deterministic redaction candidates and integrity hashes, review, staged derivative publication, recoverable deletion | Approved production scanner/PHI processors, complete document/DICOM/media handling, filesystem/database fault-injection and integration suites |
 | 1.5 Ontology | Identity/governance/provenance foundations and legacy tenant/environment context | Complete clinical object graph, terminology registries, PostGIS location model |
-| 1.6 Events | Append-only event envelope/store, stream sequence, integrity, provenance, correlation and supersession | Idempotency, outbox/inbox, projectors, replay/rebuild, checkpoints and legacy parity |
+| 1.6 Events | Append-only envelope/store, atomic sequence, integrity, semantic idempotency, transactional outbox/retry, checkpoint storage, provenance, correlation and supersession | Inbox/deduplication for connectors, projectors, replay/rebuild tools, projection invariants and legacy parity |
 
 #### Slice 1.2 — Test and migration foundation
 

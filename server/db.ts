@@ -2,7 +2,9 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "@shared/schema";
 import { applyCommandFoundation } from "./db/command-foundation";
+import { applyCommandGovernance } from "./db/command-governance";
 import { getRuntimeInfo } from "./safety/truth";
+import { postgresScopeOptions } from "./security/deployment-scope";
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL must be set");
@@ -10,6 +12,7 @@ if (!process.env.DATABASE_URL) {
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
+  options: postgresScopeOptions(),
 });
 
 export const db = drizzle(pool, { schema });
@@ -20,6 +23,7 @@ export async function runStartupMigrations() {
     await client.query(`CREATE EXTENSION IF NOT EXISTS vector`);
     console.log("[db] pgvector extension ready");
     await applyCommandFoundation(client);
+    await applyCommandGovernance(client);
 
     const cols = await client.query(
       `SELECT column_name FROM information_schema.columns WHERE table_name = 'cases' AND column_name = 'ontology'`
@@ -164,4 +168,3 @@ export async function runStartupMigrations() {
     client.release();
   }
 }
-
