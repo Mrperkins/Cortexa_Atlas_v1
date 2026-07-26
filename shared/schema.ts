@@ -1,6 +1,21 @@
 import { z } from "zod";
-import { pgTable, text, boolean, integer, jsonb, varchar, timestamp, real } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  boolean,
+  integer,
+  bigint,
+  jsonb,
+  varchar,
+  timestamp,
+  real,
+  index,
+  uniqueIndex,
+  primaryKey,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
+import type { AtlasRole, PurposeOfUse } from "./security";
+import type { DataEnvironment } from "./runtime";
 
 export interface CaseTimeline {
   label: string;
@@ -53,6 +68,11 @@ export interface Differential {
 
 export const casesTable = pgTable("cases", {
   id: varchar("id", { length: 20 }).primaryKey(),
+  tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+  dataEnvironment: varchar("data_environment", { length: 32 })
+    .$type<DataEnvironment>()
+    .notNull()
+    .default("development"),
   flag: text("flag").notNull(),
   loc: text("loc").notNull(),
   country: text("country").notNull(),
@@ -96,6 +116,11 @@ export const casesTable = pgTable("cases", {
 
 export const alertsTable = pgTable("alerts", {
   id: varchar("id", { length: 20 }).primaryKey(),
+  tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+  dataEnvironment: varchar("data_environment", { length: 32 })
+    .$type<DataEnvironment>()
+    .notNull()
+    .default("development"),
   conf: integer("conf"),
   dx: text("dx"),
   loc: text("loc").notNull(),
@@ -110,6 +135,11 @@ export const alertsTable = pgTable("alerts", {
 
 export const caseStudiesTable = pgTable("case_studies", {
   id: varchar("id", { length: 20 }).primaryKey(),
+  tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+  dataEnvironment: varchar("data_environment", { length: 32 })
+    .$type<DataEnvironment>()
+    .notNull()
+    .default("development"),
   flag: text("flag").notNull(),
   loc: text("loc").notNull(),
   specialty: text("specialty").notNull(),
@@ -127,6 +157,11 @@ export const caseStudiesTable = pgTable("case_studies", {
 
 export const specialistsTable = pgTable("specialists", {
   id: varchar("id", { length: 10 }).primaryKey(),
+  tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+  dataEnvironment: varchar("data_environment", { length: 32 })
+    .$type<DataEnvironment>()
+    .notNull()
+    .default("development"),
   name: text("name").notNull(),
   initials: text("initials").notNull(),
   specialty: text("specialty").notNull(),
@@ -142,6 +177,11 @@ export const specialistsTable = pgTable("specialists", {
 
 export const trendingVectorsTable = pgTable("trending_vectors", {
   code: varchar("code", { length: 20 }).primaryKey(),
+  tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+  dataEnvironment: varchar("data_environment", { length: 32 })
+    .$type<DataEnvironment>()
+    .notNull()
+    .default("development"),
   name: text("name").notNull(),
   count: text("count").notNull(),
   delta: text("delta").notNull(),
@@ -150,10 +190,20 @@ export const trendingVectorsTable = pgTable("trending_vectors", {
 
 export const kvTable = pgTable("kv_store", {
   key: varchar("key", { length: 100 }).primaryKey(),
+  tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+  dataEnvironment: varchar("data_environment", { length: 32 })
+    .$type<DataEnvironment>()
+    .notNull()
+    .default("development"),
   value: text("value").notNull(),
 });
 
 export const similarityIndexTable = pgTable("similarity_index", {
+  tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+  dataEnvironment: varchar("data_environment", { length: 32 })
+    .$type<DataEnvironment>()
+    .notNull()
+    .default("development"),
   caseId: varchar("case_id", { length: 20 }).notNull(),
   similarCaseId: varchar("similar_case_id", { length: 20 }).notNull(),
   tagScore: real("tag_score").notNull().default(0),
@@ -164,6 +214,11 @@ export const similarityIndexTable = pgTable("similarity_index", {
 
 export const casePromotionScoresTable = pgTable("case_promotion_scores", {
   caseId: varchar("case_id", { length: 20 }).primaryKey(),
+  tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+  dataEnvironment: varchar("data_environment", { length: 32 })
+    .$type<DataEnvironment>()
+    .notNull()
+    .default("development"),
   dxScore: real("dx_score").notNull().default(0),
   tagScore: real("tag_score").notNull().default(0),
   completenessScore: real("completeness_score").notNull().default(0),
@@ -171,6 +226,359 @@ export const casePromotionScoresTable = pgTable("case_promotion_scores", {
   promotionScore: real("promotion_score").notNull().default(0),
   scoredAt: timestamp("scored_at", { withTimezone: true }).defaultNow(),
 });
+
+export type RecordStatus = "active" | "suspended" | "revoked";
+export type VerificationState =
+  | "unverified"
+  | "source_verified"
+  | "clinician_verified"
+  | "system_verified";
+export type DataQualityState =
+  | "unknown"
+  | "incomplete"
+  | "unverified"
+  | "verified"
+  | "conflicting";
+
+export const organizationsTable = pgTable(
+  "organizations",
+  {
+    id: varchar("id", { length: 80 }).primaryKey(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    name: text("name").notNull(),
+    status: varchar("status", { length: 20 }).$type<RecordStatus>().notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    index("idx_organizations_environment").on(table.dataEnvironment),
+  ],
+);
+
+export const tenantsTable = pgTable(
+  "tenants",
+  {
+    id: varchar("id", { length: 80 }).primaryKey(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    name: text("name").notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    status: varchar("status", { length: 20 }).$type<RecordStatus>().notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    index("idx_tenants_organization").on(table.organizationId),
+    uniqueIndex("uq_tenants_environment").on(table.id, table.dataEnvironment),
+  ],
+);
+
+export const principalsTable = pgTable(
+  "principals",
+  {
+    id: varchar("id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    externalSubject: varchar("external_subject", { length: 255 }).notNull(),
+    actorType: varchar("actor_type", { length: 20 })
+      .$type<"human" | "service" | "synthetic" | "system">()
+      .notNull(),
+    displayName: text("display_name"),
+    status: varchar("status", { length: 20 }).$type<RecordStatus>().notNull().default("active"),
+    lastAuthenticatedAt: timestamp("last_authenticated_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    index("idx_principals_tenant").on(table.tenantId, table.dataEnvironment),
+    uniqueIndex("uq_principals_external_subject").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.externalSubject,
+    ),
+  ],
+);
+
+export const tenantMembershipsTable = pgTable(
+  "tenant_memberships",
+  {
+    id: varchar("id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    principalId: varchar("principal_id", { length: 100 }).notNull(),
+    roles: jsonb("roles").$type<AtlasRole[]>().notNull().default([]),
+    facilityIds: jsonb("facility_ids").$type<string[]>().notNull().default([]),
+    regionIds: jsonb("region_ids").$type<string[]>().notNull().default([]),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    uniqueIndex("uq_membership_tenant_principal").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.principalId,
+    ),
+    index("idx_memberships_principal").on(table.principalId, table.dataEnvironment),
+  ],
+);
+
+export const consentDirectivesTable = pgTable(
+  "consent_directives",
+  {
+    id: varchar("id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    subjectRef: varchar("subject_ref", { length: 160 }).notNull(),
+    status: varchar("status", { length: 20 })
+      .$type<"active" | "denied" | "withdrawn" | "expired">()
+      .notNull(),
+    purposes: jsonb("purposes").$type<PurposeOfUse[]>().notNull().default([]),
+    permittedUses: jsonb("permitted_uses").$type<string[]>().notNull().default([]),
+    source: text("source").notNull(),
+    provenance: jsonb("provenance").$type<Record<string, unknown>>().notNull().default({}),
+    validFrom: timestamp("valid_from", { withTimezone: true }).notNull(),
+    validUntil: timestamp("valid_until", { withTimezone: true }),
+    recordedBy: varchar("recorded_by", { length: 100 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    index("idx_consent_subject").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.subjectRef,
+    ),
+    index("idx_consent_validity").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.validFrom,
+      table.validUntil,
+    ),
+  ],
+);
+
+export const dataSourcesTable = pgTable(
+  "data_sources",
+  {
+    id: varchar("id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    name: text("name").notNull(),
+    sourceType: varchar("source_type", { length: 50 }).notNull(),
+    configured: boolean("configured").notNull().default(false),
+    authenticated: boolean("authenticated").notNull().default(false),
+    lastSuccessfulSync: timestamp("last_successful_sync", { withTimezone: true }),
+    lastAttemptedSync: timestamp("last_attempted_sync", { withTimezone: true }),
+    recordsImported: bigint("records_imported", { mode: "number" }).notNull().default(0),
+    currentLagSeconds: integer("current_lag_seconds"),
+    errorState: text("error_state"),
+    license: text("license"),
+    permittedUses: jsonb("permitted_uses").$type<string[]>().notNull().default([]),
+    dataQuality: varchar("data_quality", { length: 30 })
+      .$type<DataQualityState>()
+      .notNull()
+      .default("unknown"),
+    geographicCoverage: jsonb("geographic_coverage")
+      .$type<Record<string, unknown> | null>()
+      .default(null),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    index("idx_data_sources_tenant").on(table.tenantId, table.dataEnvironment),
+  ],
+);
+
+export const eventStreamHeadsTable = pgTable(
+  "event_stream_heads",
+  {
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    streamId: varchar("stream_id", { length: 160 }).notNull(),
+    lastSequence: bigint("last_sequence", { mode: "number" }).notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.streamId] }),
+  ],
+);
+
+export interface EventProvenance {
+  sourceId: string;
+  sourceSystem: string;
+  sourceRecordId?: string;
+  extractionMethod?: string;
+  modelVersion?: string;
+  reviewerId?: string;
+  permittedUses: string[];
+  limitations: string[];
+}
+
+export const domainEventsTable = pgTable(
+  "domain_events",
+  {
+    eventId: varchar("event_id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    streamId: varchar("stream_id", { length: 160 }).notNull(),
+    streamSequence: bigint("stream_sequence", { mode: "number" }).notNull(),
+    eventType: varchar("event_type", { length: 120 }).notNull(),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    actorId: varchar("actor_id", { length: 100 }).notNull(),
+    actorType: varchar("actor_type", { length: 20 }).notNull(),
+    trustedRole: varchar("trusted_role", { length: 40 }),
+    sourceSystem: varchar("source_system", { length: 120 }).notNull(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+    recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+    importedAt: timestamp("imported_at", { withTimezone: true }),
+    location: jsonb("location").$type<Record<string, unknown> | null>().default(null),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    confidence: real("confidence"),
+    correlationId: varchar("correlation_id", { length: 100 }).notNull(),
+    causationId: varchar("causation_id", { length: 100 }),
+    supersedesEventId: varchar("supersedes_event_id", { length: 100 }),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    integrityHash: varchar("integrity_hash", { length: 128 }).notNull(),
+  },
+  table => [
+    uniqueIndex("uq_domain_event_stream_sequence").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.streamId,
+      table.streamSequence,
+    ),
+    index("idx_domain_events_tenant_recorded").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.recordedAt,
+    ),
+    index("idx_domain_events_correlation").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.correlationId,
+    ),
+  ],
+);
+
+export const securityAuditEventsTable = pgTable(
+  "security_audit_events",
+  {
+    auditId: varchar("audit_id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    actorId: varchar("actor_id", { length: 100 }).notNull(),
+    actorType: varchar("actor_type", { length: 20 }).notNull(),
+    action: varchar("action", { length: 160 }).notNull(),
+    resourceType: varchar("resource_type", { length: 100 }).notNull(),
+    resourceId: varchar("resource_id", { length: 160 }),
+    decision: varchar("decision", { length: 20 }).$type<"allow" | "deny">().notNull(),
+    reason: text("reason").notNull(),
+    purposeOfUse: varchar("purpose_of_use", { length: 50 })
+      .$type<PurposeOfUse>()
+      .notNull(),
+    requestId: varchar("request_id", { length: 100 }).notNull(),
+    correlationId: varchar("correlation_id", { length: 100 }).notNull(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    integrityHash: varchar("integrity_hash", { length: 128 }).notNull(),
+  },
+  table => [
+    index("idx_audit_tenant_occurred").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.occurredAt,
+    ),
+    index("idx_audit_resource").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.resourceType,
+      table.resourceId,
+    ),
+  ],
+);
+
+export type QuarantineStatus =
+  | "quarantined"
+  | "awaiting_review"
+  | "approved"
+  | "rejected"
+  | "published"
+  | "deleted"
+  | "scan_failed";
+
+export const quarantineArtifactsTable = pgTable(
+  "quarantine_artifacts",
+  {
+    id: varchar("id", { length: 100 }).primaryKey(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    uploadedBy: varchar("uploaded_by", { length: 100 }).notNull(),
+    originalName: text("original_name").notNull(),
+    declaredMimeType: varchar("declared_mime_type", { length: 160 }).notNull(),
+    detectedMimeType: varchar("detected_mime_type", { length: 160 }).notNull(),
+    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
+    sha256: varchar("sha256", { length: 64 }).notNull(),
+    status: varchar("status", { length: 30 })
+      .$type<QuarantineStatus>()
+      .notNull()
+      .default("quarantined"),
+    scanner: varchar("scanner", { length: 100 }).notNull(),
+    malwareScanResult: varchar("malware_scan_result", { length: 30 }).notNull(),
+    quarantinePath: text("quarantine_path"),
+    derivativePath: text("derivative_path"),
+    derivativeMimeType: varchar("derivative_mime_type", { length: 160 }),
+    publishedPath: text("published_path"),
+    extractionMethod: varchar("extraction_method", { length: 100 }),
+    deidentificationMethod: varchar("deidentification_method", { length: 100 }),
+    phiFindings: jsonb("phi_findings")
+      .$type<Array<{ category: string; count: number }>>()
+      .notNull()
+      .default([]),
+    limitations: jsonb("limitations").$type<string[]>().notNull().default([]),
+    reviewDecision: varchar("review_decision", { length: 20 }),
+    reviewJustification: text("review_justification"),
+    reviewedBy: varchar("reviewed_by", { length: 100 }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    retentionExpiresAt: timestamp("retention_expires_at", { withTimezone: true }).notNull(),
+    originalDeletedAt: timestamp("original_deleted_at", { withTimezone: true }),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    index("idx_quarantine_tenant_status").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.status,
+    ),
+    index("idx_quarantine_retention").on(
+      table.dataEnvironment,
+      table.retentionExpiresAt,
+      table.status,
+    ),
+  ],
+);
 
 export const insertCaseSchema = createInsertSchema(casesTable);
 export const insertAlertSchema = createInsertSchema(alertsTable);
@@ -186,6 +594,8 @@ export type InsertTrendingVector = z.infer<typeof insertTrendingVectorSchema>;
 
 export interface Clinician {
   id: string;
+  tenantId?: string;
+  dataEnvironment?: DataEnvironment;
   name: string;
   initials: string;
   specialty: string;
@@ -201,6 +611,8 @@ export interface Clinician {
 
 export interface Case {
   id: string;
+  tenantId?: string;
+  dataEnvironment?: DataEnvironment;
   flag: string;
   loc: string;
   country: string;
@@ -232,6 +644,7 @@ export interface Case {
   sourceAuthors?: string;
   sourceJournal?: string;
   sourcePubDate?: string;
+  labFlag?: string;
   ontology?: CaseOntology | null;
   trajectorySteps?: TrajectoryStep[];
   trajectoryText?: string | null;
@@ -242,6 +655,8 @@ export interface Case {
 
 export interface Alert {
   id: string;
+  tenantId?: string;
+  dataEnvironment?: DataEnvironment;
   conf: number | null;
   dx: string | null;
   loc: string;
@@ -270,6 +685,8 @@ export interface AlertWithCases extends Alert {
 
 export interface CaseStudy {
   id: string;
+  tenantId?: string;
+  dataEnvironment?: DataEnvironment;
   flag: string;
   loc: string;
   specialty: string;
@@ -300,6 +717,8 @@ export interface LeaderboardEntry {
 
 export interface TrendingVector {
   code: string;
+  tenantId?: string;
+  dataEnvironment?: DataEnvironment;
   name: string;
   count: string;
   delta: string;

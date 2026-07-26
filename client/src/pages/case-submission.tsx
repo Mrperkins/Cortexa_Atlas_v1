@@ -154,11 +154,11 @@ export default function CaseSubmission() {
         <div style={{ fontFamily: G.serif, fontSize: 26, color: G.text }}>Case Submitted</div>
         <div data-testid="text-new-case-id" style={{ fontSize: 14, color: G.teal, fontFamily: G.mono, letterSpacing: "0.06em" }}>{createdId}</div>
         <div style={{ background: G.warm, border: `1px solid ${G.border}`, borderRadius: 10, padding: "14px 16px", width: "100%", fontSize: 12, color: G.muted, lineHeight: 1.8, textAlign: "left" }}>
-          <div style={{ fontSize: 9, color: G.teal, letterSpacing: "0.1em", fontWeight: 700, marginBottom: 6, fontFamily: G.mono }}>AUTO-DEIDENTIFICATION COMPLETE</div>
-          PII stripped — 14 fields removed<br />
-          Clinical vectors extracted — 47 data points<br />
-          Embedding generated — matching now<br />
-          4 specialists notified via routing AI
+          <div style={{ fontSize: 9, color: G.teal, letterSpacing: "0.1em", fontWeight: 700, marginBottom: 6, fontFamily: G.mono }}>SUBMISSION SAFETY STATUS</div>
+          Structured case fields received<br />
+          Narrative de-identification has not been independently certified<br />
+          Network visibility remains subject to authorization and review<br />
+          Matching and specialist notification status will appear when confirmed
         </div>
         <button
           data-testid="button-view-case-status"

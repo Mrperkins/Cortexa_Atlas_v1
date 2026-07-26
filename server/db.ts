@@ -1,6 +1,8 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "@shared/schema";
+import { applyCommandFoundation } from "./db/command-foundation";
+import { getRuntimeInfo } from "./safety/truth";
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL must be set");
@@ -17,6 +19,7 @@ export async function runStartupMigrations() {
   try {
     await client.query(`CREATE EXTENSION IF NOT EXISTS vector`);
     console.log("[db] pgvector extension ready");
+    await applyCommandFoundation(client);
 
     const cols = await client.query(
       `SELECT column_name FROM information_schema.columns WHERE table_name = 'cases' AND column_name = 'ontology'`
@@ -102,9 +105,19 @@ export async function runStartupMigrations() {
       DECLARE payload jsonb;
       BEGIN
         IF TG_OP = 'INSERT' THEN
-          payload := jsonb_build_object('type', 'case:new', 'id', NEW.id);
+          payload := jsonb_build_object(
+            'type', 'case:new',
+            'id', NEW.id,
+            'tenantId', NEW.tenant_id,
+            'dataEnvironment', NEW.data_environment
+          );
         ELSIF TG_OP = 'UPDATE' AND OLD.resolved = false AND NEW.resolved = true THEN
-          payload := jsonb_build_object('type', 'case:resolved', 'id', NEW.id);
+          payload := jsonb_build_object(
+            'type', 'case:resolved',
+            'id', NEW.id,
+            'tenantId', NEW.tenant_id,
+            'dataEnvironment', NEW.data_environment
+          );
         ELSE
           RETURN NEW;
         END IF;
@@ -124,7 +137,12 @@ export async function runStartupMigrations() {
       CREATE OR REPLACE FUNCTION notify_alert_insert() RETURNS trigger AS $$
       BEGIN
         PERFORM pg_notify('cortexa_events',
-          jsonb_build_object('type', 'alert:new', 'id', NEW.id)::text
+          jsonb_build_object(
+            'type', 'alert:new',
+            'id', NEW.id,
+            'tenantId', NEW.tenant_id,
+            'dataEnvironment', NEW.data_environment
+          )::text
         );
         RETURN NEW;
       END;
@@ -140,6 +158,8 @@ export async function runStartupMigrations() {
     console.log("[db] CDC triggers ready");
   } catch (err: any) {
     console.error("[db] Startup migration error:", err.message);
+    const environment = getRuntimeInfo().dataEnvironment;
+    if (environment === "production" || environment === "staging") throw err;
   } finally {
     client.release();
   }

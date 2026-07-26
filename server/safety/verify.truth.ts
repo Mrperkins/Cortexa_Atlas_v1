@@ -64,6 +64,7 @@ assert.equal(
 
 const storageSource = fs.readFileSync(path.join(root, "server/storage.ts"), "utf8");
 const routeSource = fs.readFileSync(path.join(root, "server/routes.ts"), "utf8");
+const serverEntrySource = fs.readFileSync(path.join(root, "server/index.ts"), "utf8");
 const outbreakPageSource = fs.readFileSync(path.join(root, "client/src/pages/outbreaks.tsx"), "utf8");
 const dashboardSource = fs.readFileSync(path.join(root, "client/src/pages/dashboard.tsx"), "utf8");
 const sourcerPageSource = fs.readFileSync(path.join(root, "client/src/pages/case-sourcer.tsx"), "utf8");
@@ -78,7 +79,7 @@ for (const forbidden of [
   "real-time outbreak surveillance",
 ]) {
   assert.equal(
-    `${storageSource}\n${routeSource}\n${outbreakPageSource}\n${dashboardSource}\n${sourcerPageSource}`.toLowerCase().includes(forbidden.toLowerCase()),
+    `${storageSource}\n${routeSource}\n${serverEntrySource}\n${outbreakPageSource}\n${dashboardSource}\n${sourcerPageSource}`.toLowerCase().includes(forbidden.toLowerCase()),
     false,
     `forbidden unsupported claim remains: ${forbidden}`,
   );
@@ -86,6 +87,7 @@ for (const forbidden of [
 
 assert.match(routeSource, /hasSufficientClinicalContent/);
 assert.match(routeSource, /clinicalMatchingEligible/);
+assert.match(serverEntrySource, /hasSufficientClinicalContent\(article\?\.abstract\)/);
 assert.match(routeSource, /app\.get\("\/api\/signals"/);
 assert.match(outbreakPageSource, /runtimeInfo\?\.demoDataEnabled/);
 assert.match(dashboardSource, /runtimeInfo\?\.demoDataEnabled/);

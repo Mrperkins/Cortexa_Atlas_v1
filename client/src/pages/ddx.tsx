@@ -9,7 +9,18 @@ interface UploadedFile {
   size: number;
   type: string;
   filename: string;
-  status: "pending" | "uploading" | "done" | "error";
+  status: "pending" | "uploading" | "review" | "done" | "error";
+  workflowStatus?:
+    | "quarantined"
+    | "awaiting_review"
+    | "approved"
+    | "published"
+    | "rejected"
+    | "deleted"
+    | "scan_failed";
+  networkEligible?: boolean;
+  previewUrl?: string | null;
+  limitations?: string[];
   file?: File;
   progress?: number;
 }
@@ -515,7 +526,11 @@ function BulkUpload({ files, onChange, label }: { files: UploadedFile[]; onChang
         size: f.size,
         type: f.type,
         filename: f.filename,
-        status: "done" as const,
+        status: f.networkEligible ? "done" as const : "review" as const,
+        workflowStatus: f.workflowStatus,
+        networkEligible: Boolean(f.networkEligible),
+        previewUrl: f.previewUrl ?? null,
+        limitations: Array.isArray(f.limitations) ? f.limitations : [],
       }));
       onChange([...files, ...uploaded]);
     } catch {
@@ -575,6 +590,10 @@ function BulkUpload({ files, onChange, label }: { files: UploadedFile[]; onChang
         <Mono color={G.muted} size={8}>
           Images, DICOM, PDFs, charts, care reports -- up to 25 MB each
         </Mono>
+        <div style={{ fontFamily: G.sans, fontSize: 10, color: G.muted, lineHeight: 1.5, marginTop: 8 }}>
+          Files enter an isolated quarantine. Only an approved redacted derivative can be
+          attached to a network case; the original is never available through this screen.
+        </div>
       </div>
 
       {files.length > 0 && (
@@ -592,6 +611,7 @@ function BulkUpload({ files, onChange, label }: { files: UploadedFile[]; onChang
               </div>
               {f.status === "uploading" && <Spinner />}
               {f.status === "done" && <span style={{ color: G.teal, fontSize: 14 }}>&#10003;</span>}
+              {f.status === "review" && <Mono color="#B7791F" size={8}>REVIEW REQUIRED</Mono>}
               {f.status === "error" && <Mono color="#C0392B" size={8}>FAILED</Mono>}
               <button data-testid={`button-remove-file-${f.id}`} onClick={(e) => { e.stopPropagation(); removeFile(f.id); }}
                 style={{ background: "none", border: "none", color: G.muted, fontSize: 16, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>
@@ -1150,6 +1170,8 @@ function CaseReviewPortal() {
   ];
 
   if (submitted) {
+    const publishedAttachments = caseAttachments.filter(f => f.status === "done").length;
+    const reviewAttachments = caseAttachments.filter(f => f.status === "review").length;
     return (
       <div style={{ padding: "30px 20px", textAlign: "center", animation: "fadeIn 0.5s ease" }}>
         <div style={{ width: 64, height: 64, borderRadius: "50%", background: `${G.teal}18`,
@@ -1160,13 +1182,15 @@ function CaseReviewPortal() {
         </div>
         <div data-testid="text-submitted-case-id" style={{ fontFamily: G.mono, fontSize: 12, color: G.teal, marginBottom: 20 }}>{caseId}</div>
         <div style={{ fontSize: 14, color: G2.text2, lineHeight: 1.75, maxWidth: 400, margin: "0 auto 24px" }}>
-          Your case is now in the Cortexa archive. AI matching is running. You'll receive specialist connections within 24 hours. Critical cases are escalated immediately.
+          The case submission was accepted. Matching, archive indexing, escalation, and
+          specialist routing are shown only after the server confirms each state.
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 320, margin: "0 auto" }}>
           {[
-            { label: "AI matching", status: "Running", color: G.teal },
-            { label: "Specialist routing", status: "Queued", color: G.blue },
-            { label: "Archive indexed", status: "Complete", color: G.teal },
+            { label: "Submission", status: "Accepted", color: G.teal },
+            { label: "Approved attachments", status: String(publishedAttachments), color: G.teal },
+            { label: "Attachments awaiting review", status: String(reviewAttachments), color: "#B7791F" },
+            { label: "Specialist routing", status: "Not confirmed", color: G.blue },
           ].map(item => (
             <div key={item.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center",
               background: "white", borderRadius: 8, padding: "10px 14px" }}>

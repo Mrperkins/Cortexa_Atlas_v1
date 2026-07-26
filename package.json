@@ -9,6 +9,9 @@
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
     "test:truth": "node --experimental-strip-types server/safety/verify.truth.ts",
+    "test:security": "node --experimental-strip-types server/security/verify.security.ts",
+    "test:uploads": "node --experimental-strip-types server/uploads/verify.uploads.ts",
+    "test:safety": "npm run test:truth && npm run test:security && npm run test:uploads",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

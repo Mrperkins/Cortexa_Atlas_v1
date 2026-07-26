@@ -158,9 +158,24 @@ These changes ship early in the Wave 1 PR and are independently reviewable.
 - connector catalog defaults to `unconfigured` with explicit health fields;
 - insufficient literature creates `metadata_only` without model invocation;
 - metadata-only matching/import and synthetic export/production-import guards;
-- dependency-free truth-safety proof in CI plus a focused strict typecheck during development.
+- signed RS256 request identities with issuer/audience/environment validation, bounded credentials, JWKS refresh, role/purpose/scope policy, and production fail-closed configuration;
+- first-class tenant, organization, principal, membership, consent-directive, and data-source foundations plus tenant/environment fields on legacy records;
+- tenant/environment-scoped SSE, rate limits, routes, federation guards, and immutable security audit records;
+- an append-only domain-event foundation with atomic per-stream sequence, provenance, correlation, supersession, and integrity evidence;
+- a memory-first upload quarantine with signature/MIME checks, malware scanning, PHI screening, preview, human approval, derivative-only publication, retention deletion, and audited lifecycle events;
+- versioned additive migration SQL plus its startup-compatible equivalent and production activation checks for unclassified legacy rows;
+- dependency-free truth, security, migration-parity, upload, PHI-redaction, and malware proofs in CI plus a focused strict typecheck during development;
+- the detailed operational boundary and remaining work in [`WAVE_1_SECURITY_UPLOAD_FOUNDATION.md`](./WAVE_1_SECURITY_UPLOAD_FOUNDATION.md).
 
-This checkpoint is `IN_PROGRESS`, not a Wave 1 exit. Identity/tenancy, upload quarantine, canonical schema/events, full typecheck, and the complete assurance matrix remain open.
+This checkpoint is `IN_PROGRESS`, not a Wave 1 exit. Production identity-provider/login integration, complete legacy query/vector/cache isolation, consent resolution, credential revocation and break-glass operations, complete media de-identification, canonical clinical objects, idempotency/outbox/replay/projections, full-repository typecheck, and the complete assurance matrix remain open. Production activation remains prohibited.
+
+| Wave 1 slice | Implemented in this checkpoint | Required before exit |
+|---|---|---|
+| 1.2 Test/migration | Versioned additive foundation SQL; migration parity proof; staging/production migration hard failure | Full migration ledger/checksums, up/down/restore rehearsal, Postgres/pgvector/PostGIS integration, full typecheck and assurance matrix |
+| 1.3 Identity/policy | Signed service/human-compatible JWT boundary, trusted context, tenant/environment/request policy, rate limits, immutable audit | Production IdP/session integration, consent resolution, revocation, suspicious-access/break-glass operations, exhaustive isolation tests |
+| 1.4 Upload safety | Pre-persistence inspection/scan, private quarantine, deterministic redaction candidates, review, derivative publication, deletion | Approved production scanner/PHI processors, complete document/DICOM/media handling, failure-recovery and integration suites |
+| 1.5 Ontology | Identity/governance/provenance foundations and legacy tenant/environment context | Complete clinical object graph, terminology registries, PostGIS location model |
+| 1.6 Events | Append-only event envelope/store, stream sequence, integrity, provenance, correlation and supersession | Idempotency, outbox/inbox, projectors, replay/rebuild, checkpoints and legacy parity |
 
 #### Slice 1.2 — Test and migration foundation
 
