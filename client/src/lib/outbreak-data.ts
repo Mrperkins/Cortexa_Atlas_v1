@@ -1,7 +1,9 @@
-export type Severity = "critical" | "high" | "moderate" | "watch";
+import type { DataEnvironment, SignalType } from "@shared/runtime";
+
+export type Severity = "critical" | "high" | "moderate" | "watch" | "unknown";
 export type DiseaseClass = "viral" | "bacterial" | "parasitic" | "prion" | "rare" | "unknown";
 
-export const SEV_COLOR: Record<Severity, string> = { critical: "#C0392B", high: "#D97706", moderate: "#2196A6", watch: "#0A7C6E" };
+export const SEV_COLOR: Record<Severity, string> = { critical: "#C0392B", high: "#D97706", moderate: "#2196A6", watch: "#0A7C6E", unknown: "#9C9690" };
 export const DCLS_COLOR: Record<DiseaseClass, string> = { viral: "#8B5CF6", bacterial: "#D97706", parasitic: "#16a34a", prion: "#C0392B", rare: "#2196A6", unknown: "#9C9690" };
 
 export const REGION_NORM: Record<string, string> = {
@@ -13,23 +15,32 @@ export const REGION_NORM: Record<string, string> = {
 
 export interface OutbreakAlert {
   id: string;
+  recordKind?: "signal";
+  signalType?: SignalType;
+  dataEnvironment?: DataEnvironment;
+  synthetic?: boolean;
+  isEpidemiologicalEvent?: boolean;
   source: string;
   title: string;
   disease: string;
   country: string;
   region: string;
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
   severity: Severity;
   dclass: DiseaseClass;
-  date: string;
+  date: string | null;
   cases: number | null;
-  deaths: number;
-  novel: boolean;
+  deaths: number | null;
+  novel: boolean | null;
+  observedCount?: number;
+  unresolvedRecordCount?: number;
+  geographicPrecision?: "exact" | "facility" | "city" | "county" | "country" | "multi_country" | "unknown";
+  limitations?: string[];
   summary: string;
 }
 
-export const OUTBREAK_ALERTS: OutbreakAlert[] = [
+const DEMO_OUTBREAK_FIXTURES: OutbreakAlert[] = [
   {id:"ALT-001",source:"ProMED",title:"Dengue Variant B -- SE Asia surge",disease:"Dengue",country:"Thailand",region:"SE Asia",lat:13.75,lng:100.52,severity:"critical",dclass:"viral",date:"2025-03-09",cases:12480,deaths:34,novel:false,summary:"Cluster of severe dengue with atypical haemorrhagic features across 6 provinces. Variant B shows partial immune escape. Vector surveillance expanded."},
   {id:"ALT-002",source:"WHO DON",title:"Unknown paediatric encephalitis cluster",disease:"Unknown",country:"Nigeria",region:"W. Africa",lat:9.08,lng:8.67,severity:"critical",dclass:"unknown",date:"2025-03-08",cases:23,deaths:7,novel:true,summary:"Paediatric encephalitis cluster in Kano state. Cause undetermined. CSF analysis inconclusive. Rapid investigation team deployed."},
   {id:"ALT-003",source:"HealthMap",title:"Mpox clade Ib -- expanding to new districts",disease:"Mpox",country:"DRC",region:"C. Africa",lat:-4.32,lng:15.32,severity:"critical",dclass:"viral",date:"2025-03-08",cases:891,deaths:12,novel:false,summary:"Clade Ib mpox expanding into 3 additional health zones in South Kivu. Sexual transmission network identified. Vaccination campaign ongoing."},
@@ -47,6 +58,20 @@ export const OUTBREAK_ALERTS: OutbreakAlert[] = [
   {id:"ALT-015",source:"ReliefWeb",title:"Measles outbreak -- refugee settlement",disease:"Measles",country:"Bangladesh",region:"S. Asia",lat:23.68,lng:90.35,severity:"high",dclass:"viral",date:"2025-03-01",cases:412,deaths:6,novel:false,summary:"Measles outbreak in Rohingya refugee settlement. Coverage below herd immunity threshold. Emergency vaccination campaign launched."},
 ];
 
+export const OUTBREAK_ALERTS: OutbreakAlert[] = DEMO_OUTBREAK_FIXTURES.map(alert => ({
+  ...alert,
+  recordKind: "signal",
+  signalType: "confirmed_infectious_outbreak",
+  dataEnvironment: "demo",
+  synthetic: true,
+  isEpidemiologicalEvent: true,
+  geographicPrecision: "country",
+  limitations: [
+    "Synthetic demonstration fixture. It is not a current clinical or public-health event.",
+    "Excluded from federation, export, patient matching, and model evaluation.",
+  ],
+}));
+
 export interface OutbreakSource {
   id: string;
   name: string;
@@ -54,9 +79,19 @@ export interface OutbreakSource {
   key: boolean;
   freq: string;
   type: "alert" | "epi" | "lit";
+  status: "unconfigured" | "configured" | "authenticated" | "healthy" | "error";
+  lastSuccessfulSync: string | null;
+  lastAttemptedSync: string | null;
+  recordsImported: number | null;
+  currentLag: string | null;
+  errorState: string | null;
+  license: string | null;
+  permittedUses: string[];
+  dataQuality: "unknown" | "limited" | "verified";
+  geographicCoverage: string | null;
 }
 
-export const OUTBREAK_SOURCES: OutbreakSource[] = [
+const OUTBREAK_SOURCE_CATALOG = [
   {id:"promed",name:"ProMED",org:"ISID",key:false,freq:"Continuous",type:"alert"},
   {id:"who_don",name:"WHO DON",org:"WHO",key:false,freq:"As published",type:"alert"},
   {id:"cdc",name:"CDC HAN",org:"CDC",key:false,freq:"Real-time",type:"alert"},
@@ -78,7 +113,25 @@ export const OUTBREAK_SOURCES: OutbreakSource[] = [
   {id:"pubmed",name:"PubMed",org:"NCBI/NLM",key:true,freq:"Daily",type:"lit"},
   {id:"europepmc",name:"Europe PMC",org:"EMBL-EBI",key:false,freq:"Daily",type:"lit"},
   {id:"trials",name:"ClinicalTrials.gov",org:"NIH",key:false,freq:"Daily",type:"lit"},
-];
+] satisfies Array<Omit<OutbreakSource,
+  "status" | "lastSuccessfulSync" | "lastAttemptedSync" | "recordsImported" |
+  "currentLag" | "errorState" | "license" | "permittedUses" | "dataQuality" |
+  "geographicCoverage"
+>>;
+
+export const OUTBREAK_SOURCES: OutbreakSource[] = OUTBREAK_SOURCE_CATALOG.map(source => ({
+  ...source,
+  status: "unconfigured",
+  lastSuccessfulSync: null,
+  lastAttemptedSync: null,
+  recordsImported: null,
+  currentLag: null,
+  errorState: null,
+  license: null,
+  permittedUses: [],
+  dataQuality: "unknown",
+  geographicCoverage: null,
+}));
 
 export interface OutbreakStudy {
   id: string;
@@ -110,4 +163,4 @@ export const OUTBREAK_TICKER = OUTBREAK_ALERTS.slice(0, 8).map(a => ({
 
 export const REGIONS = ["All", "Africa", "Americas", "Asia", "Europe", "Middle East", "Oceania"] as const;
 export const DCLASSES = ["All", "Viral", "Bacterial", "Parasitic", "Prion", "Unknown", "Rare"] as const;
-export const SEVERITIES = ["All", "Critical", "High", "Moderate", "Watch"] as const;
+export const SEVERITIES = ["All", "Critical", "High", "Moderate", "Watch", "Unknown"] as const;

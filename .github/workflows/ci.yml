@@ -20,9 +20,10 @@ jobs:
           node --experimental-strip-types server/seed/sources/verify.ddxplusLoader.ts
           node --experimental-strip-types server/seed/sources/verify.demoCases.ts
           node --experimental-strip-types scripts/seed-demo.mjs --dry-run
+          node --experimental-strip-types server/safety/verify.truth.ts
       - name: Syntax check edited server modules
         run: |
-          for f in shared/schema.ts server/db.ts server/storage.ts server/embeddings.ts server/routes.ts; do
+          for f in shared/schema.ts shared/runtime.ts server/db.ts server/storage.ts server/embeddings.ts server/routes.ts server/safety/truth.ts server/safety/verify.truth.ts; do
             node --check --experimental-strip-types "$f"
           done
 

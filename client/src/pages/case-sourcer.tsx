@@ -13,10 +13,20 @@ interface PubMedArticle {
   pubDate: string;
   url: string;
   abstract?: string;
+  source?: string;
+  epSource?: string;
+  doi?: string;
 }
 
 interface ExtractedCase {
   id: string;
+  recordType?: "clinical_case_extraction" | "metadata_only";
+  dataEnvironment?: "demo" | "synthetic_validation" | "development" | "staging" | "production";
+  synthetic?: boolean;
+  clinicalMatchingEligible?: boolean;
+  modelEvaluationEligible?: boolean;
+  reviewStatus?: "requires_full_text_or_human_review";
+  limitation?: string;
   title?: string;
   symptoms: string;
   tags: string[];
@@ -219,27 +229,39 @@ export default function CaseSourcer() {
           addLog(`Fetching abstract from Europe PMC: ${article.pmid}`, "search");
           const src = (article as any).epSource || "MED";
           const absRes = await fetch(`/api/sourcer/europepmc/abstract/${src}/${article.pmid}`);
-          if (!absRes.ok) throw new Error(`Failed to fetch abstract for ${article.pmid}`);
-          const absData = await absRes.json();
-          enriched = { ...article, abstract: absData.abstract, source: "Europe PMC" };
+          if (absRes.ok) {
+            const absData = await absRes.json();
+            enriched = { ...article, abstract: absData.abstract, source: "Europe PMC" };
+          } else {
+            addLog(`Abstract unavailable; retaining ${article.pmid} as metadata only`, "info");
+            enriched = { ...article, source: "Europe PMC" };
+          }
         } else if (artSource === "PubMed") {
           addLog(`Fetching abstract: PMID ${article.pmid}`, "search");
           const absRes = await fetch(`/api/sourcer/abstract/${article.pmid}`);
-          if (!absRes.ok) throw new Error(`Failed to fetch abstract for PMID ${article.pmid}`);
-          const absData = await absRes.json();
-          enriched = { ...article, abstract: absData.abstract, source: "PubMed" };
+          if (absRes.ok) {
+            const absData = await absRes.json();
+            enriched = { ...article, abstract: absData.abstract, source: "PubMed" };
+          } else {
+            addLog(`Abstract unavailable; retaining PMID ${article.pmid} as metadata only`, "info");
+            enriched = { ...article, source: "PubMed" };
+          }
         } else {
-          addLog(`No abstract available for ${artSource} article, will infer from title`, "info");
+          addLog(`No sufficient clinical text from ${artSource}; retaining bibliographic metadata only`, "info");
           enriched = { ...article, source: artSource };
         }
-        addLog(`Extracting: "${article.title.slice(0, 60)}..."`, "ai");
+        addLog(`Evaluating clinical content: "${article.title.slice(0, 60)}..."`, "ai");
 
         const extractRes = await apiRequest("POST", "/api/sourcer/extract", {
           article: enriched,
         });
         const parsed: ExtractedCase = await extractRes.json();
         setExtractedCases(prev => [...prev, parsed]);
-        addLog(`[OK] Extracted: ${parsed.dx || parsed.title?.slice(0, 40) || "Unknown"}`, "success");
+        if (parsed.recordType === "metadata_only") {
+          addLog(`[SAFE] Metadata only; excluded from case matching: ${parsed.title?.slice(0, 40) || article.pmid}`, "info");
+        } else {
+          addLog(`[OK] Extracted: ${parsed.dx || parsed.title?.slice(0, 40) || "Unknown"}`, "success");
+        }
         await new Promise(r => setTimeout(r, 1000));
       } catch (e: any) {
         addLog(`[FAIL] PMID ${article.pmid} -- ${e.message}`, "error");
@@ -265,12 +287,18 @@ export default function CaseSourcer() {
   };
 
   const importToCortexa = async () => {
-    if (!extractedCases.length) return;
-    addLog(`Importing ${extractedCases.length} cases to Cortexa...`, "ai");
+    const importableCases = extractedCases.filter(c =>
+      c.recordType !== "metadata_only" && c.clinicalMatchingEligible !== false
+    );
+    if (!importableCases.length) {
+      addLog("No clinically eligible cases to import. Metadata-only records remain excluded.", "info");
+      return;
+    }
+    addLog(`Importing ${importableCases.length} clinically eligible cases to Cortexa...`, "ai");
     try {
-      const res = await apiRequest("POST", "/api/sourcer/import", { cases: extractedCases });
+      const res = await apiRequest("POST", "/api/sourcer/import", { cases: importableCases });
       const data = await res.json();
-      addLog(`[OK] Imported ${data.count} cases. Total: ${data.totalCases} cases, ${data.totalStudies} studies.`, "success");
+      addLog(`[OK] Imported ${data.count} cases. Metadata-only rejected: ${data.rejectedMetadataOnly ?? 0}. Total: ${data.totalCases} cases, ${data.totalStudies} studies.`, "success");
       queryClient.invalidateQueries({ queryKey: ["/api/cases"] });
       queryClient.invalidateQueries({ queryKey: ["/api/case-studies"] });
     } catch (e: any) {
@@ -279,13 +307,18 @@ export default function CaseSourcer() {
   };
 
   const exportJSON = () => {
-    const blob = new Blob([JSON.stringify(extractedCases, null, 2)], { type: "application/json" });
+    const exportable = extractedCases.filter(c => !c.synthetic);
+    if (!exportable.length) {
+      addLog("Export blocked: synthetic-environment records cannot be exported.", "error");
+      return;
+    }
+    const blob = new Blob([JSON.stringify(exportable, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "cortexa_cases.json";
     a.click();
-    addLog(`Exported ${extractedCases.length} cases to cortexa_cases.json`, "success");
+    addLog(`Exported ${exportable.length} non-synthetic records to cortexa_cases.json`, "success");
   };
 
   const tabs = [
@@ -295,6 +328,9 @@ export default function CaseSourcer() {
   ];
 
   const selectedCount = selectedArticles.size;
+  const importableCount = extractedCases.filter(c =>
+    c.recordType !== "metadata_only" && c.clinicalMatchingEligible !== false
+  ).length;
 
   return (
     <div style={{ background: G.bg, minHeight: "100vh", fontFamily: G.sans }}>
@@ -471,14 +507,16 @@ export default function CaseSourcer() {
               <button
                 data-testid="button-import-syndex"
                 onClick={importToCortexa}
+                disabled={importableCount === 0}
                 style={{
                   background: G.navy, border: `1px solid ${G.teal}40`, color: G.teal,
                   borderRadius: 8, padding: "10px 14px", fontFamily: G.mono, fontSize: 11,
-                  fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em",
+                  fontWeight: 700, cursor: importableCount ? "pointer" : "default", letterSpacing: "0.08em",
                   display: "flex", alignItems: "center", gap: 6,
+                  opacity: importableCount ? 1 : 0.5,
                 }}
               >
-                <Upload size={12} /> IMPORT
+                <Upload size={12} /> IMPORT {importableCount}
               </button>
             )}
           </div>
@@ -600,14 +638,16 @@ export default function CaseSourcer() {
                   <button
                     data-testid="button-import-syndex-main"
                     onClick={importToCortexa}
+                    disabled={importableCount === 0}
                     style={{
                       flex: 1, background: G.teal, border: "none", color: "#fff",
                       borderRadius: 8, padding: "10px", fontFamily: G.mono, fontSize: 11,
-                      fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em",
+                      fontWeight: 700, cursor: importableCount ? "pointer" : "default", letterSpacing: "0.08em",
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+                      opacity: importableCount ? 1 : 0.5,
                     }}
                   >
-                    <Upload size={13} /> IMPORT {extractedCases.length} TO CORTEXA
+                    <Upload size={13} /> IMPORT {importableCount} ELIGIBLE
                   </button>
                   <button
                     data-testid="button-export-json"
@@ -647,6 +687,12 @@ export default function CaseSourcer() {
                           </span>
                           <span style={{ fontFamily: G.mono, fontSize: 9, color: G.muted }}>{c.flag}</span>
                           {c.dx && <span style={{ fontFamily: G.mono, fontSize: 8, color: "#16A34A", fontWeight: 700 }}>RESOLVED</span>}
+                          {c.recordType === "metadata_only" && (
+                            <span style={{ fontFamily: G.mono, fontSize: 8, color: G.amber, fontWeight: 700 }}>METADATA ONLY · NOT MATCHABLE</span>
+                          )}
+                          {c.synthetic && (
+                            <span style={{ fontFamily: G.mono, fontSize: 8, color: G.critical, fontWeight: 700 }}>SYNTHETIC · NO EXPORT</span>
+                          )}
                         </div>
                         <div style={{ fontFamily: G.serif, fontSize: 15, color: G.text, lineHeight: 1.35, marginBottom: 4 }}>
                           {c.title || c.dx || "Untitled Case"}
@@ -676,6 +722,12 @@ export default function CaseSourcer() {
                           <div style={{ marginTop: 10 }}>
                             <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 3 }}>PRESENTATION</div>
                             <div style={{ fontSize: 12, color: G.text, lineHeight: 1.6 }}>{c.presentation}</div>
+                          </div>
+                        )}
+                        {c.limitation && (
+                          <div style={{ marginTop: 10, background: `${G.amber}10`, border: `1px solid ${G.amber}30`, borderRadius: 8, padding: "8px 10px" }}>
+                            <div style={{ fontFamily: G.mono, fontSize: 8, color: G.amber, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 3 }}>CLINICAL USE LIMITATION</div>
+                            <div style={{ fontSize: 12, color: G.text, lineHeight: 1.5 }}>{c.limitation}</div>
                           </div>
                         )}
                         {c.differential && c.differential.length > 0 && (
@@ -745,14 +797,16 @@ export default function CaseSourcer() {
                     <button
                       data-testid="button-import-syndex-export"
                       onClick={importToCortexa}
+                      disabled={importableCount === 0}
                       style={{
                         flex: 1, background: G.teal, border: "none", color: "#fff",
                         borderRadius: 8, padding: "12px", fontFamily: G.mono, fontSize: 11,
-                        fontWeight: 700, cursor: "pointer", letterSpacing: "0.08em",
+                        fontWeight: 700, cursor: importableCount ? "pointer" : "default", letterSpacing: "0.08em",
                         display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+                        opacity: importableCount ? 1 : 0.5,
                       }}
                     >
-                      <Upload size={13} /> IMPORT {extractedCases.length} TO CORTEXA
+                      <Upload size={13} /> IMPORT {importableCount} ELIGIBLE
                     </button>
                     <button
                       data-testid="button-export-json-main"

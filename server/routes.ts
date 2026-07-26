@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -43,6 +43,11 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import crypto from "crypto";
+import {
+  buildMetadataOnlyLiteratureRecord,
+  getRuntimeInfo,
+  hasSufficientClinicalContent,
+} from "./safety/truth";
 
 export async function searchPubMed(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
@@ -393,6 +398,11 @@ function requireReadAuth(req: any, res: any, next: any) {
 }
 
 export async function registerRoutes(server: Server, app: Express): Promise<void> {
+  app.get("/api/runtime-info", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json(getRuntimeInfo());
+  });
+
   app.post("/api/uploads", upload.array("files", 20), (req, res) => {
     const files = req.files as Express.Multer.File[];
     if (!files || files.length === 0) {
@@ -529,39 +539,52 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getAlertsWithCases());
   });
 
-  let outbreakCache: { data: any[]; timestamp: number } = { data: [], timestamp: 0 };
-  const OUTBREAK_CACHE_TTL = 90 * 1000;
+  let signalCache: { data: any[]; timestamp: number } = { data: [], timestamp: 0 };
+  const SIGNAL_CACHE_TTL = 90 * 1000;
 
-  app.get("/api/outbreaks", async (_req, res) => {
+  const sendSignalPatterns = async (_req: Request, res: Response) => {
     try {
       const now = Date.now();
-      if (outbreakCache.data.length > 0 && now - outbreakCache.timestamp < OUTBREAK_CACHE_TTL) {
-        return res.json(outbreakCache.data);
+      if (signalCache.data.length > 0 && now - signalCache.timestamp < SIGNAL_CACHE_TTL) {
+        return res.json(signalCache.data);
       }
-      const clusters = await storage.getOutbreakClusters();
-      outbreakCache = { data: clusters, timestamp: now };
-      res.json(clusters);
+      const signals = await storage.getSignalPatterns();
+      signalCache = { data: signals, timestamp: now };
+      res.json(signals);
     } catch (e) {
-      console.error("[outbreaks] Error:", e);
-      if (outbreakCache.data.length > 0) {
-        res.json(outbreakCache.data);
+      console.error("[signals] Archive-pattern error:", e);
+      if (signalCache.data.length > 0) {
+        res.json(signalCache.data);
       } else {
-        res.status(500).json({ error: "Failed to compute outbreak clusters" });
+        res.status(500).json({ error: "Failed to compute archive patterns" });
       }
     }
+  };
+
+  app.get("/api/signals", sendSignalPatterns);
+  app.get("/api/outbreaks", (req, res) => {
+    res.setHeader("X-Atlas-Resource-Type", "archive-pattern-signals");
+    res.setHeader("Warning", '299 - "Legacy route name; use /api/signals"');
+    return sendSignalPatterns(req, res);
   });
 
-  app.post("/api/outbreaks/refresh", async (_req, res) => {
+  const refreshSignalPatterns = async (_req: Request, res: Response) => {
     try {
-      outbreakCache.timestamp = 0;
-      const clusters = await storage.getOutbreakClusters();
-      outbreakCache = { data: clusters, timestamp: Date.now() };
-      broadcastEvent("outbreak:update", { count: clusters.length });
-      res.json({ ok: true, count: clusters.length });
+      signalCache.timestamp = 0;
+      const signals = await storage.getSignalPatterns();
+      signalCache = { data: signals, timestamp: Date.now() };
+      broadcastEvent("signal:update", { count: signals.length, signalType: "archive_pattern" });
+      res.json({ ok: true, count: signals.length, signalType: "archive_pattern" });
     } catch (e) {
-      console.error("[outbreaks] Refresh error:", e);
-      res.status(500).json({ error: "Failed to refresh outbreaks" });
+      console.error("[signals] Refresh error:", e);
+      res.status(500).json({ error: "Failed to refresh archive patterns" });
     }
+  };
+
+  app.post("/api/signals/refresh", refreshSignalPatterns);
+  app.post("/api/outbreaks/refresh", (req, res) => {
+    res.setHeader("Warning", '299 - "Legacy route name; use /api/signals/refresh"');
+    return refreshSignalPatterns(req, res);
   });
 
   app.get("/api/specialists", async (_req, res) => {
@@ -1159,6 +1182,13 @@ Return ONLY valid JSON in this format:
     try {
       const { article, specialty } = req.body;
       if (!article?.title) return res.status(400).json({ message: "article with title required" });
+      const runtimeInfo = getRuntimeInfo();
+
+      if (!hasSufficientClinicalContent(article.abstract)) {
+        return res.status(200).json(
+          buildMetadataOnlyLiteratureRecord(article, runtimeInfo.dataEnvironment),
+        );
+      }
 
       const caseId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
       const prompt = `Extract this case report into Cortexa format JSON.
@@ -1167,7 +1197,7 @@ ARTICLE:
 Title: ${article.title}
 Authors: ${article.authors || "Unknown"}
 Journal: ${article.journal || "Unknown"} (${article.pubDate || "Unknown"})
-Abstract: ${article.abstract || "(abstract not available -- infer from title)"}
+Abstract: ${article.abstract}
 
 TARGET SPECIALTY: ${specialty || "General"}
 
@@ -1217,6 +1247,13 @@ Return ONLY this JSON structure (no markdown):
       parsed.sourceAuthors = article.authors;
       parsed.sourceJournal = article.journal;
       parsed.sourcePubDate = article.pubDate;
+      parsed.recordType = "clinical_case_extraction";
+      parsed.dataEnvironment = runtimeInfo.dataEnvironment;
+      parsed.synthetic =
+        runtimeInfo.dataEnvironment === "demo" ||
+        runtimeInfo.dataEnvironment === "synthetic_validation";
+      parsed.clinicalMatchingEligible = true;
+      parsed.modelEvaluationEligible = false;
       res.json(parsed);
     } catch (e: any) {
       console.error("Extraction error:", e);
@@ -1234,9 +1271,23 @@ Return ONLY this JSON structure (no markdown):
       // licensed cases enter the corpus. Defaults OFF so existing imports are unaffected;
       // every case still records its declared license for provenance.
       const strictLicense = process.env.ATLAS_STRICT_LICENSE === "true";
+      const importRuntime = getRuntimeInfo();
       const imported: string[] = [];
       let rejectedLicense = 0;
+      let rejectedMetadataOnly = 0;
+      let rejectedSynthetic = 0;
       for (const c of cases) {
+        if (c.recordType === "metadata_only" || c.clinicalMatchingEligible === false) {
+          rejectedMetadataOnly++;
+          continue;
+        }
+        if (
+          importRuntime.dataEnvironment === "production" &&
+          (c.synthetic === true || c.dataEnvironment === "demo" || c.dataEnvironment === "synthetic_validation")
+        ) {
+          rejectedSynthetic++;
+          continue;
+        }
         const existing = await storage.getCase(c.id);
         if (existing) continue;
         if (strictLicense && !isCommercialUseOk(c.license)) {
@@ -1307,7 +1358,15 @@ Return ONLY this JSON structure (no markdown):
       const allStudies = await storage.getCaseStudies();
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       broadcastEvent("case:new", { count: imported.length });
-      res.json({ imported, count: imported.length, rejectedLicense, totalCases, totalStudies: allStudies.length });
+      res.json({
+        imported,
+        count: imported.length,
+        rejectedLicense,
+        rejectedMetadataOnly,
+        rejectedSynthetic,
+        totalCases,
+        totalStudies: allStudies.length,
+      });
 
       if (imported.length > 0 && !ontologyEnrichmentRunning) {
         (async () => {

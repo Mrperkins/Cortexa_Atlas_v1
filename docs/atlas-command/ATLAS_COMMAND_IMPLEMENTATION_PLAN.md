@@ -139,13 +139,28 @@ No production patient-level workflow activates in this wave.
 - Remove production seed fallback.
 - Add permanent demo/synthetic banners and server-derived environment.
 - Remove generated deaths, dates, coordinates, severity, novelty, confidence, and outbreak wording.
-- Replace legacy endpoint output with explicit `legacy_case_cluster_demo`/missing fields until the Signal engine exists.
+- Add canonical `/api/signals`; retain `/api/outbreaks` only as a warning-labeled compatibility alias.
+- Replace legacy endpoint output with explicit `archive_pattern` records and missing fields until the Signal engine exists.
 - Correct home, outbreaks, source, ticker, and map claims.
 - Replace connector constants-as-status with `unconfigured` records.
 - Remove title-only clinical extraction; add metadata-only workflow.
 - Add regression tests for every prohibited fabricated field and claim.
 
 These changes ship early in the Wave 1 PR and are independently reviewable.
+
+**Active Wave 1 checkpoint (draft PR #4):**
+
+- server-owned runtime modes and fail-closed demo activation;
+- global non-production/synthetic environment banner;
+- canonical `archive_pattern` response with explicit missingness;
+- fabricated deaths, event dates, coordinates, severity, and novelty removed;
+- Signal/Home/Network copy corrected and demo fixtures gated;
+- connector catalog defaults to `unconfigured` with explicit health fields;
+- insufficient literature creates `metadata_only` without model invocation;
+- metadata-only matching/import and synthetic export/production-import guards;
+- dependency-free truth-safety proof in CI plus a focused strict typecheck during development.
+
+This checkpoint is `IN_PROGRESS`, not a Wave 1 exit. Identity/tenancy, upload quarantine, canonical schema/events, full typecheck, and the complete assurance matrix remain open.
 
 #### Slice 1.2 — Test and migration foundation
 

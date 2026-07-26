@@ -49,15 +49,15 @@ Ledger update rules:
 
 | ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
 |---|---|---|---|---|
-| TRUTH-001 | No `data_environment` on current tables/objects in `shared/schema.ts` | Environment on every canonical object/event/audit/export/evaluation; hard-isolation tests | 1 | NOT_STARTED |
-| TRUTH-002 | `outbreaks.tsx` falls back to `OUTBREAK_ALERTS` when API is empty | Production returns honest empty state; demo banner and hard-separated demo store | 1 | NOT_STARTED |
-| TRUTH-003 | Seed alerts in `outbreak-data.ts` contain dated 2025 events presented as alerts | Seed records labeled synthetic at record and screen level; excluded from production/export/federation/evaluation | 1 | NOT_STARTED |
-| TRUTH-004 | `getOutbreakClusters()` treats archive tag counts as outbreaks | Legacy outbreak endpoint disabled/compatibility-labeled; generalized Signal model used | 1 | NOT_STARTED |
-| TRUTH-005 | `getOutbreakClusters()` invents current date, coordinates, severity, novelty, and deaths | No unsupported field emitted; explicit missingness; regression tests for every prohibited fabrication | 1 | NOT_STARTED |
-| TRUTH-006 | Country cluster deaths use `floor(unresolved * .15)`; tag deaths use `floor(cases * .02)` | Formulas removed; verified mortality source required | 1 | NOT_STARTED |
-| TRUTH-007 | “Outbreak Intelligence” and live-count copy overstate derived case clusters | All product copy matches recorded source/method/review state | 1 | NOT_STARTED |
-| TRUTH-008 | Source screen says feeds are connected and “pull now” from constants | ConnectorHealth-backed status only; unconfigured sources displayed honestly | 1 | NOT_STARTED |
-| TRUTH-009 | Static literature/outbreak study items can appear current | Knowledge records carry source/retrieved time/license/review/environment; static demo clearly labeled | 1 | NOT_STARTED |
+| TRUTH-001 | No `data_environment` on current tables/objects in `shared/schema.ts` | Environment on every canonical object/event/audit/export/evaluation; hard-isolation tests. Branch evidence: server-owned runtime contract plus environment on new Signal/literature DTOs; schema migration remains. | 1 | IN_PROGRESS |
+| TRUTH-002 | `outbreaks.tsx` falls back to `OUTBREAK_ALERTS` when API is empty | Production returns honest empty state; demo banner and hard-separated demo store. Branch evidence: fallback requires server-confirmed explicit demo mode; production/development/staging return empty. | 1 | IN_PROGRESS |
+| TRUTH-003 | Seed alerts in `outbreak-data.ts` contain dated 2025 events presented as alerts | Seed records labeled synthetic at record and screen level; excluded from production/export/federation/evaluation. Branch evidence: fixture-level and screen-level labels, production import rejection, client export block; federation guard remains. | 1 | IN_PROGRESS |
+| TRUTH-004 | `getOutbreakClusters()` treats archive tag counts as outbreaks | Legacy outbreak endpoint disabled/compatibility-labeled; generalized Signal model used. Branch evidence: canonical `getSignalPatterns()` emits `archive_pattern`; legacy route carries warning/resource headers. | 1 | IN_PROGRESS |
+| TRUTH-005 | `getOutbreakClusters()` invents current date, coordinates, severity, novelty, and deaths | No unsupported field emitted; explicit missingness; regression tests for every prohibited fabrication. Branch evidence: fields are explicit `null`/`unknown`; truth-safety proof rejects regression. | 1 | IN_PROGRESS |
+| TRUTH-006 | Country cluster deaths use `floor(unresolved * .15)`; tag deaths use `floor(cases * .02)` | Formulas removed; verified mortality source required. Branch evidence: formulas removed and forbidden by `verify.truth.ts`. | 1 | IN_PROGRESS |
+| TRUTH-007 | “Outbreak Intelligence” and live-count copy overstate derived case clusters | All product copy matches recorded source/method/review state. Branch evidence: Signals/Home/Map copy identifies archive patterns, missingness, and non-outbreak status. | 1 | IN_PROGRESS |
+| TRUTH-008 | Source screen says feeds are connected and “pull now” from constants | ConnectorHealth-backed status only; unconfigured sources displayed honestly. Branch evidence: catalog defaults to `unconfigured` with explicit null health fields; persistent backend records remain. | 1 | IN_PROGRESS |
+| TRUTH-009 | Static literature/outbreak study items can appear current | Knowledge records carry source/retrieved time/license/review/environment; static demo clearly labeled. Branch evidence: fixtures hidden outside explicit demo and labeled synthetic in demo; canonical KnowledgeRecord remains. | 1 | IN_PROGRESS |
 | PRIV-001 | Multer `diskStorage` writes upload to `uploads/` before any de-identification | Quarantine-first streamed workflow with isolated access | 1 | NOT_STARTED |
 | PRIV-002 | Upload validation trusts client MIME/extension and allows octet-stream | Signature/container validation, sandboxed extraction, fail-closed policy | 1 | NOT_STARTED |
 | PRIV-003 | No malware/active-content scan | Tested scanning service/adapter with quarantine state transitions | 1 | NOT_STARTED |
@@ -81,13 +81,13 @@ Ledger update rules:
 | AUTH-011 | No suspicious-access detection | Alert rules for enumeration, unusual volume, cross-scope attempts | 1 | NOT_STARTED |
 | AUDIT-001 | No first-class immutable clinical/security audit store | Append-only audit events with integrity and retention policy | 1 | NOT_STARTED |
 | AUDIT-002 | SSE/CDC payloads lack tenant/environment context and authorization | Scoped channels, authorization, sequence/replay, disconnect tests | 1 | NOT_STARTED |
-| LIT-001 | Sourcer prompt explicitly says infer from title when abstract absent | Insufficient content creates `metadata_only`; patient matching excluded | 1 | NOT_STARTED |
-| LIT-002 | Client explicitly logs “will infer from title” | UI blocks clinical extraction or routes to metadata-only review | 1 | NOT_STARTED |
+| LIT-001 | Sourcer prompt explicitly says infer from title when abstract absent | Insufficient content creates `metadata_only`; patient matching excluded. Branch evidence: server rejects insufficient content before model invocation and returns an ineligible metadata record. | 1 | IN_PROGRESS |
+| LIT-002 | Client explicitly logs “will infer from title” | UI blocks clinical extraction or routes to metadata-only review. Branch evidence: safe metadata-only UI, eligible-only import, synthetic export block. | 1 | IN_PROGRESS |
 | LIT-003 | Extraction provenance/review/license is incomplete at assertion level | Source snapshot, extraction method/version, reviewer, permitted uses | 1 | NOT_STARTED |
 | LIT-004 | Retraction/correction handling absent | Source retraction/correction events and downstream invalidation | 3 | NOT_STARTED |
 | ENG-001 | CI intentionally omits full `npm run check` | Typecheck backlog fixed; typecheck required on PR/main | 1 | PARTIAL |
-| ENG-002 | Package scripts have no unit/integration/e2e test entry points | Layered test scripts and required CI matrix | 1 | NOT_STARTED |
-| ENG-003 | Existing offline proofs cover only seed/denial slices | Preserve proofs and add full application test coverage | 1 | PARTIAL |
+| ENG-002 | Package scripts have no unit/integration/e2e test entry points | Layered test scripts and required CI matrix. Branch evidence: first dependency-free `test:truth` entry point; remaining layers are open. | 1 | IN_PROGRESS |
+| ENG-003 | Existing offline proofs cover only seed/denial slices | Preserve proofs and add full application test coverage. Branch evidence: truth-safety contract/regression proof added to CI; full matrix remains. | 1 | IN_PROGRESS |
 | ENG-004 | No PostgreSQL/pgvector integration CI | Ephemeral Postgres+pgvector job with migrations and API tests | 1 | NOT_STARTED |
 | ENG-005 | PostGIS not installed or tested | PostGIS extension/migrations/spatial integration tests | 1 | NOT_STARTED |
 | ENG-006 | No browser accessibility/security/multi-tenant/load/DR suites | Required suites defined in master directive and running in CI/release | 1–3 | NOT_STARTED |
@@ -95,7 +95,7 @@ Ledger update rules:
 | ENG-008 | Inline migration can drop embedding column on dimension mismatch | Non-destructive versioned migration/backfill/swap/rollback | 1 | NOT_STARTED |
 | ENG-009 | No secrets scanning or explicit secret lifecycle | CI secret/dependency scans, secret manager contract, rotation runbook | 1 | NOT_STARTED |
 | ENG-010 | Route request logs have no PHI/privacy classification | Safe structured logging and test fixture proving no payload/identifier leakage | 1 | NOT_STARTED |
-| OPS-001 | No production readiness/config validation | Environment schema; production startup hard-stops on unsafe settings | 1 | NOT_STARTED |
+| OPS-001 | No production readiness/config validation | Environment schema; production startup hard-stops on unsafe settings. Branch evidence: validated runtime-mode resolution and production-hard-disabled demo data; complete startup validator remains. | 1 | IN_PROGRESS |
 | OPS-002 | No backup/restore/disaster recovery evidence | RPO/RTO, encrypted backups, restore drills, replay verification | 3 | NOT_STARTED |
 | OPS-003 | No SLOs/health/readiness for domains/connectors/projections | Health/readiness, metrics, alerts, runbooks, synthetic probes | 1–3 | NOT_STARTED |
 

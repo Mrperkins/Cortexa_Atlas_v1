@@ -46,7 +46,8 @@ interface AggStats {
 }
 import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker, Line, Graticule } from "react-simple-maps";
 import { useSSE } from "@/hooks/use-sse";
-import { OUTBREAK_ALERTS, OUTBREAK_SOURCES, OUTBREAK_TICKER, REGION_NORM, REGIONS, SEVERITIES, SEV_COLOR, DCLS_COLOR, type OutbreakAlert, type Severity } from "@/lib/outbreak-data";
+import { OUTBREAK_ALERTS, OUTBREAK_SOURCES, REGION_NORM, REGIONS, SEVERITIES, SEV_COLOR, DCLS_COLOR, type DiseaseClass, type OutbreakAlert, type Severity } from "@/lib/outbreak-data";
+import type { RuntimeInfo } from "@shared/runtime";
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
@@ -316,7 +317,7 @@ function WorldMap({ onSelect, onDoubleClick, selected, nodes, arcs }: { onSelect
 
       <div style={{ position: "absolute", top: 12, left: 14, display: "flex", alignItems: "center", gap: 7, pointerEvents: "none" }}>
         <LiveDot size={5} />
-        <Mono color="rgba(255,255,255,0.4)" size={8} spacing="0.14em">LIVE GLOBAL NETWORK</Mono>
+        <Mono color="rgba(255,255,255,0.4)" size={8} spacing="0.14em">GLOBAL CASE NETWORK</Mono>
       </div>
 
       <div style={{ position: "absolute", bottom: 12, left: 14, display: "flex", gap: 20, pointerEvents: "none" }}>
@@ -371,7 +372,7 @@ function NodeCard({ node, onClose, onViewCase }: { node: MapNode; onClose: () =>
   );
 }
 
-function SevBadge({ sev }: { sev: string }) {
+function SevBadge({ sev }: { sev: Severity }) {
   const c = SEV_COLOR[sev] || "#999";
   return (
     <span style={{ fontFamily: G.mono, fontSize: 8, color: c, background: `${c}18`, border: `1px solid ${c}30`, borderRadius: 4, padding: "2px 7px", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>
@@ -380,7 +381,7 @@ function SevBadge({ sev }: { sev: string }) {
   );
 }
 
-function DclsBadge({ dc }: { dc: string }) {
+function DclsBadge({ dc }: { dc: DiseaseClass }) {
   const c = DCLS_COLOR[dc] || "#999";
   return (
     <span style={{ fontFamily: G.mono, fontSize: 8, color: c, background: `${c}18`, border: `1px solid ${c}30`, borderRadius: 4, padding: "2px 7px", letterSpacing: "0.08em", whiteSpace: "nowrap" }}>
@@ -395,6 +396,11 @@ function OutbreakMap({ alerts, onSelect }: { alerts: OutbreakAlert[]; onSelect: 
 
   const critCount = alerts.filter(a => a.severity === "critical").length;
   const novelCount = alerts.filter(a => a.novel).length;
+  const mappableAlerts = alerts.filter(
+    (alert): alert is OutbreakAlert & { lat: number; lng: number } =>
+      typeof alert.lat === "number" && Number.isFinite(alert.lat) &&
+      typeof alert.lng === "number" && Number.isFinite(alert.lng),
+  );
 
   return (
     <div data-testid="outbreak-map" style={{ position: "absolute", inset: 0, background: G.navy, overflow: "hidden" }}>
@@ -406,7 +412,7 @@ function OutbreakMap({ alerts, onSelect }: { alerts: OutbreakAlert[]; onSelect: 
         >
           <ZoomableGroup>
             <GeoBackground />
-            {alerts.map((a, i) => {
+            {mappableAlerts.map((a, i) => {
               const c = SEV_COLOR[a.severity] || "#999";
               const r = a.severity === "critical" ? 7.5 : a.severity === "high" ? 6 : a.severity === "moderate" ? 5 : 4;
               return (
@@ -427,9 +433,15 @@ function OutbreakMap({ alerts, onSelect }: { alerts: OutbreakAlert[]; onSelect: 
       </div>
 
       <div style={{ position: "absolute", top: 12, left: 14, display: "flex", alignItems: "center", gap: 7, pointerEvents: "none" }}>
-        <LiveDot color="#C0392B" size={5} />
-        <Mono color="rgba(255,255,255,0.4)" size={8} spacing="0.14em">LIVE OUTBREAK MAP -- {alerts.length} ALERTS</Mono>
+        <Mono color="rgba(255,255,255,0.4)" size={8} spacing="0.14em">SIGNAL MAP -- {mappableAlerts.length} MAPPABLE RECORDS</Mono>
       </div>
+      {mappableAlerts.length === 0 && (
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 30, textAlign: "center", pointerEvents: "none" }}>
+          <Mono color="rgba(255,255,255,0.55)" size={9} spacing="0.08em">
+            NO REVIEWED COORDINATES · COUNTRY-LEVEL ARCHIVE PATTERNS ARE NOT PLOTTED AS PATIENT OR EVENT LOCATIONS
+          </Mono>
+        </div>
+      )}
 
       <div style={{ position: "absolute", bottom: 12, left: 14, display: "flex", gap: 20, pointerEvents: "none" }}>
         {([[String(critCount), "CRITICAL", "#C0392B"], [String(novelCount), "NOVEL", G.gold]] as const).map(([v, l, c]) => (
@@ -470,7 +482,9 @@ function OutbreakAlertDrawer({ alert, onClose }: { alert: OutbreakAlert; onClose
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <LiveDot color={sc} size={5} />
-              <Mono color="rgba(255,255,255,0.4)" size={9} spacing="0.1em">OUTBREAK ALERT</Mono>
+              <Mono color="rgba(255,255,255,0.4)" size={9} spacing="0.1em">
+                {alert.synthetic ? "SYNTHETIC DEMO SIGNAL" : "SIGNAL RECORD"}
+              </Mono>
             </div>
             <button data-testid="button-close-outbreak-drawer" onClick={onClose}
               style={{ background: "rgba(255,255,255,0.07)", border: "none", color: "rgba(255,255,255,0.5)",
@@ -479,13 +493,15 @@ function OutbreakAlertDrawer({ alert, onClose }: { alert: OutbreakAlert; onClose
             </button>
           </div>
 
-          <Mono color={G.teal} size={9} spacing="0.07em">{alert.id} -- {alert.source} -- {alert.date}</Mono>
+          <Mono color={G.teal} size={9} spacing="0.07em">{alert.id} -- {alert.source} -- {alert.date ?? "event time unknown"}</Mono>
           <div style={{ fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.35, marginBottom: 14, marginTop: 7 }}>{alert.title}</div>
 
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 16 }}>
             <SevBadge sev={alert.severity} />
             <DclsBadge dc={alert.dclass} />
             {alert.novel && <span style={{ fontFamily: G.mono, fontSize: 8, color: G.gold, background: `${G.gold}18`, border: `1px solid ${G.gold}30`, borderRadius: 4, padding: "2px 7px", letterSpacing: "0.08em" }}>NOVEL PRESENTATION</span>}
+            {alert.synthetic && <span style={{ fontFamily: G.mono, fontSize: 8, color: "#C0392B", background: "rgba(192,57,43,0.16)", border: "1px solid rgba(192,57,43,0.3)", borderRadius: 4, padding: "2px 7px" }}>SYNTHETIC DEMO DATA</span>}
+            {alert.signalType === "archive_pattern" && <span style={{ fontFamily: G.mono, fontSize: 8, color: G.blue }}>ARCHIVE PATTERN · NOT AN OUTBREAK</span>}
           </div>
 
           <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 10, padding: "13px 15px", marginBottom: 16 }}>
@@ -494,13 +510,25 @@ function OutbreakAlertDrawer({ alert, onClose }: { alert: OutbreakAlert; onClose
           </div>
 
           <div style={{ display: "flex", gap: 0, marginBottom: 16, borderRadius: 10, overflow: "hidden" }}>
-            {([["CASES", alert.cases?.toLocaleString() || "--", "#fff"], ["DEATHS", alert.deaths || "--", alert.deaths > 0 ? "#C0392B" : "#fff"], ["COUNTRY", alert.country, G.teal]] as [string, string | number, string][]).map(([l, v, c]) => (
+            {([
+              [alert.observedCount != null ? "INDEXED RECORDS" : "CASE COUNT", alert.observedCount?.toLocaleString() ?? alert.cases?.toLocaleString() ?? "UNAVAILABLE", "#fff"],
+              ["MORTALITY", alert.deaths != null ? alert.deaths : "UNKNOWN", (alert.deaths ?? 0) > 0 ? "#C0392B" : "#fff"],
+              ["GEOGRAPHY", alert.geographicPrecision?.replace("_", " ") ?? alert.country, G.teal],
+            ] as [string, string | number, string][]).map(([l, v, c]) => (
               <div key={l} data-testid={`outbreak-stat-${l.toLowerCase()}`} style={{ flex: 1, padding: "12px 14px", background: "rgba(255,255,255,0.04)", borderRight: "1px solid rgba(255,255,255,0.05)" }}>
                 <div style={{ fontFamily: G.serif, fontSize: 20, color: c, lineHeight: 1 }}>{v}</div>
                 <Mono color="rgba(255,255,255,0.25)" size={7} spacing="0.1em">{l}</Mono>
               </div>
             ))}
           </div>
+          {alert.limitations && alert.limitations.length > 0 && (
+            <div style={{ background: "rgba(255,255,255,0.04)", borderRadius: 10, padding: "12px 14px", marginBottom: 16 }}>
+              <Mono color="rgba(255,255,255,0.35)" size={7} spacing="0.12em">KNOWN LIMITATIONS</Mono>
+              {alert.limitations.map(limitation => (
+                <div key={limitation} style={{ color: "rgba(255,255,255,0.55)", fontSize: 11, lineHeight: 1.55, marginTop: 6 }}>{limitation}</div>
+              ))}
+            </div>
+          )}
 
           <div style={{ background: "rgba(10,124,110,0.12)", borderLeft: `2px solid ${G.teal}`, borderRadius: "0 10px 10px 0", padding: "13px 15px" }}>
             <Mono color={G.teal} size={7} spacing="0.12em">CORTEXA CROSS-REFERENCE</Mono>
@@ -665,7 +693,7 @@ function CasesList({ onSelectCase, tickerCases, alerts }: { onSelectCase: (id: s
         background: G.panel, height: 30, overflow: "hidden", display: "flex", alignItems: "center",
         borderLeft: `2px solid ${G.teal}`, borderBottom: "1px solid rgba(255,255,255,0.04)", flexShrink: 0,
       }}>
-        <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>LIVE</div>
+        <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>NETWORK</div>
         <div style={{ overflow: "hidden", flex: 1 }}>
           <div style={{ display: "flex", animation: "ticker 65s linear infinite", width: "max-content" }}>
             {[...buildTickerData(tickerCases, alerts), ...buildTickerData(tickerCases, alerts)].map((t, i) => (
@@ -748,6 +776,16 @@ function OutbreakCasesList({ onSelect, alerts }: { onSelect: (a: OutbreakAlert) 
     if (sevFilter !== "All" && a.severity.toLowerCase() !== sevFilter.toLowerCase()) return false;
     return true;
   });
+  const signalTicker = alerts.slice(0, 10).map(alert => ({
+    flag: "\u{1F310}",
+    text: alert.observedCount != null
+      ? `${alert.country} -- ${alert.disease} -- ${alert.observedCount.toLocaleString()} indexed records`
+      : `${alert.country} -- ${alert.disease} -- ${alert.cases?.toLocaleString() ?? "case count unavailable"}${alert.synthetic ? " synthetic cases" : ""}`,
+    urgent: alert.severity === "critical",
+  }));
+  const tickerItems = signalTicker.length > 0
+    ? signalTicker
+    : [{ flag: "\u{1F310}", text: "No verified signal records available", urgent: false }];
 
   return (
     <div style={{ height: "100%", overflowY: "auto", background: G.bg }}>
@@ -755,10 +793,10 @@ function OutbreakCasesList({ onSelect, alerts }: { onSelect: (a: OutbreakAlert) 
         background: "#0D1E35", height: 30, overflow: "hidden", display: "flex", alignItems: "center",
         borderLeft: "2px solid #C0392B", borderBottom: "1px solid rgba(255,255,255,0.04)", flexShrink: 0,
       }}>
-        <div style={{ fontFamily: G.mono, fontSize: 8, color: "#C0392B", letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>LIVE</div>
+        <div style={{ fontFamily: G.mono, fontSize: 8, color: G.teal, letterSpacing: "0.14em", padding: "0 12px", flexShrink: 0, borderRight: "1px solid rgba(255,255,255,0.07)" }}>SIGNALS</div>
         <div style={{ overflow: "hidden", flex: 1 }}>
           <div style={{ display: "flex", animation: "ticker 42s linear infinite", width: "max-content" }}>
-            {[...OUTBREAK_TICKER, ...OUTBREAK_TICKER].map((t, i) => (
+            {[...tickerItems, ...tickerItems].map((t, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, padding: "0 20px", borderRight: "1px solid rgba(255,255,255,0.04)", whiteSpace: "nowrap" }}>
                 <span style={{ fontSize: 11 }}>{t.flag}</span>
                 <Mono color={t.urgent ? "#C0392B" : "rgba(255,255,255,0.42)"} size={8.5}>{t.text}</Mono>
@@ -774,10 +812,9 @@ function OutbreakCasesList({ onSelect, alerts }: { onSelect: (a: OutbreakAlert) 
       }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <LiveDot color="#C0392B" size={5} />
-            <Mono color={G.text} size={8} spacing="0.12em">OUTBREAK ALERTS</Mono>
+            <Mono color={G.text} size={8} spacing="0.12em">DISEASE & SIGNAL RECORDS</Mono>
           </div>
-          <Mono color={G.muted} size={8}>{filtered.length} active</Mono>
+          <Mono color={G.muted} size={8}>{filtered.length} available</Mono>
         </div>
         <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
           {REGIONS.map(r => (
@@ -817,7 +854,12 @@ function OutbreakCasesList({ onSelect, alerts }: { onSelect: (a: OutbreakAlert) 
             <div style={{ fontSize: 13, color: G.text, lineHeight: 1.55, marginBottom: 4 }}>{a.title}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <Mono color="#5A544C" size={8}>{a.country}</Mono>
-              {a.cases && <Mono color={G.muted} size={8}>{a.cases.toLocaleString()} cases</Mono>}
+              {a.observedCount != null
+                ? <Mono color={G.muted} size={8}>{a.observedCount.toLocaleString()} indexed records</Mono>
+                : a.cases != null
+                  ? <Mono color={G.muted} size={8}>{a.cases.toLocaleString()} {a.synthetic ? "synthetic cases" : "verified cases"}</Mono>
+                  : <Mono color={G.muted} size={8}>case count unavailable</Mono>}
+              {a.synthetic && <span style={{ fontFamily: G.mono, fontSize: 7, color: "#C0392B" }}>SYNTHETIC DEMO</span>}
               {a.novel && <span style={{ fontFamily: G.mono, fontSize: 7, color: G.gold, background: `${G.gold}18`, border: `1px solid ${G.gold}30`, borderRadius: 3, padding: "1px 5px" }}>NOVEL</span>}
             </div>
           </div>
@@ -830,7 +872,7 @@ function OutbreakCasesList({ onSelect, alerts }: { onSelect: (a: OutbreakAlert) 
           padding: "13px 0", fontFamily: G.mono, fontSize: 10, fontWeight: 700,
           letterSpacing: "0.12em", cursor: "pointer",
         }}>
-          VIEW FULL OUTBREAK INTELLIGENCE
+          VIEW FULL SIGNAL INTELLIGENCE
         </button>
       </div>
     </div>
@@ -931,6 +973,11 @@ export default function Dashboard() {
   const { data: vectors = [] } = useQuery<TrendingVector[]>({ queryKey: ["/api/vectors"] });
   const { data: specialists = [] } = useQuery<Clinician[]>({ queryKey: ["/api/specialists"] });
   const { data: aggStats } = useQuery<AggStats>({ queryKey: ["/api/stats/aggregate"], refetchInterval: 30000 });
+  const { data: runtimeInfo } = useQuery<RuntimeInfo>({ queryKey: ["/api/runtime-info"] });
+  const { data: serverSignals = [] } = useQuery<OutbreakAlert[]>({
+    queryKey: ["/api/signals"],
+    refetchInterval: 60000,
+  });
   const [showAbout, setShowAbout] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [showInstall, setShowInstall] = useState(false);
@@ -961,6 +1008,14 @@ export default function Dashboard() {
 
   const markerMap = useMemo(() => new Map(mapMarkers.map(m => [m.id, m])), [mapMarkers]);
   const alertedCaseIds = useMemo(() => new Set(alerts.map(a => a.caseId)), [alerts]);
+  const displaySignals = useMemo(
+    () => serverSignals.length > 0
+      ? serverSignals
+      : runtimeInfo?.demoDataEnabled
+        ? OUTBREAK_ALERTS
+        : [],
+    [runtimeInfo?.demoDataEnabled, serverSignals],
+  );
 
   const mapNodes = useMemo<MapNode[]>(() => {
     return mapMarkers
@@ -1123,7 +1178,7 @@ export default function Dashboard() {
             display: "flex", gap: 0, background: "rgba(10,22,40,0.85)", backdropFilter: "blur(6px)",
             borderRadius: 8, border: "1px solid rgba(255,255,255,0.08)", overflow: "hidden",
           }}>
-            {([["NETWORK", 0], ["OUTBREAKS", 1]] as const).map(([label, idx]) => (
+            {([["NETWORK", 0], ["SIGNALS", 1]] as const).map(([label, idx]) => (
               <button key={label} data-testid={`hero-tab-${label.toLowerCase()}`}
                 onClick={() => { setHeroSlide(idx as 0 | 1); if (idx === 0) setSelectedOutbreak(null); else setSelected(null); }}
                 style={{
@@ -1139,7 +1194,7 @@ export default function Dashboard() {
                     marginLeft: 6, background: heroSlide === 1 ? G.teal : "rgba(255,255,255,0.1)",
                     color: heroSlide === 1 ? "#fff" : "rgba(255,255,255,0.3)",
                     borderRadius: 3, padding: "1px 5px", fontSize: 7,
-                  }}>{OUTBREAK_ALERTS.length}</span>
+                  }}>{displaySignals.length}</span>
                 )}
               </button>
             ))}
@@ -1156,7 +1211,7 @@ export default function Dashboard() {
             </div>
           ) : (
             <div style={{ position: "absolute", inset: 0, animation: "fadeUp 0.25s ease" }}>
-              <OutbreakMap alerts={OUTBREAK_ALERTS} onSelect={setSelectedOutbreak} />
+              <OutbreakMap alerts={displaySignals} onSelect={setSelectedOutbreak} />
               <button data-testid="button-view-all-outbreaks" onClick={() => navigate("/outbreaks")} style={{
                 position: "absolute", top: 10, right: 14, zIndex: 16,
                 background: "rgba(10,124,110,0.18)", border: `1px solid ${G.teal}40`,
@@ -1170,7 +1225,7 @@ export default function Dashboard() {
           {heroSlide === 0 ? (
             <CasesList onSelectCase={(id) => navigate(`/case/${id}`)} tickerCases={tickerCases} alerts={alerts} />
           ) : (
-            <OutbreakCasesList onSelect={setSelectedOutbreak} alerts={OUTBREAK_ALERTS} />
+            <OutbreakCasesList onSelect={setSelectedOutbreak} alerts={displaySignals} />
           )}
         </div>
       </div>
@@ -1251,7 +1306,7 @@ export default function Dashboard() {
                         return (
                           <div key={d.dx} data-testid={`top-dx-${i}`} style={{ padding: "8px 14px", borderBottom: i < 4 ? `1px solid ${G.border}` : "none" }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                              <span style={{ fontFamily: G.body, fontSize: 11, color: G.text, fontWeight: 500, flex: 1, marginRight: 8, lineHeight: 1.3 }}>{d.dx}</span>
+                              <span style={{ fontFamily: G.sans, fontSize: 11, color: G.text, fontWeight: 500, flex: 1, marginRight: 8, lineHeight: 1.3 }}>{d.dx}</span>
                               <Mono color={G.teal} size={8}>{d.count}</Mono>
                             </div>
                             <div style={{ height: 2, background: G.border, borderRadius: 1 }}>
@@ -1278,7 +1333,7 @@ export default function Dashboard() {
                           }}>
                             <span style={{ fontSize: 14 }}>{(() => { try { return c.flag.toUpperCase().replace(/./g, ch => String.fromCodePoint(0x1F1E0 - 65 + ch.codePointAt(0)!)); } catch { return c.flag; } })()}</span>
                             <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ fontFamily: G.body, fontSize: 10, color: G.text, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.country}</div>
+                              <div style={{ fontFamily: G.sans, fontSize: 10, color: G.text, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.country}</div>
                               <Mono color={G.teal} size={7}>{c.count} cases</Mono>
                             </div>
                           </div>
@@ -1402,13 +1457,13 @@ export default function Dashboard() {
           ) : (
             <>
               <div style={{ background: G.navy, padding: "20px 16px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-                <Mono color="rgba(255,255,255,0.2)" size={7} spacing="0.16em">OUTBREAK INTELLIGENCE</Mono>
+                <Mono color="rgba(255,255,255,0.2)" size={7} spacing="0.16em">DISEASE & SIGNAL INTELLIGENCE</Mono>
                 <div style={{ display: "flex", gap: 0, marginTop: 16 }}>
                   {[
-                    { val: String(OUTBREAK_ALERTS.length), unit: "", label: "ACTIVE ALERTS", delta: `${OUTBREAK_ALERTS.filter(a => a.severity === "critical").length} critical` },
-                    { val: String(OUTBREAK_ALERTS.filter(a => a.severity === "critical").length), unit: "", label: "CRITICAL", delta: "immediate action", color: "#C0392B" },
-                    { val: String(OUTBREAK_ALERTS.filter(a => a.novel).length), unit: "", label: "NOVEL", delta: "new presentations", color: G.gold },
-                    { val: String(OUTBREAK_SOURCES.length), unit: "", label: "DATA FEEDS", delta: "live sources" },
+                    { val: String(displaySignals.length), unit: "", label: "SIGNAL RECORDS", delta: "review state varies" },
+                    { val: String(displaySignals.filter(a => a.severity === "critical").length), unit: "", label: "CRITICAL", delta: "verified or synthetic only", color: "#C0392B" },
+                    { val: String(displaySignals.filter(a => a.novel).length), unit: "", label: "NOVEL", delta: "explicit field only", color: G.gold },
+                    { val: String(OUTBREAK_SOURCES.filter(source => source.status === "healthy").length), unit: "", label: "HEALTHY CONNECTORS", delta: "health-evidenced only" },
                   ].map((s, i) => (
                     <div key={s.label} data-testid={`stat-outbreak-${i}`} style={{ flex: 1, padding: "0 0 0 12px", borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
                       <div style={{ fontFamily: G.serif, fontSize: 28, color: s.color || "#fff", lineHeight: 1 }}>{s.val}</div>
@@ -1423,9 +1478,9 @@ export default function Dashboard() {
                 <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
                   <div style={{ padding: "12px 14px 10px", borderBottom: `1px solid ${G.border}`, display: "flex", alignItems: "center", gap: 7 }}>
                     <LiveDot color="#C0392B" size={5} />
-                    <Mono color={G.text} size={8} spacing="0.12em">CRITICAL ALERTS</Mono>
+                    <Mono color={G.text} size={8} spacing="0.12em">CRITICAL SIGNALS</Mono>
                   </div>
-                  {OUTBREAK_ALERTS.filter(a => a.severity === "critical").slice(0, 4).map((a, i, arr) => {
+                  {displaySignals.filter(a => a.severity === "critical").slice(0, 4).map((a, i, arr) => {
                       const sc = SEV_COLOR[a.severity] || "#999";
                       return (
                       <div key={a.id} data-testid={`critical-alert-${a.id}`} onClick={() => setSelectedOutbreak(a)}
@@ -1437,8 +1492,9 @@ export default function Dashboard() {
                         <div style={{ fontSize: 13, fontWeight: 700, color: G.text, lineHeight: 1.35, marginBottom: 3 }}>{a.title}</div>
                         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                           <Mono color="#5A544C" size={8}>{a.country}</Mono>
-                          {a.cases && <Mono color={G.muted} size={8}>{a.cases.toLocaleString()} cases</Mono>}
-                          {a.deaths > 0 && <Mono color="#C0392B" size={8}>{a.deaths} deaths</Mono>}
+                          {a.observedCount != null && <Mono color={G.muted} size={8}>{a.observedCount.toLocaleString()} indexed records</Mono>}
+                          {a.cases != null && <Mono color={G.muted} size={8}>{a.cases.toLocaleString()} {a.synthetic ? "synthetic cases" : "verified cases"}</Mono>}
+                          {(a.deaths ?? 0) > 0 && <Mono color="#C0392B" size={8}>{a.deaths} {a.synthetic ? "synthetic deaths" : "verified deaths"}</Mono>}
                         </div>
                       </div>
                       );
@@ -1450,7 +1506,7 @@ export default function Dashboard() {
                     <LiveDot color={G.gold} size={5} />
                     <Mono color={G.text} size={8} spacing="0.12em">NOVEL PRESENTATIONS</Mono>
                   </div>
-                  {OUTBREAK_ALERTS.filter(a => a.novel).slice(0, 4).map((a, i, arr) => (
+                  {displaySignals.filter(a => a.novel).slice(0, 4).map((a, i, arr) => (
                       <div key={a.id} data-testid={`novel-alert-${a.id}`} onClick={() => setSelectedOutbreak(a)}
                         style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none", cursor: "pointer", borderLeft: `3px solid ${G.gold}` }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 3 }}>
@@ -1469,11 +1525,11 @@ export default function Dashboard() {
                 <div style={{ background: G.navy, borderRadius: 14, marginTop: 10, overflow: "hidden", borderTop: "1px solid rgba(192,57,43,0.18)" }}>
                   {(() => {
                     const dclsCounts: Record<string, number> = {};
-                    OUTBREAK_ALERTS.forEach(a => { dclsCounts[a.dclass] = (dclsCounts[a.dclass] || 0) + 1; });
+                    displaySignals.forEach(a => { dclsCounts[a.dclass] = (dclsCounts[a.dclass] || 0) + 1; });
                     const sorted = Object.entries(dclsCounts).sort((a, b) => b[1] - a[1]);
                     const maxC = Math.max(...sorted.map(s => s[1]), 1);
                     return sorted.map(([dc, count], i) => {
-                      const c = DCLS_COLOR[dc] || "#999";
+                      const c = (DCLS_COLOR as Record<string, string>)[dc] || "#999";
                       const pct = Math.round((count / maxC) * 100);
                       return (
                         <div key={dc} data-testid={`dcls-dist-${dc}`} style={{ padding: "14px 16px", borderBottom: i < sorted.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none" }}>
@@ -1481,12 +1537,12 @@ export default function Dashboard() {
                             <div>
                               <Mono color={c} size={7} spacing="0.1em">{dc.toUpperCase()}</Mono>
                               <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginTop: 3 }}>
-                                {OUTBREAK_ALERTS.filter(a => a.dclass === dc).map(a => a.title.split(":")[0].split(" ").slice(0, 2).join(" ")).filter((v, idx, arr) => arr.indexOf(v) === idx).slice(0, 3).join(", ")}
+                                {displaySignals.filter(a => a.dclass === dc).map(a => a.title.split(":")[0].split(" ").slice(0, 2).join(" ")).filter((v, idx, arr) => arr.indexOf(v) === idx).slice(0, 3).join(", ")}
                               </div>
                             </div>
                             <div style={{ textAlign: "right" }}>
                               <div style={{ fontFamily: G.serif, fontSize: 26, color: c, lineHeight: 1 }}>{count}</div>
-                              <Mono color="rgba(255,255,255,0.25)" size={8}>alerts</Mono>
+                              <Mono color="rgba(255,255,255,0.25)" size={8}>records</Mono>
                             </div>
                           </div>
                           <div style={{ height: 2, background: "rgba(255,255,255,0.06)", borderRadius: 1 }}>
@@ -1500,16 +1556,16 @@ export default function Dashboard() {
               </div>
 
               <div style={{ padding: "0 16px 16px" }}>
-                <Mono color={G.muted} size={8} spacing="0.14em">SURVEILLANCE SOURCES</Mono>
+                <Mono color={G.muted} size={8} spacing="0.14em">CONNECTOR CAPABILITY CATALOG</Mono>
                 <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden", marginTop: 10 }}>
-                  {OUTBREAK_SOURCES.filter(s => !s.key).slice(0, 5).map((s, idx, arr) => (
+                  {OUTBREAK_SOURCES.slice(0, 5).map((s, idx, arr) => (
                     <div key={s.name} data-testid={`feed-${idx}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 10 }}>
-                      <LiveDot color={G.teal} size={4} />
+                      <div style={{ width: 7, height: 7, borderRadius: "50%", background: s.status === "healthy" ? G.teal : G.muted }} />
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 12, fontWeight: 700, color: G.text }}>{s.name}</div>
-                        <Mono color={G.muted} size={8} spacing="0.04em">{s.org} -- {s.freq}</Mono>
+                        <Mono color={G.muted} size={8} spacing="0.04em">{s.org} · planned {s.freq}</Mono>
                       </div>
-                      <Mono color={G.teal} size={8}>LIVE</Mono>
+                      <Mono color={s.status === "healthy" ? G.teal : G.muted} size={8}>{s.status.toUpperCase()}</Mono>
                     </div>
                   ))}
                 </div>
@@ -1554,7 +1610,7 @@ export default function Dashboard() {
             { id: "/notifications", label: "ALERTS", icon: "alerts" },
           ] : [
             { id: "/", label: "HOME", icon: "home" },
-            { id: "outbreaks-home", label: "OUTBREAKS", icon: "outbreaks" },
+            { id: "outbreaks-home", label: "SIGNALS", icon: "outbreaks" },
             { id: "/outbreaks", label: "FULL VIEW", icon: "fullview" },
             { id: "/ddx", label: "SUBMIT", icon: "submit" },
             { id: "/notifications", label: "ALERTS", icon: "alerts" },
@@ -1662,17 +1718,17 @@ export default function Dashboard() {
             </div>
             <div style={{ padding: "18px 20px 24px" }}>
               <p style={{ fontFamily: "Lato, sans-serif", fontSize: 14, color: G.text, lineHeight: 1.65, margin: "0 0 14px" }}>
-                Cortexa is a clinical intelligence sharing platform built for the cases that don't have easy answers. It connects clinicians and researchers worldwide with AI-powered tools to accelerate diagnosis and resolution of the most complex, rare, and diagnostically challenging presentations. The platform continuously indexes case reports from PubMed, Europe PMC, WHO Disease Outbreak News, OpenAlex, and CrossRef -- extracting structured clinical data, generating differential diagnoses, and detecting cross-regional disease patterns in real time.
+                Cortexa is a clinical intelligence sharing platform built for cases that do not have easy answers. It connects clinicians and researchers with AI-assisted tools for difficult presentations. Literature records require sufficient clinical content or human review before they can enter patient-level matching.
               </p>
               <p style={{ fontFamily: "Lato, sans-serif", fontSize: 14, color: G.text, lineHeight: 1.65, margin: "0 0 16px" }}>
-                The matching engine identifies diagnostic overlaps across geographies, enabling specialists to collaborate on cases they may never otherwise encounter. A virtual multi-disciplinary panel can be convened for any presentation, and real-time outbreak surveillance provides early warning intelligence across global data feeds.
+                The matching engine can surface diagnostic overlaps across indexed records. Archive patterns are labeled as retrieval signals and are not treated as incidence changes or outbreaks without verified surveillance evidence and human review.
               </p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 {[
                   "Complex case resolution engine",
                   "AI-powered differential diagnosis",
                   "Cross-regional pattern detection",
-                  "Real-time outbreak surveillance",
+                  "Provenance-labeled signal review",
                   "Global specialist network",
                   "Multi-disciplinary panel review",
                 ].map(f => (
