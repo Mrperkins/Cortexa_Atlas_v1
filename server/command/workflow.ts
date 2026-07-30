@@ -1,0 +1,902 @@
+import { sql } from "drizzle-orm";
+import type { AtlasRequestContext } from "../../shared/security.ts";
+import {
+  matchClinicians,
+  signalOutcomeTransitionPath,
+  workflowFingerprint,
+  type ClinicianCandidate,
+  type ClinicianMatchRequest,
+} from "../../shared/continuous-workflow.ts";
+import type {
+  InvestigationState,
+  SignalLifecycleState,
+} from "../../shared/command.ts";
+import { db } from "../db.ts";
+import {
+  appendSyntheticCommand,
+  appendSyntheticCommandsTransaction,
+  assertCommandWriteEnabled,
+} from "./commands.ts";
+import { drainCommandProjector } from "./signals.ts";
+import { evaluateSyntheticSignalSubscriptions } from "./notifications.ts";
+import { assertInvestigationTransition } from "./transitions.ts";
+
+interface InvestigationProjection {
+  id: string;
+  state: InvestigationState;
+  projection_version: number;
+  owner_id: string | null;
+}
+
+async function investigationProjection(
+  context: AtlasRequestContext,
+  investigationId: string,
+): Promise<InvestigationProjection> {
+  const result = await db.execute(sql`
+    SELECT id, state, projection_version, owner_id
+    FROM investigations
+    WHERE tenant_id = ${context.principal.tenantId}
+      AND data_environment = ${context.dataEnvironment}
+      AND id = ${investigationId}
+      AND synthetic = true
+    LIMIT 1
+  `);
+  const row = result.rows[0] as unknown as
+    | InvestigationProjection
+    | undefined;
+  if (!row) throw new Error("investigation_not_registered");
+  return row;
+}
+
+export async function openInvestigationForSignal(
+  context: AtlasRequestContext,
+  input: {
+    signalId: string;
+    ownerId?: string;
+    priority: "routine" | "watch" | "high" | "critical";
+    reason: string;
+    openedAt: string;
+    idempotencyKey: string;
+  },
+): Promise<Record<string, unknown>> {
+  assertCommandWriteEnabled(context);
+  await drainCommandProjector();
+  const signalResult = await db.execute(sql`
+    SELECT
+      id,
+      lifecycle_state,
+      title,
+      observed_value,
+      expected_value,
+      facility_ids,
+      geography,
+      projection_version,
+      investigation_id
+    FROM clinical_signals
+    WHERE tenant_id = ${context.principal.tenantId}
+      AND data_environment = ${context.dataEnvironment}
+      AND id = ${input.signalId}
+      AND synthetic = true
+    LIMIT 1
+  `);
+  const signal = signalResult.rows[0] as Record<string, unknown> | undefined;
+  if (!signal) throw new Error("signal_not_registered");
+  if (signal.investigation_id) {
+    return {
+      signalId: input.signalId,
+      investigationId: signal.investigation_id,
+      replayed: true,
+    };
+  }
+  if (signal.lifecycle_state !== "detected") {
+    throw new Error(
+      `signal_investigation_requires_detected_state:${String(signal.lifecycle_state)}`,
+    );
+  }
+  const investigationId = `SYN-INV-${workflowFingerprint({
+    signalId: input.signalId,
+  })}`;
+  const events = await appendSyntheticCommandsTransaction(context, [
+    {
+      aggregateType: "signal",
+      aggregateId: input.signalId,
+      eventType: "atlas.command.signal.transitioned.v1",
+      idempotencyKey: `${input.idempotencyKey}:signal`,
+      expectedStreamSequence: Number(signal.projection_version),
+      occurredAt: input.openedAt,
+      verification: "clinician_verified",
+      payload: {
+        signalId: input.signalId,
+        lifecycleState: "under_review",
+        previousLifecycleState: "detected",
+        reason: input.reason,
+        reviewerId: context.principal.actorId,
+        reviewedAt: input.openedAt,
+        confounders: [],
+        investigationId,
+      },
+    },
+    {
+      aggregateType: "investigation",
+      aggregateId: investigationId,
+      eventType: "atlas.command.investigation.opened.v1",
+      idempotencyKey: `${input.idempotencyKey}:investigation`,
+      expectedStreamSequence: 0,
+      occurredAt: input.openedAt,
+      verification: "clinician_verified",
+      payload: {
+        investigationId,
+        investigationType: "symptom_cluster",
+        title: `Investigation: ${String(signal.title)}`,
+        state: "open",
+        ownerId: input.ownerId ?? context.principal.actorId,
+        priority: input.priority,
+        detectionSummary:
+          `${String(signal.observed_value ?? "Unavailable")} observed versus ` +
+          `${String(signal.expected_value ?? "unavailable")} expected. ` +
+          `${input.reason}`,
+        scope: {
+          patientIds: [],
+          caseIds: [],
+          signalIds: [input.signalId],
+          facilityIds: Array.isArray(signal.facility_ids)
+            ? signal.facility_ids
+            : [],
+          regionIds:
+            signal.geography &&
+            typeof signal.geography === "object" &&
+            Array.isArray(
+              (signal.geography as Record<string, unknown>).regionIds,
+            )
+              ? (signal.geography as Record<string, unknown>).regionIds
+              : [],
+        },
+        openedAt: input.openedAt,
+      },
+    },
+  ]);
+  await drainCommandProjector();
+  return {
+    signalId: input.signalId,
+    investigationId,
+    canonicalEventIds: events.map(event => event.eventId),
+    state: "open",
+    signalState: "under_review",
+  };
+}
+
+export async function addInvestigationHypothesis(
+  context: AtlasRequestContext,
+  input: {
+    hypothesisId: string;
+    investigationId: string;
+    diseaseConceptId?: string;
+    freeText?: string;
+    status: string;
+    confidence?: number;
+    evidence: {
+      supporting: string[];
+      contradicting: string[];
+      missing: string[];
+    };
+    consensusState: string;
+    proposedAt: string;
+    idempotencyKey: string;
+  },
+): Promise<Record<string, unknown>> {
+  assertCommandWriteEnabled(context);
+  await investigationProjection(context, input.investigationId);
+  const event = await appendSyntheticCommand(context, {
+    aggregateType: "hypothesis",
+    aggregateId: input.hypothesisId,
+    eventType: "atlas.command.investigation.hypothesis.proposed.v1",
+    idempotencyKey: input.idempotencyKey,
+    expectedStreamSequence: 0,
+    occurredAt: input.proposedAt,
+    payload: {
+      ...input,
+      authorId: context.principal.actorId,
+    },
+  });
+  await drainCommandProjector();
+  return {
+    hypothesisId: input.hypothesisId,
+    investigationId: input.investigationId,
+    canonicalEventId: event.eventId,
+  };
+}
+
+export async function addInvestigationContribution(
+  context: AtlasRequestContext,
+  input: {
+    contributionId: string;
+    investigationId: string;
+    contributionType: string;
+    body: string;
+    hypothesisId?: string;
+    evidenceIds: string[];
+    independentInitialOpinion: boolean;
+    revealGroupId?: string;
+    contributedAt: string;
+    idempotencyKey: string;
+  },
+): Promise<Record<string, unknown>> {
+  assertCommandWriteEnabled(context);
+  await investigationProjection(context, input.investigationId);
+  if (input.independentInitialOpinion && !input.revealGroupId) {
+    throw new Error("independent_opinion_requires_reveal_group");
+  }
+  const event = await appendSyntheticCommand(context, {
+    aggregateType: "contribution",
+    aggregateId: input.contributionId,
+    eventType: "atlas.command.investigation.contribution.added.v1",
+    idempotencyKey: input.idempotencyKey,
+    expectedStreamSequence: 0,
+    occurredAt: input.contributedAt,
+    payload: {
+      ...input,
+      authorId: context.principal.actorId,
+    },
+  });
+  await drainCommandProjector();
+  return {
+    contributionId: input.contributionId,
+    investigationId: input.investigationId,
+    canonicalEventId: event.eventId,
+    controlledReveal:
+      input.independentInitialOpinion && input.revealGroupId
+        ? "hidden_until_reveal"
+        : "not_applicable",
+  };
+}
+
+export async function revealHuddleOpinions(
+  context: AtlasRequestContext,
+  input: {
+    revealGroupId: string;
+    investigationId: string;
+    reason: string;
+    revealedAt: string;
+    idempotencyKey: string;
+  },
+): Promise<Record<string, unknown>> {
+  assertCommandWriteEnabled(context);
+  await investigationProjection(context, input.investigationId);
+  const pending = await db.execute(sql`
+    SELECT COUNT(*)::integer AS count
+    FROM investigation_contributions
+    WHERE tenant_id = ${context.principal.tenantId}
+      AND data_environment = ${context.dataEnvironment}
+      AND investigation_id = ${input.investigationId}
+      AND reveal_group_id = ${input.revealGroupId}
+      AND independent_initial_opinion = true
+      AND revealed_at IS NULL
+  `);
+  if (Number((pending.rows[0] as { count?: unknown } | undefined)?.count ?? 0) === 0) {
+    throw new Error("huddle_reveal_group_not_ready");
+  }
+  const event = await appendSyntheticCommand(context, {
+    aggregateType: "huddle-reveal",
+    aggregateId: input.revealGroupId,
+    eventType: "atlas.command.investigation.huddle.revealed.v1",
+    idempotencyKey: input.idempotencyKey,
+    expectedStreamSequence: 0,
+    occurredAt: input.revealedAt,
+    payload: {
+      ...input,
+      revealedBy: context.principal.actorId,
+    },
+  });
+  await drainCommandProjector();
+  return {
+    revealGroupId: input.revealGroupId,
+    investigationId: input.investigationId,
+    canonicalEventId: event.eventId,
+  };
+}
+
+export async function recordInvestigationDecision(
+  context: AtlasRequestContext,
+  input: {
+    decisionId: string;
+    investigationId: string;
+    decisionType: string;
+    summary: string;
+    rationale: string;
+    supportingEvidenceIds: string[];
+    dissentContributionIds: string[];
+    decidedAt: string;
+    idempotencyKey: string;
+  },
+): Promise<Record<string, unknown>> {
+  assertCommandWriteEnabled(context);
+  await investigationProjection(context, input.investigationId);
+  const event = await appendSyntheticCommand(context, {
+    aggregateType: "decision",
+    aggregateId: input.decisionId,
+    eventType: "atlas.command.investigation.decision.recorded.v1",
+    idempotencyKey: input.idempotencyKey,
+    expectedStreamSequence: 0,
+    occurredAt: input.decidedAt,
+    verification: "clinician_verified",
+    payload: {
+      ...input,
+      decidedBy: context.principal.actorId,
+    },
+  });
+  await drainCommandProjector();
+  return {
+    decisionId: input.decisionId,
+    investigationId: input.investigationId,
+    canonicalEventId: event.eventId,
+  };
+}
+
+async function coldCaseCandidates(
+  context: AtlasRequestContext,
+  diseaseConceptIds: string[],
+  phenotypeConceptIds: string[],
+): Promise<string[]> {
+  if (diseaseConceptIds.length === 0 && phenotypeConceptIds.length === 0) {
+    return [];
+  }
+  const diseaseFilter =
+    diseaseConceptIds.length === 0
+      ? sql`FALSE`
+      : sql`diagnosis.disease_concept_id IN (${
+          sql.join(diseaseConceptIds.map(id => sql`${id}`), sql`, `)
+        })`;
+  const phenotypeFilter =
+    phenotypeConceptIds.length === 0
+      ? sql`FALSE`
+      : sql`observation.phenotype_concept_id IN (${
+          sql.join(phenotypeConceptIds.map(id => sql`${id}`), sql`, `)
+        })`;
+  const result = await db.execute(sql`
+    SELECT DISTINCT canonical_case.id
+    FROM canonical_cases AS canonical_case
+    LEFT JOIN diagnosis_assertions AS diagnosis
+      ON diagnosis.tenant_id = canonical_case.tenant_id
+      AND diagnosis.data_environment = canonical_case.data_environment
+      AND diagnosis.patient_id = canonical_case.patient_id
+      AND diagnosis.assertion_state NOT IN ('excluded', 'entered_in_error')
+    LEFT JOIN observations AS observation
+      ON observation.tenant_id = canonical_case.tenant_id
+      AND observation.data_environment = canonical_case.data_environment
+      AND observation.patient_id = canonical_case.patient_id
+      AND observation.status <> 'entered_in_error'
+    WHERE canonical_case.tenant_id = ${context.principal.tenantId}
+      AND canonical_case.data_environment = ${context.dataEnvironment}
+      AND canonical_case.synthetic = true
+      AND canonical_case.status = 'open'
+      AND (${diseaseFilter} OR ${phenotypeFilter})
+    ORDER BY canonical_case.id
+    LIMIT 500
+  `);
+  return (result.rows as { id: string }[]).map(row => row.id);
+}
+
+interface LinkedSignalProjection {
+  id: string;
+  lifecycle_state: SignalLifecycleState;
+  projection_version: number;
+  confounders: string[];
+}
+
+export async function confirmInvestigationOutcome(
+  context: AtlasRequestContext,
+  input: {
+    outcomeId: string;
+    investigationId: string;
+    explanation: string;
+    certainty: string;
+    diseaseConceptIds: string[];
+    phenotypeConceptIds: string[];
+    confirmingEvidenceIds: string[];
+    decisiveContributionIds: string[];
+    misleadingHypothesisIds: string[];
+    intervention?: string;
+    response?: string;
+    teachingUseApproved: boolean;
+    confirmedAt: string;
+    confirmedBy: string;
+    idempotencyKey: string;
+  },
+): Promise<Record<string, unknown>> {
+  assertCommandWriteEnabled(context);
+  const investigation = await investigationProjection(
+    context,
+    input.investigationId,
+  );
+  assertInvestigationTransition(investigation.state, "resolved");
+  if (input.confirmedBy !== context.principal.actorId) {
+    throw new Error("outcome_confirmer_must_match_authenticated_actor");
+  }
+  const candidateCaseIds = await coldCaseCandidates(
+    context,
+    input.diseaseConceptIds,
+    input.phenotypeConceptIds,
+  );
+  const reanalysisId = `SYN-REANALYSIS-${workflowFingerprint({
+    outcomeId: input.outcomeId,
+  })}`;
+  const outcomeOperationFingerprint = workflowFingerprint({
+    idempotencyKey: input.idempotencyKey,
+    investigationId: input.investigationId,
+    outcomeId: input.outcomeId,
+  });
+  const linkedSignalResult = await db.execute(sql`
+    SELECT
+      signal.id,
+      signal.lifecycle_state,
+      signal.projection_version,
+      signal.confounders
+    FROM investigation_links AS link
+    JOIN clinical_signals AS signal
+      ON signal.tenant_id = link.tenant_id
+      AND signal.data_environment = link.data_environment
+      AND signal.id = link.target_id
+    WHERE link.tenant_id = ${context.principal.tenantId}
+      AND link.data_environment = ${context.dataEnvironment}
+      AND link.investigation_id = ${input.investigationId}
+      AND link.target_type = 'signal'
+      AND signal.synthetic = true
+    ORDER BY signal.id
+  `);
+  const linkedSignals =
+    linkedSignalResult.rows as unknown as LinkedSignalProjection[];
+  const signalCommands: Parameters<
+    typeof appendSyntheticCommandsTransaction
+  >[1] = [];
+  const finalSignalStates: Record<string, string> = {};
+  for (const signal of linkedSignals) {
+    let previous = signal.lifecycle_state;
+    let expectedSequence = Number(signal.projection_version);
+    for (
+      const next of signalOutcomeTransitionPath(previous, input.certainty)
+    ) {
+      signalCommands.push({
+        aggregateType: "signal",
+        aggregateId: signal.id,
+        eventType: "atlas.command.signal.transitioned.v1",
+        idempotencyKey: `outcome-signal:${workflowFingerprint({
+          outcomeOperationFingerprint,
+          signalId: signal.id,
+          next,
+        })}`,
+        expectedStreamSequence: expectedSequence,
+        occurredAt: input.confirmedAt,
+        verification: "clinician_verified",
+        payload: {
+          signalId: signal.id,
+          lifecycleState: next,
+          previousLifecycleState: previous,
+          reason:
+            `Authorized outcome ${input.outcomeId} recorded ${input.certainty} evidence.`,
+          reviewerId: context.principal.actorId,
+          reviewedAt: input.confirmedAt,
+          confounders: Array.isArray(signal.confounders)
+            ? signal.confounders
+            : [],
+          investigationId: input.investigationId,
+        },
+      });
+      previous = next;
+      expectedSequence += 1;
+    }
+    finalSignalStates[signal.id] = previous;
+  }
+  const events = await appendSyntheticCommandsTransaction(context, [
+    {
+      aggregateType: "outcome",
+      aggregateId: input.outcomeId,
+      eventType: "atlas.command.investigation.outcome.confirmed.v1",
+      idempotencyKey: `outcome:${outcomeOperationFingerprint}`,
+      expectedStreamSequence: 0,
+      occurredAt: input.confirmedAt,
+      verification: "clinician_verified",
+      payload: input,
+    },
+    {
+      aggregateType: "investigation",
+      aggregateId: input.investigationId,
+      eventType: "atlas.command.investigation.transitioned.v1",
+      idempotencyKey: `outcome-investigation:${outcomeOperationFingerprint}`,
+      expectedStreamSequence: Number(investigation.projection_version),
+      occurredAt: input.confirmedAt,
+      verification: "clinician_verified",
+      payload: {
+        investigationId: input.investigationId,
+        state: "resolved",
+        reason: `Outcome ${input.outcomeId} was confirmed by an authorized human reviewer.`,
+        ownerId: investigation.owner_id,
+        outcome: {
+          outcomeId: input.outcomeId,
+          explanation: input.explanation,
+          certainty: input.certainty,
+          confirmedAt: input.confirmedAt,
+        },
+        transitionedAt: input.confirmedAt,
+      },
+    },
+    {
+      aggregateType: "reanalysis",
+      aggregateId: reanalysisId,
+      eventType: "atlas.command.cold_case_reanalysis.triggered.v1",
+      idempotencyKey: `outcome-reanalysis:${outcomeOperationFingerprint}`,
+      expectedStreamSequence: 0,
+      occurredAt: input.confirmedAt,
+      payload: {
+        reanalysisId,
+        outcomeId: input.outcomeId,
+        status: "queued_for_human_review",
+        candidateCaseIds,
+        reviewedCaseIds: [],
+        limitations: [
+          "Candidates are selected only through explicit normalized disease/phenotype links.",
+          "No diagnosis is inferred or written; each candidate requires human review.",
+        ],
+        startedAt: input.confirmedAt,
+      },
+    },
+    ...signalCommands,
+  ]);
+  await drainCommandProjector();
+  const notificationCount = (
+    await Promise.all(
+      linkedSignals.map(signal =>
+        evaluateSyntheticSignalSubscriptions(context, signal.id),
+      ),
+    )
+  ).reduce((sum, count) => sum + count, 0);
+  return {
+    outcomeId: input.outcomeId,
+    investigationId: input.investigationId,
+    investigationState: "resolved",
+    coldCaseReanalysis: {
+      id: reanalysisId,
+      candidateCaseIds,
+      status: "queued_for_human_review",
+    },
+    signalStates: finalSignalStates,
+    notificationCount,
+    canonicalEventIds: events.map(event => event.eventId),
+  };
+}
+
+export async function getInvestigationWorkspace(
+  context: AtlasRequestContext,
+  investigationId: string,
+): Promise<Record<string, unknown>> {
+  await drainCommandProjector();
+  await investigationProjection(context, investigationId);
+  const [
+    investigationResult,
+    linksResult,
+    hypothesisResult,
+    contributionResult,
+    decisionResult,
+    actionResult,
+    outcomeResult,
+    timelineResult,
+  ] = await Promise.all([
+    db.execute(sql`
+      SELECT *
+      FROM investigations
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND id = ${investigationId}
+      LIMIT 1
+    `),
+    db.execute(sql`
+      SELECT id, target_type AS "targetType", target_id AS "targetId",
+        relationship, created_at AS "createdAt"
+      FROM investigation_links
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND investigation_id = ${investigationId}
+      ORDER BY created_at
+    `),
+    db.execute(sql`
+      SELECT *
+      FROM investigation_hypotheses
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND investigation_id = ${investigationId}
+      ORDER BY created_at
+    `),
+    db.execute(sql`
+      SELECT *
+      FROM investigation_contributions
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND investigation_id = ${investigationId}
+      ORDER BY created_at
+    `),
+    db.execute(sql`
+      SELECT *
+      FROM investigation_decisions
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND investigation_id = ${investigationId}
+      ORDER BY decided_at
+    `),
+    db.execute(sql`
+      SELECT *
+      FROM command_actions
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND investigation_id = ${investigationId}
+      ORDER BY updated_at DESC
+    `),
+    db.execute(sql`
+      SELECT *
+      FROM investigation_outcomes
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND investigation_id = ${investigationId}
+      LIMIT 1
+    `),
+    db.execute(sql`
+      SELECT
+        event_id AS "eventId",
+        event_type AS "eventType",
+        actor_id AS "actorId",
+        occurred_at AS "occurredAt",
+        recorded_at AS "recordedAt",
+        verification
+      FROM domain_events
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND (
+          stream_id = ${`investigation:${investigationId}`}
+          OR payload ->> 'investigationId' = ${investigationId}
+        )
+      ORDER BY event_position
+      LIMIT 500
+    `),
+  ]);
+  const contributions = (
+    contributionResult.rows as Record<string, unknown>[]
+  ).map(contribution => {
+    const hidden =
+      contribution.independent_initial_opinion === true &&
+      contribution.revealed_at === null &&
+      contribution.author_id !== context.principal.actorId;
+    return hidden
+      ? {
+          ...contribution,
+          body: "Independent opinion hidden until controlled reveal.",
+          evidence_ids: [],
+          hidden: true,
+        }
+      : { ...contribution, hidden: false };
+  });
+  return {
+    investigation: investigationResult.rows[0],
+    links: linksResult.rows,
+    evidenceBoard: hypothesisResult.rows,
+    contributions,
+    decisions: decisionResult.rows,
+    actions: actionResult.rows,
+    outcome: outcomeResult.rows[0] ?? null,
+    timeline: timelineResult.rows,
+    limitations: [
+      "Synthetic workspace; no external communication or clinical order is executed.",
+      "Independent initial opinions remain hidden until an authorized reveal event.",
+    ],
+  };
+}
+
+export async function explainClinicianMatches(
+  context: AtlasRequestContext,
+  request: ClinicianMatchRequest,
+): Promise<Record<string, unknown>[]> {
+  const [clinicianResult, evidenceResult] = await Promise.all([
+    db.execute(sql`
+      SELECT
+        id,
+        display_name,
+        specialties,
+        care_settings,
+        languages,
+        availability,
+        conflicts,
+        synthetic
+      FROM clinicians
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND synthetic = true
+    `),
+    db.execute(sql`
+      SELECT
+        id,
+        clinician_id,
+        evidence_type,
+        disease_concept_ids,
+        phenotype_concept_ids,
+        care_settings,
+        verified,
+        outcome_confirmed,
+        occurred_at
+      FROM expertise_evidence
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND synthetic = true
+        AND verified = true
+        AND (expires_at IS NULL OR expires_at > ${request.asOf})
+    `),
+  ]);
+  const evidenceByClinician = new Map<string, Record<string, unknown>[]>();
+  for (const evidence of evidenceResult.rows as Record<string, unknown>[]) {
+    const clinicianId = String(evidence.clinician_id);
+    const current = evidenceByClinician.get(clinicianId) ?? [];
+    current.push(evidence);
+    evidenceByClinician.set(clinicianId, current);
+  }
+  const candidates: ClinicianCandidate[] = (
+    clinicianResult.rows as Record<string, unknown>[]
+  ).map(row => ({
+    clinicianId: String(row.id),
+    displayName: String(row.display_name),
+    specialties: Array.isArray(row.specialties)
+      ? row.specialties.map(String)
+      : [],
+    careSettings: Array.isArray(row.care_settings)
+      ? row.care_settings.map(String)
+      : [],
+    languages: Array.isArray(row.languages) ? row.languages.map(String) : [],
+    available:
+      !!row.availability &&
+      typeof row.availability === "object" &&
+      (row.availability as Record<string, unknown>).available === true,
+    conflicts: Array.isArray(row.conflicts) ? row.conflicts.map(String) : [],
+    evidence: (evidenceByClinician.get(String(row.id)) ?? []).map(value => ({
+      evidenceId: String(value.id),
+      clinicianId: String(value.clinician_id),
+      evidenceType: String(value.evidence_type) as
+        ClinicianCandidate["evidence"][number]["evidenceType"],
+      diseaseConceptIds: Array.isArray(value.disease_concept_ids)
+        ? value.disease_concept_ids.map(String)
+        : [],
+      phenotypeConceptIds: Array.isArray(value.phenotype_concept_ids)
+        ? value.phenotype_concept_ids.map(String)
+        : [],
+      careSettings: Array.isArray(value.care_settings)
+        ? value.care_settings.map(String)
+        : [],
+      verified: value.verified === true,
+      outcomeConfirmed: value.outcome_confirmed === true,
+      occurredAt: new Date(String(value.occurred_at)).toISOString(),
+    })),
+  }));
+  return matchClinicians(request, candidates).map(match => ({
+    ...match,
+    synthetic: true,
+    credentialBoundary:
+      "Synthetic verification only; not eligible for real consultation routing.",
+  }));
+}
+
+export async function commandQueue(
+  context: AtlasRequestContext,
+): Promise<Record<string, unknown>[]> {
+  const result = await db.execute(sql`
+    SELECT *
+    FROM (
+      SELECT
+        CONCAT('signal:', id) AS id,
+        'signal' AS kind,
+        title,
+        lifecycle_state AS state,
+        CASE lifecycle_state
+          WHEN 'detected' THEN 1
+          WHEN 'under_review' THEN 2
+          ELSE 5
+        END AS sort_priority,
+        time_window_end AS occurred_at,
+        jsonb_build_object(
+          'observedCount', observed_value,
+          'expectedCount', expected_value,
+          'independentSourceCount', independent_source_count,
+          'confidence', confidence
+        ) AS detail
+      FROM clinical_signals
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND lifecycle_state NOT IN ('closed', 'false_signal')
+
+      UNION ALL
+
+      SELECT
+        CONCAT('investigation:', id),
+        'investigation',
+        title,
+        state,
+        CASE priority
+          WHEN 'critical' THEN 1
+          WHEN 'high' THEN 2
+          WHEN 'watch' THEN 3
+          ELSE 5
+        END,
+        updated_at,
+        jsonb_build_object('ownerId', owner_id, 'priority', priority)
+      FROM investigations
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND state NOT IN ('closed', 'resolved')
+
+      UNION ALL
+
+      SELECT
+        CONCAT('action:', id),
+        'action',
+        reason,
+        status,
+        CASE WHEN due_at < NOW() THEN 1 ELSE 4 END,
+        updated_at,
+        jsonb_build_object(
+          'assignedToId', assigned_to_id,
+          'dueAt', due_at,
+          'actionType', action_type
+        )
+      FROM command_actions
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND status NOT IN ('completed', 'cancelled')
+        AND (
+          assigned_to_id = ${context.principal.actorId}
+          OR assigned_to_id IS NULL
+        )
+
+      UNION ALL
+
+      SELECT
+        CONCAT('connector:', id),
+        'data_quality',
+        CONCAT(connector_key, ' connector requires review'),
+        state,
+        1,
+        updated_at,
+        jsonb_build_object(
+          'errorState', error_state,
+          'lastSuccessfulSyncAt', last_successful_sync_at
+        )
+      FROM connector_instances
+      WHERE tenant_id = ${context.principal.tenantId}
+        AND data_environment = ${context.dataEnvironment}
+        AND state IN ('degraded', 'error', 'revoked')
+    ) AS queue
+    ORDER BY sort_priority, occurred_at DESC
+    LIMIT 200
+  `);
+  return result.rows as Record<string, unknown>[];
+}
+
+export async function commandEventTimeline(
+  context: AtlasRequestContext,
+): Promise<Record<string, unknown>[]> {
+  if (
+    context.dataEnvironment === "production" ||
+    context.dataEnvironment === "staging"
+  ) {
+    return [];
+  }
+  const result = await db.execute(sql`
+    SELECT
+      event_id AS "eventId",
+      event_type AS "eventType",
+      actor_id AS "actorId",
+      split_part(stream_id, ':', 1) AS "aggregateType",
+      occurred_at AS "occurredAt",
+      recorded_at AS "recordedAt",
+      verification
+    FROM domain_events
+    WHERE tenant_id = ${context.principal.tenantId}
+      AND data_environment = ${context.dataEnvironment}
+      AND event_type LIKE 'atlas.command.%'
+    ORDER BY event_position DESC
+    LIMIT 100
+  `);
+  return result.rows as Record<string, unknown>[];
+}

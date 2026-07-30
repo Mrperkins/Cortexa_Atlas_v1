@@ -21,6 +21,7 @@ import CaseSourcer from "@/pages/case-sourcer";
 import DDxPage from "@/pages/ddx";
 import NotFound from "@/pages/not-found";
 import { DataEnvironmentBanner } from "@/components/data-environment-banner";
+import CommandPage from "@/pages/command";
 
 function BottomNav() {
   const [location, navigate] = useLocation();
@@ -219,13 +220,16 @@ function App() {
   const isFeed = location.startsWith("/feed");
   const isHome = location === "/" || location === "";
   const isOutbreaks = location.startsWith("/outbreaks");
+  const isCommand = location.startsWith("/command");
 
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <DataEnvironmentBanner />
         <Toaster />
-        {isSourcer ? (
+        {isCommand ? (
+          <CommandPage />
+        ) : isSourcer ? (
           <Switch>
             <Route path="/sourcer" component={CaseSourcer} />
           </Switch>
