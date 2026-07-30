@@ -44,6 +44,7 @@ Ledger update rules:
 | PRES-015 | Denial-prevention engine | `shared/denial.ts`; `server/denial/*`; `/api/denial/*` | Preserve pure engine; govern payer data, persistence, auth, outcomes, UI |
 | PRES-016 | Synthetic seed/local smoke | `server/seed`; `seed-demo.mjs`; `e2e-smoke.mjs` | Environment isolation and production hard-disable |
 | PRES-017 | Multi-instance real-time updates | `server/sse.ts`; PostgreSQL `LISTEN/NOTIFY` triggers | Authenticated tenant/environment channels with replay/gap handling |
+| PRES-018 | Machine-enforced capability inventory | `docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json` | Required source tokens for all legacy and new Wave 1 capabilities run in CI |
 
 ## 3. P0 — Truth, privacy, security, and assurance
 
@@ -85,7 +86,7 @@ Ledger update rules:
 | LIT-002 | Client explicitly logs “will infer from title” | UI blocks clinical extraction or routes to metadata-only review. Branch evidence: safe metadata-only UI, eligible-only import, synthetic export block. | 1 | IN_PROGRESS |
 | LIT-003 | Extraction provenance/review/license is incomplete at assertion level | Source snapshot, extraction method/version, reviewer, permitted uses | 1 | NOT_STARTED |
 | LIT-004 | Retraction/correction handling absent | Source retraction/correction events and downstream invalidation | 3 | NOT_STARTED |
-| ENG-001 | CI intentionally omits full `npm run check` | Typecheck backlog fixed; typecheck required on PR/main. Branch evidence: ES2022 target, npm 10.9.4 lockfile, dependency-backed contract proof, and blocking full typecheck job are added; the full-checkout PR run remains the authoritative pass gate. | 1 | IN_PROGRESS |
+| ENG-001 | CI intentionally omits full `npm run check` | Typecheck backlog fixed; typecheck and production build required on PR/main. Branch evidence: ES2022 target, npm 10.9.4 lockfile, dependency-backed contract proof, blocking full typecheck/build jobs, and an exact-head full-checkout pass; merge-to-main recheck remains. | 1 | IN_PROGRESS |
 | ENG-002 | Package scripts have no unit/integration/e2e test entry points | Layered test scripts and required CI matrix. Branch evidence: `test:truth`, `test:security`, `test:governance`, `test:uploads`, dependency-free `test:command`, dependency-backed `test:command:contracts`, and aggregate `test:safety` entry points; database/API/browser layers remain open. | 1 | IN_PROGRESS |
 | ENG-003 | Existing offline proofs cover only seed/denial slices | Preserve proofs and add full application test coverage. Branch evidence: truth, signed-token/policy, consent, safe connection scope, forced-RLS/migration parity, idempotency/outbox, upload recovery, concept ambiguity/hierarchy, synthetic production guards, projection replay, explicit signal missingness, signature, PHI-redaction, and malware regression proofs run in CI; database/API/browser/fault-injection matrix remains. | 1 | IN_PROGRESS |
 | ENG-004 | No PostgreSQL/pgvector integration CI | Ephemeral Postgres+pgvector job with migrations and API tests | 1 | NOT_STARTED |
@@ -288,13 +289,17 @@ Ledger update rules:
 
 ## 14. Release-level completion
 
-### Wave 1 is complete only when
+### Wave 1 merge boundary is complete only when
 
 - every P0 unsafe behavior is removed, disabled, or truthfully isolated;
 - auth/tenant/environment/consent/provenance/event foundations exist;
-- current features pass compatibility tests;
-- full typecheck and foundational CI gates are required;
-- migrations, replay, backfill, and rollback are demonstrated with synthetic data.
+- current and newly added capabilities pass the machine-enforced preservation contract;
+- full typecheck, production build, and foundational CI gates are required and green;
+- canonical writes remain default-off, synthetic-only, and production-blocked.
+
+Migration/RLS integration, replay/backfill/rollback, connector inbox, PostGIS, production
+identity, approved PHI processing, and the broader assurance matrix remain explicit
+cross-wave activation gates. They are not waived by merging the inactive foundation.
 
 ### Wave 2 is complete only when
 

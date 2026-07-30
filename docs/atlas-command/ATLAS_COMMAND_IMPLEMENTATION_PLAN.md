@@ -209,15 +209,16 @@ The third integrated checkpoint on the same draft branch additionally provides:
 The detailed API, activation, truth, and remaining-blocker boundary is in
 [`WAVE_1_CANONICAL_COMMAND_FOUNDATION.md`](./WAVE_1_CANONICAL_COMMAND_FOUNDATION.md).
 
-This checkpoint is `IN_PROGRESS`, not a Wave 1 exit. Production identity-provider/login
-selection, multi-tenant-in-one-process isolation, approved real Patient identity linkage,
-suspicious-access response, complete media de-identification, remaining clinical and
-expertise objects, connector inbox/deduplication, parallel rebuild/legacy parity, full
-checkout evidence for the newly blocking repository typecheck, PostgreSQL/PostGIS fault
-and RLS integration tests, and the complete assurance matrix remain open. Production
-activation remains prohibited.
+This checkpoint completes the Wave 1 **merge boundary** for an additive, default-off,
+synthetic-only foundation. It does not complete production activation. To preserve the
+three-wave program without simulating unavailable production services, unfinished
+dependencies remain explicit activation gates for the earliest feature that needs them:
+connector inbox/deduplication, parallel rebuild/legacy parity, and PostGIS are first-order
+Wave 2 prerequisites; production identity, approved real Patient identity linkage,
+approved PHI processing, licensed terminology, and the complete assurance matrix remain
+Wave 3 release prerequisites. No dependent feature may turn on before its gate passes.
 
-| Wave 1 slice | Implemented in this checkpoint | Required before exit |
+| Wave 1 slice | Implemented in this checkpoint | Required before dependent activation |
 |---|---|---|
 | 1.2 Test/migration | Three versioned additive SQL migrations; parity/governance/command structural proofs; staging/production migration hard failure; locked dependency graph and blocking full typecheck CI job | Green full-checkout CI evidence, checksummed migration runner, up/down/restore rehearsal, Postgres/pgvector/PostGIS integration, and remaining assurance matrix |
 | 1.3 Identity/policy | Signed JWT boundary, database-authoritative active identity/membership, forced RLS, purpose/scope/consent decisions, revocation, durable break-glass notification/review, rate limits, immutable audit | Production IdP/session adapter, first-class patient/object links for complete consent, suspicious-access response, distributed limits, exhaustive isolation tests |
@@ -288,19 +289,36 @@ External vendors/scanners may use test adapters until approved, but production a
 - Prove upload original cannot be fetched through ordinary routes.
 - Update ledger, migrations, runbooks, threat model, data lifecycle, and rollback instructions.
 
-### 4.3 Wave 1 exit gates
+### 4.3 Wave 1 merge gates
 
-- Full typecheck/build/tests green.
-- No unsupported epidemiological facts remain.
-- No production seed fallback or false connector-live claim remains.
+- Exact-head offline truth, security, governance, upload, and command proofs are green.
+- Full repository typecheck and production build are green.
+- No unsupported epidemiological facts, production seed fallback, or false
+  connector-live claim remains.
 - Production cannot start anonymously or with demo fallback.
-- Tenant/environment isolation negative suite green.
-- Quarantine/redaction/approval/deletion synthetic suite green.
-- Canonical event replay and legacy projection parity green.
-- Current Atlas capabilities remain available via compatibility paths.
-- Copilot optional boundary green.
-- Migration up/down/restore rehearsal documented and green.
-- Owner-gated dependencies are disabled/fail-closed, not simulated as live.
+- Canonical writes are default-off, synthetic-only, and rejected in production.
+- Quarantine/redaction/approval/deletion synthetic proofs are green.
+- Canonical reducer replay and lifecycle invariants are deterministic.
+- The machine-readable capability contract preserves the current Atlas surface and the
+  new canonical/Explorer/Investigation/Action surface.
+- Owner-gated dependencies are disabled or fail-closed, never simulated as live.
+
+These gates permit merging the inactive foundation and starting Wave 2. They do not
+authorize real clinical data or production use.
+
+### 4.4 Cross-wave activation gates — not waived by merge
+
+- Connector inbox/deduplication, synthetic multi-facility ingest, parallel projector
+  rebuild/swap, and legacy parity must pass before Wave 2 ingest is enabled.
+- PostGIS, spatial indexes, geographic precision, aggregation, suppression, and privacy
+  tests must pass before the Command Map is enabled.
+- PostgreSQL/pgvector/PostGIS migration, RLS, concurrency, crash/replay, up/down/restore,
+  API, browser, accessibility, load, security, DR, and degraded-mode evidence must pass
+  before the relevant production capability is enabled.
+- Production IdP/session provisioning, real identity linkage, approved consent/legal
+  policy, approved malware/PHI processors, and licensed terminology remain owner-gated
+  production prerequisites.
+- The Copilot optional boundary must be rechecked at every Wave 2/3 integration point.
 
 ## 5. Wave 2 — Atlas Command continuous workflow
 

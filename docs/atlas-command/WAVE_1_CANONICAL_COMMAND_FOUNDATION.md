@@ -1,6 +1,6 @@
 # Atlas Command Wave 1 canonical command foundation
 
-Status: **implemented on the Wave 1 draft branch; synthetic-only; production activation blocked**
+Status: **merge-ready foundation; synthetic-only; production activation blocked**
 
 This checkpoint adds the first canonical clinical read models and the shared Disease and
 Signal Explorer contract without replacing Atlas's current Case, DDx, literature,
@@ -210,3 +210,17 @@ by CI against the full PR checkout.
 
 Until those gates pass, this foundation proves architecture and synthetic workflow
 behavior only. It does not authorize real patient data or production clinical decisions.
+
+## 9. Merge boundary
+
+Wave 1 may merge and Wave 2 may begin when the exact PR head has green offline safety
+proofs, command-contract proofs, the full repository TypeScript check, the production
+build, and the machine-enforced Atlas capability-preservation contract.
+
+Merging this foundation does not activate a clinical workflow. Canonical writes remain
+default-off and synthetic-only, production rejects synthetic projections, the starter
+terminology remains `draft`, and every blocker in section 8 remains a hard prerequisite
+for the feature that depends on it. Early Wave 2 must close connector inbox/deduplication,
+legacy parity/rebuild, and PostGIS prerequisites before enabling ingest or map slices.
+Production identity, approved PHI processors, licensed terminology, and the complete
+assurance matrix remain release gates and may not be represented as live.

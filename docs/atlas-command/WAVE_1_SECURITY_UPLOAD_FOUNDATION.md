@@ -1,6 +1,6 @@
 # Atlas Command Wave 1 security and upload foundation
 
-Status: **implemented on the Wave 1 draft branch; production activation blocked**
+Status: **merge-ready foundation; production activation blocked**
 
 This checkpoint establishes the trusted boundary required before Atlas can persist
 identified artifacts, expose healthcare intelligence, or support multiple organizations.

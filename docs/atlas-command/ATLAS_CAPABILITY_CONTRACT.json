@@ -4,7 +4,11 @@
   "sourceFiles": [
     "server/routes.ts",
     "client/src/App.tsx",
-    "shared/schema.ts"
+    "shared/schema.ts",
+    "server/command/routes.ts",
+    "server/command/projector.ts",
+    "shared/clinical-concepts.ts",
+    "shared/command.ts"
   ],
   "capabilities": [
     {"id":"archive","description":"Case archive, search, pagination and detail","requiredSourceTokens":["/api/cases","getCasesPaginated"]},
@@ -27,6 +31,12 @@
     {"id":"runtime-boundary","description":"Server-authoritative data-environment and synthetic-data boundary","requiredSourceTokens":["getRuntimeInfo","dataEnvironment"]},
     {"id":"authorization","description":"Authenticated permission, purpose and resource policy boundary","requiredSourceTokens":["atlasSecurityContext","requireAtlasPermission"]},
     {"id":"uploads","description":"Quarantine, review and derivative-only publication","requiredSourceTokens":["quarantineUpload","publishArtifact","reviewArtifact"]},
-    {"id":"events","description":"Immutable event, outbox and projector checkpoint foundation","requiredSourceTokens":["domain_events","event_outbox","projector_checkpoints"]}
+    {"id":"events","description":"Immutable event, outbox and projector checkpoint foundation","requiredSourceTokens":["domain_events","event_outbox","projector_checkpoints"]},
+    {"id":"clinical-concept-registry","description":"Versioned disease and phenotype hierarchy with ambiguity-preserving resolution","requiredSourceTokens":["ATLAS_CONCEPT_REGISTRY_VERSION","preferredName: \"Heart failure\"","water pouring diarrhea"]},
+    {"id":"disease-signal-explorer","description":"Strict normalized Explorer validation, preview and aggregate query boundary","requiredSourceTokens":["/api/v1/explorer/validate","/api/v1/explorer/preview","/api/v1/explorer/query"]},
+    {"id":"canonical-clinical-core","description":"Synthetic-only Patient, Encounter, Observation, DiagnosisAssertion, Case and Signal commands","requiredSourceTokens":["/api/v1/command/patients","/api/v1/command/encounters","/api/v1/command/observations","/api/v1/command/diagnosis-assertions","/api/v1/command/cases","/api/v1/command/signals"]},
+    {"id":"investigation-action-workflow","description":"Event-projected Investigation and Action creation, transition and read paths","requiredSourceTokens":["/api/v1/command/investigations","/api/v1/command/actions","atlas.command.investigation.transitioned.v1","atlas.command.action.transitioned.v1"]},
+    {"id":"saved-views-subscriptions","description":"Governed saved Explorer views and subscriptions","requiredSourceTokens":["/api/v1/saved-views","/api/v1/subscriptions"]},
+    {"id":"canonical-projector","description":"Versioned transactionally checkpointed clinical-core projector","requiredSourceTokens":["atlas-command-clinical-core-v1","last_event_position","projection_version"]}
   ]
 }
