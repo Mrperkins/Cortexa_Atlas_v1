@@ -13,6 +13,7 @@ import { assertSecurityConfiguration } from "./security/auth";
 import { assertUploadSecurityConfiguration } from "./uploads/malware";
 import { hasSufficientClinicalContent } from "./safety/truth";
 import { startEventOutboxWorker } from "./events/outbox";
+import { startCommandProjectorWorker } from "./command/projector";
 
 const app = express();
 app.use(compression());
@@ -573,6 +574,8 @@ async function runWHOIngestion() {
   await initSSEListener().catch(err => console.error("[sse] LISTEN init failed:", err.message));
   const stopOutboxWorker = startEventOutboxWorker();
   httpServer.once("close", stopOutboxWorker);
+  const stopCommandProjector = startCommandProjectorWorker();
+  httpServer.once("close", stopCommandProjector);
   await storage.seed();
   await registerRoutes(httpServer, app);
 

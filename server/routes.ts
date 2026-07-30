@@ -74,6 +74,7 @@ import {
   reviewArtifact,
   startQuarantineRetentionWorker,
 } from "./uploads/quarantine";
+import { registerCommandRoutes } from "./command/routes";
 
 export async function searchPubMed(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
@@ -447,6 +448,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   });
 
   app.use("/api", atlasSecurityContext, atlasRateLimit());
+  registerCommandRoutes(app);
 
   app.get("/api/security/session", (req, res) => {
     const context = getAtlasContext(req);

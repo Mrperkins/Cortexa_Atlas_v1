@@ -16,6 +16,15 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import type { AtlasRole, PurposeOfUse } from "./security";
 import type { DataEnvironment } from "./runtime";
+import type {
+  ActionStatus,
+  CanonicalSignalType,
+  DiagnosisAssertionState,
+  ExplorerQuery,
+  InvestigationState,
+  InvestigationType,
+  SignalLifecycleState,
+} from "./command";
 
 export interface CaseTimeline {
   label: string;
@@ -521,6 +530,8 @@ export const domainEventsTable = pgTable(
   "domain_events",
   {
     eventId: varchar("event_id", { length: 100 }).primaryKey(),
+    eventPosition: bigint("event_position", { mode: "number" })
+      .generatedByDefaultAsIdentity(),
     tenantId: varchar("tenant_id", { length: 80 }).notNull(),
     organizationId: varchar("organization_id", { length: 80 }).notNull(),
     dataEnvironment: varchar("data_environment", { length: 32 })
@@ -558,6 +569,7 @@ export const domainEventsTable = pgTable(
       table.streamId,
       table.streamSequence,
     ),
+    uniqueIndex("uq_domain_events_position").on(table.eventPosition),
     index("idx_domain_events_tenant_recorded").on(
       table.tenantId,
       table.dataEnvironment,
@@ -630,6 +642,7 @@ export const eventProjectorCheckpointsTable = pgTable(
       .$type<DataEnvironment>()
       .notNull(),
     projectorName: varchar("projector_name", { length: 120 }).notNull(),
+    lastEventPosition: bigint("last_event_position", { mode: "number" }),
     lastEventId: varchar("last_event_id", { length: 100 }),
     lastRecordedAt: timestamp("last_recorded_at", { withTimezone: true }),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -752,6 +765,688 @@ export const quarantineArtifactsTable = pgTable(
       table.dataEnvironment,
       table.retentionExpiresAt,
       table.status,
+    ),
+  ],
+);
+
+export type ConceptRegistryStatus = "active" | "draft" | "deprecated" | "retired";
+
+export const diseaseConceptsTable = pgTable(
+  "disease_concepts",
+  {
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    conceptId: varchar("concept_id", { length: 160 }).notNull(),
+    preferredName: text("preferred_name").notNull(),
+    parentConceptId: varchar("parent_concept_id", { length: 160 }),
+    synonyms: jsonb("synonyms").$type<string[]>().notNull().default([]),
+    abbreviations: jsonb("abbreviations").$type<string[]>().notNull().default([]),
+    organSystems: jsonb("organ_systems").$type<string[]>().notNull().default([]),
+    diseaseFamily: text("disease_family"),
+    infectiousness: varchar("infectiousness", { length: 30 })
+      .$type<"infectious" | "noninfectious" | "mixed_or_unknown">()
+      .notNull(),
+    course: varchar("course", { length: 30 })
+      .$type<"acute" | "chronic" | "episodic" | "progressive" | "mixed_or_unknown">()
+      .notNull(),
+    conceptStatus: varchar("concept_status", { length: 20 })
+      .$type<ConceptRegistryStatus>()
+      .notNull()
+      .default("draft"),
+    terminologyCodes: jsonb("terminology_codes")
+      .$type<Array<Record<string, unknown>>>()
+      .notNull()
+      .default([]),
+    registryVersion: varchar("registry_version", { length: 60 }).notNull(),
+    reviewedDefinition: text("reviewed_definition"),
+    source: text("source").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({
+      columns: [table.tenantId, table.dataEnvironment, table.conceptId],
+    }),
+    index("idx_disease_concepts_parent").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.parentConceptId,
+    ),
+    index("idx_disease_concepts_name").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.preferredName,
+    ),
+  ],
+);
+
+export const phenotypeConceptsTable = pgTable(
+  "phenotype_concepts",
+  {
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    conceptId: varchar("concept_id", { length: 160 }).notNull(),
+    preferredName: text("preferred_name").notNull(),
+    parentConceptId: varchar("parent_concept_id", { length: 160 }),
+    synonyms: jsonb("synonyms").$type<string[]>().notNull().default([]),
+    abbreviations: jsonb("abbreviations").$type<string[]>().notNull().default([]),
+    organSystems: jsonb("organ_systems").$type<string[]>().notNull().default([]),
+    conceptStatus: varchar("concept_status", { length: 20 })
+      .$type<ConceptRegistryStatus>()
+      .notNull()
+      .default("draft"),
+    terminologyCodes: jsonb("terminology_codes")
+      .$type<Array<Record<string, unknown>>>()
+      .notNull()
+      .default([]),
+    registryVersion: varchar("registry_version", { length: 60 }).notNull(),
+    reviewedDefinition: text("reviewed_definition"),
+    source: text("source").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({
+      columns: [table.tenantId, table.dataEnvironment, table.conceptId],
+    }),
+    index("idx_phenotype_concepts_parent").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.parentConceptId,
+    ),
+    index("idx_phenotype_concepts_name").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.preferredName,
+    ),
+  ],
+);
+
+export const facilitiesTable = pgTable(
+  "facilities",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    displayName: text("display_name").notNull(),
+    facilityType: varchar("facility_type", { length: 60 }).notNull(),
+    status: varchar("status", { length: 30 }).notNull().default("active"),
+    location: jsonb("location").$type<Record<string, unknown>>().notNull().default({}),
+    geographicPrecision: varchar("geographic_precision", { length: 30 })
+      .notNull()
+      .default("unknown"),
+    capabilities: jsonb("capabilities").$type<string[]>().notNull().default([]),
+    synthetic: boolean("synthetic").notNull().default(false),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    projectionVersion: integer("projection_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_facilities_scope").on(table.tenantId, table.dataEnvironment),
+  ],
+);
+
+export const patientsTable = pgTable(
+  "patients",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    pseudonym: varchar("pseudonym", { length: 120 }).notNull(),
+    demographics: jsonb("demographics")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    identityConfidence: real("identity_confidence"),
+    linkageState: varchar("linkage_state", { length: 30 })
+      .notNull()
+      .default("tenant_local"),
+    active: boolean("active").notNull().default(true),
+    synthetic: boolean("synthetic").notNull().default(false),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    projectionVersion: integer("projection_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    uniqueIndex("uq_patients_pseudonym").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.pseudonym,
+    ),
+    index("idx_patients_scope").on(table.tenantId, table.dataEnvironment),
+  ],
+);
+
+export const encountersTable = pgTable(
+  "encounters",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    patientId: varchar("patient_id", { length: 100 }).notNull(),
+    facilityId: varchar("facility_id", { length: 100 }),
+    encounterType: varchar("encounter_type", { length: 60 }).notNull(),
+    encounterClass: varchar("encounter_class", { length: 60 }).notNull(),
+    status: varchar("status", { length: 30 }).notNull(),
+    serviceLine: varchar("service_line", { length: 80 }),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    sourceId: varchar("source_id", { length: 100 }).notNull(),
+    synthetic: boolean("synthetic").notNull().default(false),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    projectionVersion: integer("projection_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_encounters_patient_time").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.patientId,
+      table.startedAt,
+    ),
+    index("idx_encounters_facility_time").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.facilityId,
+      table.startedAt,
+    ),
+  ],
+);
+
+export const observationsTable = pgTable(
+  "observations",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    patientId: varchar("patient_id", { length: 100 }).notNull(),
+    encounterId: varchar("encounter_id", { length: 100 }),
+    phenotypeConceptId: varchar("phenotype_concept_id", { length: 160 }),
+    observationCode: varchar("observation_code", { length: 160 }),
+    originalText: text("original_text"),
+    canonicalValue: jsonb("canonical_value")
+      .$type<Record<string, unknown> | null>()
+      .default(null),
+    unit: varchar("unit", { length: 60 }),
+    interpretation: varchar("interpretation", { length: 60 }),
+    method: varchar("method", { length: 120 }),
+    status: varchar("status", { length: 30 }).notNull(),
+    observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),
+    dataQuality: varchar("data_quality", { length: 30 })
+      .$type<DataQualityState>()
+      .notNull()
+      .default("unknown"),
+    synthetic: boolean("synthetic").notNull().default(false),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    projectionVersion: integer("projection_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_observations_patient_time").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.patientId,
+      table.observedAt,
+    ),
+    index("idx_observations_phenotype_time").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.phenotypeConceptId,
+      table.observedAt,
+    ),
+  ],
+);
+
+export const diagnosisAssertionsTable = pgTable(
+  "diagnosis_assertions",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    patientId: varchar("patient_id", { length: 100 }).notNull(),
+    encounterId: varchar("encounter_id", { length: 100 }),
+    diseaseConceptId: varchar("disease_concept_id", { length: 160 }).notNull(),
+    originalWording: text("original_wording"),
+    assertionState: varchar("assertion_state", { length: 40 })
+      .$type<DiagnosisAssertionState>()
+      .notNull(),
+    certainty: real("certainty"),
+    assertionMethod: varchar("assertion_method", { length: 80 }).notNull(),
+    asserterId: varchar("asserter_id", { length: 100 }).notNull(),
+    effectiveAt: timestamp("effective_at", { withTimezone: true }).notNull(),
+    abatedAt: timestamp("abated_at", { withTimezone: true }),
+    supersedesAssertionId: varchar("supersedes_assertion_id", { length: 100 }),
+    synthetic: boolean("synthetic").notNull().default(false),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    projectionVersion: integer("projection_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_diagnosis_patient_concept").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.patientId,
+      table.diseaseConceptId,
+      table.assertionState,
+    ),
+  ],
+);
+
+export const canonicalCasesTable = pgTable(
+  "canonical_cases",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    patientId: varchar("patient_id", { length: 100 }),
+    subjectType: varchar("subject_type", { length: 30 })
+      .$type<"patient" | "deidentified_subject">()
+      .notNull(),
+    title: text("title").notNull(),
+    status: varchar("status", { length: 30 }).notNull().default("open"),
+    unresolvedQuestion: text("unresolved_question").notNull(),
+    capsule: jsonb("capsule").$type<Record<string, unknown>>().notNull().default({}),
+    teachingUseApproved: boolean("teaching_use_approved").notNull().default(false),
+    synthetic: boolean("synthetic").notNull().default(false),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    projectionVersion: integer("projection_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_canonical_cases_status").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.status,
+    ),
+    index("idx_canonical_cases_patient").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.patientId,
+    ),
+  ],
+);
+
+export const clinicalSignalsTable = pgTable(
+  "clinical_signals",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    signalType: varchar("signal_type", { length: 60 })
+      .$type<CanonicalSignalType>()
+      .notNull(),
+    lifecycleState: varchar("lifecycle_state", { length: 40 })
+      .$type<SignalLifecycleState>()
+      .notNull(),
+    title: text("title").notNull(),
+    subjectScope: jsonb("subject_scope").$type<Record<string, unknown>>().notNull(),
+    observedValue: integer("observed_value"),
+    observedAvailability: varchar("observed_availability", { length: 30 }).notNull(),
+    expectedValue: real("expected_value"),
+    expectedAvailability: varchar("expected_availability", { length: 30 }).notNull(),
+    absoluteDifference: real("absolute_difference"),
+    relativeIncrease: real("relative_increase"),
+    timeWindowStart: timestamp("time_window_start", { withTimezone: true }).notNull(),
+    timeWindowEnd: timestamp("time_window_end", { withTimezone: true }).notNull(),
+    geography: jsonb("geography").$type<Record<string, unknown>>().notNull(),
+    geographicPrecision: varchar("geographic_precision", { length: 30 }).notNull(),
+    facilityIds: jsonb("facility_ids").$type<string[]>().notNull().default([]),
+    independentSourceCount: integer("independent_source_count"),
+    earliestObservationAt: timestamp("earliest_observation_at", { withTimezone: true }),
+    latestObservationAt: timestamp("latest_observation_at", { withTimezone: true }),
+    method: varchar("method", { length: 120 }).notNull(),
+    methodVersion: varchar("method_version", { length: 80 }).notNull(),
+    confidence: real("confidence"),
+    limitations: jsonb("limitations").$type<string[]>().notNull().default([]),
+    confounders: jsonb("confounders").$type<string[]>().notNull().default([]),
+    reviewerId: varchar("reviewer_id", { length: 100 }),
+    investigationId: varchar("investigation_id", { length: 100 }),
+    synthetic: boolean("synthetic").notNull().default(false),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    projectionVersion: integer("projection_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_clinical_signals_lifecycle").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.lifecycleState,
+      table.timeWindowEnd,
+    ),
+    index("idx_clinical_signals_type").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.signalType,
+      table.timeWindowEnd,
+    ),
+  ],
+);
+
+export const investigationsTable = pgTable(
+  "investigations",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    investigationType: varchar("investigation_type", { length: 60 })
+      .$type<InvestigationType>()
+      .notNull(),
+    title: text("title").notNull(),
+    state: varchar("state", { length: 40 })
+      .$type<InvestigationState>()
+      .notNull(),
+    ownerId: varchar("owner_id", { length: 100 }),
+    priority: varchar("priority", { length: 30 }).notNull(),
+    detectionSummary: text("detection_summary").notNull(),
+    scope: jsonb("scope").$type<Record<string, unknown>>().notNull().default({}),
+    permissions: jsonb("permissions").$type<Record<string, unknown>>().notNull().default({}),
+    outcome: jsonb("outcome").$type<Record<string, unknown> | null>().default(null),
+    synthetic: boolean("synthetic").notNull().default(false),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    projectionVersion: integer("projection_version").notNull().default(1),
+    openedAt: timestamp("opened_at", { withTimezone: true }).notNull(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_investigations_queue").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.state,
+      table.priority,
+      table.updatedAt,
+    ),
+    index("idx_investigations_owner").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.ownerId,
+      table.state,
+    ),
+  ],
+);
+
+export const investigationLinksTable = pgTable(
+  "investigation_links",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    investigationId: varchar("investigation_id", { length: 100 }).notNull(),
+    targetType: varchar("target_type", { length: 40 }).notNull(),
+    targetId: varchar("target_id", { length: 160 }).notNull(),
+    relationship: varchar("relationship", { length: 60 }).notNull(),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    uniqueIndex("uq_investigation_link").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.investigationId,
+      table.targetType,
+      table.targetId,
+      table.relationship,
+    ),
+    index("idx_investigation_links_target").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.targetType,
+      table.targetId,
+    ),
+  ],
+);
+
+export const investigationHypothesesTable = pgTable(
+  "investigation_hypotheses",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    investigationId: varchar("investigation_id", { length: 100 }).notNull(),
+    diseaseConceptId: varchar("disease_concept_id", { length: 160 }),
+    freeText: text("free_text"),
+    status: varchar("status", { length: 40 }).notNull(),
+    authorId: varchar("author_id", { length: 100 }).notNull(),
+    confidence: real("confidence"),
+    evidence: jsonb("evidence")
+      .$type<{
+        supporting: string[];
+        contradicting: string[];
+        missing: string[];
+      }>()
+      .notNull()
+      .default({ supporting: [], contradicting: [], missing: [] }),
+    consensusState: varchar("consensus_state", { length: 40 }).notNull().default("unreviewed"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_investigation_hypotheses").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.investigationId,
+      table.status,
+    ),
+  ],
+);
+
+export const commandActionsTable = pgTable(
+  "command_actions",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    organizationId: varchar("organization_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    investigationId: varchar("investigation_id", { length: 100 }),
+    actionType: varchar("action_type", { length: 80 }).notNull(),
+    authorizedActorId: varchar("authorized_actor_id", { length: 100 }).notNull(),
+    assignedToId: varchar("assigned_to_id", { length: 100 }),
+    reason: text("reason").notNull(),
+    targetType: varchar("target_type", { length: 40 }).notNull(),
+    targetId: varchar("target_id", { length: 160 }).notNull(),
+    dueAt: timestamp("due_at", { withTimezone: true }),
+    status: varchar("status", { length: 30 }).$type<ActionStatus>().notNull(),
+    evidence: jsonb("evidence").$type<string[]>().notNull().default([]),
+    completionResult: jsonb("completion_result")
+      .$type<Record<string, unknown> | null>()
+      .default(null),
+    externalEffectState: varchar("external_effect_state", { length: 30 })
+      .notNull()
+      .default("none"),
+    synthetic: boolean("synthetic").notNull().default(false),
+    provenance: jsonb("provenance").$type<EventProvenance>().notNull(),
+    verification: varchar("verification", { length: 30 })
+      .$type<VerificationState>()
+      .notNull()
+      .default("unverified"),
+    sourceEventId: varchar("source_event_id", { length: 100 }).notNull(),
+    projectionVersion: integer("projection_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_command_actions_queue").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.assignedToId,
+      table.status,
+      table.dueAt,
+    ),
+    index("idx_command_actions_investigation").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.investigationId,
+    ),
+  ],
+);
+
+export const savedViewsTable = pgTable(
+  "saved_views",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    ownerId: varchar("owner_id", { length: 100 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    description: text("description"),
+    queryVersion: varchar("query_version", { length: 30 }).notNull(),
+    registryVersion: varchar("registry_version", { length: 60 }).notNull(),
+    normalizedQuery: jsonb("normalized_query").$type<ExplorerQuery>().notNull(),
+    queryFingerprint: varchar("query_fingerprint", { length: 40 }).notNull(),
+    presentation: jsonb("presentation").$type<Record<string, unknown>>().notNull().default({}),
+    sharedWithTeam: boolean("shared_with_team").notNull().default(false),
+    active: boolean("active").notNull().default(true),
+    synthetic: boolean("synthetic").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    uniqueIndex("uq_saved_view_owner_name").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.ownerId,
+      table.name,
+    ),
+    index("idx_saved_views_owner").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.ownerId,
+      table.active,
+    ),
+  ],
+);
+
+export const subscriptionsTable = pgTable(
+  "subscriptions",
+  {
+    id: varchar("id", { length: 100 }).notNull(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull(),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull(),
+    ownerId: varchar("owner_id", { length: 100 }).notNull(),
+    savedViewId: varchar("saved_view_id", { length: 100 }),
+    normalizedQuery: jsonb("normalized_query").$type<ExplorerQuery>().notNull(),
+    queryFingerprint: varchar("query_fingerprint", { length: 40 }).notNull(),
+    cadence: varchar("cadence", { length: 30 }).notNull(),
+    minimumConfidence: real("minimum_confidence"),
+    minimumIndependentSources: integer("minimum_independent_sources").notNull().default(1),
+    quietHours: jsonb("quiet_hours").$type<Record<string, unknown> | null>().default(null),
+    escalation: jsonb("escalation").$type<string[]>().notNull().default([]),
+    status: varchar("status", { length: 30 }).notNull().default("active"),
+    lastEvaluatedAt: timestamp("last_evaluated_at", { withTimezone: true }),
+    synthetic: boolean("synthetic").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    primaryKey({ columns: [table.tenantId, table.dataEnvironment, table.id] }),
+    index("idx_subscriptions_evaluation").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.status,
+      table.cadence,
+      table.lastEvaluatedAt,
+    ),
+    index("idx_subscriptions_owner").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.ownerId,
     ),
   ],
 );

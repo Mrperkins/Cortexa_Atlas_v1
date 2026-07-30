@@ -1,6 +1,7 @@
 {
   "name": "rest-express",
   "version": "1.0.0",
+  "packageManager": "npm@10.9.4",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -12,7 +13,9 @@
     "test:security": "node --experimental-strip-types server/security/verify.security.ts",
     "test:governance": "node --experimental-strip-types server/security/verify.governance.ts",
     "test:uploads": "node --experimental-strip-types server/uploads/verify.uploads.ts",
-    "test:safety": "npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads",
+    "test:command": "node --experimental-strip-types server/command/verify.command.ts",
+    "test:command:contracts": "node --experimental-strip-types server/command/verify.contracts.ts",
+    "test:safety": "npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads && npm run test:command && npm run test:command:contracts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
@@ -104,6 +107,7 @@
     "@types/passport-local": "^1.0.38",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
+    "@types/react-simple-maps": "^3.0.6",
     "@types/ws": "^8.5.13",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.20",

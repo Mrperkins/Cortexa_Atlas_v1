@@ -150,6 +150,22 @@ for (const restrictedRole of ["patient", "public_health", "researcher"] as const
   );
 }
 
+assert.equal(
+  evaluatePolicy(
+    {
+      ...basePrincipal,
+      roles: ["patient"],
+      purposeOfUse: "patient_access",
+      patientIds: [],
+    },
+    {
+      permission: "patient:read",
+      resource: { patientId: "patient-a" },
+    },
+  ).reason,
+  "patient_self_scope_required",
+);
+
 const breakGlassPrincipal: AtlasPrincipal = {
   ...basePrincipal,
   breakGlass: {

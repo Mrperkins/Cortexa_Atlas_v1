@@ -29,8 +29,20 @@ export const ATLAS_PERMISSIONS = [
   "atlas:read",
   "case:read",
   "case:write",
+  "concept:read",
+  "explorer:read",
+  "facility:read",
+  "facility:write",
+  "patient:read",
+  "patient:write",
   "signal:read",
   "signal:review",
+  "investigation:read",
+  "investigation:write",
+  "action:read",
+  "action:write",
+  "saved_view:manage",
+  "subscription:manage",
   "event:subscribe",
   "event:append",
   "upload:create",
@@ -106,7 +118,18 @@ const COMMON_CLINICAL: AtlasPermission[] = [
   "atlas:read",
   "case:read",
   "case:write",
+  "concept:read",
+  "explorer:read",
+  "facility:read",
+  "patient:read",
+  "patient:write",
   "signal:read",
+  "investigation:read",
+  "investigation:write",
+  "action:read",
+  "action:write",
+  "saved_view:manage",
+  "subscription:manage",
   "event:subscribe",
   "upload:create",
   "upload:read",
@@ -117,19 +140,34 @@ export const ROLE_PERMISSIONS: Record<AtlasRole, readonly AtlasPermission[]> = {
   specialist: [...COMMON_CLINICAL, "signal:review"],
   public_health: [
     "atlas:read",
+    "concept:read",
+    "explorer:read",
+    "facility:read",
     "signal:read",
     "signal:review",
+    "investigation:read",
+    "investigation:write",
+    "action:read",
+    "action:write",
+    "saved_view:manage",
+    "subscription:manage",
     "event:subscribe",
   ],
   command: [
     ...COMMON_CLINICAL,
+    "facility:write",
     "signal:review",
     "event:append",
     "upload:review",
   ],
   researcher: [
     "atlas:read",
+    "concept:read",
+    "explorer:read",
+    "facility:read",
     "signal:read",
+    "saved_view:manage",
+    "subscription:manage",
     "event:subscribe",
     "upload:create",
     "upload:read",
@@ -137,6 +175,12 @@ export const ROLE_PERMISSIONS: Record<AtlasRole, readonly AtlasPermission[]> = {
   privacy_reviewer: [
     "atlas:read",
     "case:read",
+    "concept:read",
+    "explorer:read",
+    "facility:read",
+    "patient:read",
+    "investigation:read",
+    "action:read",
     "event:subscribe",
     "upload:read",
     "upload:review",
@@ -148,14 +192,18 @@ export const ROLE_PERMISSIONS: Record<AtlasRole, readonly AtlasPermission[]> = {
     "atlas:read",
     "case:read",
     "case:write",
+    "concept:read",
+    "facility:read",
+    "facility:write",
+    "patient:read",
+    "patient:write",
     "signal:read",
     "event:append",
     "federation:read",
     "federation:write",
   ],
-  // Patient-specific projections and consent checks do not exist yet; broad case access
-  // therefore remains unavailable to the patient role in this foundation checkpoint.
-  patient: ["atlas:read"],
+  // Patient projection access remains subject to patient scope and explicit consent.
+  patient: ["atlas:read", "concept:read", "patient:read"],
 };
 
 function hasPermission(principal: AtlasPrincipal, permission: AtlasPermission): boolean {
@@ -199,6 +247,17 @@ export function evaluatePolicy(
   const resource = input.resource;
   if (resource?.tenantId && resource.tenantId !== principal.tenantId) {
     return deny("cross_tenant_access_denied");
+  }
+
+  const patientSelfServiceOnly =
+    principal.roles.includes("patient") &&
+    principal.roles.every(role => role === "patient");
+  if (
+    patientSelfServiceOnly &&
+    resource?.patientId &&
+    principal.patientIds.length === 0
+  ) {
+    return deny("patient_self_scope_required");
   }
 
   const restricted =

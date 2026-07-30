@@ -107,6 +107,7 @@ export interface AppendDomainEventInput {
   supersedesEventId?: string | null;
   location?: Record<string, unknown> | null;
   idempotencyKey?: string | null;
+  expectedStreamSequence?: number;
   outboxTopic?: string;
   outboxPayload?: Record<string, unknown>;
 }
@@ -136,6 +137,25 @@ export async function appendDomainEventInTransaction(
   if (idempotencyKey && idempotencyKey.length > 180) {
     throw new Error("event_idempotency_key_too_long");
   }
+  if (
+    input.expectedStreamSequence !== undefined &&
+    (
+      !Number.isSafeInteger(input.expectedStreamSequence) ||
+      input.expectedStreamSequence < 0
+    )
+  ) {
+    throw new Error("expected_stream_sequence_invalid");
+  }
+
+  // Identity values alone do not guarantee commit order: a later transaction could
+  // otherwise commit position N+1 while N remains invisible, allowing a projector to
+  // advance past N. Serialize position allocation/commit for this foundation projector.
+  // Replace this bounded write lock only with a proven WAL/LSN or inbox ordering design.
+  await tx.execute(sql`
+    SELECT pg_advisory_xact_lock(
+      hashtextextended('atlas-domain-event-global-position-v1', 0)
+    )
+  `);
 
   if (idempotencyKey) {
     const lockScope = [
@@ -188,30 +208,64 @@ export async function appendDomainEventInTransaction(
   const eventId = crypto.randomUUID();
   const recordedAt = new Date();
   const occurredAt = input.occurredAt ?? recordedAt;
-  const sequenceResult = await tx.execute(sql`
-    INSERT INTO event_stream_heads (
-      tenant_id,
-      data_environment,
-      stream_id,
-      last_sequence,
-      updated_at
-    )
-    VALUES (
-      ${context.principal.tenantId},
-      ${context.dataEnvironment},
-      ${input.streamId},
-      1,
-      NOW()
-    )
-    ON CONFLICT (tenant_id, data_environment, stream_id)
-    DO UPDATE SET
-      last_sequence = event_stream_heads.last_sequence + 1,
-      updated_at = NOW()
-    RETURNING last_sequence
-  `);
+  const sequenceResult =
+    input.expectedStreamSequence === undefined
+      ? await tx.execute(sql`
+          INSERT INTO event_stream_heads (
+            tenant_id,
+            data_environment,
+            stream_id,
+            last_sequence,
+            updated_at
+          )
+          VALUES (
+            ${context.principal.tenantId},
+            ${context.dataEnvironment},
+            ${input.streamId},
+            1,
+            NOW()
+          )
+          ON CONFLICT (tenant_id, data_environment, stream_id)
+          DO UPDATE SET
+            last_sequence = event_stream_heads.last_sequence + 1,
+            updated_at = NOW()
+          RETURNING last_sequence
+        `)
+      : await tx.execute(sql`
+          INSERT INTO event_stream_heads (
+            tenant_id,
+            data_environment,
+            stream_id,
+            last_sequence,
+            updated_at
+          )
+          VALUES (
+            ${context.principal.tenantId},
+            ${context.dataEnvironment},
+            ${input.streamId},
+            1,
+            NOW()
+          )
+          ON CONFLICT (tenant_id, data_environment, stream_id)
+          DO UPDATE SET
+            last_sequence = event_stream_heads.last_sequence + 1,
+            updated_at = NOW()
+          WHERE event_stream_heads.last_sequence = ${input.expectedStreamSequence}
+          RETURNING last_sequence
+        `);
   const sequence = Number((sequenceResult.rows[0] as { last_sequence?: number })?.last_sequence);
   if (!Number.isSafeInteger(sequence) || sequence < 1) {
-    throw new Error("event_sequence_allocation_failed");
+    throw new Error(
+      input.expectedStreamSequence === undefined
+        ? "event_sequence_allocation_failed"
+        : "event_stream_sequence_conflict",
+    );
+  }
+  if (
+    input.expectedStreamSequence !== undefined &&
+    sequence !== input.expectedStreamSequence + 1
+  ) {
+    throw new Error("event_stream_sequence_conflict");
   }
 
   const unsigned = {

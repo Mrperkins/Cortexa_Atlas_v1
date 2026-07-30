@@ -3,6 +3,7 @@ import pg from "pg";
 import * as schema from "@shared/schema";
 import { applyCommandFoundation } from "./db/command-foundation";
 import { applyCommandGovernance } from "./db/command-governance";
+import { applyCommandClinicalCore } from "./db/command-clinical-core";
 import { getRuntimeInfo } from "./safety/truth";
 import { postgresScopeOptions } from "./security/deployment-scope";
 
@@ -24,6 +25,7 @@ export async function runStartupMigrations() {
     console.log("[db] pgvector extension ready");
     await applyCommandFoundation(client);
     await applyCommandGovernance(client);
+    await applyCommandClinicalCore(client);
 
     const cols = await client.query(
       `SELECT column_name FROM information_schema.columns WHERE table_name = 'cases' AND column_name = 'ontology'`

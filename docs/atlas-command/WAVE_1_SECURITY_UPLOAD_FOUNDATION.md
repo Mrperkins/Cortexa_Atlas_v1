@@ -122,12 +122,16 @@ The migration is available at:
 ```text
 migrations/0001_atlas_command_foundation.sql
 migrations/0002_atlas_command_governance.sql
+migrations/0003_atlas_command_clinical_core.sql
 ```
 
 The server applies the same idempotent foundation through
-`server/db/command-foundation.ts` and `server/db/command-governance.ts` for existing
-deployment compatibility. Operational migration roles must set the three documented
-`atlas.*` session settings before querying protected tables after migration.
+`server/db/command-foundation.ts`, `server/db/command-governance.ts`, and
+`server/db/command-clinical-core.ts` for existing deployment compatibility. The third
+migration is documented in
+[`WAVE_1_CANONICAL_COMMAND_FOUNDATION.md`](./WAVE_1_CANONICAL_COMMAND_FOUNDATION.md).
+Operational migration roles must set the three documented `atlas.*` session settings
+before querying protected tables after migration.
 
 ## 5. Upload lifecycle
 
@@ -200,6 +204,7 @@ npm run test:truth
 npm run test:security
 npm run test:governance
 npm run test:uploads
+npm run test:command
 npm run test:safety
 ```
 
@@ -214,4 +219,5 @@ redaction, active unsafe-path regression guards, and malware test-signature reje
 
 These are foundation proofs. PostgreSQL migration/RLS/fault-injection tests, ClamAV
 contract tests, browser tests, cross-tenant negative tests, accessibility, load, disaster
-recovery, and the full repository typecheck remain Wave 1 gates.
+recovery, green evidence from the newly blocking full repository typecheck, and the
+remaining assurance matrix remain Wave 1 gates.

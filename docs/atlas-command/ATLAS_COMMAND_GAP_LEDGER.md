@@ -85,9 +85,9 @@ Ledger update rules:
 | LIT-002 | Client explicitly logs “will infer from title” | UI blocks clinical extraction or routes to metadata-only review. Branch evidence: safe metadata-only UI, eligible-only import, synthetic export block. | 1 | IN_PROGRESS |
 | LIT-003 | Extraction provenance/review/license is incomplete at assertion level | Source snapshot, extraction method/version, reviewer, permitted uses | 1 | NOT_STARTED |
 | LIT-004 | Retraction/correction handling absent | Source retraction/correction events and downstream invalidation | 3 | NOT_STARTED |
-| ENG-001 | CI intentionally omits full `npm run check` | Typecheck backlog fixed; typecheck required on PR/main | 1 | PARTIAL |
-| ENG-002 | Package scripts have no unit/integration/e2e test entry points | Layered test scripts and required CI matrix. Branch evidence: `test:truth`, `test:security`, `test:uploads`, and aggregate `test:safety` entry points; database/API/browser layers remain open. | 1 | IN_PROGRESS |
-| ENG-003 | Existing offline proofs cover only seed/denial slices | Preserve proofs and add full application test coverage. Branch evidence: truth, signed-token/policy, consent, safe connection scope, forced-RLS/migration parity, idempotency/outbox, upload recovery structure, signature, PHI-redaction, and malware regression proofs run in CI; database/API/browser/fault-injection matrix remains. | 1 | IN_PROGRESS |
+| ENG-001 | CI intentionally omits full `npm run check` | Typecheck backlog fixed; typecheck required on PR/main. Branch evidence: ES2022 target, npm 10.9.4 lockfile, dependency-backed contract proof, and blocking full typecheck job are added; the full-checkout PR run remains the authoritative pass gate. | 1 | IN_PROGRESS |
+| ENG-002 | Package scripts have no unit/integration/e2e test entry points | Layered test scripts and required CI matrix. Branch evidence: `test:truth`, `test:security`, `test:governance`, `test:uploads`, dependency-free `test:command`, dependency-backed `test:command:contracts`, and aggregate `test:safety` entry points; database/API/browser layers remain open. | 1 | IN_PROGRESS |
+| ENG-003 | Existing offline proofs cover only seed/denial slices | Preserve proofs and add full application test coverage. Branch evidence: truth, signed-token/policy, consent, safe connection scope, forced-RLS/migration parity, idempotency/outbox, upload recovery, concept ambiguity/hierarchy, synthetic production guards, projection replay, explicit signal missingness, signature, PHI-redaction, and malware regression proofs run in CI; database/API/browser/fault-injection matrix remains. | 1 | IN_PROGRESS |
 | ENG-004 | No PostgreSQL/pgvector integration CI | Ephemeral Postgres+pgvector job with migrations and API tests | 1 | NOT_STARTED |
 | ENG-005 | PostGIS not installed or tested | PostGIS extension/migrations/spatial integration tests | 1 | NOT_STARTED |
 | ENG-006 | No browser accessibility/security/multi-tenant/load/DR suites | Required suites defined in master directive and running in CI/release | 1–3 | NOT_STARTED |
@@ -103,47 +103,47 @@ Ledger update rules:
 
 | ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
 |---|---|---|---|---|
-| ONT-001 | Schema centers on eight tables; clinical truth is primarily `cases` + JSON | First-class target objects from ontology spec exist with tenant/environment/provenance. Branch evidence: additive Organization, Tenant, Principal, Membership, ConsentDirective, DataSource, DomainEvent, AuditEvent, and QuarantineArtifact foundations; the complete clinical object graph remains open. | 1 | IN_PROGRESS |
-| ONT-002 | No Patient object | Patient identity boundary, pseudonym/linkage policy, consent, authorized projection | 1 | NOT_STARTED |
-| ONT-003 | No Encounter object | Encounter type/status/times/facility/source relationships | 1 | NOT_STARTED |
-| ONT-004 | No typed Observation/Lab/Exam/Symptom objects | Source-preserving typed observations with units, code, quality, time | 1 | NOT_STARTED |
-| ONT-005 | Diagnosis is `dx` plus ontology JSON; excluded/entered-error semantics weak | DiagnosisAssertion with state, certainty, evidence, author, corrections | 1 | NOT_STARTED |
-| ONT-006 | Disease categories/tags are strings | Versioned DiseaseConcept registry with hierarchy/synonyms/codes | 1 | NOT_STARTED |
-| ONT-007 | No Organization/Facility/Location objects | First-class network/geospatial entities and precision. Branch evidence: Organization and Tenant identities are first-class; Facility, Location, precision, and spatial relationships remain open. | 1 | IN_PROGRESS |
+| ONT-001 | Schema centers on eight tables; clinical truth is primarily `cases` + JSON | First-class target objects from ontology spec exist with tenant/environment/provenance. Branch evidence: additive identity/governance objects plus DiseaseConcept, PhenotypeConcept, Facility, Patient, Encounter, Observation, DiagnosisAssertion, canonical Case, Signal, Investigation, link/hypothesis, Action, SavedView, and Subscription projections; the remaining clinical/expertise/knowledge graph and legacy adapters remain open. | 1 | IN_PROGRESS |
+| ONT-002 | No Patient object | Patient identity boundary, pseudonym/linkage policy, consent, authorized projection. Branch evidence: opaque/pseudonymous Patient projection, scoped permission/consent route, synthetic-only command event, production database guard; approved real identity-link service and integration tests remain. | 1 | IN_PROGRESS |
+| ONT-003 | No Encounter object | Encounter type/status/times/facility/source relationships. Branch evidence: first-class event-projected Encounter with explicit start/end, class, status, facility/source references, synthetic ID and period validation; connector mapping/dedup remains. | 1 | IN_PROGRESS |
+| ONT-004 | No typed Observation/Lab/Exam/Symptom objects | Source-preserving typed observations with units, code, quality, time. Branch evidence: event-projected Observation preserves original wording, normalized phenotype/code, canonical value, unit, interpretation, method, status, time, verification, quality, and provenance; specialized Lab/Exam/Image/Waveform projections remain. | 1 | IN_PROGRESS |
+| ONT-005 | Diagnosis is `dx` plus ontology JSON; excluded/entered-error semantics weak | DiagnosisAssertion with state, certainty, evidence, author, corrections. Branch evidence: event-projected DiagnosisAssertion supports the full assertion-state vocabulary, certainty/method/asserter/effective/abatement/supersession, blocks model-inferred confirmed assertions, and separates excluded/entered-error; evidence links and legacy adapter remain. | 1 | IN_PROGRESS |
+| ONT-006 | Disease categories/tags are strings | Versioned DiseaseConcept registry with hierarchy/synonyms/codes. Branch evidence: roadmap-derived 2026.1 starter registry contains the requested hierarchy, synonyms/abbreviations, parent/child resolution, phenotype registry, ambiguity handling, `draft` concept status, and deliberately empty external code mappings; clinical definitions/review and licensed mappings remain activation gates. | 1 | IN_PROGRESS |
+| ONT-007 | No Organization/Facility/Location objects | First-class network/geospatial entities and precision. Branch evidence: Organization/Tenant and event-projected Facility records are first-class with scoped APIs, location references and explicit precision; PostGIS Location/geometry, geocoding review, and connector population remain. | 1 | IN_PROGRESS |
 | ONT-008 | No DataSource/Connector/License/PermittedUse model | Source and connector governance objects with health records. Branch evidence: tenant/environment-scoped DataSource provenance and permitted-use fields exist; connector instance health, synchronization evidence, and license enforcement remain open. | 1 | IN_PROGRESS |
-| ONT-009 | No Signal/Cluster/Investigation/Action first-class records | Objects and state machines implemented per ontology | 1–2 | NOT_STARTED |
+| ONT-009 | No Signal/Cluster/Investigation/Action first-class records | Objects and state machines implemented per ontology. Branch evidence: explicit Signal missingness, Investigation/link/hypothesis, and Action projection schemas plus synthetic command events/transitions and audited permissions; Cluster, full state-transition policies, evidence/decision graph, and production validation remain. | 1–2 | IN_PROGRESS |
 | ONT-010 | Specialist row lacks identity/license/evidence model | Clinician + Credential + ExpertiseEvidence + Availability | 1–2 | NOT_STARTED |
 | ONT-011 | No Consent/DataUseGrant object | Consent/purpose/legal-basis model and policy hooks. Branch evidence: ConsentDirective storage, governed recording API, patient-subject resolution, validity/status/purpose/use evaluation, and audit metadata exist; Patient object links, legal-basis policy objects, cohorts/exports/training, and complete enforcement remain open. | 1 | IN_PROGRESS |
 | ONT-012 | No generic relationship/evidence assertion model | Typed relationships with provenance, validity, and correction | 1 | NOT_STARTED |
 | ONT-013 | No common data-quality/missingness vocabulary | Enums and validators from ontology spec. Branch evidence: shared verification, provenance, and data-quality shapes distinguish missing/unknown/derived states; complete enum coverage and validators remain open. | 1 | IN_PROGRESS |
 | ONT-014 | No field/assertion-level provenance | Provenance references on every imported/derived assertion. Branch evidence: domain events and quarantine lifecycle records capture actor, source, method, version, verification, confidence, and correlation; assertion-level coverage across legacy data remains open. | 1 | IN_PROGRESS |
 | ONT-015 | No normalized event envelope/store | Append-only event store with idempotency/version/correlation. Branch evidence: tenant/environment-scoped immutable events, atomic stream sequence, semantic idempotency conflict detection under advisory lock, schema version, correlation, parent/supersession, HMAC integrity, transactional outbox/retry, and checkpoint storage; connector inbox, replay tools, and projections remain open. | 1 | IN_PROGRESS |
-| ONT-016 | Current state mutates Case rows directly | Projectors/reducers create reproducible read models | 1 | NOT_STARTED |
+| ONT-016 | Current state mutates Case rows directly | Projectors/reducers create reproducible read models. Branch evidence: canonical commands append immutable events and return `202`; a versioned transactional projector builds core read models and advances its checkpoint atomically while legacy Case behavior remains untouched. | 1 | IN_PROGRESS |
 | ONT-017 | Correction/retraction uses ordinary update semantics | Supersede/retract/entered-error/correction events; original retained. Branch evidence: immutable events can reference parent and superseded events without overwriting history; governed correction/retraction workflows remain open. | 1 | IN_PROGRESS |
 | ONT-018 | Time semantics are strings/inconsistent | Occurred/observed/recorded/imported/effective/corrected time model. Branch evidence: the event envelope separates occurred, recorded, and imported times; observation/effective/corrected semantics across canonical objects remain open. | 1 | IN_PROGRESS |
 | ONT-019 | No terminology mapping record | Original/normalized values, map version, confidence, reviewer | 1 | NOT_STARTED |
 | ONT-020 | No unit normalization semantics | UCUM canonical values, original units, conversion/version/validation | 1 | NOT_STARTED |
-| ONT-021 | No replay/migration parity harness | Replay determinism, projector versioning, legacy parity reports | 1 | NOT_STARTED |
+| ONT-021 | No replay/migration parity harness | Replay determinism, projector versioning, legacy parity reports. Branch evidence: dependency-free deterministic reducer replay proof, versioned projector/checkpoint, stale projection guards, and additive migration structural proof; PostgreSQL rebuild/parallel compare and legacy parity reports remain. | 1 | IN_PROGRESS |
 | ONT-022 | Legacy clients depend on current Case DTO/routes | Versioned compatibility API/projections and deprecation telemetry | 1 | NOT_STARTED |
 
 ## 5. Disease and Signal Explorer
 
 | ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
 |---|---|---|---|---|
-| FILT-001 | Archive supports text, region, open/resolved | Shared query language/API powers archive and canonical stores | 1–2 | NOT_STARTED |
-| FILT-002 | Outbreak page uses region/class/severity/search hard-coded arrays | Explorer uses concepts/facets from registries | 2 | NOT_STARTED |
-| FILT-003 | Disease classes limited to viral/bacterial/parasitic/prion/rare/unknown | Full disease hierarchy seeded/versioned per filter spec | 1 | NOT_STARTED |
-| FILT-004 | No symptom/phenotype concept search | Normalized phenotype search preserving original wording | 1–2 | NOT_STARTED |
-| FILT-005 | No diagnosis-state facet beyond resolved/open | Full assertion-state filter and explicit excluded/entered-error separation | 1–2 | NOT_STARTED |
-| FILT-006 | No signal-mode facets | Modes from burden through specialist availability | 2 | NOT_STARTED |
-| FILT-007 | Population filters absent | Authorized age/sex/pregnancy/comorbidity/exposure/etc. facets | 2 | NOT_STARTED |
-| FILT-008 | Geography/time comparisons/custom polygons absent | PostGIS boundaries, periods, prior/seasonal comparison | 2 | NOT_STARTED |
-| FILT-009 | Data-quality/provenance/source filters absent | Full data-quality facet set and source independence | 2 | NOT_STARTED |
-| FILT-010 | No readable query summary | Deterministic natural-language query rendering and API preview | 2 | NOT_STARTED |
-| FILT-011 | No saved views/pins/sharing/cohort comparison | Governed saved query objects and comparison UX | 2 | NOT_STARTED |
-| FILT-012 | No subscriptions from filter query | Subscription conditions reuse identical query semantics | 2 | NOT_STARTED |
-| FILT-013 | No privacy-budget/differencing protection | Query planner enforces minimum cells, scope, and anti-differencing | 2 | NOT_STARTED |
-| FILT-014 | No query versioning/reproducibility | Versioned normalized query, terminology snapshot, as-of time, hash | 2 | NOT_STARTED |
+| FILT-001 | Archive supports text, region, open/resolved | Shared query language/API powers archive and canonical stores. Branch evidence: strict v1 query contract and `/api/v1/explorer` validate/preview/query APIs execute supported canonical disease-burden and symptom-activity aggregates; legacy archive integration remains. | 1–2 | IN_PROGRESS |
+| FILT-002 | Outbreak page uses region/class/severity/search hard-coded arrays | Explorer uses concepts/facets from registries. Branch evidence: server registry discovery/resolution replaces hard-coded disease/symptom choices for new Explorer consumers; existing outbreak UI migration remains. | 2 | IN_PROGRESS |
+| FILT-003 | Disease classes limited to viral/bacterial/parasitic/prion/rare/unknown | Full disease hierarchy seeded/versioned per filter spec. Branch evidence: 2026.1 starter hierarchy covers cardiovascular, cerebrovascular, neuroimmune/demyelinating, neurodegenerative/cognitive, and all required top-level domains. | 1 | IN_PROGRESS |
+| FILT-004 | No symptom/phenotype concept search | Normalized phenotype search preserving original wording. Branch evidence: phenotype hierarchy and resolver preserve synonyms such as “water pouring diarrhea”; Observation stores original wording beside normalized concept. | 1–2 | IN_PROGRESS |
+| FILT-005 | No diagnosis-state facet beyond resolved/open | Full assertion-state filter and explicit excluded/entered-error separation. Branch evidence: strict query/state contract and aggregate predicate maintain separate suspected/working/confirmed/historical/resolved/excluded/entered-error states. | 1–2 | IN_PROGRESS |
+| FILT-006 | No signal-mode facets | Modes from burden through specialist availability. Branch evidence: all required modes are versioned in the query contract; only total/new-diagnosis burden and symptom activity execute, with unsupported modes explicitly unavailable. | 2 | IN_PROGRESS |
+| FILT-007 | Population filters absent | Authorized age/sex/pregnancy/comorbidity/exposure/etc. facets. Branch evidence: strict normalized facets and validation exist; execution returns `unavailable` rather than ignoring unimplemented population joins. | 2 | IN_PROGRESS |
+| FILT-008 | Geography/time comparisons/custom polygons absent | PostGIS boundaries, periods, prior/seasonal comparison. Branch evidence: time/geography/comparison contract exists and supported time windows execute; geography/baselines explicitly report unavailable pending PostGIS and baseline services. | 2 | IN_PROGRESS |
+| FILT-009 | Data-quality/provenance/source filters absent | Full data-quality facet set and source independence. Branch evidence: versioned quality facet validates verification/completeness/source/update/inference/confidence/precision; supported verification/confidence rules execute and unsupported source joins fail honestly. | 2 | IN_PROGRESS |
+| FILT-010 | No readable query summary | Deterministic natural-language query rendering and API preview. Branch evidence: deterministic renderer and preview plan include hidden authorization limit wording, warnings, unsupported facets, registry, and privacy state without model interpretation. | 2 | IN_PROGRESS |
+| FILT-011 | No saved views/pins/sharing/cohort comparison | Governed saved query objects and comparison UX. Branch evidence: tenant-scoped event-projected SavedView supports normalized query, presentation, owner/team sharing, and fingerprint; pin/compare UI and cohort execution remain. | 2 | IN_PROGRESS |
+| FILT-012 | No subscriptions from filter query | Subscription conditions reuse identical query semantics. Branch evidence: event-projected Subscription reuses the normalized query and supports cadence/confidence/source/quiet-hours/escalation; evaluator/delivery remains. | 2 | IN_PROGRESS |
+| FILT-013 | No privacy-budget/differencing protection | Query planner enforces minimum cells, scope, and anti-differencing. Branch evidence: aggregate-only planner never returns membership, enforces configurable small-cell suppression, and refuses patient/restricted-scope/uncompiled joins; longitudinal differencing budget remains. | 2 | IN_PROGRESS |
+| FILT-014 | No query versioning/reproducibility | Versioned normalized query, terminology snapshot, as-of time, hash. Branch evidence: strict query/registry versions, stable normalized fingerprint, authorization-scope fingerprint, projection name, and as-of response are recorded; durable result provenance remains. | 2 | IN_PROGRESS |
 
 ## 6. Command, map, investigations, actions, and notifications
 
@@ -159,15 +159,15 @@ Ledger update rules:
 | MAP-003 | No aggregation/small-cell/obfuscation rules | Policy-driven cells/tiles/zoom/obfuscation and privacy tests | 2 | NOT_STARTED |
 | MAP-004 | No burden/syndromic/risk/delay/expertise/capacity modes | All required map modes implemented with authorized data | 2–3 | NOT_STARTED |
 | MAP-005 | No region/custom polygon/time animation | PostGIS regions, saved polygons, time windows/animation | 2 | NOT_STARTED |
-| INV-001 | “Open cases” are not first-class investigations | Investigation object/types/lifecycle/owner/permissions | 1–2 | NOT_STARTED |
+| INV-001 | “Open cases” are not first-class investigations | Investigation object/types/lifecycle/owner/permissions. Branch evidence: first-class event-projected Investigation with all roadmap types, owner/priority/scope/permissions/outcome, scoped routes, and lifecycle transition events; production remains off. | 1–2 | IN_PROGRESS |
 | INV-002 | No evidence board/hypothesis evidence graph | Supporting/contradicting/missing evidence with provenance | 2 | NOT_STARTED |
-| INV-003 | No investigation task/decision/action timeline | Typed events and projections for tasks, decisions, actions | 2 | NOT_STARTED |
-| INV-004 | No merge/split/close/after-action workflow | Authorized transitions, lineage, outcomes, audit | 2 | NOT_STARTED |
-| ACT-001 | No general workflow/action engine | Assign/request/escalate/cohort/summary/handoff/reanalysis actions | 2 | NOT_STARTED |
-| ACT-002 | Actions lack common actor/reason/target/due/status/evidence result | Canonical Action schema/state machine and tests | 2 | NOT_STARTED |
+| INV-003 | No investigation task/decision/action timeline | Typed events and projections for tasks, decisions, actions. Branch evidence: Investigation links and Action assignment/transition events project into a scoped investigation detail timeline foundation; Task/Decision/Contribution events and UI remain. | 2 | IN_PROGRESS |
+| INV-004 | No merge/split/close/after-action workflow | Authorized transitions, lineage, outcomes, audit. Branch evidence: justified lifecycle transitions can resolve/close/inconclusive with outcome while immutable events/audit remain; merge/split/AAR policy remains. | 2 | IN_PROGRESS |
+| ACT-001 | No general workflow/action engine | Assign/request/escalate/cohort/summary/handoff/reanalysis actions. Branch evidence: synthetic-only action command accepts the roadmap action types and emits event/outbox metadata with no external side effect; executors remain disabled. | 2 | IN_PROGRESS |
+| ACT-002 | Actions lack common actor/reason/target/due/status/evidence result | Canonical Action schema/state machine and tests. Branch evidence: Action projection includes authorized actor, assignee, reason, target, due time, status, evidence, completion result, verification/provenance and guarded completion validation. | 2 | IN_PROGRESS |
 | ACT-003 | No human-approved external write-back workflow | Preview/approve/commit/confirm/reconcile; synthetic sandbox first | 3 | NOT_STARTED |
-| SUB-001 | Notifications are static/general rather than query subscriptions | Disease/syndrome/geography/facility/cohort/case/investigation/device/expert subscriptions | 2 | NOT_STARTED |
-| SUB-002 | No digest/threshold/quiet-hours/escalation settings | Full delivery controls and “why received” explanation | 2 | NOT_STARTED |
+| SUB-001 | Notifications are static/general rather than query subscriptions | Disease/syndrome/geography/facility/cohort/case/investigation/device/expert subscriptions. Branch evidence: canonical Subscription persists the identical validated Explorer query; matching/evaluation and notifications remain. | 2 | IN_PROGRESS |
+| SUB-002 | No digest/threshold/quiet-hours/escalation settings | Full delivery controls and “why received” explanation. Branch evidence: cadence, confidence, independent-source minimum, quiet hours, and escalation configuration are validated/projected; delivery reason/evaluator remains. | 2 | IN_PROGRESS |
 | SUB-003 | No durable delivery/idempotency/escalation audit | Notification delivery state, retry, dedup, receipt, audit | 2 | NOT_STARTED |
 
 ## 7. Mystery cases, collaboration, and expertise
@@ -193,7 +193,7 @@ Ledger update rules:
 |---|---|---|---|---|
 | SIG-001 | Tag/country fixed thresholds substitute for surveillance | Versioned signal pipeline over normalized events | 2 | NOT_STARTED |
 | SIG-002 | Inputs do not cover chief complaints/labs/meds/procedures/EMS/admissions/etc. | Capability-based event mappings and source-quality rules | 2–3 | NOT_STARTED |
-| SIG-003 | No encounter/report deduplication | Patient/encounter/source-aware idempotency and dedup evidence | 1–2 | NOT_STARTED |
+| SIG-003 | No encounter/report deduplication | Patient/encounter/source-aware idempotency and dedup evidence. Branch evidence: synthetic Patient/Encounter/Observation identifiers, required source reference, semantic command idempotency, and event-stream ordering exist; connector identity matching and cross-source encounter/report dedup remain. | 1–2 | IN_PROGRESS |
 | SIG-004 | No expected baseline by geography/facility/hour/day/season | Versioned baseline service with missingness and backfill tests | 2 | NOT_STARTED |
 | SIG-005 | No anomaly method/evaluation harness | At least one deterministic/statistical method with calibration/eval | 2 | NOT_STARTED |
 | SIG-006 | No independent-source triangulation | Source lineage/dependence graph and minimum-source policy | 2 | NOT_STARTED |
@@ -201,7 +201,7 @@ Ledger update rules:
 | SIG-008 | No temporal/geographic/exposure/trajectory grouping | Cluster candidates with explicit method/version | 2 | NOT_STARTED |
 | SIG-009 | No human-review lifecycle | Full Signal lifecycle transitions and queue | 2 | NOT_STARTED |
 | SIG-010 | No merge/split/downgrade/close explanation | Lineage and reviewer reasons preserved | 2 | NOT_STARTED |
-| SIG-011 | Required observed/expected/window/source/facility/method fields absent | Signal detail contract complete or explicitly unavailable | 2 | NOT_STARTED |
+| SIG-011 | Required observed/expected/window/source/facility/method fields absent | Signal detail contract complete or explicitly unavailable. Branch evidence: canonical Signal requires type/lifecycle/scope, explicit observed/expected availability, valid window/geographic precision, facilities/source count/method/version/confidence/limits/confounders/provenance and blocks derived metrics when inputs are unavailable; transition/reviewer UI remains. | 2 | IN_PROGRESS |
 | SIG-012 | Public-health escalation workflow absent | Authorized, human-approved, jurisdiction-aware action | 2–3 | NOT_STARTED |
 | SIG-013 | Environmental/One Health/wastewater/poison/capacity inputs absent | Governed connector capabilities; not falsely shown live | 3 | NOT_STARTED |
 | SIG-014 | False-alert/missed-event metrics absent | Outcome-confirmed evaluation and monitoring | 2–3 | NOT_STARTED |
@@ -210,7 +210,7 @@ Ledger update rules:
 
 | ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
 |---|---|---|---|---|
-| PAT-001 | No first-class patient/encounter timeline | Authorized longitudinal projection from canonical events | 1–3 | NOT_STARTED |
+| PAT-001 | No first-class patient/encounter timeline | Authorized longitudinal projection from canonical events. Branch evidence: scoped/consent-checked pseudonymous Patient plus Encounter, Observation, and DiagnosisAssertion event projections form the initial timeline substrate; timeline API/UI, real identity linkage, baselines, and connector validation remain. | 1–3 | IN_PROGRESS |
 | PAT-002 | No personalized baseline model | Versioned baseline definitions for vitals/labs/function/etc. | 3 | NOT_STARTED |
 | PAT-003 | No abrupt/drift/variability/repeat/return-to-baseline detection | Evaluated change detectors with explainable outputs | 3 | NOT_STARTED |
 | PAT-004 | No treatment-associated or cross-biomarker relationship detection | Versioned, reviewed methods and contradiction evidence | 3 | NOT_STARTED |

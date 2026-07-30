@@ -183,20 +183,47 @@ The next integrated checkpoint on the same draft branch additionally provides:
 - a second versioned governance migration plus dependency-free governance/outbox and
   recovery regression proofs.
 
+The third integrated checkpoint on the same draft branch additionally provides:
+
+- a third additive migration with forced-RLS canonical projections for DiseaseConcept,
+  PhenotypeConcept, Facility, Patient, Encounter, Observation, DiagnosisAssertion,
+  canonical Case, Signal, Investigation/link/hypothesis, Action, SavedView, and
+  Subscription;
+- a versioned 100-concept roadmap-derived starter registry covering the required cardiovascular,
+  cerebrovascular, neuroimmune/demyelinating, neurodegenerative/cognitive, additional
+  domains, and symptom/phenotype terms, with ambiguity handling, `draft` status pending
+  clinical review, and deliberately no invented external terminology codes;
+- a strict v1 Disease and Signal Explorer query contract, deterministic renderer and
+  fingerprint, registry resolution/validation/preview APIs, and truthful aggregate
+  execution for supported disease-burden and symptom-activity queries;
+- aggregate-only query planning with explicit unsupported states, authorization-scope
+  fingerprinting, configurable small-cell suppression, no patient membership, and no
+  false zero/baseline value;
+- synthetic-only, default-off facility/patient/encounter/observation/diagnosis/case/signal/
+  investigation/action/saved-view/subscription commands that append immutable events and
+  return `202`;
+- a database-monotonic, versioned, transactionally checkpointed projector with
+  stream-identity, sequence, legal-transition, and stale-version guards, deterministic
+  reducer replay proof, and event-projected Investigation/Action workflow foundations.
+
+The detailed API, activation, truth, and remaining-blocker boundary is in
+[`WAVE_1_CANONICAL_COMMAND_FOUNDATION.md`](./WAVE_1_CANONICAL_COMMAND_FOUNDATION.md).
+
 This checkpoint is `IN_PROGRESS`, not a Wave 1 exit. Production identity-provider/login
-selection, multi-tenant-in-one-process isolation, first-class Patient linkage for complete
-consent coverage, suspicious-access response, complete media de-identification, canonical
-clinical objects, inbox/replay/projectors, full-repository typecheck, PostgreSQL fault and
-RLS integration tests, and the complete assurance matrix remain open. Production activation
-remains prohibited.
+selection, multi-tenant-in-one-process isolation, approved real Patient identity linkage,
+suspicious-access response, complete media de-identification, remaining clinical and
+expertise objects, connector inbox/deduplication, parallel rebuild/legacy parity, full
+checkout evidence for the newly blocking repository typecheck, PostgreSQL/PostGIS fault
+and RLS integration tests, and the complete assurance matrix remain open. Production
+activation remains prohibited.
 
 | Wave 1 slice | Implemented in this checkpoint | Required before exit |
 |---|---|---|
-| 1.2 Test/migration | Two versioned additive SQL migrations; parity/governance proofs; staging/production migration hard failure | Checksummed migration runner, up/down/restore rehearsal, Postgres/pgvector/PostGIS integration, full typecheck and assurance matrix |
+| 1.2 Test/migration | Three versioned additive SQL migrations; parity/governance/command structural proofs; staging/production migration hard failure; locked dependency graph and blocking full typecheck CI job | Green full-checkout CI evidence, checksummed migration runner, up/down/restore rehearsal, Postgres/pgvector/PostGIS integration, and remaining assurance matrix |
 | 1.3 Identity/policy | Signed JWT boundary, database-authoritative active identity/membership, forced RLS, purpose/scope/consent decisions, revocation, durable break-glass notification/review, rate limits, immutable audit | Production IdP/session adapter, first-class patient/object links for complete consent, suspicious-access response, distributed limits, exhaustive isolation tests |
 | 1.4 Upload safety | Pre-persistence inspection/scan, private quarantine, deterministic redaction candidates and integrity hashes, review, staged derivative publication, recoverable deletion | Approved production scanner/PHI processors, complete document/DICOM/media handling, filesystem/database fault-injection and integration suites |
-| 1.5 Ontology | Identity/governance/provenance foundations and legacy tenant/environment context | Complete clinical object graph, terminology registries, PostGIS location model |
-| 1.6 Events | Append-only envelope/store, atomic sequence, integrity, semantic idempotency, transactional outbox/retry, checkpoint storage, provenance, correlation and supersession | Inbox/deduplication for connectors, projectors, replay/rebuild tools, projection invariants and legacy parity |
+| 1.5 Ontology | Identity/governance/provenance plus additive core clinical projections and roadmap-derived disease/phenotype starter registries | Clinical terminology review/definitions, remaining clinical/expertise/knowledge objects, licensed mappings, PostGIS Location/geometry model, real identity-link service |
+| 1.6 Events | Append-only envelope/store, atomic sequence, integrity, semantic idempotency, transactional outbox/retry, versioned canonical projector/checkpoint, deterministic reducer replay | Connector inbox/deduplication, parallel rebuild/swap, legacy shadow adapter and parity reports, PostgreSQL fault/replay tests |
 
 #### Slice 1.2 — Test and migration foundation
 
@@ -571,13 +598,15 @@ No roadmap feature is removed merely to hold the wave count at three. If a featu
 
 ## 12. Immediate next actions on the Wave 1 branch
 
-1. Commit these five governing documents.
-2. Add baseline characterization tests and a route/security inventory.
-3. Implement immediate truth corrections:
-   - production seed fallback removal;
-   - demo/synthetic environment banner/isolation;
-   - removal of generated deaths/dates/coordinates/severity/novelty;
-   - truthful connector states;
-   - metadata-only literature path.
-4. Fix TypeScript and require typecheck in CI.
-5. Begin versioned migration/auth/tenant/event foundations only after the characterization suite is green.
+1. Run migration/RLS/projector/fault tests against ephemeral PostgreSQL and add a
+   parallel replay/rebuild comparison.
+2. Add the connector inbox/deduplication contract and synthetic multi-facility event
+   fixture without claiming any connector is live.
+3. Map supported legacy Case/trajectory/outcome data into shadow canonical events and
+   produce an explicit parity report without changing legacy consumers.
+4. Keep the newly blocking full typecheck green on the complete PR checkout and resolve
+   any remote-only errors without weakening strictness.
+5. Add PostGIS Location/region/aggregation foundations plus privacy and cross-tenant
+   negative integration tests before any map drill-through.
+6. Keep `ATLAS_CANONICAL_WRITE` off outside an explicit synthetic test tenant and keep
+   all production activation gates closed.

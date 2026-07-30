@@ -24,13 +24,27 @@ jobs:
           node --experimental-strip-types server/security/verify.security.ts
           node --experimental-strip-types server/security/verify.governance.ts
           node --experimental-strip-types server/uploads/verify.uploads.ts
+          node --experimental-strip-types server/command/verify.command.ts
       - name: Syntax check edited server modules
         run: |
-          for f in shared/schema.ts shared/runtime.ts shared/security.ts server/db.ts server/db/command-foundation.ts server/db/command-governance.ts server/events/outbox.ts server/storage.ts server/embeddings.ts server/routes.ts server/sse.ts server/safety/truth.ts server/safety/verify.truth.ts server/security/token.ts server/security/auth.ts server/security/audit.ts server/security/consent-policy.ts server/security/deployment-scope.ts server/security/governance.ts server/security/verify.security.ts server/security/verify.governance.ts server/uploads/inspection.ts server/uploads/deidentify.ts server/uploads/malware.ts server/uploads/quarantine.ts server/uploads/verify.uploads.ts; do
+          for f in shared/schema.ts shared/runtime.ts shared/security.ts shared/clinical-concepts.ts shared/command.ts server/db.ts server/db/command-foundation.ts server/db/command-governance.ts server/db/command-clinical-core.ts server/events/outbox.ts server/storage.ts server/embeddings.ts server/routes.ts server/sse.ts server/safety/truth.ts server/safety/verify.truth.ts server/security/token.ts server/security/auth.ts server/security/audit.ts server/security/consent-policy.ts server/security/deployment-scope.ts server/security/governance.ts server/security/verify.security.ts server/security/verify.governance.ts server/uploads/inspection.ts server/uploads/deidentify.ts server/uploads/malware.ts server/uploads/quarantine.ts server/uploads/verify.uploads.ts server/command/contracts.ts server/command/commands.ts server/command/explorer.ts server/command/projector.ts server/command/reducer.ts server/command/routes.ts server/command/transitions.ts server/command/verify.command.ts server/command/verify.contracts.ts; do
             node --check --experimental-strip-types "$f"
           done
 
-  # NOTE: a full `npm run check` (tsc) job is intentionally omitted — the repo builds
-  # with esbuild, and tsc currently has a pre-existing backlog (ES5 target / Set
-  # iteration, Case.labFlag, source null-vs-undefined). Re-add once that is green.
-  # Tracked in TODO.md.
+  typed-contracts:
+    needs: proofs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Use lockfile npm version
+        run: npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate command contracts
+        run: npm run test:command:contracts
+      - name: Full TypeScript check
+        run: npm run check
