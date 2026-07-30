@@ -7,7 +7,11 @@ import {
 import type {
   ActionStatus,
   InvestigationState,
+  SignalLifecycleState,
 } from "../../shared/command.ts";
+import {
+  signalTransitionAllowed,
+} from "../../shared/continuous-workflow.ts";
 import { db } from "../db.ts";
 import { getDeploymentScope } from "../security/deployment-scope.ts";
 import type { CanonicalProjectionEvent } from "./reducer.ts";
@@ -18,7 +22,7 @@ import {
   isInvestigationState,
 } from "./transitions.ts";
 
-export const COMMAND_PROJECTOR_NAME = "atlas-command-clinical-core-v1";
+export const COMMAND_PROJECTOR_NAME = "atlas-command-clinical-core-v2";
 const PROJECTOR_BATCH_SIZE = 100;
 
 function requiredString(
@@ -455,6 +459,7 @@ async function applySignal(
       absolute_difference, relative_increase, time_window_start, time_window_end,
       geography, geographic_precision, facility_ids, independent_source_count,
       earliest_observation_at, latest_observation_at, method, method_version,
+      growth_rate, severity_indicators, source_dependence,
       confidence, limitations, confounders, synthetic, provenance, verification,
       source_event_id, projection_version, created_at, updated_at
     )
@@ -487,6 +492,18 @@ async function applySignal(
         : null},
       ${requiredString(payload, "method")},
       ${requiredString(payload, "methodVersion")},
+      ${optionalNumber(payload, "growthRate")},
+      ${JSON.stringify(
+        optionalObject(payload, "severityIndicators") ?? {
+          hospitalizations: null,
+          icuAdmissions: null,
+          deaths: null,
+          availability: "unknown",
+        },
+      )}::jsonb,
+      ${JSON.stringify(
+        optionalObject(payload, "sourceDependence") ?? {},
+      )}::jsonb,
       ${optionalNumber(payload, "confidence")},
       ${JSON.stringify(stringArray(payload, "limitations"))}::jsonb,
       ${JSON.stringify(stringArray(payload, "confounders"))}::jsonb,
@@ -509,6 +526,312 @@ async function applySignal(
       projection_version = EXCLUDED.projection_version,
       updated_at = EXCLUDED.updated_at
     WHERE clinical_signals.projection_version < EXCLUDED.projection_version
+  `);
+}
+
+async function applySignalTransition(
+  tx: ProjectorTransaction,
+  event: CanonicalProjectionEvent,
+): Promise<void> {
+  const payload = event.payload;
+  const signalId = requiredString(payload, "signalId");
+  const nextState = requiredString(
+    payload,
+    "lifecycleState",
+  ) as SignalLifecycleState;
+  const previousState = requiredString(
+    payload,
+    "previousLifecycleState",
+  ) as SignalLifecycleState;
+  const current = await tx.execute(sql`
+    SELECT lifecycle_state, projection_version
+    FROM clinical_signals
+    WHERE tenant_id = ${event.tenantId}
+      AND data_environment = ${event.dataEnvironment}
+      AND id = ${signalId}
+    FOR UPDATE
+  `);
+  const row = current.rows[0] as
+    | { lifecycle_state: SignalLifecycleState; projection_version: number }
+    | undefined;
+  if (!row) throw new Error("projection_signal_not_detected");
+  if (row.lifecycle_state !== previousState) {
+    throw new Error("projection_signal_previous_state_mismatch");
+  }
+  if (!signalTransitionAllowed(row.lifecycle_state, nextState)) {
+    throw new Error(
+      `projection_invalid_signal_transition:${row.lifecycle_state}:${nextState}`,
+    );
+  }
+  if (event.streamSequence !== Number(row.projection_version) + 1) {
+    throw new Error("projection_signal_sequence_invalid");
+  }
+  await tx.execute(sql`
+    UPDATE clinical_signals
+    SET
+      lifecycle_state = ${nextState},
+      reviewer_id = ${requiredString(payload, "reviewerId")},
+      investigation_id = COALESCE(
+        ${optionalString(payload, "investigationId")},
+        investigation_id
+      ),
+      confounders = ${JSON.stringify(stringArray(payload, "confounders"))}::jsonb,
+      verification = ${event.verification},
+      provenance = ${JSON.stringify(event.provenance)}::jsonb,
+      source_event_id = ${event.eventId},
+      projection_version = ${event.streamSequence},
+      updated_at = ${event.recordedAt}
+    WHERE tenant_id = ${event.tenantId}
+      AND data_environment = ${event.dataEnvironment}
+      AND id = ${signalId}
+  `);
+}
+
+async function applyInvestigationHypothesis(
+  tx: ProjectorTransaction,
+  event: CanonicalProjectionEvent,
+): Promise<void> {
+  const payload = event.payload;
+  await tx.execute(sql`
+    INSERT INTO investigation_hypotheses (
+      id,
+      tenant_id,
+      data_environment,
+      investigation_id,
+      disease_concept_id,
+      free_text,
+      status,
+      author_id,
+      confidence,
+      evidence,
+      consensus_state,
+      source_event_id,
+      created_at,
+      updated_at
+    ) VALUES (
+      ${requiredString(payload, "hypothesisId")},
+      ${event.tenantId},
+      ${event.dataEnvironment},
+      ${requiredString(payload, "investigationId")},
+      ${optionalString(payload, "diseaseConceptId")},
+      ${optionalString(payload, "freeText")},
+      ${requiredString(payload, "status")},
+      ${requiredString(payload, "authorId")},
+      ${optionalNumber(payload, "confidence")},
+      ${JSON.stringify(requiredObject(payload, "evidence"))}::jsonb,
+      ${requiredString(payload, "consensusState")},
+      ${event.eventId},
+      ${event.recordedAt},
+      ${event.recordedAt}
+    )
+    ON CONFLICT (tenant_id, data_environment, id)
+    DO NOTHING
+  `);
+}
+
+async function applyInvestigationContribution(
+  tx: ProjectorTransaction,
+  event: CanonicalProjectionEvent,
+): Promise<void> {
+  const payload = event.payload;
+  await tx.execute(sql`
+    INSERT INTO investigation_contributions (
+      id,
+      tenant_id,
+      organization_id,
+      data_environment,
+      investigation_id,
+      contribution_type,
+      body,
+      author_id,
+      hypothesis_id,
+      evidence_ids,
+      independent_initial_opinion,
+      reveal_group_id,
+      source_event_id,
+      synthetic,
+      created_at,
+      updated_at
+    ) VALUES (
+      ${requiredString(payload, "contributionId")},
+      ${event.tenantId},
+      ${event.organizationId},
+      ${event.dataEnvironment},
+      ${requiredString(payload, "investigationId")},
+      ${requiredString(payload, "contributionType")},
+      ${requiredString(payload, "body")},
+      ${requiredString(payload, "authorId")},
+      ${optionalString(payload, "hypothesisId")},
+      ${JSON.stringify(stringArray(payload, "evidenceIds"))}::jsonb,
+      ${payload.independentInitialOpinion === true},
+      ${optionalString(payload, "revealGroupId")},
+      ${event.eventId},
+      true,
+      ${event.recordedAt},
+      ${event.recordedAt}
+    )
+    ON CONFLICT (tenant_id, data_environment, id)
+    DO NOTHING
+  `);
+}
+
+async function applyHuddleReveal(
+  tx: ProjectorTransaction,
+  event: CanonicalProjectionEvent,
+): Promise<void> {
+  const payload = event.payload;
+  const result = await tx.execute(sql`
+    UPDATE investigation_contributions
+    SET
+      revealed_at = ${isoDate(payload, "revealedAt", event.occurredAt)},
+      updated_at = ${event.recordedAt}
+    WHERE tenant_id = ${event.tenantId}
+      AND data_environment = ${event.dataEnvironment}
+      AND investigation_id = ${requiredString(payload, "investigationId")}
+      AND reveal_group_id = ${requiredString(payload, "revealGroupId")}
+      AND revealed_at IS NULL
+    RETURNING id
+  `);
+  if (result.rows.length === 0) {
+    throw new Error("projection_huddle_reveal_group_empty");
+  }
+}
+
+async function applyInvestigationDecision(
+  tx: ProjectorTransaction,
+  event: CanonicalProjectionEvent,
+): Promise<void> {
+  const payload = event.payload;
+  await tx.execute(sql`
+    INSERT INTO investigation_decisions (
+      id,
+      tenant_id,
+      organization_id,
+      data_environment,
+      investigation_id,
+      decision_type,
+      summary,
+      rationale,
+      decided_by,
+      supporting_evidence_ids,
+      dissent_contribution_ids,
+      source_event_id,
+      synthetic,
+      decided_at,
+      created_at
+    ) VALUES (
+      ${requiredString(payload, "decisionId")},
+      ${event.tenantId},
+      ${event.organizationId},
+      ${event.dataEnvironment},
+      ${requiredString(payload, "investigationId")},
+      ${requiredString(payload, "decisionType")},
+      ${requiredString(payload, "summary")},
+      ${requiredString(payload, "rationale")},
+      ${requiredString(payload, "decidedBy")},
+      ${JSON.stringify(stringArray(payload, "supportingEvidenceIds"))}::jsonb,
+      ${JSON.stringify(stringArray(payload, "dissentContributionIds"))}::jsonb,
+      ${event.eventId},
+      true,
+      ${isoDate(payload, "decidedAt", event.occurredAt)},
+      ${event.recordedAt}
+    )
+    ON CONFLICT (tenant_id, data_environment, id)
+    DO NOTHING
+  `);
+}
+
+async function applyInvestigationOutcome(
+  tx: ProjectorTransaction,
+  event: CanonicalProjectionEvent,
+): Promise<void> {
+  const payload = event.payload;
+  await tx.execute(sql`
+    INSERT INTO investigation_outcomes (
+      id,
+      tenant_id,
+      organization_id,
+      data_environment,
+      investigation_id,
+      explanation,
+      certainty,
+      disease_concept_ids,
+      phenotype_concept_ids,
+      confirming_evidence_ids,
+      decisive_contribution_ids,
+      misleading_hypothesis_ids,
+      intervention,
+      response,
+      teaching_use_approved,
+      confirmed_by,
+      confirmed_at,
+      source_event_id,
+      synthetic,
+      created_at
+    ) VALUES (
+      ${requiredString(payload, "outcomeId")},
+      ${event.tenantId},
+      ${event.organizationId},
+      ${event.dataEnvironment},
+      ${requiredString(payload, "investigationId")},
+      ${requiredString(payload, "explanation")},
+      ${requiredString(payload, "certainty")},
+      ${JSON.stringify(stringArray(payload, "diseaseConceptIds"))}::jsonb,
+      ${JSON.stringify(stringArray(payload, "phenotypeConceptIds"))}::jsonb,
+      ${JSON.stringify(stringArray(payload, "confirmingEvidenceIds"))}::jsonb,
+      ${JSON.stringify(stringArray(payload, "decisiveContributionIds"))}::jsonb,
+      ${JSON.stringify(stringArray(payload, "misleadingHypothesisIds"))}::jsonb,
+      ${optionalString(payload, "intervention")},
+      ${optionalString(payload, "response")},
+      ${payload.teachingUseApproved === true},
+      ${requiredString(payload, "confirmedBy")},
+      ${isoDate(payload, "confirmedAt", event.occurredAt)},
+      ${event.eventId},
+      true,
+      ${event.recordedAt}
+    )
+    ON CONFLICT (tenant_id, data_environment, id)
+    DO NOTHING
+  `);
+}
+
+async function applyColdCaseReanalysis(
+  tx: ProjectorTransaction,
+  event: CanonicalProjectionEvent,
+): Promise<void> {
+  const payload = event.payload;
+  await tx.execute(sql`
+    INSERT INTO cold_case_reanalysis_runs (
+      id,
+      tenant_id,
+      organization_id,
+      data_environment,
+      outcome_id,
+      status,
+      candidate_case_ids,
+      reviewed_case_ids,
+      limitations,
+      started_at,
+      synthetic,
+      created_at,
+      updated_at
+    ) VALUES (
+      ${requiredString(payload, "reanalysisId")},
+      ${event.tenantId},
+      ${event.organizationId},
+      ${event.dataEnvironment},
+      ${requiredString(payload, "outcomeId")},
+      ${requiredString(payload, "status")},
+      ${JSON.stringify(stringArray(payload, "candidateCaseIds"))}::jsonb,
+      ${JSON.stringify(stringArray(payload, "reviewedCaseIds"))}::jsonb,
+      ${JSON.stringify(stringArray(payload, "limitations"))}::jsonb,
+      ${isoDate(payload, "startedAt", event.occurredAt)},
+      true,
+      ${event.recordedAt},
+      ${event.recordedAt}
+    )
+    ON CONFLICT (tenant_id, data_environment, id)
+    DO NOTHING
   `);
 }
 
@@ -892,6 +1215,9 @@ async function applyProjectionEvent(
         throw new Error("projection_signal_initial_state_invalid");
       }
       return applySignal(tx, event);
+    case "atlas.command.signal.transitioned.v1":
+      assertStream(event, "signal", "signalId");
+      return applySignalTransition(tx, event);
     case "atlas.command.investigation.opened.v1":
       assertCreateEvent(event, "investigation", "investigationId");
       if (event.payload.state !== "open") {
@@ -901,6 +1227,24 @@ async function applyProjectionEvent(
     case "atlas.command.investigation.transitioned.v1":
       assertStream(event, "investigation", "investigationId");
       return applyInvestigationTransition(tx, event);
+    case "atlas.command.investigation.hypothesis.proposed.v1":
+      assertCreateEvent(event, "hypothesis", "hypothesisId");
+      return applyInvestigationHypothesis(tx, event);
+    case "atlas.command.investigation.contribution.added.v1":
+      assertCreateEvent(event, "contribution", "contributionId");
+      return applyInvestigationContribution(tx, event);
+    case "atlas.command.investigation.huddle.revealed.v1":
+      assertCreateEvent(event, "huddle-reveal", "revealGroupId");
+      return applyHuddleReveal(tx, event);
+    case "atlas.command.investigation.decision.recorded.v1":
+      assertCreateEvent(event, "decision", "decisionId");
+      return applyInvestigationDecision(tx, event);
+    case "atlas.command.investigation.outcome.confirmed.v1":
+      assertCreateEvent(event, "outcome", "outcomeId");
+      return applyInvestigationOutcome(tx, event);
+    case "atlas.command.cold_case_reanalysis.triggered.v1":
+      assertCreateEvent(event, "reanalysis", "reanalysisId");
+      return applyColdCaseReanalysis(tx, event);
     case "atlas.command.action.assigned.v1":
       assertCreateEvent(event, "action", "actionId");
       return applyActionAssigned(tx, event);
@@ -996,6 +1340,31 @@ export async function projectCommandEventsOnce(): Promise<number> {
             updatedAt: new Date(),
           },
         });
+      await tx.execute(sql`
+        UPDATE projection_generations
+        SET
+          status = 'stale',
+          updated_at = NOW()
+        WHERE tenant_id = ${scope.tenantId}
+          AND data_environment = ${scope.dataEnvironment}
+          AND projector_name = ${COMMAND_PROJECTOR_NAME}
+          AND status = 'active'
+          AND source_last_event_position < ${last.eventPosition}
+      `);
+      await tx.execute(sql`
+        UPDATE projection_aliases AS alias
+        SET
+          active_generation_id = NULL,
+          updated_at = NOW()
+        FROM projection_generations AS generation
+        WHERE alias.tenant_id = ${scope.tenantId}
+          AND alias.data_environment = ${scope.dataEnvironment}
+          AND alias.projector_name = ${COMMAND_PROJECTOR_NAME}
+          AND generation.tenant_id = alias.tenant_id
+          AND generation.data_environment = alias.data_environment
+          AND generation.id = alias.active_generation_id
+          AND generation.status = 'stale'
+      `);
     }
     return rows.length;
   });

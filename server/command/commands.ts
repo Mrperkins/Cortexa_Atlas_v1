@@ -5,8 +5,11 @@ import type {
 } from "../../shared/schema.ts";
 import {
   appendDomainEvent,
+  appendDomainEventInTransaction,
   type AppendedDomainEvent,
+  type AppendDomainEventInput,
 } from "../security/audit.ts";
+import { db } from "../db.ts";
 
 const NON_PRODUCTION_ENVIRONMENTS = new Set([
   "demo",
@@ -56,7 +59,7 @@ export function assertCommandWriteEnabled(context: AtlasRequestContext): void {
   if (!status.enabled) throw new Error(status.reason);
 }
 
-interface SyntheticCommandInput {
+export interface SyntheticCommandInput {
   aggregateType: string;
   aggregateId: string;
   eventType: string;
@@ -67,21 +70,30 @@ interface SyntheticCommandInput {
   confidence?: number;
   expectedStreamSequence?: number;
   payload: Record<string, unknown>;
+  source?: {
+    sourceId: string;
+    sourceSystem: string;
+    extractionMethod: string;
+    permittedUses: string[];
+    limitations: string[];
+  };
 }
 
 function syntheticProvenance(
   input: SyntheticCommandInput,
 ): EventProvenance {
+  const source = input.source;
   return {
-    sourceId: "atlas:source:synthetic-command",
-    sourceSystem: "atlas.synthetic.command",
+    sourceId: source?.sourceId ?? "atlas:source:synthetic-command",
+    sourceSystem: source?.sourceSystem ?? "atlas.synthetic.command",
     sourceRecordId: input.sourceRecordId,
-    extractionMethod: "validated_structured_command",
-    permittedUses: [
+    extractionMethod:
+      source?.extractionMethod ?? "validated_structured_command",
+    permittedUses: source?.permittedUses ?? [
       "synthetic_validation",
       "development_testing",
     ],
-    limitations: [
+    limitations: source?.limitations ?? [
       "SYNTHETIC DATA: excluded from federation, governed export, and model evaluation",
       "No assertion in this event represents a real patient or epidemiological event",
     ],
@@ -96,7 +108,13 @@ export async function appendSyntheticCommand(
   if (!input.aggregateId.startsWith("SYN-")) {
     throw new Error("synthetic_aggregate_id_required");
   }
-  return appendDomainEvent(context, {
+  return appendDomainEvent(context, domainEventInput(input));
+}
+
+function domainEventInput(
+  input: SyntheticCommandInput,
+): AppendDomainEventInput {
+  return {
     streamId: `${input.aggregateType}:${input.aggregateId}`,
     eventType: input.eventType,
     schemaVersion: 1,
@@ -118,5 +136,31 @@ export async function appendSyntheticCommand(
       eventType: input.eventType,
       synthetic: true,
     },
+  };
+}
+
+export async function appendSyntheticCommandsTransaction(
+  context: AtlasRequestContext,
+  inputs: SyntheticCommandInput[],
+): Promise<AppendedDomainEvent[]> {
+  assertCommandWriteEnabled(context);
+  if (inputs.length === 0) return [];
+  for (const input of inputs) {
+    if (!input.aggregateId.startsWith("SYN-")) {
+      throw new Error("synthetic_aggregate_id_required");
+    }
+  }
+  return db.transaction(async tx => {
+    const events: AppendedDomainEvent[] = [];
+    for (const input of inputs) {
+      events.push(
+        await appendDomainEventInTransaction(
+          tx,
+          context,
+          domainEventInput(input),
+        ),
+      );
+    }
+    return events;
   });
 }

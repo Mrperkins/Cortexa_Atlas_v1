@@ -1,9 +1,8 @@
 import { build as esbuild } from "esbuild";
 import { build as viteBuild } from "vite";
-import { rm, readFile } from "fs/promises";
+import { cp, mkdir, readFile, rm } from "fs/promises";
 
-// server deps to bundle to reduce openat(2) syscalls
-// which helps cold start times
+// Server dependencies bundled to reduce openat(2) syscalls and cold-start cost.
 const allowlist = [
   "@google/generative-ai",
   "axios",
@@ -58,6 +57,14 @@ async function buildAll() {
     minify: true,
     external: externals,
     logLevel: "info",
+  });
+
+  // Checked SQL migrations are runtime inputs. Keep them beside the production
+  // server artifact so the fail-closed migration runner never relies on source files.
+  await mkdir("dist/migrations", { recursive: true });
+  await cp("migrations", "dist/migrations", {
+    recursive: true,
+    filter: source => source.endsWith(".sql") || !source.includes("."),
   });
 }
 

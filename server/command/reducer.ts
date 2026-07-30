@@ -6,7 +6,9 @@ import type { DataEnvironment } from "../../shared/runtime.ts";
 import type {
   ActionStatus,
   InvestigationState,
+  SignalLifecycleState,
 } from "../../shared/command.ts";
+import { signalTransitionAllowed } from "../../shared/continuous-workflow.ts";
 import {
   assertActionTransition,
   assertInvestigationTransition,
@@ -40,6 +42,11 @@ export interface CanonicalProjectionState {
   cases: Record<string, Record<string, unknown>>;
   signals: Record<string, Record<string, unknown>>;
   investigations: Record<string, Record<string, unknown>>;
+  hypotheses: Record<string, Record<string, unknown>>;
+  contributions: Record<string, Record<string, unknown>>;
+  decisions: Record<string, Record<string, unknown>>;
+  outcomes: Record<string, Record<string, unknown>>;
+  reanalysisRuns: Record<string, Record<string, unknown>>;
   actions: Record<string, Record<string, unknown>>;
   savedViews: Record<string, Record<string, unknown>>;
   subscriptions: Record<string, Record<string, unknown>>;
@@ -55,6 +62,11 @@ export function emptyCanonicalProjectionState(): CanonicalProjectionState {
     cases: {},
     signals: {},
     investigations: {},
+    hypotheses: {},
+    contributions: {},
+    decisions: {},
+    outcomes: {},
+    reanalysisRuns: {},
     actions: {},
     savedViews: {},
     subscriptions: {},
@@ -118,6 +130,27 @@ function actionStatus(value: unknown): ActionStatus {
   throw new Error("projection_action_status_invalid");
 }
 
+function signalState(value: unknown): SignalLifecycleState {
+  if (
+    typeof value === "string" &&
+    [
+      "detected",
+      "under_review",
+      "watch",
+      "probable_cluster",
+      "verified_event",
+      "active_response",
+      "monitoring",
+      "closed",
+      "false_signal",
+      "inconclusive",
+    ].includes(value)
+  ) {
+    return value as SignalLifecycleState;
+  }
+  throw new Error("projection_signal_state_invalid");
+}
+
 function withProjectionMetadata(
   event: CanonicalProjectionEvent,
 ): Record<string, unknown> {
@@ -153,6 +186,11 @@ export function reduceCanonicalEvent(
     cases: { ...state.cases },
     signals: { ...state.signals },
     investigations: { ...state.investigations },
+    hypotheses: { ...state.hypotheses },
+    contributions: { ...state.contributions },
+    decisions: { ...state.decisions },
+    outcomes: { ...state.outcomes },
+    reanalysisRuns: { ...state.reanalysisRuns },
     actions: { ...state.actions },
     savedViews: { ...state.savedViews },
     subscriptions: { ...state.subscriptions },
@@ -205,6 +243,27 @@ export function reduceCanonicalEvent(
       next.signals[id] = value;
       break;
     }
+    case "atlas.command.signal.transitioned.v1": {
+      const id = assertStream(event, "signal", "signalId");
+      const current = next.signals[id];
+      if (!current) throw new Error("projection_signal_not_detected");
+      if (event.streamSequence !== Number(current.projectionVersion) + 1) {
+        throw new Error("projection_signal_sequence_invalid");
+      }
+      const currentState = signalState(current.lifecycleState);
+      const previousState = signalState(event.payload.previousLifecycleState);
+      const nextState = signalState(event.payload.lifecycleState);
+      if (currentState !== previousState) {
+        throw new Error("projection_signal_previous_state_mismatch");
+      }
+      if (!signalTransitionAllowed(currentState, nextState)) {
+        throw new Error(
+          `projection_invalid_signal_transition:${currentState}:${nextState}`,
+        );
+      }
+      next.signals[id] = { ...current, ...value };
+      break;
+    }
     case "atlas.command.investigation.opened.v1": {
       const id = assertCreateEvent(event, "investigation", "investigationId");
       if (event.payload.state !== "open") {
@@ -230,6 +289,75 @@ export function reduceCanonicalEvent(
         investigationState(event.payload.state),
       );
       next.investigations[id] = { ...current, ...value };
+      break;
+    }
+    case "atlas.command.investigation.hypothesis.proposed.v1": {
+      const id = assertCreateEvent(event, "hypothesis", "hypothesisId");
+      if (next.hypotheses[id]) {
+        throw new Error("projection_hypothesis_already_proposed");
+      }
+      next.hypotheses[id] = value;
+      break;
+    }
+    case "atlas.command.investigation.contribution.added.v1": {
+      const id = assertCreateEvent(event, "contribution", "contributionId");
+      if (next.contributions[id]) {
+        throw new Error("projection_contribution_already_added");
+      }
+      next.contributions[id] = {
+        ...value,
+        revealedAt: null,
+      };
+      break;
+    }
+    case "atlas.command.investigation.huddle.revealed.v1": {
+      assertCreateEvent(event, "huddle-reveal", "revealGroupId");
+      const investigationId = requiredString(
+        event.payload,
+        "investigationId",
+      );
+      const revealGroupId = requiredString(event.payload, "revealGroupId");
+      let revealed = 0;
+      for (const [id, contribution] of Object.entries(next.contributions)) {
+        if (
+          contribution.investigationId === investigationId &&
+          contribution.revealGroupId === revealGroupId &&
+          contribution.revealedAt === null
+        ) {
+          next.contributions[id] = {
+            ...contribution,
+            revealedAt: event.payload.revealedAt,
+          };
+          revealed += 1;
+        }
+      }
+      if (revealed === 0) {
+        throw new Error("projection_huddle_reveal_group_empty");
+      }
+      break;
+    }
+    case "atlas.command.investigation.decision.recorded.v1": {
+      const id = assertCreateEvent(event, "decision", "decisionId");
+      if (next.decisions[id]) {
+        throw new Error("projection_decision_already_recorded");
+      }
+      next.decisions[id] = value;
+      break;
+    }
+    case "atlas.command.investigation.outcome.confirmed.v1": {
+      const id = assertCreateEvent(event, "outcome", "outcomeId");
+      if (next.outcomes[id]) {
+        throw new Error("projection_outcome_already_confirmed");
+      }
+      next.outcomes[id] = value;
+      break;
+    }
+    case "atlas.command.cold_case_reanalysis.triggered.v1": {
+      const id = assertCreateEvent(event, "reanalysis", "reanalysisId");
+      if (next.reanalysisRuns[id]) {
+        throw new Error("projection_reanalysis_already_triggered");
+      }
+      next.reanalysisRuns[id] = value;
       break;
     }
     case "atlas.command.action.assigned.v1": {

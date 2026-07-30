@@ -339,6 +339,23 @@ export const signalDetectedCommandSchema = z.object({
   independentSourceCount: z.number().int().min(0).optional(),
   earliestObservationAt: dateTime.optional(),
   latestObservationAt: dateTime.optional(),
+  growthRate: z.number().finite().optional(),
+  severityIndicators: z.object({
+    hospitalizations: z.number().int().nonnegative().nullable().default(null),
+    icuAdmissions: z.number().int().nonnegative().nullable().default(null),
+    deaths: z.number().int().nonnegative().nullable().default(null),
+    availability: z.enum(["available", "partial", "unknown"]),
+  }).strict().default({
+    hospitalizations: null,
+    icuAdmissions: null,
+    deaths: null,
+    availability: "unknown",
+  }),
+  sourceDependence: z.object({
+    independentSourceCount: z.number().int().nonnegative(),
+    sharedInfrastructureKnown: z.boolean(),
+    note: z.string().trim().min(1).max(500),
+  }).strict().optional(),
   method: z.string().trim().min(1).max(120),
   methodVersion: z.string().trim().min(1).max(80),
   confidence: z.number().min(0).max(1).optional(),
