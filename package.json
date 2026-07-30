@@ -15,7 +15,8 @@
     "test:uploads": "node --experimental-strip-types server/uploads/verify.uploads.ts",
     "test:command": "node --experimental-strip-types server/command/verify.command.ts",
     "test:command:contracts": "node --experimental-strip-types server/command/verify.contracts.ts",
-    "test:safety": "npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads && npm run test:command && npm run test:command:contracts",
+    "test:capabilities": "node scripts/verify-capability-contract.mjs",
+    "test:safety": "npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads && npm run test:command && npm run test:command:contracts && npm run test:capabilities",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
