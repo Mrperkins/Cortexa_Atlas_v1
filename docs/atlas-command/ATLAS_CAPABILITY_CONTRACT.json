@@ -8,7 +8,23 @@
     "server/command/routes.ts",
     "server/command/projector.ts",
     "shared/clinical-concepts.ts",
-    "shared/command.ts"
+    "shared/command.ts",
+    "shared/continuous-workflow.ts",
+    "shared/workflow-transitions.ts",
+    "server/command/connectors.ts",
+    "server/command/synthetic-scenario.ts",
+    "server/command/signals.ts",
+    "server/command/workflow.ts",
+    "server/command/rebuild.ts",
+    "server/command/notifications.ts",
+    "server/command/wave2-routes.ts",
+    "client/src/pages/command.tsx",
+    "client/src/components/command/aggregate-map.tsx",
+    "client/src/components/command/investigation-workspace.tsx",
+    "client/src/components/command/affected-patients.tsx",
+    "migrations/0004_atlas_command_continuous_workflow.sql",
+    "scripts/verify-wave2-postgis.mjs",
+    ".github/workflows/ci.yml"
   ],
   "capabilities": [
     {"id":"archive","description":"Case archive, search, pagination and detail","requiredSourceTokens":["/api/cases","getCasesPaginated"]},
@@ -37,6 +53,21 @@
     {"id":"canonical-clinical-core","description":"Synthetic-only Patient, Encounter, Observation, DiagnosisAssertion, Case and Signal commands","requiredSourceTokens":["/api/v1/command/patients","/api/v1/command/encounters","/api/v1/command/observations","/api/v1/command/diagnosis-assertions","/api/v1/command/cases","/api/v1/command/signals"]},
     {"id":"investigation-action-workflow","description":"Event-projected Investigation and Action creation, transition and read paths","requiredSourceTokens":["/api/v1/command/investigations","/api/v1/command/actions","atlas.command.investigation.transitioned.v1","atlas.command.action.transitioned.v1"]},
     {"id":"saved-views-subscriptions","description":"Governed saved Explorer views and subscriptions","requiredSourceTokens":["/api/v1/saved-views","/api/v1/subscriptions"]},
-    {"id":"canonical-projector","description":"Versioned transactionally checkpointed clinical-core projector","requiredSourceTokens":["atlas-command-clinical-core-v1","last_event_position","projection_version"]}
+    {"id":"canonical-projector","description":"Versioned transactionally checkpointed clinical-core projector","requiredSourceTokens":["atlas-command-clinical-core-v2","last_event_position","projection_version"]},
+    {"id":"checked-postgis-migration","description":"Checksummed packaged Wave 2 migration with PostGIS and forced tenant/environment isolation","requiredSourceTokens":["0004_atlas_command_continuous_workflow.sql","CREATE EXTENSION IF NOT EXISTS postgis","FORCE ROW LEVEL SECURITY"]},
+    {"id":"connector-inbox","description":"Truthful synthetic connector manifests, health, immutable inbox, deduplication and conflict quarantine","requiredSourceTokens":["connector_inbox","classifyInboxCollision","syntheticTestAdapter","liveSourceConnected: false"]},
+    {"id":"synthetic-multifacility-ingest","description":"Deterministic 42-encounter, five-facility, three-source validation workflow","requiredSourceTokens":["atlas-synthetic-gi-multifacility-v1","encounters: 42","independentSources: 3"]},
+    {"id":"baseline-signal-detection","description":"Versioned baseline deviation with observed/expected/source/facility evidence and unknown severity","requiredSourceTokens":["atlas-seasonal-standardized-deviation","severityIndicators","Etiology unconfirmed"]},
+    {"id":"privacy-aggregate-map","description":"PostGIS facility aggregates with small-cell suppression and no patient locations","requiredSourceTokens":["enforceAggregatePrivacy","patientLocationsReturned: false","PATIENT DOTS DISABLED"]},
+    {"id":"projection-rebuild-swap","description":"Deterministic parallel replay, live parity report and guarded atomic generation alias swap","requiredSourceTokens":["projection_generation_rows","parallel_rebuild_matches_live_projection_counts","atomicAliasSwap: true"]},
+    {"id":"structured-investigation-collaboration","description":"Hypotheses, evidence, structured contributions, controlled reveal, decisions and audited workspace","requiredSourceTokens":["investigationContributionSchema","hidden_until_reveal","investigation_decisions"]},
+    {"id":"outcome-cold-case-loop","description":"Human-confirmed outcomes trigger normalized-link cold-case review without writing diagnoses","requiredSourceTokens":["outcome_confirmer_must_match_authenticated_actor","atlas.command.cold_case_reanalysis.triggered.v1","No diagnosis is inferred or written"]},
+    {"id":"explainable-expertise","description":"Verified outcome evidence drives transparent clinician matching and excludes conflicts/unavailability","requiredSourceTokens":["EXPERTISE_WEIGHTS","outcome_confirmed_case","rankingPolicy"]},
+    {"id":"subscription-delivery","description":"Deduplicated in-app synthetic subscription notifications explain why they were received","requiredSourceTokens":["notification_deliveries","deduplicationKey","In-app synthetic delivery only"]},
+    {"id":"command-shell","description":"Desktop-first responsive Command shell, shared Explorer, queue, privacy map and intelligence panel","requiredSourceTokens":["Healthcare intelligence command","DiseaseExplorer","AggregateMap","Command queue"]},
+    {"id":"authorized-signal-membership","description":"Synthetic affected-patient review applies patient/facility scope and remains production-disabled","requiredSourceTokens":["/api/v1/command/signals/:id/memberships","synthetic_signal_membership_forbidden_in_production_like_environment","AUTHORIZED SIGNAL MEMBERSHIP"]},
+    {"id":"continuous-investigation-ui","description":"Investigation workspace exposes evidence, independent contributions, controlled reveal, clinician reasons, actions, synthesis and reviewed outcomes","requiredSourceTokens":["Hypothesis evidence board","INDEPENDENT JUDGMENT · CONTROLLED REVEAL","Assign structured review","Record reviewed outcome"]},
+    {"id":"postgis-integration-assurance","description":"CI executes the idempotent migration against PostGIS and proves GiST spatial indexes plus forced-RLS cross-tenant denial","requiredSourceTokens":["ATLAS_POSTGIS_TEST_DATABASE","idx_locations_point","crossTenantDenied","wave2-postgis"]},
+    {"id":"command-event-timeline","description":"Command exposes a metadata-only tenant/environment-scoped canonical event timeline without clinical payloads","requiredSourceTokens":["commandEventTimeline","CANONICAL EVENT STREAM","METADATA ONLY"]}
   ]
 }

@@ -148,7 +148,7 @@ No production patient-level workflow activates in this wave.
 
 These changes ship early in the Wave 1 PR and are independently reviewable.
 
-**Active Wave 1 checkpoint (draft PR #4):**
+**Merged Wave 1 checkpoint (PR #4, merge `a09ffb68188cccbc99e822d9a654f413fffe10d8`):**
 
 - server-owned runtime modes and fail-closed demo activation;
 - global non-production/synthetic environment banner;
@@ -167,7 +167,7 @@ These changes ship early in the Wave 1 PR and are independently reviewable.
 - dependency-free truth, security, migration-parity, upload, PHI-redaction, and malware proofs in CI plus a focused strict typecheck during development;
 - the detailed operational boundary and remaining work in [`WAVE_1_SECURITY_UPLOAD_FOUNDATION.md`](./WAVE_1_SECURITY_UPLOAD_FOUNDATION.md).
 
-The next integrated checkpoint on the same draft branch additionally provides:
+That merged checkpoint also provides:
 
 - forced PostgreSQL row-level isolation for every current legacy and canonical table,
   driven by validated tenant/organization/environment connection settings, with
@@ -183,7 +183,7 @@ The next integrated checkpoint on the same draft branch additionally provides:
 - a second versioned governance migration plus dependency-free governance/outbox and
   recovery regression proofs.
 
-The third integrated checkpoint on the same draft branch additionally provides:
+Its canonical Command foundation additionally provides:
 
 - a third additive migration with forced-RLS canonical projections for DiseaseConcept,
   PhenotypeConcept, Facility, Patient, Encounter, Observation, DiagnosisAssertion,
@@ -417,6 +417,40 @@ The initial target example is acute gastrointestinal syndrome. It may state obse
 - Exercise false signal, feed change, stale connector, small cell, denied patient drill-through, no-response escalation, disagreement, correction, and outcome reanalysis.
 - Run accessibility, security, isolation, performance, migration, replay, rollback, offline/degraded, and Copilot-boundary suites.
 
+### 5.2.1 Wave 2 branch checkpoint
+
+The branch based on merged Wave 1 (`main@a09ffb68188cccbc99e822d9a654f413fffe10d8`)
+implements the continuous synthetic path described in
+`WAVE_2_CONTINUOUS_WORKFLOW.md`:
+
+- checked PostGIS migration plus a real PostGIS/GiST/forced-RLS CI job;
+- synthetic connector manifests, truthful health, inbox deduplication/conflict
+  handling, and three-source/five-facility fixtures;
+- 42 projected encounters and an authorized synthetic signal-membership view;
+- normalized concept resolution plus initial stroke, heart-failure, MS,
+  dementia, and gastrointestinal Command Map selections;
+- one versioned, explicitly uncalibrated observed-versus-expected detector with
+  source/facility/confounder evidence and no inferred epidemiologic facts;
+- aggregate privacy suppression with no patient coordinates;
+- event-backed signal review, investigation, hypotheses, structured
+  contributions, controlled reveal, decisions, actions, outcomes, signal
+  outcome transitions, and cold-case review;
+- verified-evidence clinician matching with transparent reasons and
+  conflict/availability exclusion;
+- synthetic in-app subscription evaluation with source/confidence thresholds,
+  cadence scheduling, quiet-hour holds, deduplication, and “why received” copy;
+- parallel reducer replay, parity reporting, guarded generation alias
+  activation, and stale-generation invalidation; and
+- responsive Command, Investigations, Patients, Network, Signals, and Operations
+  workflow views plus a metadata-only canonical event timeline.
+
+This is a merge checkpoint for the default-off synthetic workflow, not a waiver
+of production gates. Full role-driven navigation, custom polygon/tiling/
+anti-differencing, signal/investigation merge-split, real connector recovery,
+complete browser/accessibility/load/DR evidence, real credentialing and
+cross-institution communication, and every role/map/subscription mode remain
+explicitly open.
+
 ### 5.3 Wave 2 exit gates
 
 - The continuous workflow passes through UI and API with reproducible synthetic fixtures.
@@ -614,17 +648,21 @@ An item may be moved within its assigned wave only when the gap ledger records:
 
 No roadmap feature is removed merely to hold the wave count at three. If a feature cannot safely meet its wave gate, the PR remains draft or the feature remains fail-closed behind a flag; it is not relabeled complete.
 
-## 12. Immediate next actions on the Wave 1 branch
+## 12. Immediate next actions after the Wave 2 merge checkpoint
 
-1. Run migration/RLS/projector/fault tests against ephemeral PostgreSQL and add a
-   parallel replay/rebuild comparison.
-2. Add the connector inbox/deduplication contract and synthetic multi-facility event
-   fixture without claiming any connector is live.
-3. Map supported legacy Case/trajectory/outcome data into shadow canonical events and
-   produce an explicit parity report without changing legacy consumers.
-4. Keep the newly blocking full typecheck green on the complete PR checkout and resolve
-   any remote-only errors without weakening strictness.
-5. Add PostGIS Location/region/aggregation foundations plus privacy and cross-tenant
-   negative integration tests before any map drill-through.
-6. Keep `ATLAS_CANONICAL_WRITE` off outside an explicit synthetic test tenant and keep
-   all production activation gates closed.
+1. Keep the Wave 2 continuous workflow default-off and synthetic-only while preserving
+   the production activation gates in this plan and the gap ledger.
+2. Start Wave 3 from the exact merged Wave 2 head, then close the remaining shared
+   release-assurance gaps first: full browser/accessibility/load/DR coverage, projector
+   and connector recovery, custom geography/tiling/anti-differencing, and complete
+   legacy compatibility evidence.
+3. Extend the canonical events and projections into longitudinal Patient, Encounter,
+   Observation, personalized-baseline, trajectory, and clinician-review workflows.
+4. Add governed multi-facility operations, federation, research cohorts, and approved
+   write-back only behind their owner-controlled identity, consent, terminology,
+   connector, privacy, and external-effect gates.
+5. Preserve the mystery-case network, controlled independent judgment, disagreement,
+   verified expertise, outcome feedback, and cold-case learning as first-class
+   capabilities in every longitudinal and enterprise view.
+6. Do not activate real clinical data, external notifications, or EHR/public-health
+   write-back until the corresponding gap-ledger acceptance evidence is recorded.

@@ -446,11 +446,11 @@ export function registerCommandRoutes(app: Express): void {
       ...responseEnvelope(),
       canonicalWrites: commandWriteStatus(context),
       eventSourceOfTruth: true,
-      projector: "atlas-command-clinical-core-v1",
+      projector: "atlas-command-clinical-core-v2",
       productionActivation: "blocked",
       limitations: [
         "Canonical writes accept synthetic principals only in this checkpoint.",
-        "PostGIS, real connectors, baselines, and production clinical ingestion remain unavailable.",
+        "Only synthetic test connectors and governed synthetic baselines can be enabled; real connectors and production clinical ingestion remain unavailable.",
       ],
     });
   });
@@ -908,6 +908,9 @@ export function registerCommandRoutes(app: Express): void {
           independentSourceCount: input.independentSourceCount,
           earliestObservationAt: input.earliestObservationAt,
           latestObservationAt: input.latestObservationAt,
+          growthRate: input.growthRate,
+          severityIndicators: input.severityIndicators,
+          sourceDependence: input.sourceDependence,
           method: input.method,
           methodVersion: input.methodVersion,
           confidence: input.confidence,
