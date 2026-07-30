@@ -8,7 +8,7 @@ import type {
   InvestigationState,
   SignalLifecycleState,
 } from "../../shared/command.ts";
-import { signalTransitionAllowed } from "../../shared/continuous-workflow.ts";
+import { signalTransitionAllowed } from "../../shared/workflow-transitions.ts";
 import {
   assertActionTransition,
   assertInvestigationTransition,

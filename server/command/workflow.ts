@@ -2,11 +2,11 @@ import { sql } from "drizzle-orm";
 import type { AtlasRequestContext } from "../../shared/security.ts";
 import {
   matchClinicians,
-  signalOutcomeTransitionPath,
   workflowFingerprint,
   type ClinicianCandidate,
   type ClinicianMatchRequest,
 } from "../../shared/continuous-workflow.ts";
+import { signalOutcomeTransitionPath } from "../../shared/workflow-transitions.ts";
 import type {
   InvestigationState,
   SignalLifecycleState,

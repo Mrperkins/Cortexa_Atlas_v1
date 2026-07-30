@@ -11,7 +11,7 @@ import type {
 } from "../../shared/command.ts";
 import {
   signalTransitionAllowed,
-} from "../../shared/continuous-workflow.ts";
+} from "../../shared/workflow-transitions.ts";
 import { db } from "../db.ts";
 import { getDeploymentScope } from "../security/deployment-scope.ts";
 import type { CanonicalProjectionEvent } from "./reducer.ts";

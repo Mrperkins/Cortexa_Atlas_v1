@@ -7,10 +7,12 @@ import {
   enforceAggregatePrivacy,
   evaluateBaselineDeviation,
   matchClinicians,
-  signalOutcomeTransitionPath,
-  signalTransitionAllowed,
   workflowFingerprint,
 } from "../../shared/continuous-workflow.ts";
+import {
+  signalOutcomeTransitionPath,
+  signalTransitionAllowed,
+} from "../../shared/workflow-transitions.ts";
 import {
   buildSyntheticMultiFacilityBatches,
   SYNTHETIC_CONNECTORS,

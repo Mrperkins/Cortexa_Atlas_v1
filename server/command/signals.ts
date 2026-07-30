@@ -3,10 +3,10 @@ import type { AtlasRequestContext } from "../../shared/security.ts";
 import {
   enforceAggregatePrivacy,
   evaluateBaselineDeviation,
-  signalTransitionAllowed,
   workflowFingerprint,
   type PrivacyAggregateCell,
 } from "../../shared/continuous-workflow.ts";
+import { signalTransitionAllowed } from "../../shared/workflow-transitions.ts";
 import type { SignalLifecycleState } from "../../shared/command.ts";
 import { db } from "../db.ts";
 import { appendSyntheticCommand, assertCommandWriteEnabled } from "./commands.ts";
