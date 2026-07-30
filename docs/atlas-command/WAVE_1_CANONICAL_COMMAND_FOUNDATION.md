@@ -1,5 +1,12 @@
 # Atlas Command Wave 1 canonical command foundation
 
+> Historical checkpoint: Wave 1 merged with
+> `atlas-command-clinical-core-v1`. Wave 2 upgrades the projector to v2 and
+> closes the synthetic connector-inbox, PostGIS aggregate-map, parallel replay,
+> investigation collaboration, expertise, and outcome-loop prerequisites
+> documented in `WAVE_2_CONTINUOUS_WORKFLOW.md`. Production activation gates in
+> this document remain in force.
+
 Status: **merge-ready foundation; synthetic-only; production activation blocked**
 
 This checkpoint adds the first canonical clinical read models and the shared Disease and

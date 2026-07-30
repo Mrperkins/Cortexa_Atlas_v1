@@ -25,12 +25,14 @@ jobs:
           node --experimental-strip-types server/security/verify.governance.ts
           node --experimental-strip-types server/uploads/verify.uploads.ts
           node --experimental-strip-types server/command/verify.command.ts
+          node --experimental-strip-types server/command/verify.wave2.ts
           node scripts/verify-capability-contract.mjs
       - name: Syntax check edited server modules
         run: |
-          for f in shared/schema.ts shared/runtime.ts shared/security.ts shared/clinical-concepts.ts shared/command.ts server/db.ts server/db/command-foundation.ts server/db/command-governance.ts server/db/command-clinical-core.ts server/events/outbox.ts server/storage.ts server/embeddings.ts server/routes.ts server/sse.ts server/safety/truth.ts server/safety/verify.truth.ts server/security/token.ts server/security/auth.ts server/security/audit.ts server/security/consent-policy.ts server/security/deployment-scope.ts server/security/governance.ts server/security/verify.security.ts server/security/verify.governance.ts server/uploads/inspection.ts server/uploads/deidentify.ts server/uploads/malware.ts server/uploads/quarantine.ts server/uploads/verify.uploads.ts server/command/contracts.ts server/command/commands.ts server/command/explorer.ts server/command/projector.ts server/command/reducer.ts server/command/routes.ts server/command/transitions.ts server/command/verify.command.ts server/command/verify.contracts.ts; do
+          for f in shared/schema.ts shared/runtime.ts shared/security.ts shared/clinical-concepts.ts shared/command.ts shared/continuous-workflow.ts server/db.ts server/db/migrations.ts server/db/command-foundation.ts server/db/command-governance.ts server/db/command-clinical-core.ts server/db/command-continuous-workflow.ts server/events/outbox.ts server/storage.ts server/embeddings.ts server/routes.ts server/sse.ts server/safety/truth.ts server/safety/verify.truth.ts server/security/token.ts server/security/auth.ts server/security/audit.ts server/security/consent-policy.ts server/security/deployment-scope.ts server/security/governance.ts server/security/verify.security.ts server/security/verify.governance.ts server/uploads/inspection.ts server/uploads/deidentify.ts server/uploads/malware.ts server/uploads/quarantine.ts server/uploads/verify.uploads.ts server/command/contracts.ts server/command/commands.ts server/command/connectors.ts server/command/synthetic-fixtures.ts server/command/synthetic-scenario.ts server/command/signals.ts server/command/workflow.ts server/command/rebuild.ts server/command/notifications.ts server/command/wave2-routes.ts server/command/explorer.ts server/command/projector.ts server/command/reducer.ts server/command/routes.ts server/command/transitions.ts server/command/verify.command.ts server/command/verify.wave2.ts server/command/verify.contracts.ts script/build.ts; do
             node --check --experimental-strip-types "$f"
           done
+          node --check scripts/verify-wave2-postgis.mjs
 
   typed-contracts:
     needs: proofs
@@ -51,3 +53,36 @@ jobs:
         run: npm run check
       - name: Production build
         run: npm run build
+
+  wave2-postgis:
+    needs: proofs
+    runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: atlas
+          POSTGRES_PASSWORD: atlas
+          POSTGRES_DB: atlas_wave2
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U atlas -d atlas_wave2"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Use lockfile npm version
+        run: npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify checked PostGIS migration and tenant isolation
+        run: npm run test:wave2:postgis
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_POSTGIS_TEST_DATABASE: "true"
