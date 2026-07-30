@@ -142,6 +142,43 @@ export const alertsTable = pgTable("alerts", {
   confirmed: boolean("confirmed").notNull().default(false),
 });
 
+export const conversations = pgTable("conversations", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+  dataEnvironment: varchar("data_environment", { length: 32 })
+    .$type<DataEnvironment>()
+    .notNull()
+    .default("development"),
+  title: text("title").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
+    dataEnvironment: varchar("data_environment", { length: 32 })
+      .$type<DataEnvironment>()
+      .notNull()
+      .default("development"),
+    conversationId: integer("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    role: varchar("role", { length: 20 }).notNull(),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    index("idx_messages_conversation_created").on(
+      table.tenantId,
+      table.dataEnvironment,
+      table.conversationId,
+      table.createdAt,
+    ),
+  ],
+);
+
 export const caseStudiesTable = pgTable("case_studies", {
   id: varchar("id", { length: 20 }).primaryKey(),
   tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
@@ -1509,7 +1546,7 @@ export interface Case {
   platformSuggestedDx?: string | null;
   experts: string[];
   timeline: CaseTimeline[];
-  source?: string;
+  source?: string | null;
   pmid?: string;
   sourceUrl?: string;
   sourceAuthors?: string;

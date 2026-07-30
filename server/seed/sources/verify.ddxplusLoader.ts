@@ -54,7 +54,10 @@ check("categorical evidence rendered in symptoms", seed.symptoms.some((s: string
 check("dx = ground-truth condition name", seed.dx === "Acute appendicitis");
 check("differential[0] is ground truth", seed.differential?.[0]?.status === "Ground truth");
 const imp = normalizeCase(DDXPLUS_SOURCE, seed);
-check("normalizes to CC-BY import case", imp.source === "DDXPlus" && imp.sourceAuthors?.includes("CC BY"));
+check(
+  "normalizes to CC-BY import case",
+  imp.source === "DDXPlus" && imp.sourceAuthors?.includes("CC BY") === true,
+);
 check("id namespaced + deterministic", imp.id === "SEED-DDXPLUS-R0");
 
 console.log("");

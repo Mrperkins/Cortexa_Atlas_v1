@@ -552,7 +552,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(casesTable.id))
       .limit(limit);
     return rows.map(r => {
-      const { ontology, ...rest } = r;
+      const { ontology, ...rest } = caseRowToCase(r);
       return rest;
     });
   }
@@ -1033,7 +1033,10 @@ export class DatabaseStorage implements IStorage {
       const isActive = i === this.lastActiveIndex || i === (this.lastActiveIndex + 1) % specs.length;
       const status = isActive ? "active" : statuses[Math.floor(Math.random() * 2) + 1];
 
-      const newScore = Math.max(s.reputationScore || 0, (s.reputationScore || 0) + cracked.length * 200 + contributed.length * 50);
+      const newScore = Math.max(
+        s.reputationScore || 0,
+        (s.reputationScore || 0) + cracked * 200 + contributed * 50,
+      );
 
       await db.update(specialistsTable)
         .set({
@@ -1163,7 +1166,9 @@ export class DatabaseStorage implements IStorage {
       casesContributed: (contribSample.rows as any[]).map(rawSqlRowToCase),
       casesCracked: (crackedSample.rows as any[]).map(rawSqlRowToCase),
       caseStudiesAuthored: [],
-      openCases: openCasesCount,
+      openCases: (contribSample.rows as any[])
+        .filter(c => c.resolved !== true)
+        .map(rawSqlRowToCase),
       activity,
       achievements,
       pointsBreakdown,
