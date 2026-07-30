@@ -8,7 +8,10 @@ import { DEMO_SOURCE, demoAdapter } from "./demoCases.ts";
 let failures = 0;
 const check = (name: string, cond: boolean) => { console.log(`  ${cond ? "ok  " : "FAIL"}- ${name}`); if (!cond) failures++; };
 
-const cases = Array.from(demoAdapter().build());
+const cases = [];
+for await (const seedCase of demoAdapter().build()) {
+  cases.push(seedCase);
+}
 check("demo corpus is non-empty", cases.length >= 10);
 check("source license is commercial-OK (CC0)", isCommercialUseOk(DEMO_SOURCE.license));
 

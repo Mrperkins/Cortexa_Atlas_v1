@@ -22,17 +22,18 @@ interface IngestionStatus {
   progress: number;
 }
 
-interface OutbreakCluster {
+interface SignalRecord {
   disease: string;
   region: string;
   severity: string;
-  caseCount: number;
+  signalType?: string;
+  observedCount?: number;
 }
 
 const TOOLS = [
   {
     title: "Live Feed",
-    desc: "Live global case feed with AI-driven pattern matching, outbreak alerts, and specialist intelligence for complex presentations.",
+    desc: "Network case feed with AI-assisted pattern matching and specialist intelligence for complex presentations.",
     route: "/feed",
     color: G.teal,
     testId: "card-tool-feed",
@@ -71,8 +72,8 @@ const TOOLS = [
     ),
   },
   {
-    title: "Outbreak Intelligence",
-    desc: "Real-time surveillance of emerging disease clusters worldwide, with severity scoring, case cross-referencing, and early warning intelligence.",
+    title: "Disease & Signal Intelligence",
+    desc: "Review provenance-labeled archive patterns now; verified surveillance signals, baselines, and investigation workflows arrive through the Command roadmap.",
     route: "/outbreaks",
     color: "#C0392B",
     testId: "card-tool-outbreaks",
@@ -101,18 +102,18 @@ export default function HomePage() {
   const { data: stats } = useQuery<AggStats>({ queryKey: ["/api/stats/aggregate"] });
   const { data: accuracy } = useQuery<{ hits: number; total: number; rate: number }>({ queryKey: ["/api/stats/accuracy"], refetchInterval: 60000, staleTime: 30000 });
   const { data: ingestion } = useQuery<IngestionStatus>({ queryKey: ["/api/stats/ingestion"] });
-  const { data: outbreaks } = useQuery<OutbreakCluster[]>({ queryKey: ["/api/outbreaks"] });
+  const { data: signals } = useQuery<SignalRecord[]>({ queryKey: ["/api/signals"] });
   const { status: sseStatus } = useSSE();
 
-  const activeOutbreaks = outbreaks?.length ?? 0;
+  const signalCount = signals?.length ?? 0;
 
   const activityItems = [];
   if (stats) {
     activityItems.push({ label: `${stats.totalCases.toLocaleString()} cases indexed across ${stats.countries} countries`, color: G.teal });
     activityItems.push({ label: `${stats.resolved} cases resolved, ${stats.open} open investigations`, color: G.green });
   }
-  if (activeOutbreaks > 0) {
-    activityItems.push({ label: `${activeOutbreaks} active outbreak cluster${activeOutbreaks > 1 ? "s" : ""} under surveillance`, color: "#C0392B" });
+  if (signalCount > 0) {
+    activityItems.push({ label: `${signalCount} archive-derived signal record${signalCount > 1 ? "s" : ""} available for review; not verified outbreaks`, color: G.blue });
   }
 
   return (
@@ -180,7 +181,7 @@ export default function HomePage() {
             {[
               { val: stats.totalCases.toLocaleString(), label: "CASES", color: G.teal },
               { val: String(stats.countries), label: "COUNTRIES", color: G.blue },
-              { val: String(activeOutbreaks), label: "OUTBREAKS", color: "#C0392B" },
+              { val: String(signalCount), label: "SIGNALS", color: G.blue },
               { val: String(stats.specialties), label: "SPECIALISTS", color: G.gold },
             ].map((s, i) => (
               <div key={i} data-testid={`stat-${s.label.toLowerCase()}`} style={{

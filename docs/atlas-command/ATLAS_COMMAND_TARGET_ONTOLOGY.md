@@ -1,0 +1,770 @@
+# Atlas Command Target Ontology
+
+**Baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
+**Status:** Normative logical model; physical schemas may evolve without weakening these invariants.
+
+## 1. Purpose
+
+Atlas Command needs a shared clinical and operational language that can represent:
+
+- a patient over time;
+- multiple encounters and source systems;
+- raw, normalized, inferred, disputed, corrected, and confirmed clinical information;
+- disease and symptom hierarchies;
+- population signals and clusters;
+- investigations, evidence, decisions, actions, and outcomes;
+- clinician identity and evidence-backed expertise;
+- organizations, facilities, locations, consent, access, and connector state;
+- knowledge, studies, guidelines, and governed model output.
+
+The ontology must support patient care review, population intelligence, mystery-case collaboration, operational command, research, and federation without collapsing their permissions or certainty states.
+
+## 2. Core invariants
+
+1. **Original values are immutable.** Normalization creates a linked representation; it never overwrites source wording.
+2. **Unknown stays unknown.** Null/missingness has an explicit reason and must not be replaced by an estimate.
+3. **Assertion is not fact.** Suspected, inferred, confirmed, excluded, and entered-in-error statements remain distinct.
+4. **Source and derivation are visible.** Every imported or derived assertion links to provenance.
+5. **Tenant and environment are mandatory.** No canonical row/event exists without both.
+6. **Corrections supersede.** The original is retained; corrections/retractions are new events/assertions.
+7. **Authorization is contextual.** Access depends on actor, organization, purpose, consent, object, relationship, location, and time.
+8. **Events are append-only.** Projections may be rebuilt from a versioned event history.
+9. **Clinical and population scope are distinct.** Aggregation never silently grants access to members.
+10. **Model output is typed as model output.** It cannot populate confirmed clinical fields directly.
+11. **Identifiers are opaque.** No PHI is encoded in IDs, URLs, logs, topics, or cache keys.
+12. **Time and geography preserve precision.** Approximate values are not presented as exact.
+
+## 3. Common context envelope
+
+Every first-class object and event includes or inherits:
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable opaque identifier |
+| `tenant_id` | Owning/processing tenant |
+| `data_environment` | `demo`, `synthetic_validation`, `development`, `staging`, or `production` |
+| `schema_version` | Object/event schema version |
+| `created_at` / `updated_at` | System lifecycle times; events are not updated |
+| `created_by_actor_id` | Human/service/system actor |
+| `source_id` | Immediate DataSource or derived-source record |
+| `provenance_id` | Field/assertion derivation and lineage |
+| `verification_status` | Trust/review state |
+| `data_quality_status` | Completeness/quality state |
+| `sensitivity` | Data classification |
+| `policy_tags` | Purpose/use/export/training restrictions |
+| `correlation_id` | Cross-object/request/workflow correlation |
+
+Objects with patient/population data also include access scope references and retention policy.
+
+## 4. Controlled vocabularies
+
+### 4.1 Data environment
+
+- `demo`
+- `synthetic_validation`
+- `development`
+- `staging`
+- `production`
+
+### 4.2 Verification status
+
+- `unverified`
+- `source_attested`
+- `system_validated`
+- `clinician_reviewed`
+- `clinician_confirmed`
+- `laboratory_confirmed`
+- `pathology_confirmed`
+- `genetically_confirmed`
+- `public_health_verified`
+- `disputed`
+- `retracted`
+- `entered_in_error`
+
+### 4.3 Data-quality status
+
+- `complete`
+- `incomplete`
+- `stale`
+- `conflicting`
+- `unverified`
+- `provider_confirmed`
+- `imported`
+- `inferred`
+- `unavailable`
+- `pending`
+- `not_assessed`
+- `unable_to_obtain`
+- `declined`
+- `not_applicable`
+- `normal`
+- `unknown`
+
+These values describe state, not a scalar score. Optional scored quality includes dimension scores, method, version, and explanation.
+
+### 4.4 Assertion state
+
+- `suspected`
+- `working`
+- `possible`
+- `probable`
+- `clinician_confirmed`
+- `laboratory_confirmed`
+- `pathology_confirmed`
+- `genetically_confirmed`
+- `historical`
+- `resolved`
+- `excluded`
+- `entered_in_error`
+
+### 4.5 Assertion authorship
+
+- `source_import`
+- `patient_reported`
+- `caregiver_reported`
+- `clinician_authored`
+- `laboratory_authored`
+- `device_observed`
+- `rule_derived`
+- `model_inferred`
+- `public_health_authored`
+
+### 4.6 Missingness reason
+
+- `not_collected`
+- `not_available_from_source`
+- `not_applicable`
+- `unknown`
+- `withheld`
+- `declined`
+- `unable_to_obtain`
+- `redacted`
+- `suppressed_for_privacy`
+- `pending`
+- `source_error`
+
+### 4.7 Geographic precision
+
+- `exact_authorized_point`
+- `facility`
+- `address`
+- `postal_code`
+- `city`
+- `county`
+- `health_district`
+- `state_province`
+- `country`
+- `region`
+- `custom_polygon`
+- `unknown`
+- `obfuscated`
+
+### 4.8 Temporal precision
+
+- `instant`
+- `minute`
+- `hour`
+- `day`
+- `month`
+- `year`
+- `range`
+- `relative_only`
+- `estimated`
+- `unknown`
+
+## 5. Identity, organization, and policy objects
+
+| Object | Key fields | Important relationships |
+|---|---|---|
+| `User` | identity-provider subject, status, assurance level | member of Organization; linked to Clinician when applicable |
+| `Actor` | human/service/system type, trusted role, authentication context | performs Event/Action/Decision; receives authorization |
+| `Organization` | legal/display name, type, jurisdiction, parent | owns Facilities, Connectors, policies, tenant memberships |
+| `Tenant` | organization/network boundary, environment settings | owns data, policies, keys, subscriptions |
+| `Membership` | user, tenant, roles, scopes, effective period | grants candidate permissions; does not bypass policy |
+| `Role` | clinician, specialist, public health, command, researcher, patient, admin, connector | evaluated with attributes/purpose |
+| `Policy` | versioned RBAC/ABAC rules, effect, conditions | evaluated for reads/actions/exports/model use |
+| `PurposeOfUse` | treatment, operations, public health, research, payment, patient access, etc. | required in access context |
+| `ConsentDirective` | subject/scope/status/effective period/directives | permits/denies uses and disclosures |
+| `DataUseGrant` | dataset/object scope, recipient, purpose, license, expiry | controls federation/export/training |
+| `BreakGlassAccess` | requester, justification, scope, expiry, reviewers | produces audit/notification/review |
+| `Credential` | clinician license, certification, board status, issuer, verification | supports identity and expertise claims |
+
+## 6. Clinical objects
+
+| Object | Key fields | Important relationships |
+|---|---|---|
+| `Patient` | tenant-local identity, demographics, identity-confidence, linkage state | has Encounters, ConsentDirectives, baselines, cohorts |
+| `PatientIdentityLink` | source identifier token/hash, match method/confidence, reviewer | links source records without exporting raw identifiers |
+| `Encounter` | type, status, class, start/end, facility, service line, source | belongs to Patient; contains clinical events |
+| `EpisodeOfCare` | condition/problem scope, start/end/status | groups Encounters |
+| `Observation` | code, original/canonical value, units, interpretation, method, status, times | occurs during Encounter; supports/contradicts assertions |
+| `SymptomReport` | original wording, normalized phenotype, reporter, onset/course/severity | experienced by Patient; occurs in Encounter |
+| `ExaminationFinding` | original and normalized finding, body site, presence, method | supports/contradicts DiagnosisAssertion |
+| `LabResult` | analyte, value/range/unit, specimen, method, flags, status | subtype/projection of Observation |
+| `VitalSign` | measurement, value/unit, position/device/method | subtype/projection of Observation |
+| `Image` | modality, study/series identifiers, approved derivative, metadata | acquired in Encounter; reviewed by Contributor |
+| `Waveform` | type, duration/sample metadata, approved derivative | acquired from Device/Encounter |
+| `Document` | type, title, source, approved derivative, extraction state | yields observations/assertions/knowledge |
+| `MedicationStatement` | drug concept, status, dose/route/frequency, source | patient medication context |
+| `MedicationAdministration` | drug, dose/route/rate, start/stop, actor/device | occurs during Encounter; may produce Response |
+| `Procedure` | concept/code, status, time, performer, body site | occurs during Encounter |
+| `Intervention` | clinical/operational intervention, intent, status | linked to Recommendation/Action and Response |
+| `Exposure` | substance/vector/place/occupation/travel/contact, period, certainty | overlaps Patient/Cluster/Location |
+| `Device` | type/model/identifier class/capability/facility | supplies observations/events; may be adverse-event subject |
+| `RiskFactor` | concept, state, evidence, period | modifies patient/cohort context |
+| `FunctionalStatus` | domain/scale/value/method/time | longitudinal observation |
+| `CaregiverObservation` | reporter relationship, original wording, normalized finding | supports longitudinal review |
+| `Outcome` | type, certainty, evidence, time, state | confirms/refutes hypothesis; linked to actions/interventions |
+
+Identified source identifiers are held only in approved tenant identity services. Canonical object IDs remain opaque.
+
+## 7. Disease, phenotype, and terminology objects
+
+### 7.1 DiseaseConcept
+
+Required fields:
+
+| Field | Meaning |
+|---|---|
+| `id` | Atlas stable concept ID |
+| `preferred_name` | Display term |
+| `definition` | Reviewed definition/source |
+| `concept_status` | active, deprecated, retired, draft |
+| `organ_system` | One or more normalized domains |
+| `disease_family` | Clinical grouping |
+| `infectiousness` | infectious, noninfectious, mixed/unknown |
+| `course` | acute, chronic, episodic, progressive, mixed/unknown |
+| `typical_age_ranges` | Non-exclusive metadata with source |
+| `specialties` | Clinical specialty associations |
+| `display_metadata` | Filter ordering/icon/color only; never clinical truth |
+| `version` | Registry version |
+
+Relationships:
+
+- `parent_of` / `child_of`
+- `broader_than` / `narrower_than`
+- `related_to`
+- `has_typical_phenotype`
+- `differential_with`
+- `managed_by_specialty`
+
+### 7.2 TerminologyCode
+
+Fields:
+
+- system (`SNOMED_CT`, `ICD_10_CM`, `ICD_11`, `LOINC`, `RxNorm`, `UCUM`, `CPT`, `HCPCS`, `NEMSIS`, `Orphanet`, `OMIM`, `HPO`, local);
+- code;
+- display;
+- system/version/release;
+- effective period;
+- license/permitted use;
+- mapping relationship (`exact`, `narrower`, `broader`, `related`, `unmatched`);
+- mapping confidence, method, reviewer.
+
+Code systems are not interchangeable. A billing code does not automatically define a clinical concept.
+
+### 7.3 Synonym and abbreviation
+
+`ConceptTerm` stores:
+
+- term;
+- language/locale;
+- type (`synonym`, `abbreviation`, `misspelling`, `lay_term`, `legacy`, `local`);
+- context and ambiguity;
+- case sensitivity;
+- target concept;
+- source/version/reviewer.
+
+“MS” must not resolve without context when it could mean multiple concepts. The resolver returns candidates and ambiguity metadata.
+
+### 7.4 PhenotypeConcept
+
+Represents symptoms, signs, functional changes, syndromes, and patient wording. It has the same versioning/term/code mapping principles as DiseaseConcept and may map to HPO/SNOMED/local concepts.
+
+## 8. Diagnosis and hypothesis objects
+
+### 8.1 DiagnosisAssertion
+
+Fields:
+
+- patient and encounter/episode;
+- DiseaseConcept;
+- original source wording/code;
+- assertion state;
+- certainty and method;
+- author/asserter;
+- onset/abatement/effective times;
+- verification state;
+- provenance;
+- evidence links;
+- supersedes/retracts/entered-error relationship.
+
+A patient may have multiple concurrent assertions for the same disease from different sources/states. Projections must not flatten them without a documented authority policy.
+
+### 8.2 Hypothesis
+
+Used in investigations and diagnostic huddles:
+
+- concept or free-text hypothesis;
+- status (`proposed`, `active`, `deprioritized`, `supported`, `contradicted`, `confirmed`, `excluded`, `inconclusive`);
+- author;
+- current confidence and confidence history;
+- supporting, contradicting, and missing EvidenceClaims;
+- consensus/minority-signal state;
+- deciding outcome/evidence.
+
+### 8.3 EvidenceClaim
+
+Links an Observation, source, knowledge record, clinician contribution, or derived result to a hypothesis/assertion:
+
+- relationship (`supports`, `contradicts`, `does_not_fit`, `missing`, `neutral`);
+- strength/confidence;
+- rationale;
+- author/method;
+- validity/effective period;
+- provenance and review.
+
+## 9. Case and knowledge objects
+
+| Object | Purpose |
+|---|---|
+| `Case` | Governed diagnostic/problem-solving capsule linked to a Patient when authorized or de-identified case subject |
+| `CaseCapsule` | Versioned projection of story, timeline, positives, negatives, tests, considered/excluded diagnoses, treatment response, exposure/family context, unresolved question |
+| `KnowledgeRecord` | Literature/guideline/teaching metadata with content/review/use state |
+| `MetadataOnlyRecord` | Bibliographic record excluded from patient matching and clinical learning |
+| `Study` | Research publication/protocol/results metadata |
+| `Guideline` | Versioned recommendation source, jurisdiction, population, status |
+| `TeachingRecord` | Outcome-confirmed case approved for education |
+| `SimilarityMatch` | Query target, candidate, method/version, component scores, permitted explanation |
+
+SimilarityMatch is a derived result with an expiry/as-of time; it is not a permanent clinical truth.
+
+## 10. Signal and cluster objects
+
+### 10.1 Signal
+
+Signal types:
+
+- `symptom_anomaly`
+- `disease_incidence_change`
+- `chronic_disease_burden`
+- `patient_deterioration`
+- `treatment_failure`
+- `adverse_drug_event`
+- `adverse_device_event`
+- `environmental_exposure`
+- `healthcare_associated_event`
+- `capacity_resource_pressure`
+- `confirmed_infectious_outbreak`
+
+Required fields:
+
+- type and lifecycle state;
+- subject scope (patient/cohort/population/facility/region);
+- observed metric/value and availability;
+- expected baseline/value and availability;
+- difference/relative change, when valid;
+- time window;
+- geography and precision;
+- affected facilities;
+- independent sources and source-dependence assessment;
+- earliest/latest observation;
+- growth/severity indicators;
+- confounders;
+- method/model/rule and version;
+- confidence/calibration;
+- data-quality/limitations;
+- reviewer/owner;
+- linked investigation;
+- transition history.
+
+### 10.2 Cluster
+
+A Cluster groups members based on a declared method. It is not automatically an outbreak.
+
+Fields:
+
+- cluster type;
+- member references or protected cohort reference;
+- member count and suppression state;
+- grouping dimensions;
+- spatial/temporal boundary;
+- method/version;
+- similarity/distance metrics;
+- independent-source assessment;
+- lifecycle;
+- split/merge lineage;
+- reviewer.
+
+Patient membership is never returned to an aggregate-only user.
+
+### 10.3 Baseline
+
+Fields:
+
+- subject scope;
+- metric/concept;
+- population definition;
+- geography/facility;
+- temporal granularity/season;
+- source set;
+- estimation method/version;
+- training/reference period;
+- expected value/distribution;
+- minimum data/quality;
+- exclusions/confounders;
+- effective/expiry time.
+
+## 11. Investigation, collaboration, action, and notification objects
+
+| Object | Key fields/behavior |
+|---|---|
+| `Investigation` | type, title, scope, state, owner, priority, detection summary, permissions, outcome |
+| `InvestigationLink` | typed link to patient/case/signal/cluster/facility/exposure/knowledge/investigation |
+| `Contribution` | structured type, content, author, scope, hypothesis/evidence link, review state |
+| `Huddle` | participants, independent phase, reveal phase, synthesis, disagreement, times |
+| `Task` | assignee, requester, target, due/status, completion evidence |
+| `Decision` | options, evidence, actor(s), reason, decision time, supersession |
+| `Recommendation` | author/model/rule, target, rationale, evidence, limitations, review status |
+| `Action` | authorized actor, reason, target, due/status, execution result, external-effect state |
+| `Communication` | channel, sender/recipients, purpose, secure content reference, delivery/receipt |
+| `Subscription` | versioned filter query/target, cadence, thresholds, quiet hours, escalation |
+| `Notification` | triggering event/query, recipient reason, delivery status, dedup/escalation |
+| `AfterActionReview` | outcome, timeline, what worked/failed, follow-ups, approved learning use |
+
+External side effects use an outbox transaction and explicit states:
+
+`draft → previewed → approved → queued → sent → acknowledged`
+
+Failure states preserve idempotency/retry evidence and never imply delivery.
+
+## 12. Clinician expertise objects
+
+### 12.1 Clinician
+
+Fields:
+
+- linked User/Actor where applicable;
+- verified identity state;
+- credentials/licenses and jurisdictions;
+- specialty/subspecialty;
+- organizations/facilities/care settings;
+- languages and geographic expertise;
+- consultation preferences/availability;
+- conflicts of interest;
+- response-time history;
+- profile visibility and effective period.
+
+### 12.2 ExpertiseEvidence
+
+Evidence types:
+
+- confirmed treatment history;
+- outcome-validated contribution;
+- verified diagnostic pivot;
+- institutional role;
+- publication;
+- peer endorsement;
+- board certification;
+- case-review performance;
+- recent experience;
+- procedure history.
+
+Fields:
+
+- concept/domain;
+- type;
+- weight policy/version;
+- source/provenance;
+- verification;
+- recency/effective period;
+- outcome link;
+- allowed visibility;
+- dispute/correction state.
+
+### 12.3 ClinicianMatch
+
+Derived fields:
+
+- target case/investigation/concept;
+- candidate clinician;
+- method/version;
+- evidence components;
+- care-setting/geographic/language/availability fit;
+- conflict/permission checks;
+- explanation;
+- score/calibration;
+- expiry.
+
+Popularity and post volume are excluded from clinical-usefulness scoring.
+
+## 13. Location, facility, capacity, and geospatial objects
+
+| Object | Key fields |
+|---|---|
+| `Location` | PostGIS geometry/geography, precision, source, validation, obfuscation |
+| `AdministrativeArea` | country/state/county/city/district boundaries, version |
+| `CustomRegion` | tenant-defined polygon, owner, purpose, review |
+| `Facility` | organization, type, address/location, capabilities, service area |
+| `FacilityCapability` | specialty/lab/imaging/medication/service availability, source, verified time |
+| `CapacityObservation` | ED/ICU/bed/transfer/resource metric, window, source, quality |
+| `PatientFlowEvent` | origin/destination/service/time/status, authorized aggregation |
+| `MapCell` | server-generated aggregate, boundary/resolution/count/suppression/noise metadata |
+
+Coordinates inferred from a country centroid must be represented as country-level geometry/precision, never as a patient/event point.
+
+## 14. Source and connector objects
+
+### 14.1 DataSource
+
+- source organization/system;
+- source type;
+- canonical URI/instance;
+- license and permitted uses;
+- jurisdiction/coverage;
+- authority/reliability metadata;
+- data owner/steward;
+- retention and update policy.
+
+### 14.2 ConnectorDefinition
+
+- connector type and version;
+- capability manifest;
+- supported auth methods;
+- source/terminology mappings;
+- contract/test-kit version;
+- supported synchronization/write-back semantics.
+
+### 14.3 ConnectorInstance
+
+- tenant/organization;
+- ConnectorDefinition version;
+- configured/authenticated state;
+- service identity;
+- scopes/capabilities;
+- last attempted/successful sync;
+- records imported/rejected;
+- lag/checkpoint;
+- error/degraded/paused/revoked state;
+- license/permitted uses;
+- coverage/data quality;
+- key/version/revocation metadata.
+
+### 14.4 IngestionBatch
+
+- connector/source/checkpoint;
+- requested/received/accepted/rejected counts;
+- environment;
+- start/end;
+- mapping/terminology versions;
+- errors/quarantine references;
+- idempotency key;
+- resulting event IDs.
+
+## 15. Provenance and transformation
+
+`ProvenanceRecord` includes:
+
+- source object/version/hash;
+- source actor/system;
+- acquisition method/time;
+- transformations in order;
+- software/model/rule versions;
+- de-identification/redaction summary;
+- human reviewers/approvals;
+- verification and data-quality result;
+- license/consent/purpose policy decision;
+- derived target objects/events.
+
+For uploads, a `QuarantineArtifact` is a restricted transient object with:
+
+- cryptographic hash;
+- detected type/signature;
+- malware scan result;
+- extraction result;
+- PHI findings;
+- redaction plan/preview;
+- reviewer decision;
+- derivative reference;
+- deletion due time/result.
+
+QuarantineArtifact is never queryable through ordinary clinical/search APIs.
+
+## 16. Event model
+
+### 16.1 Event envelope
+
+Every event contains:
+
+| Field | Requirement |
+|---|---|
+| `event_id` | Globally unique opaque ID |
+| `event_type` | Versioned domain event name |
+| `schema_version` | Payload schema version |
+| `tenant_id` / `data_environment` | Mandatory hard scope |
+| `aggregate_type` / `aggregate_id` | Target entity stream |
+| `patient_scope_id` / `population_scope_id` | As applicable; never both by accident |
+| `encounter_id` | As applicable |
+| `actor_id` / `trusted_role` | Who/what caused it |
+| `source_id` | Originating system/data source |
+| `occurred_at` | Clinical/business occurrence time |
+| `recorded_at` | Source record time |
+| `imported_at` | Atlas ingest time |
+| `effective_period` | As applicable |
+| `location_id` | With precision/policy |
+| `provenance_id` | Mandatory for imported/derived events |
+| `verification_status` | Event assertion state |
+| `confidence` | Optional; method required when present |
+| `correlation_id` / `causation_id` | Workflow lineage |
+| `idempotency_key` | Required for external ingest/action |
+| `supersedes_event_id` | Correction/retraction lineage |
+| `payload` | Validated type-specific content |
+
+### 16.2 Initial event types
+
+- `patient.created`
+- `patient.identity_linked`
+- `patient.identity_corrected`
+- `encounter.opened`
+- `encounter.closed`
+- `observation.recorded`
+- `observation.corrected`
+- `symptom.reported`
+- `diagnosis.proposed`
+- `diagnosis.confirmed`
+- `diagnosis.excluded`
+- `diagnosis.entered_in_error`
+- `medication.started`
+- `medication.administered`
+- `procedure.performed`
+- `test.resulted`
+- `exposure.recorded`
+- `patient_risk.changed`
+- `case.created`
+- `case.capsule_revised`
+- `case.contribution_added`
+- `case.outcome_confirmed`
+- `signal.detected`
+- `signal.reviewed`
+- `signal.transitioned`
+- `cluster.created`
+- `cluster.merged`
+- `cluster.split`
+- `investigation.opened`
+- `investigation.link_added`
+- `hypothesis.proposed`
+- `evidence.claimed`
+- `task.assigned`
+- `decision.recorded`
+- `action.requested`
+- `action.approved`
+- `action.completed`
+- `outcome.confirmed`
+- `consent.changed`
+- `connector.sync_completed`
+- `connector.health_changed`
+- `notification.delivered`
+- `correction.entered`
+
+### 16.3 Projection rules
+
+- Projectors are deterministic, versioned, idempotent, and tenant/environment scoped.
+- Projection checkpoints include event ID/sequence and projector version.
+- Rebuilds run into a parallel projection and compare before swap.
+- A projection failure does not mutate the event store.
+- Read-model caches include tenant, environment, policy-relevant scope, query version, and as-of time.
+
+## 17. Physical data architecture
+
+### 17.1 PostgreSQL
+
+Use relational tables for identity, policy, canonical objects, state machines, references, and integrity constraints.
+
+### 17.2 PostGIS
+
+Use geometry/geography and spatial indexes for locations, regions, facilities, clusters, custom polygons, aggregation, and tiles.
+
+### 17.3 pgvector
+
+Use vectors only for governed retrieval/relationship suggestions. Vector rows require:
+
+- tenant/environment;
+- source/object/version;
+- embedding model/version;
+- input policy classification;
+- created/expiry time;
+- permitted uses.
+
+Vector search must apply authorization and environment constraints before candidate disclosure. Approximate-nearest-neighbor search is not an authorization boundary.
+
+### 17.4 JSONB
+
+JSONB is appropriate for versioned event payloads and source-specific extensions, not as a substitute for core relationships, policy scopes, or queryable clinical state.
+
+### 17.5 Row-level security
+
+Use PostgreSQL row-level security or an equivalent proven enforcement layer for tenant isolation. Application checks remain defense in depth. Background jobs use scoped service identities rather than a global bypass.
+
+## 18. Query/read projections
+
+Required projections:
+
+- `patient_current_state`
+- `patient_timeline`
+- `encounter_summary`
+- `case_capsule`
+- `case_search`
+- `disease_assertion_current`
+- `signal_detail`
+- `signal_queue`
+- `investigation_workspace`
+- `action_queue`
+- `clinician_expertise`
+- `clinician_match`
+- `facility_capacity`
+- `map_aggregate`
+- `connector_health`
+- `subscription_delivery`
+- `outcome_learning`
+- `legacy_case`
+- `legacy_alert`
+
+Each projection documents source events, update latency, authorization scope, reconciliation, and rebuild procedure.
+
+## 19. Compatibility mapping from the baseline
+
+| Baseline structure | Canonical target | Migration rule |
+|---|---|---|
+| `cases` | Case + optional Patient/Encounter + assertions/knowledge | Preserve row ID as external legacy ID; create canonical IDs and mapping |
+| `cases.symptoms` | SymptomReport/CaseCapsule original text | Preserve verbatim; normalization is additive |
+| `cases.tags` | ConceptTerm/DiseaseConcept/PhenotypeConcept mappings | Do not treat tags as confirmed diagnoses |
+| `cases.dx` | DiagnosisAssertion | State inferred only from explicit legacy fields/review; otherwise unknown/working |
+| `cases.ontology` | DiseaseConcept mappings + assertion metadata | Preserve original JSON snapshot and enrichment version |
+| `cases.timeline` | Domain events/CaseCapsule timeline | Backfill only supported events; ambiguous entries remain legacy timeline items |
+| `trajectory_steps` | Canonical events/Trajectory projection | Preserve relative time and Copilot no-PHI contract |
+| `alerts` | Signal/Notification compatibility projection | Do not upgrade to verified Signal without source evidence |
+| `specialists` | Clinician + legacy reputation projection | Points/tier are legacy display data, not verified ExpertiseEvidence |
+| `case_studies` | TeachingRecord/KnowledgeRecord | Add permission/license/review state |
+| `similarity_index` | SimilarityMatch/read projection | Add method/model/tenant/environment/as-of metadata |
+| `trending_vectors` | Derived aggregate projection | Recompute from authorized canonical queries; label method/window |
+| denial engine input/output | Recommendation/Assessment domain extension | Preserve pure engine; add policy/data/version/outcome governance |
+
+Backfill must not manufacture patients, encounters, exact times, coordinates, confirmation, or provenance that the legacy record does not contain.
+
+## 20. Minimum ontology acceptance tests
+
+1. A suspected MS assertion, confirmed MS assertion, and excluded MS assertion remain separately queryable.
+2. “Heart attack,” “acute MI,” “myocardial infarction,” NSTEMI, and STEMI resolve without collapsing clinically distinct subtypes.
+3. Original symptom wording survives normalization and correction.
+4. Two tenants can use the same source identifier without cross-linking.
+5. Demo and production objects cannot join, search, export, subscribe, or embed together.
+6. Aggregate access does not disclose patient membership.
+7. A corrected lab result preserves and supersedes the original.
+8. Replaying the same idempotent ingest batch creates no duplicate clinical events.
+9. Rebuilding projections from events produces the same current state.
+10. A model-inferred diagnosis cannot satisfy a confirmed-diagnosis filter.
+11. A country-level location cannot render as an exact point.
+12. A metadata-only article cannot enter patient-level similarity retrieval.
+13. Consent revocation changes access/export/training eligibility without deleting required audit history.
+14. A connector shown as healthy has a recent successful health/sync record.
+15. The legacy Case API returns equivalent supported content from canonical projections during migration.

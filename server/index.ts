@@ -9,6 +9,11 @@ import { createServer } from "http";
 import { runStartupMigrations } from "./db";
 import { computeCaseEmbeddings, getEmbeddingStatus } from "./embeddings";
 import type { Case, CaseStudy } from "@shared/schema";
+import { assertSecurityConfiguration } from "./security/auth";
+import { assertUploadSecurityConfiguration } from "./uploads/malware";
+import { hasSufficientClinicalContent } from "./safety/truth";
+import { startEventOutboxWorker } from "./events/outbox";
+import { startCommandProjectorWorker } from "./command/projector";
 
 const app = express();
 app.use(compression());
@@ -154,6 +159,14 @@ const QUERY_COOLDOWN_MS = 60 * 60 * 1000;
 
 async function extractAndImportArticle(article: any, specialty: string): Promise<string | null> {
   try {
+    if (!hasSufficientClinicalContent(article?.abstract)) {
+      console.log("[auto-ingest] Skipped metadata-only literature record", {
+        source: article?.source || "unknown",
+        sourceId: article?.pmid || article?.doi || "unidentified",
+        reason: "insufficient_clinical_content",
+      });
+      return null;
+    }
     const caseId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
     const existing = await storage.getCase(caseId);
     if (existing) return null;
@@ -164,7 +177,7 @@ ARTICLE:
 Title: ${article.title}
 Authors: ${article.authors || "Unknown"}
 Journal: ${article.journal || "Unknown"} (${article.pubDate || "Unknown"})
-Abstract: ${article.abstract || "(abstract not available -- infer from title)"}
+Abstract: ${article.abstract}
 
 TARGET SPECIALTY: ${specialty}
 
@@ -555,8 +568,14 @@ async function runWHOIngestion() {
 }
 
 (async () => {
+  assertSecurityConfiguration();
+  assertUploadSecurityConfiguration();
   await runStartupMigrations();
   await initSSEListener().catch(err => console.error("[sse] LISTEN init failed:", err.message));
+  const stopOutboxWorker = startEventOutboxWorker();
+  httpServer.once("close", stopOutboxWorker);
+  const stopCommandProjector = startCommandProjectorWorker();
+  httpServer.once("close", stopCommandProjector);
   await storage.seed();
   await registerRoutes(httpServer, app);
 

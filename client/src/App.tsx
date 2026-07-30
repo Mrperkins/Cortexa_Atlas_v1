@@ -20,6 +20,7 @@ import Profile from "@/pages/profile";
 import CaseSourcer from "@/pages/case-sourcer";
 import DDxPage from "@/pages/ddx";
 import NotFound from "@/pages/not-found";
+import { DataEnvironmentBanner } from "@/components/data-environment-banner";
 
 function BottomNav() {
   const [location, navigate] = useLocation();
@@ -222,6 +223,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <DataEnvironmentBanner />
         <Toaster />
         {isSourcer ? (
           <Switch>

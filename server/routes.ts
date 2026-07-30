@@ -1,10 +1,16 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
-import { sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema, profileUpdateSchema } from "@shared/schema";
+import { securityAuditEventsTable } from "@shared/schema";
 import type { Case, CaseStudy, CaseOntology } from "@shared/schema";
+import {
+  ATLAS_PERMISSIONS,
+  PURPOSES_OF_USE,
+  type PurposeOfUse,
+} from "@shared/security";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateCaseAlerts } from "./matching";
 import { reviewEncounter } from "./denial/engine";
@@ -34,15 +40,41 @@ function coerceDenialInput(body: any): DenialEncounterInput {
       typeof b.allergyStatusDocumented === "boolean" ? b.allergyStatusDocumented : undefined,
   };
 }
-import { sseClients, broadcastEvent } from "./sse";
+import { broadcastEvent, registerSseClient, removeSseClient } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
 import { embedText, getEmbeddingStatus, computeCaseEmbeddings } from "./embeddings";
 import { isCommercialUseOk } from "./seed/license";
 import multer from "multer";
-import path from "path";
-import fs from "fs";
 import crypto from "crypto";
+import {
+  buildMetadataOnlyLiteratureRecord,
+  getRuntimeInfo,
+  hasSufficientClinicalContent,
+} from "./safety/truth";
+import {
+  atlasRateLimit,
+  atlasSecurityContext,
+  getAtlasContext,
+  requireAtlasPermission,
+} from "./security/auth";
+import {
+  listBreakGlassUses,
+  recordConsentDirective,
+  reviewBreakGlassUse,
+  revokeCredential,
+} from "./security/governance";
+import {
+  getArtifactFile,
+  getArtifactMetadata,
+  getQuarantineArtifact,
+  publishArtifact,
+  quarantineUpload,
+  replaceReviewDerivative,
+  reviewArtifact,
+  startQuarantineRetentionWorker,
+} from "./uploads/quarantine";
+import { registerCommandRoutes } from "./command/routes";
 
 export async function searchPubMed(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
@@ -350,20 +382,8 @@ Rules: re-rank by updated confidence. Remove eliminated diagnoses. Add new ones 
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-const uploadsDir = path.join(process.cwd(), "uploads");
-if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
-
-const uploadStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadsDir),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    const id = crypto.randomBytes(12).toString("hex");
-    cb(null, `${id}${ext}`);
-  },
-});
-
 const upload = multer({
-  storage: uploadStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 25 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowed = [
@@ -381,62 +401,478 @@ const upload = multer({
   },
 });
 
-// Optional read auth: when ATLAS_REQUIRE_AUTH=true, gate read/outcome/ddx endpoints on
-// the federation key. Defaults OFF so existing callers keep working with no change.
-function requireReadAuth(req: any, res: any, next: any) {
-  if (process.env.ATLAS_REQUIRE_AUTH !== "true") return next();
-  const key = req.headers["x-cortexa-network-key"];
-  if (!process.env.FEDERATION_API_KEY || key !== process.env.FEDERATION_API_KEY) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
-  next();
+const clinicalPurposes = ["treatment", "healthcare_operations"] as const;
+function routeParam(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? value[0] || "" : value || "";
 }
+const requireCaseRead = requireAtlasPermission("case:read", {
+  allowedPurposes: [...clinicalPurposes],
+  resourceType: "case",
+  resourceId: req => routeParam(req.params.id) || null,
+});
+const requireCaseWrite = requireAtlasPermission("case:write", {
+  allowedPurposes: [...clinicalPurposes],
+  resourceType: "case",
+  resourceId: req => routeParam(req.params.id) || null,
+});
+const requireAtlasRead = requireAtlasPermission("atlas:read", {
+  allowedPurposes: [
+    "treatment",
+    "healthcare_operations",
+    "public_health",
+    "research",
+    "patient_access",
+    "system_operations",
+  ],
+  resourceType: "atlas",
+});
+const requireSignalRead = requireAtlasPermission("signal:read", {
+  allowedPurposes: ["treatment", "healthcare_operations", "public_health", "research"],
+  resourceType: "signal",
+  resourceId: req => routeParam(req.params.id) || null,
+});
+const requireSignalReview = requireAtlasPermission("signal:review", {
+  allowedPurposes: ["treatment", "healthcare_operations", "public_health"],
+  resourceType: "signal",
+  resourceId: req => routeParam(req.params.id) || null,
+});
+const requireAdministration = requireAtlasPermission("administration:manage", {
+  allowedPurposes: ["healthcare_operations", "system_operations"],
+  resourceType: "administration",
+});
 
 export async function registerRoutes(server: Server, app: Express): Promise<void> {
-  app.post("/api/uploads", upload.array("files", 20), (req, res) => {
+  app.get("/api/runtime-info", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json(getRuntimeInfo());
+  });
+
+  app.use("/api", atlasSecurityContext, atlasRateLimit());
+  registerCommandRoutes(app);
+
+  app.get("/api/security/session", (req, res) => {
+    const context = getAtlasContext(req);
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      requestId: context.requestId,
+      dataEnvironment: context.dataEnvironment,
+      authMode: context.authMode,
+      principal: {
+        actorId: context.principal.actorId,
+        actorType: context.principal.actorType,
+        tenantId: context.principal.tenantId,
+        organizationId: context.principal.organizationId,
+        roles: context.principal.roles,
+        purposeOfUse: context.principal.purposeOfUse,
+        expiresAt: context.principal.expiresAt,
+        synthetic: context.principal.synthetic,
+      },
+    });
+  });
+
+  app.post(
+    "/api/administration/credential-revocations",
+    requireAdministration,
+    async (req, res) => {
+      try {
+        const tokenId =
+          typeof req.body?.tokenId === "string" ? req.body.tokenId.trim() : null;
+        const principalId =
+          typeof req.body?.principalId === "string"
+            ? req.body.principalId.trim()
+            : null;
+        const reason =
+          typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
+        const expiresAt =
+          typeof req.body?.expiresAt === "string"
+            ? new Date(req.body.expiresAt)
+            : null;
+        if (expiresAt && !Number.isFinite(expiresAt.getTime())) {
+          return res.status(400).json({ message: "expiresAt must be an ISO date" });
+        }
+        const result = await revokeCredential(getAtlasContext(req), {
+          tokenId,
+          principalId,
+          reason,
+          expiresAt,
+        });
+        res.status(result.replayed ? 200 : 201).json(result);
+      } catch (error) {
+        res.status(422).json({
+          message: "Credential revocation rejected",
+          code:
+            error instanceof Error
+              ? error.message
+              : "credential_revocation_rejected",
+        });
+      }
+    },
+  );
+
+  app.post(
+    "/api/administration/consent-directives",
+    requireAdministration,
+    async (req, res) => {
+      try {
+        const allowedStatuses = new Set([
+          "active",
+          "denied",
+          "withdrawn",
+          "expired",
+        ]);
+        if (!allowedStatuses.has(req.body?.status)) {
+          return res.status(400).json({ message: "Invalid consent status" });
+        }
+        const rawPurposes = Array.isArray(req.body?.purposes)
+          ? req.body.purposes
+          : [];
+        if (
+          rawPurposes.some(
+            (purpose: unknown) =>
+              typeof purpose !== "string" ||
+              !PURPOSES_OF_USE.includes(purpose as PurposeOfUse),
+          )
+        ) {
+          return res.status(400).json({ message: "Invalid consent purpose" });
+        }
+        const rawUses = Array.isArray(req.body?.permittedUses)
+          ? req.body.permittedUses
+          : [];
+        if (
+          rawUses.some(
+            (use: unknown) =>
+              typeof use !== "string" ||
+              (use !== "*" && !ATLAS_PERMISSIONS.includes(use as any)),
+          )
+        ) {
+          return res.status(400).json({ message: "Invalid permitted use" });
+        }
+        const validFrom =
+          typeof req.body?.validFrom === "string"
+            ? new Date(req.body.validFrom)
+            : new Date();
+        const validUntil =
+          typeof req.body?.validUntil === "string"
+            ? new Date(req.body.validUntil)
+            : null;
+        if (
+          !Number.isFinite(validFrom.getTime()) ||
+          (validUntil && !Number.isFinite(validUntil.getTime()))
+        ) {
+          return res.status(400).json({ message: "Invalid consent validity date" });
+        }
+        const result = await recordConsentDirective(getAtlasContext(req), {
+          subjectRef:
+            typeof req.body?.subjectRef === "string" ? req.body.subjectRef : "",
+          status: req.body.status,
+          purposes: rawPurposes as PurposeOfUse[],
+          permittedUses: rawUses as string[],
+          source: typeof req.body?.source === "string" ? req.body.source : "",
+          provenance:
+            req.body?.provenance &&
+            typeof req.body.provenance === "object" &&
+            !Array.isArray(req.body.provenance)
+              ? req.body.provenance
+              : {},
+          validFrom,
+          validUntil,
+        });
+        res.status(result.replayed ? 200 : 201).json(result);
+      } catch (error) {
+        res.status(422).json({
+          message: "Consent directive rejected",
+          code:
+            error instanceof Error
+              ? error.message
+              : "consent_directive_rejected",
+        });
+      }
+    },
+  );
+
+  app.get(
+    "/api/administration/break-glass",
+    requireAdministration,
+    async (req, res) => {
+      const requestedStatus =
+        typeof req.query.status === "string" ? req.query.status : null;
+      const status =
+        requestedStatus === "review_pending" ||
+        requestedStatus === "reviewed" ||
+        requestedStatus === "revoked"
+          ? requestedStatus
+          : null;
+      const records = await listBreakGlassUses(
+        getAtlasContext(req),
+        status,
+        Number(req.query.limit) || 50,
+      );
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ records });
+    },
+  );
+
+  app.post(
+    "/api/administration/break-glass/:id/review",
+    requireAdministration,
+    async (req, res) => {
+      try {
+        const reviewed = await reviewBreakGlassUse(
+          getAtlasContext(req),
+          routeParam(req.params.id),
+          typeof req.body?.outcome === "string" ? req.body.outcome : "",
+        );
+        if (!reviewed) {
+          return res.status(409).json({
+            message: "Break-glass use is not awaiting review",
+          });
+        }
+        res.json({ reviewed: true });
+      } catch (error) {
+        res.status(422).json({
+          message: "Break-glass review rejected",
+          code:
+            error instanceof Error
+              ? error.message
+              : "break_glass_review_rejected",
+        });
+      }
+    },
+  );
+
+  const requireUploadRead = requireAtlasPermission("upload:read", {
+    allowedPurposes: ["treatment", "healthcare_operations", "research"],
+    resourceType: "quarantine_artifact",
+    resourceId: req => routeParam(req.params.id),
+  });
+  const requireUploadReview = requireAtlasPermission("upload:review", {
+    allowedPurposes: ["treatment", "healthcare_operations"],
+    resourceType: "quarantine_artifact",
+    resourceId: req => routeParam(req.params.id),
+  });
+  const requireUploadPublish = requireAtlasPermission("upload:publish", {
+    allowedPurposes: ["treatment", "healthcare_operations"],
+    resourceType: "quarantine_artifact",
+    resourceId: req => routeParam(req.params.id),
+  });
+
+  app.post(
+    "/api/uploads",
+    requireAtlasPermission("upload:create", {
+      allowedPurposes: ["treatment", "healthcare_operations", "research"],
+      resourceType: "quarantine_artifact",
+    }),
+    atlasRateLimit({ limitPerMinute: 20, keySuffix: "upload-create" }),
+    upload.array("files", 20),
+    async (req, res) => {
     const files = req.files as Express.Multer.File[];
     if (!files || files.length === 0) {
       res.status(400).json({ message: "No files uploaded" });
       return;
     }
-    const result = files.map(f => ({
-      id: path.basename(f.filename, path.extname(f.filename)),
-      name: f.originalname,
-      size: f.size,
-      type: f.mimetype,
-      filename: f.filename,
-    }));
-    res.json({ files: result });
+      const context = getAtlasContext(req);
+      const accepted = [];
+      const rejected: Array<{ name: string; code: string }> = [];
+      for (const file of files) {
+        try {
+          accepted.push(await quarantineUpload(file, context));
+        } catch (error) {
+          rejected.push({
+            name: file.originalname,
+            code: error instanceof Error ? error.message : "upload_rejected",
+          });
+        }
+      }
+      const status = accepted.length > 0 ? 201 : 422;
+      res.status(status).json({
+        files: accepted,
+        rejected,
+        publicationRequiresHumanApproval: true,
+        originalDownloadAvailable: false,
+      });
+    },
+  );
+
+  app.get("/api/uploads/:id", requireUploadRead, async (req, res) => {
+    const context = getAtlasContext(req);
+    const artifactId = routeParam(req.params.id);
+    const row = await getQuarantineArtifact(artifactId, context);
+    if (!row) return res.status(404).json({ message: "Artifact not found" });
+    const privileged = context.principal.roles.some(role =>
+      role === "privacy_reviewer" || role === "administrator"
+    );
+    if (row.uploadedBy !== context.principal.actorId && !privileged) {
+      return res.status(403).json({ message: "Artifact access denied" });
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.json(await getArtifactMetadata(artifactId, context));
   });
 
-  app.get("/api/uploads/:filename", (req, res) => {
-    const filename = path.basename(req.params.filename);
-    const filePath = path.resolve(uploadsDir, filename);
-    if (!filePath.startsWith(path.resolve(uploadsDir))) {
-      res.status(403).json({ message: "Forbidden" });
-      return;
+  app.get("/api/uploads/:id/preview", requireUploadRead, async (req, res) => {
+    const context = getAtlasContext(req);
+    const artifactId = routeParam(req.params.id);
+    const row = await getQuarantineArtifact(artifactId, context);
+    if (!row) return res.status(404).json({ message: "Artifact not found" });
+    const privileged = context.principal.roles.some(role =>
+      role === "privacy_reviewer" || role === "administrator"
+    );
+    if (row.uploadedBy !== context.principal.actorId && !privileged) {
+      return res.status(403).json({ message: "Artifact access denied" });
     }
-    if (!fs.existsSync(filePath)) {
-      res.status(404).json({ message: "File not found" });
-      return;
-    }
-    res.sendFile(filePath);
+    const artifact = await getArtifactFile(artifactId, context, "preview");
+    if (!artifact) return res.status(404).json({ message: "Preview not available" });
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", artifact.mimeType);
+    res.setHeader("Content-Disposition", `inline; filename="${artifact.name}"`);
+    res.sendFile(artifact.filePath);
   });
 
-  app.get("/api/events", (req, res) => {
+  app.post(
+    "/api/uploads/:id/derivative",
+    requireUploadReview,
+    atlasRateLimit({ limitPerMinute: 20, keySuffix: "upload-derivative" }),
+    upload.single("file"),
+    async (req, res) => {
+      if (!req.file) return res.status(400).json({ message: "Derivative file required" });
+      try {
+        const artifact = await replaceReviewDerivative(
+          routeParam(req.params.id),
+          req.file,
+          getAtlasContext(req),
+        );
+        if (!artifact) return res.status(404).json({ message: "Artifact not found" });
+        res.json(artifact);
+      } catch (error) {
+        res.status(422).json({
+          message: "Derivative rejected",
+          code: error instanceof Error ? error.message : "derivative_rejected",
+        });
+      }
+    },
+  );
+
+  app.post("/api/uploads/:id/review", requireUploadReview, async (req, res) => {
+    try {
+      if (typeof req.body?.approved !== "boolean") {
+        return res.status(400).json({ message: "approved boolean is required" });
+      }
+      const artifact = await reviewArtifact(
+        routeParam(req.params.id),
+        {
+          approved: req.body.approved,
+          justification: typeof req.body.justification === "string"
+            ? req.body.justification
+            : "",
+        },
+        getAtlasContext(req),
+      );
+      if (!artifact) return res.status(409).json({ message: "Artifact is not reviewable" });
+      res.json(artifact);
+    } catch (error) {
+      res.status(422).json({
+        message: "Review decision rejected",
+        code: error instanceof Error ? error.message : "review_rejected",
+      });
+    }
+  });
+
+  app.post("/api/uploads/:id/publish", requireUploadPublish, async (req, res) => {
+    try {
+      const artifact = await publishArtifact(
+        routeParam(req.params.id),
+        getAtlasContext(req),
+      );
+      if (!artifact) {
+        return res.status(409).json({
+          message: "An approved derivative is required before publication",
+        });
+      }
+      res.json(artifact);
+    } catch (error) {
+      res.status(500).json({
+        message: "Publication failed",
+        code: error instanceof Error ? error.message : "publication_failed",
+      });
+    }
+  });
+
+  app.get("/api/uploads/:id/derivative", requireUploadRead, async (req, res) => {
+    const artifact = await getArtifactFile(
+      routeParam(req.params.id),
+      getAtlasContext(req),
+      "published",
+    );
+    if (!artifact) return res.status(404).json({ message: "Approved derivative not found" });
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Content-Type", artifact.mimeType);
+    res.setHeader("Content-Disposition", `inline; filename="${artifact.name}"`);
+    res.sendFile(artifact.filePath);
+  });
+
+  app.get(
+    "/api/audit",
+    requireAtlasPermission("audit:read", {
+      allowedPurposes: ["healthcare_operations", "system_operations"],
+      resourceType: "security_audit",
+    }),
+    async (req, res) => {
+      const context = getAtlasContext(req);
+      const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
+      const events = await db
+        .select()
+        .from(securityAuditEventsTable)
+        .where(
+          and(
+            eq(securityAuditEventsTable.tenantId, context.principal.tenantId),
+            eq(securityAuditEventsTable.dataEnvironment, context.dataEnvironment),
+          ),
+        )
+        .orderBy(desc(securityAuditEventsTable.occurredAt))
+        .limit(limit);
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ events });
+    },
+  );
+
+  const stopRetentionWorker = startQuarantineRetentionWorker();
+  server.once("close", stopRetentionWorker);
+
+  app.get(
+    "/api/events",
+    requireAtlasPermission("event:subscribe", {
+      allowedPurposes: [
+        "treatment",
+        "healthcare_operations",
+        "public_health",
+        "research",
+        "system_operations",
+      ],
+      resourceType: "event_stream",
+    }),
+    (req, res) => {
+    const context = getAtlasContext(req);
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
       "X-Accel-Buffering": "no",
     });
-    res.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
-    sseClients.add(res);
+    res.write(`data: ${JSON.stringify({
+      type: "connected",
+      requestId: context.requestId,
+      dataEnvironment: context.dataEnvironment,
+    })}\n\n`);
+    registerSseClient(res, {
+      tenantId: context.principal.tenantId,
+      dataEnvironment: context.dataEnvironment,
+      roles: context.principal.roles,
+    });
     const keepAlive = setInterval(() => { try { res.write(": ping\n\n"); } catch { clearInterval(keepAlive); } }, 25000);
-    req.on("close", () => { clearInterval(keepAlive); sseClients.delete(res); });
-  });
+    req.on("close", () => { clearInterval(keepAlive); removeSseClient(res); });
+    },
+  );
 
-  app.get("/api/cases", async (req, res) => {
+  app.get("/api/cases", requireCaseRead, async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page as string) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 30));
     const search = (req.query.search as string) || undefined;
@@ -446,23 +882,23 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(result);
   });
 
-  app.get("/api/cases/map", async (_req, res) => {
+  app.get("/api/cases/map", requireCaseRead, async (_req, res) => {
     res.json(await storage.getCasesForMap());
   });
 
-  app.get("/api/cases/ticker", async (_req, res) => {
+  app.get("/api/cases/ticker", requireCaseRead, async (_req, res) => {
     res.json(await storage.getCasesForTicker(15));
   });
 
-  app.get("/api/cases/recent", async (req, res) => {
+  app.get("/api/cases/recent", requireCaseRead, async (req, res) => {
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit as string) || 20));
     res.json(await storage.getRecentCases(limit));
   });
 
-  app.get("/api/cases/:id/similar", async (req, res) => {
+  app.get("/api/cases/:id/similar", requireCaseRead, async (req, res) => {
     try {
       const limit = Math.min(10, Math.max(1, parseInt(req.query.limit as string) || 6));
-      const cases = await storage.getSimilarCases(req.params.id, limit);
+      const cases = await storage.getSimilarCases(routeParam(req.params.id), limit);
       res.json(cases);
     } catch (e: any) {
       console.error("[similar] Error:", e.message);
@@ -470,18 +906,21 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/cases/:id", requireReadAuth, async (req, res) => {
-    const c = await storage.getCase(req.params.id);
+  app.get("/api/cases/:id", requireCaseRead, async (req, res) => {
+    const c = await storage.getCase(routeParam(req.params.id));
     if (!c) return res.status(404).json({ message: "Case not found" });
     res.json(c);
   });
 
-  app.post("/api/cases", async (req, res) => {
+  app.post("/api/cases", requireCaseWrite, async (req, res) => {
     try {
+      const context = getAtlasContext(req);
       const data = caseSubmissionSchema.parse(req.body);
       const newId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
       const newCase = {
         id: newId,
+        tenantId: context.principal.tenantId,
+        dataEnvironment: context.dataEnvironment,
         flag: "XX",
         loc: data.country || "Unknown",
         country: data.country || "Unknown",
@@ -508,10 +947,20 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       await storage.addCase(newCase);
       // Store platform DDx suggestion for accuracy tracking
       if (data.ddxSuggestion) {
-        await db.execute(sql`UPDATE cases SET platform_suggested_dx = ${data.ddxSuggestion} WHERE id = ${newId}`);
+        await db.execute(sql`
+          UPDATE cases
+          SET platform_suggested_dx = ${data.ddxSuggestion}
+          WHERE id = ${newId}
+            AND tenant_id = ${context.principal.tenantId}
+            AND data_environment = ${context.dataEnvironment}
+        `);
       }
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
-      broadcastEvent("case:new", { id: newId });
+      broadcastEvent("case:new", {
+        id: newId,
+        tenantId: context.principal.tenantId,
+        dataEnvironment: context.dataEnvironment,
+      });
       res.json({ id: newId, case: newCase });
 
       enrichCaseOntology(newCase as Case).then(async (ontology) => {
@@ -525,64 +974,77 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/alerts", async (_req, res) => {
+  app.get("/api/alerts", requireSignalRead, async (_req, res) => {
     res.json(await storage.getAlertsWithCases());
   });
 
-  let outbreakCache: { data: any[]; timestamp: number } = { data: [], timestamp: 0 };
-  const OUTBREAK_CACHE_TTL = 90 * 1000;
+  let signalCache: { data: any[]; timestamp: number } = { data: [], timestamp: 0 };
+  const SIGNAL_CACHE_TTL = 90 * 1000;
 
-  app.get("/api/outbreaks", async (_req, res) => {
+  const sendSignalPatterns = async (_req: Request, res: Response) => {
     try {
       const now = Date.now();
-      if (outbreakCache.data.length > 0 && now - outbreakCache.timestamp < OUTBREAK_CACHE_TTL) {
-        return res.json(outbreakCache.data);
+      if (signalCache.data.length > 0 && now - signalCache.timestamp < SIGNAL_CACHE_TTL) {
+        return res.json(signalCache.data);
       }
-      const clusters = await storage.getOutbreakClusters();
-      outbreakCache = { data: clusters, timestamp: now };
-      res.json(clusters);
+      const signals = await storage.getSignalPatterns();
+      signalCache = { data: signals, timestamp: now };
+      res.json(signals);
     } catch (e) {
-      console.error("[outbreaks] Error:", e);
-      if (outbreakCache.data.length > 0) {
-        res.json(outbreakCache.data);
+      console.error("[signals] Archive-pattern error:", e);
+      if (signalCache.data.length > 0) {
+        res.json(signalCache.data);
       } else {
-        res.status(500).json({ error: "Failed to compute outbreak clusters" });
+        res.status(500).json({ error: "Failed to compute archive patterns" });
       }
     }
+  };
+
+  app.get("/api/signals", requireSignalRead, sendSignalPatterns);
+  app.get("/api/outbreaks", requireSignalRead, (req, res) => {
+    res.setHeader("X-Atlas-Resource-Type", "archive-pattern-signals");
+    res.setHeader("Warning", '299 - "Legacy route name; use /api/signals"');
+    return sendSignalPatterns(req, res);
   });
 
-  app.post("/api/outbreaks/refresh", async (_req, res) => {
+  const refreshSignalPatterns = async (_req: Request, res: Response) => {
     try {
-      outbreakCache.timestamp = 0;
-      const clusters = await storage.getOutbreakClusters();
-      outbreakCache = { data: clusters, timestamp: Date.now() };
-      broadcastEvent("outbreak:update", { count: clusters.length });
-      res.json({ ok: true, count: clusters.length });
+      signalCache.timestamp = 0;
+      const signals = await storage.getSignalPatterns();
+      signalCache = { data: signals, timestamp: Date.now() };
+      broadcastEvent("signal:update", { count: signals.length, signalType: "archive_pattern" });
+      res.json({ ok: true, count: signals.length, signalType: "archive_pattern" });
     } catch (e) {
-      console.error("[outbreaks] Refresh error:", e);
-      res.status(500).json({ error: "Failed to refresh outbreaks" });
+      console.error("[signals] Refresh error:", e);
+      res.status(500).json({ error: "Failed to refresh archive patterns" });
     }
+  };
+
+  app.post("/api/signals/refresh", requireSignalReview, refreshSignalPatterns);
+  app.post("/api/outbreaks/refresh", requireSignalReview, (req, res) => {
+    res.setHeader("Warning", '299 - "Legacy route name; use /api/signals/refresh"');
+    return refreshSignalPatterns(req, res);
   });
 
-  app.get("/api/specialists", async (_req, res) => {
+  app.get("/api/specialists", requireAtlasRead, async (_req, res) => {
     res.json(await storage.getSpecialists());
   });
 
-  app.get("/api/leaderboard/:type", async (req, res) => {
-    res.json(await storage.getLeaderboard(req.params.type));
+  app.get("/api/leaderboard/:type", requireAtlasRead, async (req, res) => {
+    res.json(await storage.getLeaderboard(routeParam(req.params.type)));
   });
 
-  app.get("/api/case-studies", async (_req, res) => {
+  app.get("/api/case-studies", requireCaseRead, async (_req, res) => {
     res.json(await storage.getCaseStudies());
   });
 
-  app.get("/api/vectors", async (_req, res) => {
+  app.get("/api/vectors", requireAtlasRead, async (_req, res) => {
     res.json(await storage.getVectors());
   });
 
-  app.get("/api/vectors/:name/cases", async (req, res) => {
+  app.get("/api/vectors/:name/cases", requireCaseRead, async (req, res) => {
     try {
-      const tag = decodeURIComponent(req.params.name);
+      const tag = decodeURIComponent(routeParam(req.params.name));
       const limit = Math.min(parseInt(req.query.limit as string) || 20, 50);
       const matched = await storage.getCasesByTag(tag, limit);
       res.json(matched);
@@ -591,11 +1053,11 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/profile", async (_req, res) => {
+  app.get("/api/profile", requireAtlasRead, async (_req, res) => {
     res.json(await storage.getUserProfile());
   });
 
-  app.put("/api/profile", async (req, res) => {
+  app.put("/api/profile", requireCaseWrite, async (req, res) => {
     try {
       const data = profileUpdateSchema.parse(req.body);
       const existingJson = await storage.getKV("user_profile_overrides");
@@ -617,14 +1079,21 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/outcomes", requireReadAuth, async (req, res) => {
+  app.post("/api/outcomes", requireCaseWrite, async (req, res) => {
     try {
+      const context = getAtlasContext(req);
       const data = outcomeSubmissionSchema.parse(req.body);
       // Resolve the case id from the pseudonymous session ref when backfilling a
       // point-of-care trajectory (Co-Pilot never holds Atlas's generated id).
       let caseId = data.caseId ?? null;
       if (!caseId && data.sessionRef) {
-        const row = await db.execute(sql`SELECT id FROM cases WHERE session_ref = ${data.sessionRef} LIMIT 1`);
+        const row = await db.execute(sql`
+          SELECT id FROM cases
+          WHERE tenant_id = ${context.principal.tenantId}
+            AND data_environment = ${context.dataEnvironment}
+            AND session_ref = ${data.sessionRef}
+          LIMIT 1
+        `);
         caseId = (row.rows[0] as any)?.id ?? null;
       }
       if (!caseId) return res.status(404).json({ message: "Case not found for caseId/sessionRef" });
@@ -643,7 +1112,12 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       // Diagnostic accuracy: compare platform suggestion against confirmed diagnosis
       (async () => {
         try {
-          const caseRow = await db.execute(sql`SELECT platform_suggested_dx FROM cases WHERE id = ${caseId}`);
+          const caseRow = await db.execute(sql`
+            SELECT platform_suggested_dx FROM cases
+            WHERE id = ${caseId}
+              AND tenant_id = ${context.principal.tenantId}
+              AND data_environment = ${context.dataEnvironment}
+          `);
           const suggestedDx: string | null = (caseRow.rows[0] as any)?.platform_suggested_dx || null;
           if (suggestedDx && data.diagnosis) {
             const wa = new Set(suggestedDx.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 3));
@@ -656,29 +1130,45 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
               UPDATE cases SET ontology = jsonb_set(
                 COALESCE(ontology, '{}'::jsonb), '{platformHit}', ${hit}::text::jsonb
               ) WHERE id = ${caseId}
+                AND tenant_id = ${context.principal.tenantId}
+                AND data_environment = ${context.dataEnvironment}
             `);
           }
         } catch {}
       })();
 
-      broadcastEvent("case:resolved", { id: caseId });
+      broadcastEvent("case:resolved", {
+        id: caseId,
+        tenantId: context.principal.tenantId,
+        dataEnvironment: context.dataEnvironment,
+      });
       res.json(updated);
     } catch (e: any) {
       res.status(400).json({ message: e.message });
     }
   });
 
-  app.post("/api/alerts/:id/confirm", async (req, res) => {
+  app.post("/api/alerts/:id/confirm", requireSignalReview, async (req, res) => {
     try {
-      await db.execute(sql`UPDATE alerts SET confirmed = true WHERE id = ${req.params.id}`);
-      broadcastEvent("alert:confirmed", { id: req.params.id });
+      const context = getAtlasContext(req);
+      await db.execute(sql`
+        UPDATE alerts SET confirmed = true
+        WHERE id = ${routeParam(req.params.id)}
+          AND tenant_id = ${context.principal.tenantId}
+          AND data_environment = ${context.dataEnvironment}
+      `);
+      broadcastEvent("alert:confirmed", {
+        id: routeParam(req.params.id),
+        tenantId: context.principal.tenantId,
+        dataEnvironment: context.dataEnvironment,
+      });
       res.json({ ok: true });
     } catch (e: any) {
       res.status(500).json({ message: "Could not confirm alert" });
     }
   });
 
-  app.post("/api/consult/message", async (req, res) => {
+  app.post("/api/consult/message", requireCaseRead, async (req, res) => {
     try {
       const data = consultMessageSchema.parse(req.body);
       const systemPrompt = data.systemContext || "You are an expert clinical AI consultant on the Cortexa Health platform. You help clinicians with differential diagnosis, suggest investigations, and discuss clinical reasoning. Be concise, evidence-based, and practical. Format your responses clearly with bullet points where appropriate.";
@@ -693,7 +1183,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   // Denial-prevention review (Phase 2 / WS-2b). Thin clients (Co-pilot EMS, Epic-store
   // hospital app) post DE-IDENTIFIED encounter signals + a billing profile; the engine
   // returns documentation gaps, denial-risk scoring, code suggestions, and CDI queries.
-  app.post("/api/denial/review", requireReadAuth, async (req, res) => {
+  app.post("/api/denial/review", requireCaseRead, async (req, res) => {
     try {
       const body = req.body || {};
       const profile = body.profile;
@@ -726,13 +1216,13 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   });
 
   // List available payer rule configurations (for client selection).
-  app.get("/api/denial/payers", requireReadAuth, (_req, res) => {
+  app.get("/api/denial/payers", requireCaseRead, (_req, res) => {
     res.json({ payers: listPayers() });
   });
 
   // RCM analytics (WS-2c): review a batch of de-identified encounters and return the
   // aggregate denial-risk summary (risk distribution, top findings, rework exposure).
-  app.post("/api/denial/summary", requireReadAuth, async (req, res) => {
+  app.post("/api/denial/summary", requireCaseRead, async (req, res) => {
     try {
       const encounters = Array.isArray(req.body?.encounters) ? req.body.encounters.slice(0, 1000) : [];
       const perClaim = typeof req.body?.perClaimReworkCost === "number" ? req.body.perClaimReworkCost : undefined;
@@ -746,7 +1236,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
 
   // RFI / appeal packaging (#14): review one encounter and return an attachable
   // documentation package (risk, gaps, CDI queries, summary text).
-  app.post("/api/denial/package", requireReadAuth, async (req, res) => {
+  app.post("/api/denial/package", requireCaseRead, async (req, res) => {
     try {
       const input = coerceDenialInput(req.body);
       res.json(buildDocumentationPackage(input, reviewEncounter(input)));
@@ -756,7 +1246,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/differential", async (req, res) => {
+  app.post("/api/differential", requireCaseRead, async (req, res) => {
     try {
       const data = differentialRequestSchema.parse(req.body);
       const prompt = `Clinical case narrative: "${data.narrative}". Demographics: ${data.demographics || data.ageRange || "unknown"} ${data.sex || ""}. Return ONLY a JSON array of top 4 differentials: [{"diagnosis":"string","confidence":number (0-100),"basis":"string (max 12 words)","urgency":"high|medium|low","pivot":"string (key confirmatory test, max 10 words)"}]. No other text.`;
@@ -774,7 +1264,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/ddx/generate", requireReadAuth, async (req, res) => {
+  app.post("/api/ddx/generate", requireCaseRead, async (req, res) => {
     try {
       const { presentation, trajectory, mode } = req.body;
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
@@ -892,7 +1382,7 @@ Rules:
     }
   });
 
-  app.post("/api/ddx/panel-review", async (req, res) => {
+  app.post("/api/ddx/panel-review", requireCaseRead, async (req, res) => {
     try {
       const { presentation } = req.body;
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
@@ -972,7 +1462,7 @@ Rules:
   });
 
   // Bayesian DDx refinement — update differential posteriors given new findings
-  app.post("/api/ddx/refine", async (req, res) => {
+  app.post("/api/ddx/refine", requireCaseRead, async (req, res) => {
     try {
       const { ddxRefineSchema } = await import("@shared/schema");
       const data = ddxRefineSchema.parse(req.body);
@@ -1000,7 +1490,7 @@ Rules:
   });
 
   // Streaming DDx — same corpus grounding as /api/ddx/generate but streamed token-by-token
-  app.post("/api/ddx/stream", async (req, res) => {
+  app.post("/api/ddx/stream", requireCaseRead, async (req, res) => {
     const { presentation } = req.body;
     if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
       return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
@@ -1072,7 +1562,7 @@ If corpus grounding cases are provided, reference their diagnostic pivots when r
   });
 
 
-  app.post("/api/pivot-suggestions", async (req, res) => {
+  app.post("/api/pivot-suggestions", requireCaseRead, async (req, res) => {
     try {
       const { caseId, symptoms, diagnosis, pivot } = req.body;
       const prompt = `A clinician is closing the outcome loop on a medical case.
@@ -1105,7 +1595,7 @@ Return ONLY valid JSON in this format:
     }
   });
 
-  app.post("/api/image-analysis", async (req, res) => {
+  app.post("/api/image-analysis", requireCaseRead, async (req, res) => {
     try {
       const { markers, modality, caseContext } = req.body;
       const markerDesc = markers?.length > 0
@@ -1125,7 +1615,7 @@ Return ONLY valid JSON in this format:
     }
   });
 
-  app.get("/api/sourcer/search", async (req, res) => {
+  app.get("/api/sourcer/search", requireAtlasRead, async (req, res) => {
     try {
       const query = req.query.query as string;
       const maxResults = parseInt(req.query.maxResults as string) || 8;
@@ -1137,7 +1627,7 @@ Return ONLY valid JSON in this format:
     }
   });
 
-  app.get("/api/sourcer/abstract/:pmid", async (req, res) => {
+  app.get("/api/sourcer/abstract/:pmid", requireAtlasRead, async (req, res) => {
     try {
       const { pmid } = req.params;
       const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=${pmid}&rettype=abstract&retmode=text`;
@@ -1155,10 +1645,17 @@ Return ONLY valid JSON in this format:
 
   const EXTRACTION_SYSTEM = EXTRACTION_SYSTEM_PROMPT;
 
-  app.post("/api/sourcer/extract", async (req, res) => {
+  app.post("/api/sourcer/extract", requireCaseWrite, async (req, res) => {
     try {
       const { article, specialty } = req.body;
       if (!article?.title) return res.status(400).json({ message: "article with title required" });
+      const runtimeInfo = getRuntimeInfo();
+
+      if (!hasSufficientClinicalContent(article.abstract)) {
+        return res.status(200).json(
+          buildMetadataOnlyLiteratureRecord(article, runtimeInfo.dataEnvironment),
+        );
+      }
 
       const caseId = `SY-${Math.floor(1000 + Math.random() * 9000)}`;
       const prompt = `Extract this case report into Cortexa format JSON.
@@ -1167,7 +1664,7 @@ ARTICLE:
 Title: ${article.title}
 Authors: ${article.authors || "Unknown"}
 Journal: ${article.journal || "Unknown"} (${article.pubDate || "Unknown"})
-Abstract: ${article.abstract || "(abstract not available -- infer from title)"}
+Abstract: ${article.abstract}
 
 TARGET SPECIALTY: ${specialty || "General"}
 
@@ -1217,6 +1714,13 @@ Return ONLY this JSON structure (no markdown):
       parsed.sourceAuthors = article.authors;
       parsed.sourceJournal = article.journal;
       parsed.sourcePubDate = article.pubDate;
+      parsed.recordType = "clinical_case_extraction";
+      parsed.dataEnvironment = runtimeInfo.dataEnvironment;
+      parsed.synthetic =
+        runtimeInfo.dataEnvironment === "demo" ||
+        runtimeInfo.dataEnvironment === "synthetic_validation";
+      parsed.clinicalMatchingEligible = true;
+      parsed.modelEvaluationEligible = false;
       res.json(parsed);
     } catch (e: any) {
       console.error("Extraction error:", e);
@@ -1224,7 +1728,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.post("/api/sourcer/import", async (req, res) => {
+  app.post("/api/sourcer/import", requireAdministration, async (req, res) => {
     try {
       const { cases } = req.body;
       if (!Array.isArray(cases) || !cases.length) return res.status(400).json({ message: "cases array required" });
@@ -1234,9 +1738,23 @@ Return ONLY this JSON structure (no markdown):
       // licensed cases enter the corpus. Defaults OFF so existing imports are unaffected;
       // every case still records its declared license for provenance.
       const strictLicense = process.env.ATLAS_STRICT_LICENSE === "true";
+      const importRuntime = getRuntimeInfo();
       const imported: string[] = [];
       let rejectedLicense = 0;
+      let rejectedMetadataOnly = 0;
+      let rejectedSynthetic = 0;
       for (const c of cases) {
+        if (c.recordType === "metadata_only" || c.clinicalMatchingEligible === false) {
+          rejectedMetadataOnly++;
+          continue;
+        }
+        if (
+          importRuntime.dataEnvironment === "production" &&
+          (c.synthetic === true || c.dataEnvironment === "demo" || c.dataEnvironment === "synthetic_validation")
+        ) {
+          rejectedSynthetic++;
+          continue;
+        }
         const existing = await storage.getCase(c.id);
         if (existing) continue;
         if (strictLicense && !isCommercialUseOk(c.license)) {
@@ -1307,7 +1825,15 @@ Return ONLY this JSON structure (no markdown):
       const allStudies = await storage.getCaseStudies();
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
       broadcastEvent("case:new", { count: imported.length });
-      res.json({ imported, count: imported.length, rejectedLicense, totalCases, totalStudies: allStudies.length });
+      res.json({
+        imported,
+        count: imported.length,
+        rejectedLicense,
+        rejectedMetadataOnly,
+        rejectedSynthetic,
+        totalCases,
+        totalStudies: allStudies.length,
+      });
 
       if (imported.length > 0 && !ontologyEnrichmentRunning) {
         (async () => {
@@ -1334,7 +1860,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/sourcer/europepmc/search", async (req, res) => {
+  app.get("/api/sourcer/europepmc/search", requireAtlasRead, async (req, res) => {
     try {
       const query = req.query.query as string;
       const maxResults = parseInt(req.query.maxResults as string) || 8;
@@ -1346,7 +1872,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/sourcer/europepmc/abstract/:source/:id", async (req, res) => {
+  app.get("/api/sourcer/europepmc/abstract/:source/:id", requireAtlasRead, async (req, res) => {
     try {
       const { source, id } = req.params;
       const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:${id} AND SRC:${source}&format=json&resultType=core`;
@@ -1362,7 +1888,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/sourcer/openalex/search", async (req, res) => {
+  app.get("/api/sourcer/openalex/search", requireAtlasRead, async (req, res) => {
     try {
       const query = req.query.query as string;
       const maxResults = parseInt(req.query.maxResults as string) || 8;
@@ -1374,7 +1900,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/sourcer/semanticscholar/search", async (req, res) => {
+  app.get("/api/sourcer/semanticscholar/search", requireAtlasRead, async (req, res) => {
     try {
       const query = req.query.query as string;
       const maxResults = parseInt(req.query.maxResults as string) || 8;
@@ -1386,7 +1912,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/sourcer/crossref/search", async (req, res) => {
+  app.get("/api/sourcer/crossref/search", requireAtlasRead, async (req, res) => {
     try {
       const query = req.query.query as string;
       const maxResults = parseInt(req.query.maxResults as string) || 8;
@@ -1398,7 +1924,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/sourcer/who/search", async (req, res) => {
+  app.get("/api/sourcer/who/search", requireAtlasRead, async (req, res) => {
     try {
       const query = req.query.query as string;
       const maxResults = parseInt(req.query.maxResults as string) || 8;
@@ -1410,7 +1936,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/stats/aggregate", async (_req, res) => {
+  app.get("/api/stats/aggregate", requireAtlasRead, async (_req, res) => {
     try {
       const stats = await storage.getAggregateStats();
       res.json(stats);
@@ -1419,7 +1945,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/stats/ingestion", async (_req, res) => {
+  app.get("/api/stats/ingestion", requireAdministration, async (_req, res) => {
     try {
       const caseCount = await storage.getCaseCount();
       const queryIndex = await storage.getKV("bulkQueryIndex");
@@ -1439,7 +1965,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.post("/api/sourcer/bulk-pull", async (req, res) => {
+  app.post("/api/sourcer/bulk-pull", requireAdministration, async (req, res) => {
     try {
       const { query, maxPerSource = 10 } = req.body;
       if (!query) return res.status(400).json({ message: "query required" });
@@ -1627,11 +2153,11 @@ CRITICAL RULES:
   let ontologyEnrichmentRunning = false;
   let ontologyProgress = { processed: 0, total: 0, errors: 0, running: false };
 
-  app.get("/api/ontology/status", (_req, res) => {
+  app.get("/api/ontology/status", requireAtlasRead, (_req, res) => {
     res.json(ontologyProgress);
   });
 
-  app.post("/api/ontology/enrich-all", async (_req, res) => {
+  app.post("/api/ontology/enrich-all", requireAdministration, async (_req, res) => {
     if (ontologyEnrichmentRunning) {
       return res.status(409).json({ message: "Enrichment already running", progress: ontologyProgress });
     }
@@ -1708,19 +2234,19 @@ CRITICAL RULES:
     })();
   });
 
-  app.post("/api/ontology/reset", async (_req, res) => {
+  app.post("/api/ontology/reset", requireAdministration, async (_req, res) => {
     const cleared = await storage.clearOntologyAll();
     res.json({ cleared });
   });
 
-  app.get("/api/ontology/stats", async (_req, res) => {
+  app.get("/api/ontology/stats", requireAtlasRead, async (_req, res) => {
     const stats = await storage.getOntologyStats();
     res.json(stats);
   });
 
   // ── Rare Disease Knowledge Graph (Orphanet) ────────────────────────────────
 
-  app.get("/api/rare-disease/phenotype", async (req, res) => {
+  app.get("/api/rare-disease/phenotype", requireAtlasRead, async (req, res) => {
     try {
       const symptoms = ((req.query.symptoms as string) || "").split(",").map(s => s.trim()).filter(Boolean);
       if (!symptoms.length) return res.status(400).json({ message: "symptoms parameter required" });
@@ -1758,12 +2284,24 @@ CRITICAL RULES:
 
   // ── Federated Case Network ─────────────────────────────────────────────────
 
-  app.post("/api/federate/push", async (req, res) => {
-    const apiKey = req.headers["x-cortexa-network-key"];
-    if (!process.env.FEDERATION_API_KEY) return res.status(503).json({ message: "Federation not configured" });
-    if (!apiKey || apiKey !== process.env.FEDERATION_API_KEY) return res.status(401).json({ message: "Unauthorized" });
-
+  app.post(
+    "/api/federate/push",
+    requireAtlasPermission("federation:write", {
+      allowedPurposes: ["public_health", "system_operations"],
+      resourceType: "federation",
+    }),
+    async (req, res) => {
     try {
+      const context = getAtlasContext(req);
+      if (
+        context.dataEnvironment === "demo" ||
+        context.dataEnvironment === "synthetic_validation"
+      ) {
+        return res.status(403).json({
+          message: "Synthetic environments cannot federate records",
+          code: "SYNTHETIC_FEDERATION_BLOCKED",
+        });
+      }
       const { cases: incomingCases, networkName } = req.body as { cases: any[]; networkName: string };
       if (!Array.isArray(incomingCases) || !networkName) {
         return res.status(400).json({ message: "cases array and networkName required" });
@@ -1772,20 +2310,48 @@ CRITICAL RULES:
       let imported = 0;
       for (const c of incomingCases.slice(0, 50)) {
         if (!c.id || !c.symptoms) continue;
+        if (
+          c.synthetic === true ||
+          c.dataEnvironment === "demo" ||
+          c.dataEnvironment === "synthetic_validation" ||
+          (c.dataEnvironment && c.dataEnvironment !== context.dataEnvironment)
+        ) {
+          continue;
+        }
         const sessionRef = c.session_ref ?? c.sessionRef ?? null;
         // Deduplicate by session_ref (point-of-care), then PMID, then case ID
         if (sessionRef) {
-          const existing = await db.execute(sql`SELECT id FROM cases WHERE session_ref = ${sessionRef} LIMIT 1`);
+          const existing = await db.execute(sql`
+            SELECT id FROM cases
+            WHERE tenant_id = ${context.principal.tenantId}
+              AND data_environment = ${context.dataEnvironment}
+              AND session_ref = ${sessionRef}
+            LIMIT 1
+          `);
           if ((existing.rows as any[]).length > 0) continue;
         } else if (c.pmid) {
-          const existing = await db.execute(sql`SELECT id FROM cases WHERE pmid = ${c.pmid} LIMIT 1`);
+          const existing = await db.execute(sql`
+            SELECT id FROM cases
+            WHERE tenant_id = ${context.principal.tenantId}
+              AND data_environment = ${context.dataEnvironment}
+              AND pmid = ${c.pmid}
+            LIMIT 1
+          `);
           if ((existing.rows as any[]).length > 0) continue;
         } else {
-          const existing = await db.execute(sql`SELECT id FROM cases WHERE id = ${c.id} LIMIT 1`);
+          const existing = await db.execute(sql`
+            SELECT id FROM cases
+            WHERE tenant_id = ${context.principal.tenantId}
+              AND data_environment = ${context.dataEnvironment}
+              AND id = ${c.id}
+            LIMIT 1
+          `);
           if ((existing.rows as any[]).length > 0) continue;
         }
         const caseToAdd = {
           ...c,
+          tenantId: context.principal.tenantId,
+          dataEnvironment: context.dataEnvironment,
           sourceNetwork: networkName,
           trajectorySteps: c.trajectory_steps ?? c.trajectorySteps ?? [],
           trajectoryText: c.trajectory_text ?? c.trajectoryText ?? null,
@@ -1799,19 +2365,35 @@ CRITICAL RULES:
       // Make freshly-pushed point-of-care cases searchable (lazy embed job is idempotent).
       if (imported > 0) computeCaseEmbeddings().catch((e: any) => console.error("[embeddings] push trigger:", e?.message));
 
-      broadcastEvent("stats:update");
+      broadcastEvent("stats:update", {
+        tenantId: context.principal.tenantId,
+        dataEnvironment: context.dataEnvironment,
+      });
       res.json({ imported, total: incomingCases.length });
     } catch (e: any) {
       res.status(500).json({ message: e.message });
     }
-  });
+    },
+  );
 
-  app.get("/api/federate/export", async (req, res) => {
-    const apiKey = req.headers["x-cortexa-network-key"];
-    if (!process.env.FEDERATION_API_KEY) return res.status(503).json({ message: "Federation not configured" });
-    if (!apiKey || apiKey !== process.env.FEDERATION_API_KEY) return res.status(401).json({ message: "Unauthorized" });
-
+  app.get(
+    "/api/federate/export",
+    requireAtlasPermission("federation:read", {
+      allowedPurposes: ["public_health", "system_operations"],
+      resourceType: "federation",
+    }),
+    async (req, res) => {
     try {
+      const context = getAtlasContext(req);
+      if (
+        context.dataEnvironment === "demo" ||
+        context.dataEnvironment === "synthetic_validation"
+      ) {
+        return res.status(403).json({
+          message: "Synthetic environments cannot export federated records",
+          code: "SYNTHETIC_FEDERATION_BLOCKED",
+        });
+      }
       const page = parseInt(req.query.page as string) || 1;
       const limit = Math.min(parseInt(req.query.limit as string) || 100, 500);
       const offset = (page - 1) * limit;
@@ -1824,7 +2406,10 @@ CRITICAL RULES:
                source_authors, source_journal, source_pub_date, ontology,
                origin, trajectory_text, trajectory_steps
         FROM cases
-        WHERE (source_network = 'cortexa' OR origin = 'point_of_care') AND resolved = true
+        WHERE tenant_id = ${context.principal.tenantId}
+          AND data_environment = ${context.dataEnvironment}
+          AND (source_network = 'cortexa' OR origin = 'point_of_care')
+          AND resolved = true
         ORDER BY id DESC
         LIMIT ${limit} OFFSET ${offset}
       `);
@@ -1832,11 +2417,12 @@ CRITICAL RULES:
     } catch (e: any) {
       res.status(500).json({ message: e.message });
     }
-  });
+    },
+  );
 
   // ── Diagnostic Accuracy Tracking ──────────────────────────────────────────
 
-  app.get("/api/stats/accuracy", async (_req, res) => {
+  app.get("/api/stats/accuracy", requireAtlasRead, async (_req, res) => {
     try {
       const stats = await storage.getPlatformAccuracyStats();
       res.json(stats);

@@ -2,6 +2,8 @@ import type { Case, Alert, AlertWithCases, CaseSummary, CaseStudy, Clinician, Le
 import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable, kvTable, similarityIndexTable } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, ilike, and, count as drizzleCount } from "drizzle-orm";
+import { buildArchivePatternSignal, getRuntimeInfo } from "./safety/truth";
+import type { ArchivePatternSignal } from "@shared/runtime";
 
 const SEED_CASES: Case[] = [
   {
@@ -327,7 +329,7 @@ export interface IStorage {
   clearOntologyAll(): Promise<number>;
   getOntologyStats(): Promise<any>;
   getTagCountsSQL(): Promise<Map<string, number>>;
-  getOutbreakClusterData(): Promise<{ tagClusters: any[]; countryClusters: any[] }>;
+  getArchivePatternData(): Promise<{ tagClusters: any[] }>;
   getSpecialistContribStats(specialistId: string, specialistName: string): Promise<{ contributed: number; cracked: number }>;
   addCase(c: Case): Promise<Case>;
   updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined>;
@@ -344,7 +346,7 @@ export interface IStorage {
   getKV(key: string): Promise<string | null>;
   setKV(key: string, value: string): Promise<void>;
   getCaseCount(): Promise<number>;
-  getOutbreakClusters(): Promise<any[]>;
+  getSignalPatterns(): Promise<ArchivePatternSignal[]>;
   getAggregateStats(): Promise<{
     totalCases: number; countries: number; specialties: number; journals: number; sources: number;
     resolved: number; open: number; avgDxTime: string; dxMeasured: number; matchCount: number;
@@ -364,6 +366,12 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async seed(): Promise<void> {
+    const runtimeInfo = getRuntimeInfo();
+    if (!runtimeInfo.demoDataEnabled) {
+      console.log(`[seed] Demo seed disabled for ${runtimeInfo.dataEnvironment} environment`);
+      return;
+    }
+
     const existing = await db.select({ id: casesTable.id }).from(casesTable).limit(1);
     if (existing.length > 0) return;
 
@@ -544,7 +552,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(casesTable.id))
       .limit(limit);
     return rows.map(r => {
-      const { ontology, ...rest } = r;
+      const { ontology, ...rest } = caseRowToCase(r);
       return rest;
     });
   }
@@ -651,78 +659,30 @@ export class DatabaseStorage implements IStorage {
     return map;
   }
 
-  async getOutbreakClusterData(): Promise<{ tagClusters: any[]; countryClusters: any[] }> {
+  async getArchivePatternData(): Promise<{ tagClusters: any[] }> {
     const tagRows = await db.execute(
-      sql`SELECT UPPER(TRIM(t::text)) AS tag, country, resolved, dx, source,
-          COUNT(*) AS cnt,
-          COUNT(*) FILTER (WHERE resolved = false) AS unresolved_cnt
+      sql`SELECT UPPER(TRIM(t::text)) AS tag,
+          COUNT(DISTINCT cases.id) AS record_count,
+          COUNT(DISTINCT cases.id) FILTER (WHERE resolved = false) AS unresolved_record_count,
+          ARRAY_REMOVE(ARRAY_AGG(DISTINCT NULLIF(country, 'Unknown')), NULL) AS countries
           FROM cases, jsonb_array_elements_text(tags) AS t
           WHERE TRIM(t::text) != '' AND LENGTH(TRIM(t::text)) >= 2 AND UPPER(TRIM(t::text)) != 'TEST'
-          GROUP BY UPPER(TRIM(t::text)), country, resolved, dx, source`
+          GROUP BY UPPER(TRIM(t::text))
+          HAVING COUNT(DISTINCT cases.id) >= 3
+          ORDER BY record_count DESC
+          LIMIT 25`
     );
 
-    const tagMap = new Map<string, { countries: Set<string>; total: number; unresolved: number; dxSamples: Set<string>; lastSource: string }>();
-    for (const r of tagRows.rows as any[]) {
-      const tag = r.tag;
-      if (!tagMap.has(tag)) tagMap.set(tag, { countries: new Set(), total: 0, unresolved: 0, dxSamples: new Set(), lastSource: '' });
-      const entry = tagMap.get(tag)!;
-      const cnt = parseInt(r.cnt);
-      entry.total += cnt;
-      entry.unresolved += parseInt(r.unresolved_cnt);
-      if (r.country && r.country !== 'Unknown') entry.countries.add(r.country);
-      if (r.dx) entry.dxSamples.add(r.dx);
-      if (r.source) entry.lastSource = r.source;
-    }
+    const tagClusters = (tagRows.rows as any[])
+      .map(row => ({
+        tag: row.tag,
+        total: Number.parseInt(row.record_count, 10),
+        unresolved: Number.parseInt(row.unresolved_record_count, 10),
+        countries: Array.isArray(row.countries) ? row.countries.filter(Boolean) : [],
+      }))
+      .filter(cluster => cluster.countries.length >= 2);
 
-    const tagClusters = [...tagMap.entries()]
-      .filter(([, v]) => v.total >= 3 && v.countries.size >= 2)
-      .sort((a, b) => b[1].total - a[1].total)
-      .slice(0, 25)
-      .map(([tag, v]) => ({
-        tag,
-        total: v.total,
-        unresolved: v.unresolved,
-        countries: [...v.countries],
-        dxSamples: [...v.dxSamples].slice(0, 3),
-        lastSource: v.lastSource,
-      }));
-
-    const countryRows = await db.execute(
-      sql`SELECT country, UPPER(TRIM(t::text)) AS tag, COUNT(*) AS cnt,
-          COUNT(*) FILTER (WHERE resolved = false) AS unresolved_cnt
-          FROM cases, jsonb_array_elements_text(tags) AS t
-          WHERE country IS NOT NULL AND country != 'Unknown' AND TRIM(t::text) != ''
-          GROUP BY country, UPPER(TRIM(t::text))
-          ORDER BY cnt DESC`
-    );
-
-    const countryMap = new Map<string, { total: number; unresolved: number; topTag: string; topTagCount: number }>();
-    for (const r of countryRows.rows as any[]) {
-      const country = r.country;
-      const cnt = parseInt(r.cnt);
-      const unresolved = parseInt(r.unresolved_cnt);
-      if (!countryMap.has(country)) countryMap.set(country, { total: 0, unresolved: 0, topTag: '', topTagCount: 0 });
-      const entry = countryMap.get(country)!;
-      entry.total += cnt;
-      entry.unresolved += unresolved;
-      if (cnt > entry.topTagCount) {
-        entry.topTag = r.tag;
-        entry.topTagCount = cnt;
-      }
-    }
-
-    const countryClusters = [...countryMap.entries()]
-      .filter(([, v]) => v.total >= 10)
-      .sort((a, b) => b[1].total - a[1].total)
-      .slice(0, 15)
-      .map(([country, v]) => ({
-        country,
-        total: v.total,
-        unresolved: v.unresolved,
-        topTag: v.topTag,
-      }));
-
-    return { tagClusters, countryClusters };
+    return { tagClusters };
   }
 
   async getSpecialistContribStats(specialistId: string, specialistName: string): Promise<{ contributed: number; cracked: number }> {
@@ -1073,7 +1033,10 @@ export class DatabaseStorage implements IStorage {
       const isActive = i === this.lastActiveIndex || i === (this.lastActiveIndex + 1) % specs.length;
       const status = isActive ? "active" : statuses[Math.floor(Math.random() * 2) + 1];
 
-      const newScore = Math.max(s.reputationScore || 0, (s.reputationScore || 0) + cracked.length * 200 + contributed.length * 50);
+      const newScore = Math.max(
+        s.reputationScore || 0,
+        (s.reputationScore || 0) + cracked * 200 + contributed * 50,
+      );
 
       await db.update(specialistsTable)
         .set({
@@ -1203,7 +1166,9 @@ export class DatabaseStorage implements IStorage {
       casesContributed: (contribSample.rows as any[]).map(rawSqlRowToCase),
       casesCracked: (crackedSample.rows as any[]).map(rawSqlRowToCase),
       caseStudiesAuthored: [],
-      openCases: openCasesCount,
+      openCases: (contribSample.rows as any[])
+        .filter(c => c.resolved !== true)
+        .map(rawSqlRowToCase),
       activity,
       achievements,
       pointsBreakdown,
@@ -1237,180 +1202,25 @@ export class DatabaseStorage implements IStorage {
     return result?.count ?? 0;
   }
 
-  async getOutbreakClusters(): Promise<any[]> {
-    const { tagClusters, countryClusters } = await this.getOutbreakClusterData();
+  async getSignalPatterns(): Promise<ArchivePatternSignal[]> {
+    const { tagClusters } = await this.getArchivePatternData();
+    const { dataEnvironment } = getRuntimeInfo();
+    let index = 100;
 
-    const COUNTRY_COORDS: Record<string, { lat: number; lng: number; region: string }> = {
-      "Thailand": { lat: 13.75, lng: 100.52, region: "SE Asia" },
-      "Nigeria": { lat: 9.08, lng: 8.67, region: "W. Africa" },
-      "DRC": { lat: -4.32, lng: 15.32, region: "C. Africa" },
-      "Germany": { lat: 51.16, lng: 10.45, region: "Europe" },
-      "United States": { lat: 39.50, lng: -98.35, region: "N. America" },
-      "Brazil": { lat: -14.24, lng: -51.93, region: "S. America" },
-      "Sudan": { lat: 12.86, lng: 30.22, region: "E. Africa" },
-      "Ethiopia": { lat: 9.14, lng: 40.49, region: "E. Africa" },
-      "South Africa": { lat: -30.56, lng: 22.94, region: "S. Africa" },
-      "Czech Republic": { lat: 49.82, lng: 15.47, region: "Europe" },
-      "South Sudan": { lat: 6.88, lng: 31.30, region: "E. Africa" },
-      "India": { lat: 20.59, lng: 78.96, region: "S. Asia" },
-      "Indonesia": { lat: -0.79, lng: 113.92, region: "SE Asia" },
-      "Bangladesh": { lat: 23.68, lng: 90.35, region: "S. Asia" },
-      "China": { lat: 35.86, lng: 104.20, region: "E. Asia" },
-      "Japan": { lat: 36.20, lng: 138.25, region: "E. Asia" },
-      "South Korea": { lat: 35.91, lng: 127.77, region: "E. Asia" },
-      "United Kingdom": { lat: 55.38, lng: -3.44, region: "Europe" },
-      "France": { lat: 46.23, lng: 2.21, region: "Europe" },
-      "Italy": { lat: 41.87, lng: 12.57, region: "Europe" },
-      "Spain": { lat: 40.46, lng: -3.75, region: "Europe" },
-      "Australia": { lat: -25.27, lng: 133.78, region: "Oceania" },
-      "Mexico": { lat: 23.63, lng: -102.55, region: "N. America" },
-      "Canada": { lat: 56.13, lng: -106.35, region: "N. America" },
-      "Egypt": { lat: 26.82, lng: 30.80, region: "Middle East" },
-      "Turkey": { lat: 38.96, lng: 35.24, region: "Middle East" },
-      "Iran": { lat: 32.43, lng: 53.69, region: "Middle East" },
-      "Pakistan": { lat: 30.38, lng: 69.35, region: "S. Asia" },
-      "Saudi Arabia": { lat: 23.89, lng: 45.08, region: "Middle East" },
-      "Kenya": { lat: -0.02, lng: 37.91, region: "E. Africa" },
-      "Ghana": { lat: 7.95, lng: -1.02, region: "W. Africa" },
-      "Colombia": { lat: 4.57, lng: -74.30, region: "S. America" },
-      "Argentina": { lat: -38.42, lng: -63.62, region: "S. America" },
-      "Peru": { lat: -9.19, lng: -75.02, region: "S. America" },
-      "Philippines": { lat: 12.88, lng: 121.77, region: "SE Asia" },
-      "Vietnam": { lat: 14.06, lng: 108.28, region: "SE Asia" },
-      "Malaysia": { lat: 4.21, lng: 101.98, region: "SE Asia" },
-      "Singapore": { lat: 1.35, lng: 103.82, region: "SE Asia" },
-      "Israel": { lat: 31.05, lng: 34.85, region: "Middle East" },
-      "Russia": { lat: 61.52, lng: 105.32, region: "Europe" },
-      "Poland": { lat: 51.92, lng: 19.15, region: "Europe" },
-      "Sweden": { lat: 60.13, lng: 18.64, region: "Europe" },
-      "Norway": { lat: 60.47, lng: 8.47, region: "Europe" },
-      "Switzerland": { lat: 46.82, lng: 8.23, region: "Europe" },
-      "Netherlands": { lat: 52.13, lng: 5.29, region: "Europe" },
-      "Belgium": { lat: 50.50, lng: 4.47, region: "Europe" },
-      "Portugal": { lat: 39.40, lng: -8.22, region: "Europe" },
-      "Greece": { lat: 39.07, lng: 21.82, region: "Europe" },
-      "Chile": { lat: -35.68, lng: -71.54, region: "S. America" },
-      "Morocco": { lat: 31.79, lng: -7.09, region: "W. Africa" },
-      "Uganda": { lat: 1.37, lng: 32.29, region: "E. Africa" },
-      "Tanzania": { lat: -6.37, lng: 34.89, region: "E. Africa" },
-      "Cameroon": { lat: 7.37, lng: 12.35, region: "W. Africa" },
-      "Nepal": { lat: 28.39, lng: 84.12, region: "S. Asia" },
-      "Sri Lanka": { lat: 7.87, lng: 80.77, region: "S. Asia" },
-      "Myanmar": { lat: 21.91, lng: 95.96, region: "SE Asia" },
-      "Cambodia": { lat: 12.57, lng: 104.99, region: "SE Asia" },
-      "Iraq": { lat: 33.22, lng: 43.68, region: "Middle East" },
-    };
+    const tagPatterns = tagClusters.map(cluster =>
+      buildArchivePatternSignal({
+        id: `SIG-${String(index++).padStart(3, "0")}`,
+        tag: cluster.tag,
+        observedCount: cluster.total,
+        unresolvedRecordCount: cluster.unresolved,
+        countries: cluster.countries,
+        dataEnvironment,
+      }),
+    );
 
-    function deterministicJitter(seed: string): number {
-      let h = 0;
-      for (let i = 0; i < seed.length; i++) {
-        h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
-      }
-      return ((h & 0xffff) / 0xffff - 0.5) * 2;
-    }
-
-    const TAG_TO_DCLASS: Record<string, string> = {
-      "VIRAL": "viral", "ARBOVIRUS": "viral", "DENGUE": "viral", "ZIKA": "viral",
-      "COVID": "viral", "INFLUENZA": "viral", "HIV": "viral", "HEPATITIS": "viral",
-      "MEASLES": "viral", "RABIES": "viral", "MPOX": "viral", "EBOLA": "viral",
-      "BACTERIAL": "bacterial", "TB": "bacterial", "TUBERCULOSIS": "bacterial",
-      "CHOLERA": "bacterial", "TYPHOID": "bacterial", "SALMONELLA": "bacterial",
-      "LISTERIA": "bacterial", "MENINGOCOCCAL": "bacterial",
-      "PARASITIC": "parasitic", "MALARIA": "parasitic", "LEISHMANIASIS": "parasitic",
-      "HELMINTH": "parasitic", "SCHISTOSOMIASIS": "parasitic",
-      "PRION": "prion", "CJD": "prion",
-      "RARE": "rare", "GENETIC": "rare", "ORPHAN": "rare",
-    };
-
-    const outbreaks: any[] = [];
-    let idx = 100;
-
-    for (const cluster of tagClusters) {
-      const topCountry = cluster.countries[0] || "Unknown";
-
-      const coords = COUNTRY_COORDS[topCountry] || { lat: 0, lng: 0, region: "Unknown" };
-      const caseCount = cluster.total;
-      const unresolvedCount = cluster.unresolved;
-
-      let severity: string;
-      if (caseCount >= 40 || unresolvedCount >= 10) severity = "critical";
-      else if (caseCount >= 20 || unresolvedCount >= 5) severity = "high";
-      else if (caseCount >= 8) severity = "moderate";
-      else severity = "watch";
-
-      const dclass = TAG_TO_DCLASS[cluster.tag] || "unknown";
-      const novel = unresolvedCount > 0 && unresolvedCount / caseCount > 0.3;
-
-      const displayTag = cluster.tag.charAt(0) + cluster.tag.slice(1).toLowerCase();
-      const countryCount = cluster.countries.length;
-      const title = `${displayTag} -- ${countryCount} ${countryCount > 1 ? "countries" : "country"}, ${caseCount} indexed cases`;
-
-      const source = cluster.lastSource === "WHO" ? "WHO DON" : cluster.lastSource || "Cortexa";
-
-      const summary = `${caseCount} cases across ${countryCount} ${countryCount > 1 ? "countries" : "country"}. ${unresolvedCount} unresolved. Top diagnoses: ${cluster.dxSamples.join("; ") || "Under investigation"}.`;
-
-      outbreaks.push({
-        id: `OB-${String(idx++).padStart(3, "0")}`,
-        source,
-        title,
-        disease: displayTag,
-        country: topCountry,
-        region: coords.region,
-        lat: coords.lat + deterministicJitter(cluster.tag + "lat"),
-        lng: coords.lng + deterministicJitter(cluster.tag + "lng"),
-        severity,
-        dclass,
-        date: new Date().toISOString().slice(0, 10),
-        cases: caseCount,
-        deaths: Math.floor(caseCount * 0.02),
-        novel,
-        summary,
-      });
-    }
-
-    for (const cluster of countryClusters) {
-      const country = cluster.country;
-      if (!COUNTRY_COORDS[country]) continue;
-      const alreadyRepresented = outbreaks.some(o => o.country === country);
-      if (alreadyRepresented) continue;
-
-      const coords = COUNTRY_COORDS[country]!;
-      const caseCount = cluster.total;
-      const unresolvedCount = cluster.unresolved;
-      const topTag = cluster.topTag || "CLINICAL";
-
-      let severity: string;
-      if (caseCount >= 40) severity = "critical";
-      else if (caseCount >= 20) severity = "high";
-      else if (caseCount >= 10) severity = "moderate";
-      else severity = "watch";
-
-      const dclass = TAG_TO_DCLASS[topTag] || "unknown";
-      const displayTag = topTag.charAt(0) + topTag.slice(1).toLowerCase();
-
-      outbreaks.push({
-        id: `OB-${String(idx++).padStart(3, "0")}`,
-        source: "Cortexa",
-        title: `${country} -- ${displayTag} cluster, ${caseCount} cases`,
-        disease: displayTag,
-        country,
-        region: coords.region,
-        lat: coords.lat + deterministicJitter(country + "lat"),
-        lng: coords.lng + deterministicJitter(country + "lng"),
-        severity,
-        dclass,
-        date: new Date().toISOString().slice(0, 10),
-        cases: caseCount,
-        deaths: Math.floor(unresolvedCount * 0.15),
-        novel: unresolvedCount > 2,
-        summary: `${caseCount} indexed cases in ${country}. ${unresolvedCount} unresolved. Primary cluster: ${displayTag}.`,
-      });
-    }
-
-    const sevOrder: Record<string, number> = { critical: 0, high: 1, moderate: 2, watch: 3 };
-    outbreaks.sort((a, b) => (sevOrder[a.severity] ?? 4) - (sevOrder[b.severity] ?? 4) || b.cases - a.cases);
-
-    return outbreaks;
+    return tagPatterns.sort(
+      (a, b) => b.observedCount - a.observedCount,
+    );
   }
 
   async getAggregateStats(): Promise<{

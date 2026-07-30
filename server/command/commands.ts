@@ -1,0 +1,122 @@
+import type { AtlasRequestContext } from "../../shared/security.ts";
+import type {
+  EventProvenance,
+  VerificationState,
+} from "../../shared/schema.ts";
+import {
+  appendDomainEvent,
+  type AppendedDomainEvent,
+} from "../security/audit.ts";
+
+const NON_PRODUCTION_ENVIRONMENTS = new Set([
+  "demo",
+  "synthetic_validation",
+  "development",
+]);
+
+export interface CommandWriteStatus {
+  enabled: boolean;
+  syntheticOnly: true;
+  reason: string;
+}
+
+export function commandWriteStatus(
+  context: AtlasRequestContext,
+): CommandWriteStatus {
+  if (!NON_PRODUCTION_ENVIRONMENTS.has(context.dataEnvironment)) {
+    return {
+      enabled: false,
+      syntheticOnly: true,
+      reason: "canonical_writes_forbidden_in_staging_and_production",
+    };
+  }
+  if (process.env.ATLAS_CANONICAL_WRITE !== "true") {
+    return {
+      enabled: false,
+      syntheticOnly: true,
+      reason: "ATLAS_CANONICAL_WRITE_not_enabled",
+    };
+  }
+  if (!context.principal.synthetic || context.principal.actorType !== "synthetic") {
+    return {
+      enabled: false,
+      syntheticOnly: true,
+      reason: "canonical_checkpoint_accepts_synthetic_principals_only",
+    };
+  }
+  return {
+    enabled: true,
+    syntheticOnly: true,
+    reason: "synthetic_command_write_enabled",
+  };
+}
+
+export function assertCommandWriteEnabled(context: AtlasRequestContext): void {
+  const status = commandWriteStatus(context);
+  if (!status.enabled) throw new Error(status.reason);
+}
+
+interface SyntheticCommandInput {
+  aggregateType: string;
+  aggregateId: string;
+  eventType: string;
+  idempotencyKey: string;
+  occurredAt?: string;
+  sourceRecordId?: string;
+  verification?: VerificationState;
+  confidence?: number;
+  expectedStreamSequence?: number;
+  payload: Record<string, unknown>;
+}
+
+function syntheticProvenance(
+  input: SyntheticCommandInput,
+): EventProvenance {
+  return {
+    sourceId: "atlas:source:synthetic-command",
+    sourceSystem: "atlas.synthetic.command",
+    sourceRecordId: input.sourceRecordId,
+    extractionMethod: "validated_structured_command",
+    permittedUses: [
+      "synthetic_validation",
+      "development_testing",
+    ],
+    limitations: [
+      "SYNTHETIC DATA: excluded from federation, governed export, and model evaluation",
+      "No assertion in this event represents a real patient or epidemiological event",
+    ],
+  };
+}
+
+export async function appendSyntheticCommand(
+  context: AtlasRequestContext,
+  input: SyntheticCommandInput,
+): Promise<AppendedDomainEvent> {
+  assertCommandWriteEnabled(context);
+  if (!input.aggregateId.startsWith("SYN-")) {
+    throw new Error("synthetic_aggregate_id_required");
+  }
+  return appendDomainEvent(context, {
+    streamId: `${input.aggregateType}:${input.aggregateId}`,
+    eventType: input.eventType,
+    schemaVersion: 1,
+    sourceSystem: "atlas.synthetic.command",
+    occurredAt: input.occurredAt ? new Date(input.occurredAt) : undefined,
+    provenance: syntheticProvenance(input),
+    verification: input.verification ?? "unverified",
+    confidence: input.confidence,
+    idempotencyKey: input.idempotencyKey,
+    expectedStreamSequence: input.expectedStreamSequence,
+    payload: {
+      ...input.payload,
+      synthetic: true,
+    },
+    // Clinical payloads never leave the event store through this metadata outbox.
+    outboxPayload: {
+      aggregateType: input.aggregateType,
+      aggregateId: input.aggregateId,
+      eventType: input.eventType,
+      synthetic: true,
+    },
+  });
+}
