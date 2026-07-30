@@ -5,6 +5,7 @@ import { applyCommandFoundation } from "./db/command-foundation";
 import { applyCommandGovernance } from "./db/command-governance";
 import { applyCommandClinicalCore } from "./db/command-clinical-core";
 import { applyCommandContinuousWorkflow } from "./db/command-continuous-workflow";
+import { applyCommandLongitudinalEnterprise } from "./db/command-longitudinal-enterprise";
 import { getRuntimeInfo } from "./safety/truth";
 import { postgresScopeOptions } from "./security/deployment-scope";
 
@@ -28,6 +29,7 @@ export async function runStartupMigrations() {
     await applyCommandGovernance(client);
     await applyCommandClinicalCore(client);
     await applyCommandContinuousWorkflow(client);
+    await applyCommandLongitudinalEnterprise(client);
 
     const cols = await client.query(
       `SELECT column_name FROM information_schema.columns WHERE table_name = 'cases' AND column_name = 'ontology'`

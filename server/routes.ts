@@ -76,6 +76,7 @@ import {
 } from "./uploads/quarantine";
 import { registerCommandRoutes } from "./command/routes";
 import { registerWave2CommandRoutes } from "./command/wave2-routes";
+import { registerWave3CommandRoutes } from "./command/wave3-routes";
 
 export async function searchPubMed(query: string, maxResults: number) {
   const searchTerm = query.toLowerCase().includes("case report") ? query : query + " case report";
@@ -451,6 +452,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   app.use("/api", atlasSecurityContext, atlasRateLimit());
   registerCommandRoutes(app);
   registerWave2CommandRoutes(app);
+  registerWave3CommandRoutes(app);
 
   app.get("/api/security/session", (req, res) => {
     const context = getAtlasContext(req);

@@ -16,9 +16,12 @@
     "test:command": "node --experimental-strip-types server/command/verify.command.ts",
     "test:wave2": "node --experimental-strip-types server/command/verify.wave2.ts",
     "test:wave2:postgis": "node scripts/verify-wave2-postgis.mjs",
+    "test:wave3": "node --experimental-strip-types server/command/verify.wave3.ts",
+    "test:wave3:ui": "node scripts/verify-wave3-ui.mjs",
+    "test:wave3:postgis": "node scripts/verify-wave3-postgis.mjs",
     "test:command:contracts": "node --experimental-strip-types server/command/verify.contracts.ts",
     "test:capabilities": "node scripts/verify-capability-contract.mjs",
-    "test:safety": "npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads && npm run test:command && npm run test:wave2 && npm run test:command:contracts && npm run test:capabilities",
+    "test:safety": "npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads && npm run test:command && npm run test:wave2 && npm run test:wave3 && npm run test:wave3:ui && npm run test:command:contracts && npm run test:capabilities",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

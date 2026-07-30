@@ -1,6 +1,7 @@
 # Atlas Command Phased Implementation Plan
 
 **Baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
+**Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Objective:** Implement the complete Atlas Command roadmap in the fewest merge-safe waves while preserving every existing capability.
 
 ## 1. Why the minimum is three implementation waves
@@ -30,7 +31,7 @@ Use one draft PR per wave:
 |---|---|---|
 | 1 | `agent/atlas-command-wave-1-foundation` | `main` |
 | 2 | `agent/atlas-command-wave-2-continuous-workflow` | latest merged `main` |
-| 3 | `agent/atlas-command-wave-3-enterprise-intelligence` | latest merged `main` |
+| 3 | `agent/atlas-command-wave-3-longitudinal-enterprise` | latest merged `main` |
 
 Rules:
 
@@ -469,6 +470,56 @@ explicitly open.
 
 Extend the verified Command foundation into longitudinal prevention, multi-facility/regional operations, governed federation, research, approved write-back, and production model governance.
 
+### 6.1.1 Wave 3 implementation checkpoint
+
+The current Wave 3 branch adds the complete safe repository foundation and one
+continuous synthetic proof without activating any unavailable production
+service:
+
+- versioned personalized median/MAD baselines with eligibility, explicit
+  unavailable states, independent-source counts, limitations, and deterministic
+  fingerprints;
+- explainable abrupt-change, slow-drift, variability, repeated-episode, and
+  failure-to-baseline evidence;
+- non-diagnostic, confidence-unknown, production-ineligible patient review
+  signals with contradictions, data-quality limits, review questions, and
+  reasoned human dispositions;
+- heart-failure, stroke, multiple-sclerosis, and dementia input/review module
+  definitions, all pending clinical governance and retrospective evaluation;
+- immutable longitudinal/enterprise/governance event namespaces, a separate
+  tenant/environment projector, optimistic transition guards, and deterministic
+  synthetic replay;
+- additive forced-RLS tables for longitudinal state, connector recovery,
+  capacity/transfers, signal/investigation lineage, federation, research,
+  approved actions, model evaluation, metrics, and disaster-recovery evidence;
+- truthful SMART-on-FHIR, HL7 v2, NEMSIS, lab, and remote-monitoring sandbox
+  capability manifests plus bounded retry evidence; no live source is claimed;
+- facility-capacity and transfer projections and Operations UI;
+- local-only federated aggregate privacy preview enforcing minimum cells and
+  independent organizations;
+- reproducible, expiring, privacy-review-required cohort request and dataset
+  lifecycle foundations, with export false;
+- outcome-label-gated model registry/evaluation foundations, with production
+  eligibility false;
+- preview → approve → commit → confirm → reconcile through an in-process
+  synthetic adapter that performs no network call;
+- role-derived navigation, guarded deep links, a longitudinal Patients view,
+  an enterprise Operations view, a governance Administration view, and a
+  patient projection that excludes speculative signals;
+- dependency-backed Wave 3 proofs, a checked migration, and a real PostgreSQL
+  integration job covering idempotency, forced RLS, cross-tenant denial,
+  synthetic-production denial, and unapproved-model denial.
+
+The exact contract, endpoints, evidence, and remaining gates are in
+[`WAVE_3_LONGITUDINAL_ENTERPRISE.md`](./WAVE_3_LONGITUDINAL_ENTERPRISE.md).
+
+This is a merge boundary, not production completion. Treatment association,
+cross-biomarker methods, utilization/trajectory resemblance, clinical
+thresholds/evaluation, additional connector families, real federation,
+research export, external communication/write-back, and the final
+browser/accessibility/load/DR/security rollout evidence remain fail-closed or
+owner-blocked. They are not relabeled complete.
+
 ### 6.2 Ordered slices
 
 #### Slice 3.1 — Longitudinal patient state
@@ -648,21 +699,18 @@ An item may be moved within its assigned wave only when the gap ledger records:
 
 No roadmap feature is removed merely to hold the wave count at three. If a feature cannot safely meet its wave gate, the PR remains draft or the feature remains fail-closed behind a flag; it is not relabeled complete.
 
-## 12. Immediate next actions after the Wave 2 merge checkpoint
+## 12. Immediate next actions for the Wave 3 merge boundary
 
-1. Keep the Wave 2 continuous workflow default-off and synthetic-only while preserving
-   the production activation gates in this plan and the gap ledger.
-2. Start Wave 3 from the exact merged Wave 2 head, then close the remaining shared
-   release-assurance gaps first: full browser/accessibility/load/DR coverage, projector
-   and connector recovery, custom geography/tiling/anti-differencing, and complete
-   legacy compatibility evidence.
-3. Extend the canonical events and projections into longitudinal Patient, Encounter,
-   Observation, personalized-baseline, trajectory, and clinician-review workflows.
-4. Add governed multi-facility operations, federation, research cohorts, and approved
-   write-back only behind their owner-controlled identity, consent, terminology,
-   connector, privacy, and external-effect gates.
-5. Preserve the mystery-case network, controlled independent judgment, disagreement,
-   verified expertise, outcome feedback, and cold-case learning as first-class
-   capabilities in every longitudinal and enterprise view.
-6. Do not activate real clinical data, external notifications, or EHR/public-health
-   write-back until the corresponding gap-ledger acceptance evidence is recorded.
+1. Keep Waves 1–3 default-off and synthetic-only while preserving every
+   production activation gate in this plan and the gap ledger.
+2. Run the complete full-checkout CI matrix, fix exact-head failures, and retain
+   the reviewed head SHA before merge.
+3. Complete browser/accessibility/load/DR/security evidence that can run without
+   production credentials; record external or clinical evidence as
+   `BLOCKED_OWNER`, never as passed.
+4. Preserve the mystery-case network, controlled independent judgment,
+   disagreement, verified expertise, outcome feedback, cold-case learning,
+   archive, DDx, literature, consult, trajectory, and denial functions.
+5. Do not activate real clinical data, external notifications, federation,
+   research export, model promotion, or EHR/public-health write-back until the
+   corresponding gap-ledger acceptance evidence is recorded.

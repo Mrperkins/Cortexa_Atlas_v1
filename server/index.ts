@@ -14,6 +14,7 @@ import { assertUploadSecurityConfiguration } from "./uploads/malware";
 import { hasSufficientClinicalContent } from "./safety/truth";
 import { startEventOutboxWorker } from "./events/outbox";
 import { startCommandProjectorWorker } from "./command/projector";
+import { startWave3ProjectorWorker } from "./command/wave3-projector";
 
 const app = express();
 app.use(compression());
@@ -576,6 +577,8 @@ async function runWHOIngestion() {
   httpServer.once("close", stopOutboxWorker);
   const stopCommandProjector = startCommandProjectorWorker();
   httpServer.once("close", stopCommandProjector);
+  const stopWave3Projector = startWave3ProjectorWorker();
+  httpServer.once("close", stopWave3Projector);
   await storage.seed();
   await registerRoutes(httpServer, app);
 

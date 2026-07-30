@@ -2,6 +2,7 @@
 
 **Repository baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
+**Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
 
 ## 1. Ledger rules
@@ -213,35 +214,35 @@ Ledger update rules:
 | ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
 |---|---|---|---|---|
 | PAT-001 | No first-class patient/encounter timeline | Authorized longitudinal projection from canonical events. Branch evidence: scoped/consent-checked pseudonymous Patient plus Encounter, Observation, and DiagnosisAssertion event projections form the initial timeline substrate; timeline API/UI, real identity linkage, baselines, and connector validation remain. | 1–3 | IN_PROGRESS |
-| PAT-002 | No personalized baseline model | Versioned baseline definitions for vitals/labs/function/etc. | 3 | NOT_STARTED |
-| PAT-003 | No abrupt/drift/variability/repeat/return-to-baseline detection | Evaluated change detectors with explainable outputs | 3 | NOT_STARTED |
+| PAT-002 | No personalized baseline model | Versioned baseline definitions for vitals/labs/function/etc. Wave 3 branch evidence: eligible verified/complete samples, minimum count, lookback/as-of, unit identity, median/MAD, source count, explicit unavailable state, limitations, deterministic fingerprint, immutable event and forced-RLS projection; real observations and clinical validation remain. | 3 | IN_PROGRESS |
+| PAT-003 | No abrupt/drift/variability/repeat/return-to-baseline detection | Evaluated change detectors with explainable outputs. Wave 3 branch evidence: deterministic synthetic abrupt, drift, variability, repeat, and failure-to-return evidence with observation IDs, windows, robust deviation, explanations, and limitations; retrospective calibration and clinical thresholds remain. | 3 | IN_PROGRESS |
 | PAT-004 | No treatment-associated or cross-biomarker relationship detection | Versioned, reviewed methods and contradiction evidence | 3 | NOT_STARTED |
 | PAT-005 | No utilization/known-trajectory resemblance signal | Tenant-scoped temporal matching and evaluation | 3 | NOT_STARTED |
-| PAT-006 | No standard PatientReviewSignal explanation | Required baseline/window/evidence/limits/urgency fields | 3 | NOT_STARTED |
-| PAT-007 | Heart failure module absent | Weight/edema/BNP/HR/BP/renal/dyspnea/activity/admission-risk module | 3 | NOT_STARTED |
-| PAT-008 | Stroke module absent | Focal symptoms/BP/AF/anticoagulation/TIA/vascular/function module | 3 | NOT_STARTED |
-| PAT-009 | MS/demyelinating module absent | Relapse/imaging/adherence/infection/disability/fatigue/mobility module | 3 | NOT_STARTED |
-| PAT-010 | Dementia/cognitive module absent | Cognition/function/med/falls/delirium/sleep/behavior/caregiver/reversible module | 3 | NOT_STARTED |
-| PAT-011 | No clinician review/acknowledgment/override calibration loop | Reviewed signal state, reason, action/outcome, calibration | 3 | NOT_STARTED |
-| PAT-012 | No patient experience/consent view | Understandable verified progress, requests, contacts, consent; no speculative list | 3 | NOT_STARTED |
+| PAT-006 | No standard PatientReviewSignal explanation | Required baseline/window/evidence/limits/urgency fields. Wave 3 branch evidence: review-only signal includes what changed, baseline, window, supporting observations, possible explanations, contradictions, data-quality limits, priority, confidence missingness, review question, and production-ineligible clinical-governance state. | 3 | IN_PROGRESS |
+| PAT-007 | Heart failure module absent | Weight/edema/BNP/HR/BP/renal/dyspnea/activity/admission-risk module. Wave 3 branch evidence: input/review definition, weight-change synthetic scenario, explanation UI, and human disposition; thresholds, multivariable method, admission-risk evaluation, and clinical approval remain. | 3 | IN_PROGRESS |
+| PAT-008 | Stroke module absent | Focal symptoms/BP/AF/anticoagulation/TIA/vascular/function module. Wave 3 branch evidence: input/review definition, blood-pressure synthetic scenario, explanation UI, and human disposition; clinical methods/evaluation remain. | 3 | IN_PROGRESS |
+| PAT-009 | MS/demyelinating module absent | Relapse/imaging/adherence/infection/disability/fatigue/mobility module. Wave 3 branch evidence: input/review definition, mobility synthetic scenario, explanation UI, and human disposition; clinical methods/evaluation remain. | 3 | IN_PROGRESS |
+| PAT-010 | Dementia/cognitive module absent | Cognition/function/med/falls/delirium/sleep/behavior/caregiver/reversible module. Wave 3 branch evidence: input/review definition, cognitive-score synthetic scenario, explanation UI, and human disposition; clinical methods/evaluation remain. | 3 | IN_PROGRESS |
+| PAT-011 | No clinician review/acknowledgment/override calibration loop | Reviewed signal state, reason, action/outcome, calibration. Wave 3 branch evidence: guarded acknowledge/review/action/dismiss/resolve lifecycle, mandatory reason, actor/time, action/outcome links, immutable review event/history, and UI; outcome calibration remains. | 3 | IN_PROGRESS |
+| PAT-012 | No patient experience/consent view | Understandable verified progress, requests, contacts, consent; no speculative list. Wave 3 branch evidence: scoped/consent-checked verified-summary projection explicitly returns no unreviewed signals, hypotheses, or speculative diagnoses; complete consent controls, requests, contacts, and production patient UI remain. | 3 | IN_PROGRESS |
 
 ## 10. Connector, federation, role, research, and enterprise scope
 
 | ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
 |---|---|---|---|---|
 | CONN-001 | No generic connector manifest/instance framework | Manifest, capability discovery, version negotiation, service identity. Wave 2 branch evidence: strict v1 manifest, capabilities, synthetic service identity, version range, permitted uses/license and truthful instance health; real authentication adapters remain. | 1–3 | IN_PROGRESS |
-| CONN-002 | No standard mapping/sync/idempotency/retry/revocation contract | Contract SDK/test kit and connector state machine. Wave 2 branch evidence: batch contract, incremental cursor, sync runs, source mapping, immutable inbox, dedup/conflict/rejection state and health updates; crash recovery/retry/revocation execution remains. | 1–3 | IN_PROGRESS |
+| CONN-002 | No standard mapping/sync/idempotency/retry/revocation contract | Contract SDK/test kit and connector state machine. Wave 2 evidence: batch contract, incremental cursor, sync runs, source mapping, immutable inbox, dedup/conflict/rejection state and health updates. Wave 3 branch adds bounded retry schedule, recovery projection/UI, and no-network proof; crash recovery execution and real revocation remain. | 1–3 | IN_PROGRESS |
 | CONN-003 | FHIR/SMART work is external/incomplete per `INTEGRATION_TODO.md` | Synthetic sandbox connector and live owner validation decision | 3 | BLOCKED_OWNER |
-| CONN-004 | HL7 v2/NEMSIS/ePCR/lab/radiology/pharmacy/claims/registry adapters absent in Atlas | Prioritized synthetic connector implementations/contracts | 3 | NOT_STARTED |
+| CONN-004 | HL7 v2/NEMSIS/ePCR/lab/radiology/pharmacy/claims/registry adapters absent in Atlas | Prioritized synthetic connector implementations/contracts. Wave 3 branch adds explicitly `contract_only_no_transport` sandboxes for SMART/FHIR, HL7 v2, NEMSIS, lab, monitoring, radiology metadata, pharmacy, claims/registry, CAD, public health, poison/environment, One Health, and external knowledge; executable and real adapters remain. | 3 | IN_PROGRESS |
 | CONN-005 | External population source connectors are mostly names/search helpers | Real connector instances with license/health/coverage evidence | 3 | NOT_STARTED |
 | CONN-006 | License enforcement is feature-flagged and source-level only | Production fail-closed permitted-use policy on ingest/query/export/train | 1 | PARTIAL |
 | FED-001 | Federation uses shared key and case export | Tenant/service auth, policy, environment, consent, provenance, revocation | 3 | PARTIAL |
-| FED-002 | No privacy-preserving regional/federated analytics | Approved aggregate query protocol, minimum cells, audit, evaluation | 3 | NOT_STARTED |
-| FED-003 | No multi-facility capacity/transfer intelligence | Facility capabilities, capacity events, transfer relationships, map/ops | 3 | NOT_STARTED |
-| ROLE-001 | No explicit role-specific shells/queues | Clinician/specialist/public-health/command/researcher/patient experiences | 2–3 | NOT_STARTED |
-| RES-001 | No governed de-identified cohort workflow | Approval, reproducible query, provenance, permitted use, export controls | 3 | NOT_STARTED |
-| RES-002 | No research export review/expiration/revocation | Dataset artifact lifecycle and audit | 3 | NOT_STARTED |
-| WB-001 | No approved EHR write-back transaction | Preview/approve/commit/confirm/reconcile/idempotency/rollback | 3 | NOT_STARTED |
+| FED-002 | No privacy-preserving regional/federated analytics | Approved aggregate query protocol, minimum cells, audit, evaluation. Wave 3 branch adds a local privacy preview with minimum-cell and minimum-independent-organization suppression plus governed peer/receipt tables; no peer transport, query protocol validation, or federation evaluation is activated. | 3 | IN_PROGRESS |
+| FED-003 | No multi-facility capacity/transfer intelligence | Facility capabilities, capacity events, transfer relationships, map/ops. Wave 3 branch adds verified synthetic capacity snapshots, transfer episodes, indexes, immutable events, projection, and Operations UI; real feeds, map layers, actions, and outcomes remain. | 3 | IN_PROGRESS |
+| ROLE-001 | No explicit role-specific shells/queues | Clinician/specialist/public-health/command/researcher/patient experiences. Wave 3 branch derives navigation from authenticated roles, hides unauthorized domains, guards deep links, and adds Patient/Operations/Administration views; complete per-role queues and production usability evidence remain. | 2–3 | IN_PROGRESS |
+| RES-001 | No governed de-identified cohort workflow | Approval, reproducible query, provenance, permitted use, export controls. Wave 3 branch adds versioned query/registry/projection/as-of metadata, purpose/license/expiry/minimum-cell controls, privacy-review-required state, and export-ineligible preview; review implementation/materialization remain. | 3 | IN_PROGRESS |
+| RES-002 | No research export review/expiration/revocation | Dataset artifact lifecycle and audit. Wave 3 branch adds dataset artifact, retention, revocation, suppression, fingerprint, provenance, and export-eligibility schema; export remains disabled pending owner governance. | 3 | IN_PROGRESS |
+| WB-001 | No approved EHR write-back transaction | Preview/approve/commit/confirm/reconcile/idempotency/rollback. Wave 3 branch implements the guarded lifecycle and immutable projection through an in-process synthetic no-network adapter; real connector-specific approval, separation of duty, rollback, and external receipts remain owner-blocked. | 3 | IN_PROGRESS |
 | WB-002 | No external notification/public-health jurisdiction policy | Human approval, recipient verification, jurisdiction/purpose, audit | 3 | NOT_STARTED |
 
 ## 11. Outcomes, evaluation, and learning
@@ -253,9 +254,9 @@ Ledger update rules:
 | OUT-003 | No signal-to-review/review-to-action operational metrics | Event-derived metrics with SLO dashboards | 2 | NOT_STARTED |
 | OUT-004 | No confirmation/false-alert/missed-event signal metrics | Outcome-confirmed surveillance evaluation | 2–3 | NOT_STARTED |
 | OUT-005 | No governed intervention acceptance/outcome attribution | Decision/action/outcome lineage and cautious supported claims | 2–3 | NOT_STARTED |
-| ML-001 | No governed training/evaluation dataset object | Dataset version, lineage, consent/license/environment/outcome gates | 3 | NOT_STARTED |
-| ML-002 | No model registry/evaluation/promotion/rollback | Model/prompt/workflow versions, thresholds, eval, approval, monitoring | 1–3 | NOT_STARTED |
-| ML-003 | No protection from feedback loops/model-authored labels | Confirmed human/source outcomes only; leakage and circularity tests | 3 | NOT_STARTED |
+| ML-001 | No governed training/evaluation dataset object | Dataset version, lineage, consent/license/environment/outcome gates. Wave 3 branch adds research artifact/evaluation schema with provenance, retention, revocation, environment and export gates; real governed datasets and consent/license enforcement evidence remain. | 3 | IN_PROGRESS |
+| ML-002 | No model registry/evaluation/promotion/rollback | Model/prompt/workflow versions, thresholds, eval, approval, monitoring. Wave 3 branch adds model/workflow versions, intended/prohibited uses, lifecycle stages, evaluation/subgroup/calibration fields, approval and rollback states, production gate, and UI; promotion service and monitoring remain. | 1–3 | IN_PROGRESS |
+| ML-003 | No protection from feedback loops/model-authored labels | Confirmed human/source outcomes only; leakage and circularity tests. Wave 3 branch makes `outcome_confirmed_labels_only=true` a schema/database invariant and rejects synthetic production evaluation; leakage/circularity evaluation remains. | 3 | IN_PROGRESS |
 | ML-004 | Similar-case quality lacks production evaluation | Curated/licensed synthetic/de-identified benchmark and retrieval metrics | 1–3 | PARTIAL |
 | ML-005 | No drift/calibration/subgroup monitoring | Monitors, thresholds, rollback/disable and incident process | 3 | NOT_STARTED |
 
@@ -264,9 +265,9 @@ Ledger update rules:
 | ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
 |---|---|---|---|---|
 | UX-001 | `dashboard.tsx`, `ddx.tsx`, `profile.tsx`, `case-sourcer.tsx`, and `outbreaks.tsx` are large and inline-styled | Incremental domain components and design tokens with parity tests | 2 | PARTIAL |
-| UX-002 | Routing is conditional outside a unified route tree | Role-aware route configuration and guarded deep links | 2 | NOT_STARTED |
-| UX-003 | Mixed desktop/mobile containers | Desktop-first Command plus responsive mobile case workflows | 2 | NOT_STARTED |
-| UX-004 | No shared provenance/confidence/data-quality visual language | Reusable badges/panels with accessible explanations | 2 | NOT_STARTED |
+| UX-002 | Routing is conditional outside a unified route tree | Role-aware route configuration and guarded deep links. Wave 3 branch derives shell domains from server-authenticated roles and renders an explicit deep-link boundary; a centralized route policy remains. | 2 | IN_PROGRESS |
+| UX-003 | Mixed desktop/mobile containers | Desktop-first Command plus responsive mobile case workflows. Wave 2/3 evidence: responsive desktop-first Command/investigation grids and additive longitudinal/enterprise views; browser matrix remains. | 2 | IN_PROGRESS |
+| UX-004 | No shared provenance/confidence/data-quality visual language | Reusable badges/panels with accessible explanations. Wave 2/3 evidence: shared environment, provenance/confidence/limitations, signal, baseline, connector-health, and activation-gate visual patterns; component consolidation and accessibility evidence remain. | 2 | IN_PROGRESS |
 | UX-005 | Accessibility test coverage absent | WCAG 2.2 AA target, automated and manual evidence | 2 | NOT_STARTED |
 | UX-006 | No shared global filter drawer/evidence board/action/audit components | Component set from master directive | 2 | NOT_STARTED |
 | UX-007 | Empty/loading/error/degraded/demo states are inconsistent | Standard truthful states and degraded-mode behavior | 1–2 | NOT_STARTED |
