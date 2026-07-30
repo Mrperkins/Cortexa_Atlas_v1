@@ -31,14 +31,29 @@ import {
 import {
   AffectedPatients,
 } from "@/components/command/affected-patients";
+import {
+  PatientIntelligence,
+  PatientSelfSummary,
+} from "@/components/command/patient-intelligence";
+import {
+  EnterpriseOperations,
+} from "@/components/command/enterprise-operations";
+import {
+  GovernanceCenter,
+} from "@/components/command/governance-center";
 import type {
   AggregateMapCell,
   AggregateMapResponse,
   CommandOverview,
   CommandQueueItem,
   CommandSignal,
+  EnterpriseOverview,
   InvestigationSummary,
+  PatientReviewSignal,
+  PatientReviewSignalsResponse,
+  PatientVerifiedSummary,
   Wave2Status,
+  Wave3Status,
 } from "@/command/types";
 
 async function jsonRequest<T>(
@@ -81,6 +96,39 @@ function Panel({
         <h2 style={{ margin: eyebrow ? "5px 0 0" : 0, fontSize: 14, color: "#edf4f8" }}>{title}</h2>
       </div>
       {children}
+    </section>
+  );
+}
+
+function GuardedState({
+  title,
+  detail,
+}: {
+  title: string;
+  detail: string;
+}) {
+  return (
+    <section
+      role="alert"
+      style={{
+        margin: "0 18px 18px",
+        minHeight: 240,
+        padding: 28,
+        borderRadius: 14,
+        border: "1px solid rgba(205,145,64,.22)",
+        background: "rgba(205,145,64,.07)",
+        display: "grid",
+        placeItems: "center",
+        textAlign: "center",
+      }}
+    >
+      <div>
+        <ShieldCheck size={26} color="#d5a25f" />
+        <h2 style={{ margin: "10px 0 5px", fontSize: 15 }}>{title}</h2>
+        <div style={{ color: "#b7a589", fontSize: 10, lineHeight: 1.6 }}>
+          {detail}
+        </div>
+      </div>
     </section>
   );
 }
@@ -254,7 +302,13 @@ function IntelligencePanel({
   );
 }
 
-function BoundaryStrip({ status }: { status: Wave2Status | undefined }) {
+function BoundaryStrip({
+  status,
+  wave3,
+}: {
+  status: Wave2Status | undefined;
+  wave3: Wave3Status | undefined;
+}) {
   const flags = status?.featureFlags;
   const items = [
     { label: "PostGIS", ready: status?.postgis.available ?? false },
@@ -262,6 +316,10 @@ function BoundaryStrip({ status }: { status: Wave2Status | undefined }) {
     { label: "Signal pipeline", ready: flags?.signalPipeline ?? false },
     { label: "Privacy map", ready: flags?.aggregateMap ?? false },
     { label: "Projection rebuild", ready: flags?.projectionRebuild ?? false },
+    {
+      label: "Longitudinal",
+      ready: wave3?.featureFlags.patientReviewSignals ?? false,
+    },
   ];
   return (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -410,8 +468,45 @@ export default function CommandPage() {
   const statusQuery = useQuery<Wave2Status>({
     queryKey: ["/api/v1/command/wave2/status"],
   });
+  const wave3StatusQuery = useQuery<Wave3Status>({
+    queryKey: ["/api/v1/command/wave3/status"],
+  });
+  const patientOnly =
+    wave3StatusQuery.data?.roles.length === 1 &&
+    wave3StatusQuery.data.roles[0] === "patient";
   const overviewQuery = useQuery<CommandOverview>({
     queryKey: ["/api/v1/command/overview"],
+    enabled: !!wave3StatusQuery.data && !patientOnly,
+  });
+  const patientSignalsQuery = useQuery<PatientReviewSignalsResponse>({
+    queryKey: ["/api/v1/command/wave3/patient-review-signals"],
+    enabled:
+      wave3StatusQuery.data?.featureFlags.patientReviewSignals === true &&
+      wave3StatusQuery.data.navigation.includes("patients") &&
+      !patientOnly,
+  });
+  const patientSelfQuery = useQuery<PatientVerifiedSummary>({
+    queryKey: ["/api/v1/command/wave3/patient-self/verified-summary"],
+    enabled:
+      patientOnly === true &&
+      (wave3StatusQuery.data?.patientSelfScopeCount ?? 0) > 0,
+  });
+  const operationsQuery = useQuery<EnterpriseOverview>({
+    queryKey: ["/api/v1/command/wave3/enterprise-overview"],
+    enabled:
+      wave3StatusQuery.data?.featureFlags.enterpriseOperations === true &&
+      wave3StatusQuery.data.navigation.includes("operations"),
+  });
+  const governanceEndpoint = wave3StatusQuery.data?.roles.includes("administrator")
+    ? "/api/v1/command/wave3/governance-overview"
+    : wave3StatusQuery.data?.roles.includes("researcher")
+      ? "/api/v1/command/wave3/research-governance-overview"
+      : "/api/v1/command/wave3/privacy-governance-overview";
+  const governanceQuery = useQuery<EnterpriseOverview>({
+    queryKey: [governanceEndpoint],
+    enabled:
+      wave3StatusQuery.data?.featureFlags.enterpriseOperations === true &&
+      wave3StatusQuery.data.navigation.includes("administration"),
   });
   const mapBody = useMemo(() => {
     const days = selection.mode === "symptom_activity" ? 7 : 30;
@@ -455,7 +550,10 @@ export default function CommandPage() {
           : "/api/v1/command/map/disease-burden",
         mapBody,
       ),
-    enabled: statusQuery.data?.featureFlags.aggregateMap === true,
+    enabled:
+      active === "command" &&
+      statusQuery.data?.featureFlags.aggregateMap === true &&
+      wave3StatusQuery.data?.navigation.includes("command") !== false,
   });
 
   const invalidateCommand = async () => {
@@ -463,6 +561,22 @@ export default function CommandPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/v1/command/overview"] }),
       queryClient.invalidateQueries({ queryKey: ["/api/v1/command/map/symptom-activity"] }),
       queryClient.invalidateQueries({ queryKey: ["/api/v1/command/map/disease-burden"] }),
+    ]);
+  };
+  const invalidateWave3 = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: ["/api/v1/command/wave3/patient-review-signals"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["/api/v1/command/wave3/enterprise-overview"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: [governanceEndpoint],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["/api/v1/command/wave3/status"],
+      }),
     ]);
   };
   const installMutation = useMutation({
@@ -514,6 +628,63 @@ export default function CommandPage() {
       }
     },
   });
+  const wave3InstallMutation = useMutation({
+    mutationFn: () =>
+      jsonRequest(
+        "POST",
+        "/api/v1/command/wave3/scenarios/longitudinal-enterprise/install",
+        { anchor: asOf.toISOString() },
+      ),
+    onSuccess: invalidateWave3,
+  });
+  const patientReviewMutation = useMutation({
+    mutationFn: (input: {
+      signal: PatientReviewSignal;
+      decision: "acknowledged" | "under_review" | "dismissed";
+    }) =>
+      jsonRequest(
+        "POST",
+        `/api/v1/command/wave3/patient-review-signals/${input.signal.id}/reviews`,
+        {
+          patientId: input.signal.patientId,
+          decision: input.decision,
+          reason:
+            input.decision === "dismissed"
+              ? "Synthetic reviewer dismissed the signal after confirming a non-clinical fixture explanation."
+              : "Synthetic reviewer accepted the explainable change for governed human review.",
+          reviewedAt: new Date().toISOString(),
+          idempotencyKey:
+            `ui-review-${input.signal.id}-${input.decision}-v${input.signal.projectionVersion}`,
+        },
+      ),
+    onSuccess: invalidateWave3,
+  });
+  const externalActionMutation = useMutation({
+    mutationFn: (input: {
+      actionId: string;
+      targetResourceId: string;
+      state: string;
+      projectionVersion: number;
+    }) =>
+      jsonRequest(
+        "POST",
+        `/api/v1/command/wave3/external-actions/${input.actionId}/transitions`,
+        {
+          targetResourceId: input.targetResourceId,
+          state: input.state,
+          transitionedAt: new Date().toISOString(),
+          reason:
+            "Advance the synthetic no-network adapter to verify the governed lifecycle.",
+          idempotencyKey:
+            `ui-external-${input.actionId}-${input.state}-v${input.projectionVersion}`,
+          reconciliation: {
+            adapter: "synthetic_no_network",
+            externalDelivery: false,
+          },
+        },
+      ),
+    onSuccess: invalidateWave3,
+  });
 
   const overview = overviewQuery.data;
   const queue = overview?.queue ?? [];
@@ -539,16 +710,20 @@ export default function CommandPage() {
   const workflowReady =
     statusQuery.data?.featureFlags.syntheticIngest &&
     statusQuery.data?.featureFlags.signalPipeline;
+  const activeAuthorized =
+    !wave3StatusQuery.data ||
+    wave3StatusQuery.data.navigation.includes(active);
 
   return (
     <CommandShell
       active={active}
       environment={statusQuery.data?.dataEnvironment ?? "unverified"}
+      allowedDomains={wave3StatusQuery.data?.navigation}
     >
       <header style={{ padding: "20px 20px 14px", display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
         <div>
           <div style={{ fontFamily: G.mono, color: "#68bcb2", fontSize: 8, letterSpacing: ".14em" }}>
-            ATLAS COMMAND · CONTINUOUS WORKFLOW
+            ATLAS COMMAND · CONTINUOUS · LONGITUDINAL · ENTERPRISE
           </div>
           <h1 style={{ margin: "5px 0 5px", fontFamily: G.serif, fontSize: 29, fontWeight: 500, color: "white" }}>
             {active === "command"
@@ -559,10 +734,25 @@ export default function CommandPage() {
             Synthetic validation only · production activation blocked · human review required
           </div>
         </div>
-        <BoundaryStrip status={statusQuery.data} />
+        <BoundaryStrip
+          status={statusQuery.data}
+          wave3={wave3StatusQuery.data}
+        />
       </header>
 
-      {active === "command" ? (
+      {!activeAuthorized ? (
+        <section style={{ margin: "0 18px 18px", minHeight: 360, display: "grid", placeItems: "center", borderRadius: 14, border: "1px solid rgba(255,255,255,.08)", background: "#0a1828", textAlign: "center", padding: 30 }}>
+          <div>
+            <ShieldCheck size={30} color={G.teal} />
+            <h2 style={{ margin: "12px 0 6px", fontFamily: G.serif }}>
+              Role boundary enforced
+            </h2>
+            <p style={{ color: "#8fa3b5", fontSize: 11 }}>
+              This workspace is not included in the authenticated role projection.
+            </p>
+          </div>
+        </section>
+      ) : active === "command" ? (
         <>
           <div style={{ padding: "0 18px 14px" }}>
             <DiseaseExplorer selection={selection} onChange={value => {
@@ -665,7 +855,7 @@ export default function CommandPage() {
                   Ingest 42 synthetic encounters from five facilities and three independent test sources, then evaluate the governed baseline.
                 </div>
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button
                   type="button"
                   disabled={!statusQuery.data?.featureFlags.syntheticIngest || installMutation.isPending}
@@ -701,9 +891,41 @@ export default function CommandPage() {
                 >
                   {detectMutation.isPending ? "Evaluating…" : "2 · Detect deviation"}
                 </button>
+                <button
+                  type="button"
+                  disabled={
+                    !wave3StatusQuery.data?.featureFlags
+                      .syntheticLongitudinalScenario ||
+                    wave3InstallMutation.isPending
+                  }
+                  onClick={() => wave3InstallMutation.mutate()}
+                  style={{
+                    minHeight: 40,
+                    padding: "0 13px",
+                    borderRadius: 8,
+                    border: "1px solid rgba(125,184,218,.55)",
+                    background: "rgba(70,126,164,.18)",
+                    color: "#d8efff",
+                    fontWeight: 800,
+                    cursor: wave3InstallMutation.isPending ? "wait" : "pointer",
+                    opacity:
+                      wave3StatusQuery.data?.featureFlags
+                        .syntheticLongitudinalScenario
+                        ? 1
+                        : .45,
+                  }}
+                >
+                  {wave3InstallMutation.isPending
+                    ? "Installing Wave 3…"
+                    : "3 · Install longitudinal + enterprise"}
+                </button>
               </div>
             </div>
-            {(installMutation.isError || detectMutation.isError) && (
+            {(
+              installMutation.isError ||
+              detectMutation.isError ||
+              wave3InstallMutation.isError
+            ) && (
               <div role="alert" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 11, color: "#ffbd8d", fontSize: 10 }}>
                 <AlertTriangle size={14} />
                 The synthetic workflow stopped at a guarded prerequisite. No partial
@@ -714,7 +936,95 @@ export default function CommandPage() {
           <LiveEventTimeline events={overview?.timeline ?? []} />
         </>
       ) : active === "patients" ? (
-        <AffectedPatients signals={signals} />
+        patientOnly ? (
+          patientSelfQuery.isError ? (
+            <GuardedState
+              title="Verified patient view unavailable"
+              detail="Patient scope, consent, or the verified projection did not authorize this request. No speculative fallback is shown."
+            />
+          ) : (
+            <PatientSelfSummary
+              summary={patientSelfQuery.data}
+              loading={patientSelfQuery.isLoading}
+            />
+          )
+        ) : patientSignalsQuery.isError ? (
+          <GuardedState
+            title="Patient review queue unavailable"
+            detail="The role, purpose, consent, patient scope, or Wave 3 feature gate did not authorize this queue."
+          />
+        ) : (
+          <>
+            <PatientIntelligence
+              signals={patientSignalsQuery.data?.signals ?? []}
+              loading={patientSignalsQuery.isLoading}
+              onReview={(signal, decision) =>
+                patientReviewMutation.mutate({ signal, decision })
+              }
+              reviewingId={
+                patientReviewMutation.isPending
+                  ? patientReviewMutation.variables?.signal.id ?? null
+                : null
+              }
+            />
+            {patientReviewMutation.isError && (
+              <GuardedState
+                title="Review transition rejected"
+                detail="The signal changed, the patient scope did not match, or a lifecycle guard rejected the transition. Refresh before trying again."
+              />
+            )}
+            <AffectedPatients signals={signals} />
+          </>
+        )
+      ) : active === "operations" ? (
+        operationsQuery.isError ? (
+          <GuardedState
+            title="Enterprise operations unavailable"
+            detail="Facility scope, purpose, or the synthetic enterprise feature gate did not authorize this view."
+          />
+        ) : (
+          <EnterpriseOperations
+            enterprise={operationsQuery.data}
+            connectors={overview?.connectors ?? []}
+          />
+        )
+      ) : active === "administration" ? (
+        governanceQuery.isError ? (
+          <GuardedState
+            title="Governance view unavailable"
+            detail="Administration, research, or privacy-review purpose and permission did not authorize this projection."
+          />
+        ) : (
+          <>
+            <GovernanceCenter
+              status={wave3StatusQuery.data}
+              enterprise={governanceQuery.data}
+              advancingActionId={
+                externalActionMutation.isPending
+                  ? externalActionMutation.variables?.actionId ?? null
+                  : null
+              }
+              onAdvanceAction={(actionId, state) => {
+                const action = governanceQuery.data?.externalActions.find(
+                  candidate => candidate.id === actionId,
+                );
+                if (!action) return;
+                externalActionMutation.mutate({
+                  actionId,
+                  targetResourceId: action.targetResourceId,
+                  state,
+                  projectionVersion: action.projectionVersion,
+                });
+              }}
+            />
+            {externalActionMutation.isError && (
+              <GuardedState
+                title="Synthetic action transition rejected"
+                detail="The action state changed, the target scope did not match, or the no-network lifecycle guard rejected the transition."
+              />
+            )}
+          </>
+        )
       ) : ["investigations", "network"].includes(active) ? (
         <InvestigationWorkspace
           investigations={investigations}
@@ -746,22 +1056,7 @@ export default function CommandPage() {
               ))}
             </div>
           )}
-          {active === "operations" && (
-            <div style={{ padding: 16, display: "grid", gap: 9 }}>
-              {(overview?.connectors ?? []).map(connector => (
-                <div key={connector.id} style={{ padding: 13, borderRadius: 10, background: "#071321", border: "1px solid rgba(255,255,255,.06)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                    <strong style={{ fontSize: 12 }}>{connector.displayName}</strong>
-                    <span style={{ fontFamily: G.mono, fontSize: 8, color: connector.state === "healthy" ? "#7fd8c9" : "#f3bb72" }}>{connector.state.toUpperCase()}</span>
-                  </div>
-                  <div style={{ marginTop: 7, color: "#8ea2b4", fontSize: 10, lineHeight: 1.6 }}>
-                    Synthetic test adapter · {connector.recordsImported} imported · last success {connector.lastSuccessfulSyncAt ? new Date(connector.lastSuccessfulSyncAt).toLocaleString() : "never"}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          {!["signals", "operations"].includes(active) && (
+          {active !== "signals" && (
             <div style={{ minHeight: 430, display: "grid", placeItems: "center", padding: 32, textAlign: "center" }}>
               <div>
                 {statusQuery.isLoading ? <Loader2 size={24} className="animate-spin" /> : <ShieldCheck size={30} color={G.teal} />}

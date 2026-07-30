@@ -28,13 +28,18 @@ const NAVIGATION = [
 export function CommandShell({
   active,
   environment,
+  allowedDomains,
   children,
 }: {
   active: string;
   environment: string;
+  allowedDomains?: readonly string[];
   children: ReactNode;
 }) {
   const [, navigate] = useLocation();
+  const visibleNavigation = allowedDomains
+    ? NAVIGATION.filter(item => allowedDomains.includes(item.id))
+    : NAVIGATION;
   return (
     <div className="atlas-command-shell">
       <style>{`
@@ -69,6 +74,22 @@ export function CommandShell({
           gap: 12px;
           padding: 0 18px 18px;
         }
+        .atlas-wave3-patient-grid {
+          display: grid;
+          grid-template-columns: minmax(250px,.75fr) minmax(380px,1.5fr);
+        }
+        .atlas-wave3-two {
+          display: grid;
+          grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+        .atlas-wave3-three {
+          display: grid;
+          grid-template-columns: repeat(3,minmax(0,1fr));
+        }
+        .atlas-wave3-four {
+          display: grid;
+          grid-template-columns: repeat(4,minmax(0,1fr));
+        }
         @media (max-width: 1120px) {
           .atlas-command-shell { grid-template-columns: 74px minmax(0,1fr); }
           .atlas-command-nav-label, .atlas-command-brand-copy { display: none; }
@@ -78,6 +99,8 @@ export function CommandShell({
             grid-template-columns: 210px minmax(390px,1fr);
           }
           .atlas-investigation-grid > :last-child { grid-column: 1 / -1; }
+          .atlas-wave3-patient-grid { grid-template-columns: minmax(220px,.75fr) minmax(340px,1.25fr); }
+          .atlas-wave3-four { grid-template-columns: repeat(2,minmax(0,1fr)); }
         }
         @media (max-width: 760px) {
           .atlas-command-shell { display: block; }
@@ -93,6 +116,13 @@ export function CommandShell({
             display: flex !important;
             flex-direction: column;
             padding: 0 10px 12px !important;
+          }
+          .atlas-wave3-patient-grid,
+          .atlas-wave3-two,
+          .atlas-wave3-three,
+          .atlas-wave3-four {
+            display: flex;
+            flex-direction: column;
           }
         }
       `}</style>
@@ -124,7 +154,7 @@ export function CommandShell({
           </div>
         </div>
         <div style={{ display: "grid", gap: 5 }}>
-          {NAVIGATION.map(item => {
+          {visibleNavigation.map(item => {
             const Icon = item.icon;
             const selected = active === item.id;
             return (
