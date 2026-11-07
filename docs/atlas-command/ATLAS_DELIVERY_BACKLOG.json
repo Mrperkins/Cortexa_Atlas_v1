@@ -19,14 +19,19 @@
     "accepted"
   ],
   "active_branch": "agent/atlas-delivery-20261107",
-  "active_pr": null,
+  "active_pr": 7,
   "writer_lease": null,
   "automation_ids": {
-    "engineering": null,
-    "verification": null
+    "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
+    "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
-  "last_completed_run": null,
+  "last_completed_run": {
+    "kind": "planning_and_source_audit",
+    "date": "2026-11-07",
+    "evidence": "Source and existing CI reviewed; no new full application test execution or live-deployment validation",
+    "report_library_file_id": "libfile_57e61d1d40d881918007e20e22d1b619"
+  },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
     {
