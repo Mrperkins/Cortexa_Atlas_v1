@@ -1,0 +1,51 @@
+// Verification artifact only: executes the existing startup function with fake
+// dependencies. It never imports server/db.ts, opens a DB, or applies any DDL.
+// Expected to FAIL on the audited head until TRUST-09 is fixed.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+
+const source = ts.createSourceFile("db.ts", readFileSync(new URL("../../../server/db.ts", import.meta.url), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+const declaration = source.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === "runStartupMigrations");
+assert.ok(declaration, "Audited startup function must exist");
+const expression = declaration.getText(source).replace(/^export\s+/, "");
+const js = ts.transpileModule(`(${expression})`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+const queries = [], messages = [];
+let released = false;
+const client = {
+  query: async statement => {
+    const sql = statement.replace(/\s+/g, " ").trim();
+    queries.push(sql);
+    // pgvector's vector_typmod_in returns the supplied dimension directly.
+    // Model an existing, already-correct vector(1024), not a mismatched index.
+    if (/SELECT a\.atttypmod/.test(sql)) return { rows: [{ atttypmod: 1024 }] };
+    if (/SELECT column_name/.test(sql)) return { rows: [{ column_name: "ontology" }] };
+    if (/COUNT\(\*\) AS cnt/.test(sql)) return { rows: [{ cnt: 0 }] };
+    return { rows: [] };
+  },
+  release: () => { released = true; },
+};
+const noop = async () => {};
+const services = {
+  pool: { connect: async () => client },
+  applyCommandFoundation: noop,
+  applyCommandGovernance: noop,
+  applyCommandClinicalCore: noop,
+  applyCommandContinuousWorkflow: noop,
+  applyCommandLongitudinalEnterprise: noop,
+  getRuntimeInfo: () => ({ dataEnvironment: "development" }),
+  console: { log: (...args) => messages.push(args.join(" ")), error: (...args) => messages.push(args.join(" ")) },
+};
+const run = new Function(...Object.keys(services), `return ${js}`)(...Object.values(services));
+await run();
+assert.equal(released, true);
+const destructive = queries.filter(sql => /ALTER TABLE cases DROP COLUMN embedding|DROP INDEX IF EXISTS idx_cases_embedding/.test(sql));
+console.log(JSON.stringify({
+  fixture: "existing vector(1024), pgvector typmod 1024",
+  sourceFunctionExecuted: "runStartupMigrations",
+  actualDatabaseConnections: 0,
+  actualDdlApplied: 0,
+  capturedDestructiveStatements: destructive,
+  dimensionDecision: messages.find(text => text.includes("Dropped old embedding column")),
+}, null, 2));
+assert.equal(destructive.length, 0, "TRUST-09: startup must preserve an already-correct embedding column/index");
