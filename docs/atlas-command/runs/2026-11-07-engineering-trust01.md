@@ -57,3 +57,13 @@ Revert the embedding/route/client/test changes as a coherent commit to restore t
 ## Next action
 
 Inspect exact implementation-head CI, fix failures, then continue the route/job/cache characterization and remaining trust repairs (score semantics, real timestamps, specialist/reputation behavior and scoped legacy actions). Do not repeat TRUST-01 or claim remaining baseline/clinical gates are complete. The source-ingestion platform and regional/rare-case workflows remain on the linked full-scope backlog.
+
+## Published code-head verification
+
+Code commit: `c3d7090355afcbdefc00a46505a4e1955d858675`.
+CI: https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42382199929 — **success**.
+All four required jobs completed successfully: proofs, typed-contracts (new handler tests, Node 22 typecheck and normal production build), wave2-postgis, wave3-postgres. This closes the local-runtime-version/DB test gap for this code checkpoint, not broader browser or clinical assurance.
+
+An additional local production-bundle launch with an intentionally empty credential environment exited with the expected `DATABASE_URL must be set`; it did not contact a database or establish production startup readiness. The CJS import.meta warning remains an unvalidated deployment concern, not a reproduced startup failure.
+
+This following metadata-only checkpoint records the verified code-head evidence. Its own exact-head CI must still be checked; later runs must not substitute an older green commit for their current head.

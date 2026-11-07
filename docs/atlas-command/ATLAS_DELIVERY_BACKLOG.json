@@ -29,8 +29,11 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261107-trust01",
     "report": "docs/atlas-command/runs/2026-11-07-engineering-trust01.md",
-    "status": "local_checks_passed_pending_published_head_CI",
-    "production_activation": "unchanged_not_authorized"
+    "status": "verified_code_checkpoint_pending_review",
+    "production_activation": "unchanged_not_authorized",
+    "code_commit": "c3d7090355afcbdefc00a46505a4e1955d858675",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42382199929",
+    "ci_result": "success: proofs, typed-contracts, wave2-postgis, wave3-postgres"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -150,10 +153,11 @@
       "evidence": [
         "server/verify.embeddings.ts",
         "server/verify.ddx-embedding-handlers.ts",
-        "runs/2026-11-07-engineering-trust01.md"
+        "runs/2026-11-07-engineering-trust01.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42382199929"
       ],
       "blockers": [],
-      "next_action": "Await exact-head CI/review; no model or index migration or production activation."
+      "next_action": "Code and exact-head CI verified; await applicable wave review. Token-aware chunking, model availability and calibrated retrieval remain separate."
     },
     {
       "id": "TRUST-02",
