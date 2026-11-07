@@ -1,9 +1,20 @@
 # Atlas Command Gap Ledger
 
-**Repository baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
+**Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
+**Current source rebaseline (2026-11-07):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `fbf52b7733f4104af2e9b41db99c1c9f084105be`  
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
+
+## 0. November 7 delivery checkpoint — source presence is not activation
+
+The historical Wave 1–3 branch-evidence notes below describe code now present in the current main baseline. They are not proof of live connectors, clinical validation or production activation. Original IDs/statuses remain until their full acceptance evidence is rechecked; this checkpoint does not mass-promote them to VERIFIED.
+
+- Existing baseline/PR CI is green, including typecheck/build and Wave 2/3 database jobs. The old INTEGRATION_TODO TypeScript-failure note is historical and contradicted by later successful CI and the current local typecheck; live Copilot/EHR TODOs still need independent verification.
+- TRUST-01: both DDx callbacks now explicitly request query embeddings; corpus batches explicitly request document embeddings. Database-free fake-transport tests and execution of the actual callback AST cover generation, trajectory context, streaming, input rejection and vector-not-ready text search. These are not HTTP/auth/RLS E2E tests.
+- The existing model ID and stored-vector space remain unchanged and unverified for live provider availability. Token-aware chunking, query eligibility, index migration and calibrated retrieval remain open.
+- New source risk TRUST-09: server/db.ts contains automatic embedding column/index drops on a dimension mismatch; verify metadata semantics and replace this with an additive/recoverable migration before production.
+- Traceability: `ATLAS_DELIVERY_BACKLOG.json` and `runs/2026-11-07-engineering-trust01.md`. BASE-05 is the bounded caller-characterization prerequisite for TRUST-01; it does not pretend that the broader BASE-03 route inventory is complete.
 
 ## 1. Ledger rules
 

@@ -1,9 +1,8 @@
 import { db } from "./db";
 import { sql } from "drizzle-orm";
+import { embedBatch, EMBED_MODEL } from "./embedding-client";
+export { embedText } from "./embedding-client";
 
-// voyage-medical-2: Anthropic-backed, medical-domain-specific embeddings
-const EMBED_DIM = 1024;
-const EMBED_MODEL = "voyage-medical-2";
 const BATCH_SIZE = 96; // Voyage AI allows up to 128 per batch; use 96 for safety
 
 let embeddingProgress = 0;
@@ -12,40 +11,6 @@ let embeddingRunning = false;
 
 export function getEmbeddingStatus() {
   return { running: embeddingRunning, done: embeddingProgress, total: embeddingTotal };
-}
-
-async function embedBatch(texts: string[]): Promise<number[][]> {
-  const apiKey = process.env.VOYAGE_API_KEY;
-  if (!apiKey) throw new Error("VOYAGE_API_KEY not set");
-
-  const response = await fetch("https://api.voyageai.com/v1/embeddings", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      input: texts,
-      model: EMBED_MODEL,
-      input_type: "document",
-    }),
-  });
-
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw new Error(`Voyage AI error ${response.status}: ${body.slice(0, 200)}`);
-  }
-
-  const data = await response.json() as { data: Array<{ index: number; embedding: number[] }> };
-  return data.data.sort((a, b) => a.index - b.index).map(d => d.embedding);
-}
-
-export async function embedText(text: string): Promise<number[]> {
-  if (!process.env.VOYAGE_API_KEY) {
-    throw new Error("VOYAGE_API_KEY not set — cannot generate embeddings");
-  }
-  const [vec] = await embedBatch([text.slice(0, 32000)]); // Voyage allows up to 32k tokens
-  return vec;
 }
 
 export async function computeCaseEmbeddings(): Promise<void> {
@@ -91,7 +56,7 @@ export async function computeCaseEmbeddings(): Promise<void> {
       const texts = batch.map(row => (row.doc_text || "").slice(0, 32000));
 
       try {
-        const vectors = await embedBatch(texts);
+        const vectors = await embedBatch(texts, "document");
         for (let j = 0; j < batch.length; j++) {
           const vecStr = `[${vectors[j].join(",")}]`;
           await db.execute(sql`

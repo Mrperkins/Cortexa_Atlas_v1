@@ -20,23 +20,17 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261107-trust01",
-    "started_at": "2026-11-07T14:25:39.739Z",
-    "expires_at": "2026-11-07T16:25:39.739Z",
-    "base_sha": "fbf52b7733f4104af2e9b41db99c1c9f084105be",
-    "target": "BASE rebaseline and TRUST-01"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
-  "next_item": "BASE-01",
+  "next_item": "BASE-03",
   "last_completed_run": {
-    "kind": "planning_and_source_audit",
-    "date": "2026-11-07",
-    "evidence": "Source and existing CI reviewed; no new full application test execution or live-deployment validation",
-    "report_library_file_id": "libfile_57e61d1d40d881918007e20e22d1b619"
+    "run_id": "atlas-engineering-20261107-trust01",
+    "report": "docs/atlas-command/runs/2026-11-07-engineering-trust01.md",
+    "status": "local_checks_passed_pending_published_head_CI",
+    "production_activation": "unchanged_not_authorized"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -45,38 +39,44 @@
       "phase": "W0",
       "workstream": "Rebaseline",
       "title": "Reconcile all original gap-ledger and preservation rows",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [],
       "paths": [
         "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md"
       ],
       "acceptance": "Every original ID has source/test evidence and implemented/verified/activation status; stale historical failures corrected.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-07-engineering-trust01.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "Continue item-by-item acceptance reconciliation; do not treat merged source as production validation."
     },
     {
       "id": "BASE-02",
       "phase": "W0",
       "workstream": "Rebaseline",
       "title": "Establish authenticated runnable checkout and disposable test stack",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [],
       "paths": [
         "RUN_LOCAL.md",
         ".github/workflows/ci.yml"
       ],
       "acceptance": "Node 22/npm 10.9.4 locked install; PostGIS+pgvector DB uses restricted role; exact commands/results recorded without secrets.",
-      "evidence": [],
-      "blockers": [],
-      "next_action": null
+      "evidence": [
+        "runs/2026-11-07-engineering-trust01.md"
+      ],
+      "blockers": [
+        "Local shell has Node 24.22.1/npm 11.9.0; no Docker/psql or Git shell credentials. Authenticated GitHub mutations and CI are available."
+      ],
+      "next_action": "Use exact-head Node 22/npm 10.9.4 and database CI; establish authenticated shell/DB/browser staging when available."
     },
     {
       "id": "BASE-03",
       "phase": "W0",
       "workstream": "Rebaseline",
       "title": "Inventory routes, jobs, caches, model calls and existing user flows",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         "BASE-01"
       ],
@@ -86,16 +86,18 @@
         "ATLAS_CAPABILITY_CONTRACT.json"
       ],
       "acceptance": "Every preserved capability has characterization coverage or an explicit test gap.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-07-engineering-trust01.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "Expand characterization beyond DDx embedding callbacks to remaining preserved routes, jobs, caches and authorization."
     },
     {
       "id": "BASE-04",
       "phase": "W0",
       "workstream": "Rebaseline",
       "title": "Capture exact-head baseline test and deployment capability evidence",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         "BASE-02",
         "BASE-03"
@@ -105,7 +107,29 @@
         "docs/atlas-command/runs/"
       ],
       "acceptance": "Required CI outcomes linked to exact SHA; pending/skipped/blocked never labeled passed.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-07-engineering-trust01.md"
+      ],
+      "blockers": [],
+      "next_action": "Verify code checkpoint exact-head CI after publication; full runtime/browser/release assurance remains."
+    },
+    {
+      "id": "BASE-05",
+      "phase": "W0",
+      "workstream": "Rebaseline",
+      "title": "Characterize embedding callers for bounded TRUST-01 repair",
+      "status": "verified",
+      "depends_on": [],
+      "paths": [
+        "server/embeddings.ts",
+        "server/routes.ts",
+        "server/verify.embeddings.ts",
+        "server/verify.ddx-embedding-handlers.ts"
+      ],
+      "acceptance": "Enumerate all embedding callers and execute actual DDx callbacks with fake services; document-mode query mutation must fail tests. This narrower prerequisite does not close BASE-03.",
+      "evidence": [
+        "runs/2026-11-07-engineering-trust01.md"
+      ],
       "blockers": [],
       "next_action": null
     },
@@ -114,18 +138,22 @@
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Separate embedding query/document modes",
-      "status": "not_started",
+      "status": "verified",
       "depends_on": [
-        "BASE-03"
+        "BASE-05"
       ],
       "paths": [
         "server/embeddings.ts",
         "server/routes.ts"
       ],
       "acceptance": "DDx generate/stream/similar calls tested through fake provider transport; document ingestion remains document mode.",
-      "evidence": [],
+      "evidence": [
+        "server/verify.embeddings.ts",
+        "server/verify.ddx-embedding-handlers.ts",
+        "runs/2026-11-07-engineering-trust01.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "Await exact-head CI/review; no model or index migration or production activation."
     },
     {
       "id": "TRUST-02",
@@ -1419,7 +1447,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001–012 and new blockers"
+        "existing OWN-001\u2013012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
@@ -1474,6 +1502,26 @@
       "evidence": [],
       "blockers": [],
       "next_action": null
+    },
+    {
+      "id": "TRUST-09",
+      "phase": "W1",
+      "workstream": "Truth and admission",
+      "title": "Remove destructive automatic embedding-column replacement at startup",
+      "status": "not_started",
+      "depends_on": [
+        "BASE-02"
+      ],
+      "paths": [
+        "server/db.ts",
+        "migrations/"
+      ],
+      "acceptance": "Do not drop an existing embedding column/index on startup mismatch; verify pgvector type metadata semantics, fail with actionable migration state, and prove additive migration/rollback on disposable data.",
+      "evidence": [
+        "server/db.ts:67-91 (baseline source inspection)"
+      ],
+      "blockers": [],
+      "next_action": "Characterize current vector typmod and mismatch behavior in database CI before changing migrations."
     }
   ]
 }

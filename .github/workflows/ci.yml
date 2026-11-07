@@ -16,6 +16,7 @@ jobs:
           node-version: 22
       - name: Offline proofs (no deps/DB/network)
         run: |
+          node --experimental-strip-types server/verify.embeddings.ts
           node --experimental-strip-types server/seed/verify.seed.ts
           node --experimental-strip-types server/seed/sources/verify.ddxplusLoader.ts
           node --experimental-strip-types server/seed/sources/verify.demoCases.ts
@@ -51,6 +52,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Validate command contracts
         run: |
+          npm run test:ddx-embedding-handlers
           npm run test:command:contracts
           npm run test:wave2
           npm run test:wave3

@@ -1290,7 +1290,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
           try {
             const embStatus = getEmbeddingStatus();
             if (!embStatus.running && embStatus.done > 0) {
-              const vec = await embedText(embedInput);
+              const vec = await embedText(embedInput, "query");
               const vecStr = `[${vec.join(",")}]`;
               groundingCases = await storage.searchCasesByVector(vecStr, 6);
             }
@@ -1507,7 +1507,7 @@ Rules:
         try {
           const embStatus = getEmbeddingStatus();
           if (!embStatus.running && embStatus.done > 0) {
-            const vec = await embedText(presentation);
+            const vec = await embedText(presentation, "query");
             groundingCases = await storage.searchCasesByVector(`[${vec.join(",")}]`, 6);
           }
           if (groundingCases.length < 3) {
