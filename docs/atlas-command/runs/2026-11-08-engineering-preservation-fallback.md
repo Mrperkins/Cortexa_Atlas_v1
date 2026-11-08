@@ -74,3 +74,11 @@ The real pgvector job completed its preservation/metadata/index/mismatch tests o
 ## Final-review SSE follow-up
 
 Adding an early grounding event makes the SSE error path more visible. Final review found that the existing client parser caught and ignored valid error events along with malformed JSON frames. The client now ignores only malformed frames and propagates valid stream errors to the existing visible error handler, with generic error text rather than provider details. Added parser regression cases for grounding/delta/done/error/malformed frames. The latest follow-up requires fresh exact-head CI; the earlier green code-head result is not substituted for it. Next prerequisite work is BASE-03 characterization before the remaining score/status trust repairs.
+
+## Final code-head result
+
+Final application head `4e0c9ab41e6ff17888854c91c3a51e3e949dcf92` also passed all five required CI jobs after the SSE parser follow-up.
+
+https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489868154
+
+The earlier pending statements above are chronological publication checkpoints, superseded by this result. No application change follows in this evidence-only commit. PR remains draft and production authorization unchanged.

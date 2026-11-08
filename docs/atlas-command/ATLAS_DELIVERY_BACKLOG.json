@@ -29,12 +29,12 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261108-trust09-fallback",
     "report": "docs/atlas-command/runs/2026-11-08-engineering-preservation-fallback.md",
-    "status": "SSE_error_followup_pending_exact_head_CI",
+    "status": "verified_code_checkpoint_pending_review",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "code_commit": "7f87d1a2300b05d0901199f503cc63ac6f8a17be",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595",
+    "code_commit": "4e0c9ab41e6ff17888854c91c3a51e3e949dcf92",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489868154",
     "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis, wave3-postgres"
   },
   "production_activation": "not_authorized_by_this_plan",
@@ -1574,10 +1574,11 @@
       "acceptance": "Both JSON and SSE paths attempt independent text lookup after provider/vector failure; failures/no matches/available case grounding are distinct and displayed accessibly; existing successful/trajectory behavior preserved; HTTP/auth/browser coverage remains a separate gate.",
       "evidence": [
         "runs/2026-11-08-engineering-preservation-fallback.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489868154"
       ],
       "blockers": [],
-      "next_action": "SSE error parser regression added after code-head verification; recheck latest exact-head CI before considering this complete."
+      "next_action": "Final SSE/error-state code and exact-head CI verified; retain independent review and browser/clinical release gates."
     }
   ]
 }
