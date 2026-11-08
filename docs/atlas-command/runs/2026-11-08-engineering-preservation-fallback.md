@@ -70,3 +70,7 @@ Code head `7f87d1a2300b05d0901199f503cc63ac6f8a17be` passed all five exact-head 
 https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595
 
 The real pgvector job completed its preservation/metadata/index/mismatch tests on an isolated PostgreSQL 16 service. Node 22 typecheck, normal production build, UI SSR tests and the two promoted independent reproductions also passed. BASE-06, TRUST-09 and TRUST-10 are now engineering-verified; they are not production-activated or clinically validated. This metadata-only follow-up records that code-head evidence. Its own exact-head CI must still be checked, and PR #7 remains draft.
+
+## Final-review SSE follow-up
+
+Adding an early grounding event makes the SSE error path more visible. Final review found that the existing client parser caught and ignored valid error events along with malformed JSON frames. The client now ignores only malformed frames and propagates valid stream errors to the existing visible error handler, with generic error text rather than provider details. Added parser regression cases for grounding/delta/done/error/malformed frames. The latest follow-up requires fresh exact-head CI; the earlier green code-head result is not substituted for it. Next prerequisite work is BASE-03 characterization before the remaining score/status trust repairs.

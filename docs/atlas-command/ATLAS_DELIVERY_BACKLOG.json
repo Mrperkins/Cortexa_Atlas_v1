@@ -25,11 +25,11 @@
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
-  "next_item": "TRUST-03",
+  "next_item": "BASE-03",
   "last_completed_run": {
     "run_id": "atlas-engineering-20261108-trust09-fallback",
     "report": "docs/atlas-command/runs/2026-11-08-engineering-preservation-fallback.md",
-    "status": "verified_code_checkpoint_pending_review",
+    "status": "SSE_error_followup_pending_exact_head_CI",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
@@ -1568,7 +1568,8 @@
         "client/src/components/case-grounding-notice.tsx",
         "client/src/pages/ddx.tsx",
         "server/verify.ddx-embedding-handlers.ts",
-        "server/verify.retrieval-ui.ts"
+        "server/verify.retrieval-ui.ts",
+        "client/src/lib/ddx-stream-event.ts"
       ],
       "acceptance": "Both JSON and SSE paths attempt independent text lookup after provider/vector failure; failures/no matches/available case grounding are distinct and displayed accessibly; existing successful/trajectory behavior preserved; HTTP/auth/browser coverage remains a separate gate.",
       "evidence": [
@@ -1576,7 +1577,7 @@
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595"
       ],
       "blockers": [],
-      "next_action": "Exact code-head CI verified; retain review/activation gates. Broader integration and production readiness remain separate."
+      "next_action": "SSE error parser regression added after code-head verification; recheck latest exact-head CI before considering this complete."
     }
   ]
 }

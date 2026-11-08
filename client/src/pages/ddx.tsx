@@ -4,6 +4,7 @@ import { G } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
 import { CaseGroundingNotice } from "@/components/case-grounding-notice";
 import type { CaseGrounding } from "@shared/retrieval";
+import { parseDdxStreamEvent } from "@/lib/ddx-stream-event";
 
 interface UploadedFile {
   id: string;
@@ -873,20 +874,16 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           for (const line of lines) {
             if (!line.startsWith("data: ")) continue;
             const payload = line.slice(6).trim();
-            try {
-              const event = JSON.parse(payload);
-              if (event.error) throw new Error(event.error);
-              if (event.grounding) setGrounding(event.grounding);
-              if (event.done) {
-                const parsed = JSON.parse(accumulated);
-                setResult(parsed);
-                setStreamingText("");
-              } else if (typeof event.delta === "string") {
-                accumulated += event.delta;
-                setStreamingText(accumulated);
-              }
-            } catch (parseErr) {
-              // malformed SSE line — skip
+            const event = parseDdxStreamEvent(payload);
+            if (!event) continue;
+            if (event.grounding) setGrounding(event.grounding);
+            if (event.done) {
+              const parsed = JSON.parse(accumulated);
+              setResult(parsed);
+              setStreamingText("");
+            } else if (typeof event.delta === "string") {
+              accumulated += event.delta;
+              setStreamingText(accumulated);
             }
           }
         }
