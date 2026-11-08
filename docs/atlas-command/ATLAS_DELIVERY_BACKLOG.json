@@ -29,10 +29,13 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261108-trust09-fallback",
     "report": "docs/atlas-command/runs/2026-11-08-engineering-preservation-fallback.md",
-    "status": "local_checks_passed_pending_exact_head_database_CI",
+    "status": "verified_code_checkpoint_pending_review",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
-    "live_model_calls": 0
+    "live_model_calls": 0,
+    "code_commit": "7f87d1a2300b05d0901199f503cc63ac6f8a17be",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595",
+    "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis, wave3-postgres"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -140,7 +143,7 @@
       "phase": "W0",
       "workstream": "Rebaseline",
       "title": "Add a bounded disposable pgvector preservation harness",
-      "status": "in_progress",
+      "status": "verified",
       "depends_on": [],
       "paths": [
         "scripts/verify-embedding-postgres.mjs",
@@ -148,10 +151,11 @@
       ],
       "acceptance": "Real pgvector metadata is checked; correct vectors/index persist across repeat startup; absent column preserves rows; incompatible types/dimensions are rejected without replacement. This narrower prerequisite does not close BASE-02.",
       "evidence": [
-        "runs/2026-11-08-engineering-preservation-fallback.md"
+        "runs/2026-11-08-engineering-preservation-fallback.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595"
       ],
       "blockers": [],
-      "next_action": "Require successful exact-head embedding-postgres CI before calling real database behavior verified."
+      "next_action": "Exact code-head CI verified; retain review/activation gates. Broader integration and production readiness remain separate."
     },
     {
       "id": "TRUST-01",
@@ -1529,7 +1533,7 @@
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Remove destructive automatic embedding-column replacement at startup",
-      "status": "in_progress",
+      "status": "verified",
       "depends_on": [
         "BASE-06"
       ],
@@ -1542,10 +1546,11 @@
         "server/db/embedding-schema.ts",
         "server/db/verify.embedding-schema.ts",
         "scripts/verify-embedding-postgres.mjs",
-        "runs/2026-11-08-engineering-preservation-fallback.md"
+        "runs/2026-11-08-engineering-preservation-fallback.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595"
       ],
       "blockers": [],
-      "next_action": "Inspect exact-head real pgvector CI preservation/rollback evidence; do not activate production or auto-convert incompatible columns."
+      "next_action": "Exact code-head CI verified; retain review/activation gates. Broader integration and production readiness remain separate."
     },
     {
       "id": "TRUST-10",
@@ -1567,10 +1572,11 @@
       ],
       "acceptance": "Both JSON and SSE paths attempt independent text lookup after provider/vector failure; failures/no matches/available case grounding are distinct and displayed accessibly; existing successful/trajectory behavior preserved; HTTP/auth/browser coverage remains a separate gate.",
       "evidence": [
-        "runs/2026-11-08-engineering-preservation-fallback.md"
+        "runs/2026-11-08-engineering-preservation-fallback.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595"
       ],
       "blockers": [],
-      "next_action": "Inspect exact-head CI and independent review; browser E2E and broader grounding eligibility remain open."
+      "next_action": "Exact code-head CI verified; retain review/activation gates. Broader integration and production readiness remain separate."
     }
   ]
 }

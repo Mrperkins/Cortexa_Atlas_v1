@@ -62,3 +62,11 @@ No schema-version migration, vector conversion or index rebuild is introduced fo
 ## Handoff
 
 Inspect the new five-job exact-head CI matrix, especially `embedding-postgres`. Fix failures before considering these paths database-verified. Keep PR draft until applicable review/wave gates pass. Broader baseline characterization, score semantics, real timestamps, specialist availability/reputation, source ingestion, clinical/model evaluation and the integrated regional/rare-case roadmap remain open. No partial repair authorizes production.
+
+## Published code-head verification
+
+Code head `7f87d1a2300b05d0901199f503cc63ac6f8a17be` passed all five exact-head CI jobs: proofs, typed-contracts, embedding-postgres, wave2-postgis and wave3-postgres.
+
+https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595
+
+The real pgvector job completed its preservation/metadata/index/mismatch tests on an isolated PostgreSQL 16 service. Node 22 typecheck, normal production build, UI SSR tests and the two promoted independent reproductions also passed. BASE-06, TRUST-09 and TRUST-10 are now engineering-verified; they are not production-activated or clinically validated. This metadata-only follow-up records that code-head evidence. Its own exact-head CI must still be checked, and PR #7 remains draft.
