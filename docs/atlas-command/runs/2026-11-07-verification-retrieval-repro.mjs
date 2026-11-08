@@ -1,9 +1,10 @@
 // Verification artifact only. Execute actual DDx callbacks with fake services;
 // no HTTP server, credentials, database, model call or application change.
-// Expected to FAIL on the audited head: embedding failure skips text retrieval.
+// Failed on the November 7 audited head; retained as a regression check.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import { summarizeCaseRetrieval } from "../../../shared/retrieval.ts";
 
 const source = ts.createSourceFile("routes.ts", readFileSync(new URL("../../../server/routes.ts", import.meta.url), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 const results = [];
@@ -25,6 +26,7 @@ for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
   let textSearches = 0;
   const modelInputs = [];
   const services = {
+    summarizeCaseRetrieval,
     getEmbeddingStatus: () => ({ running: false, done: 1 }),
     embedText: async () => { throw new Error("synthetic embedding provider unavailable"); },
     storage: {

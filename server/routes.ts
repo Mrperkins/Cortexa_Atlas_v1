@@ -44,6 +44,7 @@ import { broadcastEvent, registerSseClient, removeSseClient } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
 import { embedText, getEmbeddingStatus, computeCaseEmbeddings } from "./embeddings";
+import { summarizeCaseRetrieval, type RetrievalMethodState } from "../shared/retrieval";
 import { isCommercialUseOk } from "./seed/license";
 import multer from "multer";
 import crypto from "crypto";
@@ -1284,6 +1285,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       const embedInput = (mode === "trajectory" && trajectoryText) ? `${presentation}\n${trajectoryText}` : presentation;
 
       let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin?: string | null; outcome?: string | null; diagnosisTime?: string | null; trajectorySteps?: any[] }> = [];
+      let vectorState: RetrievalMethodState = "not_ready";
+      let textState: RetrievalMethodState = "not_attempted";
       const [litContext] = await Promise.all([
         fetchLiteratureContext(presentation, 3).catch(() => ""),
         (async () => {
@@ -1291,22 +1294,29 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
             const embStatus = getEmbeddingStatus();
             if (!embStatus.running && embStatus.done > 0) {
               const vec = await embedText(embedInput, "query");
-              const vecStr = `[${vec.join(",")}]`;
-              groundingCases = await storage.searchCasesByVector(vecStr, 6);
+              groundingCases = await storage.searchCasesByVector(`[${vec.join(",")}]`, 6);
+              vectorState = "succeeded";
             }
-            if (groundingCases.length < 3) {
-              const ftsResults = await storage.searchCasesByText(presentation, 6);
-              const existing = new Set(groundingCases.map(c => c.id));
-              for (const c of ftsResults) {
-                if (!existing.has(c.id)) {
-                  groundingCases.push(c);
-                  if (groundingCases.length >= 8) break;
-                }
+          } catch {
+            vectorState = "failed";
+          }
+          // Text lookup is independent: an embedding/vector failure cannot skip it.
+          if (groundingCases.length < 3) {
+            try {
+              const fts = await storage.searchCasesByText(presentation, 6);
+              textState = "succeeded";
+              const seen = new Set(groundingCases.map(c => c.id));
+              for (const c of fts) {
+                if (!seen.has(c.id)) { groundingCases.push(c); seen.add(c.id); }
+                if (groundingCases.length >= 8) break;
               }
+            } catch {
+              textState = "failed";
             }
-          } catch {}
+          }
         })(),
       ]);
+      const grounding = summarizeCaseRetrieval(groundingCases.length, vectorState, textState);
 
       let corpusBlock = "";
       if (groundingCases.length > 0) {
@@ -1379,6 +1389,7 @@ Rules:
           nextActions: (c.trajectorySteps as any[]).slice(queryLen).map((s) => s.action).filter(Boolean).slice(0, 6),
         }));
 
+      parsed.grounding = grounding;
       res.json(parsed);
     } catch (e: any) {
       console.error("DDx generate error:", e);
@@ -1501,6 +1512,8 @@ Rules:
     }
 
     let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
+    let vectorState: RetrievalMethodState = "not_ready";
+    let textState: RetrievalMethodState = "not_attempted";
     const [litContext] = await Promise.all([
       fetchLiteratureContext(presentation, 3).catch(() => ""),
       (async () => {
@@ -1509,17 +1522,28 @@ Rules:
           if (!embStatus.running && embStatus.done > 0) {
             const vec = await embedText(presentation, "query");
             groundingCases = await storage.searchCasesByVector(`[${vec.join(",")}]`, 6);
+            vectorState = "succeeded";
           }
-          if (groundingCases.length < 3) {
+        } catch {
+          vectorState = "failed";
+        }
+        // Text lookup is independent: an embedding/vector failure cannot skip it.
+        if (groundingCases.length < 3) {
+          try {
             const fts = await storage.searchCasesByText(presentation, 6);
+            textState = "succeeded";
             const seen = new Set(groundingCases.map(c => c.id));
             for (const c of fts) {
-              if (!seen.has(c.id)) { groundingCases.push(c); if (groundingCases.length >= 8) break; }
+              if (!seen.has(c.id)) { groundingCases.push(c); seen.add(c.id); }
+              if (groundingCases.length >= 8) break;
             }
+          } catch {
+            textState = "failed";
           }
-        } catch {}
+        }
       })(),
     ]);
+    const grounding = summarizeCaseRetrieval(groundingCases.length, vectorState, textState);
 
     let corpusBlock = "";
     if (groundingCases.length > 0) {
@@ -1541,6 +1565,7 @@ If corpus grounding cases are provided, reference their diagnostic pivots when r
     res.setHeader("X-Accel-Buffering", "no");
 
     try {
+      res.write(`data: ${JSON.stringify({ grounding })}\n\n`);
       const stream = anthropic.messages.stream({
         model: "claude-sonnet-4-6",
         max_tokens: 2800,

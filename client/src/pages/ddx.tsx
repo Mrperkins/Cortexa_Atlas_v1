@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
+import { CaseGroundingNotice } from "@/components/case-grounding-notice";
+import type { CaseGrounding } from "@shared/retrieval";
 
 interface UploadedFile {
   id: string;
@@ -823,6 +825,7 @@ function RareDiseaseSearch() {
 }
 
 function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
+  const [grounding, setGrounding] = useState<CaseGrounding | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DDxResultData | null>(null);
@@ -840,6 +843,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
     setLoading(true);
     setResult(null);
     setPanelResult(null);
+    setGrounding(null);
     setStreamingText("");
     setError("");
     try {
@@ -872,6 +876,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
             try {
               const event = JSON.parse(payload);
               if (event.error) throw new Error(event.error);
+              if (event.grounding) setGrounding(event.grounding);
               if (event.done) {
                 const parsed = JSON.parse(accumulated);
                 setResult(parsed);
@@ -915,7 +920,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         <div data-testid="ddx-mode-toggle" style={{ display: "flex", background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: 3, marginBottom: 14 }}>
           {([["quick", "QUICK DDx", G.teal], ["panel", "PANEL REVIEW", G.navy], ["rare", "RARE DISEASE", "#6B3FA0"]] as const).map(([m, label, activeColor]) => (
             <button key={m} data-testid={`button-mode-${m}`}
-              onClick={() => { if (!loading) { setMode(m); setResult(null); setPanelResult(null); setStreamingText(""); setError(""); } }}
+              onClick={() => { if (!loading) { setMode(m); setResult(null); setPanelResult(null); setStreamingText(""); setError(""); setGrounding(null); } }}
               style={{
                 flex: 1, padding: "8px 0", border: "none", borderRadius: 8, cursor: loading ? "not-allowed" : "pointer",
                 fontFamily: G.mono, fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
@@ -998,6 +1003,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
       </div>
 
       <div style={{ background: G.bg, padding: "20px" }}>
+        <CaseGroundingNotice grounding={grounding} />
         {error && (
           <div style={{ background: "rgba(192,57,43,0.08)", border: "1px solid rgba(192,57,43,0.2)", borderRadius: 10, padding: "12px 14px", marginBottom: 16 }}>
             <Mono color="#C0392B" size={9}>{error}</Mono>

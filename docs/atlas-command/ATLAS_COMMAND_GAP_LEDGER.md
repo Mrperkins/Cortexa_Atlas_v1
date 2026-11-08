@@ -16,6 +16,14 @@ The historical Wave 1–3 branch-evidence notes below describe code now present 
 - New source risk TRUST-09: server/db.ts contains automatic embedding column/index drops on a dimension mismatch; verify metadata semantics and replace this with an additive/recoverable migration before production.
 - Traceability: `ATLAS_DELIVERY_BACKLOG.json` and `runs/2026-11-07-engineering-trust01.md`. BASE-05 is the bounded caller-characterization prerequisite for TRUST-01; it does not pretend that the broader BASE-03 route inventory is complete.
 
+## November 8 safety repair checkpoint
+
+PR #7 now includes a non-destructive embedding schema guard and independent text fallback after vector/provider failure. TRUST-09 checks the actual pgvector type/dimension without subtracting four, preserves compatible data/indexes, and transactionally rejects incompatible schemas with an actionable migration-required error. No automatic embedding-column/index deletion remains in startup. A new disposable real-pgvector CI job tests data/index preservation, absent columns, mismatch/type rejection and rollback; its exact-head result must be recorded before real database behavior is called verified.
+
+Verification finding V-02 is tracked as TRUST-10: both DDx handlers now attempt text retrieval independently, deduplicate results and expose case-retrieval state through JSON/SSE. The DDx screen displays degraded/unavailable/no-match case grounding. This is not diagnostic confidence and does not establish clinical source eligibility or rare-disease accuracy. Historical November 7 reproductions are retained, updated to execute the extracted guard/status function, and promoted into CI; both pass locally now.
+
+BASE-06 is a bounded pgvector test prerequisite, not closure of the broader BASE-02 runtime/identity/browser requirements. Original roadmap/PRES/OWN rows retain their existing open acceptance gates. Traceability: `runs/2026-11-08-engineering-preservation-fallback.md` and the delivery backlog. No source feed, patient forecasting, clinical data access or production activation was enabled.
+
 ## 1. Ledger rules
 
 Status values:

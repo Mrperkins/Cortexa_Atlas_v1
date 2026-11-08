@@ -10,6 +10,9 @@
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
     "test:embeddings": "node --experimental-strip-types server/verify.embeddings.ts",
+    "test:embedding-schema": "node --experimental-strip-types server/db/verify.embedding-schema.ts",
+    "test:embedding:postgres": "node --experimental-strip-types scripts/verify-embedding-postgres.mjs",
+    "test:retrieval-ui": "node --import tsx server/verify.retrieval-ui.ts",
     "test:ddx-embedding-handlers": "node --experimental-strip-types server/verify.ddx-embedding-handlers.ts",
     "test:truth": "node --experimental-strip-types server/safety/verify.truth.ts",
     "test:security": "node --experimental-strip-types server/security/verify.security.ts",
@@ -23,7 +26,7 @@
     "test:wave3:postgis": "node scripts/verify-wave3-postgis.mjs",
     "test:command:contracts": "node --experimental-strip-types server/command/verify.contracts.ts",
     "test:capabilities": "node scripts/verify-capability-contract.mjs",
-    "test:safety": "npm run test:embeddings && npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads && npm run test:command && npm run test:wave2 && npm run test:wave3 && npm run test:wave3:ui && npm run test:command:contracts && npm run test:capabilities",
+    "test:safety": "npm run test:embedding-schema && npm run test:embeddings && npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads && npm run test:command && npm run test:wave2 && npm run test:wave3 && npm run test:wave3:ui && npm run test:command:contracts && npm run test:capabilities",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

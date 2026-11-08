@@ -20,26 +20,19 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261108-trust09-fallback",
-    "started_at": "2026-11-08T14:12:22.659Z",
-    "expires_at": "2026-11-08T16:12:22.659Z",
-    "base_sha": "b8b7e87a64b7addbf1d017c6a78194808e15c550",
-    "target": "TRUST-09 and verification V-02"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
-  "next_item": "BASE-03",
+  "next_item": "TRUST-03",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261107-trust01",
-    "report": "docs/atlas-command/runs/2026-11-07-engineering-trust01.md",
-    "status": "verified_code_checkpoint_pending_review",
+    "run_id": "atlas-engineering-20261108-trust09-fallback",
+    "report": "docs/atlas-command/runs/2026-11-08-engineering-preservation-fallback.md",
+    "status": "local_checks_passed_pending_exact_head_database_CI",
     "production_activation": "unchanged_not_authorized",
-    "code_commit": "c3d7090355afcbdefc00a46505a4e1955d858675",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42382199929",
-    "ci_result": "success: proofs, typed-contracts, wave2-postgis, wave3-postgres"
+    "public_records_imported": 0,
+    "live_model_calls": 0
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -141,6 +134,24 @@
       ],
       "blockers": [],
       "next_action": null
+    },
+    {
+      "id": "BASE-06",
+      "phase": "W0",
+      "workstream": "Rebaseline",
+      "title": "Add a bounded disposable pgvector preservation harness",
+      "status": "in_progress",
+      "depends_on": [],
+      "paths": [
+        "scripts/verify-embedding-postgres.mjs",
+        ".github/workflows/ci.yml"
+      ],
+      "acceptance": "Real pgvector metadata is checked; correct vectors/index persist across repeat startup; absent column preserves rows; incompatible types/dimensions are rejected without replacement. This narrower prerequisite does not close BASE-02.",
+      "evidence": [
+        "runs/2026-11-08-engineering-preservation-fallback.md"
+      ],
+      "blockers": [],
+      "next_action": "Require successful exact-head embedding-postgres CI before calling real database behavior verified."
     },
     {
       "id": "TRUST-01",
@@ -1457,7 +1468,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001–012 and new blockers"
+        "existing OWN-001\u2013012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
@@ -1518,9 +1529,9 @@
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Remove destructive automatic embedding-column replacement at startup",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
-        "BASE-02"
+        "BASE-06"
       ],
       "paths": [
         "server/db.ts",
@@ -1528,10 +1539,38 @@
       ],
       "acceptance": "Do not drop an existing embedding column/index on startup mismatch; verify pgvector type metadata semantics, fail with actionable migration state, and prove additive migration/rollback on disposable data.",
       "evidence": [
-        "server/db.ts:67-91 (baseline source inspection)"
+        "server/db/embedding-schema.ts",
+        "server/db/verify.embedding-schema.ts",
+        "scripts/verify-embedding-postgres.mjs",
+        "runs/2026-11-08-engineering-preservation-fallback.md"
       ],
       "blockers": [],
-      "next_action": "Characterize current vector typmod and mismatch behavior in database CI before changing migrations."
+      "next_action": "Inspect exact-head real pgvector CI preservation/rollback evidence; do not activate production or auto-convert incompatible columns."
+    },
+    {
+      "id": "TRUST-10",
+      "phase": "W1",
+      "workstream": "Truth and admission",
+      "title": "Preserve text retrieval on vector failure and show truthful case-grounding status",
+      "status": "verified",
+      "depends_on": [
+        "BASE-05",
+        "TRUST-01"
+      ],
+      "paths": [
+        "server/routes.ts",
+        "shared/retrieval.ts",
+        "client/src/components/case-grounding-notice.tsx",
+        "client/src/pages/ddx.tsx",
+        "server/verify.ddx-embedding-handlers.ts",
+        "server/verify.retrieval-ui.ts"
+      ],
+      "acceptance": "Both JSON and SSE paths attempt independent text lookup after provider/vector failure; failures/no matches/available case grounding are distinct and displayed accessibly; existing successful/trajectory behavior preserved; HTTP/auth/browser coverage remains a separate gate.",
+      "evidence": [
+        "runs/2026-11-08-engineering-preservation-fallback.md"
+      ],
+      "blockers": [],
+      "next_action": "Inspect exact-head CI and independent review; browser E2E and broader grounding eligibility remain open."
     }
   ]
 }

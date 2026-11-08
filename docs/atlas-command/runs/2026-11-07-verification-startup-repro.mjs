@@ -1,9 +1,10 @@
 // Verification artifact only: executes the existing startup function with fake
 // dependencies. It never imports server/db.ts, opens a DB, or applies any DDL.
-// Expected to FAIL on the audited head until TRUST-09 is fixed.
+// Failed on the November 7 audited head; now imports the extracted guard so it cannot falsely pass by skipping that code.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import { ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError } from "../../../server/db/embedding-schema.ts";
 
 const source = ts.createSourceFile("db.ts", readFileSync(new URL("../../../server/db.ts", import.meta.url), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 const declaration = source.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === "runStartupMigrations");
@@ -18,7 +19,7 @@ const client = {
     queries.push(sql);
     // pgvector's vector_typmod_in returns the supplied dimension directly.
     // Model an existing, already-correct vector(1024), not a mismatched index.
-    if (/SELECT a\.atttypmod/.test(sql)) return { rows: [{ atttypmod: 1024 }] };
+    if (/SELECT a\.atttypmod/.test(sql)) return { rows: [{ atttypmod: 1024, is_vector: true, actual_type: "vector(1024)" }] };
     if (/SELECT column_name/.test(sql)) return { rows: [{ column_name: "ontology" }] };
     if (/COUNT\(\*\) AS cnt/.test(sql)) return { rows: [{ cnt: 0 }] };
     return { rows: [] };
@@ -28,6 +29,7 @@ const client = {
 const noop = async () => {};
 const services = {
   pool: { connect: async () => client },
+  ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError,
   applyCommandFoundation: noop,
   applyCommandGovernance: noop,
   applyCommandClinicalCore: noop,
@@ -39,6 +41,8 @@ const services = {
 const run = new Function(...Object.keys(services), `return ${js}`)(...Object.values(services));
 await run();
 assert.equal(released, true);
+assert.ok(queries.some(sql => /SELECT a\.atttypmod/.test(sql)), "Actual dimension inspection must execute");
+assert.ok(queries.some(sql => /CREATE INDEX IF NOT EXISTS idx_cases_embedding_hnsw/.test(sql)), "Actual embedding schema guard must execute");
 const destructive = queries.filter(sql => /ALTER TABLE cases DROP COLUMN embedding|DROP INDEX IF EXISTS idx_cases_embedding/.test(sql));
 console.log(JSON.stringify({
   fixture: "existing vector(1024), pgvector typmod 1024",

@@ -17,6 +17,7 @@ jobs:
       - name: Offline proofs (no deps/DB/network)
         run: |
           node --experimental-strip-types server/verify.embeddings.ts
+          node --experimental-strip-types server/db/verify.embedding-schema.ts
           node --experimental-strip-types server/seed/verify.seed.ts
           node --experimental-strip-types server/seed/sources/verify.ddxplusLoader.ts
           node --experimental-strip-types server/seed/sources/verify.demoCases.ts
@@ -53,6 +54,9 @@ jobs:
       - name: Validate command contracts
         run: |
           npm run test:ddx-embedding-handlers
+          npm run test:retrieval-ui
+          node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs
+          node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs
           npm run test:command:contracts
           npm run test:wave2
           npm run test:wave3
@@ -60,6 +64,36 @@ jobs:
         run: npm run check
       - name: Production build
         run: npm run build
+
+  embedding-postgres:
+    needs: proofs
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: atlas
+          POSTGRES_PASSWORD: atlas
+          POSTGRES_DB: atlas_embedding_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U atlas -d atlas_embedding_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:embedding:postgres
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_embedding_test
+          ATLAS_EMBEDDING_TEST_DATABASE: "true"
 
   wave2-postgis:
     needs: proofs
