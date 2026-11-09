@@ -55,6 +55,7 @@ jobs:
         run: |
           npm run test:ddx-embedding-handlers
           npm run test:retrieval-ui
+          node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs
           npm run test:command:contracts
@@ -64,6 +65,8 @@ jobs:
         run: npm run check
       - name: Production build
         run: npm run build
+      - name: Verify checked migrations from a relocated CommonJS artifact
+        run: node --experimental-strip-types scripts/verify-packaged-migrations.mjs
 
   embedding-postgres:
     needs: proofs

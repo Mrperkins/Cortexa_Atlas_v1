@@ -865,32 +865,42 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
         let rawBuffer = "";
         let accumulated = "";
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          rawBuffer += decoder.decode(value, { stream: true });
-          const lines = rawBuffer.split("\n");
-          rawBuffer = lines.pop() ?? "";
-          for (const line of lines) {
-            if (!line.startsWith("data: ")) continue;
-            const payload = line.slice(6).trim();
-            const event = parseDdxStreamEvent(payload);
-            if (!event) continue;
-            if (event.grounding) setGrounding(event.grounding);
-            if (event.done) {
-              const parsed = JSON.parse(accumulated);
-              setResult(parsed);
-              setStreamingText("");
-            } else if (typeof event.delta === "string") {
-              accumulated += event.delta;
-              setStreamingText(accumulated);
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) throw new Error("Differential stream ended before completion");
+            rawBuffer += decoder.decode(value, { stream: true });
+            const lines = rawBuffer.split("\n");
+            rawBuffer = lines.pop() ?? "";
+            for (const line of lines) {
+              if (!line.startsWith("data: ")) continue;
+              const payload = line.slice(6).trim();
+              const event = parseDdxStreamEvent(payload);
+              if (!event) continue;
+              if (event.grounding) setGrounding(event.grounding);
+              if (event.done === true) {
+                const parsed = JSON.parse(accumulated);
+                if (!Array.isArray(parsed?.differential)) {
+                  throw new Error("Invalid differential response");
+                }
+                setResult(parsed);
+                setStreamingText("");
+                return;
+              }
+              if (typeof event.delta === "string") {
+                accumulated += event.delta;
+                setStreamingText(accumulated);
+              }
             }
           }
+        } finally {
+          void reader.cancel().catch(() => {});
+          reader.releaseLock();
         }
       }
     } catch (e: any) {
       setStreamingText("");
-      setError(mode === "panel" ? "Could not convene panel. Check your presentation and try again." : "Could not generate differential. Check your presentation and try again.");
+      setError(mode === "panel" ? "Could not convene panel. Check your presentation and try again." : "Could not complete the differential. Please try again.");
     } finally {
       setLoading(false);
     }

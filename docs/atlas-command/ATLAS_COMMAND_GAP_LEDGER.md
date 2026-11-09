@@ -24,6 +24,14 @@ Verification finding V-02 is tracked as TRUST-10: both DDx handlers now attempt 
 
 BASE-06 is a bounded pgvector test prerequisite, not closure of the broader BASE-02 runtime/identity/browser requirements. Original roadmap/PRES/OWN rows retain their existing open acceptance gates. Traceability: `runs/2026-11-08-engineering-preservation-fallback.md` and the delivery backlog. No source feed, patient forecasting, clinical data access or production activation was enabled.
 
+## November 9 packaged startup and stream completion checkpoint
+
+The November 8 audit findings V-03 and V-04 map to REL-09 and TRUST-11. The packaged CommonJS server resolves the existing Wave 2 and Wave 3 migration files beside its entry point. The relocated-bundle regression covers missing and changed files, existing and conflicting migration history, and transaction rollback. The original Wave 2 and 3 database isolation and release gates remain open where full acceptance evidence is still missing.
+
+PRES-003 now has a behavioral check for explicit DDx stream completion. The quick DDx screen clears the preview and offers a retry if the connection ends early, the terminal response is invalid, or the stream reports an error. Completed streams preserve the existing result and case-grounding surfaces. Browser, authenticated API and rare-case clinical validation remain open.
+
+BASE-03 now traces the legacy alert generator, feed and notification consumers, signal cache, and specialist refresh. TRUST-03–07 retain their current gates. See the [November 9 run evidence](runs/2026-11-09-engineering-packaging-stream.md) for source paths, reproductions and the next characterization steps.
+
 ## 1. Ledger rules
 
 Status values:

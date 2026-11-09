@@ -53,6 +53,8 @@ async function buildAll() {
     outfile: "dist/index.cjs",
     define: {
       "process.env.NODE_ENV": '"production"',
+      // The CommonJS migration loader uses __dirname. Native source keeps import.meta.url.
+      "import.meta.url": "undefined",
     },
     minify: true,
     external: externals,

@@ -20,28 +20,21 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261109-packaging-stream",
-    "started_at": "2026-11-09T14:15:29Z",
-    "expires_at": "2026-11-09T16:15:29.000Z",
-    "base_sha": "a3d270caaab79d7245b8cf3139dbff30165b77ec",
-    "next_item": "BASE-03"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-03",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261108-trust09-fallback",
-    "report": "docs/atlas-command/runs/2026-11-08-engineering-preservation-fallback.md",
-    "status": "verified_code_checkpoint_pending_review",
+    "run_id": "atlas-engineering-20261109-packaging-stream",
+    "report": "docs/atlas-command/runs/2026-11-09-engineering-packaging-stream.md",
+    "status": "verified_locally_exact_head_ci_pending",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "code_commit": "4e0c9ab41e6ff17888854c91c3a51e3e949dcf92",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489868154",
-    "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis, wave3-postgres"
+    "starting_head": "a3d270caaab79d7245b8cf3139dbff30165b77ec",
+    "ci_result": "Pending exact code-head CI. See run report for local checks."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -57,7 +50,8 @@
       ],
       "acceptance": "Every original ID has source/test evidence and implemented/verified/activation status; stale historical failures corrected.",
       "evidence": [
-        "runs/2026-11-07-engineering-trust01.md"
+        "runs/2026-11-07-engineering-trust01.md",
+        "runs/2026-11-09-engineering-packaging-stream.md"
       ],
       "blockers": [],
       "next_action": "Continue item-by-item acceptance reconciliation; do not treat merged source as production validation."
@@ -75,7 +69,8 @@
       ],
       "acceptance": "Node 22/npm 10.9.4 locked install; PostGIS+pgvector DB uses restricted role; exact commands/results recorded without secrets.",
       "evidence": [
-        "runs/2026-11-07-engineering-trust01.md"
+        "runs/2026-11-07-engineering-trust01.md",
+        "runs/2026-11-09-engineering-packaging-stream.md"
       ],
       "blockers": [
         "Local shell has Node 24.22.1/npm 11.9.0; no Docker/psql or Git shell credentials. Authenticated GitHub mutations and CI are available."
@@ -98,10 +93,11 @@
       ],
       "acceptance": "Every preserved capability has characterization coverage or an explicit test gap.",
       "evidence": [
-        "runs/2026-11-07-engineering-trust01.md"
+        "runs/2026-11-07-engineering-trust01.md",
+        "runs/2026-11-09-engineering-packaging-stream.md"
       ],
       "blockers": [],
-      "next_action": "Expand characterization beyond DDx embedding callbacks to remaining preserved routes, jobs, caches and authorization."
+      "next_action": "Run scoped fixtures for indexed and fallback alert scoring, stable alert identity/age and reviewed-row preservation through feed and notification consumers. Use the November 9 inventory before TRUST-03/04, then characterize specialist refresh and tenant-scoped reads/caches."
     },
     {
       "id": "BASE-04",
@@ -119,7 +115,8 @@
       ],
       "acceptance": "Required CI outcomes linked to exact SHA; pending/skipped/blocked never labeled passed.",
       "evidence": [
-        "runs/2026-11-07-engineering-trust01.md"
+        "runs/2026-11-07-engineering-trust01.md",
+        "runs/2026-11-09-engineering-packaging-stream.md"
       ],
       "blockers": [],
       "next_action": "Verify code checkpoint exact-head CI after publication; full runtime/browser/release assurance remains."
@@ -1382,7 +1379,9 @@
         "server/security/"
       ],
       "acceptance": "Approved hosting/IdP/DB/object storage/scanning/extraction/secret policies; no real PHI until prerequisites; fail-closed missing secret tests.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-09-engineering-packaging-stream.md"
+      ],
       "blockers": [],
       "next_action": null
     },
@@ -1402,7 +1401,9 @@
         "proposed tests/"
       ],
       "acceptance": "Real API/browser/PostGIS/pgvector/replay/privacy checks complement source proofs; exact-head required checks.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-09-engineering-packaging-stream.md"
+      ],
       "blockers": [],
       "next_action": null
     },
@@ -1443,7 +1444,9 @@
         "run evidence"
       ],
       "acceptance": "Measured SLOs and test load; restore drill and source/model revocation; no destructive production migration; rollback rehearsed.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-09-engineering-packaging-stream.md"
+      ],
       "blockers": [],
       "next_action": null
     },
@@ -1585,6 +1588,53 @@
       ],
       "blockers": [],
       "next_action": "Final SSE/error-state code and exact-head CI verified; retain independent review and browser/clinical release gates."
+    },
+    {
+      "id": "REL-09",
+      "phase": "W0",
+      "workstream": "Rebaseline",
+      "title": "Verify checked Wave 2/3 SQL loads from the production CommonJS package",
+      "status": "verified",
+      "depends_on": [],
+      "paths": [
+        "server/db/migrations.ts",
+        "script/build.ts",
+        "scripts/verify-packaged-migrations.mjs",
+        ".github/workflows/ci.yml"
+      ],
+      "acceptance": "Relocated CommonJS loader finds checked packaged SQL for Waves 2 and 3, fails before queries for missing or altered SQL, preserves history and rolls back failed SQL transactions. The regression runs after the production build.",
+      "evidence": [
+        "runs/2026-11-09-engineering-packaging-stream.md",
+        "runs/2026-11-08-verification-and-ingestion-audit.md"
+      ],
+      "blockers": [
+        "Independent review and a disposable full packaged startup with PostGIS and pgvector are still release gates."
+      ],
+      "next_action": "Retain the packaged migration regression and include a full startup/rollback drill in REL-01/04."
+    },
+    {
+      "id": "TRUST-11",
+      "phase": "W1",
+      "workstream": "Trust and legacy admission",
+      "title": "Require an explicit valid terminal event for the quick DDx stream",
+      "status": "verified",
+      "depends_on": [
+        "TRUST-10"
+      ],
+      "paths": [
+        "client/src/pages/ddx.tsx",
+        "scripts/verify-ddx-stream-lifecycle.mjs",
+        ".github/workflows/ci.yml"
+      ],
+      "acceptance": "The production callback commits a parsed differential only after boolean completion, clears incomplete previews and releases the stream. Regressions cover complete, error, missing and malformed terminals, split UTF-8 and transport failure.",
+      "evidence": [
+        "runs/2026-11-09-engineering-packaging-stream.md",
+        "runs/2026-11-08-verification-and-ingestion-audit.md"
+      ],
+      "blockers": [
+        "Authenticated browser and clinical workflow validation remain open."
+      ],
+      "next_action": "Retain stream lifecycle coverage in CI and exercise the real browser/HTTP path in REL-02."
     }
   ]
 }
