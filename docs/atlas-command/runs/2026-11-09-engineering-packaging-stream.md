@@ -41,9 +41,15 @@ Run ID `atlas-engineering-20261109-packaging-stream`. Engineering writer for [PR
 
 The original CJS audit reproduction remains historical. It evaluated CJS text without Node's CommonJS directory globals. The regression job loads a real relocated `.cjs` file with Node and checks SQL copied by the production build.
 
+## Published verification
+
+Code commit [`c490a7c8a279`](https://github.com/Mrperkins/Cortexa_Atlas_v1/commit/c490a7c8a279f3b423a37e8c079ed336b6befa49). [Exact-head CI](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42633803050) completed successfully with Node 22/npm 10.9.4. All five jobs passed: `proofs`, `typed-contracts`, `embedding-postgres`, `wave2-postgis` and `wave3-postgres`. The typed job ran the DDx lifecycle regression, TypeScript, production build and relocated CommonJS migration check. Database jobs exercised disposable pgvector and PostGIS instances. The relocated CJS proof used a fake query client and the exact SQL emitted by the production build. Full packaged startup against a disposable database remains an open release test.
+
+The local seed, DDXPlus adapter and demo-case fixture proofs passed. The seed dry-run prepared 10 synthetic cases in one batch and imported 0.
+
 ## Ingestion, review and rollback
 
 - Public records imported, live source requests and live model calls in this run were each **0**. No eligible durable public job or staging control target was available. Source revisions, cursors, lag, rejection counts and freshness are unknown. INGEST-01–04 still gate the first real adapter work in INGEST-05/06. Existing Wave 2 synthetic fixture tests ran without public ingestion.
-- PR #7 stays draft. Current-head CI evidence is recorded after publication. Independent review, release acceptance and production authorization remain open. The GitHub integration could not read main's branch-protection settings (403).
+- PR #7 stays draft. The application head passed exact-head CI. This evidence-only follow-up has its own workflow run. Independent review, release acceptance and production authorization remain open. The GitHub integration could not read main's branch-protection settings (403).
 - Rollback is a reviewed code revert or an artifact redeploy to a previously validated version. It requires no data migration or history edit. The pre-fix bundle has a known startup regression, so validate the target artifact before using it.
 - Next engineering action is BASE-03 behavior characterization of the two alert-score paths, alert identity/review lifecycle and the feed/notification consumers before TRUST-03/04. Preserve the open tenant and specialist gates. Continue source admission and jobs once their dependencies clear.
