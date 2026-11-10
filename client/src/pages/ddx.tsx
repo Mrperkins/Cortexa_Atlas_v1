@@ -5,6 +5,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { CaseGroundingNotice } from "@/components/case-grounding-notice";
 import type { CaseGrounding } from "@shared/retrieval";
 import { parseDdxStreamEvent } from "@/lib/ddx-stream-event";
+import { parseDdxResult, type DDxResultData } from "@/lib/ddx-result";
 
 interface UploadedFile {
   id: string;
@@ -29,22 +30,6 @@ interface UploadedFile {
 }
 
 const G2 = { text2: "#5A544C", borderStrong: "rgba(28,25,21,0.16)" };
-
-interface DxItem {
-  diagnosis: string;
-  category?: string;
-  confidence: number;
-  rationale?: string;
-  keyTests?: string[];
-}
-
-interface DDxResultData {
-  differential: DxItem[];
-  redFlags?: string[];
-  pivot?: string;
-  immediateActions?: string[];
-  refinementNotes?: string;
-}
 
 interface PanelDx {
   diagnosis: string;
@@ -162,25 +147,30 @@ function DDxResult({ result, loading, onOpenCase }: { result: DDxResultData | nu
       {result.differential?.length > 0 && (
         <div>
           <Label color={G2.text2}>RANKED DIFFERENTIAL</Label>
+          <div style={{ color: G.muted, fontSize: 11, marginBottom: 6 }}>Model scores are uncalibrated.</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {result.differential.map((dx, i) => {
-              const pct = dx.confidence || (90 - i * 12);
+              const score = dx.confidence;
               const color = i === 0 ? G.teal : i === 1 ? G.blue : i === 2 ? G.cyan : G.muted;
               return (
                 <div key={i} data-testid={`ddx-item-${i}`} style={{ background: "white", border: `1px solid ${G.border}`, borderLeft: `3px solid ${color}`, borderRadius: 12, padding: "13px 15px", animation: `fadeUp 0.3s ${i * 0.07}s ease both` }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 7 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                      <span style={{ fontFamily: G.serif, fontSize: 22, color, lineHeight: 1 }}>{pct}%</span>
+                      <span style={{ fontFamily: G.serif, fontSize: score === undefined ? 12 : 22, color, lineHeight: 1 }}>
+                        {score === undefined ? "Score unavailable" : `${score}/100`}
+                      </span>
                       <div>
                         <div style={{ fontSize: 14, fontWeight: 700, color: G.text, lineHeight: 1.3 }}>{dx.diagnosis}</div>
                         {dx.category && <Mono color={G.muted} size={8}>{dx.category}</Mono>}
                       </div>
                     </div>
-                    {i === 0 && <Tag color={G.teal}>TOP MATCH</Tag>}
+                    {i === 0 && <Tag color={G.teal}>TOP RANKED</Tag>}
                   </div>
-                  <div style={{ height: 2, background: "rgba(0,0,0,0.06)", borderRadius: 1, marginBottom: 10 }}>
-                    <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 1, transition: "width 0.8s ease" }} />
-                  </div>
+                  {score !== undefined && (
+                    <div style={{ height: 2, background: "rgba(0,0,0,0.06)", borderRadius: 1, marginBottom: 10 }}>
+                      <div style={{ height: "100%", width: `${score}%`, background: color, borderRadius: 1, transition: "width 0.8s ease" }} />
+                    </div>
+                  )}
                   {dx.rationale && <div style={{ fontSize: 12, color: G2.text2, lineHeight: 1.65, marginBottom: 9 }}>{dx.rationale}</div>}
                   {dx.keyTests && dx.keyTests.length > 0 && (
                     <div style={{ background: G.warm, borderRadius: 8, padding: "9px 11px" }}>
@@ -684,8 +674,7 @@ function RefinePanel({ result, presentation, onRefined }: { result: DDxResultDat
         }),
       });
       if (!res.ok) throw new Error("Refinement failed");
-      const data = await res.json();
-      onRefined(data);
+      onRefined(parseDdxResult(await res.json()));
       setNewFindings("");
       setOpen(false);
     } catch {
@@ -749,6 +738,10 @@ function RareDiseaseSearch() {
     setResults(null);
     try {
       const res = await fetch(`/api/rare-disease/phenotype?symptoms=${encodeURIComponent(symptoms.join(","))}`);
+      if (res.status === 503) {
+        setError("Orphanet search is temporarily unavailable. Try again.");
+        return;
+      }
       if (!res.ok) throw new Error("Search failed");
       const data = await res.json();
       setResults(data);
@@ -777,6 +770,7 @@ function RareDiseaseSearch() {
           />
           <button onClick={addSymptom} style={{ background: G.teal, border: "none", color: "#fff", borderRadius: 7, padding: "9px 14px", fontFamily: G.mono, fontSize: 9, fontWeight: 700, cursor: "pointer" }}>ADD</button>
         </div>
+        {symptoms.length > 3 && <div style={{ fontSize: 12, color: G.muted }}>Search uses the first three terms.</div>}
         {symptoms.length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 12 }}>
             {symptoms.map(s => (
@@ -798,7 +792,7 @@ function RareDiseaseSearch() {
       {results !== null && (
         results.length === 0 ? (
           <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 12, padding: "20px", textAlign: "center" }}>
-            <div style={{ fontSize: 13, color: G2.text2, marginBottom: 6 }}>No Orphanet entities matched these terms.</div>
+            <div style={{ fontSize: 13, color: G2.text2, marginBottom: 6 }}>No Orphanet entities matched the searched terms.</div>
             <Mono color={G.muted} size={8}>Try broader phenotype terms, or configure ORPHANET_API_KEY for full access.</Mono>
           </div>
         ) : (
@@ -879,11 +873,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
               if (!event) continue;
               if (event.grounding) setGrounding(event.grounding);
               if (event.done === true) {
-                const parsed = JSON.parse(accumulated);
-                if (!Array.isArray(parsed?.differential)) {
-                  throw new Error("Invalid differential response");
-                }
-                setResult(parsed);
+                setResult(parseDdxResult(JSON.parse(accumulated)));
                 setStreamingText("");
                 return;
               }

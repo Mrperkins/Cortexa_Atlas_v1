@@ -20,29 +20,21 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261110-audited-trust",
-    "started_at": "2026-11-10T14:14:45Z",
-    "expires_at": "2026-11-10T16:14:45.000Z",
-    "base_sha": "5c29a4dcc3bc7060141d9757016b0b602ad855be",
-    "next_item": "BASE-03"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-03",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261109-packaging-stream",
-    "report": "docs/atlas-command/runs/2026-11-09-engineering-packaging-stream.md",
-    "status": "verified_code_checkpoint_pending_review",
+    "run_id": "atlas-engineering-20261110-audited-trust",
+    "report": "docs/atlas-command/runs/2026-11-10-engineering-audited-trust.md",
+    "status": "verified_locally_exact_head_ci_pending",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "starting_head": "a3d270caaab79d7245b8cf3139dbff30165b77ec",
-    "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis, wave3-postgres",
-    "code_commit": "c490a7c8a279f3b423a37e8c079ed336b6befa49",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42633803050"
+    "starting_head": "5c29a4dcc3bc7060141d9757016b0b602ad855be",
+    "ci_result": "Pending exact code-head CI. Local behavior, typecheck, build and safety checks passed."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -59,7 +51,8 @@
       "acceptance": "Every original ID has source/test evidence and implemented/verified/activation status; stale historical failures corrected.",
       "evidence": [
         "runs/2026-11-07-engineering-trust01.md",
-        "runs/2026-11-09-engineering-packaging-stream.md"
+        "runs/2026-11-09-engineering-packaging-stream.md",
+        "runs/2026-11-10-engineering-audited-trust.md"
       ],
       "blockers": [],
       "next_action": "Continue item-by-item acceptance reconciliation; do not treat merged source as production validation."
@@ -78,7 +71,8 @@
       "acceptance": "Node 22/npm 10.9.4 locked install; PostGIS+pgvector DB uses restricted role; exact commands/results recorded without secrets.",
       "evidence": [
         "runs/2026-11-07-engineering-trust01.md",
-        "runs/2026-11-09-engineering-packaging-stream.md"
+        "runs/2026-11-09-engineering-packaging-stream.md",
+        "runs/2026-11-10-engineering-audited-trust.md"
       ],
       "blockers": [
         "Local shell has Node 24.22.1/npm 11.9.0; no Docker/psql or Git shell credentials. Authenticated GitHub mutations and CI are available."
@@ -102,10 +96,11 @@
       "acceptance": "Every preserved capability has characterization coverage or an explicit test gap.",
       "evidence": [
         "runs/2026-11-07-engineering-trust01.md",
-        "runs/2026-11-09-engineering-packaging-stream.md"
+        "runs/2026-11-09-engineering-packaging-stream.md",
+        "runs/2026-11-10-engineering-audited-trust.md"
       ],
       "blockers": [],
-      "next_action": "Run scoped fixtures for indexed and fallback alert scoring, stable alert identity/age and reviewed-row preservation through feed and notification consumers. Use the November 9 inventory before TRUST-03/04, then characterize specialist refresh and tenant-scoped reads/caches."
+      "next_action": "Characterize generated alert scoring in indexed and fallback paths, persisted timestamps, stable identity and reviewed-row preservation through feed/notification consumers before TRUST-03/04."
     },
     {
       "id": "BASE-04",
@@ -124,7 +119,8 @@
       "acceptance": "Required CI outcomes linked to exact SHA; pending/skipped/blocked never labeled passed.",
       "evidence": [
         "runs/2026-11-07-engineering-trust01.md",
-        "runs/2026-11-09-engineering-packaging-stream.md"
+        "runs/2026-11-09-engineering-packaging-stream.md",
+        "runs/2026-11-10-engineering-audited-trust.md"
       ],
       "blockers": [],
       "next_action": "Verify code checkpoint exact-head CI after publication; full runtime/browser/release assurance remains."
@@ -295,7 +291,9 @@
         "server/sse.ts"
       ],
       "acceptance": "Cross-tenant/environment/purpose tests cover storage, RLS, pooled reuse, vectors/cache/SSE; zero-row review not success; synthetic cannot become production fact.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-10-engineering-audited-trust.md"
+      ],
       "blockers": [],
       "next_action": null
     },
@@ -642,7 +640,9 @@
         "server/command/"
       ],
       "acceptance": "HPO/MONDO/ORDO rights/mappings/releases audited; round-trip exchange preserves negation/time and original values.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-10-engineering-audited-trust.md"
+      ],
       "blockers": [],
       "next_action": null
     },
@@ -721,7 +721,9 @@
         "client/src/components/command/investigation-workspace.tsx"
       ],
       "acceptance": "No invented findings/tests; evidence and differentiating questions reviewed; no automatic diagnosis or orders.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-10-engineering-audited-trust.md"
+      ],
       "blockers": [],
       "next_action": null
     },
@@ -1410,7 +1412,8 @@
       ],
       "acceptance": "Real API/browser/PostGIS/pgvector/replay/privacy checks complement source proofs; exact-head required checks.",
       "evidence": [
-        "runs/2026-11-09-engineering-packaging-stream.md"
+        "runs/2026-11-09-engineering-packaging-stream.md",
+        "runs/2026-11-10-engineering-audited-trust.md"
       ],
       "blockers": [],
       "next_action": null
@@ -1637,12 +1640,82 @@
       "acceptance": "The production callback commits a parsed differential only after boolean completion, clears incomplete previews and releases the stream. Regressions cover complete, error, missing and malformed terminals, split UTF-8 and transport failure.",
       "evidence": [
         "runs/2026-11-09-engineering-packaging-stream.md",
-        "runs/2026-11-08-verification-and-ingestion-audit.md"
+        "runs/2026-11-08-verification-and-ingestion-audit.md",
+        "runs/2026-11-10-engineering-audited-trust.md"
       ],
       "blockers": [
         "Authenticated browser and clinical workflow validation remain open."
       ],
       "next_action": "Retain stream lifecycle coverage in CI and exercise the real browser/HTTP path in REL-02."
+    },
+    {
+      "phase": "W1",
+      "workstream": "Trust and legacy admission",
+      "status": "verified",
+      "evidence": [
+        "runs/2026-11-09-verification-and-ingestion-audit.md",
+        "runs/2026-11-10-engineering-audited-trust.md"
+      ],
+      "id": "TRUST-12",
+      "title": "Distinguish rare catalog failure from a valid empty search",
+      "depends_on": [],
+      "paths": [
+        "server/routes.ts",
+        "client/src/pages/ddx.tsx",
+        "scripts/verify-audited-trust.mjs"
+      ],
+      "acceptance": "Provider failure, partial results or invalid payload show unavailable with no current cache entry. Known-good empty results remain cacheable and old false negatives are bypassed. Recovery is exercised with a fake provider.",
+      "blockers": [
+        "Provider rights, live source health and validated mappings remain open under RARE-02/06 and INGEST-01/04."
+      ],
+      "next_action": "Retain the outage/recovery fixture and verify release provenance and terminology semantics in the governed rare workflow."
+    },
+    {
+      "phase": "W1",
+      "workstream": "Trust and legacy admission",
+      "status": "verified",
+      "evidence": [
+        "runs/2026-11-09-verification-and-ingestion-audit.md",
+        "runs/2026-11-10-engineering-audited-trust.md"
+      ],
+      "id": "TRUST-13",
+      "title": "Suppress false confirmation when a legacy alert update changes no row",
+      "depends_on": [],
+      "paths": [
+        "server/routes.ts",
+        "client/src/pages/notifications.tsx",
+        "scripts/verify-audited-trust.mjs"
+      ],
+      "acceptance": "Only one newly confirmed scoped row returns success and dispatches an event. Absent, out-of-scope and repeat results fail uniformly. Alert card refreshes and shows failure.",
+      "blockers": [
+        "Authenticated API, synthetic isolation and typed review evidence remain open under TRUST-07."
+      ],
+      "next_action": "Add full authenticated RLS and review migration coverage under TRUST-07."
+    },
+    {
+      "phase": "W1",
+      "workstream": "Trust and legacy admission",
+      "status": "verified",
+      "evidence": [
+        "runs/2026-11-09-verification-and-ingestion-audit.md",
+        "runs/2026-11-10-engineering-audited-trust.md"
+      ],
+      "id": "TRUST-14",
+      "title": "Validate DDx results and preserve unknown and zero model scores",
+      "depends_on": [
+        "TRUST-11"
+      ],
+      "paths": [
+        "client/src/lib/ddx-result.ts",
+        "client/src/pages/ddx.tsx",
+        "shared/schema.ts",
+        "scripts/verify-audited-trust.mjs"
+      ],
+      "acceptance": "Quick DDx and refinement validate structure before display. Missing or invalid scores stay unknown, zero is retained and supplied values are labeled uncalibrated. Synthetic stream and SSR fixtures pass.",
+      "blockers": [
+        "Authenticated browser and clinical evidence acceptance remain open under REL-02 and RARE-06."
+      ],
+      "next_action": "Keep typed result and renderer fixtures in CI, and test the governed investigation display once available."
     }
   ]
 }

@@ -32,6 +32,16 @@ PRES-003 now has a behavioral check for explicit DDx stream completion. The quic
 
 BASE-03 now traces the legacy alert generator, feed and notification consumers, signal cache, and specialist refresh. TRUST-03–07 retain their current gates. See the [November 9 run evidence](runs/2026-11-09-engineering-packaging-stream.md) for source paths, reproductions and the next characterization steps.
 
+## November 10 trust repair checkpoint
+
+The November 9 independent reproductions V-05 through V-07 were confirmed at the starting integration head. This checkpoint adds separate regression coverage while preserving the broader original roadmap gates.
+
+- **TRUST-12, V-05.** Rare-disease search preserves a fully covered empty response and exposes publisher failure as unavailable. A new cache namespace bypasses previously cached false negatives. This is a repair to the legacy catalog lookup. Verified phenotype mapping, release provenance and evidence entailment remain in RARE-02/06.
+- **TRUST-13, V-06 and PRES-011.** Legacy review emits confirmation only when one scoped row changes. Missing, out-of-scope and already-confirmed rows share an unavailable response. The notification card shows failed confirmation. The authenticated RLS, purpose, synthetic segregation and reviewed-event migration acceptance remain in TRUST-07.
+- **TRUST-14, V-07 and PRES-003.** Quick DDx and refinement validate the result structure before rendering. Missing or invalid scores stay unknown, legitimate zero survives, and supplied scores are labeled uncalibrated. Stream-completion and existing case-grounding tests remain in CI. Clinical evidence validation stays in RARE-06.
+
+BASE-03 now has regression coverage for these legacy callbacks and their available UI surfaces. Alert ranking, timestamps and generator reconciliation remain next. The [November 10 run evidence](runs/2026-11-10-engineering-audited-trust.md) records exact test boundaries and open activation gates.
+
 ## 1. Ledger rules
 
 Status values:

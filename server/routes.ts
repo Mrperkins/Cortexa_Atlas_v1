@@ -1156,14 +1156,19 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   app.post("/api/alerts/:id/confirm", requireSignalReview, async (req, res) => {
     try {
       const context = getAtlasContext(req);
-      await db.execute(sql`
+      const id = routeParam(req.params.id);
+      const updated = await db.execute(sql`
         UPDATE alerts SET confirmed = true
-        WHERE id = ${routeParam(req.params.id)}
+        WHERE id = ${id}
           AND tenant_id = ${context.principal.tenantId}
           AND data_environment = ${context.dataEnvironment}
+          AND confirmed IS DISTINCT FROM true
       `);
+      if (updated.rowCount !== 1) {
+        return res.status(404).json({ message: "No alert available to confirm" });
+      }
       broadcastEvent("alert:confirmed", {
-        id: routeParam(req.params.id),
+        id,
         tenantId: context.principal.tenantId,
         dataEnvironment: context.dataEnvironment,
       });
@@ -2277,31 +2282,41 @@ CRITICAL RULES:
 
   app.get("/api/rare-disease/phenotype", requireAtlasRead, async (req, res) => {
     try {
-      const symptoms = ((req.query.symptoms as string) || "").split(",").map(s => s.trim()).filter(Boolean);
+      const query = req.query.symptoms;
+      const symptoms = typeof query === "string"
+        ? query.split(",").map(s => s.trim()).filter(Boolean).slice(0, 3)
+        : [];
       if (!symptoms.length) return res.status(400).json({ message: "symptoms parameter required" });
 
-      const cacheKey = `orphanet:${crypto.createHash("md5").update(symptoms.join(",")).digest("hex")}`;
+      // Older keys can contain empty entries written during provider outages.
+      const cacheKey = `orphanet:v2:${crypto.createHash("sha256").update(JSON.stringify(symptoms)).digest("hex")}`;
       const cached = await storage.getKV(cacheKey);
       if (cached) {
         try {
           const { data, cachedAt } = JSON.parse(cached);
-          if (Date.now() - cachedAt < 86400000) return res.json(data); // 24h TTL
+          const age = Date.now() - cachedAt;
+          if (Array.isArray(data) && age >= 0 && age < 86400000) return res.json(data);
         } catch {}
       }
 
-      const results: any[] = [];
-      for (const symptom of symptoms.slice(0, 3)) {
+      const results: Record<string, unknown>[] = [];
+      for (const symptom of symptoms) {
         try {
           const url = `https://api.orphacode.org/EN/ClinicalEntity/approximation/Name/${encodeURIComponent(symptom)}`;
           const fetchRes = await fetch(url, {
             headers: process.env.ORPHANET_API_KEY ? { "apiKey": process.env.ORPHANET_API_KEY } : {},
             signal: AbortSignal.timeout(4000),
           });
-          if (fetchRes.ok) {
-            const data = await fetchRes.json() as any[];
-            results.push(...(Array.isArray(data) ? data : []).slice(0, 3));
+          if (!fetchRes.ok) throw new Error("Catalog unavailable");
+          const data = await fetchRes.json();
+          if (!Array.isArray(data) || data.some(entity => !entity || typeof entity !== "object" || Array.isArray(entity))) {
+            throw new Error("Invalid catalog response");
           }
-        } catch {}
+          results.push(...data.slice(0, 3));
+        } catch {
+          // Even a partial response lacks coverage for one or more search terms.
+          return res.status(503).json({ message: "Orphanet search temporarily unavailable" });
+        }
       }
 
       await storage.setKV(cacheKey, JSON.stringify({ data: results, cachedAt: Date.now() }));

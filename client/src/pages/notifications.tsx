@@ -71,7 +71,7 @@ function MatchAlertCard({
 
   const confirmMutation = useMutation({
     mutationFn: () => apiRequest("POST", `/api/alerts/${alert.id}/confirm`),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/alerts"] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["/api/alerts"] }),
   });
 
   return (
@@ -144,6 +144,11 @@ function MatchAlertCard({
         </div>
       </div>
 
+      {confirmMutation.isError && (
+        <div role="alert" style={{ padding: "8px 14px", color: G.text, fontSize: 12 }}>
+          Confirmation could not be recorded. Refresh the alert before retrying.
+        </div>
+      )}
       {alert.dx && (
         <div style={{ padding: "8px 14px", borderBottom: `1px solid ${G.border}` }}>
           <div style={{ fontFamily: G.serif, fontSize: 15, fontStyle: "italic", fontWeight: 700, color: G.text, lineHeight: 1.35 }}>

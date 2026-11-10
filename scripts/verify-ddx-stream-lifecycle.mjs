@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { parseDdxStreamEvent } from "../client/src/lib/ddx-stream-event.ts";
+import { parseDdxResult } from "../client/src/lib/ddx-result.ts";
 
 // Exercise the production callback with synthetic transport and state setters.
 const source = ts.createSourceFile(
@@ -69,6 +70,7 @@ for (const fixture of fixtures) {
     setStreamingText: value => { state.text = value; previews.push(value); },
     setError: value => { state.error = value; },
     parseDdxStreamEvent,
+    parseDdxResult,
     fetch: async () => new Response(stream),
   };
   const run = new Function(...Object.keys(services), `return ${js}`)(...Object.values(services));

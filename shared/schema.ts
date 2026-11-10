@@ -1708,7 +1708,7 @@ export const ddxRefineSchema = z.object({
   newFindings: z.string().min(5),
   priorDifferential: z.array(z.object({
     diagnosis: z.string(),
-    confidence: z.number(),
+    confidence: z.number().min(0).max(100).optional(),
     rationale: z.string().optional(),
   })),
 });
