@@ -29,12 +29,14 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261110-audited-trust",
     "report": "docs/atlas-command/runs/2026-11-10-engineering-audited-trust.md",
-    "status": "verified_locally_exact_head_ci_pending",
+    "status": "verified_code_checkpoint_pending_review",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
     "starting_head": "5c29a4dcc3bc7060141d9757016b0b602ad855be",
-    "ci_result": "Pending exact code-head CI. Local behavior, typecheck, build and safety checks passed."
+    "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis, wave3-postgres",
+    "code_commit": "51ff022761de440d4bae756e52fc4abfdb8645d1",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42833070122"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [

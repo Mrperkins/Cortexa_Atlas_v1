@@ -30,6 +30,10 @@ Run `atlas-engineering-20261110-audited-trust` on [draft PR #7](https://github.c
 | `npm run test:safety` and seed, DDXPlus and demo fixtures | Passed locally. Seed dry-run prepared 10 synthetic cases in one batch, imported 0. |
 | Browser and full database-backed app startup | Chromium denied its process-singleton socket and exited 134. No browser workflow ran. Local Docker and psql were absent. Existing CI database jobs cover their own pgvector/PostGIS tests. The new loopback confirmation fixture does not exercise deployed auth or RLS. |
 
+## Published verification
+
+Application commit [`51ff022761de`](https://github.com/Mrperkins/Cortexa_Atlas_v1/commit/51ff022761de440d4bae756e52fc4abfdb8645d1) passed all five [exact-head CI jobs](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42833070122). The typed job ran the new trust regression, stream lifecycle, TypeScript, production build and packaged SQL proof on Node 22/npm 10.9.4. The other jobs verified offline proofs and disposable pgvector and Wave 2/3 PostGIS fixtures. The database jobs did not run the new legacy HTTP routes against PostgreSQL.
+
 ## Source, rollback and next action
 
 - **0 public imports, 0 live source requests, 0 live model calls.** The Orphanet requests in the regression were stubs. No approved durable public job or configured staging control endpoint was available. Cursor, lag, freshness, rights/coverage, rejection and correction evidence remain unknown for live feeds. INGEST-01–04 gate weather and public-health adapters in INGEST-05/06.
