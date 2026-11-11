@@ -11,6 +11,7 @@ import { applyCheckedMigration as nativeApply } from "../server/db/migrations.ts
 const filenames = [
   "0004_atlas_command_continuous_workflow.sql",
   "0005_atlas_command_longitudinal_enterprise.sql",
+  "0006_generated_alert_state.sql",
 ];
 const require = createRequire(import.meta.url);
 const originalCwd = process.cwd();

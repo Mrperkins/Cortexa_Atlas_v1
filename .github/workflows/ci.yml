@@ -131,6 +131,11 @@ jobs:
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_POSTGIS_TEST_DATABASE: "true"
+      - name: Verify generated alert replay and review preservation
+        run: node --import tsx scripts/verify-generated-alerts-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_GENERATED_ALERTS_TEST_DATABASE: "true"
 
   wave3-postgres:
     needs: proofs

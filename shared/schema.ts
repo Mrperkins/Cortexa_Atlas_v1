@@ -140,6 +140,7 @@ export const alertsTable = pgTable("alerts", {
   docName: text("doc_name"),
   matchedCaseId: text("matched_case_id"),
   confirmed: boolean("confirmed").notNull().default(false),
+  generatedActive: boolean("generated_active"),
 });
 
 export const conversations = pgTable("conversations", {
@@ -1566,6 +1567,7 @@ export interface Alert {
   tenantId?: string;
   dataEnvironment?: DataEnvironment;
   conf: number | null;
+  similarityScore?: number | null;
   dx: string | null;
   loc: string;
   flag: string;

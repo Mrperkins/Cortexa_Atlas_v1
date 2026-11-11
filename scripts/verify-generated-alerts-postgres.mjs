@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import pg from "pg";
+import ts from "typescript";
+
+const url = new URL(process.env.DATABASE_URL ?? "postgres://missing.invalid");
+assert.equal(process.env.ATLAS_GENERATED_ALERTS_TEST_DATABASE, "true");
+assert.equal(url.hostname, "127.0.0.1");
+assert.equal(url.pathname, "/atlas_wave2");
+
+const schema = `alert_fixture_${randomUUID().replaceAll("-", "")}`;
+const client = new pg.Client({ connectionString: url.href });
+await client.connect();
+let appDb;
+const originalNow = Date.now;
+try {
+  await client.query(`CREATE SCHEMA ${schema}`);
+  await client.query(`SET search_path TO ${schema}`);
+  await client.query(`
+    CREATE TABLE alerts (
+      id varchar(20) PRIMARY KEY, tenant_id text NOT NULL, data_environment text NOT NULL,
+      conf integer, dx text, loc text NOT NULL, flag text NOT NULL, ago text NOT NULL,
+      case_id text NOT NULL, type text NOT NULL, doc_name text, matched_case_id text,
+      confirmed boolean NOT NULL DEFAULT false
+    );
+    CREATE TABLE cases (
+      id text PRIMARY KEY, tenant_id text NOT NULL, data_environment text NOT NULL,
+      flag text NOT NULL, loc text NOT NULL, country text NOT NULL, tags jsonb NOT NULL,
+      dx text, resolved boolean NOT NULL DEFAULT false, source text, cracked_by text,
+      experts jsonb NOT NULL DEFAULT '[]', symptoms text NOT NULL DEFAULT 'Synthetic fixture'
+    );
+    CREATE TABLE similarity_index (
+      case_id text, similar_case_id text, combined_score real,
+      tenant_id text NOT NULL, data_environment text NOT NULL
+    );
+    INSERT INTO alerts (id, tenant_id, data_environment, conf, loc, flag, ago, case_id, type, matched_case_id, confirmed)
+      VALUES ('SYN-A-001','fixture','development',91,'South','XX','2m','SYN-A','match','SYN-B',true),
+             ('legacy-other','fixture','development',67,'South','XX','3h','SYN-B','match','SYN-A',false);
+    INSERT INTO cases (id, tenant_id, data_environment, flag, loc, country, tags, dx) VALUES
+      ('SYN-A','fixture','development','XX','North','North','["ALPHA","BETA","GAMMA"]','Synthetic hypothesis'),
+      ('SYN-B','fixture','development','XX','South','South','["ALPHA","BETA","DELTA"]','Synthetic hypothesis'),
+      ('SYN-C','fixture','development','XX','West','West','[]','Other fixture'),
+      ('SYN-D','fixture','development','XX','East','East','[]','Other fixture'),
+      ('SYN-OTHER','other','development','XX','East','East','["ALPHA","BETA","GAMMA"]','Synthetic hypothesis');
+    INSERT INTO similarity_index VALUES
+      ('SYN-A','SYN-B',0.76,'fixture','development'),
+      ('SYN-C','SYN-D',0.52,'fixture','development'),
+      ('SYN-A','SYN-OTHER',0.99,'fixture','development'),
+      ('SYN-A','SYN-B',0.99,'other','development');
+  `);
+
+  process.env.PGOPTIONS = `-c search_path=${schema}`;
+  process.env.ATLAS_TENANT_ID = "fixture";
+  process.env.ATLAS_DATA_ENVIRONMENT = "development";
+  const { applyGeneratedAlertState } = await import("../server/db/generated-alerts.ts");
+  await applyGeneratedAlertState(client);
+  await applyGeneratedAlertState(client);
+  const { db } = await import("../server/db.ts");
+  appDb = db;
+  const { generateCaseAlerts } = await import("../server/matching.ts");
+  const { storage } = await import("../server/storage.ts");
+
+  let now = originalNow();
+  Date.now = () => now;
+  async function refresh() {
+    now += 16_000;
+    await generateCaseAlerts();
+    return storage.getAlerts();
+  }
+  const first = await refresh();
+  const pair = first.find(row => row.similarityScore === 76);
+  assert.ok(pair?.id.startsWith("MATCH-"));
+  assert.equal(pair.ago, "unknown");
+  assert.ok(first.some(row => row.id === "legacy-other" && row.ago === "3h"));
+  assert.equal(first.filter(row => row.id.startsWith("MATCH-")).length, 2);
+  assert.ok(!first.some(row => row.id === "SYN-A-001"));
+  const dashboard = ts.createSourceFile("dashboard.tsx", readFileSync(new URL("../client/src/pages/dashboard.tsx", import.meta.url), "utf8"),
+    ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const tickerNode = dashboard.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === "buildTickerData");
+  assert.ok(tickerNode);
+  const tickerJs = ts.transpileModule(`(${tickerNode.getText(dashboard)})`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+  const ticker = new Function("FLAG_MAP", `return ${tickerJs}`)({ XX: "Synthetic" });
+  const highSimilarity = ticker([], [{ ...pair, conf: 99, similarityScore: 99 }])[0];
+  assert.equal(highSimilarity.urgent, false);
+  assert.match(highSimilarity.msg, /99\/100 similarity/);
+  await client.query("UPDATE alerts SET confirmed = true WHERE id = $1", [pair.id]);
+  await client.query("UPDATE similarity_index SET combined_score = 0.82 WHERE case_id = 'SYN-C'");
+  const replay = await refresh();
+  assert.equal(replay.find(row => row.id === pair.id)?.confirmed, true);
+  assert.equal(replay.find(row => row.id === pair.id)?.caseId, "SYN-A");
+  assert.equal(replay.find(row => row.id === pair.id)?.ago, "unknown");
+
+  await client.query("DELETE FROM similarity_index WHERE case_id = 'SYN-A' AND tenant_id = 'fixture'");
+  assert.ok(!(await refresh()).some(row => row.id === pair.id));
+  const retired = await client.query("SELECT confirmed, generated_active FROM alerts WHERE id = $1", [pair.id]);
+  assert.deepEqual(retired.rows, [{ confirmed: true, generated_active: false }]);
+
+  await client.query("DROP TABLE similarity_index");
+  const fallback = await refresh();
+  const reactivated = fallback.find(row => row.id === pair.id);
+  assert.equal(reactivated?.similarityScore, 70);
+  assert.equal(reactivated?.confirmed, true);
+  assert.ok(!fallback.some(row => row.matchedCaseId === "SYN-OTHER"));
+  const archived = await client.query("SELECT conf, ago, confirmed FROM alerts WHERE id = 'SYN-A-001'");
+  assert.deepEqual(archived.rows, [{ conf: 91, ago: "2m", confirmed: true }]);
+  console.log("Generated alert migration, scoring, scoped input, replay and archive checks passed");
+} finally {
+  Date.now = originalNow;
+  try {
+    if (appDb) await appDb.$client.end();
+    await client.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+  } finally {
+    await client.end();
+  }
+}

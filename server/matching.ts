@@ -1,11 +1,9 @@
-import type { Case, Alert } from "@shared/schema";
+import { createHash } from "node:crypto";
 import { alertsTable } from "@shared/schema";
 import { db } from "./db";
-import { sql, like } from "drizzle-orm";
+import { sql, and, eq, notInArray } from "drizzle-orm";
 import { storage } from "./storage";
-import { broadcastEvent } from "./sse";
-
-const SEED_ALERT_IDS = ["SYN-B291", "SYN-X912", "SYN-1847", "SYN-9021", "SYN-3310"];
+import { getDeploymentScope } from "./security/deployment-scope";
 
 interface MatchableCase {
   id: string;
@@ -75,11 +73,8 @@ function resolveFlag(c: MatchableCase): string {
   return COUNTRY_TO_FLAG[c.country] || "XX";
 }
 
-function timeAgo(): string {
-  const mins = [2, 5, 8, 12, 18, 25, 34, 42, 55];
-  const m = mins[Math.floor(Math.random() * mins.length)];
-  if (m < 60) return `${m}m`;
-  return `${Math.floor(m / 60)}h`;
+function pairKey(a: string, b: string): string {
+  return JSON.stringify([a, b].sort());
 }
 
 export async function generateCaseAlerts(): Promise<void> {
@@ -87,6 +82,7 @@ export async function generateCaseAlerts(): Promise<void> {
   if (now - lastGenTime < COOLDOWN_MS) return;
   lastGenTime = now;
 
+  const { tenantId, dataEnvironment } = getDeploymentScope();
   const candidates: CandidateAlert[] = [];
 
   try {
@@ -98,13 +94,18 @@ export async function generateCaseAlerts(): Promise<void> {
       JOIN cases a ON a.id = si.case_id
       JOIN cases b ON b.id = si.similar_case_id
       WHERE si.combined_score >= 0.15
+        AND si.tenant_id = ${tenantId} AND si.data_environment = ${dataEnvironment}
+        AND a.tenant_id = si.tenant_id AND a.data_environment = si.data_environment
+        AND b.tenant_id = si.tenant_id AND b.data_environment = si.data_environment
         AND (a.country != b.country OR a.country = 'Unknown')
-      ORDER BY si.combined_score DESC
+      ORDER BY si.combined_score DESC, si.case_id, si.similar_case_id
       LIMIT 2000
     `);
 
     for (const row of simRows.rows as any[]) {
-      const conf = Math.min(99, Math.round(Number(row.combined_score) * 100 + 15));
+      const score = Number(row.combined_score);
+      if (!Number.isFinite(score) || score < 0 || score > 1 || row.case_id === row.similar_case_id) continue;
+      const conf = Math.round(score * 100);
       const dx = row.a_dx || row.b_dx || "Clinical similarity";
       const type: "match" | "cold_sweep" = (row.a_resolved || row.b_resolved) ? "cold_sweep" : "match";
       candidates.push({
@@ -118,8 +119,7 @@ export async function generateCaseAlerts(): Promise<void> {
       });
     }
   } catch {
-    const cases = await storage.getCaseSample(2000);
-    if (cases.length < 2) return;
+    const cases = await storage.getCaseSample(2000, tenantId, dataEnvironment);
 
     const resolved = cases.filter(c => c.resolved && c.dx);
     const unresolved = cases.filter(c => !c.resolved);
@@ -133,7 +133,7 @@ export async function generateCaseAlerts(): Promise<void> {
         const dSim = dxSimilarity(a.dx, b.dx);
         const combined = tOverlap * 0.6 + dSim * 0.4;
         if (combined >= 0.15 && (tOverlap >= 0.2 || dSim >= 0.3)) {
-          const conf = Math.min(99, Math.round(combined * 100 + 15));
+          const conf = Math.round(combined * 100);
           const dx = a.dx || b.dx || a.tags[0] || "Clinical similarity";
           candidates.push({ caseId: a.id, matchedCaseId: b.id, conf, type: "match", dx: `${dx} -- cross-regional pattern`, loc: b.loc || b.country, flag: resolveFlag(b) });
         }
@@ -148,45 +148,63 @@ export async function generateCaseAlerts(): Promise<void> {
         const dSim = dxSimilarity(r.dx, u.dx);
         const score = tOverlap * 0.5 + dSim * 0.5;
         if (score >= 0.25) {
-          const conf = Math.min(99, Math.round(score * 100));
+          const conf = Math.round(score * 100);
           candidates.push({ caseId: u.id, matchedCaseId: r.id, conf, type: "cold_sweep", dx: `${r.dx} -- retroactive match`, loc: r.loc || r.country, flag: resolveFlag(r) });
         }
       }
     }
   }
 
-  candidates.sort((a, b) => b.conf - a.conf);
+  candidates.sort((a, b) => b.conf - a.conf ||
+    pairKey(a.caseId, a.matchedCaseId).localeCompare(pairKey(b.caseId, b.matchedCaseId)));
 
   const seen = new Set<string>();
   const diverse: CandidateAlert[] = [];
   for (const c of candidates) {
-    const key = [c.caseId, c.matchedCaseId].sort().join("-");
+    const key = pairKey(c.caseId, c.matchedCaseId);
     if (seen.has(key)) continue;
     seen.add(key);
     diverse.push(c);
     if (diverse.length >= 25) break;
   }
 
-  await db.delete(alertsTable).where(like(alertsTable.id, "SYN-A-%"));
+  const scopeKey = JSON.stringify(["generated-alerts", tenantId, dataEnvironment]);
+  const rows = diverse.map(candidate => ({
+    ...candidate,
+    id: `MATCH-${createHash("sha256").update(scopeKey).update(pairKey(candidate.caseId, candidate.matchedCaseId)).digest("base64url").slice(0, 14)}`,
+    tenantId,
+    dataEnvironment,
+    ago: "unknown",
+    generatedActive: true,
+  }));
 
-  for (let i = 0; i < diverse.length; i++) {
-    const c = diverse[i];
-    const id = `SYN-A-${String(i + 1).padStart(3, "0")}`;
-    await db.insert(alertsTable).values({
-      id,
-      conf: c.conf,
-      dx: c.dx,
-      loc: c.loc,
-      flag: c.flag,
-      ago: timeAgo(),
-      caseId: c.caseId,
-      type: c.type,
-      matchedCaseId: c.matchedCaseId,
-    }).onConflictDoNothing();
-  }
-
-  if (diverse.length > 0) {
-    broadcastEvent("alert:new", { count: diverse.length });
-  }
+  await db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${scopeKey}, 0))`);
+    const retired = await tx.update(alertsTable).set({ generatedActive: false }).where(and(
+      eq(alertsTable.tenantId, tenantId),
+      eq(alertsTable.dataEnvironment, dataEnvironment),
+      eq(alertsTable.generatedActive, true),
+      rows.length ? notInArray(alertsTable.id, rows.map(row => row.id)) : undefined,
+    ));
+    for (const row of rows) {
+      const updated = await tx.insert(alertsTable).values(row).onConflictDoUpdate({
+        target: alertsTable.id,
+        set: {
+          conf: row.conf, dx: row.dx, loc: row.loc, flag: row.flag, type: row.type,
+          caseId: row.caseId, matchedCaseId: row.matchedCaseId, generatedActive: true,
+        },
+        setWhere: sql`${alertsTable.tenantId} = ${tenantId}
+          AND ${alertsTable.dataEnvironment} = ${dataEnvironment}
+          AND ${alertsTable.generatedActive} IS NOT NULL
+          AND ((${alertsTable.caseId} = ${row.caseId} AND ${alertsTable.matchedCaseId} = ${row.matchedCaseId})
+            OR (${alertsTable.caseId} = ${row.matchedCaseId} AND ${alertsTable.matchedCaseId} = ${row.caseId}))`,
+      });
+      if (updated.rowCount !== 1) throw new Error("Generated alert identity collision");
+    }
+    if (rows.length || retired.rowCount) {
+      const payload = JSON.stringify({ type: "alert:new", tenantId, dataEnvironment });
+      await tx.execute(sql`SELECT pg_notify('cortexa_events', ${payload})`);
+    }
+  });
   console.log(`[matching] Generated ${diverse.length} auto-alerts from similarity index`);
 }

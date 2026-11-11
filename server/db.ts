@@ -6,6 +6,7 @@ import { applyCommandGovernance } from "./db/command-governance";
 import { applyCommandClinicalCore } from "./db/command-clinical-core";
 import { applyCommandContinuousWorkflow } from "./db/command-continuous-workflow";
 import { applyCommandLongitudinalEnterprise } from "./db/command-longitudinal-enterprise";
+import { applyGeneratedAlertState } from "./db/generated-alerts";
 import { getRuntimeInfo } from "./safety/truth";
 import { postgresScopeOptions } from "./security/deployment-scope";
 import { ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError } from "./db/embedding-schema";
@@ -31,6 +32,7 @@ export async function runStartupMigrations() {
     await applyCommandClinicalCore(client);
     await applyCommandContinuousWorkflow(client);
     await applyCommandLongitudinalEnterprise(client);
+    await applyGeneratedAlertState(client);
 
     const cols = await client.query(
       `SELECT column_name FROM information_schema.columns WHERE table_name = 'cases' AND column_name = 'ontology'`

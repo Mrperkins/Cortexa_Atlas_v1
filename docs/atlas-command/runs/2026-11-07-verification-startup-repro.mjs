@@ -35,6 +35,7 @@ const services = {
   applyCommandClinicalCore: noop,
   applyCommandContinuousWorkflow: noop,
   applyCommandLongitudinalEnterprise: noop,
+  applyGeneratedAlertState: noop,
   getRuntimeInfo: () => ({ dataEnvironment: "development" }),
   console: { log: (...args) => messages.push(args.join(" ")), error: (...args) => messages.push(args.join(" ")) },
 };

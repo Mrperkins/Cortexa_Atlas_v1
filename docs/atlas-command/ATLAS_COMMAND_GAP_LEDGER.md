@@ -42,6 +42,12 @@ The November 9 independent reproductions V-05 through V-07 were confirmed at the
 
 BASE-03 now has regression coverage for these legacy callbacks and their available UI surfaces. Alert ranking, timestamps and generator reconciliation remain next. The [November 10 run evidence](runs/2026-11-10-engineering-audited-trust.md) records exact test boundaries and open activation gates.
 
+## November 11 generated alerts
+
+**TRUST-03/04 and PRES-011.** Indexed and fallback matches retain their computed similarity without the legacy boost. The ticker no longer uses similarity as urgency. Generated alerts display unknown event time and a reviewed state. The API preserves legacy fields and adds an explicit similarity score for generated matches.
+
+Regeneration reconciles the active set in one scoped transaction. An alert keeps the same identity across reordering, retirement and reactivation. The transaction preserves review state. Migration 0006 adds the active-state column and keeps prior rows intact. Positional SYN-A alerts stay archived outside active display and review because their IDs and times cannot verify the original pair. The release evidence and outstanding verification are in the [November 11 checkpoint](runs/2026-11-11-engineering-generated-alerts.md).
+
 ## 1. Ledger rules
 
 Status values:

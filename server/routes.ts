@@ -1163,6 +1163,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
           AND tenant_id = ${context.principal.tenantId}
           AND data_environment = ${context.dataEnvironment}
           AND confirmed IS DISTINCT FROM true
+          AND id NOT LIKE 'SYN-A-%'
+          AND generated_active IS DISTINCT FROM false
       `);
       if (updated.rowCount !== 1) {
         return res.status(404).json({ message: "No alert available to confirm" });

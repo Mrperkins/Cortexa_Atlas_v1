@@ -193,8 +193,8 @@ function buildTickerData(tickerCases: TickerCase[], alerts: Alert[]) {
     items.push({
       flag: FLAG_MAP[a.flag] || FLAG_MAP.XX,
       city: a.loc.split(",")[0],
-      msg: `${a.caseId} -- ${a.conf}% ${a.dx?.split(" -- ")[0] || "match"}`,
-      urgent: (a.conf ?? 0) >= 90,
+      msg: `${a.caseId} -- ${a.conf}/100 ${a.similarityScore != null ? "similarity" : "match score"} -- ${a.dx?.split(" -- ")[0] || "match"}`,
+      urgent: false,
     });
   }
   const coldSweeps = alerts.filter(a => a.type === "cold_sweep").slice(0, 2);
@@ -720,7 +720,7 @@ function CasesList({ onSelectCase, tickerCases, alerts }: { onSelectCase: (id: s
 
       {tickerCases.map((c, i) => {
           const alert = matchAlertMap.get(c.id);
-          const matchPct = alert ? `${alert.conf}%` : null;
+          const matchPct = alert ? `${alert.conf}/100 ${alert.similarityScore != null ? "SIMILARITY" : "MATCH SCORE"}` : null;
           const cityName = (c.loc || c.country).split(",")[0];
           return (
             <div key={c.id} data-testid={`active-case-${c.id}`} onClick={() => onSelectCase(c.id)}
@@ -746,7 +746,7 @@ function CasesList({ onSelectCase, tickerCases, alerts }: { onSelectCase: (id: s
                   background: "rgba(10,124,110,0.11)", border: "1px solid rgba(10,124,110,0.18)",
                   borderRadius: 4, padding: "2px 8px", display: "inline-block",
                 }}>
-                  {matchPct} MATCH FOUND
+                  {matchPct}
                 </span>
               )}
             </div>
@@ -1356,11 +1356,11 @@ export default function Dashboard() {
                       <div key={a.id} data-testid={`match-alert-${a.id}`} onClick={() => navigate(`/case/${a.caseId}`)}
                         style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer" }}>
                         <div style={{ flexShrink: 0, textAlign: "center", minWidth: 44 }}>
-                          <div style={{ fontFamily: G.serif, fontSize: 26, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{a.conf}%</div>
-                          <Mono color={G.muted} size={7} spacing="0.06em">CONF</Mono>
+                          <div style={{ fontFamily: G.serif, fontSize: 26, color: G.teal, lineHeight: 1 }}>{a.conf}/100</div>
+                          <Mono color={G.muted} size={7} spacing="0.06em">{a.similarityScore != null ? "SIMILARITY" : "MATCH SCORE"}</Mono>
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <Mono color={G.teal} size={8} spacing="0.06em">{a.id} -- {FLAG_MAP[a.flag] || a.flag} {cityName} -- {a.ago}</Mono>
+                          <Mono color={G.teal} size={8} spacing="0.06em">{a.id} -- {FLAG_MAP[a.flag] || a.flag} {cityName} -- {a.ago === "unknown" ? "Time unknown" : a.ago}</Mono>
                           <div style={{ fontSize: 13, fontWeight: 700, color: G.text, lineHeight: 1.35, margin: "4px 0 3px" }}>{a.dx?.split(" -- ")[0] || "Match detected"}</div>
                           <Mono color={G.muted} size={8} spacing="0.04em">for {a.caseId}{a.matchedCaseId ? ` ↔ ${a.matchedCaseId}` : ""}</Mono>
                         </div>

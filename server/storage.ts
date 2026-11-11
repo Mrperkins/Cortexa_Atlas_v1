@@ -3,7 +3,7 @@ import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVe
 import { db } from "./db";
 import { eq, desc, sql, ilike, and, count as drizzleCount } from "drizzle-orm";
 import { buildArchivePatternSignal, getRuntimeInfo } from "./safety/truth";
-import type { ArchivePatternSignal } from "@shared/runtime";
+import type { ArchivePatternSignal, DataEnvironment } from "@shared/runtime";
 
 const SEED_CASES: Case[] = [
   {
@@ -219,6 +219,7 @@ function alertRowToAlert(row: typeof alertsTable.$inferSelect): Alert {
   return {
     id: row.id,
     conf: row.conf,
+    similarityScore: row.generatedActive === true ? row.conf : undefined,
     dx: row.dx,
     loc: row.loc,
     flag: row.flag,
@@ -227,6 +228,7 @@ function alertRowToAlert(row: typeof alertsTable.$inferSelect): Alert {
     type: row.type,
     docName: row.docName ?? undefined,
     matchedCaseId: row.matchedCaseId ?? undefined,
+    confirmed: row.confirmed,
   };
 }
 
@@ -324,7 +326,7 @@ export interface IStorage {
   getCasesForTicker(limit: number): Promise<CaseListItem[]>;
   getRecentCases(limit: number): Promise<Omit<Case, 'ontology'>[]>;
   getCasesByTag(tag: string, limit: number): Promise<Omit<Case, 'ontology'>[]>;
-  getCaseSample(limit: number): Promise<Pick<Case, 'id' | 'flag' | 'loc' | 'country' | 'tags' | 'dx' | 'resolved' | 'source' | 'crackedBy' | 'experts'>[]>;
+  getCaseSample(limit: number, tenantId: string, dataEnvironment: DataEnvironment): Promise<Pick<Case, 'id' | 'flag' | 'loc' | 'country' | 'tags' | 'dx' | 'resolved' | 'source' | 'crackedBy' | 'experts'>[]>;
   getUnenrichedCaseIds(limit?: number): Promise<string[]>;
   clearOntologyAll(): Promise<number>;
   getOntologyStats(): Promise<any>;
@@ -569,9 +571,11 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
-  async getCaseSample(limit: number): Promise<{ id: string; flag: string; loc: string; country: string; tags: string[]; dx: string | null; resolved: boolean; source: string | null; crackedBy: string | null; experts: string[] }[]> {
+  async getCaseSample(limit: number, tenantId: string, dataEnvironment: DataEnvironment): Promise<{ id: string; flag: string; loc: string; country: string; tags: string[]; dx: string | null; resolved: boolean; source: string | null; crackedBy: string | null; experts: string[] }[]> {
     const rows = await db.execute(
-      sql`SELECT id, flag, loc, country, tags, dx, resolved, source, cracked_by, experts FROM cases ORDER BY id DESC LIMIT ${limit}`
+      sql`SELECT id, flag, loc, country, tags, dx, resolved, source, cracked_by, experts FROM cases
+        WHERE tenant_id = ${tenantId} AND data_environment = ${dataEnvironment}
+        ORDER BY id DESC LIMIT ${limit}`
     );
     return (rows.rows as any[]).map(r => ({
       id: r.id,
@@ -749,7 +753,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAlerts(): Promise<Alert[]> {
-    const rows = await db.select().from(alertsTable);
+    const rows = await db.select().from(alertsTable).where(sql`
+      ${alertsTable.id} NOT LIKE 'SYN-A-%' AND ${alertsTable.generatedActive} IS DISTINCT FROM false
+    `);
     return rows.map(alertRowToAlert);
   }
 

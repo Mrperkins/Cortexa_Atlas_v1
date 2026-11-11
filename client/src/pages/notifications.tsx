@@ -106,7 +106,7 @@ function MatchAlertCard({
               {typeLabel}
             </div>
             <div style={{ fontFamily: G.mono, fontSize: 8, color: G.muted, marginTop: 1 }}>
-              {alert.id} -- {alert.ago} ago
+              {alert.id} -- {alert.ago === "unknown" ? "Time unknown" : `${alert.ago} ago`}
             </div>
           </div>
         </div>
@@ -115,16 +115,16 @@ function MatchAlertCard({
             <div style={{ textAlign: "center" }}>
               <div style={{
                 fontFamily: G.serif, fontSize: 22, fontWeight: 700, lineHeight: 1,
-                color: (alert.conf ?? 0) >= 90 ? G.teal : G.amber,
+                color: G.teal,
               }}>
-                {alert.conf}%
+                {alert.conf}/100
               </div>
-              <div style={{ fontFamily: G.mono, fontSize: 6, color: G.muted, letterSpacing: "0.1em" }}>CONF</div>
+              <div style={{ fontFamily: G.mono, fontSize: 6, color: G.muted, letterSpacing: "0.1em" }}>{alert.similarityScore != null ? "SIMILARITY" : "SCORE"}</div>
             </div>
           )}
           {alert.confirmed ? (
             <div style={{ fontFamily: G.mono, fontSize: 7, color: G.teal, letterSpacing: "0.08em", whiteSpace: "nowrap" }}>
-              CONFIRMED ✓
+              {alert.similarityScore != null ? "REVIEWED" : "CONFIRMED"} ✓
             </div>
           ) : (
             <button
@@ -137,7 +137,7 @@ function MatchAlertCard({
                 opacity: confirmMutation.isPending ? 0.5 : 1,
               }}
             >
-              {confirmMutation.isPending ? "..." : "CONFIRM"}
+              {confirmMutation.isPending ? "..." : alert.similarityScore != null ? "MARK REVIEWED" : "CONFIRM"}
             </button>
           )}
           <ChevronRight size={16} color={G.muted} />
@@ -255,9 +255,9 @@ export default function Notifications() {
           typeLabel: "MATCH FOUND",
           typeLabelColor: G.amber,
           title: `Match alert -- ${a.caseId}`,
-          subtitle: `${a.conf}% confidence -- ${a.dx?.split(" -- ")[0] || "Pattern detected"}`,
+          subtitle: `${a.conf}/100 ${a.similarityScore != null ? "similarity" : "match score"} -- ${a.dx?.split(" -- ")[0] || "Pattern detected"}`,
           subtitleColor: G.amber,
-          ago: a.ago || "recently",
+          ago: a.ago === "unknown" ? "Time unknown" : a.ago || "Time unknown",
           bg: `${G.gold}18`,
           icon: <Trophy size={18} color={G.gold} />,
           borderColor: `${G.gold}40`,

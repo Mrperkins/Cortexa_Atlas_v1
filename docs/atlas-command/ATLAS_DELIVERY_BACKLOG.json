@@ -20,29 +20,20 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261111-generated-alerts",
-    "started_at": "2026-11-11T14:39:55Z",
-    "expires_at": "2026-11-11T16:39:55.000Z",
-    "base_sha": "32ac0e2bb0f275f5ac5eb0aebd86743b860828a2",
-    "next_item": "BASE-03"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-03",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261110-audited-trust",
-    "report": "docs/atlas-command/runs/2026-11-10-engineering-audited-trust.md",
-    "status": "verified_code_checkpoint_pending_review",
+    "run_id": "atlas-engineering-20261111-generated-alerts",
+    "report": "docs/atlas-command/runs/2026-11-11-engineering-generated-alerts.md",
+    "status": "local_checks_passed_ci_pending",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "starting_head": "5c29a4dcc3bc7060141d9757016b0b602ad855be",
-    "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis, wave3-postgres",
-    "code_commit": "51ff022761de440d4bae756e52fc4abfdb8645d1",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42833070122"
+    "starting_head": "32ac0e2bb0f275f5ac5eb0aebd86743b860828a2"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -105,10 +96,11 @@
       "evidence": [
         "runs/2026-11-07-engineering-trust01.md",
         "runs/2026-11-09-engineering-packaging-stream.md",
-        "runs/2026-11-10-engineering-audited-trust.md"
+        "runs/2026-11-10-engineering-audited-trust.md",
+        "runs/2026-11-11-engineering-generated-alerts.md"
       ],
       "blockers": [],
-      "next_action": "Characterize generated alert scoring in indexed and fallback paths, persisted timestamps, stable identity and reviewed-row preservation through feed/notification consumers before TRUST-03/04."
+      "next_action": "Characterize and repair unsupported specialist availability and response time plus replay-inflated reputation in TRUST-05/06, using the November 10 audit fixture."
     },
     {
       "id": "BASE-04",
@@ -128,7 +120,8 @@
       "evidence": [
         "runs/2026-11-07-engineering-trust01.md",
         "runs/2026-11-09-engineering-packaging-stream.md",
-        "runs/2026-11-10-engineering-audited-trust.md"
+        "runs/2026-11-10-engineering-audited-trust.md",
+        "runs/2026-11-11-engineering-generated-alerts.md"
       ],
       "blockers": [],
       "next_action": "Verify code checkpoint exact-head CI after publication; full runtime/browser/release assurance remains."
@@ -217,36 +210,44 @@
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Remove inflated confidence and urgency-from-similarity",
-      "status": "not_started",
+      "status": "implemented",
       "depends_on": [
         "BASE-03"
       ],
       "paths": [
         "server/matching.ts",
-        "client/src/pages/dashboard.tsx"
+        "client/src/pages/dashboard.tsx",
+        "server/storage.ts",
+        "scripts/verify-generated-alerts-postgres.mjs"
       ],
       "acceptance": "Both +15 paths removed; DTO/UI identify similarity; urgency is separate; legacy response migration tested.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-11-engineering-generated-alerts.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "Verify the dedicated disposable PostgreSQL regression on the application commit. Retain authenticated browser, full startup and release gates."
     },
     {
       "id": "TRUST-04",
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Replace random alert ages and idempotently repair legacy alerts",
-      "status": "not_started",
+      "status": "implemented",
       "depends_on": [
         "BASE-03"
       ],
       "paths": [
         "server/matching.ts",
-        "server/storage.ts"
+        "server/storage.ts",
+        "scripts/verify-generated-alerts-postgres.mjs",
+        "migrations/0006_generated_alert_state.sql"
       ],
       "acceptance": "Known event times retained; unverifiable dates unknown; retries/restarts do not refresh old events or duplicate alerts.",
-      "evidence": [],
+      "evidence": [
+        "runs/2026-11-11-engineering-generated-alerts.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "Verify the dedicated disposable PostgreSQL regression on the application commit. Retain authenticated browser, full startup and release gates."
     },
     {
       "id": "TRUST-05",
@@ -300,7 +301,8 @@
       ],
       "acceptance": "Cross-tenant/environment/purpose tests cover storage, RLS, pooled reuse, vectors/cache/SSE; zero-row review not success; synthetic cannot become production fact.",
       "evidence": [
-        "runs/2026-11-10-engineering-audited-trust.md"
+        "runs/2026-11-10-engineering-audited-trust.md",
+        "runs/2026-11-11-engineering-generated-alerts.md"
       ],
       "blockers": [],
       "next_action": null
@@ -1421,7 +1423,8 @@
       "acceptance": "Real API/browser/PostGIS/pgvector/replay/privacy checks complement source proofs; exact-head required checks.",
       "evidence": [
         "runs/2026-11-09-engineering-packaging-stream.md",
-        "runs/2026-11-10-engineering-audited-trust.md"
+        "runs/2026-11-10-engineering-audited-trust.md",
+        "runs/2026-11-11-engineering-generated-alerts.md"
       ],
       "blockers": [],
       "next_action": null
