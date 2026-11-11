@@ -87,8 +87,9 @@ try {
   assert.equal(highSimilarity.urgent, false);
   assert.match(highSimilarity.msg, /99\/100 similarity/);
   await client.query("UPDATE alerts SET confirmed = true WHERE id = $1", [pair.id]);
-  await client.query("UPDATE similarity_index SET combined_score = 0.82 WHERE case_id = 'SYN-C'");
+  await client.query("UPDATE similarity_index SET combined_score = 1.13 WHERE case_id = 'SYN-C'");
   const replay = await refresh();
+  assert.equal(replay.find(row => row.caseId === "SYN-C")?.similarityScore, 100);
   assert.equal(replay.find(row => row.id === pair.id)?.confirmed, true);
   assert.equal(replay.find(row => row.id === pair.id)?.caseId, "SYN-A");
   assert.equal(replay.find(row => row.id === pair.id)?.ago, "unknown");

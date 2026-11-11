@@ -104,8 +104,9 @@ export async function generateCaseAlerts(): Promise<void> {
 
     for (const row of simRows.rows as any[]) {
       const score = Number(row.combined_score);
-      if (!Number.isFinite(score) || score < 0 || score > 1 || row.case_id === row.similar_case_id) continue;
-      const conf = Math.round(score * 100);
+      if (!Number.isFinite(score) || score < 0 || row.case_id === row.similar_case_id) continue;
+      // The existing vector index can weight resolved pairs above 1.
+      const conf = Math.min(100, Math.round(score * 100));
       const dx = row.a_dx || row.b_dx || "Clinical similarity";
       const type: "match" | "cold_sweep" = (row.a_resolved || row.b_resolved) ? "cold_sweep" : "match";
       candidates.push({
