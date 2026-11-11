@@ -29,11 +29,14 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261111-generated-alerts",
     "report": "docs/atlas-command/runs/2026-11-11-engineering-generated-alerts.md",
-    "status": "local_checks_passed_ci_pending",
+    "status": "verified_code_checkpoint_pending_review",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "starting_head": "32ac0e2bb0f275f5ac5eb0aebd86743b860828a2"
+    "starting_head": "32ac0e2bb0f275f5ac5eb0aebd86743b860828a2",
+    "code_commit": "0fcaac67b5fefe73fcd14264878a0f5d0dfc8d11",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43042075081",
+    "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis (generated alerts), wave3-postgres"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -210,7 +213,7 @@
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Remove inflated confidence and urgency-from-similarity",
-      "status": "implemented",
+      "status": "verified",
       "depends_on": [
         "BASE-03"
       ],
@@ -225,14 +228,14 @@
         "runs/2026-11-11-engineering-generated-alerts.md"
       ],
       "blockers": [],
-      "next_action": "Verify the dedicated disposable PostgreSQL regression on the application commit. Retain authenticated browser, full startup and release gates."
+      "next_action": "Retain the disposable PostgreSQL regression and exercise the authenticated API and browser during release assurance."
     },
     {
       "id": "TRUST-04",
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Replace random alert ages and idempotently repair legacy alerts",
-      "status": "implemented",
+      "status": "verified",
       "depends_on": [
         "BASE-03"
       ],
@@ -247,7 +250,7 @@
         "runs/2026-11-11-engineering-generated-alerts.md"
       ],
       "blockers": [],
-      "next_action": "Verify the dedicated disposable PostgreSQL regression on the application commit. Retain authenticated browser, full startup and release gates."
+      "next_action": "Retain the disposable PostgreSQL regression and exercise the authenticated API and browser during release assurance."
     },
     {
       "id": "TRUST-05",

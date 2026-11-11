@@ -22,6 +22,10 @@
 - The audited trust regression and the startup preservation reproduction passed with `node --experimental-strip-types`. The seed demo dry-run prepared 10 synthetic cases in one batch and imported zero.
 - Chromium exited 134 when denied its process-singleton socket. Local Docker and PostgreSQL tools were unavailable. The new live PostgreSQL fixture is wired to the disposable CI service and its result is tracked on the application commit.
 
+## Published verification
+
+Application commit [`0fcaac67b5fe`](https://github.com/Mrperkins/Cortexa_Atlas_v1/commit/0fcaac67b5fefe73fcd14264878a0f5d0dfc8d11) passed all five [CI jobs](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43042075081). The generated-alert regression passed against PostgreSQL 16 in the disposable Wave 2 service. It ran migration 0006 twice, retained the archived positional row, preserved the new pair's review through reorder/retirement/reactivation, checked scoped inputs, and verified the ticker's similarity label and urgency behavior. The dedicated fixture uses the service database role in a temporary schema. Existing CI tests cover their own row isolation paths. Authenticated confirmation and full browser testing remain open.
+
 ## Source and release boundaries
 
 - Zero public imports, zero public publisher calls and zero live model calls. No approved durable source job or authenticated staging job-control endpoint was available. The synthetic seed/replay fixtures do not establish live cursor, freshness, rejection or correction evidence. INGEST-01–04 remain prerequisites for weather and public-health adapters.
