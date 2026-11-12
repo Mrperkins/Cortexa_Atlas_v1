@@ -21,6 +21,10 @@
 - `npm ci --ignore-scripts --no-audit --no-fund`, `npm run check`, `node --import tsx script/build.ts`, `npm run test:safety`, and the packaged migration and audited trust scripts passed locally. Build emitted existing PostCSS and size warnings. The seed demo dry-run prepared ten synthetic cases and imported zero.
 - Chromium exited 134 when denied its process-singleton socket. Local Docker and PostgreSQL binaries were unavailable. The PostgreSQL fixture runs on the disposable CI service.
 
+## Published verification
+
+Application commit [`5b4e02f06a25`](https://github.com/Mrperkins/Cortexa_Atlas_v1/commit/5b4e02f06a25c590376f2a71060a84c33d8ebeb8) passed all five [CI jobs](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43240026285). The PostgreSQL 16 fixture executed migration 0007 twice, confirmed new revisions and retained history on corrected hypotheses, checked an unversioned legacy review, used fallback on an empty index and verified the old index survived a failed replacement. The route fixture rejected stale and absent revisions. The database fixture used a disposable schema and the CI service role. Authenticated confirmation, browser and full packaged startup remain release checks.
+
 ## Rollback, source evidence and next work
 
 - A reviewed rollback artifact can retain the additive columns and migration history. Generated clients must send the current revision. Older clients receive the existing no-alert response for generated review attempts until they refresh to a compatible UI. Reverting the server without restoring the revision guard would reintroduce review inheritance, so rollback needs an explicit review and regression check.

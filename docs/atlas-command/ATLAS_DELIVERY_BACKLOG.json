@@ -29,11 +29,14 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261112-alert-evidence",
     "report": "docs/atlas-command/runs/2026-11-12-engineering-alert-evidence.md",
-    "status": "local_checks_passed_ci_pending",
+    "status": "verified_code_checkpoint_pending_review",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "starting_head": "010309bc5060d73fa513dbe2b541e889e6b6f697"
+    "starting_head": "010309bc5060d73fa513dbe2b541e889e6b6f697",
+    "code_commit": "5b4e02f06a25c590376f2a71060a84c33d8ebeb8",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43240026285",
+    "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis (alert evidence and index rollback), wave3-postgres"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
