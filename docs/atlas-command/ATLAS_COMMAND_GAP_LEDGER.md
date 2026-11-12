@@ -48,6 +48,12 @@ BASE-03 now has regression coverage for these legacy callbacks and their availab
 
 Regeneration reconciles the active set in one scoped transaction. An alert keeps the same identity across reordering, retirement and reactivation. The transaction preserves review state. Migration 0006 adds the active-state column and keeps prior rows intact. Positional SYN-A alerts stay archived outside active display and review because their IDs and times cannot verify the original pair. The release evidence and outstanding verification are in the [November 11 checkpoint](runs/2026-11-11-engineering-generated-alerts.md).
 
+## November 12 alert evidence and index publication
+
+V-12 and V-13 extend the TRUST-04 and TRUST-07 acceptance evidence. A generated pair keeps its ID, and its review refers to the hypothesis and alert type at the time of review. Material changes open a fresh revision and preserve the prior reviewed hypothesis in history. The browser submits the revision it displayed. Reviews from unversioned generated rows are held as historical because the reviewed evidence cannot be reconstructed.
+
+Similarity index writers replace scoped rows transactionally. An empty or unavailable index query uses the scoped case fallback before reconciling alerts. Failed replacement or unavailable fallback preserves prior state. The [November 12 checkpoint](runs/2026-11-12-engineering-alert-evidence.md) records the migration, test boundaries and open release gates.
+
 ## 1. Ledger rules
 
 Status values:

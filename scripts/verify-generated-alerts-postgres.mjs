@@ -28,11 +28,13 @@ try {
       id text PRIMARY KEY, tenant_id text NOT NULL, data_environment text NOT NULL,
       flag text NOT NULL, loc text NOT NULL, country text NOT NULL, tags jsonb NOT NULL,
       dx text, resolved boolean NOT NULL DEFAULT false, source text, cracked_by text,
-      experts jsonb NOT NULL DEFAULT '[]', symptoms text NOT NULL DEFAULT 'Synthetic fixture'
+      experts jsonb NOT NULL DEFAULT '[]', symptoms text NOT NULL DEFAULT 'Synthetic fixture',
+      embedding text
     );
     CREATE TABLE similarity_index (
       case_id text, similar_case_id text, combined_score real,
-      tenant_id text NOT NULL, data_environment text NOT NULL
+      tenant_id text NOT NULL, data_environment text NOT NULL,
+      tag_score real DEFAULT 0, dx_score real DEFAULT 0, computed_at timestamptz DEFAULT now()
     );
     INSERT INTO alerts (id, tenant_id, data_environment, conf, loc, flag, ago, case_id, type, matched_case_id, confirmed)
       VALUES ('SYN-A-001','fixture','development',91,'South','XX','2m','SYN-A','match','SYN-B',true),
@@ -43,7 +45,7 @@ try {
       ('SYN-C','fixture','development','XX','West','West','[]','Other fixture'),
       ('SYN-D','fixture','development','XX','East','East','[]','Other fixture'),
       ('SYN-OTHER','other','development','XX','East','East','["ALPHA","BETA","GAMMA"]','Synthetic hypothesis');
-    INSERT INTO similarity_index VALUES
+    INSERT INTO similarity_index (case_id, similar_case_id, combined_score, tenant_id, data_environment) VALUES
       ('SYN-A','SYN-B',0.76,'fixture','development'),
       ('SYN-C','SYN-D',0.52,'fixture','development'),
       ('SYN-A','SYN-OTHER',0.99,'fixture','development'),
@@ -72,6 +74,7 @@ try {
   const pair = first.find(row => row.similarityScore === 76);
   assert.ok(pair?.id.startsWith("MATCH-"));
   assert.equal(pair.ago, "unknown");
+  assert.equal(pair.evidenceRevision, 1);
   assert.ok(first.some(row => row.id === "legacy-other" && row.ago === "3h"));
   assert.equal(first.filter(row => row.id.startsWith("MATCH-")).length, 2);
   assert.ok(!first.some(row => row.id === "SYN-A-001"));
@@ -91,6 +94,7 @@ try {
   const replay = await refresh();
   assert.equal(replay.find(row => row.caseId === "SYN-C")?.similarityScore, 100);
   assert.equal(replay.find(row => row.id === pair.id)?.confirmed, true);
+  assert.equal(replay.find(row => row.id === pair.id)?.evidenceRevision, 1);
   assert.equal(replay.find(row => row.id === pair.id)?.caseId, "SYN-A");
   assert.equal(replay.find(row => row.id === pair.id)?.ago, "unknown");
 
@@ -99,15 +103,52 @@ try {
   const retired = await client.query("SELECT confirmed, generated_active FROM alerts WHERE id = $1", [pair.id]);
   assert.deepEqual(retired.rows, [{ confirmed: true, generated_active: false }]);
 
-  await client.query("DROP TABLE similarity_index");
+  await client.query("DELETE FROM similarity_index WHERE tenant_id = 'fixture'");
   const fallback = await refresh();
   const reactivated = fallback.find(row => row.id === pair.id);
   assert.equal(reactivated?.similarityScore, 70);
   assert.equal(reactivated?.confirmed, true);
+  assert.equal(reactivated?.evidenceRevision, 1);
   assert.ok(!fallback.some(row => row.matchedCaseId === "SYN-OTHER"));
+
+  await client.query("UPDATE cases SET dx = 'Synthetic corrected hypothesis', resolved = true WHERE id = 'SYN-A'");
+  await client.query(`INSERT INTO similarity_index
+    (case_id, similar_case_id, combined_score, tenant_id, data_environment)
+    VALUES ('SYN-A','SYN-B',0.76,'fixture','development')`);
+  const amended = (await refresh()).find(row => row.id === pair.id);
+  assert.equal(amended?.evidenceRevision, 2);
+  assert.equal(amended?.confirmed, false);
+  assert.equal(amended?.type, "cold_sweep");
+  assert.match(amended?.dx ?? "", /corrected hypothesis/);
+  const history = await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id]);
+  assert.deepEqual(history.rows[0].review_history, [{
+    revision: 1, hypothesis: "Synthetic hypothesis -- cross-regional pattern", alertType: "match",
+  }]);
+  await refresh();
+  assert.deepEqual((await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id])).rows, history.rows);
+
+  await client.query("UPDATE alerts SET evidence_revision = NULL, confirmed = true WHERE id = $1", [pair.id]);
+  const unversioned = (await storage.getAlerts()).find(row => row.id === pair.id);
+  assert.equal(unversioned?.evidenceRevision, null);
+  assert.equal(unversioned?.confirmed, false);
+  const initialized = (await refresh()).find(row => row.id === pair.id);
+  assert.equal(initialized?.evidenceRevision, 1);
+  assert.equal(initialized?.confirmed, false);
+  const initializedHistory = await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id]);
+  assert.equal(initializedHistory.rows[0].review_history[1].revision, null);
+
+  // A failed replacement leaves every prior row, including the other tenant, intact.
+  const beforeRebuild = await client.query("SELECT * FROM similarity_index ORDER BY tenant_id, case_id, similar_case_id");
+  await client.query("ALTER TABLE similarity_index ADD CHECK (case_id <> 'SYN-B') NOT VALID");
+  await assert.rejects(storage.buildSimilarityIndex(), error => error.cause?.code === "23514" || error.code === "23514");
+  assert.deepEqual((await client.query("SELECT * FROM similarity_index ORDER BY tenant_id, case_id, similar_case_id")).rows, beforeRebuild.rows);
+
+  await client.query("DELETE FROM similarity_index WHERE tenant_id = 'fixture'");
+  await client.query("UPDATE cases SET tags = '[]' WHERE tenant_id = 'fixture'");
+  assert.ok(!(await refresh()).some(row => row.id === pair.id), "Completed empty fallback can retire a match");
   const archived = await client.query("SELECT conf, ago, confirmed FROM alerts WHERE id = 'SYN-A-001'");
   assert.deepEqual(archived.rows, [{ conf: 91, ago: "2m", confirmed: true }]);
-  console.log("Generated alert migration, scoring, scoped input, replay and archive checks passed");
+  console.log("Generated alert review revisions, empty fallback, atomic index rollback and archive checks passed");
 } finally {
   Date.now = originalNow;
   try {

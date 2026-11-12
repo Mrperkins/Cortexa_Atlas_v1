@@ -120,6 +120,9 @@ export async function generateCaseAlerts(): Promise<void> {
       });
     }
   } catch {
+    console.warn("[matching] Similarity index unavailable; using case sample");
+  }
+  if (candidates.length === 0) {
     const cases = await storage.getCaseSample(2000, tenantId, dataEnvironment);
 
     const resolved = cases.filter(c => c.resolved && c.dx);
@@ -177,6 +180,7 @@ export async function generateCaseAlerts(): Promise<void> {
     dataEnvironment,
     ago: "unknown",
     generatedActive: true,
+    evidenceRevision: 1,
   }));
 
   await db.transaction(async tx => {
@@ -188,11 +192,26 @@ export async function generateCaseAlerts(): Promise<void> {
       rows.length ? notInArray(alertsTable.id, rows.map(row => row.id)) : undefined,
     ));
     for (const row of rows) {
+      // Ranking changes preserve the review. Changes to the displayed clinical
+      // hypothesis or kind start a new revision under the same pair ID.
+      const evidenceChanged = sql`(${alertsTable.evidenceRevision} IS NULL
+        OR ${alertsTable.dx} IS DISTINCT FROM ${row.dx}
+        OR ${alertsTable.type} IS DISTINCT FROM ${row.type})`;
       const updated = await tx.insert(alertsTable).values(row).onConflictDoUpdate({
         target: alertsTable.id,
         set: {
           conf: row.conf, dx: row.dx, loc: row.loc, flag: row.flag, type: row.type,
           caseId: row.caseId, matchedCaseId: row.matchedCaseId, generatedActive: true,
+          evidenceRevision: sql`CASE WHEN ${evidenceChanged}
+            THEN COALESCE(${alertsTable.evidenceRevision}, 0) + 1
+            ELSE ${alertsTable.evidenceRevision} END`,
+          confirmed: sql`CASE WHEN ${evidenceChanged} THEN false ELSE ${alertsTable.confirmed} END`,
+          reviewHistory: sql`CASE WHEN ${evidenceChanged} AND ${alertsTable.confirmed}
+            THEN ${alertsTable.reviewHistory} || jsonb_build_array(jsonb_build_object(
+              'revision', ${alertsTable.evidenceRevision},
+              'hypothesis', ${alertsTable.dx},
+              'alertType', ${alertsTable.type}
+            )) ELSE ${alertsTable.reviewHistory} END`,
         },
         setWhere: sql`${alertsTable.tenantId} = ${tenantId}
           AND ${alertsTable.dataEnvironment} = ${dataEnvironment}

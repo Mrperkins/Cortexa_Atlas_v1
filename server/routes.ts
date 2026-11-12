@@ -1157,6 +1157,10 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     try {
       const context = getAtlasContext(req);
       const id = routeParam(req.params.id);
+      const revision = req.body?.evidenceRevision;
+      if (revision !== undefined && (!Number.isInteger(revision) || revision < 1 || revision > 2147483647)) {
+        return res.status(400).json({ message: "Invalid alert evidence revision" });
+      }
       const updated = await db.execute(sql`
         UPDATE alerts SET confirmed = true
         WHERE id = ${id}
@@ -1165,6 +1169,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
           AND confirmed IS DISTINCT FROM true
           AND id NOT LIKE 'SYN-A-%'
           AND generated_active IS DISTINCT FROM false
+          AND (generated_active IS NULL OR evidence_revision = ${revision ?? null})
       `);
       if (updated.rowCount !== 1) {
         return res.status(404).json({ message: "No alert available to confirm" });

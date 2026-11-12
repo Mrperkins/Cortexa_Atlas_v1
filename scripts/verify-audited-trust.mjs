@@ -52,6 +52,8 @@ const broadcasts = [];
 const sqlCalls = [];
 let confirmed = false;
 const app = express();
+app.use(express.json());
+let generatedConfirmed = false;
 app.get(phenotype, route("get", phenotype, {
   crypto,
   storage: {
@@ -74,9 +76,11 @@ app.post(confirm, route("post", confirm, {
   db: {
     execute: async query => {
       sqlCalls.push(query);
-      const changed = query.params[0] === "SYN-SCOPED" && !confirmed;
-      if (changed) confirmed = true;
-      return { rows: [], rowCount: changed ? 1 : 0 };
+      const legacyChanged = query.params[0] === "SYN-SCOPED" && !confirmed;
+      const generatedChanged = query.params[0] === "MATCH-SYN" && query.params[3] === 2 && !generatedConfirmed;
+      if (legacyChanged) confirmed = true;
+      if (generatedChanged) generatedConfirmed = true;
+      return { rows: [], rowCount: legacyChanged || generatedChanged ? 1 : 0 };
     },
   },
   broadcastEvent: (type, payload) => broadcasts.push({ type, payload }),
@@ -123,11 +127,21 @@ try {
   const missing = await request("/api/alerts/SYN-OUTSIDE-SCOPE/confirm", { method: "POST" });
   const repeated = await request("/api/alerts/SYN-SCOPED/confirm", { method: "POST" });
   assert.match(sqlCalls[1].statement, /tenant_id\s*=\s*\?[\s\S]*data_environment\s*=\s*\?/);
-  assert.deepEqual(sqlCalls[1].params, ["SYN-OUTSIDE-SCOPE", "synthetic-tenant-a", "synthetic_validation"]);
+  assert.deepEqual(sqlCalls[1].params, ["SYN-OUTSIDE-SCOPE", "synthetic-tenant-a", "synthetic_validation", null]);
   assert.match(sqlCalls[2].statement, /confirmed IS DISTINCT FROM true/);
   assert.equal(missing.status, 404);
   assert.deepEqual(repeated, missing);
   assert.equal(broadcasts.length, 1);
+  const review = evidenceRevision => request("/api/alerts/MATCH-SYN/confirm", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ evidenceRevision }),
+  });
+  assert.equal((await review(1)).status, 404);
+  assert.equal((await review(undefined)).status, 404);
+  assert.equal((await review("2")).status, 400);
+  assert.equal(broadcasts.length, 1);
+  assert.match(sqlCalls.at(-1).statement, /evidence_revision = \?/);
+  assert.equal((await review(2)).status, 200);
+  assert.equal(broadcasts.length, 2);
   alert = { matched, missing, repeated, emittedEvents: broadcasts.length };
 } finally {
   await new Promise((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));

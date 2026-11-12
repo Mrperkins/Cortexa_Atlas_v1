@@ -141,6 +141,8 @@ export const alertsTable = pgTable("alerts", {
   matchedCaseId: text("matched_case_id"),
   confirmed: boolean("confirmed").notNull().default(false),
   generatedActive: boolean("generated_active"),
+  evidenceRevision: integer("evidence_revision"),
+  reviewHistory: jsonb("review_history").notNull().default([]),
 });
 
 export const conversations = pgTable("conversations", {
@@ -1568,6 +1570,7 @@ export interface Alert {
   dataEnvironment?: DataEnvironment;
   conf: number | null;
   similarityScore?: number | null;
+  evidenceRevision?: number | null;
   dx: string | null;
   loc: string;
   flag: string;

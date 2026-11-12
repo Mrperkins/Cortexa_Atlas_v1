@@ -3,6 +3,7 @@ import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVe
 import { db } from "./db";
 import { eq, desc, sql, ilike, and, count as drizzleCount } from "drizzle-orm";
 import { buildArchivePatternSignal, getRuntimeInfo } from "./safety/truth";
+import { getDeploymentScope } from "./security/deployment-scope";
 import type { ArchivePatternSignal, DataEnvironment } from "@shared/runtime";
 
 const SEED_CASES: Case[] = [
@@ -220,6 +221,7 @@ function alertRowToAlert(row: typeof alertsTable.$inferSelect): Alert {
     id: row.id,
     conf: row.conf,
     similarityScore: row.generatedActive === true ? row.conf : undefined,
+    evidenceRevision: row.generatedActive === true ? row.evidenceRevision : undefined,
     dx: row.dx,
     loc: row.loc,
     flag: row.flag,
@@ -228,7 +230,7 @@ function alertRowToAlert(row: typeof alertsTable.$inferSelect): Alert {
     type: row.type,
     docName: row.docName ?? undefined,
     matchedCaseId: row.matchedCaseId ?? undefined,
-    confirmed: row.confirmed,
+    confirmed: row.confirmed && (row.generatedActive !== true || row.evidenceRevision !== null),
   };
 }
 
@@ -1322,30 +1324,56 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
+  private async replaceSimilarityRows(
+    rows: Array<Pick<typeof similarityIndexTable.$inferInsert, "caseId" | "similarCaseId" | "tagScore" | "dxScore" | "combinedScore">>,
+    tenantId: string,
+    dataEnvironment: DataEnvironment,
+    caseId?: string,
+  ): Promise<void> {
+    const scopeKey = JSON.stringify(["similarity-index", tenantId, dataEnvironment]);
+    await db.transaction(async tx => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${scopeKey}, 0))`);
+      await tx.delete(similarityIndexTable).where(and(
+        eq(similarityIndexTable.tenantId, tenantId),
+        eq(similarityIndexTable.dataEnvironment, dataEnvironment),
+        caseId === undefined ? undefined : eq(similarityIndexTable.caseId, caseId),
+      ));
+      const batchSize = 500;
+      for (let i = 0; i < rows.length; i += batchSize) {
+        await tx.insert(similarityIndexTable).values(
+          rows.slice(i, i + batchSize).map(row => ({ ...row, tenantId, dataEnvironment })),
+        );
+      }
+    });
+  }
+
   async buildSimilarityIndex(): Promise<void> {
     const start = Date.now();
+    const { tenantId, dataEnvironment } = getDeploymentScope();
 
     const embRows = await db.execute(sql`
       SELECT COUNT(*) AS cnt FROM cases WHERE embedding IS NOT NULL
+        AND tenant_id = ${tenantId} AND data_environment = ${dataEnvironment}
     `);
     const embCount = Number((embRows.rows[0] as any)?.cnt || 0);
 
     if (embCount >= 50) {
-      await this._buildSimilarityIndexVector();
+      await this._buildSimilarityIndexVector(tenantId, dataEnvironment);
     } else {
-      await this._buildSimilarityIndexHeuristic();
+      await this._buildSimilarityIndexHeuristic(tenantId, dataEnvironment);
     }
     console.log(`[similarity] Index build completed in ${Date.now() - start}ms`);
   }
 
-  private async _buildSimilarityIndexVector(): Promise<void> {
+  private async _buildSimilarityIndexVector(tenantId: string, dataEnvironment: DataEnvironment): Promise<void> {
     const rows = await db.execute(sql`
       SELECT id, tags, embedding, resolved
       FROM cases
       WHERE embedding IS NOT NULL AND tags IS NOT NULL AND jsonb_array_length(tags) > 0
+        AND tenant_id = ${tenantId} AND data_environment = ${dataEnvironment}
     `);
     const cases = rows.rows as Array<{ id: string; tags: string[]; embedding: string; resolved: boolean }>;
-    if (cases.length < 2) return;
+    if (cases.length < 2) return this.replaceSimilarityRows([], tenantId, dataEnvironment);
 
     function tagJaccard(a: string[], b: string[]): number {
       const sa = new Set(a.map(t => t.toUpperCase()));
@@ -1359,55 +1387,50 @@ export class DatabaseStorage implements IStorage {
     const allInserts: Array<{ caseId: string; similarCaseId: string; tagScore: number; dxScore: number; combinedScore: number }> = [];
 
     for (const c of cases) {
-      try {
-        const nearRows = await db.execute(sql`
+      const nearRows = await db.execute(sql`
           SELECT b.id, b.tags, b.resolved,
                  1 - (a.embedding <=> b.embedding) AS cosine_sim
           FROM cases a
           JOIN cases b ON b.id != a.id AND b.embedding IS NOT NULL
           WHERE a.id = ${c.id}
+            AND a.tenant_id = ${tenantId} AND a.data_environment = ${dataEnvironment}
+            AND b.tenant_id = a.tenant_id AND b.data_environment = a.data_environment
           ORDER BY a.embedding <=> b.embedding
           LIMIT 15
-        `);
+      `);
 
-        const cTags: string[] = Array.isArray(c.tags) ? c.tags : [];
-        for (const nb of nearRows.rows as any[]) {
-          const cosSim = Math.max(0, Number(nb.cosine_sim));
-          const nbTags: string[] = Array.isArray(nb.tags) ? nb.tags : [];
-          const tagScore = tagJaccard(cTags, nbTags);
-          // Boost pairs where at least one case is resolved (confirmed diagnosis)
-          const boost = (c.resolved || nb.resolved) ? 1.15 : 1.0;
-          const combined = (cosSim * 0.8 + tagScore * 0.2) * boost;
-          if (combined > 0.05) {
-            allInserts.push({
-              caseId: c.id,
-              similarCaseId: nb.id,
-              tagScore,
-              dxScore: cosSim,
-              combinedScore: combined,
-            });
-          }
+      const cTags: string[] = Array.isArray(c.tags) ? c.tags : [];
+      for (const nb of nearRows.rows as any[]) {
+        const cosSim = Math.max(0, Number(nb.cosine_sim));
+        const nbTags: string[] = Array.isArray(nb.tags) ? nb.tags : [];
+        const tagScore = tagJaccard(cTags, nbTags);
+        const boost = (c.resolved || nb.resolved) ? 1.15 : 1.0;
+        const combined = (cosSim * 0.8 + tagScore * 0.2) * boost;
+        if (combined > 0.05) {
+          allInserts.push({
+            caseId: c.id,
+            similarCaseId: nb.id,
+            tagScore,
+            dxScore: cosSim,
+            combinedScore: combined,
+          });
         }
-      } catch {}
+      }
     }
 
-    await db.execute(sql`TRUNCATE TABLE similarity_index`);
-    const BATCH_SIZE = 500;
-    for (let i = 0; i < allInserts.length; i += BATCH_SIZE) {
-      const batch = allInserts.slice(i, i + BATCH_SIZE);
-      await db.insert(similarityIndexTable).values(batch);
-    }
+    await this.replaceSimilarityRows(allInserts, tenantId, dataEnvironment);
     console.log(`[similarity][vector] Built ${allInserts.length} pairs from ${cases.length} embedded cases`);
   }
 
-  private async _buildSimilarityIndexHeuristic(): Promise<void> {
+  private async _buildSimilarityIndexHeuristic(tenantId: string, dataEnvironment: DataEnvironment): Promise<void> {
     const rows = await db.execute(sql`
       SELECT id, tags, dx, symptoms
       FROM cases
       WHERE tags IS NOT NULL AND jsonb_array_length(tags) > 0
+        AND tenant_id = ${tenantId} AND data_environment = ${dataEnvironment}
     `);
     const cases = rows.rows as Array<{ id: string; tags: string[]; dx: string | null; symptoms: string }>;
-    if (cases.length < 2) return;
+    if (cases.length < 2) return this.replaceSimilarityRows([], tenantId, dataEnvironment);
 
     const tagIndex = new Map<string, Set<string>>();
     for (const c of cases) {
@@ -1472,18 +1495,16 @@ export class DatabaseStorage implements IStorage {
       }
     }
 
-    await db.execute(sql`TRUNCATE TABLE similarity_index`);
-    const BATCH_SIZE = 500;
-    for (let i = 0; i < allInserts.length; i += BATCH_SIZE) {
-      await db.insert(similarityIndexTable).values(allInserts.slice(i, i + BATCH_SIZE));
-    }
+    await this.replaceSimilarityRows(allInserts, tenantId, dataEnvironment);
     console.log(`[similarity][heuristic] Built ${allInserts.length} pairs from ${cases.length} cases`);
   }
 
   async boostResolvedCaseSimilarity(caseId: string): Promise<void> {
     try {
+      const { tenantId, dataEnvironment } = getDeploymentScope();
       const caseRow = await db.execute(sql`
         SELECT id, tags, embedding, resolved FROM cases WHERE id = ${caseId}
+          AND tenant_id = ${tenantId} AND data_environment = ${dataEnvironment}
       `);
       const c = caseRow.rows[0] as any;
       if (!c?.embedding) return;
@@ -1503,11 +1524,11 @@ export class DatabaseStorage implements IStorage {
         FROM cases a
         JOIN cases b ON b.id != a.id AND b.embedding IS NOT NULL
         WHERE a.id = ${caseId}
+          AND a.tenant_id = ${tenantId} AND a.data_environment = ${dataEnvironment}
+          AND b.tenant_id = a.tenant_id AND b.data_environment = a.data_environment
         ORDER BY a.embedding <=> b.embedding
         LIMIT 20
       `);
-
-      await db.execute(sql`DELETE FROM similarity_index WHERE case_id = ${caseId}`);
 
       const cTags: string[] = Array.isArray(c.tags) ? c.tags : [];
       const inserts = [];
@@ -1522,9 +1543,7 @@ export class DatabaseStorage implements IStorage {
         }
       }
 
-      if (inserts.length > 0) {
-        await db.insert(similarityIndexTable).values(inserts);
-      }
+      await this.replaceSimilarityRows(inserts, tenantId, dataEnvironment, caseId);
       console.log(`[similarity] Boosted resolved case ${caseId}: ${inserts.length} pairs updated`);
     } catch (err: any) {
       console.error(`[similarity] boostResolvedCaseSimilarity error:`, err.message);

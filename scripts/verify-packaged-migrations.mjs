@@ -12,6 +12,7 @@ const filenames = [
   "0004_atlas_command_continuous_workflow.sql",
   "0005_atlas_command_longitudinal_enterprise.sql",
   "0006_generated_alert_state.sql",
+  "0007_generated_alert_review_revision.sql",
 ];
 const require = createRequire(import.meta.url);
 const originalCwd = process.cwd();

@@ -70,7 +70,8 @@ function MatchAlertCard({
     : <GitMerge size={16} color={G.teal} />;
 
   const confirmMutation = useMutation({
-    mutationFn: () => apiRequest("POST", `/api/alerts/${alert.id}/confirm`),
+    mutationFn: () => apiRequest("POST", `/api/alerts/${alert.id}/confirm`,
+      alert.evidenceRevision == null ? undefined : { evidenceRevision: alert.evidenceRevision }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["/api/alerts"] }),
   });
 
@@ -129,7 +130,7 @@ function MatchAlertCard({
           ) : (
             <button
               onClick={e => { e.stopPropagation(); confirmMutation.mutate(); }}
-              disabled={confirmMutation.isPending}
+              disabled={confirmMutation.isPending || alert.evidenceRevision === null}
               style={{
                 background: "transparent", border: `1px solid ${typeLabelColor}40`, color: typeLabelColor,
                 borderRadius: 6, padding: "5px 9px", fontFamily: G.mono, fontSize: 7,
@@ -137,7 +138,8 @@ function MatchAlertCard({
                 opacity: confirmMutation.isPending ? 0.5 : 1,
               }}
             >
-              {confirmMutation.isPending ? "..." : alert.similarityScore != null ? "MARK REVIEWED" : "CONFIRM"}
+              {confirmMutation.isPending ? "..." : alert.evidenceRevision === null ? "AWAITING REFRESH" :
+                alert.similarityScore != null ? "MARK REVIEWED" : "CONFIRM"}
             </button>
           )}
           <ChevronRight size={16} color={G.muted} />
