@@ -68,7 +68,7 @@ const COUNTRY_TO_FLAG: Record<string, string> = {
   "Bolivia": "BO", "Paraguay": "PY", "Democratic Republic of Congo": "CD",
 };
 
-function resolveFlag(c: MatchableCase): string {
+function resolveFlag(c: Pick<MatchableCase, "flag" | "country">): string {
   if (c.flag && c.flag !== "XX" && c.flag !== "ZZ" && c.flag !== "UN") return c.flag;
   return COUNTRY_TO_FLAG[c.country] || "XX";
 }
