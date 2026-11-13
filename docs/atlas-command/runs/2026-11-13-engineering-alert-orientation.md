@@ -18,3 +18,7 @@ The [November 12 audit](2026-11-12-verification-and-ingestion-audit.md) traced a
 - Chromium exited 134 after the environment denied its process-singleton socket. Local Docker and psql were unavailable. The disposable PostgreSQL test runs in CI.
 - Zero public imports, live publisher requests or live model calls. No approved durable source job or authenticated staging endpoint was available. Source freshness, checkpoints and real revision propagation remain unknown. INGEST-01–04 gate the initial adapters.
 - PR #7 remains draft pending independent review and release validation. Next is TRUST-05/06 specialist availability, response-time evidence and replay-safe reputation. Authenticated review and production authorization remain open.
+
+## Published verification
+
+The final application commit [`f5c5dff2444e`](https://github.com/Mrperkins/Cortexa_Atlas_v1/commit/f5c5dff2444e565b4301edc25bd9905be0e8af5c) passed all five [CI jobs](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43444864710). The PostgreSQL 16 fixture verified the stable hypothesis, review and case direction with reversed fallback input and with one resolved case. It also verified that a genuine correction starts a new evidence revision. The initial commit exposed a TypeScript mismatch in the flag helper after a parameter narrowing. The follow-up corrected the helper signature and passed local TypeScript, build and V-14 reproduction before CI. Browser and authenticated clinical review remain release gates.
