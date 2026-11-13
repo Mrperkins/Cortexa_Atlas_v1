@@ -54,6 +54,10 @@ V-12 and V-13 extend the TRUST-04 and TRUST-07 acceptance evidence. A generated 
 
 Similarity index writers replace scoped rows transactionally. An empty or unavailable index query uses the scoped case fallback before reconciling alerts. Failed replacement or unavailable fallback preserves prior state. The [November 12 checkpoint](runs/2026-11-12-engineering-alert-evidence.md) records the migration, test boundaries and open release gates.
 
+## November 13 alert orientation
+
+The V-14 repair under BASE-03, TRUST-04/07 and PRES-011 gives indexed and fallback matching the same case direction, hypothesis and alert kind. An unresolved case comes first when paired with a resolved case. Case ID breaks other ties. The pair ID and review remain stable when retrieval order changes. A genuine change to the displayed hypothesis or kind still requires review. See the [November 13 checkpoint](runs/2026-11-13-engineering-alert-orientation.md).
+
 ## 1. Ledger rules
 
 Status values:

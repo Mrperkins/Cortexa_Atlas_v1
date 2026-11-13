@@ -41,7 +41,7 @@ try {
              ('legacy-other','fixture','development',67,'South','XX','3h','SYN-B','match','SYN-A',false);
     INSERT INTO cases (id, tenant_id, data_environment, flag, loc, country, tags, dx) VALUES
       ('SYN-A','fixture','development','XX','North','North','["ALPHA","BETA","GAMMA"]','Synthetic hypothesis'),
-      ('SYN-B','fixture','development','XX','South','South','["ALPHA","BETA","DELTA"]','Synthetic hypothesis'),
+      ('SYN-B','fixture','development','XX','South','South','["ALPHA","BETA","DELTA"]','Synthetic hypothesis alternative'),
       ('SYN-C','fixture','development','XX','West','West','[]','Other fixture'),
       ('SYN-D','fixture','development','XX','East','East','[]','Other fixture'),
       ('SYN-OTHER','other','development','XX','East','East','["ALPHA","BETA","GAMMA"]','Synthetic hypothesis');
@@ -106,7 +106,11 @@ try {
   await client.query("DELETE FROM similarity_index WHERE tenant_id = 'fixture'");
   const fallback = await refresh();
   const reactivated = fallback.find(row => row.id === pair.id);
-  assert.equal(reactivated?.similarityScore, 70);
+  assert.equal(reactivated?.similarityScore, 57);
+  assert.equal(reactivated?.dx, pair.dx);
+  assert.equal(reactivated?.caseId, pair.caseId);
+  assert.equal(reactivated?.matchedCaseId, pair.matchedCaseId);
+  assert.equal(reactivated?.loc, pair.loc);
   assert.equal(reactivated?.confirmed, true);
   assert.equal(reactivated?.evidenceRevision, 1);
   assert.ok(!fallback.some(row => row.matchedCaseId === "SYN-OTHER"));
@@ -119,12 +123,22 @@ try {
   assert.equal(amended?.evidenceRevision, 2);
   assert.equal(amended?.confirmed, false);
   assert.equal(amended?.type, "cold_sweep");
+  assert.equal(amended?.caseId, "SYN-B");
+  assert.equal(amended?.matchedCaseId, "SYN-A");
   assert.match(amended?.dx ?? "", /corrected hypothesis/);
   const history = await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id]);
   assert.deepEqual(history.rows[0].review_history, [{
     revision: 1, hypothesis: "Synthetic hypothesis -- cross-regional pattern", alertType: "match",
   }]);
   await refresh();
+  assert.deepEqual((await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id])).rows, history.rows);
+
+  await client.query("DELETE FROM similarity_index WHERE tenant_id = 'fixture'");
+  const coldFallback = (await refresh()).find(row => row.id === pair.id);
+  assert.equal(coldFallback?.type, amended.type);
+  assert.equal(coldFallback?.dx, amended.dx);
+  assert.equal(coldFallback?.caseId, amended.caseId);
+  assert.equal(coldFallback?.evidenceRevision, 2);
   assert.deepEqual((await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id])).rows, history.rows);
 
   await client.query("UPDATE alerts SET evidence_revision = NULL, confirmed = true WHERE id = $1", [pair.id]);
@@ -138,6 +152,9 @@ try {
   assert.equal(initializedHistory.rows[0].review_history[1].revision, null);
 
   // A failed replacement leaves every prior row, including the other tenant, intact.
+  await client.query(`INSERT INTO similarity_index
+    (case_id, similar_case_id, combined_score, tenant_id, data_environment)
+    VALUES ('SYN-A','SYN-B',0.76,'fixture','development')`);
   const beforeRebuild = await client.query("SELECT * FROM similarity_index ORDER BY tenant_id, case_id, similar_case_id");
   await client.query("ALTER TABLE similarity_index ADD CHECK (case_id <> 'SYN-B') NOT VALID");
   await assert.rejects(storage.buildSimilarityIndex(), error => error.cause?.code === "23514" || error.code === "23514");

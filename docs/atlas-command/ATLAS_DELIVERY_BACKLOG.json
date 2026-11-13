@@ -20,29 +20,20 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261113-alert-orientation",
-    "started_at": "2026-11-13T14:35:59Z",
-    "expires_at": "2026-11-13T16:35:59.000Z",
-    "base_sha": "fdd766e3568fbfd66927324289032e308922a7db",
-    "next_item": "BASE-03"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-03",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261112-alert-evidence",
-    "report": "docs/atlas-command/runs/2026-11-12-engineering-alert-evidence.md",
-    "status": "verified_code_checkpoint_pending_review",
+    "run_id": "atlas-engineering-20261113-alert-orientation",
+    "report": "docs/atlas-command/runs/2026-11-13-engineering-alert-orientation.md",
+    "status": "local_checks_passed_ci_pending",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "starting_head": "010309bc5060d73fa513dbe2b541e889e6b6f697",
-    "code_commit": "5b4e02f06a25c590376f2a71060a84c33d8ebeb8",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43240026285",
-    "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis (alert evidence and index rollback), wave3-postgres"
+    "starting_head": "fdd766e3568fbfd66927324289032e308922a7db"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -107,7 +98,8 @@
         "runs/2026-11-09-engineering-packaging-stream.md",
         "runs/2026-11-10-engineering-audited-trust.md",
         "runs/2026-11-11-engineering-generated-alerts.md",
-        "runs/2026-11-12-engineering-alert-evidence.md"
+        "runs/2026-11-12-engineering-alert-evidence.md",
+        "runs/2026-11-13-engineering-alert-orientation.md"
       ],
       "blockers": [],
       "next_action": "Repair unsupported specialist availability/response time and replay-inflated reputation under TRUST-05/06 using the independent November 10 reproduction."
@@ -257,7 +249,8 @@
       "acceptance": "Known event times retained; unverifiable dates unknown; retries/restarts do not refresh old events or duplicate alerts.",
       "evidence": [
         "runs/2026-11-11-engineering-generated-alerts.md",
-        "runs/2026-11-12-engineering-alert-evidence.md"
+        "runs/2026-11-12-engineering-alert-evidence.md",
+        "runs/2026-11-13-engineering-alert-orientation.md"
       ],
       "blockers": [],
       "next_action": "Retain the disposable PostgreSQL regression and exercise the authenticated API and browser during release assurance."
@@ -316,7 +309,8 @@
       "evidence": [
         "runs/2026-11-10-engineering-audited-trust.md",
         "runs/2026-11-11-engineering-generated-alerts.md",
-        "runs/2026-11-12-engineering-alert-evidence.md"
+        "runs/2026-11-12-engineering-alert-evidence.md",
+        "runs/2026-11-13-engineering-alert-orientation.md"
       ],
       "blockers": [],
       "next_action": null
@@ -1439,7 +1433,8 @@
         "runs/2026-11-09-engineering-packaging-stream.md",
         "runs/2026-11-10-engineering-audited-trust.md",
         "runs/2026-11-11-engineering-generated-alerts.md",
-        "runs/2026-11-12-engineering-alert-evidence.md"
+        "runs/2026-11-12-engineering-alert-evidence.md",
+        "runs/2026-11-13-engineering-alert-orientation.md"
       ],
       "blockers": [],
       "next_action": null

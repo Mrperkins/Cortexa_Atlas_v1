@@ -77,6 +77,26 @@ function pairKey(a: string, b: string): string {
   return JSON.stringify([a, b].sort());
 }
 
+function candidateForPair(a: Omit<MatchableCase, "tags">, b: Omit<MatchableCase, "tags">, conf: number): CandidateAlert {
+  // Keep unresolved cases first for follow-up. Use case ID to break ties so
+  // retrieval order cannot change the displayed evidence for a stable pair.
+  const aFirst = a.resolved === b.resolved ? a.id < b.id : !a.resolved;
+  const [source, matched] = aFirst ? [a, b] : [b, a];
+  const type = source.resolved || matched.resolved ? "cold_sweep" : "match";
+  const preferred = matched.resolved && !source.resolved ? matched : source;
+  const other = preferred === source ? matched : source;
+  const hypothesis = preferred.dx || other.dx || "Clinical similarity";
+  return {
+    caseId: source.id,
+    matchedCaseId: matched.id,
+    conf,
+    type,
+    dx: `${hypothesis} -- cross-regional pattern`,
+    loc: matched.loc || matched.country,
+    flag: resolveFlag(matched),
+  };
+}
+
 export async function generateCaseAlerts(): Promise<void> {
   const now = Date.now();
   if (now - lastGenTime < COOLDOWN_MS) return;
@@ -97,7 +117,7 @@ export async function generateCaseAlerts(): Promise<void> {
         AND si.tenant_id = ${tenantId} AND si.data_environment = ${dataEnvironment}
         AND a.tenant_id = si.tenant_id AND a.data_environment = si.data_environment
         AND b.tenant_id = si.tenant_id AND b.data_environment = si.data_environment
-        AND (a.country != b.country OR a.country = 'Unknown')
+        AND (a.country != b.country OR a.country = 'Unknown' OR b.country = 'Unknown')
       ORDER BY si.combined_score DESC, si.case_id, si.similar_case_id
       LIMIT 2000
     `);
@@ -107,17 +127,11 @@ export async function generateCaseAlerts(): Promise<void> {
       if (!Number.isFinite(score) || score < 0 || row.case_id === row.similar_case_id) continue;
       // The existing vector index can weight resolved pairs above 1.
       const conf = Math.min(100, Math.round(score * 100));
-      const dx = row.a_dx || row.b_dx || "Clinical similarity";
-      const type: "match" | "cold_sweep" = (row.a_resolved || row.b_resolved) ? "cold_sweep" : "match";
-      candidates.push({
-        caseId: row.case_id,
-        matchedCaseId: row.similar_case_id,
+      candidates.push(candidateForPair(
+        { id: row.case_id, dx: row.a_dx, resolved: row.a_resolved, loc: row.a_loc, country: row.a_country, flag: row.a_flag },
+        { id: row.similar_case_id, dx: row.b_dx, resolved: row.b_resolved, loc: row.b_loc, country: row.b_country, flag: row.b_flag },
         conf,
-        type,
-        dx: `${dx} -- cross-regional pattern`,
-        loc: row.b_loc || row.b_country,
-        flag: row.b_flag || "XX",
-      });
+      ));
     }
   } catch {
     console.warn("[matching] Similarity index unavailable; using case sample");
@@ -137,9 +151,7 @@ export async function generateCaseAlerts(): Promise<void> {
         const dSim = dxSimilarity(a.dx, b.dx);
         const combined = tOverlap * 0.6 + dSim * 0.4;
         if (combined >= 0.15 && (tOverlap >= 0.2 || dSim >= 0.3)) {
-          const conf = Math.round(combined * 100);
-          const dx = a.dx || b.dx || a.tags[0] || "Clinical similarity";
-          candidates.push({ caseId: a.id, matchedCaseId: b.id, conf, type: "match", dx: `${dx} -- cross-regional pattern`, loc: b.loc || b.country, flag: resolveFlag(b) });
+          candidates.push(candidateForPair(a, b, Math.round(combined * 100)));
         }
       }
     }
@@ -152,8 +164,7 @@ export async function generateCaseAlerts(): Promise<void> {
         const dSim = dxSimilarity(r.dx, u.dx);
         const score = tOverlap * 0.5 + dSim * 0.5;
         if (score >= 0.25) {
-          const conf = Math.round(score * 100);
-          candidates.push({ caseId: u.id, matchedCaseId: r.id, conf, type: "cold_sweep", dx: `${r.dx} -- retroactive match`, loc: r.loc || r.country, flag: resolveFlag(r) });
+          candidates.push(candidateForPair(u, r, Math.round(score * 100)));
         }
       }
     }
