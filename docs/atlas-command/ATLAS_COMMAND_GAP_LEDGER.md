@@ -58,6 +58,12 @@ Similarity index writers replace scoped rows transactionally. An empty or unavai
 
 The V-14 repair under BASE-03, TRUST-04/07 and PRES-011 gives indexed and fallback matching the same case direction, hypothesis and alert kind. An unresolved case comes first when paired with a resolved case. Case ID breaks other ties. The pair ID and review remain stable when retrieval order changes. A genuine change to the displayed hypothesis or kind still requires review. See the [November 13 checkpoint](runs/2026-11-13-engineering-alert-orientation.md).
 
+## November 14 generated alert review evidence
+
+BASE-03, TRUST-04/07 and PRES-011 track verification finding V-15. A generated alert now requires another review when the unresolved subject, matched case, displayed hypothesis, alert kind, or matched location attribution changes. Score-only changes retain the review. The earlier reviewed roles and location are recorded in the existing history JSON when a reviewed revision is superseded. Existing history entries remain readable. Reviews already carried forward by the prior implementation lack the original evidence needed for a reliable retrospective repair.
+
+The PostgreSQL regression exercises a role swap with identical display fields, correction of location alone, and replay. This checkpoint leaves authenticated browser, full scoped review assurance, and operational activation open. See the [November 14 checkpoint](runs/2026-11-14-engineering-alert-review-subject.md).
+
 ## 1. Ledger rules
 
 Status values:

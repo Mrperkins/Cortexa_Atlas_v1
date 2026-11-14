@@ -129,6 +129,7 @@ try {
   const history = await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id]);
   assert.deepEqual(history.rows[0].review_history, [{
     revision: 1, hypothesis: "Synthetic hypothesis -- cross-regional pattern", alertType: "match",
+    caseId: "SYN-A", matchedCaseId: "SYN-B", loc: "South", flag: "XX",
   }]);
   await refresh();
   assert.deepEqual((await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id])).rows, history.rows);
@@ -150,6 +151,46 @@ try {
   assert.equal(initialized?.confirmed, false);
   const initializedHistory = await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id]);
   assert.equal(initializedHistory.rows[0].review_history[1].revision, null);
+
+  // Keep every displayed field besides case role equal so the regression
+  // fails even if only the location gets added to the revision predicate.
+  await client.query(`UPDATE cases SET dx = 'Shared synthetic hypothesis', loc = 'Shared location'
+    WHERE id IN ('SYN-A', 'SYN-B')`);
+  const reviewed = (await refresh()).find(row => row.id === pair.id);
+  assert.equal(reviewed?.evidenceRevision, 2);
+  assert.equal(reviewed?.caseId, "SYN-B");
+  assert.equal(reviewed?.matchedCaseId, "SYN-A");
+  await client.query("UPDATE alerts SET confirmed = true WHERE id = $1", [pair.id]);
+  await client.query("UPDATE cases SET resolved = (id = 'SYN-B') WHERE id IN ('SYN-A', 'SYN-B')");
+  const swapped = (await refresh()).find(row => row.id === pair.id);
+  assert.equal(swapped?.caseId, "SYN-A");
+  assert.equal(swapped?.matchedCaseId, "SYN-B");
+  assert.equal(swapped?.dx, reviewed.dx);
+  assert.equal(swapped?.type, reviewed.type);
+  assert.equal(swapped?.loc, reviewed.loc);
+  assert.equal(swapped?.evidenceRevision, 3);
+  assert.equal(swapped?.confirmed, false);
+  const swappedHistory = await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id]);
+  assert.deepEqual(swappedHistory.rows[0].review_history, [
+    ...initializedHistory.rows[0].review_history,
+    { revision: 2, hypothesis: reviewed.dx, alertType: reviewed.type,
+      caseId: "SYN-B", matchedCaseId: "SYN-A", loc: "Shared location", flag: "XX" },
+  ]);
+  await refresh();
+  assert.deepEqual((await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id])).rows, swappedHistory.rows);
+
+  await client.query("UPDATE alerts SET confirmed = true WHERE id = $1", [pair.id]);
+  await client.query("UPDATE cases SET loc = 'Corrected location' WHERE id = 'SYN-B'");
+  const relocated = (await refresh()).find(row => row.id === pair.id);
+  assert.equal(relocated?.caseId, swapped.caseId);
+  assert.equal(relocated?.loc, "Corrected location");
+  assert.equal(relocated?.evidenceRevision, 4);
+  assert.equal(relocated?.confirmed, false);
+  const relocatedHistory = await client.query("SELECT review_history FROM alerts WHERE id = $1", [pair.id]);
+  assert.deepEqual(relocatedHistory.rows[0].review_history.at(-1), {
+    revision: 3, hypothesis: swapped.dx, alertType: swapped.type,
+    caseId: "SYN-A", matchedCaseId: "SYN-B", loc: "Shared location", flag: "XX",
+  });
 
   // A failed replacement leaves every prior row, including the other tenant, intact.
   await client.query(`INSERT INTO similarity_index

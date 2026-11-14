@@ -26,7 +26,9 @@
     "expires_at": "2026-11-14T15:51:40.000Z",
     "base_sha": "825422593f18e3e588fd14f5cf0559e6790a1b40",
     "next_item": "BASE-03",
-    "finding": "V-15"
+    "finding": "V-15",
+    "latest_checkpoint": "docs/atlas-command/runs/2026-11-14-engineering-alert-review-subject.md",
+    "latest_status": "local_checks_passed_database_ci_pending"
   },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
@@ -61,7 +63,8 @@
       "evidence": [
         "runs/2026-11-07-engineering-trust01.md",
         "runs/2026-11-09-engineering-packaging-stream.md",
-        "runs/2026-11-10-engineering-audited-trust.md"
+        "runs/2026-11-10-engineering-audited-trust.md",
+        "runs/2026-11-14-engineering-alert-review-subject.md"
       ],
       "blockers": [],
       "next_action": "Continue item-by-item acceptance reconciliation; do not treat merged source as production validation."
@@ -81,7 +84,8 @@
       "evidence": [
         "runs/2026-11-07-engineering-trust01.md",
         "runs/2026-11-09-engineering-packaging-stream.md",
-        "runs/2026-11-10-engineering-audited-trust.md"
+        "runs/2026-11-10-engineering-audited-trust.md",
+        "runs/2026-11-14-engineering-alert-review-subject.md"
       ],
       "blockers": [
         "Local shell has Node 24.22.1/npm 11.9.0; no Docker/psql or Git shell credentials. Authenticated GitHub mutations and CI are available."
@@ -109,7 +113,8 @@
         "runs/2026-11-10-engineering-audited-trust.md",
         "runs/2026-11-11-engineering-generated-alerts.md",
         "runs/2026-11-12-engineering-alert-evidence.md",
-        "runs/2026-11-13-engineering-alert-orientation.md"
+        "runs/2026-11-13-engineering-alert-orientation.md",
+        "runs/2026-11-14-engineering-alert-review-subject.md"
       ],
       "blockers": [],
       "next_action": "Repair unsupported specialist availability/response time and replay-inflated reputation under TRUST-05/06 using the independent November 10 reproduction."
@@ -134,7 +139,8 @@
         "runs/2026-11-09-engineering-packaging-stream.md",
         "runs/2026-11-10-engineering-audited-trust.md",
         "runs/2026-11-11-engineering-generated-alerts.md",
-        "runs/2026-11-12-engineering-alert-evidence.md"
+        "runs/2026-11-12-engineering-alert-evidence.md",
+        "runs/2026-11-14-engineering-alert-review-subject.md"
       ],
       "blockers": [],
       "next_action": "Verify code checkpoint exact-head CI after publication; full runtime/browser/release assurance remains."
@@ -260,7 +266,8 @@
       "evidence": [
         "runs/2026-11-11-engineering-generated-alerts.md",
         "runs/2026-11-12-engineering-alert-evidence.md",
-        "runs/2026-11-13-engineering-alert-orientation.md"
+        "runs/2026-11-13-engineering-alert-orientation.md",
+        "runs/2026-11-14-engineering-alert-review-subject.md"
       ],
       "blockers": [],
       "next_action": "Retain the disposable PostgreSQL regression and exercise the authenticated API and browser during release assurance."
@@ -320,7 +327,8 @@
         "runs/2026-11-10-engineering-audited-trust.md",
         "runs/2026-11-11-engineering-generated-alerts.md",
         "runs/2026-11-12-engineering-alert-evidence.md",
-        "runs/2026-11-13-engineering-alert-orientation.md"
+        "runs/2026-11-13-engineering-alert-orientation.md",
+        "runs/2026-11-14-engineering-alert-review-subject.md"
       ],
       "blockers": [],
       "next_action": null

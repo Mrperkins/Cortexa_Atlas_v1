@@ -203,10 +203,14 @@ export async function generateCaseAlerts(): Promise<void> {
       rows.length ? notInArray(alertsTable.id, rows.map(row => row.id)) : undefined,
     ));
     for (const row of rows) {
-      // Ranking changes preserve the review. Changes to the displayed clinical
-      // hypothesis or kind start a new revision under the same pair ID.
+      // Reviews bind to the ordered case roles and displayed evidence. A
+      // ranking change alone preserves the review under the same pair ID.
       const evidenceChanged = sql`(${alertsTable.evidenceRevision} IS NULL
+        OR ${alertsTable.caseId} IS DISTINCT FROM ${row.caseId}
+        OR ${alertsTable.matchedCaseId} IS DISTINCT FROM ${row.matchedCaseId}
         OR ${alertsTable.dx} IS DISTINCT FROM ${row.dx}
+        OR ${alertsTable.loc} IS DISTINCT FROM ${row.loc}
+        OR ${alertsTable.flag} IS DISTINCT FROM ${row.flag}
         OR ${alertsTable.type} IS DISTINCT FROM ${row.type})`;
       const updated = await tx.insert(alertsTable).values(row).onConflictDoUpdate({
         target: alertsTable.id,
@@ -221,7 +225,11 @@ export async function generateCaseAlerts(): Promise<void> {
             THEN ${alertsTable.reviewHistory} || jsonb_build_array(jsonb_build_object(
               'revision', ${alertsTable.evidenceRevision},
               'hypothesis', ${alertsTable.dx},
-              'alertType', ${alertsTable.type}
+              'alertType', ${alertsTable.type},
+              'caseId', ${alertsTable.caseId},
+              'matchedCaseId', ${alertsTable.matchedCaseId},
+              'loc', ${alertsTable.loc},
+              'flag', ${alertsTable.flag}
             )) ELSE ${alertsTable.reviewHistory} END`,
         },
         setWhere: sql`${alertsTable.tenantId} = ${tenantId}
