@@ -119,3 +119,67 @@ for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
   for (const failure of ["embedding", "vector", "text", "both", "empty"] as const) await exercise(path, undefined, true, failure);
 }
 console.log("DDx handler embedding tests passed (generate, trajectory, stream, vector-not-ready text retrieval, validation; fake services, no HTTP/DB/network).");
+
+// Exercise the actual storage methods as well as the route callbacks. A stub
+// that throws at the storage interface cannot catch a database error swallowed
+// inside the implementation.
+const storageSource = ts.createSourceFile("storage.ts", readFileSync(new URL("./storage.ts", import.meta.url), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+const storageClass = storageSource.statements.filter(ts.isClassDeclaration).find(node => node.name?.text === "DatabaseStorage");
+assert.ok(storageClass);
+
+function archiveMethod(name: string, execute: () => Promise<unknown>) {
+  const method = storageClass!.members.find(node => ts.isMethodDeclaration(node) && node.name.getText(storageSource) === name);
+  assert.ok(method);
+  const js = ts.transpileModule(`({${method.getText(storageSource)}})`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+  return new Function("db", "sql", `return ${js}`)({ execute }, () => ({}))[name];
+}
+
+const archiveCase = {
+  id: "SYN-ARCHIVE-1", flag: "XX", loc: "Synthetic location", symptoms: "Synthetic findings",
+  dx: "Synthetic hypothesis", cracked: null, pearl: null, tags: [], resolved: true,
+};
+const archiveScenarios = [
+  { vector: "empty", text: "empty", expected: { status: "no_matches", vector: "succeeded", text: "succeeded", caseCount: 0 } },
+  { vector: "failed", text: "failed", expected: { status: "unavailable", vector: "failed", text: "failed", caseCount: 0 } },
+  { vector: "failed", text: "matched", expected: { status: "degraded", vector: "failed", text: "succeeded", caseCount: 1 } },
+  { vector: "failed", text: "empty", expected: { status: "degraded", vector: "failed", text: "succeeded", caseCount: 0 } },
+  { vector: "matched", text: "failed", expected: { status: "degraded", vector: "succeeded", text: "failed", caseCount: 1 } },
+  { vector: "empty", text: "failed", expected: { status: "degraded", vector: "succeeded", text: "failed", caseCount: 0 } },
+] as const;
+
+for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
+  for (const scenario of archiveScenarios) {
+    const queries: string[] = [];
+    const query = (method: "vector" | "text") => async () => {
+      queries.push(method);
+      if (scenario[method] === "failed") throw new Error("Synthetic archive transport failed");
+      return { rows: scenario[method] === "matched" ? [archiveCase] : [] };
+    };
+    const run = handler(path, {
+      summarizeCaseRetrieval,
+      getEmbeddingStatus: () => ({ running: false, done: 1 }),
+      embedText: async () => [0.2, 0.3],
+      storage: {
+        searchCasesByVector: archiveMethod("searchCasesByVector", query("vector")),
+        searchCasesByText: archiveMethod("searchCasesByText", query("text")),
+      },
+      fetchLiteratureContext: async () => "",
+      callClaude: async () => JSON.stringify({ differential: [] }),
+      anthropic: { messages: { stream: async function* () {} } },
+    });
+    const frames: Array<{ grounding?: unknown; done?: boolean }> = [];
+    let payload: { grounding?: unknown } | undefined;
+    await run({ body: { presentation: "Synthetic archive transport regression" } }, {
+      setHeader() {},
+      json(body: typeof payload) { payload = body; },
+      write(frame: string) { frames.push(JSON.parse(frame.slice(6))); },
+      end() {},
+    });
+    assert.deepEqual(queries, ["vector", "text"]);
+    assert.deepEqual((payload ?? frames[0]).grounding, scenario.expected, `${path}: ${scenario.vector}/${scenario.text}`);
+    if (path.endsWith("/stream")) assert.equal(frames.at(-1)?.done, true);
+  }
+}
+console.log("DDx archive transport tests passed (healthy empty, dual outage, partial outage and fallback in JSON/SSE).");

@@ -1570,23 +1570,19 @@ export class DatabaseStorage implements IStorage {
 
   async searchCasesByText(query: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>> {
     if (!query || query.trim().length < 3) return [];
-    try {
-      const rows = await db.execute(sql`
-        SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
-               ts_rank(search_vec, plainto_tsquery('english', ${query.trim()})) AS rank
-        FROM cases
-        WHERE search_vec @@ plainto_tsquery('english', ${query.trim()})
-          AND resolved = true
-        ORDER BY rank DESC
-        LIMIT ${limit}
-      `);
-      return (rows.rows as any[]).map(r => ({
-        id: r.id, flag: r.flag, loc: r.loc, symptoms: r.symptoms,
-        dx: r.dx, cracked: r.cracked, pearl: r.pearl, tags: r.tags || [], resolved: r.resolved,
-      }));
-    } catch {
-      return [];
-    }
+    const rows = await db.execute(sql`
+      SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
+             ts_rank(search_vec, plainto_tsquery('english', ${query.trim()})) AS rank
+      FROM cases
+      WHERE search_vec @@ plainto_tsquery('english', ${query.trim()})
+        AND resolved = true
+      ORDER BY rank DESC
+      LIMIT ${limit}
+    `);
+    return (rows.rows as any[]).map(r => ({
+      id: r.id, flag: r.flag, loc: r.loc, symptoms: r.symptoms,
+      dx: r.dx, cracked: r.cracked, pearl: r.pearl, tags: r.tags || [], resolved: r.resolved,
+    }));
   }
 
   async getPlatformAccuracyStats(): Promise<{ hits: number; total: number; rate: number }> {
@@ -1607,25 +1603,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async searchCasesByVector(vecStr: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin: string | null; outcome: string | null; diagnosisTime: string | null; trajectorySteps: TrajectoryStep[] }>> {
-    try {
-      const rows = await db.execute(sql`
-        SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
-               origin, outcome, diagnosis_time, trajectory_steps,
-               1 - (embedding <=> ${vecStr}::vector) AS cosine_sim
-        FROM cases
-        WHERE embedding IS NOT NULL AND resolved = true
-        ORDER BY embedding <=> ${vecStr}::vector
-        LIMIT ${limit}
-      `);
-      return (rows.rows as any[]).map(r => ({
-        id: r.id, flag: r.flag, loc: r.loc, symptoms: r.symptoms,
-        dx: r.dx, cracked: r.cracked, pearl: r.pearl, tags: r.tags || [], resolved: r.resolved,
-        origin: r.origin ?? null, outcome: r.outcome ?? null, diagnosisTime: r.diagnosis_time ?? null,
-        trajectorySteps: (r.trajectory_steps as TrajectoryStep[]) || [],
-      }));
-    } catch {
-      return [];
-    }
+    const rows = await db.execute(sql`
+      SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
+             origin, outcome, diagnosis_time, trajectory_steps,
+             1 - (embedding <=> ${vecStr}::vector) AS cosine_sim
+      FROM cases
+      WHERE embedding IS NOT NULL AND resolved = true
+      ORDER BY embedding <=> ${vecStr}::vector
+      LIMIT ${limit}
+    `);
+    return (rows.rows as any[]).map(r => ({
+      id: r.id, flag: r.flag, loc: r.loc, symptoms: r.symptoms,
+      dx: r.dx, cracked: r.cracked, pearl: r.pearl, tags: r.tags || [], resolved: r.resolved,
+      origin: r.origin ?? null, outcome: r.outcome ?? null, diagnosisTime: r.diagnosis_time ?? null,
+      trajectorySteps: (r.trajectory_steps as TrajectoryStep[]) || [],
+    }));
   }
 }
 

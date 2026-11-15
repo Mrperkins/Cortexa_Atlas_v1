@@ -64,6 +64,12 @@ BASE-03, TRUST-04/07 and PRES-011 track verification finding V-15. A generated a
 
 The PostgreSQL regression exercises a role swap with identical display fields, correction of location alone, and replay. This checkpoint leaves authenticated browser, full scoped review assurance, and operational activation open. See the [November 14 checkpoint](runs/2026-11-14-engineering-alert-review-subject.md).
 
+## November 15 DDx archive status
+
+**BASE-03, TRUST-10 and PRES-003.** The V-16 audit found that both DDx routes received an empty array when the SQL transport failed. The archive methods now let failures reach the existing per-method handlers. JSON and SSE distinguish healthy-empty, degraded and unavailable states. The existing DDx notice shows the corresponding message. The regression executes the storage methods with a fake SQL transport and executes both actual route callbacks. The full authenticated route, browser and rare-evidence release gates remain open.
+
+See the [November 15 checkpoint](runs/2026-11-15-engineering-ddx-archive-status.md) and the [independent audit](https://chatgpt.com/library?file_id=libfile_bf8127a1bb188191bcfe320f8fc44596&account_id=personal).
+
 ## 1. Ledger rules
 
 Status values:

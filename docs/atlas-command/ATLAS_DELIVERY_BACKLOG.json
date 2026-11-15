@@ -26,7 +26,9 @@
     "expires_at": "2026-11-15T15:37:04.000Z",
     "base_sha": "b2107daec07b9be368896dcac12115663b46e5ed",
     "next_item": "TRUST-10",
-    "finding": "V-16"
+    "finding": "V-16",
+    "latest_checkpoint": "docs/atlas-command/runs/2026-11-15-engineering-ddx-archive-status.md",
+    "latest_status": "local_checks_passed_ci_pending"
   },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
@@ -113,7 +115,8 @@
         "runs/2026-11-11-engineering-generated-alerts.md",
         "runs/2026-11-12-engineering-alert-evidence.md",
         "runs/2026-11-13-engineering-alert-orientation.md",
-        "runs/2026-11-14-engineering-alert-review-subject.md"
+        "runs/2026-11-14-engineering-alert-review-subject.md",
+        "runs/2026-11-15-engineering-ddx-archive-status.md"
       ],
       "blockers": [],
       "next_action": "Use the existing specialist audit to complete availability, clinician source, HTTP and UI characterization, then implement TRUST-05 and its dependent TRUST-06."
@@ -1615,12 +1618,13 @@
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Preserve text retrieval on vector failure and show truthful case-grounding status",
-      "status": "verified",
+      "status": "implemented",
       "depends_on": [
         "BASE-05",
         "TRUST-01"
       ],
       "paths": [
+        "server/storage.ts",
         "server/routes.ts",
         "shared/retrieval.ts",
         "client/src/components/case-grounding-notice.tsx",
@@ -1633,10 +1637,11 @@
       "evidence": [
         "runs/2026-11-08-engineering-preservation-fallback.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489868154"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489868154",
+        "runs/2026-11-15-engineering-ddx-archive-status.md"
       ],
       "blockers": [],
-      "next_action": "Final SSE/error-state code and exact-head CI verified; retain independent review and browser/clinical release gates."
+      "next_action": "Verify the storage-transport regression on exact-head CI and retain independent, browser and clinical release gates."
     },
     {
       "id": "REL-09",
