@@ -4,6 +4,8 @@ Writer run `atlas-engineering-20261115-ddx-archive-status`, draft [PR #7](https:
 
 Reviewed the current delivery plan, runbook, backlog, governing directive, ontology, implementation plan, gap ledger, capability contract, Copilot research roadmap, [prior engineering checkpoint](2026-11-14-engineering-alert-review-subject.md), and [independent audit](https://chatgpt.com/library?file_id=libfile_bf8127a1bb188191bcfe320f8fc44596&account_id=personal). No applicable AGENTS.md found in the Atlas tree or workspace ancestors.
 
+[Implementation commit](https://github.com/Mrperkins/Cortexa_Atlas_v1/commit/ce090561fc89e97080d7316670b59fa726b2aee6) passed all five [exact-head CI jobs](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43725770839). This evidence follow-up updates only this report and the backlog and releases the writer lease.
+
 ## BASE-03, TRUST-10, PRES-003 and V-16
 
 - `server/storage.ts` lets SQL and result handling failures reach the established JSON and SSE handler boundaries. Call sites still try text independently after vector failure or sparse results. Successful empty queries return empty arrays, and failed queries now produce unavailable or degraded grounding as appropriate. Existing payload shape, successful matches and trajectory mapping are preserved.
@@ -16,12 +18,12 @@ Reviewed the current delivery plan, runbook, backlog, governing directive, ontol
 | Check | Result |
 | --- | --- |
 | Git source and lockfile | 259 text/code blobs verified against the starting remote tree, excluding binary assets. Git shell authentication unavailable. `npm ci --ignore-scripts --no-audit --no-fund` passed with Node 24.22.1/npm 11.9.0, installing 475 locked packages. |
-| `npm run test:ddx-embedding-handlers && npm run test:retrieval-ui && node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs && node --experimental-strip-types scripts/verify-audited-trust.mjs` | Passed with synthetic transports and server-rendered UI, including existing stubbed HTTP and rare-catalog checks. |
+| `npm run test:ddx-embedding-handlers && npm run test:retrieval-ui && node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs && node --experimental-strip-types scripts/verify-audited-trust.mjs` | Passed with synthetic transports and server-rendered UI, including existing stubbed HTTP and rare-catalog checks. The independent V-16 audit reproduction also passed against the repaired tree. |
 | `npm run check`, `npm run test:safety` | Passed. An initial test-only TypeScript AST narrowing error was corrected and the check reran successfully. |
-| `node --import tsx script/build.ts && node --experimental-strip-types scripts/verify-packaged-migrations.mjs` | Passed with existing PostCSS and bundle-size warnings. Packaged migration replay/rollback checks passed. |
+| `node --import tsx script/build.ts && node --experimental-strip-types scripts/verify-packaged-migrations.mjs` | Passed with existing PostCSS and bundle-size warnings. The local npm launcher returned EPERM creating its IPC pipe. The in-process command listed here succeeded. GitHub CI ran the normal npm build successfully. Packaged migration replay/rollback checks passed. |
 | `node --experimental-strip-types server/seed/verify.seed.ts && node --experimental-strip-types server/seed/sources/verify.ddxplusLoader.ts && node --experimental-strip-types server/seed/sources/verify.demoCases.ts && node --experimental-strip-types scripts/seed-demo.mjs --dry-run` | Passed. Prepared ten synthetic cases, imported zero. |
 | Disposable database and browser | No local Docker, Podman, postgres or psql. CI supplies disposable PostGIS and pgvector. Chromium exit 134 at process-singleton socket creation. No authenticated disposable app endpoint was available. |
-| Implementation head CI | Awaiting exact-head CI after publication. |
+| Implementation head CI | [All five jobs passed](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43725770839), including the DDx contract regression, production build, embedding pgvector and Wave 2/3 PostgreSQL jobs. |
 
 ## Source and release state
 

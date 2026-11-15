@@ -20,33 +20,24 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261115-ddx-archive-status",
-    "started_at": "2026-11-15T14:37:04.000Z",
-    "expires_at": "2026-11-15T15:37:04.000Z",
-    "base_sha": "b2107daec07b9be368896dcac12115663b46e5ed",
-    "next_item": "TRUST-10",
-    "finding": "V-16",
-    "latest_checkpoint": "docs/atlas-command/runs/2026-11-15-engineering-ddx-archive-status.md",
-    "latest_status": "local_checks_passed_ci_pending"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-03",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261114-alert-review-subject",
-    "report": "docs/atlas-command/runs/2026-11-14-engineering-alert-review-subject.md",
+    "run_id": "atlas-engineering-20261115-ddx-archive-status",
+    "report": "docs/atlas-command/runs/2026-11-15-engineering-ddx-archive-status.md",
     "status": "verified_code_checkpoint_pending_review",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "starting_head": "825422593f18e3e588fd14f5cf0559e6790a1b40",
-    "code_commit": "7abbc937c085272f49879c5907124790c6e16ec0",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43607509258",
-    "ci_result": "success: proofs, typed-contracts, embedding-postgres, wave2-postgis (generated alert review revisions including role swap, location correction and replay), wave3-postgres",
-    "remaining_verification": "Independent review, authenticated browser and scoped API acceptance, partner and production release gates"
+    "starting_head": "b2107daec07b9be368896dcac12115663b46e5ed",
+    "code_commit": "ce090561fc89e97080d7316670b59fa726b2aee6",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43725770839",
+    "ci_result": "success: proofs, typed-contracts (DDx archive transport and notice), embedding-postgres, wave2-postgis and wave3-postgres",
+    "remaining_verification": "Independent review, authenticated browser, scoped API acceptance and authorized release"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -119,7 +110,7 @@
         "runs/2026-11-15-engineering-ddx-archive-status.md"
       ],
       "blockers": [],
-      "next_action": "Use the existing specialist audit to complete availability, clinician source, HTTP and UI characterization, then implement TRUST-05 and its dependent TRUST-06."
+      "next_action": "Characterize specialist startup/interval and ingestion-triggered refresh, /api/specialists, and profile/consult UI. Then address V-10 under TRUST-05 and V-11 under TRUST-06."
     },
     {
       "id": "BASE-04",
@@ -1618,7 +1609,7 @@
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Preserve text retrieval on vector failure and show truthful case-grounding status",
-      "status": "implemented",
+      "status": "verified",
       "depends_on": [
         "BASE-05",
         "TRUST-01"
@@ -1638,10 +1629,11 @@
         "runs/2026-11-08-engineering-preservation-fallback.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489375595",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42489868154",
-        "runs/2026-11-15-engineering-ddx-archive-status.md"
+        "runs/2026-11-15-engineering-ddx-archive-status.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43725770839"
       ],
       "blockers": [],
-      "next_action": "Verify the storage-transport regression on exact-head CI and retain independent, browser and clinical release gates."
+      "next_action": "Maintain regression coverage at the storage boundary and verify authenticated browser/API and scoped clinical evidence eligibility under TRUST-07 and RARE-04/06."
     },
     {
       "id": "REL-09",
