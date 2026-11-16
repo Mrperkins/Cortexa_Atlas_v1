@@ -70,6 +70,10 @@ The PostgreSQL regression exercises a role swap with identical display fields, c
 
 See the [November 15 checkpoint](runs/2026-11-15-engineering-ddx-archive-status.md) and the [independent audit](https://chatgpt.com/library?file_id=libfile_bf8127a1bb188191bcfe320f8fc44596&account_id=personal).
 
+## November 16 DDx trajectory history
+
+**BASE-03, PRES-003, RARE-06 and PT-01.** V-17 replaces unvalidated step-count slicing with recorded actions whose alignment is marked not assessed. The compatibility next-actions array remains empty. Copilot's gated panel reads that legacy array and hides the actions block when it is empty. Copilot source was untouched. The new regression covers ordinary, matching and unrelated sequences. Historical patient case evidence is preserved without prospective claims. Research alignment and clinical verification remain open. See the [November 16 checkpoint](runs/2026-11-16-engineering-ddx-trajectory-history.md).
+
 ## 1. Ledger rules
 
 Status values:

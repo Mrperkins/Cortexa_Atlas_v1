@@ -1296,7 +1296,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         .join("; ");
       const embedInput = (mode === "trajectory" && trajectoryText) ? `${presentation}\n${trajectoryText}` : presentation;
 
-      let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin?: string | null; outcome?: string | null; diagnosisTime?: string | null; trajectorySteps?: any[] }> = [];
+      let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin?: string | null; outcome?: string | null; diagnosisTime?: string | null; trajectorySteps?: Case["trajectorySteps"] }> = [];
       let vectorState: RetrievalMethodState = "not_ready";
       let textState: RetrievalMethodState = "not_attempted";
       const [litContext] = await Promise.all([
@@ -1385,10 +1385,7 @@ Rules:
       } catch {
         parsed = JSON.parse(repairJson(reply));
       }
-      // Phase 3: surface similar resolved trajectories + their post-pivot next actions.
-      // For each matched real trajectory, nextActions = the steps that case took AFTER
-      // the point the current encounter has reached.
-      const queryLen = trajectorySteps.length;
+      // Retrieval finds similar cases without aligning their timelines to this encounter.
       parsed.similarTrajectories = groundingCases
         .filter((c) => Array.isArray(c.trajectorySteps) && c.trajectorySteps.length > 0)
         .slice(0, 5)
@@ -1398,7 +1395,12 @@ Rules:
           cracked: c.cracked,
           outcome: c.outcome ?? null,
           daysToResolution: c.diagnosisTime ?? null,
-          nextActions: (c.trajectorySteps as any[]).slice(queryLen).map((s) => s.action).filter(Boolean).slice(0, 6),
+          alignmentStatus: "not_assessed",
+          recordedActions: c.trajectorySteps?.map(step => step?.action)
+            .filter((action): action is string => typeof action === "string" && action.trim().length > 0)
+            .slice(0, 6) ?? [],
+          // Keep the legacy array for API consumers. No encounter-relative actions are available.
+          nextActions: [],
         }));
 
       parsed.grounding = grounding;

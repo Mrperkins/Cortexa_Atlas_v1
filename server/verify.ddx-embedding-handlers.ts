@@ -27,7 +27,7 @@ function handler(path: string, services: Record<string, unknown>) {
   return new Function(...Object.keys(services), `return ${js}`)(...Object.values(services));
 }
 
-async function exercise(path: string, mode?: string, vectorEnabled = true, failure?: "embedding" | "vector" | "text" | "both" | "empty") {
+async function exercise(path: string, mode?: string, vectorEnabled = true, failure?: "embedding" | "vector" | "text" | "both" | "empty", action = "Synthetic unrelated action") {
   const provider: any[] = [], vectorQueries: string[] = [], prompts: string[] = [];
   let textQueries = 0;
   const cases = [0, 1, 2].map(i => ({
@@ -69,7 +69,7 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
     end() { this.ended = true; },
   };
   const presentation = "Synthetic clinical presentation for offline handler verification";
-  await run({ body: { presentation, mode, trajectory: [{ tOffsetMin: 5, tool: "Synthetic tool", action: "Synthetic recorded action" }] } }, res);
+  await run({ body: { presentation, mode, trajectory: mode === "trajectory" ? [{ tOffsetMin: 5, tool: "Synthetic tool", action }] : [] } }, res);
   assert.equal(res.statusCode, 200);
   if (failure) {
     assert.equal(provider.length, failure === "embedding" || failure === "both" ? 0 : 1);
@@ -79,7 +79,7 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
     assert.equal(provider[0].input_type, "query", `${path} must encode the question as a query`);
     assert.equal(vectorQueries[0], "[0.25,0.75]");
     assert.equal(textQueries, 0);
-    assert.equal(provider[0].input[0].includes("T+5m [Synthetic tool] Synthetic recorded action"), mode === "trajectory");
+    assert.equal(provider[0].input[0].includes(`T+5m [Synthetic tool] ${action}`), mode === "trajectory");
   } else {
     assert.equal(provider.length, 0);
     assert.equal(textQueries, 1, "Text retrieval remains available when vector readiness is absent");
@@ -99,7 +99,9 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
     if (failure === "both" || failure === "empty") assert.deepEqual(res.payload.similarTrajectories, []);
     else {
       assert.equal(res.payload.similarTrajectories[0].caseId, "SYN-TEST-0");
-      assert.deepEqual(res.payload.similarTrajectories[0].nextActions, ["Synthetic second step"]);
+      assert.deepEqual(res.payload.similarTrajectories[0].nextActions, []);
+      assert.deepEqual(res.payload.similarTrajectories[0].recordedActions, ["Synthetic first step", "Synthetic second step"]);
+      assert.equal(res.payload.similarTrajectories[0].alignmentStatus, "not_assessed");
     }
   }
   const calls = provider.length;
@@ -112,6 +114,7 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
 
 await exercise("/api/ddx/generate");
 await exercise("/api/ddx/generate", "trajectory");
+await exercise("/api/ddx/generate", "trajectory", true, undefined, "Synthetic first step");
 await exercise("/api/ddx/stream");
 await exercise("/api/ddx/generate", undefined, false);
 await exercise("/api/ddx/stream", undefined, false);
