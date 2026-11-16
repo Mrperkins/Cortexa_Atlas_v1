@@ -18,7 +18,7 @@ Writer run `atlas-engineering-20261116-ddx-trajectory-history`. [Draft PR #7](ht
 | `node --import tsx script/build.ts && node --experimental-strip-types scripts/verify-packaged-migrations.mjs` | Passed with existing PostCSS and bundle-size warnings. Packaged migration replay and rollback fixtures passed. |
 | `node --experimental-strip-types server/seed/verify.seed.ts && node --experimental-strip-types server/seed/sources/verify.demoCases.ts && node --experimental-strip-types scripts/seed-demo.mjs --dry-run` | Passed. Ten synthetic cases prepared, zero written. |
 | Browser and local database | Chromium exited 134 at process-singleton socket creation. No local Docker or psql, no authorized authenticated stage endpoint. Browser E2E remains open. |
-| Published head CI | Awaiting exact-head execution. |
+| Implementation head CI | All five jobs passed on [`b2779c52001c61518fa644efc6010dea00eca38c`](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/43893585554), including DDx contracts, build and disposable Wave 2/3 and pgvector. The follow-up updates this report and backlog and clears the writer lease. |
 
 Zero public records imported, publisher probes, live model calls, or source lease/checkpoint changes. No new feed was implemented in this slice. Approved durable public feeds remain gated by INGEST-01–04 and adapter-specific INGEST-05/06. Freshness, versions, lag, raw snapshots, record rejection and correction propagation for live sources remain unmeasured.
 
