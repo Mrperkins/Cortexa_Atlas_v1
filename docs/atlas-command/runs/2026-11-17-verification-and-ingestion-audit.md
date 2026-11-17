@@ -25,7 +25,7 @@ The directory projection withholds the fixture's legacy response time, and the p
 
 The appended reproduction executes the actual directory, leaderboard and profile methods against fake SQL results; it uses no real database or external requests. Positive controls show withheld directory latency and unknown profile average. It then fails an assertion that an unverified persisted metric must not be presented as measured. This establishes the legacy read path and payload mapping. Actual PostgreSQL query execution and browser display were not tested.
 
-**Mapping and next action:** BASE-03, TRUST-05/06 and PRES-005/006 subject to preservation-ID confirmation. Suppress unverified responder metrics and ranks until timestamped response evidence exists. Extend the specialist fixture through the real responder path and verify both the leaderboard and profile. Removing the periodic simulation is effective, but historical values remain available to this reader. Event-based reputation and historical reconciliation under TRUST-06 remain open.
+**Mapping and next action:** BASE-03, TRUST-05/06 and PRES-012 (profiles/leaderboards). Suppress unverified responder metrics and ranks until timestamped response evidence exists. Extend the specialist fixture through the real responder path and verify both the leaderboard and profile. Removing the periodic simulation is effective, but historical values remain available to this reader. Event-based reputation and historical reconciliation under TRUST-06 remain open.
 
 ## Source ingestion and clinical evidence
 
