@@ -1434,21 +1434,19 @@ export default function Dashboard() {
 
               <div style={{ padding: "0 16px 32px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS ONLINE</Mono>
-                  <Mono color={G.teal} size={8} spacing="0.06em">{specialists.filter(s => s.status === "active").length} ACTIVE →</Mono>
+                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS</Mono>
+                  <Mono color={G.teal} size={8} spacing="0.06em">AVAILABILITY UNKNOWN</Mono>
                 </div>
                 <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
                   {specialists.map((s, idx, arr) => (
                       <div key={s.id} data-testid={`specialist-${s.initials}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 12 }}>
                         <div style={{ position: "relative", flexShrink: 0 }}>
                           <div style={{ width: 38, height: 38, borderRadius: "50%", background: G.navy, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 11, fontWeight: 700, color: G.teal }}>{s.initials}</div>
-                          {s.status === "active" && <div style={{ position: "absolute", bottom: 1, right: 1, width: 8, height: 8, borderRadius: "50%", background: G.teal, border: "2px solid white" }} />}
                         </div>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: 13, fontWeight: 700, color: G.text, display: "flex", alignItems: "center", gap: 5 }}>{s.name} <span>{FLAG_MAP[s.countryFlag] || s.countryFlag}</span></div>
                           <Mono color={G.muted} size={8} spacing="0.04em">{s.specialty} -- {s.badge}</Mono>
                         </div>
-                        {s.status === "active" && <LiveDot size={4} />}
                       </div>
                     ))}
                 </div>
@@ -1573,21 +1571,19 @@ export default function Dashboard() {
 
               <div style={{ padding: "0 16px 32px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS ONLINE</Mono>
-                  <Mono color={G.teal} size={8} spacing="0.06em">{specialists.filter(s => s.status === "active").length} ACTIVE →</Mono>
+                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS</Mono>
+                  <Mono color={G.teal} size={8} spacing="0.06em">AVAILABILITY UNKNOWN</Mono>
                 </div>
                 <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
                   {specialists.map((s, idx, arr) => (
                       <div key={s.id} data-testid={`specialist-${s.initials}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 12 }}>
                         <div style={{ position: "relative", flexShrink: 0 }}>
                           <div style={{ width: 38, height: 38, borderRadius: "50%", background: G.navy, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 11, fontWeight: 700, color: G.teal }}>{s.initials}</div>
-                          {s.status === "active" && <div style={{ position: "absolute", bottom: 1, right: 1, width: 8, height: 8, borderRadius: "50%", background: G.teal, border: "2px solid white" }} />}
                         </div>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: 13, fontWeight: 700, color: G.text, display: "flex", alignItems: "center", gap: 5 }}>{s.name} <span>{FLAG_MAP[s.countryFlag] || s.countryFlag}</span></div>
                           <Mono color={G.muted} size={8} spacing="0.04em">{s.specialty} -- {s.badge}</Mono>
                         </div>
-                        {s.status === "active" && <LiveDot size={4} />}
                       </div>
                     ))}
                 </div>

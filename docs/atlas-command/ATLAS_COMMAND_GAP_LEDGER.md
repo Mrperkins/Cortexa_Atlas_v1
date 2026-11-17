@@ -74,6 +74,10 @@ See the [November 15 checkpoint](runs/2026-11-15-engineering-ddx-archive-status.
 
 **BASE-03, PRES-003, RARE-06 and PT-01.** V-17 replaces unvalidated step-count slicing with recorded actions whose alignment is marked not assessed. The compatibility next-actions array remains empty. Copilot's gated panel reads that legacy array and hides the actions block when it is empty. Copilot source was untouched. The new regression covers ordinary, matching and unrelated sequences. Historical patient case evidence is preserved without prospective claims. Research alignment and clinical verification remain open. See the [November 16 checkpoint](runs/2026-11-16-engineering-ddx-trajectory-history.md).
 
+## November 17 specialist availability
+
+**BASE-03 and TRUST-05.** The legacy startup, interval and ingestion hooks no longer write simulated specialist availability, response time or reputation. Unverified legacy availability and response time are withheld from the directory. The profile goal remains editable and separate from measured response time. The demo seed and legacy rows are preserved. TRUST-06 retains the event-based reputation and historical reconciliation requirements. See the [November 17 checkpoint](runs/2026-11-17-engineering-specialist-availability.md).
+
 ## 1. Ledger rules
 
 Status values:

@@ -1772,6 +1772,7 @@ export interface UserProfile {
   leaderboardRanks: { diagnostic?: number; responder?: number; regional?: number };
   institution?: string;
   bio?: string;
+  responseTimeGoal?: string;
 }
 
 export const profileUpdateSchema = z.object({

@@ -231,3 +231,5 @@ console.log(JSON.stringify({
   rareOutageUi: searchState.error, refinementPreservedUnknownAndZero: true,
   outboundRequests: 0, realDatabaseWrites: 0,
 }, null, 2));
+
+await import("./verify-specialist-availability.mjs");

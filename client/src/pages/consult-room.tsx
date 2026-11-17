@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, useParams } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { G } from "@/lib/constants";
-import { Avatar, TierBadge, Dot, Spinner } from "@/components/syndex-ui";
+import { Avatar, TierBadge, Spinner } from "@/components/syndex-ui";
 import type { Case, Clinician, ConsultMessage } from "@shared/schema";
 
 function formatTime(date: Date) {
@@ -110,8 +110,7 @@ export default function ConsultRoom() {
                 <div style={{ fontFamily: G.sans, fontSize: 8, color: G.muted }}>{s.specialty}</div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <Dot color={s.status === "active" ? G.green : G.amber} />
-                <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>{s.status?.toUpperCase()}</span>
+                <span style={{ fontFamily: G.mono, fontSize: 8, color: G.muted }}>AVAILABILITY UNKNOWN</span>
               </div>
               <TierBadge tier={s.tier} />
             </div>

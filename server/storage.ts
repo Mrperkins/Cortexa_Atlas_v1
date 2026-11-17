@@ -263,8 +263,7 @@ function specialistRowToClinician(row: typeof specialistsTable.$inferSelect): Cl
     countryFlag: row.countryFlag,
     tier: row.tier,
     badge: row.badge,
-    responseTime: row.responseTime ?? undefined,
-    status: row.status ?? undefined,
+    // Legacy rows have no provenance for availability or response time.
     reputationScore: row.reputationScore,
     pivots: row.pivots,
   };
@@ -334,7 +333,6 @@ export interface IStorage {
   getOntologyStats(): Promise<any>;
   getTagCountsSQL(): Promise<Map<string, number>>;
   getArchivePatternData(): Promise<{ tagClusters: any[] }>;
-  getSpecialistContribStats(specialistId: string, specialistName: string): Promise<{ contributed: number; cracked: number }>;
   addCase(c: Case): Promise<Case>;
   updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined>;
   getAlerts(): Promise<Alert[]>;
@@ -346,7 +344,6 @@ export interface IStorage {
   getVectors(): Promise<TrendingVector[]>;
   getUserProfile(): Promise<UserProfile>;
   computeTrendingVectors(): Promise<void>;
-  refreshSpecialistDynamics(): Promise<void>;
   getKV(key: string): Promise<string | null>;
   setKV(key: string, value: string): Promise<void>;
   getCaseCount(): Promise<number>;
@@ -691,14 +688,6 @@ export class DatabaseStorage implements IStorage {
     return { tagClusters };
   }
 
-  async getSpecialistContribStats(specialistId: string, specialistName: string): Promise<{ contributed: number; cracked: number }> {
-    const [result] = await db.select({
-      contributed: sql<number>`COUNT(*) FILTER (WHERE experts::jsonb ? ${specialistId})`,
-      cracked: sql<number>`COUNT(*) FILTER (WHERE cracked_by = ${specialistName})`,
-    }).from(casesTable);
-    return { contributed: result?.contributed ?? 0, cracked: result?.cracked ?? 0 };
-  }
-
   async addCase(c: Case): Promise<Case> {
     await db.insert(casesTable).values({
       id: c.id, flag: c.flag, loc: c.loc, country: c.country, symptoms: c.symptoms,
@@ -1023,42 +1012,6 @@ export class DatabaseStorage implements IStorage {
     console.log(`[vectors] Computed ${vectors.length} trending vectors from ${caseCount} cases (real deltas)`);
   }
 
-  private lastActiveIndex = 0;
-  async refreshSpecialistDynamics(): Promise<void> {
-    const specs = await db.select().from(specialistsTable);
-    if (!specs.length) return;
-
-    const statuses: Array<"active" | "notified" | "pending"> = ["active", "notified", "pending"];
-
-    for (let i = 0; i < specs.length; i++) {
-      const s = specs[i];
-      const { contributed, cracked } = await this.getSpecialistContribStats(s.id, s.name);
-      const pivots = cracked + Math.floor(contributed * 0.5);
-      const respAvg = contributed > 0
-        ? `~${Math.max(3, Math.floor(20 - contributed * 0.3))}m avg`
-        : s.responseTime;
-
-      const isActive = i === this.lastActiveIndex || i === (this.lastActiveIndex + 1) % specs.length;
-      const status = isActive ? "active" : statuses[Math.floor(Math.random() * 2) + 1];
-
-      const newScore = Math.max(
-        s.reputationScore || 0,
-        (s.reputationScore || 0) + cracked * 200 + contributed * 50,
-      );
-
-      await db.update(specialistsTable)
-        .set({
-          status,
-          pivots: Math.max(s.pivots || 0, pivots),
-          responseTime: respAvg,
-          reputationScore: newScore,
-        })
-        .where(eq(specialistsTable.id, s.id));
-    }
-    this.lastActiveIndex = (this.lastActiveIndex + 1) % specs.length;
-    console.log(`[specialists] Refreshed dynamics for ${specs.length} specialists`);
-  }
-
   async getUserProfile(): Promise<UserProfile> {
     const userId = "SC";
     const specialists = await this.getSpecialists();
@@ -1068,13 +1021,14 @@ export class DatabaseStorage implements IStorage {
     const overridesJson = await this.getKV("user_profile_overrides");
     let institution: string | undefined;
     let bio: string | undefined;
+    let responseTimeGoal: string | undefined;
     if (overridesJson) {
       try {
         const overrides = JSON.parse(overridesJson);
         if (overrides.displayName !== undefined && overrides.displayName !== "") clinician.name = overrides.displayName;
         if (overrides.specialty !== undefined && overrides.specialty !== "") clinician.specialty = overrides.specialty;
         if (overrides.country !== undefined && overrides.country !== "") clinician.country = overrides.country;
-        if (overrides.responseTimeGoal !== undefined && overrides.responseTimeGoal !== "") clinician.responseTime = overrides.responseTimeGoal;
+        if (typeof overrides.responseTimeGoal === "string") responseTimeGoal = overrides.responseTimeGoal;
         institution = overrides.institution;
         bio = overrides.bio;
       } catch {}
@@ -1101,7 +1055,7 @@ export class DatabaseStorage implements IStorage {
       casesContributed: contributedCount,
       casesCracked: crackedCount,
       caseStudiesPublished: 0,
-      avgResponseTime: clinician?.responseTime || "~20m avg",
+      avgResponseTime: "Unknown",
       totalPoints: clinician?.reputationScore || 0,
       consultSessions: contributedCount,
       seenThisFlags: openCasesCount,
@@ -1140,10 +1094,10 @@ export class DatabaseStorage implements IStorage {
     });
 
     const achievements: Achievement[] = [
-      { id: "ach1", name: "First Responder", description: "Responded to first case within 5 minutes", unlocked: contributedCount > 0, category: "speed" },
+      { id: "ach1", name: "First Responder", description: "Responded to first case within 5 minutes", unlocked: false, category: "speed" },
       { id: "ach2", name: "10 Consults", description: "Participated in 10 clinical consultations", unlocked: contributedCount >= 10, category: "collaboration" },
       { id: "ach3", name: "Global Contributor", description: "Contributed to cases across 3+ countries", unlocked: contributedCount >= 3, category: "milestone" },
-      { id: "ach4", name: "Speed Demon", description: "#1 fastest average response time", unlocked: clinician?.responseTime !== undefined, category: "speed" },
+      { id: "ach4", name: "Speed Demon", description: "#1 fastest average response time", unlocked: false, category: "speed" },
       { id: "ach5", name: "Pivot Finder", description: "Confirmed 5 diagnostic pivots", unlocked: (clinician?.pivots || 0) >= 5, category: "diagnostic" },
       { id: "ach6", name: "Case Cracker", description: "Directly resolved a case as lead specialist", unlocked: crackedCount > 0, category: "diagnostic" },
       { id: "ach7", name: "Published Scholar", description: "Authored a published case study", unlocked: false, category: "milestone" },
@@ -1155,7 +1109,6 @@ export class DatabaseStorage implements IStorage {
     const pivotCount = clinician?.pivots || 0;
     const pointsBreakdown: PointBreakdown[] = [
       { source: "Case contributions", pointsPerAction: 200, count: contributedCount, total: contributedCount * 200 },
-      { source: "Consult responses (<4h)", pointsPerAction: 400, count: contributedCount, total: contributedCount * 400 },
       { source: "Confirmed pivots", pointsPerAction: 800, count: pivotCount, total: pivotCount * 800 },
       { source: "Cases cracked", pointsPerAction: 1000, count: crackedCount, total: crackedCount * 1000 },
       { source: "Case submissions", pointsPerAction: 500, count: 0, total: 0 },
@@ -1193,6 +1146,7 @@ export class DatabaseStorage implements IStorage {
       },
       institution,
       bio,
+      responseTimeGoal,
     };
   }
 

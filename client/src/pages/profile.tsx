@@ -102,7 +102,7 @@ function EditProfileForm({ profile, onClose }: { profile: UserProfile; onClose: 
     country: profile.clinician.country,
     institution: profile.institution || "",
     bio: profile.bio || "",
-    responseTimeGoal: profile.clinician.responseTime || "",
+    responseTimeGoal: profile.responseTimeGoal ?? "",
   });
 
   const mutation = useMutation({
@@ -219,7 +219,7 @@ function EditProfileForm({ profile, onClose }: { profile: UserProfile; onClose: 
             value={form.responseTimeGoal}
             onChange={e => handleChange("responseTimeGoal", e.target.value)}
             style={inputStyle}
-            placeholder="e.g. ~20m avg"
+            placeholder="e.g. within 20 minutes"
           />
         </div>
       </div>
