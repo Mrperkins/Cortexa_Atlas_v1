@@ -17,6 +17,6 @@ Writer run `atlas-engineering-20261117-specialist-availability`. [Draft PR #7](h
 - `node --import tsx script/build.ts && node --experimental-strip-types scripts/verify-packaged-migrations.mjs` passed, including packaged migration relocation, replay and rollback. Existing build warnings remain.
 - `node --experimental-strip-types server/seed/verify.seed.ts && node --experimental-strip-types scripts/seed-demo.mjs --dry-run` passed. Ten synthetic demo cases were prepared, zero written.
 - Chromium exited 134 when the process-singleton socket could not be created. No local Docker or psql, and no authorized disposable staging endpoint was available. Browser and authenticated API acceptance remain open.
-- Exact implementation head CI is pending publication.
+- All five jobs passed on exact implementation head `205257088f4cc6939996f138ab5d6a67a95318d7`, including the specialist fixture, build and disposable PostgreSQL. [CI results](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44106066861)
 
 No public records, live models, publisher calls, ingestion leases or checkpoints. The legacy scheduled jobs remain disabled and no approved durable public source was implemented by this slice, so source versions, rejects, lag and freshness remain unmeasured. INGEST-01–04 precede the first production-ready public adapters. No activation. Next prioritize TRUST-06 and keep independent review open.
