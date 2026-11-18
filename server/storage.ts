@@ -809,6 +809,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getLeaderboard(type: string): Promise<LeaderboardEntry[]> {
+    // Legacy response times lack measured event provenance.
+    if (type === "responder") return [];
     const REGION_MAP: Record<string, string> = {
       CN: "Asia-Pacific", JP: "Asia-Pacific", KR: "Asia-Pacific", IN: "Asia-Pacific",
       SG: "Asia-Pacific", ID: "Asia-Pacific", TH: "Asia-Pacific", VN: "Asia-Pacific",
@@ -866,37 +868,6 @@ export class DatabaseStorage implements IStorage {
           badge: spec?.badge ?? undefined,
         };
       });
-    }
-
-    if (type === "responder") {
-      const rows = await db.execute(sql`
-        WITH expert_contribs AS (
-          SELECT e.val AS expert_id, COUNT(*) AS cases_contributed
-          FROM cases, jsonb_array_elements_text(experts) AS e(val)
-          GROUP BY expert_id
-        )
-        SELECT s.name, s.initials, s.specialty, s.country_flag, s.tier, s.badge,
-               s.response_time, ec.cases_contributed
-        FROM specialists s
-        LEFT JOIN expert_contribs ec ON ec.expert_id = s.id
-        WHERE s.response_time IS NOT NULL
-        ORDER BY
-          CASE WHEN s.response_time ~ '~?([0-9]+)m' 
-               THEN (regexp_match(s.response_time, '([0-9]+)'))[1]::int 
-               ELSE 999 END ASC,
-          ec.cases_contributed DESC NULLS LAST
-        LIMIT 25
-      `);
-      return (rows.rows as any[]).map((r, i) => ({
-        rank: i + 1,
-        initials: r.initials || makeInitials(r.name || ""),
-        name: r.name || "Unknown",
-        spec: r.specialty || "Specialist",
-        country: r.country_flag || "XX",
-        metric: r.response_time || "--",
-        tier: r.tier ?? tierFromRank(i + 1),
-        badge: r.badge ?? undefined,
-      }));
     }
 
     if (type === "regional") {

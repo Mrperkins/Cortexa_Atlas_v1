@@ -26,7 +26,9 @@
     "expires_at": "2026-11-18T15:25:31.000Z",
     "base_sha": "159372e790f9bb9f8977e19d3e79de40bc6190c1",
     "next_item": "TRUST-06",
-    "finding": "V-18"
+    "finding": "V-18",
+    "latest_checkpoint": "docs/atlas-command/runs/2026-11-18-engineering-responder-evidence.md",
+    "latest_status": "local_checks_passed_ci_pending"
   },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
@@ -116,7 +118,8 @@
         "runs/2026-11-14-engineering-alert-review-subject.md",
         "runs/2026-11-15-engineering-ddx-archive-status.md",
         "runs/2026-11-16-engineering-ddx-trajectory-history.md",
-        "runs/2026-11-17-engineering-specialist-availability.md"
+        "runs/2026-11-17-engineering-specialist-availability.md",
+        "runs/2026-11-18-engineering-responder-evidence.md"
       ],
       "blockers": [],
       "next_action": "Continue reputation and contribution lineage characterization under TRUST-06."
@@ -296,7 +299,8 @@
       "acceptance": "No boot/interval writes simulated availability/response metrics to real clinicians; real unknowns stay unknown.",
       "evidence": [
         "runs/2026-11-17-engineering-specialist-availability.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44106066861"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44106066861",
+        "runs/2026-11-18-engineering-responder-evidence.md"
       ],
       "blockers": [],
       "next_action": "Retain browser and authenticated API acceptance for staging."
@@ -316,7 +320,8 @@
       ],
       "acceptance": "Repeated refresh/replay of the same reviewed contribution does not increase score; unique contribution/outcome evidence retained.",
       "evidence": [
-        "runs/2026-11-17-engineering-specialist-availability.md"
+        "runs/2026-11-17-engineering-specialist-availability.md",
+        "runs/2026-11-18-engineering-responder-evidence.md"
       ],
       "blockers": [],
       "next_action": "Characterize existing score/leaderboard reads and implement replay-idempotent projection from evidenced contributions and outcomes. Do not treat old simulated scores as verified."

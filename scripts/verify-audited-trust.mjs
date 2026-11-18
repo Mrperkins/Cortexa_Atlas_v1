@@ -233,3 +233,5 @@ console.log(JSON.stringify({
 }, null, 2));
 
 await import("./verify-specialist-availability.mjs");
+
+await import("./verify-responder-evidence.mjs");

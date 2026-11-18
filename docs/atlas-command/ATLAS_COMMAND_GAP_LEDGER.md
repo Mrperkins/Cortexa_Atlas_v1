@@ -78,6 +78,10 @@ See the [November 15 checkpoint](runs/2026-11-15-engineering-ddx-archive-status.
 
 **BASE-03 and TRUST-05.** The legacy startup, interval and ingestion hooks no longer write simulated specialist availability, response time or reputation. Unverified legacy availability and response time are withheld from the directory. The profile goal remains editable and separate from measured response time. The demo seed and legacy rows are preserved. TRUST-06 retains the event-based reputation and historical reconciliation requirements. See the [November 17 checkpoint](runs/2026-11-17-engineering-specialist-availability.md).
 
+## November 18 responder leaderboard
+
+**BASE-03, TRUST-05/06 and PRES-012.** V-18 showed the responder leaderboard and profile rank still used unverified response times. The API now withholds that ranking and the responder tab reports unavailable while hiding cached rows. Regression fixtures exercise the real profile and leaderboard methods plus rendered tabs. Existing rows are preserved. TRUST-06 retains the event-based reputation and historical score reconciliation requirements. See the [November 18 checkpoint](runs/2026-11-18-engineering-responder-evidence.md).
+
 ## 1. Ledger rules
 
 Status values:

@@ -61,7 +61,12 @@ export default function Leaderboard() {
       </div>
 
       <div style={{ padding: "14px 18px 0" }}>
-        {data.map((d, i) => {
+        {tab === "responder" && (
+          <div role="status" style={{ padding: "14px", color: G.muted, fontSize: 13 }}>
+            Response-time rankings are unavailable while verified response records are being established.
+          </div>
+        )}
+        {(tab === "responder" ? [] : data).map((d, i) => {
           const medal = getMedalStyle(d.rank);
           const isTop3 = d.rank <= 3;
           return (
