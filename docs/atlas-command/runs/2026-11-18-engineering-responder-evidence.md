@@ -18,6 +18,6 @@ No migration or data deletion. Existing response values remain available for a l
 - `node --import tsx script/build.ts && node --experimental-strip-types scripts/verify-packaged-migrations.mjs` passed, with existing PostCSS and bundle size warnings; packaged SQL replay/rollback checks passed.
 - `node --experimental-strip-types server/seed/verify.seed.ts && node --experimental-strip-types scripts/seed-demo.mjs --dry-run` passed. Ten synthetic cases prepared, zero imported.
 - Browser probe exited 134 at Chromium process-singleton socket creation. No local Docker/psql and no authorized disposable staging endpoint. Authenticated API/browser and real database behavior of the legacy profile remain unverified locally.
-- Implementation head CI awaits publication.
+- All five jobs passed on exact implementation commit `bd7ad2445f889868cb0ee6b36b5d1c4878345e46`, including the new responder fixture, build and disposable PostgreSQL. [CI evidence](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44324478603) The follow-up changes only backlog and report and clears the writer lease.
 
 Zero public records, publisher calls, live model calls or ingestion checkpoints. The public adapter prerequisites remain INGEST-01–04 before INGEST-05/06. No new source adapter is included, and real freshness, versions, lag, rejects and correction propagation remain unmeasured. Keep independent review and activation gates open. Next continue TRUST-06 reputation evidence and identity/case lineage.
