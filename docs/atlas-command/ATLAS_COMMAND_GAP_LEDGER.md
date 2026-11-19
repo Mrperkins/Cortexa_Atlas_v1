@@ -82,6 +82,10 @@ See the [November 15 checkpoint](runs/2026-11-15-engineering-ddx-archive-status.
 
 **BASE-03, TRUST-05/06 and PRES-012.** V-18 showed the responder leaderboard and profile rank still used unverified response times. The API now withholds that ranking and the responder tab reports unavailable while hiding cached rows. Regression fixtures exercise the real profile and leaderboard methods plus rendered tabs. Existing rows are preserved. TRUST-06 retains the event-based reputation and historical score reconciliation requirements. See the [November 18 checkpoint](runs/2026-11-18-engineering-responder-evidence.md).
 
+## November 19 evidence reputation projection
+
+**TRUST-06, BASE-03 and PRES-012.** Canonical synthetic clinician matches now include reputation calculated from verified outcome/pivot evidence, source event IDs and existing weights. The projection recomputes from its current snapshot, counts duplicate source events once, and drops withdrawn, expired or invalid evidence. The Command workspace exposes the evidence references. Legacy unverified scores return unknown while stored totals are preserved for later reconciliation. TRUST-06 remains in progress for real identity/contribution admission and historical data reconciliation. See the [November 19 checkpoint](runs/2026-11-19-engineering-reputation-projection.md).
+
 ## 1. Ledger rules
 
 Status values:

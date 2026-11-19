@@ -264,7 +264,7 @@ function specialistRowToClinician(row: typeof specialistsTable.$inferSelect): Cl
     tier: row.tier,
     badge: row.badge,
     // Legacy rows have no provenance for availability or response time.
-    reputationScore: row.reputationScore,
+    reputationScore: null,
     pivots: row.pivots,
   };
 }
@@ -414,7 +414,7 @@ export class DatabaseStorage implements IStorage {
         id: s.id, name: s.name, initials: s.initials, specialty: s.specialty,
         country: s.country, countryFlag: s.countryFlag, tier: s.tier,
         badge: s.badge, responseTime: s.responseTime, status: s.status,
-        reputationScore: s.reputationScore, pivots: s.pivots,
+        reputationScore: s.reputationScore ?? 0, pivots: s.pivots,
       }).onConflictDoNothing();
     }
 
@@ -1027,7 +1027,7 @@ export class DatabaseStorage implements IStorage {
       casesCracked: crackedCount,
       caseStudiesPublished: 0,
       avgResponseTime: "Unknown",
-      totalPoints: clinician?.reputationScore || 0,
+      totalPoints: null,
       consultSessions: contributedCount,
       seenThisFlags: openCasesCount,
       openCasesActive: openCasesCount,
@@ -1077,13 +1077,7 @@ export class DatabaseStorage implements IStorage {
       { id: "ach10", name: "Fellow Nominee", description: "Nominated for Fellow of Cortexa by 5 Consultants", unlocked: (clinician?.tier || 0) >= 5, category: "milestone" },
     ];
 
-    const pivotCount = clinician?.pivots || 0;
-    const pointsBreakdown: PointBreakdown[] = [
-      { source: "Case contributions", pointsPerAction: 200, count: contributedCount, total: contributedCount * 200 },
-      { source: "Confirmed pivots", pointsPerAction: 800, count: pivotCount, total: pivotCount * 800 },
-      { source: "Cases cracked", pointsPerAction: 1000, count: crackedCount, total: crackedCount * 1000 },
-      { source: "Case submissions", pointsPerAction: 500, count: 0, total: 0 },
-    ];
+    const pointsBreakdown: PointBreakdown[] = [];
 
     const diagnosticBoard = await this.getLeaderboard("diagnostic");
     const responderBoard = await this.getLeaderboard("responder");
@@ -1105,11 +1099,7 @@ export class DatabaseStorage implements IStorage {
       achievements,
       pointsBreakdown,
       memberSince: "August 2023",
-      nextTier: {
-        name: (clinician?.tier || 0) >= 5 ? "Founding Fellow" : (clinician?.tier || 0) >= 4 ? "Fellow of Cortexa" : "Consultant",
-        requirement: (clinician?.tier || 0) >= 5 ? "First 100 clinicians, permanent" : (clinician?.tier || 0) >= 4 ? "Top 2% globally + peer-nominated by 5 Consultants" : "Top 15% in specialty, 10+ consults",
-        progress: Math.min(100, Math.round(((clinician?.pivots || 0) / 50) * 100)),
-      },
+      nextTier: null,
       leaderboardRanks: {
         diagnostic: diagnosticRank,
         responder: responderRank,

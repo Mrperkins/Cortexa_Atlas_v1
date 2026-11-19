@@ -137,6 +137,12 @@ jobs:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_GENERATED_ALERTS_TEST_DATABASE: "true"
 
+      - name: Verify reputation evidence snapshots
+        run: node --experimental-strip-types scripts/verify-reputation-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_REPUTATION_TEST_DATABASE: "true"
+
   wave3-postgres:
     needs: proofs
     runs-on: ubuntu-latest

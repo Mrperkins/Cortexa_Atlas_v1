@@ -1516,7 +1516,7 @@ export interface Clinician {
   badge: string;
   responseTime?: string;
   status?: string;
-  reputationScore: number;
+  reputationScore: number | null;
   pivots: number;
 }
 
@@ -1726,7 +1726,7 @@ export interface ProfileStats {
   casesCracked: number;
   caseStudiesPublished: number;
   avgResponseTime: string;
-  totalPoints: number;
+  totalPoints: number | null;
   consultSessions: number;
   seenThisFlags: number;
   openCasesActive: number;

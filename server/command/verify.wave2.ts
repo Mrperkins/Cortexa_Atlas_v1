@@ -7,6 +7,7 @@ import {
   enforceAggregatePrivacy,
   evaluateBaselineDeviation,
   matchClinicians,
+  projectEvidenceReputation,
   workflowFingerprint,
 } from "../../shared/continuous-workflow.ts";
 import {
@@ -501,3 +502,26 @@ assert.match(mapUi, /PATIENT DOTS DISABLED/);
 console.log(
   "Atlas Command Wave 2 proof passed (3 synthetic sources, 5 facilities, 42 encounters, baseline deviation, privacy suppression, controlled reveal, outcome reanalysis, checked PostGIS migration).",
 );
+
+const reputationEvidence = {
+  evidenceId: "SYN-REPUTATION-1", sourceEventId: "SYN-EVENT-REPUTATION-1",
+  clinicianId: "SYN-CLINICIAN-1", evidenceType: "outcome_confirmed_case" as const,
+  diseaseConceptIds: [], phenotypeConceptIds: [], careSettings: [],
+  verified: true, outcomeConfirmed: true, occurredAt: "2026-01-01T00:00:00Z", expiresAt: null,
+};
+const cutoff = "2026-02-01T00:00:00Z";
+const reputation = (evidence: typeof reputationEvidence[]) =>
+  projectEvidenceReputation("SYN-CLINICIAN-1", cutoff, evidence);
+assert.equal(reputation([reputationEvidence]).score, 6);
+assert.deepEqual(reputation([reputationEvidence, reputationEvidence]), reputation([reputationEvidence]));
+assert.deepEqual(reputation([reputationEvidence]), reputation([reputationEvidence]));
+assert.equal(reputation([{ ...reputationEvidence, verified: false }]).score, null);
+assert.equal(reputation([{ ...reputationEvidence, outcomeConfirmed: false }]).score, null);
+assert.equal(reputation([{ ...reputationEvidence, clinicianId: "SYN-OTHER" }]).score, null);
+assert.equal(reputation([{ ...reputationEvidence, occurredAt: "2027-01-01" }]).score, null);
+assert.equal(projectEvidenceReputation("SYN-CLINICIAN-1", "invalid", [reputationEvidence]).score, null);
+assert.equal(projectEvidenceReputation("SYN-CLINICIAN-1", cutoff,
+  [{ ...reputationEvidence, expiresAt: cutoff }]).score, null);
+assert.equal(reputation([reputationEvidence, { ...reputationEvidence, verified: false }]).score, null);
+assert.deepEqual(reputation([reputationEvidence]).sourceEventIds, ["SYN-EVENT-REPUTATION-1"]);
+console.log("Evidence reputation projection passed duplicate/replay, correction, expiry and clinician isolation.");

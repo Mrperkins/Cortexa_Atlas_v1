@@ -179,6 +179,7 @@ export interface ClinicianMatch {
   limitations: string[];
   evidenceIds: string[];
   credentialBoundary: string;
+  reputation?: { policy: string; score: number | null; evidenceIds: string[]; sourceEventIds: string[] };
 }
 
 export interface SignalMember {

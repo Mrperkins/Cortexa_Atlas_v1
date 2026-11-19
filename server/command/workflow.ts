@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import type { AtlasRequestContext } from "../../shared/security.ts";
 import {
   matchClinicians,
+  projectEvidenceReputation,
+  type ReputationEvidence,
   workflowFingerprint,
   type ClinicianCandidate,
   type ClinicianMatchRequest,
@@ -718,13 +720,29 @@ export async function explainClinicianMatches(
         care_settings,
         verified,
         outcome_confirmed,
-        occurred_at
+        occurred_at,
+        expires_at,
+        source_event_id
       FROM expertise_evidence
       WHERE tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND synthetic = true
         AND verified = true
+        AND occurred_at <= ${request.asOf}
         AND (expires_at IS NULL OR expires_at > ${request.asOf})
+        AND EXISTS (
+          SELECT 1 FROM domain_events AS event
+          WHERE event.event_id = expertise_evidence.source_event_id
+            AND event.tenant_id = expertise_evidence.tenant_id
+            AND event.data_environment = expertise_evidence.data_environment
+            AND event.recorded_at <= ${request.asOf}
+            AND event.payload->>'evidenceId' = expertise_evidence.id
+            AND event.payload->>'clinicianId' = expertise_evidence.clinician_id
+            AND event.payload->>'evidenceType' = expertise_evidence.evidence_type
+            AND event.event_type = 'atlas.fixture.expertise_evidence.recorded.v1'
+            AND event.payload->>'outcomeConfirmed' = expertise_evidence.outcome_confirmed::text
+            AND event.verification = 'system_verified'
+        )
     `),
   ]);
   const evidenceByClinician = new Map<string, Record<string, unknown>[]>();
@@ -772,6 +790,23 @@ export async function explainClinicianMatches(
   }));
   return matchClinicians(request, candidates).map(match => ({
     ...match,
+    reputation: projectEvidenceReputation(
+      match.clinicianId,
+      request.asOf,
+      (evidenceByClinician.get(match.clinicianId) ?? []).map(value => ({
+        evidenceId: String(value.id),
+        sourceEventId: String(value.source_event_id),
+        clinicianId: String(value.clinician_id),
+        evidenceType: String(value.evidence_type) as ReputationEvidence["evidenceType"],
+        diseaseConceptIds: [],
+        phenotypeConceptIds: [],
+        careSettings: [],
+        verified: value.verified === true,
+        outcomeConfirmed: value.outcome_confirmed === true,
+        occurredAt: new Date(String(value.occurred_at)).toISOString(),
+        expiresAt: value.expires_at == null ? null : new Date(String(value.expires_at)).toISOString(),
+      })),
+    ),
     synthetic: true,
     credentialBoundary:
       "Synthetic verification only; not eligible for real consultation routing.",

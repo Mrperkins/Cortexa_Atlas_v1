@@ -49,9 +49,9 @@ function ProfileHeader({ profile }: { profile: UserProfile }) {
       <div style={{ marginBottom: 8 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
           <span style={{ fontFamily: G.mono, fontSize: 9, color: `${G.white}70`, letterSpacing: "0.1em" }}>REPUTATION</span>
-          <span style={{ fontFamily: G.serif, fontSize: 20, color: G.gold, lineHeight: 1 }}>{c.reputationScore.toLocaleString()}</span>
+          <span style={{ fontFamily: G.serif, fontSize: 20, color: G.gold, lineHeight: 1 }}>{c.reputationScore == null ? "Unknown" : c.reputationScore.toLocaleString()}</span>
         </div>
-        <div style={{ height: 4, background: `${G.white}15`, borderRadius: 2, overflow: "hidden" }}>
+        {profile.nextTier && <div style={{ height: 4, background: `${G.white}15`, borderRadius: 2, overflow: "hidden" }}>
           <div
             data-testid="progress-reputation"
             style={{
@@ -62,7 +62,7 @@ function ProfileHeader({ profile }: { profile: UserProfile }) {
               transition: "width 1s ease",
             }}
           />
-        </div>
+        </div>}
         {profile.nextTier && (
           <div style={{ fontFamily: G.mono, fontSize: 8, color: `${G.white}50`, marginTop: 4, letterSpacing: "0.06em" }}>
             {profile.nextTier.progress}% to {profile.nextTier.name} -- {profile.nextTier.requirement}
@@ -922,7 +922,9 @@ export default function Profile() {
       </div>
 
       <div style={{ marginTop: 20 }}>
-        <PointsBreakdown breakdown={profile.pointsBreakdown} total={profile.stats.totalPoints} />
+        {profile.stats.totalPoints == null
+          ? <div role="status" style={{ padding: "0 18px", color: G.muted }}>Reputation evidence is unavailable.</div>
+          : <PointsBreakdown breakdown={profile.pointsBreakdown} total={profile.stats.totalPoints} />}
       </div>
 
       <div style={{ marginTop: 20, marginBottom: 20 }}>

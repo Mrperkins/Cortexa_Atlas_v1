@@ -22,7 +22,7 @@ const clinician = project({
 });
 assert.equal(clinician.status, undefined);
 assert.equal(clinician.responseTime, undefined);
-assert.equal(clinician.reputationScore, 42);
+assert.equal(clinician.reputationScore, null);
 
 const getUserProfile = compile("({" + profile.getText(source) + "})", {
   sql: () => ({}),
@@ -41,6 +41,9 @@ const result = await getUserProfile.call({
 });
 assert.equal(result.responseTimeGoal, "within 10 minutes");
 assert.equal(result.clinician.responseTime, undefined);
+assert.equal(result.stats.totalPoints, null);
+assert.deepEqual(result.pointsBreakdown, []);
+assert.equal(result.nextTier, null);
 assert.equal(result.stats.avgResponseTime, "Unknown");
 assert.ok(result.achievements.filter(item => item.category === "speed").every(item => !item.unlocked));
 assert.ok(result.pointsBreakdown.every(item => item.source !== "Consult responses (<4h)"));
@@ -50,3 +53,21 @@ for (const page of ["dashboard", "consult-room"]) {
   assert.match(read("client/src/pages/" + page + ".tsx"), /AVAILABILITY UNKNOWN/);
 }
 console.log("Specialist availability fixture passed (legacy fields withheld, profile goal independent, refresh removed).");
+
+const { default: React } = await import("react");
+const { renderToStaticMarkup } = await import("react-dom/server");
+const page = ts.createSourceFile("profile.tsx", read("client/src/pages/profile.tsx"),
+  ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+const header = page.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === "ProfileHeader");
+assert.ok(header);
+const code = ts.transpileModule("(" + header.getText(page) + ")", {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React },
+}).outputText;
+const Header = new Function("React", "G", "Avatar", "TierBadge", "RankChip", "return " + code)(
+  React, {}, () => null, () => null, () => null);
+const markup = renderToStaticMarkup(React.createElement(Header, {
+  profile: { ...result, memberSince: "Unknown", leaderboardRanks: {} },
+}));
+assert.match(markup, /REPUTATION/);
+assert.match(markup, /Unknown/);
+assert.doesNotMatch(markup, /progress-reputation/);

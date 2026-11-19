@@ -951,6 +951,14 @@ export function InvestigationWorkspace({
                       {match.eligible ? "ELIGIBLE" : "NOT ELIGIBLE"} · {match.score}
                     </span>
                   </div>
+                  {match.reputation && (
+                    <div style={{ color: "#94a8b8", fontSize: 9, marginTop: 7 }}>
+                      Reviewed outcome evidence · {match.reputation.score ?? "Unknown"}
+                      {match.reputation.evidenceIds.length > 0 && (
+                        <div>Evidence · {match.reputation.evidenceIds.join(", ")}</div>
+                      )}
+                    </div>
+                  )}
                   <ul
                     style={{
                       margin: "7px 0 0",

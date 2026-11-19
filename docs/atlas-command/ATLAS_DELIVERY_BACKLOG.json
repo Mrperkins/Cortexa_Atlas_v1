@@ -25,7 +25,9 @@
     "started_at": "2026-11-19T14:11:31.000Z",
     "expires_at": "2026-11-19T15:11:31.000Z",
     "base_sha": "07328d4942d50f4463373a21300cf08b022bc90e",
-    "next_item": "TRUST-06"
+    "next_item": "TRUST-06",
+    "latest_checkpoint": "docs/atlas-command/runs/2026-11-19-engineering-reputation-projection.md",
+    "latest_status": "local_checks_passed_database_ci_pending"
   },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
@@ -116,7 +118,8 @@
         "runs/2026-11-15-engineering-ddx-archive-status.md",
         "runs/2026-11-16-engineering-ddx-trajectory-history.md",
         "runs/2026-11-17-engineering-specialist-availability.md",
-        "runs/2026-11-18-engineering-responder-evidence.md"
+        "runs/2026-11-18-engineering-responder-evidence.md",
+        "runs/2026-11-19-engineering-reputation-projection.md"
       ],
       "blockers": [],
       "next_action": "Continue reputation and identity/case attribution characterization with TRUST-06."
@@ -313,12 +316,23 @@
       ],
       "paths": [
         "server/storage.ts",
-        "server/command/projector.ts"
+        "server/command/projector.ts",
+        "shared/continuous-workflow.ts",
+        "shared/schema.ts",
+        "server/command/workflow.ts",
+        "client/src/command/types.ts",
+        "client/src/components/command/investigation-workspace.tsx",
+        "client/src/pages/profile.tsx",
+        "server/command/verify.wave2.ts",
+        "scripts/verify-specialist-availability.mjs",
+        "scripts/verify-reputation-postgres.mjs",
+        ".github/workflows/ci.yml"
       ],
       "acceptance": "Repeated refresh/replay of the same reviewed contribution does not increase score; unique contribution/outcome evidence retained.",
       "evidence": [
         "runs/2026-11-17-engineering-specialist-availability.md",
-        "runs/2026-11-18-engineering-responder-evidence.md"
+        "runs/2026-11-18-engineering-responder-evidence.md",
+        "runs/2026-11-19-engineering-reputation-projection.md"
       ],
       "blockers": [],
       "next_action": "Implement event-based reputation with verified contribution and outcome lineage, replay/correction tests and historical score reconciliation. V-18 responder metric bypass is verified on code head bd7ad244."
