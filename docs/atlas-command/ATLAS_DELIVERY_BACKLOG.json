@@ -20,32 +20,24 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261119-reputation-projection",
-    "started_at": "2026-11-19T14:11:31.000Z",
-    "expires_at": "2026-11-19T15:11:31.000Z",
-    "base_sha": "07328d4942d50f4463373a21300cf08b022bc90e",
-    "next_item": "TRUST-06",
-    "latest_checkpoint": "docs/atlas-command/runs/2026-11-19-engineering-reputation-projection.md",
-    "latest_status": "local_checks_passed_database_ci_pending"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "TRUST-06",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261118-responder-evidence",
-    "report": "docs/atlas-command/runs/2026-11-18-engineering-responder-evidence.md",
-    "status": "verified_code_checkpoint_pending_review",
+    "run_id": "atlas-engineering-20261119-reputation-projection",
+    "report": "docs/atlas-command/runs/2026-11-19-engineering-reputation-projection.md",
+    "status": "verified_slice_pending_review",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "starting_head": "159372e790f9bb9f8977e19d3e79de40bc6190c1",
-    "code_commit": "bd7ad2445f889868cb0ee6b36b5d1c4878345e46",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44324478603",
-    "ci_result": "All five jobs passed, including responder evidence regression, build, PostgreSQL isolation and replay",
-    "remaining_verification": "Independent review, authenticated browser/API, evidenced reputation projection"
+    "starting_head": "07328d4942d50f4463373a21300cf08b022bc90e",
+    "code_commit": "a871b97b69a1de81e380fbb28d34ee506a3035fa",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44542057228",
+    "ci_result": "All five jobs passed, including reputation PostgreSQL scoped snapshot, provenance, replay, correction and expiry; safety, build and existing PostgreSQL isolation",
+    "remaining_verification": "Independent review, authenticated API/browser, real identity/contribution admission and historical score reconciliation"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -332,10 +324,11 @@
       "evidence": [
         "runs/2026-11-17-engineering-specialist-availability.md",
         "runs/2026-11-18-engineering-responder-evidence.md",
-        "runs/2026-11-19-engineering-reputation-projection.md"
+        "runs/2026-11-19-engineering-reputation-projection.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44542057228"
       ],
       "blockers": [],
-      "next_action": "Implement event-based reputation with verified contribution and outcome lineage, replay/correction tests and historical score reconciliation. V-18 responder metric bypass is verified on code head bd7ad244."
+      "next_action": "Extend synthetic evidence projection to authorized real clinician identity and reviewed contribution/outcome admission, with historical reconciliation. Current canonical projection is mechanically verified for replay/correction/expiry; legacy unverified scores are null."
     },
     {
       "id": "TRUST-07",
