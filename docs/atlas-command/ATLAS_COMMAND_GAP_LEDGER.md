@@ -88,6 +88,8 @@ See the [November 15 checkpoint](runs/2026-11-15-engineering-ddx-archive-status.
 
 ## November 20 reputation timestamp repair
 
+The pinned Drizzle raw-query adapter returns timestamp strings; V-19-01 was reproduced with plain-pg Date rows, not an authenticated live endpoint. The repair supports both representations, and the database regression now exercises actual Drizzle as well as plain pg. No production failure is inferred from the earlier fixture.
+
 **TRUST-06, BASE-03/04 and PRES-012.** Independent audit V-19-01 exposed millisecond loss when PostgreSQL Date objects passed through String(Date). The clinician-match API now preserves occurrence and expiry milliseconds in its matching and reputation inputs. Evidence remains valid before its actual expiry and becomes unknown at expiry. A new actual-function regression covers pg Date, ISO and offset-string values, repeat reads and no-expiry evidence; the existing disposable PostgreSQL test adds occurrence/expiry boundary cases. Local behavior/typecheck/safety/build checks passed; exact-head database/CI evidence is recorded in the [November 20 checkpoint](runs/2026-11-20-engineering-reputation-time-precision.md). No schema/data migration or activation was introduced. The original roadmap rows and TRUST-06 retain full review, identity/contribution admission and historical reconciliation gates.
 
 ## 1. Ledger rules

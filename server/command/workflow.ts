@@ -694,7 +694,7 @@ export async function explainClinicianMatches(
   context: AtlasRequestContext,
   request: ClinicianMatchRequest,
 ): Promise<Record<string, unknown>[]> {
-  // pg returns Date objects; String(Date) would discard their milliseconds.
+  // Preserve milliseconds if a driver supplies Date objects rather than text.
   const timestampToIso = (value: unknown): string => value instanceof Date
     ? value.toISOString() : new Date(String(value)).toISOString();
   const [clinicianResult, evidenceResult] = await Promise.all([

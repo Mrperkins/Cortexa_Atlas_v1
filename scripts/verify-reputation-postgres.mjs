@@ -5,6 +5,7 @@ import pg from "pg";
 import ts from "typescript";
 import { sql } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { matchClinicians, projectEvidenceReputation } from "../shared/continuous-workflow.ts";
 
 const url = new URL(process.env.DATABASE_URL ?? "postgres://missing.invalid");
@@ -50,15 +51,19 @@ try {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
   const dialect = new PgDialect();
-  const run = new Function("db","sql","matchClinicians","projectEvidenceReputation", "return " + js)(
-    { execute: query => { const value = dialect.sqlToQuery(query); return client.query(value.sql, value.params); } },
-    sql, matchClinicians, projectEvidenceReputation);
+  const bind = database => new Function("db","sql","matchClinicians","projectEvidenceReputation", "return " + js)(
+    database, sql, matchClinicians, projectEvidenceReputation);
+  const run = bind({ execute: query => { const value = dialect.sqlToQuery(query); return client.query(value.sql, value.params); } });
+  const drizzleDb = drizzle(client);
+  const runDrizzle = bind(drizzleDb);
   const context = { principal: { tenantId: "fixture" }, dataEnvironment: "synthetic_validation" };
   const request = { asOf: "2026-02-01T00:00:00Z", diseaseConceptIds: [],
     phenotypeConceptIds: ["atlas:phenotype:high-volume-diarrhea"] };
   const read = async (asOf = request.asOf) => (await run(context, { ...request, asOf }))[0].reputation;
   const initial = await read();
+  const readDrizzle = async (asOf = request.asOf) => (await runDrizzle(context, { ...request, asOf }))[0].reputation;
   assert.equal(initial.score, 6);
+  assert.deepEqual(await readDrizzle(), initial);
   assert.deepEqual(initial.evidenceIds, ["SYN-EVIDENCE"]);
   assert.deepEqual(await read(), initial);
   await client.query("UPDATE expertise_evidence SET verified=false WHERE id='SYN-EVIDENCE'");
@@ -83,13 +88,17 @@ try {
   const stored = (await client.query("SELECT expires_at FROM expertise_evidence WHERE id='SYN-EVIDENCE'")).rows[0];
   assert.ok(stored.expires_at instanceof Date);
   assert.equal(stored.expires_at.toISOString(), "2026-02-01T00:00:00.750Z");
-  assert.equal((await read("2026-02-01T00:00:00.124Z")).score, null);
-  assert.deepEqual(await read("2026-02-01T00:00:00.125Z"), initial);
-  assert.deepEqual(await read("2026-02-01T00:00:00.500Z"), initial);
-  assert.deepEqual(await read("2026-02-01T00:00:00.749Z"), initial);
-  assert.equal((await read("2026-02-01T00:00:00.750Z")).score, null);
-  assert.equal((await read("2026-02-01T00:00:00.751Z")).score, null);
-  console.log("Reputation PostgreSQL passed fractional occurrence/expiry boundaries with pg Date values.");
+  const drizzleStored = (await drizzleDb.execute(sql`SELECT expires_at FROM expertise_evidence WHERE id='SYN-EVIDENCE'`)).rows[0];
+  assert.equal(typeof drizzleStored.expires_at, "string", "Pinned Drizzle raw timestamps are strings, unlike plain pg Date values");
+  for (const reader of [read, readDrizzle]) {
+    assert.equal((await reader("2026-02-01T00:00:00.124Z")).score, null);
+    assert.deepEqual(await reader("2026-02-01T00:00:00.125Z"), initial);
+    assert.deepEqual(await reader("2026-02-01T00:00:00.500Z"), initial);
+    assert.deepEqual(await reader("2026-02-01T00:00:00.749Z"), initial);
+    assert.equal((await reader("2026-02-01T00:00:00.750Z")).score, null);
+    assert.equal((await reader("2026-02-01T00:00:00.751Z")).score, null);
+  }
+  console.log("Reputation PostgreSQL passed fractional occurrence/expiry boundaries through plain pg Date and actual Drizzle text results.");
   console.log("Reputation PostgreSQL passed scoped evidence, provenance, replay, correction and expiry.");
 } finally {
   await client.query("DROP SCHEMA IF EXISTS " + schema + " CASCADE");

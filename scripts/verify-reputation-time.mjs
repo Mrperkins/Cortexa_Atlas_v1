@@ -18,9 +18,10 @@ const js = ts.transpileModule("(" + node.getText(source).replace("export ", "") 
 const parseTimestamp = pg.types.getTypeParser(1184, "text");
 const occurredAt = "2026-01-01T00:00:00.125Z";
 const expiresAt = "2026-02-01T00:00:00.750Z";
-for (const representation of ["pg-date", "iso-string", "offset-string"]) {
+for (const representation of ["pg-date", "pg-text", "iso-string", "offset-string"]) {
   const dateValue = value => representation === "pg-date"
-    ? parseTimestamp(value.replace("T", " ").replace("Z", "+00")) : value;
+    ? parseTimestamp(value.replace("T", " ").replace("Z", "+00"))
+    : representation === "pg-text" ? value.replace("T", " ").replace("Z", "+00") : value;
   const evidence = {
     id: "SYN-EVIDENCE", source_event_id: "SYN-EVENT", clinician_id: "SYN-CLINICIAN",
     evidence_type: "outcome_confirmed_case", verified: true, outcome_confirmed: true,
@@ -59,5 +60,5 @@ for (const representation of ["pg-date", "iso-string", "offset-string"]) {
   assert.equal((await read("2026-02-01T00:00:00.751Z")).score, 6);
   assert.equal(projectedEvidence[0].expiresAt, null);
 }
-console.log("Reputation time projection passed pg Date, ISO/offset strings, fractional expiry boundaries, replay and no expiry (no DB/network).");
+console.log("Reputation time projection passed pg Date, PostgreSQL text, ISO/offset strings, fractional expiry boundaries, replay and no expiry (no DB/network).");
 
