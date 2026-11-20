@@ -57,6 +57,7 @@ jobs:
           npm run test:retrieval-ui
           node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs
           node --experimental-strip-types scripts/verify-audited-trust.mjs
+          node --experimental-strip-types scripts/verify-reputation-time.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs
           npm run test:command:contracts

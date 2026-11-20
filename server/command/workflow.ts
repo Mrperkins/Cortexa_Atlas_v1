@@ -694,6 +694,9 @@ export async function explainClinicianMatches(
   context: AtlasRequestContext,
   request: ClinicianMatchRequest,
 ): Promise<Record<string, unknown>[]> {
+  // pg returns Date objects; String(Date) would discard their milliseconds.
+  const timestampToIso = (value: unknown): string => value instanceof Date
+    ? value.toISOString() : new Date(String(value)).toISOString();
   const [clinicianResult, evidenceResult] = await Promise.all([
     db.execute(sql`
       SELECT
@@ -785,7 +788,7 @@ export async function explainClinicianMatches(
         : [],
       verified: value.verified === true,
       outcomeConfirmed: value.outcome_confirmed === true,
-      occurredAt: new Date(String(value.occurred_at)).toISOString(),
+      occurredAt: timestampToIso(value.occurred_at),
     })),
   }));
   return matchClinicians(request, candidates).map(match => ({
@@ -803,8 +806,8 @@ export async function explainClinicianMatches(
         careSettings: [],
         verified: value.verified === true,
         outcomeConfirmed: value.outcome_confirmed === true,
-        occurredAt: new Date(String(value.occurred_at)).toISOString(),
-        expiresAt: value.expires_at == null ? null : new Date(String(value.expires_at)).toISOString(),
+        occurredAt: timestampToIso(value.occurred_at),
+        expiresAt: value.expires_at == null ? null : timestampToIso(value.expires_at),
       })),
     ),
     synthetic: true,

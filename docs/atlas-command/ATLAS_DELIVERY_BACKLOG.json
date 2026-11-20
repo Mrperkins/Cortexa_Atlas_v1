@@ -34,17 +34,16 @@
   },
   "next_item": "TRUST-06",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261119-reputation-projection",
-    "report": "docs/atlas-command/runs/2026-11-19-engineering-reputation-projection.md",
-    "status": "verified_slice_pending_review",
+    "run_id": "atlas-engineering-20261120-reputation-time-precision",
+    "report": "docs/atlas-command/runs/2026-11-20-engineering-reputation-time-precision.md",
+    "status": "implemented_pending_exact_head_ci",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "starting_head": "07328d4942d50f4463373a21300cf08b022bc90e",
-    "code_commit": "a871b97b69a1de81e380fbb28d34ee506a3035fa",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44542057228",
-    "ci_result": "All five jobs passed, including reputation PostgreSQL scoped snapshot, provenance, replay, correction and expiry; safety, build and existing PostgreSQL isolation",
-    "remaining_verification": "Independent review, authenticated API/browser, real identity/contribution admission and historical score reconciliation"
+    "starting_head": "858c54a534a1b26269d84fedaaf41bd849551f21",
+    "lease_commit": "7113db5eb43e418a0eb80d5bd13f500992115147",
+    "ci_result": "Local relevant checks passed; implementation-head CI pending.",
+    "remaining_verification": "Exact-head PostgreSQL boundary tests, independent review, authenticated API/browser and full TRUST-06 admission/reconciliation"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -118,7 +117,8 @@
         "runs/2026-11-16-engineering-ddx-trajectory-history.md",
         "runs/2026-11-17-engineering-specialist-availability.md",
         "runs/2026-11-18-engineering-responder-evidence.md",
-        "runs/2026-11-19-engineering-reputation-projection.md"
+        "runs/2026-11-19-engineering-reputation-projection.md",
+        "runs/2026-11-20-engineering-reputation-time-precision.md"
       ],
       "blockers": [],
       "next_action": "Continue reputation and identity/case attribution characterization with TRUST-06."
@@ -144,10 +144,11 @@
         "runs/2026-11-10-engineering-audited-trust.md",
         "runs/2026-11-11-engineering-generated-alerts.md",
         "runs/2026-11-12-engineering-alert-evidence.md",
-        "runs/2026-11-14-engineering-alert-review-subject.md"
+        "runs/2026-11-14-engineering-alert-review-subject.md",
+        "runs/2026-11-20-engineering-reputation-time-precision.md"
       ],
       "blockers": [],
-      "next_action": "Complete authenticated browser and full runtime acceptance. Exact implementation head 7abbc937 passed all five jobs in CI run 43607509258."
+      "next_action": "Use the November 20 exact-head CI record for current bounded verification; authenticated API/browser and full runtime acceptance remain open."
     },
     {
       "id": "BASE-05",
@@ -325,17 +326,19 @@
         "server/command/verify.wave2.ts",
         "scripts/verify-specialist-availability.mjs",
         "scripts/verify-reputation-postgres.mjs",
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml",
+        "scripts/verify-reputation-time.mjs"
       ],
       "acceptance": "Repeated refresh/replay of the same reviewed contribution does not increase score; unique contribution/outcome evidence retained.",
       "evidence": [
         "runs/2026-11-17-engineering-specialist-availability.md",
         "runs/2026-11-18-engineering-responder-evidence.md",
         "runs/2026-11-19-engineering-reputation-projection.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44542057228"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44542057228",
+        "runs/2026-11-20-engineering-reputation-time-precision.md"
       ],
       "blockers": [],
-      "next_action": "Extend synthetic evidence projection to authorized real clinician identity and reviewed contribution/outcome admission, with historical reconciliation. Current canonical projection is mechanically verified for replay/correction/expiry; legacy unverified scores are null."
+      "next_action": "V-19-01 occurrence/expiry millisecond conversion repaired; local regression passes, new PostgreSQL boundaries awaiting exact-head CI. Then continue authorized real clinician identity/reviewed contribution admission and historical reconciliation; do not activate synthetic consultation."
     },
     {
       "id": "TRUST-07",

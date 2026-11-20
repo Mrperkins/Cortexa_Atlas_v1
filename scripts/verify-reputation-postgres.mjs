@@ -56,7 +56,7 @@ try {
   const context = { principal: { tenantId: "fixture" }, dataEnvironment: "synthetic_validation" };
   const request = { asOf: "2026-02-01T00:00:00Z", diseaseConceptIds: [],
     phenotypeConceptIds: ["atlas:phenotype:high-volume-diarrhea"] };
-  const read = async () => (await run(context, request))[0].reputation;
+  const read = async (asOf = request.asOf) => (await run(context, { ...request, asOf }))[0].reputation;
   const initial = await read();
   assert.equal(initial.score, 6);
   assert.deepEqual(initial.evidenceIds, ["SYN-EVIDENCE"]);
@@ -74,6 +74,22 @@ try {
   assert.deepEqual(await read(), initial);
   const other = await run({ ...context, dataEnvironment: "demo" }, request);
   assert.deepEqual(other, []);
+  // V-19-01: real PostgreSQL timestamptz values arrive as Date objects.
+  // Evidence is valid through .749, and expires at .750, not at .000.
+  await client.query(`UPDATE expertise_evidence
+    SET occurred_at='2026-02-01T00:00:00.125Z', expires_at='2026-02-01T00:00:00.750Z'
+    WHERE id='SYN-EVIDENCE'`);
+  await client.query("UPDATE domain_events SET recorded_at='2026-02-01T00:00:00.125Z'");
+  const stored = (await client.query("SELECT expires_at FROM expertise_evidence WHERE id='SYN-EVIDENCE'")).rows[0];
+  assert.ok(stored.expires_at instanceof Date);
+  assert.equal(stored.expires_at.toISOString(), "2026-02-01T00:00:00.750Z");
+  assert.equal((await read("2026-02-01T00:00:00.124Z")).score, null);
+  assert.deepEqual(await read("2026-02-01T00:00:00.125Z"), initial);
+  assert.deepEqual(await read("2026-02-01T00:00:00.500Z"), initial);
+  assert.deepEqual(await read("2026-02-01T00:00:00.749Z"), initial);
+  assert.equal((await read("2026-02-01T00:00:00.750Z")).score, null);
+  assert.equal((await read("2026-02-01T00:00:00.751Z")).score, null);
+  console.log("Reputation PostgreSQL passed fractional occurrence/expiry boundaries with pg Date values.");
   console.log("Reputation PostgreSQL passed scoped evidence, provenance, replay, correction and expiry.");
 } finally {
   await client.query("DROP SCHEMA IF EXISTS " + schema + " CASCADE");

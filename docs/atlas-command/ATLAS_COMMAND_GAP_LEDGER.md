@@ -1,7 +1,7 @@
 # Atlas Command Gap Ledger
 
 **Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
-**Current source rebaseline (2026-11-07):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `fbf52b7733f4104af2e9b41db99c1c9f084105be`  
+**Current source rebaseline (2026-11-20):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `858c54a534a1b26269d84fedaaf41bd849551f21`  
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
@@ -85,6 +85,10 @@ See the [November 15 checkpoint](runs/2026-11-15-engineering-ddx-archive-status.
 ## November 19 evidence reputation projection
 
 **TRUST-06, BASE-03 and PRES-012.** Canonical synthetic clinician matches now include reputation calculated from verified outcome/pivot evidence, source event IDs and existing weights. The projection recomputes from its current snapshot, counts duplicate source events once, and drops withdrawn, expired or invalid evidence. The Command workspace exposes the evidence references. Legacy unverified scores return unknown while stored totals are preserved for later reconciliation. TRUST-06 remains in progress for real identity/contribution admission and historical data reconciliation. See the [November 19 checkpoint](runs/2026-11-19-engineering-reputation-projection.md).
+
+## November 20 reputation timestamp repair
+
+**TRUST-06, BASE-03/04 and PRES-012.** Independent audit V-19-01 exposed millisecond loss when PostgreSQL Date objects passed through String(Date). The clinician-match API now preserves occurrence and expiry milliseconds in its matching and reputation inputs. Evidence remains valid before its actual expiry and becomes unknown at expiry. A new actual-function regression covers pg Date, ISO and offset-string values, repeat reads and no-expiry evidence; the existing disposable PostgreSQL test adds occurrence/expiry boundary cases. Local behavior/typecheck/safety/build checks passed; exact-head database/CI evidence is recorded in the [November 20 checkpoint](runs/2026-11-20-engineering-reputation-time-precision.md). No schema/data migration or activation was introduced. The original roadmap rows and TRUST-06 retain full review, identity/contribution admission and historical reconciliation gates.
 
 ## 1. Ledger rules
 
