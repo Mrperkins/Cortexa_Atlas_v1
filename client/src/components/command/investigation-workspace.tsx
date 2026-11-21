@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { G } from "@/lib/constants";
+import { OutcomeContributionSelection, OutcomeContributionAttribution } from "./outcome-contribution-attribution";
 import type {
   ClinicianMatch,
   InvestigationSummary,
@@ -222,6 +223,8 @@ export function InvestigationWorkspace({
   const [hypothesisText, setHypothesisText] = useState("");
   const [decisionText, setDecisionText] = useState("");
   const [outcomeText, setOutcomeText] = useState("");
+  const [decisiveContributionIds, setDecisiveContributionIds] = useState<string[]>([]);
+  useEffect(() => setDecisiveContributionIds([]), [selectedId]);
   const [outcomeCertainty, setOutcomeCertainty] = useState<
     "probable" | "inconclusive" | "false_signal"
   >("inconclusive");
@@ -397,7 +400,8 @@ export function InvestigationWorkspace({
               ? ["atlas:phenotype:gastrointestinal"]
               : [],
           confirmingEvidenceIds: [],
-          decisiveContributionIds: [],
+          decisiveContributionIds: decisiveContributionIds.filter(id =>
+            workspaceQuery.data?.contributions.some(value => value.id === id && !value.hidden)),
           misleadingHypothesisIds: [],
           teachingUseApproved: false,
           confirmedAt: new Date().toISOString(),
@@ -406,6 +410,7 @@ export function InvestigationWorkspace({
       ),
     onSuccess: async () => {
       setOutcomeText("");
+      setDecisiveContributionIds([]);
       await refresh();
     },
   });
@@ -810,6 +815,7 @@ export function InvestigationWorkspace({
                     }}
                   >
                     Outcome recorded: {String(workspace.outcome.explanation)}
+                    <OutcomeContributionAttribution review={workspace.outcome.decisiveContributionReview} />
                   </div>
                 ) : (
                   <>
@@ -847,6 +853,11 @@ export function InvestigationWorkspace({
                         Record synthesis
                       </button>
                     </div>
+                    <OutcomeContributionSelection
+                      contributions={workspace?.contributions ?? []}
+                      selectedIds={decisiveContributionIds}
+                      onChange={setDecisiveContributionIds}
+                    />
                     <textarea
                       value={outcomeText}
                       onChange={event => setOutcomeText(event.target.value)}

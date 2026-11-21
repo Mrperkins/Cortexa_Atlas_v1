@@ -22,6 +22,7 @@ import {
 import { drainCommandProjector } from "./signals.ts";
 import { evaluateSyntheticSignalSubscriptions } from "./notifications.ts";
 import { assertInvestigationTransition } from "./transitions.ts";
+import { resolveOutcomeContributionReview } from "./outcome-attribution.ts";
 
 interface InvestigationProjection {
   id: string;
@@ -414,6 +415,7 @@ export async function confirmInvestigationOutcome(
   if (input.confirmedBy !== context.principal.actorId) {
     throw new Error("outcome_confirmer_must_match_authenticated_actor");
   }
+  const decisiveContributionReview = await resolveOutcomeContributionReview(db, context, input);
   const candidateCaseIds = await coldCaseCandidates(
     context,
     input.diseaseConceptIds,
@@ -497,7 +499,7 @@ export async function confirmInvestigationOutcome(
       expectedStreamSequence: 0,
       occurredAt: input.confirmedAt,
       verification: "clinician_verified",
-      payload: input,
+      payload: { ...input, decisiveContributionReview },
     },
     {
       aggregateType: "investigation",
@@ -553,6 +555,7 @@ export async function confirmInvestigationOutcome(
   ).reduce((sum, count) => sum + count, 0);
   return {
     outcomeId: input.outcomeId,
+    decisiveContributionReview,
     investigationId: input.investigationId,
     investigationState: "resolved",
     coldCaseReanalysis: {
@@ -632,11 +635,18 @@ export async function getInvestigationWorkspace(
       ORDER BY updated_at DESC
     `),
     db.execute(sql`
-      SELECT *
-      FROM investigation_outcomes
-      WHERE tenant_id = ${context.principal.tenantId}
-        AND data_environment = ${context.dataEnvironment}
-        AND investigation_id = ${investigationId}
+      SELECT outcome.*, event.payload->'decisiveContributionReview' AS "decisiveContributionReview"
+      FROM investigation_outcomes AS outcome
+      LEFT JOIN domain_events AS event
+        ON event.event_id = outcome.source_event_id
+        AND event.tenant_id = outcome.tenant_id
+        AND event.data_environment = outcome.data_environment
+        AND event.event_type = 'atlas.command.investigation.outcome.confirmed.v1'
+        AND event.payload->>'outcomeId' = outcome.id
+        AND event.payload->>'investigationId' = outcome.investigation_id
+      WHERE outcome.tenant_id = ${context.principal.tenantId}
+        AND outcome.data_environment = ${context.dataEnvironment}
+        AND outcome.investigation_id = ${investigationId}
       LIMIT 1
     `),
     db.execute(sql`

@@ -34,25 +34,15 @@
   },
   "next_item": "TRUST-06",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261120-reputation-time-precision",
-    "report": "docs/atlas-command/runs/2026-11-20-engineering-reputation-time-precision.md",
-    "status": "verified_slice_pending_review",
+    "run_id": "atlas-engineering-20261121-outcome-contribution-attribution",
+    "report": "docs/atlas-command/runs/2026-11-21-engineering-outcome-contribution-attribution.md",
+    "status": "implemented_pending_exact_head_ci",
+    "starting_head": "8a135861744a92c90f8211aa7891da31ee638ced",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "starting_head": "858c54a534a1b26269d84fedaaf41bd849551f21",
-    "code_commit": "21fe12559603d0981c7ca60d2b584960ae520c81",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055",
-    "ci_result": "All five jobs passed on exact implementation head, including actual Drizzle text and plain pg Date fractional occurrence/expiry boundaries; typecheck/build/safety and existing database isolation.",
-    "remaining_verification": "Independent review, authenticated API/browser, real identity/reviewed contribution admission and historical reconciliation",
-    "audit_qualification": "V-19-01 reproduced Date-shaped conversion loss; pinned Drizzle raw timestamps are text, so no live production failure was established.",
-    "changed_ids": [
-      "TRUST-06",
-      "BASE-02",
-      "BASE-03",
-      "BASE-04",
-      "PRES-012"
-    ]
+    "ci_result": "Local relevant checks passed; new actual-Drizzle outcome attribution database fixture awaits exact-head CI.",
+    "remaining_verification": "Exact-head database fixtures; independent review, authenticated API/browser and real identity/outcome usefulness admission."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -127,7 +117,8 @@
         "runs/2026-11-17-engineering-specialist-availability.md",
         "runs/2026-11-18-engineering-responder-evidence.md",
         "runs/2026-11-19-engineering-reputation-projection.md",
-        "runs/2026-11-20-engineering-reputation-time-precision.md"
+        "runs/2026-11-20-engineering-reputation-time-precision.md",
+        "runs/2026-11-21-engineering-outcome-contribution-attribution.md"
       ],
       "blockers": [],
       "next_action": "Continue reputation and identity/case attribution characterization with TRUST-06."
@@ -155,7 +146,8 @@
         "runs/2026-11-12-engineering-alert-evidence.md",
         "runs/2026-11-14-engineering-alert-review-subject.md",
         "runs/2026-11-20-engineering-reputation-time-precision.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055",
+        "runs/2026-11-21-engineering-outcome-contribution-attribution.md"
       ],
       "blockers": [],
       "next_action": "November 20 implementation head 21fe12559603d0981c7ca60d2b584960ae520c81 passed all five jobs in run 44757335055. Complete authenticated API/browser and full runtime acceptance; source contracts and green build are not release acceptance."
@@ -337,7 +329,12 @@
         "scripts/verify-specialist-availability.mjs",
         "scripts/verify-reputation-postgres.mjs",
         ".github/workflows/ci.yml",
-        "scripts/verify-reputation-time.mjs"
+        "scripts/verify-reputation-time.mjs",
+        "server/command/outcome-attribution.ts",
+        "shared/outcome-attribution.ts",
+        "client/src/components/command/outcome-contribution-attribution.tsx",
+        "scripts/verify-outcome-attribution.mjs",
+        "scripts/verify-outcome-attribution-postgres.mjs"
       ],
       "acceptance": "Repeated refresh/replay of the same reviewed contribution does not increase score; unique contribution/outcome evidence retained.",
       "evidence": [
@@ -346,10 +343,11 @@
         "runs/2026-11-19-engineering-reputation-projection.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44542057228",
         "runs/2026-11-20-engineering-reputation-time-precision.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055",
+        "runs/2026-11-21-engineering-outcome-contribution-attribution.md"
       ],
       "blockers": [],
-      "next_action": "Timestamp precision and actual Drizzle/plain-pg boundary tests are verified. Continue authorized real clinician identity mapping and reviewed contribution/outcome admission with source provenance, correction/retraction and historical reconciliation; retain synthetic-only routing and independent review."
+      "next_action": "Reviewed decisive-contribution lineage and UI are implemented, pending exact-head database CI. Continue real identity mapping, clinical usefulness/confirmed-outcome eligibility and correction/retraction-aware expertise admission; no automatic score writes."
     },
     {
       "id": "TRUST-07",

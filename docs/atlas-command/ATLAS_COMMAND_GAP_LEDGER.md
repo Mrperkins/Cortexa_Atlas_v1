@@ -1,10 +1,14 @@
 # Atlas Command Gap Ledger
 
 **Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
-**Current source rebaseline (2026-11-20):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `858c54a534a1b26269d84fedaaf41bd849551f21`  
+**Current source rebaseline (2026-11-21):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `8a135861744a92c90f8211aa7891da31ee638ced`  
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
+
+## November 21 reviewed contribution attribution
+
+**TRUST-06, BASE-03/04, OUT-001 and PRES-009/012.** Before a synthetic outcome is written, selected decisive contributions now resolve to scoped investigation records and immutable author/source events, with event-time and controlled-reveal checks. Duplicate, unavailable, wrong-scope or mismatched references uniformly fail before outcome writes. A versioned server-derived review snapshot is retained in the outcome event and read back through the scoped workspace API. Reviewer selection and source-linked attribution display are implemented; older absent attribution remains unknown. This records reviewed attribution, not clinical usefulness, credentials, causation, training eligibility or reputation credit. Exact execution/CI and rollback evidence belongs in the [November 21 checkpoint](runs/2026-11-21-engineering-outcome-contribution-attribution.md). TRUST-06 and OUT-001 retain their wider admission, clinical and reconciliation gates; production remains off.
 
 ## 0. November 7 delivery checkpoint — source presence is not activation
 
@@ -336,7 +340,7 @@ Ledger update rules:
 
 | ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
 |---|---|---|---|---|
-| OUT-001 | Outcome loop captures a limited case result | Canonical outcome, certainty, evidence, interventions, response, attribution | 2 | PARTIAL |
+| OUT-001 | Outcome loop captures a limited case result | Canonical outcome, certainty, evidence, interventions, response, attribution. November 21 branch adds scoped decisive-contribution source/author review retained in the outcome event; clinical evidence entitlement, real identities and full outcome admission remain open. | 2 | PARTIAL |
 | OUT-002 | Accuracy metric is simple platform hit rate | Defined denominators, calibration, uncertainty, subgroup/source quality | 2–3 | PARTIAL |
 | OUT-003 | No signal-to-review/review-to-action operational metrics | Event-derived metrics with SLO dashboards | 2 | NOT_STARTED |
 | OUT-004 | No confirmation/false-alert/missed-event signal metrics | Outcome-confirmed surveillance evaluation | 2–3 | NOT_STARTED |
