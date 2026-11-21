@@ -409,3 +409,5 @@ cross-wave activation gates. They are not waived by merging the inactive foundat
 - every ledger row is `VERIFIED`, or explicitly `DEFERRED` with owner, reason, non-impact proof, and future acceptance criteria.
 
 November 20 exact implementation-head evidence: `21fe12559603d0981c7ca60d2b584960ae520c81` passed all five CI jobs in [run 44757335055](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055), including fractional timestamp boundaries through actual Drizzle text and plain-pg Date paths. This closes the bounded precision safeguard and qualifies V-19-01; it does not close full TRUST-06/PRES-012 or clinical activation.
+
+November 21 exact implementation evidence: `9bda2e3cc12fc1590036ba51398a693d501db2fb` passed all five jobs in [run 44914664111](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111), including real-Drizzle outcome contribution lineage/scope/time/reveal/readback tests and actual service/UI callback/SSR checks. This verifies the bounded attribution slice; full TRUST-06, OUT-001, PRES-009/012 and release gates remain open.

@@ -20,14 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261121-outcome-contribution-attribution",
-    "started_at": "2026-11-21T14:24:48Z",
-    "expires_at": "2026-11-21T16:24:48.000Z",
-    "base_sha": "8a135861744a92c90f8211aa7891da31ee638ced",
-    "next_item": "TRUST-06",
-    "scope": "Scoped reviewed decisive-contribution attribution before expertise admission"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -36,13 +29,23 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261121-outcome-contribution-attribution",
     "report": "docs/atlas-command/runs/2026-11-21-engineering-outcome-contribution-attribution.md",
-    "status": "implemented_pending_exact_head_ci",
+    "status": "verified_slice_pending_review",
     "starting_head": "8a135861744a92c90f8211aa7891da31ee638ced",
+    "code_commit": "9bda2e3cc12fc1590036ba51398a693d501db2fb",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111",
+    "ci_result": "All five jobs passed, including outcome attribution through actual Drizzle: source/author lineage, tenant/environment/investigation scope, duplicate/time/reveal rejection and workspace readback; existing typecheck/build/embedding/PostGIS/enterprise checks passed.",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "ci_result": "Local relevant checks passed; new actual-Drizzle outcome attribution database fixture awaits exact-head CI.",
-    "remaining_verification": "Exact-head database fixtures; independent review, authenticated API/browser and real identity/outcome usefulness admission."
+    "changed_ids": [
+      "TRUST-06",
+      "BASE-03",
+      "BASE-04",
+      "OUT-001",
+      "PRES-009",
+      "PRES-012"
+    ],
+    "remaining_verification": "Independent review, authenticated runtime/browser, real identity/credential mapping and clinical usefulness/correction-aware expertise admission; historical score reconciliation."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -147,10 +150,11 @@
         "runs/2026-11-14-engineering-alert-review-subject.md",
         "runs/2026-11-20-engineering-reputation-time-precision.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055",
-        "runs/2026-11-21-engineering-outcome-contribution-attribution.md"
+        "runs/2026-11-21-engineering-outcome-contribution-attribution.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111"
       ],
       "blockers": [],
-      "next_action": "November 20 implementation head 21fe12559603d0981c7ca60d2b584960ae520c81 passed all five jobs in run 44757335055. Complete authenticated API/browser and full runtime acceptance; source contracts and green build are not release acceptance."
+      "next_action": "Implementation head 9bda2e3cc12fc1590036ba51398a693d501db2fb passed all five jobs in run 44914664111. Complete authenticated runtime/API/browser and full release validation; local Chromium is blocked."
     },
     {
       "id": "BASE-05",
@@ -344,10 +348,11 @@
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44542057228",
         "runs/2026-11-20-engineering-reputation-time-precision.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055",
-        "runs/2026-11-21-engineering-outcome-contribution-attribution.md"
+        "runs/2026-11-21-engineering-outcome-contribution-attribution.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111"
       ],
       "blockers": [],
-      "next_action": "Reviewed decisive-contribution lineage and UI are implemented, pending exact-head database CI. Continue real identity mapping, clinical usefulness/confirmed-outcome eligibility and correction/retraction-aware expertise admission; no automatic score writes."
+      "next_action": "Scoped decisive-contribution attribution and immutable outcome-event readback are mechanically verified. Next: map reviewed actor identities to verified clinicians and define certainty/usefulness plus correction/retraction eligibility for expertise admission; no automatic score awards or real routing yet. Historical score reconciliation remains open."
     },
     {
       "id": "TRUST-07",
