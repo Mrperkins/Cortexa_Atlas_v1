@@ -1,10 +1,14 @@
 # Atlas Command Gap Ledger
 
 **Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
-**Current source rebaseline (2026-11-21):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `8a135861744a92c90f8211aa7891da31ee638ced`  
+**Current source rebaseline (2026-11-22):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `e70c3702791c6ab84419d122f212f394eeabcaa7`  
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
+
+## November 22 synthetic actor-link admission
+
+**TRUST-06, BASE-03/04, EXP-002 and PRES-012.** Administration now has a synthetic-only, versioned contributor-actor-to-clinician link and revocation workflow backed by contribution author/source evidence. Server-bound reviewer, tenant/environment/purpose guards, optimistic stream version and existing event-writer idempotency preserve lineage. Revocation survives removal of the original contribution; malformed latest records cannot resurrect older mappings. The identity ledger never becomes a clinical projection, real credential assertion, expertise award or routing permission. No physical schema migration is needed; event data stays append-only. Local behavior/typecheck/build/safety passed; exact implementation-head database/CI pending. See the [November 22 checkpoint](runs/2026-11-22-engineering-clinician-actor-links.md). Full TRUST-06 and real identity/usefulness/correction/reconciliation gates remain open.
 
 ## November 21 reviewed contribution attribution
 
@@ -275,7 +279,7 @@ Ledger update rules:
 | CASE-005 | Outcome loop lacks complete causal learning fields | Diagnosis certainty/evidence/crack/treatment/response/helpful/misleading/time/permission. Wave 2 branch evidence: explanation, certainty, normalized concepts, confirming/decisive/misleading links, intervention, response, confirmer/time and teaching permission; legacy Outcome adapter remains. | 2 | IN_PROGRESS |
 | CASE-006 | No automatic governed cold-case sweep | Outcome event triggers scoped reanalysis with notification and audit. Wave 2 branch evidence: human-confirmed Outcome atomically queues normalized-link candidates with explicit no-diagnosis limitation; review completion/notification expansion remains. | 2 | IN_PROGRESS |
 | EXP-001 | Specialists have name/specialty/tier/points but no verified identity/license | Credential verification and institutional relationships | 2 | PARTIAL |
-| EXP-002 | Expertise depends on profile/points, not evidence graph | Weighted, explainable ExpertiseEvidence model. Wave 2 branch evidence: verified evidence types, normalized concept/setting links, outcome confirmation, verification source, dates and provenance are first class; real credential adapter remains owner-gated. | 2 | IN_PROGRESS |
+| EXP-002 | Expertise depends on profile/points, not evidence graph | Weighted, explainable ExpertiseEvidence model. Wave 2 branch evidence: verified evidence types, normalized concept/setting links, outcome confirmation, verification source, dates and provenance are first class; November 22 adds synthetic contributor actor-link/revocation provenance in Administration; real identity/credential adapter and clinical usefulness/correction-aware admission remain owner-gated. | 2 | IN_PROGRESS |
 | EXP-003 | Ranking can reward volume/popularity | Outcome-confirmed usefulness metrics with bias/gaming controls. Wave 2 branch evidence: outcome-confirmed cases/pivots outweigh publications/endorsements and unverified evidence is ineligible; bias/gaming evaluation remains. | 2–3 | IN_PROGRESS |
 | EXP-004 | No explainable clinician matching | Matching reason cites similar confirmed cases, pivots, setting, availability. Wave 2 branch evidence: deterministic match score returns evidence IDs/reasons and excludes conflict/unavailability; geography and real response history remain. | 2 | IN_PROGRESS |
 | EXP-005 | No secure cross-institution consult lifecycle | Async/live request, response expectation, escalation, translation, audit | 2 | PARTIAL |

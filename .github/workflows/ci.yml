@@ -59,6 +59,7 @@ jobs:
           node --experimental-strip-types scripts/verify-audited-trust.mjs
           node --experimental-strip-types scripts/verify-reputation-time.mjs
           node --import tsx scripts/verify-outcome-attribution.mjs
+          node --import tsx scripts/verify-clinician-actor-links.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs
           npm run test:command:contracts
@@ -150,6 +151,12 @@ jobs:
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_OUTCOME_TEST_DATABASE: "true"
+
+      - name: Verify synthetic clinician actor-link ledger
+        run: node --experimental-strip-types scripts/verify-clinician-actor-links-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_CLINICIAN_LINK_TEST_DATABASE: "true"
 
   wave3-postgres:
     needs: proofs

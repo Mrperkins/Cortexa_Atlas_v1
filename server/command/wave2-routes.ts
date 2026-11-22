@@ -12,6 +12,8 @@ import {
   signalTransitionSchema,
 } from "../../shared/continuous-workflow.ts";
 import { getClinicalConcept } from "../../shared/clinical-concepts.ts";
+import { clinicianActorLinkInputSchema } from "../../shared/clinician-actor-links.ts";
+import { readClinicianActorLinks } from "./clinician-actor-links.ts";
 import { db } from "../db.ts";
 import { getRuntimeInfo } from "../safety/truth.ts";
 import {
@@ -52,6 +54,7 @@ import {
   getInvestigationWorkspace,
   openInvestigationForSignal,
   recordInvestigationDecision,
+  recordSyntheticClinicianActorLink,
   revealHuddleOpinions,
 } from "./workflow.ts";
 
@@ -188,6 +191,17 @@ export function registerWave2CommandRoutes(app: Express): void {
       resourceType: "atlas_wave2_administration",
     },
   );
+  app.get("/api/v1/command/clinician-actor-links", requireAdministration, async (req, res) => {
+    try {
+      res.json({ ...responseEnvelope(), ...(await readClinicianActorLinks(db, getAtlasContext(req))) });
+    } catch (error) { wave2Error(res, error); }
+  });
+  app.post("/api/v1/command/clinician-actor-links", requireAdministration, async (req, res) => {
+    try {
+      const input = clinicianActorLinkInputSchema.parse(req.body);
+      res.status(202).json({ ...responseEnvelope(), ...(await recordSyntheticClinicianActorLink(getAtlasContext(req), input)) });
+    } catch (error) { wave2Error(res, error); }
+  });
   const requireConnectorAppend = requireAtlasPermission("event:append", {
     allowedPurposes: ["healthcare_operations", "system_operations"],
     resourceType: "connector_inbox",

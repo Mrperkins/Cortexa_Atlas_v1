@@ -23,6 +23,16 @@ import { drainCommandProjector } from "./signals.ts";
 import { evaluateSyntheticSignalSubscriptions } from "./notifications.ts";
 import { assertInvestigationTransition } from "./transitions.ts";
 import { resolveOutcomeContributionReview } from "./outcome-attribution.ts";
+import { prepareClinicianActorLink } from "./clinician-actor-links.ts";
+import type { ClinicianActorLinkInput } from "../../shared/clinician-actor-links.ts";
+
+export async function recordSyntheticClinicianActorLink(context: AtlasRequestContext, input: ClinicianActorLinkInput) {
+  assertCommandWriteEnabled(context);
+  const command = await prepareClinicianActorLink(db, context, input);
+  const event = await appendSyntheticCommand(context, command);
+  return { ...event, linkId: command.aggregateId, realIdentityVerified: false,
+    credentialsVerified: false, clinicalRoutingAllowed: false };
+}
 
 interface InvestigationProjection {
   id: string;
