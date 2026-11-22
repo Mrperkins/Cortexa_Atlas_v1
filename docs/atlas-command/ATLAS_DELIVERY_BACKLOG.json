@@ -20,14 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261122-clinician-actor-links",
-    "started_at": "2026-11-22T14:46:13Z",
-    "expires_at": "2026-11-22T16:46:13.000Z",
-    "base_sha": "e70c3702791c6ab84419d122f212f394eeabcaa7",
-    "next_item": "TRUST-06",
-    "scope": "Versioned synthetic actor-to-clinician links, revocation and governance UI; no credential or score promotion"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -36,12 +29,12 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261122-clinician-actor-links",
     "report": "docs/atlas-command/runs/2026-11-22-engineering-clinician-actor-links.md",
-    "status": "verified_core_pending_display_revision_CI",
+    "status": "verified_slice_pending_review",
     "starting_head": "e70c3702791c6ab84419d122f212f394eeabcaa7",
     "lease_commit": "3e0b7202810f2e059d7e36ce55d7cd785cab308f",
-    "code_commit": "229d701e63e6d8283828d736e57c6360a2ba4bfc",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249",
-    "ci_result": "Initial implementation passed all five jobs including actual event writer/outbox/replay/version/scope/revocation PostgreSQL fixture; final source-event/time display and revoked-state SSR refinement pending its own exact-head CI.",
+    "code_commit": "1e153b4d9589654ebe8498b998474819797a8f19",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107",
+    "ci_result": "All five jobs passed at exact implementation head, including actual event-writer/outbox/idempotency/version/scope/revocation PostgreSQL fixture, registered handler/SSR checks and existing typecheck/build/embedding/PostGIS/enterprise tests.",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
@@ -52,7 +45,8 @@
       "EXP-002",
       "PRES-012"
     ],
-    "remaining_verification": "Exact-head CI/database fixture, independent review, authenticated runtime/browser, verified real identities/credentials, usefulness/correction-aware admission and historical score reconciliation."
+    "remaining_verification": "Independent review, authenticated full runtime/API/browser, verified real identities/credentials, usefulness/correction-aware expertise admission and historical score reconciliation.",
+    "initial_code_commit": "229d701e63e6d8283828d736e57c6360a2ba4bfc"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -161,10 +155,11 @@
         "runs/2026-11-21-engineering-outcome-contribution-attribution.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111",
         "runs/2026-11-22-engineering-clinician-actor-links.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107"
       ],
       "blockers": [],
-      "next_action": "Initial implementation passed all five jobs including actual event writer/outbox/replay/version/scope/revocation PostgreSQL fixture; final source-event/time display and revoked-state SSR refinement pending its own exact-head CI."
+      "next_action": "Implementation head 1e153b4d9589654ebe8498b998474819797a8f19 passed all five jobs in run 45036243107. Complete full authenticated runtime/API/browser and release validation; local PostgreSQL is unavailable and Chromium socket creation is blocked."
     },
     {
       "id": "BASE-05",
@@ -368,10 +363,11 @@
         "runs/2026-11-21-engineering-outcome-contribution-attribution.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111",
         "runs/2026-11-22-engineering-clinician-actor-links.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107"
       ],
       "blockers": [],
-      "next_action": "Synthetic actor-to-clinician link/revocation service, admin API/UI and event-writer fixtures implemented; exact-head CI pending. Next implement explicit certainty/usefulness and correction/retraction eligibility; verified real identity/credentials and historical score reconciliation stay gated. No score award or clinical routing."
+      "next_action": "Synthetic actor-to-clinician link/revocation and source/time display verified on 1e153b4d9589654ebe8498b998474819797a8f19. Implement explicit certainty/usefulness and correction/retraction eligibility before expertise credit. Verified real identity/credentials, historical score reconciliation and independent/browser/clinical review remain open; no real routing or score award."
     },
     {
       "id": "TRUST-07",
