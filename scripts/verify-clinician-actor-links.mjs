@@ -64,6 +64,12 @@ const markup = renderToStaticMarkup(React.createElement(ClinicianActorLinksView,
 }));
 assert.match(markup, /does not verify a real identity/); assert.match(markup, /synthetic-author/);
 assert.match(markup, /Revoke account link/);
+assert.match(markup, /SYN-SOURCE/); assert.match(markup, /2026-01-01T00:00:00.125Z/);
+const revokedMarkup = renderToStaticMarkup(React.createElement(ClinicianActorLinksView, {
+  data: { ...overview, links: [{...overview.links[0],state:"revoked",clinicianId:null}] },
+  pending: false, failed: false, onSave: () => {},
+}));
+assert.match(revokedMarkup,/Link revoked/); assert.doesNotMatch(revokedMarkup,/Revoke account link/);
 assert.match(renderToStaticMarkup(React.createElement(ClinicianActorLinksView, {
   pending: false, failed: true, onSave: () => {},
 })), /Account-link data unavailable/);

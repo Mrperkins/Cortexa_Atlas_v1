@@ -36,12 +36,12 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261122-clinician-actor-links",
     "report": "docs/atlas-command/runs/2026-11-22-engineering-clinician-actor-links.md",
-    "status": "implemented_awaiting_exact_head_CI",
+    "status": "verified_core_pending_display_revision_CI",
     "starting_head": "e70c3702791c6ab84419d122f212f394eeabcaa7",
     "lease_commit": "3e0b7202810f2e059d7e36ce55d7cd785cab308f",
-    "code_commit": null,
-    "ci_run": null,
-    "ci_result": "Pending on implementation commit; local typecheck/safety/behavior/SSR/build/packaged/seed fixtures passed. Local PostgreSQL unavailable and Chromium socket EPERM.",
+    "code_commit": "229d701e63e6d8283828d736e57c6360a2ba4bfc",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249",
+    "ci_result": "Initial implementation passed all five jobs including actual event writer/outbox/replay/version/scope/revocation PostgreSQL fixture; final source-event/time display and revoked-state SSR refinement pending its own exact-head CI.",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
@@ -160,10 +160,11 @@
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055",
         "runs/2026-11-21-engineering-outcome-contribution-attribution.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111",
-        "runs/2026-11-22-engineering-clinician-actor-links.md"
+        "runs/2026-11-22-engineering-clinician-actor-links.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249"
       ],
       "blockers": [],
-      "next_action": "November 22 local checks passed with recorded launcher/browser/DB restrictions. New database and required Node 22/npm 10.9.4 checks pending exact implementation-head CI."
+      "next_action": "Initial implementation passed all five jobs including actual event writer/outbox/replay/version/scope/revocation PostgreSQL fixture; final source-event/time display and revoked-state SSR refinement pending its own exact-head CI."
     },
     {
       "id": "BASE-05",
@@ -366,7 +367,8 @@
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44757335055",
         "runs/2026-11-21-engineering-outcome-contribution-attribution.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111",
-        "runs/2026-11-22-engineering-clinician-actor-links.md"
+        "runs/2026-11-22-engineering-clinician-actor-links.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249"
       ],
       "blockers": [],
       "next_action": "Synthetic actor-to-clinician link/revocation service, admin API/UI and event-writer fixtures implemented; exact-head CI pending. Next implement explicit certainty/usefulness and correction/retraction eligibility; verified real identity/credentials and historical score reconciliation stay gated. No score award or clinical routing."

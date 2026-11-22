@@ -22,7 +22,8 @@ export function ClinicianActorLinksView({ data, pending, failed, onSave }: {
     {!!data?.unavailableCount && <p role="status">Some account-link records are unavailable and require review.</p>}
     <ul>{data?.links.map(link => <li key={link.linkId}>
       {link.actorId} · {link.state === "linked" ? link.clinicianId : "Link revoked"} · version {link.sequence}
-      <div>Reviewer {link.reviewerActorId} · source event {link.eventId} · contribution {link.contributionId}</div>
+      <div>Reviewer {link.reviewerActorId} · recorded {link.recordedAt}</div>
+      <div>Link event {link.eventId} · contribution {link.contributionId} · source event {link.contributionEventId}</div>
       {link.state === "linked" && <button type="button" disabled={pending}
         onClick={() => onSave({ actorId: link.actorId, contributionId: link.contributionId,
           clinicianId: null, state: "revoked", reason: "Administrator withdrew this synthetic account link.",

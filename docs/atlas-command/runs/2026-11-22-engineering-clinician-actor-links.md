@@ -20,7 +20,7 @@ The strict input includes actor, contribution, clinician (null for revocation), 
 
 The append-only event type is `atlas.identity.synthetic_clinician_actor_link.recorded.v1`; its deterministic per-actor stream is scoped by tenant/environment. Existing `domain_events`, `event_stream_heads` and metadata outbox hold the ledger. It is outside the `atlas.command.*` clinical projector namespace, with a direct reducer-separation regression. This is a query-time identity read model, not a clinical projection. A valid latest record and eligible synthetic target are required for display; a malformed latest record suppresses that stream and reports unavailable rather than reviving an older link. Recorded event time retains millisecond precision.
 
-Revocation records another version with no clinician. It obtains the immutable source lineage from the prior link, so withdrawal remains possible when the original contribution is no longer available. The UI lists reviewer, event, contribution and version, offers link/revoke controls and explicit failure/unavailable states, and refreshes current versions after either success or failure. It does not verify real identities or credentials, award reputation, migrate historical points, change outcome certainty, or enable clinical routing. Those response flags are explicitly false.
+Revocation records another version with no clinician. It obtains the immutable source lineage from the prior link, so withdrawal remains possible when the original contribution is no longer available. The UI lists reviewer, recorded time, link event, original contribution source event, contribution and version, offers link/revoke controls and explicit failure/unavailable states, and refreshes current versions after either success or failure. It does not verify real identities or credentials, award reputation, migrate historical points, change outcome certainty, or enable clinical routing. Those response flags are explicitly false.
 
 Changed paths:
 
@@ -56,9 +56,9 @@ Local Node 24.22.3/npm 11.19.1; locked `npm ci --ignore-scripts --no-audit --no-
 
 ## Exact-head CI and database scope
 
-Implementation-head CI is pending at this checkpoint. No pending, skipped or starting-head job is counted as a new implementation pass. A completion checkpoint must pin the implementation commit and CI run/results.
+Initial implementation `229d701e63e6d8283828d736e57c6360a2ba4bfc` passed all five jobs in [run 45036024249](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249). A final display refinement adds recorded time and the distinct original contribution source event plus revoked-state SSR coverage; that follow-up still requires its own exact-head CI. No pending, skipped or starting-head job is counted as a new pass.
 
-The new guarded script accepts only explicit loopback `atlas_wave2` plus `ATLAS_CLINICIAN_LINK_TEST_DATABASE=true`. It uses actual Drizzle and the real extracted existing event-writer/command-wrapper/workflow functions, with a synthetic test integrity key. It will check canonical-write disabled denial, durable append/outbox, stable replay, idempotency conflict, stale version rollback, tenant/environment isolation, non-synthetic target denial, revocation after original contribution removal, repeat revocation and malformed-latest suppression. Minimal fixture tables are not full authenticated API/RLS acceptance; separate existing migration/isolation jobs retain their own scope.
+The new guarded script accepts only explicit loopback `atlas_wave2` plus `ATLAS_CLINICIAN_LINK_TEST_DATABASE=true`. It uses actual Drizzle and the real extracted existing event-writer/command-wrapper/workflow functions, with a synthetic test integrity key. It checks canonical-write disabled denial, durable append/outbox, stable replay, idempotency conflict, stale version rollback, tenant/environment isolation, non-synthetic target denial, revocation after original contribution removal, repeat revocation and malformed-latest suppression. Minimal fixture tables are not full authenticated API/RLS acceptance; separate existing migration/isolation jobs retain their own scope.
 
 ## Source-ingestion evidence
 
