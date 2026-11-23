@@ -20,14 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261123-contribution-usefulness",
-    "started_at": "2026-11-23T14:44:03Z",
-    "expires_at": "2026-11-23T16:44:03.000Z",
-    "base_sha": "9472ecd3f326aa3efc59d75489ede953ae452687",
-    "next_item": "TRUST-06",
-    "scope": "Versioned synthetic outcome/contribution usefulness review and correction-aware eligibility; no credit or clinical activation"
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -36,12 +29,12 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261123-contribution-usefulness",
     "report": "docs/atlas-command/runs/2026-11-23-engineering-contribution-usefulness.md",
-    "status": "implemented_awaiting_exact_head_CI",
+    "status": "verified_slice_pending_review",
     "starting_head": "9472ecd3f326aa3efc59d75489ede953ae452687",
     "lease_commit": "488155269f1b78c2685a3c33ab0cedcf1eeb728d",
-    "code_commit": null,
-    "ci_run": null,
-    "ci_result": "Initial implementation CI pending; canonical outcome-stream binding refined with a negative fixture and local passing behavior/syntax. Final exact-head database CI required.",
+    "code_commit": "d5799b0b31fea0a418af6cfb32c507ebfc845c6f",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137",
+    "ci_result": "All five jobs passed at exact implementation head, including real Drizzle/event-writer/outbox review replay/conflicts, scope/self-review/confirmed-certainty/source invalidation/correction/withdrawal fixtures and actual handler/SSR/typecheck/build/embedding/PostGIS/enterprise checks.",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
@@ -54,7 +47,7 @@
       "PRES-009",
       "PRES-012"
     ],
-    "remaining_verification": "Exact-head database CI, independent review, authenticated browser/API, real identity/credentials, confirming-evidence entitlement, expertise admission and historical reconciliation.",
+    "remaining_verification": "Independent review, authenticated browser/API, real identity/credentials, confirming-evidence entitlement, score-bearing expertise admission, general source retraction workflow and historical reconciliation.",
     "initial_code_commit": "bfefed7957ccb22cf2d50b1033ac687a9d0fb049"
   },
   "production_activation": "not_authorized_by_this_plan",
@@ -167,10 +160,11 @@
         "runs/2026-11-22-engineering-clinician-actor-links.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107",
-        "runs/2026-11-23-engineering-contribution-usefulness.md"
+        "runs/2026-11-23-engineering-contribution-usefulness.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137"
       ],
       "blockers": [],
-      "next_action": "November 23 local typecheck/safety/behavior/SSR/build/source fixtures passed; await exact-head Node 22/npm 10.9.4 and actual database CI, then full runtime/browser assurance."
+      "next_action": "Implementation head d5799b0b31fea0a418af6cfb32c507ebfc845c6f passed all five jobs in run 45199302137. Complete full authenticated runtime/API/browser and release assurance; local DB tooling and Chromium socket access remain unavailable."
     },
     {
       "id": "BASE-05",
@@ -366,7 +360,8 @@
         "server/command/contribution-usefulness.ts",
         "client/src/components/command/contribution-usefulness.tsx",
         "client/src/pages/command.tsx",
-        "scripts/verify-contribution-usefulness.mjs"
+        "scripts/verify-contribution-usefulness.mjs",
+        "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md"
       ],
       "acceptance": "Repeated refresh/replay of the same reviewed contribution does not increase score; unique contribution/outcome evidence retained.",
       "evidence": [
@@ -381,10 +376,11 @@
         "runs/2026-11-22-engineering-clinician-actor-links.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107",
-        "runs/2026-11-23-engineering-contribution-usefulness.md"
+        "runs/2026-11-23-engineering-contribution-usefulness.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137"
       ],
       "blockers": [],
-      "next_action": "Versioned synthetic independent usefulness review, withdrawal and current-source/certainty/link prerequisites implemented; exact-head CI pending. Next connect admitted reviewed evidence to replay-safe synthetic expertise, preserving real identity/credential, clinical evidence-entitlement and historical reconciliation gates. No credit or real routing enabled."
+      "next_action": "Independent synthetic usefulness reviews and correction/withdrawal prerequisites verified on d5799b0b31fea0a418af6cfb32c507ebfc845c6f. Connect admitted reviewed sources to replay-safe synthetic score-bearing expertise with positive/replay/withdrawal proofs. Preserve real identity/credentials, confirming-evidence entitlement and historical reconciliation gates; no automatic credit or clinical routing."
     },
     {
       "id": "TRUST-07",

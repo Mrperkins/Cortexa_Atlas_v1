@@ -33,7 +33,7 @@ Changed paths:
 - `server/command/workflow.ts`, `wave2-routes.ts`: guarded writer and scoped administration API.
 - `client/src/components/command/contribution-usefulness.tsx`, `investigation-workspace.tsx`, `client/src/pages/command.tsx`: role-gated investigation UI.
 - `scripts/verify-contribution-usefulness.mjs`, `scripts/verify-clinician-actor-links-postgres.mjs`, `.github/workflows/ci.yml`: behavior/handler/SSR plus extended real-writer/database fixtures.
-- Backlog, original ledger and this dated evidence updated in the same checkpoint.
+- Backlog, original ledger, target ontology review-contract note and this dated evidence updated in the same checkpoint.
 
 ## Compatibility, migration and rollback
 
@@ -60,9 +60,17 @@ Local Node 24.22.3/npm 11.19.1. Locked `npm ci --ignore-scripts --no-audit --no-
 
 ## Exact-head CI / database
 
-Implementation-head CI is pending at this checkpoint. Starting-head success is baseline evidence only. Record the actual implementation commit, run and job outcomes before describing the new database path as executed.
+Initial implementation `bfefed7957ccb22cf2d50b1033ac687a9d0fb049` passed all five jobs in run 45199061047. Complete implementation head `d5799b0b31fea0a418af6cfb32c507ebfc845c6f` includes the canonical-stream source guard and passed all five jobs in [run 45199302137](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137). Decoded typed-contract and Wave 2 logs explicitly report the new handler/SSR and actual database review lifecycle passed. No old-head, pending or skipped result is counted as a final implementation pass.
 
-The extended existing actor-link PostgreSQL job uses real Drizzle and actual extracted workflow/command/event-writer functions with a test integrity key. It will check usefulness append/outbox, replay/idempotency/stale version, self-review denial, tenant/environment scope, positive synthetic prerequisites, changed/missing/wrong-stream outcome source, confirmed vs unconfirmed certainty, not-useful correction, revoked actor link and withdrawal after contribution removal. The private schema is minimal; full authenticated HTTP/UI, multi-process races, general source retractions, clinical evidence entitlement and production readiness remain separate gates. No score-bearing evidence or real identity is created.
+| Exact implementation job | Result |
+| --- | --- |
+| [proofs](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137/job/137778149952) | Success |
+| [typed-contracts](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137/job/137778266068) | Success: behavior/handler/SSR, typecheck, normal npm build and packaged migration/rollback |
+| [embedding-postgres](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137/job/137778266442) | Success |
+| [wave2-postgis](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137/job/137778266104) | Success: new real-writer review lifecycle and existing migration/RLS/alert/reputation/attribution/link checks |
+| [wave3-postgres](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137/job/137778265892) | Success |
+
+The extended existing actor-link PostgreSQL job uses real Drizzle and actual extracted workflow/command/event-writer functions with a test integrity key. It checks usefulness append/outbox, replay/idempotency/stale version, self-review denial, tenant/environment scope, positive synthetic prerequisites, changed/missing/wrong-stream outcome source, confirmed vs unconfirmed certainty, not-useful correction, revoked actor link and withdrawal after contribution removal. The private schema is minimal; full authenticated HTTP/UI, multi-process races, general source retractions, clinical evidence entitlement and production readiness remain separate gates. No score-bearing evidence or real identity is created.
 
 ## Actual ingestion and preserved scope
 
@@ -76,6 +84,6 @@ Rare/difficult-case attribution and independent collaboration remain connected t
 
 TRUST-06 remains in progress: this is explicit synthetic usefulness review and prerequisite invalidation, not complete expertise admission. Next connect admitted reviewed sources to replay-safe synthetic expertise evidence, including correction/withdrawal propagation and positive/nonzero replay proofs. Keep real identity/credential, confirming-evidence entitlement and historical score-reconciliation gates distinct. No real routing, clinical usefulness claim, training-label admission or automatic reputation award is enabled.
 
-PR #7 stays draft pending independent review and full runtime/browser/release evidence. No merge, PHI, paid resource, agreement, external clinical notification/message, cohort export, production migration or activation occurred. Both existing automations remain active because full scope is not accepted and production authorization is absent. Release the writer lease in the verified completion checkpoint after actual CI results are recorded.
+PR #7 stays draft pending independent review and full runtime/browser/release evidence. No merge, PHI, paid resource, agreement, external clinical notification/message, cohort export, production migration or activation occurred. Both existing automations remain active because full scope is not accepted and production authorization is absent. The writer lease is released in this documentation-only completion checkpoint. PR #7 remains draft with zero submitted reviews after a fresh check. Main and Copilot are unchanged. Repository rulesets returned an empty collection; main protection read returned HTTP 403 (integration permission limitation), which is not evidence that protection is absent. Final documentation-head CI is checked separately and recorded in the PR.
 
-Source-binding refinement before final verification: require the canonical `outcome:<id>` stream as well as payload IDs. The PostgreSQL fixture includes wrong-stream rejection and sequential source versions; deliberate fixture corruption is restored after its negative assertion. Final exact-head CI remains required.
+Source-binding refinement before final verification: require the canonical `outcome:<id>` stream as well as payload IDs. The PostgreSQL fixture includes wrong-stream rejection and sequential source versions; deliberate fixture corruption is restored after its negative assertion. The final implementation head passed its own exact-head CI; the initial-head pass is not substituted for it.

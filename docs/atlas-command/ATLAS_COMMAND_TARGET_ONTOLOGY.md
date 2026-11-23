@@ -482,6 +482,12 @@ Fields:
 - allowed visibility;
 - dispute/correction state.
 
+#### Synthetic contribution-usefulness admission (November 23, 2026)
+
+The existing Contribution → Outcome → ExpertiseEvidence relationship now has a versioned synthetic review record (`synthetic_contribution_usefulness_v1`). It retains investigation/outcome/contribution IDs, immutable outcome/contribution source-event IDs, author, independent reviewer, useful/not-useful/uncertain/withdrawn verdict, reason, recorded time and stream version. Corrections and withdrawals append history; prior records are not overwritten.
+
+Its current read model rechecks source versions, confirmed certainty and an active synthetic Actor → Clinician link. `syntheticPrerequisitesMet` describes only these test prerequisites. It is not credential verification, clinical evidence entitlement, a training label, expertise credit, causal impact or clinical-use authorization. No production record or reputation award is created. General source correction/retraction workflows, real credential admission and replay-safe score-bearing evidence remain separately gated.
+
 ### 12.3 ClinicianMatch
 
 Derived fields:
