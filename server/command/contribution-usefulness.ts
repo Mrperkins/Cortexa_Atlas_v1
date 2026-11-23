@@ -38,6 +38,7 @@ export async function resolveUsefulnessSource(database: Database, context: Atlas
       AND outcome.data_environment = ${context.dataEnvironment}
       AND outcome.investigation_id = ${input.investigationId} AND outcome.id = ${input.outcomeId}
       AND outcome.synthetic = true AND event.actor_type = 'synthetic'
+      AND event.stream_id = ${'outcome:' + input.outcomeId}
       AND event.event_type = 'atlas.command.investigation.outcome.confirmed.v1'
       AND event.source_system = 'atlas.synthetic.command'
       AND event.payload->>'synthetic' = 'true'

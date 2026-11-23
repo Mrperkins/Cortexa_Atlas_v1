@@ -151,12 +151,13 @@ try {
   assert.equal(usefulnessView.reviews[0].syntheticPrerequisitesMet,false);
   assert.ok(usefulnessView.reviews[0].blockers.includes("source_unavailable_or_changed"));
   await client.query("UPDATE investigation_outcomes SET source_event_id=$1",[outcome.eventId]);
+  let outcomeSequence = 1;
   for (const certainty of ["clinician_confirmed","possible","probable","inconclusive","false_signal"]) {
     const revisedAt = new Date().toISOString();
     const revised = await appendEvent(context, {
-      streamId:"outcome_revision:SYN-OUTCOME-"+certainty,
+      streamId:"outcome:SYN-OUTCOME",
       eventType:"atlas.command.investigation.outcome.confirmed.v1",sourceSystem:"atlas.synthetic.command",
-      expectedStreamSequence:0,idempotencyKey:"fixture-outcome-revision-"+certainty,
+      expectedStreamSequence:outcomeSequence++,idempotencyKey:"fixture-outcome-revision-"+certainty,
       provenance:{sourceId:"synthetic-fixture",permittedUses:["synthetic_validation"]},
       payload:{outcomeId:"SYN-OUTCOME",investigationId:"SYN-INV",certainty,synthetic:true,
         confirmedBy:context.principal.actorId,confirmedAt:revisedAt,
@@ -170,6 +171,9 @@ try {
     if (certainty!=="clinician_confirmed") assert.ok(usefulnessView.reviews[0].blockers.includes("outcome_not_confirmed"));
   }
   await client.query("UPDATE investigation_outcomes SET certainty='clinician_confirmed',source_event_id=$1",[outcome.eventId]);
+  await client.query("UPDATE domain_events SET stream_id='wrong:SYN-OUTCOME' WHERE event_id=$1",[outcome.eventId]);
+  await assert.rejects(writeUsefulness(context,{...usefulInput,expectedSequence:1,idempotencyKey:"fixture-wrong-stream"}),/source_not_ready/);
+  await client.query("UPDATE domain_events SET stream_id='outcome:SYN-OUTCOME' WHERE event_id=$1",[outcome.eventId]);
   const corrected = await writeUsefulness(context,{...usefulInput,verdict:"not_useful",expectedSequence:1,idempotencyKey:"fixture-useful-correct"});
   assert.equal(corrected.streamSequence,2);
   usefulnessView = await readContributionUsefulness(database,context,"SYN-INV");
