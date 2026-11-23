@@ -1,3 +1,5 @@
+import { contributionUsefulnessInputSchema } from "../../shared/contribution-usefulness.ts";
+import { readContributionUsefulness } from "./contribution-usefulness.ts";
 import { sql } from "drizzle-orm";
 import type { Express, Request, Response } from "express";
 import { z, ZodError } from "zod";
@@ -55,6 +57,7 @@ import {
   openInvestigationForSignal,
   recordInvestigationDecision,
   recordSyntheticClinicianActorLink,
+  recordSyntheticContributionUsefulness,
   revealHuddleOpinions,
 } from "./workflow.ts";
 
@@ -200,6 +203,17 @@ export function registerWave2CommandRoutes(app: Express): void {
     try {
       const input = clinicianActorLinkInputSchema.parse(req.body);
       res.status(202).json({ ...responseEnvelope(), ...(await recordSyntheticClinicianActorLink(getAtlasContext(req), input)) });
+    } catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/workspaces/investigations/:id/contribution-usefulness", requireAdministration, async (req, res) => {
+    try {
+      res.json({ ...responseEnvelope(), ...(await readContributionUsefulness(db, getAtlasContext(req), param(req.params.id))) });
+    } catch (error) { wave2Error(res, error); }
+  });
+  app.post("/api/v1/command/workspaces/investigations/:id/contribution-usefulness", requireAdministration, async (req, res) => {
+    try {
+      const input = contributionUsefulnessInputSchema.parse({ ...req.body, investigationId: param(req.params.id) });
+      res.status(202).json({ ...responseEnvelope(), ...(await recordSyntheticContributionUsefulness(getAtlasContext(req), input)) });
     } catch (error) { wave2Error(res, error); }
   });
   const requireConnectorAppend = requireAtlasPermission("event:append", {

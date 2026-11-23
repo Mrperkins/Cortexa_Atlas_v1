@@ -6,6 +6,7 @@ import ts from "typescript";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { and, eq, sql } from "drizzle-orm";
 import { domainEventsTable, eventOutboxTable } from "../shared/schema.ts";
+import { prepareContributionUsefulness, readContributionUsefulness, CONTRIBUTION_USEFULNESS_EVENT } from "../server/command/contribution-usefulness.ts";
 import { prepareClinicianActorLink, readClinicianActorLinks, CLINICIAN_ACTOR_LINK_EVENT } from "../server/command/clinician-actor-links.ts";
 
 const url = new URL(process.env.DATABASE_URL ?? "postgres://missing.invalid");
@@ -59,7 +60,10 @@ try {
     CREATE TABLE clinicians (id text, tenant_id text, data_environment text, display_name text,
       synthetic boolean, identity_verification text, credential_verification text);
     CREATE TABLE investigation_contributions (id text, tenant_id text, data_environment text,
-      investigation_id text, author_id text, source_event_id text, synthetic boolean);
+      investigation_id text, author_id text, source_event_id text, synthetic boolean,
+      independent_initial_opinion boolean DEFAULT false, reveal_group_id text, revealed_at timestamptz);
+    CREATE TABLE investigation_outcomes (id text, tenant_id text, data_environment text,
+      investigation_id text, source_event_id text, certainty text, synthetic boolean);
     INSERT INTO clinicians VALUES ('SYN-CLINICIAN','fixture','synthetic_validation','Synthetic clinician',true,'synthetic_verified','synthetic_verified');
   `);
   const database = drizzle(client);
@@ -86,9 +90,9 @@ try {
     streamId: "contribution:SYN-C", eventType: "atlas.command.investigation.contribution.added.v1",
     sourceSystem: "atlas.synthetic.command", expectedStreamSequence: 0, idempotencyKey: "fixture-source",
     provenance: { sourceId: "synthetic-fixture", permittedUses: ["synthetic_validation"] },
-    payload: { contributionId: "SYN-C", investigationId: "SYN-INV", authorId: "synthetic-author", synthetic: true },
+    payload: { contributionId: "SYN-C", investigationId: "SYN-INV", authorId: "synthetic-author", synthetic: true, independentInitialOpinion: false },
   });
-  await client.query("INSERT INTO investigation_contributions VALUES ('SYN-C','fixture','synthetic_validation','SYN-INV','synthetic-author',$1,true)",[origin.eventId]);
+  await client.query("INSERT INTO investigation_contributions (id,tenant_id,data_environment,investigation_id,author_id,source_event_id,synthetic) VALUES ('SYN-C','fixture','synthetic_validation','SYN-INV','synthetic-author',$1,true)",[origin.eventId]);
   const input = { actorId: "synthetic-author", contributionId: "SYN-C", clinicianId: "SYN-CLINICIAN",
     state: "linked", reason: "Reviewed synthetic account evidence", expectedSequence: 0, idempotencyKey: "fixture-link" };
   process.env.ATLAS_CANONICAL_WRITE = "false";
@@ -112,6 +116,64 @@ try {
   await client.query("UPDATE clinicians SET synthetic=false");
   await assert.rejects(write(context,{ ...input,expectedSequence:1,idempotencyKey:"fixture-non-synthetic" }), /target_not_ready/);
   await client.query("UPDATE clinicians SET synthetic=true");
+  const writeUsefulness = bind(functions("server/command/workflow.ts", ["recordSyntheticContributionUsefulness"]), {
+    ...commandFns, prepareContributionUsefulness, db: database,
+  }, "recordSyntheticContributionUsefulness");
+  const confirmedAt = new Date().toISOString();
+  const outcome = await appendEvent(context, {
+    streamId:"outcome:SYN-OUTCOME", eventType:"atlas.command.investigation.outcome.confirmed.v1",
+    sourceSystem:"atlas.synthetic.command",expectedStreamSequence:0,idempotencyKey:"fixture-useful-outcome",
+    provenance:{sourceId:"synthetic-fixture",permittedUses:["synthetic_validation"]},
+    payload:{outcomeId:"SYN-OUTCOME",investigationId:"SYN-INV",certainty:"clinician_confirmed",synthetic:true,
+      confirmedBy:context.principal.actorId,confirmedAt,decisiveContributionReview:{policy:"outcome_attribution_v1",
+        reviewerActorId:context.principal.actorId,reviewedAt:confirmedAt,
+        contributions:[{contributionId:"SYN-C",authorId:"synthetic-author",sourceEventId:origin.eventId}]}},
+  });
+  await client.query("INSERT INTO investigation_outcomes VALUES ('SYN-OUTCOME','fixture','synthetic_validation','SYN-INV',$1,'clinician_confirmed',true)",[outcome.eventId]);
+  const usefulInput = {investigationId:"SYN-INV",outcomeId:"SYN-OUTCOME",contributionId:"SYN-C",verdict:"useful",
+    reason:"Independent reviewed contribution usefulness",expectedSequence:0,idempotencyKey:"fixture-useful-1"};
+  const usefulness = await writeUsefulness(context,usefulInput);
+  assert.equal(usefulness.streamSequence,1);assert.equal(usefulness.creditAwarded,false);
+  assert.equal((await writeUsefulness(context,usefulInput)).replayed,true);
+  await assert.rejects(writeUsefulness(context,{...usefulInput,reason:"Changed reason with reused idempotency key"}),/idempotency_conflict/);
+  await assert.rejects(writeUsefulness(context,{...usefulInput,idempotencyKey:"fixture-useful-stale"}),/sequence_conflict/);
+  await assert.rejects(writeUsefulness({...context,principal:{...context.principal,actorId:"synthetic-author"}},
+    {...usefulInput,idempotencyKey:"fixture-self-review"}),/self_review_access_denied/);
+  let usefulnessView = await readContributionUsefulness(database,context,"SYN-INV");
+  assert.equal(usefulnessView.reviews[0].syntheticPrerequisitesMet,true);assert.equal(usefulnessView.creditAwarded,false);
+  assert.equal(usefulnessView.clinicalUseAuthorized,false);
+  for (const ctx of [{...context,dataEnvironment:"demo"},{...context,principal:{...context.principal,tenantId:"other"}}]) {
+    assert.equal((await readContributionUsefulness(database,ctx,"SYN-INV")).reviews.length,0);
+    await assert.rejects(writeUsefulness(ctx,usefulInput),/source_not_ready/);
+  }
+  await client.query("UPDATE investigation_outcomes SET source_event_id='SYN-MISSING'");
+  usefulnessView = await readContributionUsefulness(database,context,"SYN-INV");
+  assert.equal(usefulnessView.reviews[0].syntheticPrerequisitesMet,false);
+  assert.ok(usefulnessView.reviews[0].blockers.includes("source_unavailable_or_changed"));
+  await client.query("UPDATE investigation_outcomes SET source_event_id=$1",[outcome.eventId]);
+  for (const certainty of ["clinician_confirmed","possible","probable","inconclusive","false_signal"]) {
+    const revisedAt = new Date().toISOString();
+    const revised = await appendEvent(context, {
+      streamId:"outcome_revision:SYN-OUTCOME-"+certainty,
+      eventType:"atlas.command.investigation.outcome.confirmed.v1",sourceSystem:"atlas.synthetic.command",
+      expectedStreamSequence:0,idempotencyKey:"fixture-outcome-revision-"+certainty,
+      provenance:{sourceId:"synthetic-fixture",permittedUses:["synthetic_validation"]},
+      payload:{outcomeId:"SYN-OUTCOME",investigationId:"SYN-INV",certainty,synthetic:true,
+        confirmedBy:context.principal.actorId,confirmedAt:revisedAt,
+        decisiveContributionReview:{policy:"outcome_attribution_v1",reviewerActorId:context.principal.actorId,
+          reviewedAt:revisedAt,contributions:[{contributionId:"SYN-C",authorId:"synthetic-author",sourceEventId:origin.eventId}]}},
+    });
+    // This pointer change models a corrected projection; immutable prior events stay intact.
+    await client.query("UPDATE investigation_outcomes SET certainty=$1,source_event_id=$2",[certainty,revised.eventId]);
+    usefulnessView = await readContributionUsefulness(database,context,"SYN-INV");
+    assert.ok(usefulnessView.reviews[0].blockers.includes("source_unavailable_or_changed"));
+    if (certainty!=="clinician_confirmed") assert.ok(usefulnessView.reviews[0].blockers.includes("outcome_not_confirmed"));
+  }
+  await client.query("UPDATE investigation_outcomes SET certainty='clinician_confirmed',source_event_id=$1",[outcome.eventId]);
+  const corrected = await writeUsefulness(context,{...usefulInput,verdict:"not_useful",expectedSequence:1,idempotencyKey:"fixture-useful-correct"});
+  assert.equal(corrected.streamSequence,2);
+  usefulnessView = await readContributionUsefulness(database,context,"SYN-INV");
+  assert.equal(usefulnessView.reviews[0].verdict,"not_useful");assert.equal(usefulnessView.reviews[0].syntheticPrerequisitesMet,false);
   await client.query("DELETE FROM investigation_contributions");
   const revoke = { ...input, clinicianId:null, state:"revoked",expectedSequence:1,idempotencyKey:"fixture-revoke" };
   const second = await write(context,revoke);
@@ -119,6 +181,18 @@ try {
   assert.equal((await write(context,revoke)).replayed,true);
   overview = await readClinicianActorLinks(database,context);
   assert.equal(overview.links[0].state,"revoked"); assert.equal(overview.links[0].clinicianId,null);
+  usefulnessView = await readContributionUsefulness(database,context,"SYN-INV");
+  assert.ok(usefulnessView.reviews[0].blockers.includes("clinician_link_unavailable"));
+  const withdrawnInput = {...usefulInput,verdict:"withdrawn",expectedSequence:2,idempotencyKey:"fixture-useful-withdraw"};
+  const withdrawn = await writeUsefulness(context,withdrawnInput);
+  assert.equal(withdrawn.streamSequence,3);assert.equal((await writeUsefulness(context,withdrawnInput)).replayed,true);
+  usefulnessView = await readContributionUsefulness(database,context,"SYN-INV");
+  assert.equal(usefulnessView.reviews[0].verdict,"withdrawn");assert.equal(usefulnessView.reviews[0].syntheticPrerequisitesMet,false);
+  const reviewCount = await client.query("SELECT count(*)::int AS n FROM domain_events WHERE event_type=$1",[CONTRIBUTION_USEFULNESS_EVENT]);
+  assert.equal(reviewCount.rows[0].n,3,"correction/withdrawal append once; replay/conflict does not duplicate");
+  const reviewOutbox = await client.query("SELECT count(*)::int AS n FROM event_outbox AS box JOIN domain_events AS event ON box.event_id=event.event_id WHERE event.event_type=$1",[CONTRIBUTION_USEFULNESS_EVENT]);
+  assert.equal(reviewOutbox.rows[0].n,3);
+  console.log("Contribution usefulness PostgreSQL passed actual writer/outbox replay/conflicts, independent reviewer, scope, certainty, source invalidation, correction and withdrawal after source removal; no credit awarded.");
   const last = overview.links[0];
   await appendEvent(context, {
     streamId: second.streamId, eventType: CLINICIAN_ACTOR_LINK_EVENT, sourceSystem:"atlas.synthetic.command",
@@ -129,7 +203,7 @@ try {
   overview = await readClinicianActorLinks(database,context);
   assert.equal(overview.links.length,0); assert.equal(overview.unavailableCount,1,
     "malformed latest canonical link cannot expose an older mapping");
-  const outbox = await client.query("SELECT count(*)::int AS n FROM event_outbox WHERE topic='atlas.domain_event' AND status='pending'");
+  const outbox = await client.query("SELECT count(*)::int AS n FROM event_outbox WHERE topic='atlas.domain_event' AND status='pending' AND event_id IN (SELECT event_id FROM domain_events WHERE event_type=$1 OR event_id=$2)",[CLINICIAN_ACTOR_LINK_EVENT,origin.eventId]);
   assert.equal(outbox.rows[0].n,4,"origin and three link versions each have one durable outbox record");
   const count = await client.query("SELECT count(*)::int AS n FROM domain_events WHERE event_type=$1",[CLINICIAN_ACTOR_LINK_EVENT]);
   assert.equal(count.rows[0].n,3,"replays/conflicts did not append events");

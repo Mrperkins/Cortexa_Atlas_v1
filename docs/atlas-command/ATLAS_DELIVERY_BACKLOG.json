@@ -34,14 +34,14 @@
   },
   "next_item": "TRUST-06",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261122-clinician-actor-links",
-    "report": "docs/atlas-command/runs/2026-11-22-engineering-clinician-actor-links.md",
-    "status": "verified_slice_pending_review",
-    "starting_head": "e70c3702791c6ab84419d122f212f394eeabcaa7",
-    "lease_commit": "3e0b7202810f2e059d7e36ce55d7cd785cab308f",
-    "code_commit": "1e153b4d9589654ebe8498b998474819797a8f19",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107",
-    "ci_result": "All five jobs passed at exact implementation head, including actual event-writer/outbox/idempotency/version/scope/revocation PostgreSQL fixture, registered handler/SSR checks and existing typecheck/build/embedding/PostGIS/enterprise tests.",
+    "run_id": "atlas-engineering-20261123-contribution-usefulness",
+    "report": "docs/atlas-command/runs/2026-11-23-engineering-contribution-usefulness.md",
+    "status": "implemented_awaiting_exact_head_CI",
+    "starting_head": "9472ecd3f326aa3efc59d75489ede953ae452687",
+    "lease_commit": "488155269f1b78c2685a3c33ab0cedcf1eeb728d",
+    "code_commit": null,
+    "ci_run": null,
+    "ci_result": "Pending implementation-head CI; local typecheck/safety/behavior/SSR/build/packaged/source fixtures passed. Local DB tooling absent and Chromium/socket restrictions remain.",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
@@ -50,10 +50,11 @@
       "BASE-03",
       "BASE-04",
       "EXP-002",
+      "OUT-001",
+      "PRES-009",
       "PRES-012"
     ],
-    "remaining_verification": "Independent review, authenticated full runtime/API/browser, verified real identities/credentials, usefulness/correction-aware expertise admission and historical score reconciliation.",
-    "initial_code_commit": "229d701e63e6d8283828d736e57c6360a2ba4bfc"
+    "remaining_verification": "Exact-head database CI, independent review, authenticated browser/API, real identity/credentials, confirming-evidence entitlement, expertise admission and historical reconciliation."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -130,10 +131,11 @@
         "runs/2026-11-19-engineering-reputation-projection.md",
         "runs/2026-11-20-engineering-reputation-time-precision.md",
         "runs/2026-11-21-engineering-outcome-contribution-attribution.md",
-        "runs/2026-11-22-engineering-clinician-actor-links.md"
+        "runs/2026-11-22-engineering-clinician-actor-links.md",
+        "runs/2026-11-23-engineering-contribution-usefulness.md"
       ],
       "blockers": [],
-      "next_action": "Administration actor-link GET/POST, role/purpose/environment denial, stable event lineage and query-time readback characterized. Complete wider inventory and authenticated runtime/browser characterization."
+      "next_action": "New administration-gated usefulness GET/POST and investigation panel characterized; complete authenticated session/cache/browser and full lifecycle coverage."
     },
     {
       "id": "BASE-04",
@@ -163,10 +165,11 @@
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111",
         "runs/2026-11-22-engineering-clinician-actor-links.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107",
+        "runs/2026-11-23-engineering-contribution-usefulness.md"
       ],
       "blockers": [],
-      "next_action": "Implementation head 1e153b4d9589654ebe8498b998474819797a8f19 passed all five jobs in run 45036243107. Complete full authenticated runtime/API/browser and release validation; local PostgreSQL is unavailable and Chromium socket creation is blocked."
+      "next_action": "November 23 local typecheck/safety/behavior/SSR/build/source fixtures passed; await exact-head Node 22/npm 10.9.4 and actual database CI, then full runtime/browser assurance."
     },
     {
       "id": "BASE-05",
@@ -357,7 +360,12 @@
         "client/src/components/command/governance-center.tsx",
         "server/command/wave2-routes.ts",
         "scripts/verify-clinician-actor-links.mjs",
-        "scripts/verify-clinician-actor-links-postgres.mjs"
+        "scripts/verify-clinician-actor-links-postgres.mjs",
+        "shared/contribution-usefulness.ts",
+        "server/command/contribution-usefulness.ts",
+        "client/src/components/command/contribution-usefulness.tsx",
+        "client/src/pages/command.tsx",
+        "scripts/verify-contribution-usefulness.mjs"
       ],
       "acceptance": "Repeated refresh/replay of the same reviewed contribution does not increase score; unique contribution/outcome evidence retained.",
       "evidence": [
@@ -371,10 +379,11 @@
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/44914664111",
         "runs/2026-11-22-engineering-clinician-actor-links.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036024249",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45036243107",
+        "runs/2026-11-23-engineering-contribution-usefulness.md"
       ],
       "blockers": [],
-      "next_action": "Synthetic actor-to-clinician link/revocation and source/time display verified on 1e153b4d9589654ebe8498b998474819797a8f19. Implement explicit certainty/usefulness and correction/retraction eligibility before expertise credit. Verified real identity/credentials, historical score reconciliation and independent/browser/clinical review remain open; no real routing or score award."
+      "next_action": "Versioned synthetic independent usefulness review, withdrawal and current-source/certainty/link prerequisites implemented; exact-head CI pending. Next connect admitted reviewed evidence to replay-safe synthetic expertise, preserving real identity/credential, clinical evidence-entitlement and historical reconciliation gates. No credit or real routing enabled."
     },
     {
       "id": "TRUST-07",
@@ -1602,7 +1611,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001–012 and new blockers"
+        "existing OWN-001\u2013012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],

@@ -1,3 +1,4 @@
+import { ContributionUsefulnessPanel } from "./contribution-usefulness";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -206,10 +207,12 @@ export function InvestigationWorkspace({
   investigations,
   initialInvestigationId,
   networkFocus = false,
+  canReviewUsefulness = false,
 }: {
   investigations: InvestigationSummary[];
   initialInvestigationId?: string | null;
   networkFocus?: boolean;
+  canReviewUsefulness?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -781,6 +784,7 @@ export function InvestigationWorkspace({
               </div>
             </Section>
 
+            <ContributionUsefulnessPanel enabled={canReviewUsefulness && !!selectedId} investigationId={selectedId ?? ""} outcome={workspace?.outcome} />
             <Section title="Decision and outcome" eyebrow="HUMAN REVIEW · LEARNING LOOP">
               <div style={{ display: "grid", gap: 9, padding: 11 }}>
                 {(workspace?.decisions ?? []).map(value => (

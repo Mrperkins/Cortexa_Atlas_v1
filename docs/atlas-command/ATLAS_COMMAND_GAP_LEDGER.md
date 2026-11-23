@@ -1,10 +1,14 @@
 # Atlas Command Gap Ledger
 
 **Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
-**Current source rebaseline (2026-11-22):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `e70c3702791c6ab84419d122f212f394eeabcaa7`  
+**Current source rebaseline (2026-11-23):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `9472ecd3f326aa3efc59d75489ede953ae452687`  
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
+
+## November 23 independent contribution usefulness
+
+**TRUST-06, BASE-03/04, EXP-002, OUT-001 and PRES-009/012.** A versioned synthetic usefulness review now links an independent reviewer to the recorded outcome and attributed contribution source. Useful/not-useful/uncertain/withdrawn judgments are append-only, with existing event/outbox idempotency and stream versions. Query-time prerequisites recheck source versions, confirmed certainty and active synthetic actor link; changed/missing sources, revoked links or withdrawn reviews cannot retain a positive prerequisite state. No score, real credential, causal impact or clinical-use permission is granted. The investigation panel preserves source/time/version and failure states. Local behavior/typecheck/safety/build passed; exact-head database CI pending. See the [November 23 checkpoint](runs/2026-11-23-engineering-contribution-usefulness.md). Wider expertise admission, confirming evidence, historical reconciliation and clinical/release gates remain open.
 
 ## November 22 synthetic actor-link admission
 
@@ -344,7 +348,7 @@ Ledger update rules:
 
 | ID | Gap and baseline evidence | Acceptance evidence | Wave | Status |
 |---|---|---|---|---|
-| OUT-001 | Outcome loop captures a limited case result | Canonical outcome, certainty, evidence, interventions, response, attribution. November 21 branch adds scoped decisive-contribution source/author review retained in the outcome event; clinical evidence entitlement, real identities and full outcome admission remain open. | 2 | PARTIAL |
+| OUT-001 | Outcome loop captures a limited case result | Canonical outcome, certainty, evidence, interventions, response, attribution. November 21 branch adds scoped decisive-contribution source/author review retained in the outcome event; November 23 adds independent synthetic usefulness review, withdrawal and correction-aware prerequisites; clinical evidence entitlement, real identities and full outcome admission remain open. | 2 | PARTIAL |
 | OUT-002 | Accuracy metric is simple platform hit rate | Defined denominators, calibration, uncertainty, subgroup/source quality | 2–3 | PARTIAL |
 | OUT-003 | No signal-to-review/review-to-action operational metrics | Event-derived metrics with SLO dashboards | 2 | NOT_STARTED |
 | OUT-004 | No confirmation/false-alert/missed-event signal metrics | Outcome-confirmed surveillance evaluation | 2–3 | NOT_STARTED |

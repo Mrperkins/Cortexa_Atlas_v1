@@ -60,6 +60,7 @@ jobs:
           node --experimental-strip-types scripts/verify-reputation-time.mjs
           node --import tsx scripts/verify-outcome-attribution.mjs
           node --import tsx scripts/verify-clinician-actor-links.mjs
+          node --import tsx scripts/verify-contribution-usefulness.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs
           npm run test:command:contracts

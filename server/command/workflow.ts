@@ -1,3 +1,5 @@
+import { prepareContributionUsefulness } from "./contribution-usefulness.ts";
+import type { ContributionUsefulnessInput } from "../../shared/contribution-usefulness.ts";
 import { sql } from "drizzle-orm";
 import type { AtlasRequestContext } from "../../shared/security.ts";
 import {
@@ -32,6 +34,13 @@ export async function recordSyntheticClinicianActorLink(context: AtlasRequestCon
   const event = await appendSyntheticCommand(context, command);
   return { ...event, linkId: command.aggregateId, realIdentityVerified: false,
     credentialsVerified: false, clinicalRoutingAllowed: false };
+}
+
+export async function recordSyntheticContributionUsefulness(context: AtlasRequestContext, input: ContributionUsefulnessInput) {
+  assertCommandWriteEnabled(context);
+  const command = await prepareContributionUsefulness(db, context, input);
+  const event = await appendSyntheticCommand(context, command);
+  return { ...event, reviewId: command.aggregateId, creditAwarded: false, clinicalUseAuthorized: false };
 }
 
 interface InvestigationProjection {
