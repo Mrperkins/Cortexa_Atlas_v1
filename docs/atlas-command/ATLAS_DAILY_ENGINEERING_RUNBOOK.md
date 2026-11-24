@@ -62,3 +62,9 @@ Dated run report fields: run ID; role; main/branch/head; selected backlog ID; ac
 ## Stop condition
 
 Continue until all in-scope backlog and original roadmap requirements are accepted and intended-use/production gates have actual recorded authorization. At that point pause both Atlas build automations by their stored IDs and publish final evidence. If engineering is exhausted but external gates remain, report the specific blocked completion state and avoid empty repeat work; do not mislabel the app complete or weaken gates.
+
+## Full-scope execution addendum — November 24, 2026
+
+Read `ATLAS_FULL_SCOPE_EXECUTION_PLAN_2026-11-24.md` alongside the full master plan and machine backlog. It maps all 86 items into 12 work packages without changing their acceptance or activation requirements. December 3 is a target/readiness decision, not a delivery promise; current full scope is not feasible by that date under demonstrated capacity and gates. Do not reduce scope or weaken validation to claim otherwise. Continue after the target if incomplete.
+
+Engineering should finish dependency-ready capability slices and continue through further ready work within execution limits. Do not repeatedly rebuild verified synthetic trust layers or count documentation-only changes as product delivery. Distinguish testable technical work from externally gated real identity/evidence/authorization; if dependencies require splitting, document tested sub-prerequisites without deleting original acceptance. Preserve single-writer leases/CAS and the existing active PR. Independent verification remains read-only for application code/backlog and reports actual source runs, entailment, time/geographic fit and release gaps separately. Scheduling is configured in the existing task service; more sessions do not guarantee fixed daily throughput.
