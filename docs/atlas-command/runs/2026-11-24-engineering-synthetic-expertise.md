@@ -6,6 +6,7 @@ Run ID: `atlas-engineering-20261124`. Role: single application-code writer. UTC 
 
 - Main: `9642dbbeb7831a04f685e253a9df99e001485f42`.
 - PR [#7](https://github.com/Mrperkins/Cortexa_Atlas_v1/pull/7), branch `agent/atlas-delivery-20261107`, starting head `51110d2044efb97a243d90a281b57439fcfe1acb`.
+- Implementation head: `8ac1c5b2d17d5a54d5696d33ba6b44096f046ff6`.
 - Copilot main: `80c47b6cc8ee047353aa4b8555cbd5ea6c71c991`; no Copilot changes.
 - Starting-head [CI run 45199856940](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199856940): all five jobs successful. This baseline pass is not evidence for today's changed code.
 - Writer lease acquired by fast-forward compare-and-swap commit `35e85f3f6ccf38a7a068d8ba6743e38497683fbe`, expected prior head 51110d2; no other writer lease was present. Ref remained at that lease on the pre-push check.
@@ -47,7 +48,19 @@ Local runtime: Node 24.22.3/npm 11.19.1; CI uses the required Node 22/npm 10.9.4
 
 ## Exact-head CI
 
-Implementation head and its actual CI/database results will be recorded after the code is pushed. Pending, old-head and skipped checks are not passes. The existing five jobs cover offline proofs, typed behavior/typecheck/normal build/packaged migration checks, embedding PostgreSQL, Wave 2 PostGIS and Wave 3 PostgreSQL. The extended real-writer fixture is disposable and narrower than full authenticated runtime, concurrency or production acceptance.
+Exact implementation head `8ac1c5b2d17d5a54d5696d33ba6b44096f046ff6` passed all five jobs in [run 45419303671](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671). Every reported job and step completed successfully; no pending, skipped or old-head check is counted as a pass. The decoded typed-contracts and Wave 2 logs explicitly confirm the new scoring and actual database lifecycle assertions passed.
+
+| Job at exact implementation SHA | Actual result |
+| --- | --- |
+| [proofs](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671/job/138534096025) | Success: offline preservation and syntax checks. |
+| [typed-contracts](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671/job/138534254402) | Success: source-derived scoring/handlers/SSR, full typecheck, normal npm build and packaged migrations/rollback. |
+| [embedding-postgres](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671/job/138534254407) | Success: pgvector preservation checks. |
+| [wave2-postgis](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671/job/138534254568) | Success: PostGIS migration/isolation, alerts, reputation/attribution, and extended real-Drizzle/writer/outbox scoring lifecycle. |
+| [wave3-postgres](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671/job/138534254285) | Success: enterprise migration/gates and isolation. |
+
+The new real-writer test verifies exactly six usefulness review versions and six corresponding outbox records despite repeated requests, with positive six-point results, withdrawal while source/link still exist, re-restoration and independent link revocation. Its private schema and extracted actual workflow/command/event-writer functions are narrower than full authenticated HTTP/UI, multi-process concurrency, full clinical projection/retraction workflows or production acceptance. No local database execution is claimed. Final documentation-head CI is checked separately and linked from the PR.
+
+Additional baseline reproduction scripts `2026-11-07-verification-startup-repro.mjs` and `2026-11-07-verification-retrieval-repro.mjs` also exited 0 locally using strip-types. They executed actual source functions with fake transport (zero actual database DDL/network requests), preserving non-destructive startup and text fallback in both DDx routes.
 
 ## Migration and rollback
 
@@ -65,4 +78,4 @@ This slice advances rare/difficult-case contribution → reviewed outcome → sy
 
 TRUST-06 remains in progress; no item is promoted to accepted. Next implement a dry-run, source-linked historical reputation reconciliation report distinguishing reconstructible evidence from unsupported legacy totals. Preserve historical rows; no invented retrospective scores. Real identity/credentials, confirming-evidence entitlement, general correction/retraction propagation, bias/gaming evaluation, authenticated browser/API, independent review and intended-use/release authorization remain separate gates.
 
-No merge, real PHI, paid resource, agreement, external message/notification, cohort export or clinical/production activation occurred. Both existing Atlas automations remain active because full scope is unfinished and production authorization is absent. Writer lease remains held until exact-head implementation verification and the final documentation checkpoint.
+No merge, real PHI, paid resource, agreement, external message/notification, cohort export or clinical/production activation occurred. Both existing Atlas automations remain active because full scope is unfinished and production authorization is absent. Writer lease is released in this documentation completion checkpoint after successful exact-head implementation CI. The final documentation head will receive its own CI check; its results do not replace implementation-head evidence.
