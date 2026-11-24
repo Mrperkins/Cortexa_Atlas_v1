@@ -842,3 +842,45 @@ Each item retains its actual current dependency list and acceptance contract. Th
 - Acceptance: Quick DDx and refinement validate structure before display. Missing or invalid scores stay unknown, zero is retained and supplied values are labeled uncalibrated. Synthetic stream and SSR fixtures pass.
 - Recorded blockers: Authenticated browser and clinical evidence acceptance remain open under REL-02 and RARE-06.
 - Resume action: Keep typed result and renderer fixtures in CI, and test the governed investigation display once available.
+
+## Capacity scenario and daily delivery controls — owner follow-up November 24
+
+The tightest working full-scope planning target is approximately **November 2027**, conditional on one experienced full-time engineer using AI, a working authorized test/staging stack, and timely independent/security/clinical/source/partner decisions. It is an aggressive scenario, not a guaranteed launch date, approved production activation or a forecast supported by current automation throughput. Four scheduled sessions do not establish full-time engineering capacity. An automation-only completion date remains unknown.
+
+The following ranges are subjective engineering effort estimates for the remaining package scope, informed by current code reuse and acceptance breadth. They are not measured durations, upper bounds for research/legal work, or promises that a package will finish in its lower bound. Use them only to make capacity assumptions explicit; recalibrate against actual vertical-capability cycle times. Do not convert these rows into fixed daily quotas or claim that summing them proves a launch date.
+
+| Package | Remaining full-time engineer-weeks, rough scenario |
+| --- | --- |
+| P01 | 2–4 |
+| P02 | 2–4 |
+| P03 | 3–5 |
+| P04 | 4–7 |
+| P05 | 3–5 |
+| P06 | 6–10 |
+| P07 | 4–7 |
+| P08 | 4–8 |
+| P09 | 5–9 |
+| P10 | 6–12 |
+| P11 | 3–6 |
+| P12 | 5–8 |
+
+Total: **47–85 full-time engineer-weeks**, before contingency and unbounded external/R&D/clinical waiting. The approximately one-year aggressive target allows only limited margin over the lower scenario. The earlier 12–24+ month full-scope planning range remains uncertain; this table does not establish a tighter validated forecast. A public pilot or initial capability launch can precede full completion only with separate explicit scope and authorization and cannot be labeled the entire app.
+
+### Rolling work commitment per engineering day
+
+Before implementing, record a scoped daily objective and next-session handoff in the durable run evidence: actual ready backlog/subtask IDs, starting SHA, prerequisite evidence, intended working behavior, implementation paths, relevant migration/rollback, named behavioral/API/UI/ingestion tests, definition of done, and the next ready objective if this one finishes early. Retain all 86 items and original requirements.
+
+Preferred session emphasis (not a reason to defer necessary work or wait for a later session):
+- Morning: select the highest-value dependency-ready capability, repair red checks first, and implement the core data/job/server behavior.
+- Midday: continue the same capability through API/UI/evidence/error semantics; finish earlier when possible and take the next ready item.
+- Afternoon: exercise source/replay/isolation/negative paths, fix defects and integrate supported staging/ingestion evidence.
+- Evening: finish/review the checkpoint, required exact-head CI and handoff; continue ready implementation if the day's objective already passes.
+- Nightly independent audit: compare the recorded objective against actual behavior/commit/tests, source evidence and remaining gates. Confirm, reject or qualify the claim with a reproduction.
+
+Each session still owns an entire safe implement-test-checkpoint cycle within its available execution limits; do not leave untested application changes for a later window merely to follow the emphasis above. Use a unique run ID and expiring single-writer lease so delayed runs cannot collide.
+
+Daily success means a new working tested capability or a materially resolved critical blocker, with evidence. It is a target, not a guarantee. Documentation-only activity, repeated completed tests, cosmetic changes and commit counts cannot be reported as substantial implementation. If no functional delta or verified blocker removal occurs, explicitly record a missed objective, exact cause and dependency-ready recovery scope. Do not conceal a miss by changing the original day's acceptance.
+
+After five further meaningful verified capabilities, and at each subsequent five-capability boundary, estimate remaining package effort from observed active work/cycle time, test/review delays and source/runtime availability. Report uncertainty and the engineering-capacity assumption. If the current pace does not support November 2027, say so immediately; update the forecast rather than silently reducing scope or insisting an unsupported deadline still holds. External agreements, real credentials, clinical validation and production authorization must be recorded separately from code readiness.
+
+December 3, 2026 remains a full-scope readiness decision and is not feasible as the complete launch under current evidence. This follow-up does not authorize a reduced product, new paid staffing/resources, production activation or shorter clinical validation.
