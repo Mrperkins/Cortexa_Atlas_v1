@@ -9,6 +9,7 @@ import {
 import { assertSyntheticActorLinkAccess, readClinicianActorLinks } from "./clinician-actor-links.ts";
 import { resolveOutcomeContributionReview } from "./outcome-attribution.ts";
 import type { SyntheticCommandInput } from "./commands.ts";
+import { projectSyntheticContributionExpertise } from "../../shared/synthetic-contribution-expertise.ts";
 
 export const CONTRIBUTION_USEFULNESS_EVENT = "atlas.identity.synthetic_contribution_usefulness.recorded.v1";
 type Database = { execute(query: SQL): Promise<{ rows: unknown[] }> };
@@ -117,6 +118,7 @@ function parseReviewRow(row?: Record<string, unknown>) {
 export async function readContributionUsefulness(database: Database, context: AtlasRequestContext,
   investigationId: string): Promise<ContributionUsefulnessOverview> {
   assertAccess(context, investigationId);
+  const asOf = new Date().toISOString();
   const events = await database.execute(sql`
     WITH latest AS (
       SELECT DISTINCT ON (stream_id) stream_id, event_id, stream_sequence, actor_id, recorded_at, payload
@@ -141,9 +143,14 @@ export async function readContributionUsefulness(database: Database, context: At
     } catch (error) {
       if (!(error instanceof Error) || !["contribution_usefulness_source_not_ready","outcome_contribution_reference_not_ready"].includes(error.message)) throw error;
     }
-    const clinicianId = links.links.find(link => link.actorId === value.authorId && link.state === "linked")?.clinicianId ?? null;
+    const link = links.links.find(link => link.actorId === value.authorId && link.state === "linked" &&
+      Date.parse(link.recordedAt) <= Date.parse(asOf));
+    const clinicianId = link?.clinicianId ?? null;
     const blockers = usefulnessBlockers(value.verdict, certainty, sourceCurrent, clinicianId);
-    reviews.push({ ...value, clinicianId, blockers, syntheticPrerequisitesMet: blockers.length === 0 });
+    reviews.push({ ...value, clinicianId, clinicianLinkEventId: link?.eventId ?? null,
+      blockers, syntheticPrerequisitesMet: blockers.length === 0 });
   }
-  return { reviews, unavailableCount, creditAwarded: false, realIdentityVerified: false, clinicalUseAuthorized: false };
+  return { reviews, unavailableCount,
+    syntheticExpertise: projectSyntheticContributionExpertise(reviews, asOf, unavailableCount + links.unavailableCount),
+    creditAwarded: false, realIdentityVerified: false, clinicalUseAuthorized: false };
 }

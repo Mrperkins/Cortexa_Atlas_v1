@@ -1,10 +1,14 @@
 # Atlas Command Gap Ledger
 
 **Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
-**Current source rebaseline (2026-11-23):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `9472ecd3f326aa3efc59d75489ede953ae452687`  
+**Current source rebaseline (2026-11-24):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `51110d2044efb97a243d90a281b57439fcfe1acb`  
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
+
+## November 24 derived synthetic outcome expertise
+
+**TRUST-06, BASE-03/04, EXP-002/003, OUT-001 and PRES-009/012.** Reviewed synthetic contributions now support a read-only, investigation-scoped expertise calculation in the administration panel. The existing six-point outcome-case weight is counted once per clinician/outcome, with immutable review/contribution/outcome/link references. Replays and multiple contributions to the same outcome cannot increase it. Correction, withdrawal, source change and revoked link remove eligibility; malformed latest ledgers make the calculation unavailable. This does not write expertise rows/counters or alter real reputation/routing. Current trust characterization and 54-capability preservation proofs are rechecked; original roadmap rows are not mass-promoted. Exact commands, database CI, limitations and rollback are recorded in the [November 24 checkpoint](runs/2026-11-24-engineering-synthetic-expertise.md). Historical reconciliation, real identity/credentials, confirming-evidence entitlement, source/Place/rare integration and review/release gates remain open.
 
 ## November 23 independent contribution usefulness
 

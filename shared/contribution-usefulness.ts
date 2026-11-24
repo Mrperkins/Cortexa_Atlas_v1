@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { SyntheticContributionExpertise } from "./synthetic-contribution-expertise.ts";
 
 const id = z.string().trim().min(1).max(100);
 const syntheticId = id.regex(/^SYN-[A-Za-z0-9._:-]+$/);
@@ -23,8 +24,10 @@ export type ContributionUsefulnessRecord = z.infer<typeof contributionUsefulness
 export interface ContributionUsefulnessOverview {
   reviews: Array<ContributionUsefulnessRecord & {
     syntheticPrerequisitesMet: boolean; blockers: string[]; clinicianId: string | null;
+    clinicianLinkEventId: string | null;
   }>;
   unavailableCount: number;
+  syntheticExpertise: SyntheticContributionExpertise;
   creditAwarded: false;
   realIdentityVerified: false;
   clinicalUseAuthorized: false;

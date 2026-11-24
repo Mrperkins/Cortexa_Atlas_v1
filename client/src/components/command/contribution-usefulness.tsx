@@ -28,6 +28,21 @@ export function ContributionUsefulnessView({ investigationId, outcome, data, pen
     {!data && <p role="status">Usefulness review data unavailable.</p>}
     {failed && <p role="alert">Review request failed. Refresh the current version before retrying.</p>}
     {!!data?.unavailableCount && <p role="status">Some review records are unavailable and require investigation.</p>}
+    {data && <section aria-label="Synthetic outcome expertise calculation">
+      <h4>Synthetic outcome expertise</h4>
+      <p>This investigation only. Six test points per confirmed synthetic outcome with a current useful contribution review and clinician link. Multiple contributions to the same outcome count once. These points do not change real reputation or consultation routing.</p>
+      <p>Calculated {data.syntheticExpertise.asOf}</p>
+      {data.syntheticExpertise.status === "unavailable" ? <p role="status">Expertise calculation unavailable because current source records require reconciliation.</p> : <>
+        {data.syntheticExpertise.clinicians.length === 0 && <p>No admitted synthetic expertise.</p>}
+        <ul>{data.syntheticExpertise.clinicians.map(value => <li key={value.clinicianId}>
+          {value.clinicianId}: {value.score === null ? "No admitted synthetic expertise" : `${value.score} synthetic points`}
+          <ul>{value.cases.map(item => <li key={item.evidenceId}>
+            Outcome {item.outcomeId} · event {item.outcomeEventId}
+            <div>Reviews {item.reviewEventIds.join(", ")} · contributions {item.contributionEventIds.join(", ")} · clinician links {item.clinicianLinkEventIds.join(", ")}</div>
+          </li>)}</ul>
+        </li>)}</ul>
+      </>}
+    </section>}
     <ul>{data?.reviews.map(value => <li key={value.reviewId}>
       Contribution {value.contributionId} · {value.verdict} · version {value.sequence}
       <div>Reviewer {value.reviewerActorId} · recorded {value.recordedAt}</div>
