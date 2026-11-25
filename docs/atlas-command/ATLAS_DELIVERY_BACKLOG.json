@@ -20,7 +20,38 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261125-noon",
+    "role": "single_application_code_writer",
+    "started_at": "2026-11-25T18:04:00Z",
+    "expires_at": "2026-11-25T20:04:00Z",
+    "base_sha": "82bc9b234bbfa647ae83ef69d97275444e2887a3",
+    "item": "WORLD-01",
+    "objective": {
+      "subtask_ids": [
+        "BASE-01.world_contract_baseline",
+        "WORLD-01.contract_preflight"
+      ],
+      "prerequisite_evidence": "Current envelope/verification/scope in shared/runtime.ts, shared/security.ts, command contracts and synthetic-only manifest inspected; baseline exact-head five jobs success. Technical split under BASE-01 covers world contract compatibility only; full BASE-01 acceptance and WORLD-01 dependency retained. No WORLD-02 storage/job activation.",
+      "behavior": "Versioned typed world object evidence/time/coverage/source contracts and deterministic synthetic preflight shared by future Place/rare-case paths. Reject forecast-as-observed, invalid time/unit/missingness and unsafe contextual inference. Read-only synthetic administrator fixture API and panel, no public import or clinical facts.",
+      "paths": [
+        "shared/world-evidence.ts",
+        "server/command/world-evidence-preview.ts",
+        "server/command/wave2-routes.ts",
+        "client/src/components/command/world-evidence-preview.tsx",
+        "client/src/components/command/governance-center.tsx",
+        "scripts/verify-world-evidence.mjs"
+      ],
+      "tests": [
+        "all world object shapes and negative source/evidence/time/unit/coverage fixtures",
+        "scope/environment/role/purpose denial before fixture generation",
+        "actual registered handler and SSR unavailable/empty behavior",
+        "typecheck/safety/build/exact-head DB CI"
+      ],
+      "rollback": "Remove additive preview route/panel/contracts; no persisted schema/data/index migration or live jobs.",
+      "done": "Deterministic nonclinical source-contract preflight works through actual registered callback and UI, incompatible records fail closed, unknowns preserved. Full WORLD-01 and broader BASE-01 release acceptance stay open."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
