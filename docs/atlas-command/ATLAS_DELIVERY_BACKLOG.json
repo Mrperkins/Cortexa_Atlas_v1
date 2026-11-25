@@ -36,7 +36,8 @@
         "server/seed/license.ts",
         "server/routes.ts",
         "client/src/pages/case-sourcer.tsx",
-        "scripts/verify-source-import.mjs"
+        "scripts/verify-source-import.mjs",
+        "server/storage.ts"
       ],
       "tests": [
         "baseline UNKNOWN-license/false-flag actual-handler reproduction fails before repair",
@@ -57,7 +58,8 @@
           "scripts/verify-source-import-postgres.mjs"
         ],
         "behavior": "Additive checked widening to160 or preserve text/already wider types; no ID rewrite. Transaction failure preserves prior schema/data; application rollback leaves wider columns intact. Disposable exact-head DB fixture verifies all10 original IDs and repeat migration.",
-        "activation": "No production migration execution/deployment; existing startup code exercised only in disposable CI."
+        "activation": "No production migration execution/deployment; existing startup code exercised only in disposable CI.",
+        "atomic_import_count": "Existing addCase returns its input even on ON CONFLICT DO NOTHING. Add a backward-compatible insert-result method for import to count real inserted rows and suppress study/events on conflicts; verify actual writer through Drizzle in disposable PostgreSQL including concurrent conflict."
       }
     }
   },
