@@ -1,5 +1,6 @@
 import { contributionUsefulnessInputSchema } from "../../shared/contribution-usefulness.ts";
 import { readContributionUsefulness } from "./contribution-usefulness.ts";
+import { readReputationReconciliation } from "./reputation-reconciliation.ts";
 import { sql } from "drizzle-orm";
 import type { Express, Request, Response } from "express";
 import { z, ZodError } from "zod";
@@ -208,6 +209,13 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.get("/api/v1/command/workspaces/investigations/:id/contribution-usefulness", requireAdministration, async (req, res) => {
     try {
       res.json({ ...responseEnvelope(), ...(await readContributionUsefulness(db, getAtlasContext(req), param(req.params.id))) });
+    } catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/reputation-reconciliation", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      res.json({ ...responseEnvelope(), ...(await readReputationReconciliation(db, getAtlasContext(req),
+        (context, asOf) => explainClinicianMatches(context, { diseaseConceptIds: [], phenotypeConceptIds: [], asOf }))) });
     } catch (error) { wave2Error(res, error); }
   });
   app.post("/api/v1/command/workspaces/investigations/:id/contribution-usefulness", requireAdministration, async (req, res) => {

@@ -494,6 +494,10 @@ The administration-gated usefulness read adds `syntheticExpertise`, policy `synt
 
 Changed or removed sources, unconfirmed certainty, not-useful/uncertain/withdrawn review, revoked/ineligible link or future review/link time remove eligibility on the next read. Existing events remain append-only. These query-time checks are not an atomic authorization or a historical as-of reconstruction. The calculation creates no `expertise_evidence` row, stored counter, real credit, training label or consultation-routing change; `creditAwarded`, `realReputationCreditAwarded` and `clinicalRoutingAllowed` remain false. Real evidence entitlement, credential admission, general retraction propagation, bias/gaming evaluation and historical score reconciliation remain open.
 
+#### Historical reputation reconciliation dry run (November 24 evening)
+
+Policy `reputation_reconciliation_dry_run_v1` exposes scoped unverified stored legacy totals separately from current source-backed synthetic evidence in Administration. There is no identity crosswalk based on names or equal IDs, no calculated replacement, and no write/backfill. Zero remains a stored unverified zero; malformed totals are unavailable; source outages fail the request. Each section is limited to 200 displayed records with an explicit partial-report marker. This is current evidence comparison, not historical as-of reconstruction, credential verification, clinical usefulness or routing authorization. Missing legacy source/identity lineage remains unresolved.
+
 ### 12.3 ClinicianMatch
 
 Derived fields:

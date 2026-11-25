@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { matchClinicians, projectEvidenceReputation } from "../shared/continuous-workflow.ts";
+import { readReputationReconciliation } from "../server/command/reputation-reconciliation.ts";
 
 const url = new URL(process.env.DATABASE_URL ?? "postgres://missing.invalid");
 assert.equal(process.env.ATLAS_REPUTATION_TEST_DATABASE, "true");
@@ -66,6 +67,30 @@ try {
   assert.deepEqual(await readDrizzle(), initial);
   assert.deepEqual(initial.evidenceIds, ["SYN-EVIDENCE"]);
   assert.deepEqual(await read(), initial);
+  await client.query(`CREATE TABLE specialists (id text, tenant_id text, data_environment text, reputation_score integer);
+    INSERT INTO specialists VALUES ('SYN-CLINICIAN','fixture','synthetic_validation',12400),
+      ('ZERO','fixture','synthetic_validation',0),('OTHER','other','synthetic_validation',999),('ENV','fixture','demo',888);`);
+  const reportContext = {dataEnvironment:"synthetic_validation",principal:{actorId:"synthetic-admin",actorType:"synthetic",synthetic:true,
+    tenantId:"fixture",organizationId:"fixture-org",roles:["administrator"],purposeOfUse:"healthcare_operations",
+    facilityIds:[],regionIds:[],patientIds:[],investigationIds:[]}};
+  const reconciliation = ctx => readReputationReconciliation(drizzleDb,ctx,
+    (c,asOf)=>runDrizzle(c,{...request,asOf}));
+  const legacyBefore = (await client.query("SELECT * FROM specialists ORDER BY id")).rows;
+  const report = await reconciliation(reportContext);
+  assert.deepEqual(report.legacy.map(v=>v.specialistId),["SYN-CLINICIAN","ZERO"]);
+  assert.equal(report.legacy[0].storedScore,12400);assert.equal(report.legacy[1].storedScore,0);
+  assert.equal(report.legacy[0].replacementScore,null);assert.equal(report.identityMappingEstablished,false);
+  assert.equal(report.currentSyntheticEvidence[0].score,6);
+  assert.deepEqual(report.currentSyntheticEvidence[0].sourceEventIds,["SYN-EVENT"]);
+  assert.deepEqual((await reconciliation(reportContext)).legacy,report.legacy);
+  assert.deepEqual((await client.query("SELECT * FROM specialists ORDER BY id")).rows,legacyBefore);
+  assert.equal((await reconciliation({...reportContext,principal:{...reportContext.principal,tenantId:"other"}})).legacy[0].storedScore,999);
+  assert.equal((await reconciliation({...reportContext,dataEnvironment:"demo"})).legacy[0].storedScore,888);
+  await client.query("UPDATE expertise_evidence SET verified=false WHERE id='SYN-EVIDENCE'");
+  assert.equal((await reconciliation(reportContext)).currentSyntheticEvidence[0].score,null);
+  assert.equal((await reconciliation(reportContext)).legacy[0].storedScore,12400);
+  await client.query("UPDATE expertise_evidence SET verified=true WHERE id='SYN-EVIDENCE'");
+  console.log("Historical reputation dry run PostgreSQL passed actual scoped legacy reads and canonical source projection, preserved zero/totals, no identity join/write, repeat reads and current-evidence invalidation.");
   await client.query("UPDATE expertise_evidence SET verified=false WHERE id='SYN-EVIDENCE'");
   assert.equal((await read()).score, null);
   await client.query("UPDATE expertise_evidence SET verified=true, expires_at='2026-02-01' WHERE id='SYN-EVIDENCE'");

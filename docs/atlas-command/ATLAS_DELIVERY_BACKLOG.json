@@ -49,30 +49,28 @@
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
-  "next_item": "TRUST-06",
+  "next_item": "TRUST-02",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261124",
-    "report": "docs/atlas-command/runs/2026-11-24-engineering-synthetic-expertise.md",
-    "status": "verified_slice_pending_review",
-    "starting_head": "51110d2044efb97a243d90a281b57439fcfe1acb",
-    "lease_commit": "35e85f3f6ccf38a7a068d8ba6743e38497683fbe",
-    "code_commit": "8ac1c5b2d17d5a54d5696d33ba6b44096f046ff6",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671",
-    "ci_result": "All five jobs passed at exact implementation head, including actual Drizzle/event writer/outbox source-derived synthetic score, correction/restoration/withdrawal/revocation, replay/version/scope/isolation, behavior/SSR/typecheck/normal build and database/migration checks.",
+    "run_id": "atlas-engineering-20261124-evening",
+    "report": "docs/atlas-command/runs/2026-11-24-evening-engineering-reputation-reconciliation.md",
+    "status": "implemented_pending_exact_head_ci",
+    "starting_head": "9b0da61bee88cf097eee878f1ae6441b34855067",
+    "lease_commit": "916d77b304967b2fb27f3a5c52141ca6f41d90df",
+    "code_commit": null,
+    "ci_run": null,
+    "ci_result": "Pending for new implementation; local typecheck/safety/behavior/SSR/source fixtures and loader build/package rollback passed.",
     "production_activation": "unchanged_not_authorized",
     "public_records_imported": 0,
     "live_model_calls": 0,
     "changed_ids": [
       "TRUST-06",
+      "BASE-02",
       "BASE-03",
       "BASE-04",
       "EXP-002",
-      "EXP-003",
-      "OUT-001",
-      "PRES-009",
       "PRES-012"
     ],
-    "remaining_verification": "Independent review, authenticated browser/API, real identities/credentials, confirming-evidence entitlement, historical reconciliation, general correction/retraction workflows and intended-use/production authorization."
+    "next_action": "TRUST-02 after exact-head verification; preserve real credential/evidence gates."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -117,7 +115,7 @@
         "runs/2026-11-24-engineering-synthetic-expertise.md"
       ],
       "blockers": [
-        "Local Node 24.22.3/npm 11.19.1; no psql/postgres/initdb/Docker or Git shell credentials. Chromium startup fails with socket EPERM. Authenticated GitHub mutations and exact-head Node 22/npm 10.9.4 database CI are available."
+        "Local Node 24.22.3/npm 11.19.1; no PostgreSQL/Docker, app target or Git shell credentials. Current Chromium executable missing (exit 127); prior socket EPERM is historical. Authenticated GitHub mutations and exact-head Node 22/npm 10.9.4 DB CI are available."
       ],
       "next_action": "Use exact-head Node 22/npm 10.9.4 and database CI; establish authenticated shell/DB/browser staging when available."
     },
@@ -153,7 +151,8 @@
         "runs/2026-11-21-engineering-outcome-contribution-attribution.md",
         "runs/2026-11-22-engineering-clinician-actor-links.md",
         "runs/2026-11-23-engineering-contribution-usefulness.md",
-        "runs/2026-11-24-engineering-synthetic-expertise.md"
+        "runs/2026-11-24-engineering-synthetic-expertise.md",
+        "runs/2026-11-24-evening-engineering-reputation-reconciliation.md"
       ],
       "blockers": [],
       "next_action": "Synthetic investigation GET now includes source-derived expertise with actual handler/SSR coverage. Complete authenticated session/cache/browser and full lifecycle coverage."
@@ -190,7 +189,8 @@
         "runs/2026-11-23-engineering-contribution-usefulness.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137",
         "runs/2026-11-24-engineering-synthetic-expertise.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671",
+        "runs/2026-11-24-evening-engineering-reputation-reconciliation.md"
       ],
       "blockers": [],
       "next_action": "Implementation head 8ac1c5b2d17d5a54d5696d33ba6b44096f046ff6 passed all five jobs in run 45419303671. Complete authenticated runtime/API/browser and release assurance; local DB tooling and Chromium socket access remain unavailable."
@@ -391,7 +391,11 @@
         "client/src/pages/command.tsx",
         "scripts/verify-contribution-usefulness.mjs",
         "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
-        "shared/synthetic-contribution-expertise.ts"
+        "shared/synthetic-contribution-expertise.ts",
+        "shared/reputation-reconciliation.ts",
+        "server/command/reputation-reconciliation.ts",
+        "client/src/components/command/reputation-reconciliation.tsx",
+        "scripts/verify-reputation-reconciliation.mjs"
       ],
       "acceptance": "Repeated refresh/replay of the same reviewed contribution does not increase score; unique contribution/outcome evidence retained.",
       "evidence": [
@@ -409,10 +413,27 @@
         "runs/2026-11-23-engineering-contribution-usefulness.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45199302137",
         "runs/2026-11-24-engineering-synthetic-expertise.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671",
+        "runs/2026-11-24-evening-engineering-reputation-reconciliation.md"
       ],
       "blockers": [],
-      "next_action": "Source-derived synthetic outcome expertise verified on 8ac1c5b2d17d5a54d5696d33ba6b44096f046ff6 (run 45419303671). Next implement a dry-run source-linked historical reputation reconciliation report; preserve unsupported totals as unresolved without overwriting history or awarding real credit. Real identity/credentials, confirming-evidence entitlement, general retractions and clinical routing remain gated."
+      "next_action": "Verify historical dry-run report exact-head CI; retain real-admission/historical mapping gates. Do not rebuild the completed synthetic score/report; proceed to ready TRUST-02 after this checkpoint.",
+      "components": {
+        "historical_reconciliation_report": {
+          "status": "implemented_pending_exact_head_ci",
+          "report": "runs/2026-11-24-evening-engineering-reputation-reconciliation.md",
+          "behavior": "Preserved scoped legacy totals separate from current canonical synthetic evidence; no identity join, replacement or writes."
+        },
+        "real_admission": {
+          "status": "not_authorized",
+          "remaining": [
+            "verified identity and credentials (OWN-009)",
+            "confirming-evidence entitlement/outcome authority (OWN-011)",
+            "historical source and identity mapping reconciliation",
+            "general derivative correction/retraction and clinical acceptance"
+          ]
+        }
+      }
     },
     {
       "id": "TRUST-07",
