@@ -76,7 +76,7 @@ export interface Differential {
 }
 
 export const casesTable = pgTable("cases", {
-  id: varchar("id", { length: 20 }).primaryKey(),
+  id: varchar("id", { length: 160 }).primaryKey(),
   tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
   dataEnvironment: varchar("data_environment", { length: 32 })
     .$type<DataEnvironment>()
@@ -253,8 +253,8 @@ export const similarityIndexTable = pgTable("similarity_index", {
     .$type<DataEnvironment>()
     .notNull()
     .default("development"),
-  caseId: varchar("case_id", { length: 20 }).notNull(),
-  similarCaseId: varchar("similar_case_id", { length: 20 }).notNull(),
+  caseId: varchar("case_id", { length: 160 }).notNull(),
+  similarCaseId: varchar("similar_case_id", { length: 160 }).notNull(),
   tagScore: real("tag_score").notNull().default(0),
   dxScore: real("dx_score").notNull().default(0),
   combinedScore: real("combined_score").notNull().default(0),
@@ -262,7 +262,7 @@ export const similarityIndexTable = pgTable("similarity_index", {
 });
 
 export const casePromotionScoresTable = pgTable("case_promotion_scores", {
-  caseId: varchar("case_id", { length: 20 }).primaryKey(),
+  caseId: varchar("case_id", { length: 160 }).primaryKey(),
   tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
   dataEnvironment: varchar("data_environment", { length: 32 })
     .$type<DataEnvironment>()

@@ -45,7 +45,7 @@ export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
 import { embedText, getEmbeddingStatus, computeCaseEmbeddings } from "./embeddings";
 import { summarizeCaseRetrieval, type RetrievalMethodState } from "../shared/retrieval";
-import { isCommercialUseOk } from "./seed/license";
+import { IMPORT_ADMISSION_POLICY, planLegacyImport } from "../shared/import-admission.ts";
 import multer from "multer";
 import crypto from "crypto";
 import {
@@ -1764,6 +1764,9 @@ Return ONLY this JSON structure (no markdown):
         runtimeInfo.dataEnvironment === "synthetic_validation";
       parsed.clinicalMatchingEligible = true;
       parsed.modelEvaluationEligible = false;
+      // An extraction model cannot supply source-rights authority. The current
+      // literature transport has no verified per-article license adapter.
+      parsed.license = "UNKNOWN";
       res.json(parsed);
     } catch (e: any) {
       console.error("Extraction error:", e);
@@ -1773,46 +1776,29 @@ Return ONLY this JSON structure (no markdown):
 
   app.post("/api/sourcer/import", requireAdministration, async (req, res) => {
     try {
-      const { cases } = req.body;
+      const cases = req.body?.cases;
       if (!Array.isArray(cases) || !cases.length) return res.status(400).json({ message: "cases array required" });
       if (cases.length > 50) return res.status(400).json({ message: "Maximum 50 cases per import batch" });
 
-      // License admission: when ATLAS_STRICT_LICENSE=true, only commercially-usable
-      // licensed cases enter the corpus. Defaults OFF so existing imports are unaffected;
-      // every case still records its declared license for provenance.
-      const strictLicense = process.env.ATLAS_STRICT_LICENSE === "true";
+      // Mandatory minimum, independent of the legacy opt-in flag. This checks
+      // declared labels, not verified source rights or clinical eligibility.
       const importRuntime = getRuntimeInfo();
+      const plan = planLegacyImport(cases, importRuntime.dataEnvironment);
       const imported: string[] = [];
-      let rejectedLicense = 0;
-      let rejectedMetadataOnly = 0;
-      let rejectedSynthetic = 0;
-      for (const c of cases) {
-        if (c.recordType === "metadata_only" || c.clinicalMatchingEligible === false) {
-          rejectedMetadataOnly++;
-          continue;
-        }
-        if (
-          importRuntime.dataEnvironment === "production" &&
-          (c.synthetic === true || c.dataEnvironment === "demo" || c.dataEnvironment === "synthetic_validation")
-        ) {
-          rejectedSynthetic++;
-          continue;
-        }
+      let duplicateCount = 0;
+      let conflictCount = 0;
+      for (const c of plan.accepted) {
         const existing = await storage.getCase(c.id);
-        if (existing) continue;
-        if (strictLicense && !isCommercialUseOk(c.license)) {
-          rejectedLicense++;
-          continue;
-        }
+        if (existing) { duplicateCount++; continue; }
 
         const newCase: Case = {
-          id: c.id || `SY-${Math.floor(1000 + Math.random() * 9000)}`,
+          id: c.id,
           flag: c.flag || "XX",
           loc: c.loc || "Unknown",
           country: c.country || "Unknown",
           symptoms: typeof c.symptoms === "string" ? c.symptoms : (c.symptoms || []).join(", "),
           tags: c.tags || [],
-          resolved: c.resolved ?? true,
+          resolved: c.resolved,
           dx: c.dx || null,
           cracked: c.cracked || null,
           crackedBy: c.crackedBy || null,
@@ -1833,14 +1819,15 @@ Return ONLY this JSON structure (no markdown):
             { label: "Imported to Cortexa", time: new Date().toLocaleDateString(), done: true },
           ],
           source: c.source || "PubMed",
-          pmid: c.pmid || null,
-          sourceUrl: c.sourceUrl || null,
-          sourceAuthors: c.sourceAuthors || c.authors || null,
-          sourceJournal: c.sourceJournal || c.journal || null,
-          sourcePubDate: c.sourcePubDate || c.pubDate || null,
+          pmid: c.pmid || undefined,
+          sourceUrl: c.sourceUrl || undefined,
+          sourceAuthors: c.sourceAuthors || c.authors || undefined,
+          sourceJournal: c.sourceJournal || c.journal || undefined,
+          sourcePubDate: c.sourcePubDate || c.pubDate || undefined,
           license: c.license || "UNKNOWN",
         };
-        await storage.addCase(newCase);
+        const write = await storage.insertCaseIfAbsent(newCase);
+        if (!write.inserted) { conflictCount++; continue; }
         imported.push(newCase.id);
 
         if (c.resolved && c.pivot) {
@@ -1866,14 +1853,21 @@ Return ONLY this JSON structure (no markdown):
 
       const totalCases = await storage.getCaseCount();
       const allStudies = await storage.getCaseStudies();
-      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
-      broadcastEvent("case:new", { count: imported.length });
+      if (imported.length > 0) {
+        generateCaseAlerts().catch(() => console.error("[matching] import refresh failed"));
+        broadcastEvent("case:new", { count: imported.length });
+      }
       res.json({
+        policyVersion: IMPORT_ADMISSION_POLICY,
+        submittedCount: cases.length,
         imported,
         count: imported.length,
-        rejectedLicense,
-        rejectedMetadataOnly,
-        rejectedSynthetic,
+        duplicateCount,
+        conflictCount,
+        rejectedLicense: plan.rejectedLicense,
+        rejectedMetadataOnly: plan.rejectedMetadataOnly,
+        rejectedSynthetic: plan.rejectedSynthetic,
+        rejectedMalformed: plan.rejectedMalformed,
         totalCases,
         totalStudies: allStudies.length,
       });
@@ -1898,8 +1892,8 @@ Return ONLY this JSON structure (no markdown):
         })();
       }
     } catch (e: any) {
-      console.error("Import error:", e);
-      res.status(500).json({ message: "Import error", error: e.message });
+      console.error("[sourcer] import failed");
+      res.status(500).json({ message: "Import status unavailable. Refresh the corpus before retrying." });
     }
   });
 

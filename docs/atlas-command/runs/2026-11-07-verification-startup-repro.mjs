@@ -13,6 +13,7 @@ const expression = declaration.getText(source).replace(/^export\s+/, "");
 const js = ts.transpileModule(`(${expression})`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
 const queries = [], messages = [];
 let released = false;
+let caseIdMigrationCalls = 0;
 const client = {
   query: async statement => {
     const sql = statement.replace(/\s+/g, " ").trim();
@@ -36,12 +37,15 @@ const services = {
   applyCommandContinuousWorkflow: noop,
   applyCommandLongitudinalEnterprise: noop,
   applyGeneratedAlertState: noop,
+  // Checked ID SQL is exercised separately in real PostgreSQL/package tests.
+  applyLegacyCaseIdCapacity: async received => { assert.equal(received, client); caseIdMigrationCalls++; },
   getRuntimeInfo: () => ({ dataEnvironment: "development" }),
   console: { log: (...args) => messages.push(args.join(" ")), error: (...args) => messages.push(args.join(" ")) },
 };
 const run = new Function(...Object.keys(services), `return ${js}`)(...Object.values(services));
 await run();
 assert.equal(released, true);
+assert.equal(caseIdMigrationCalls, 1);
 assert.ok(queries.some(sql => /SELECT a\.atttypmod/.test(sql)), "Actual dimension inspection must execute");
 assert.ok(queries.some(sql => /CREATE INDEX IF NOT EXISTS idx_cases_embedding_hnsw/.test(sql)), "Actual embedding schema guard must execute");
 const destructive = queries.filter(sql => /ALTER TABLE cases DROP COLUMN embedding|DROP INDEX IF EXISTS idx_cases_embedding/.test(sql));

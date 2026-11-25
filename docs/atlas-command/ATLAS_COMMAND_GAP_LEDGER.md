@@ -338,7 +338,7 @@ Ledger update rules:
 | CONN-003 | FHIR/SMART work is external/incomplete per `INTEGRATION_TODO.md` | Synthetic sandbox connector and live owner validation decision | 3 | BLOCKED_OWNER |
 | CONN-004 | HL7 v2/NEMSIS/ePCR/lab/radiology/pharmacy/claims/registry adapters absent in Atlas | Prioritized synthetic connector implementations/contracts. Wave 3 branch adds explicitly `contract_only_no_transport` sandboxes for SMART/FHIR, HL7 v2, NEMSIS, lab, monitoring, radiology metadata, pharmacy, claims/registry, CAD, public health, poison/environment, One Health, and external knowledge; executable and real adapters remain. | 3 | IN_PROGRESS |
 | CONN-005 | External population source connectors are mostly names/search helpers | Real connector instances with license/health/coverage evidence | 3 | NOT_STARTED |
-| CONN-006 | License enforcement is feature-flagged and source-level only | Production fail-closed permitted-use policy on ingest/query/export/train | 1 | PARTIAL |
+| CONN-006 | Legacy opt-in import bypass repaired; verified source rights and full use enforcement remain incomplete | Production fail-closed permitted-use policy on ingest/query/export/train | 1 | PARTIAL |
 | FED-001 | Federation uses shared key and case export | Tenant/service auth, policy, environment, consent, provenance, revocation | 3 | PARTIAL |
 | FED-002 | No privacy-preserving regional/federated analytics | Approved aggregate query protocol, minimum cells, audit, evaluation. Wave 3 branch adds a local privacy preview with minimum-cell and minimum-independent-organization suppression plus governed peer/receipt tables; no peer transport, query protocol validation, or federation evaluation is activated. | 3 | IN_PROGRESS |
 | FED-003 | No multi-facility capacity/transfer intelligence | Facility capabilities, capacity events, transfer relationships, map/ops. Wave 3 branch adds verified synthetic capacity snapshots, transfer episodes, indexes, immutable events, projection, and Operations UI; real feeds, map layers, actions, and outcomes remain. | 3 | IN_PROGRESS |
@@ -463,3 +463,14 @@ BASE-01.world_contract_baseline is an explicit tested technical split under the 
 See [noon evidence](runs/2026-11-25-noon-engineering-world-evidence-preflight.md) for exact commands/CI and rollback. No schema/backfill or data/index migration, public imports, provider calls, production writes, merge or activation. Existing preservation rows/statuses are retained.
 
 Noon exact implementation evidence: `6cf698a33316a0b20bcefeca9b4628bbc5d35842` passed five jobs/every step in [run45672882380](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45672882380). This verifies the bounded draft-contract/synthetic-preflight/API-callback/SSR capability only. BASE-01/WORLD-01 and original ONT rows remain open; no storage/RLS/ingestion/clinical acceptance inferred. Lease released and capability counter3/5 recorded in the documentation checkpoint.
+
+
+## November 25 afternoon source-policy rebaseline
+
+Fresh baselinee2cb54ff34849b282ad0a17d065e24bbde0274f8 passed all five exact-head jobs in CI45673391935. The CONN-006 legacy opt-in path was actually reproduced: UNKNOWN license with ATLAS_STRICT_LICENSE=false caused one fake case write. It now fails before lookup/write regardless of that flag. Existing license labels are unchanged and remain declarations, not verified source/record rights.
+
+BASE-01.source_policy_baseline characterizes/repairs the bounded legacy import path. PRES-006 source extraction cannot grant its own license; API/UI show accepted/duplicate/conflict/metadata/license/malformed/environment results accurately. Atomic insert results prevent false new-case/case-study side effects on conflicts. Migration0008 widens legacy case/index keys while preserving all original source IDs, including four demo IDs longer than20 characters; no source IDs are truncated/replaced. Packaged SQL and real-DB migration/writer tests accompany the change.
+
+CONN-006 remains PARTIAL; full verified rights and use enforcement on ingest/query/export/train, old corpus review, real adapter admission, source corrections and canonical durable jobs remain. No broad BASE-01/03/04, TRUST-07/08, INGEST-01 or original preservation acceptance is waived. This is an explicit tested technical split/repair under the parent baseline, not deletion of a dependency.
+
+See [afternoon evidence](runs/2026-11-25-afternoon-engineering-source-import-admission.md) for actual commands/failures/CI, data counts and rollback. Public imports/provider calls0; no production migration execution, merge or activation.

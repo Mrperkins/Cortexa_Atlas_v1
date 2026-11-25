@@ -334,6 +334,7 @@ export interface IStorage {
   getTagCountsSQL(): Promise<Map<string, number>>;
   getArchivePatternData(): Promise<{ tagClusters: any[] }>;
   addCase(c: Case): Promise<Case>;
+  insertCaseIfAbsent(c: Case): Promise<{ inserted: boolean }>;
   updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined>;
   getAlerts(): Promise<Alert[]>;
   getAlertsWithCases(): Promise<AlertWithCases[]>;
@@ -689,7 +690,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async addCase(c: Case): Promise<Case> {
-    await db.insert(casesTable).values({
+    await this.insertCaseIfAbsent(c);
+    return c;
+  }
+
+  async insertCaseIfAbsent(c: Case): Promise<{ inserted: boolean }> {
+    const rows = await db.insert(casesTable).values({
       id: c.id, flag: c.flag, loc: c.loc, country: c.country, symptoms: c.symptoms,
       tags: c.tags, resolved: c.resolved, dx: c.dx, cracked: c.cracked,
       crackedBy: c.crackedBy, crackedBySpec: c.crackedBySpec,
@@ -706,8 +712,8 @@ export class DatabaseStorage implements IStorage {
       sessionRef: c.sessionRef ?? null,
       origin: c.origin ?? "literature",
       license: c.license ?? "UNKNOWN",
-    }).onConflictDoNothing();
-    return c;
+    }).onConflictDoNothing().returning({ id: casesTable.id });
+    return { inserted: rows.length === 1 };
   }
 
   async updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined> {

@@ -17,8 +17,10 @@ SMART core+client, seeding, security flags, CI) is implemented and offline-verif
 - [ ] **BAA** with Voyage AI and Anthropic (or self-host embeddings) before PHI.
 - [ ] **Set `ATLAS_SESSION_SALT`** to a strong secret in Co-Pilot prod (the default is a
       placeholder; the pseudonymous `session_ref` is only as good as the salt).
-- [ ] **Enable the Atlas hardening flags in prod**: `ATLAS_REQUIRE_AUTH=true`,
-      `ATLAS_STRICT_LICENSE=true`. Consider **per-tenant keys** (the current guard is a
+- [ ] **Enable Atlas access hardening in prod**: `ATLAS_REQUIRE_AUTH=true`.
+      The manual import declared-license minimum is mandatory regardless of the
+      legacy `ATLAS_STRICT_LICENSE` value; verified source rights remain a separate
+      prerequisite. Consider **per-tenant keys** (the current guard is a
       single shared federation key) and rate limiting.
 
 ## P1 — completes the vision
@@ -52,7 +54,8 @@ SMART core+client, seeding, security flags, CI) is implemented and offline-verif
       tools beyond the Differential Diagnosis tool.
 - [ ] **Real seed corpora** (Atlas repo): run `server/seed` against the actual DDXPlus
       release (confirm field names), then add MultiCaRe (CC BY) + Orphanet/HPO/MONDO
-      spine adapters. Set `ATLAS_STRICT_LICENSE=true` once `license` fields are populated.
+      spine adapters. Import requires a recognized declared license; populating
+      a label does not establish verified per-record/source rights.
 
 ## Known issues found in CI (out of scope for this branch)
 
