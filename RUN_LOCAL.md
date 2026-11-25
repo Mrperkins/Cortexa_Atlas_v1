@@ -66,6 +66,7 @@ ATLAS_BASE_URL=http://localhost:5000 node --experimental-strip-types scripts/see
   source rights or clinical authorization. Extraction models cannot assign licenses.
 - Checked migration `0008_legacy_case_id_capacity` widens legacy case/index keys
   to 160 characters without rewriting IDs, preserving all ten demo seed IDs.
+  Capacity-migration failures stop startup in every environment.
   A code rollback retains wider columns; disable import if the guard cannot run.
   Never narrow keys containing longer source identifiers. Production migration
   execution still requires the applicable release authorization.

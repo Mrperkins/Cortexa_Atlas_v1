@@ -20,49 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261125-afternoon",
-    "role": "single_application_code_writer",
-    "started_at": "2026-11-25T22:08:00Z",
-    "expires_at": "2026-11-26T00:08:00Z",
-    "base_sha": "e2cb54ff34849b282ad0a17d065e24bbde0274f8",
-    "item": "BASE-01.source_policy_baseline",
-    "objective": {
-      "prerequisite": "Fresh source inventory confirms CONN-006 opt-in allowlist bypass; current exact-head five jobs pass. Explicit bounded BASE-01/03 source-import characterization split; full parent acceptance/dependencies remain. Not INGEST-01 real-adapter admission.",
-      "behavior": "Make existing declared-license minimum mandatory before case lookup/write, reject malformed/metadata/synthetic cross-environment candidates, prevent model output from assigning source license, report accepted/duplicate/rejected counts accurately in Case Sourcer. Preserve known licensed seed import/duplicate behavior and skip downstream events on zero imports.",
-      "paths": [
-        "shared/source-license.ts",
-        "shared/import-admission.ts",
-        "server/seed/license.ts",
-        "server/routes.ts",
-        "client/src/pages/case-sourcer.tsx",
-        "scripts/verify-source-import.mjs",
-        "server/storage.ts"
-      ],
-      "tests": [
-        "baseline UNKNOWN-license/false-flag actual-handler reproduction fails before repair",
-        "all flag states unknown/restricted/license candidates and mixed batches before writes",
-        "normalized source fixtures positive/duplicate/metadata/synthetic/malformed cases",
-        "actual import callback and sourcer callback/UI reporting behavior; fake services only",
-        "typecheck/safety/build/exact-head DB CI"
-      ],
-      "rollback": "Code-only guard/report change, no persisted migration/backfill/new licenses/index or live worker; rollback must disable manual import rather than reopen bypass.",
-      "done": "Actual import route cannot bypass minimum declared-license guard by setting/unsetting legacy flag; rejected rows cause no lookup/write/derived work, UI never reports zero/partial/malformed as full success. Does not claim verified rights, transactional jobs or complete source policy.",
-      "additional_scope": {
-        "reason": "Four existing normalized demo IDs are21–26 chars, but cases.id and three legacy index key columns are varchar20. Preserve deterministic IDs rather than truncate/change them or reject valid fixtures.",
-        "paths": [
-          "migrations/0008_legacy_case_id_capacity.sql",
-          "server/db/case-id-capacity.ts",
-          "server/db.ts",
-          "shared/schema.ts",
-          "scripts/verify-source-import-postgres.mjs"
-        ],
-        "behavior": "Additive checked widening to160 or preserve text/already wider types; no ID rewrite. Transaction failure preserves prior schema/data; application rollback leaves wider columns intact. Disposable exact-head DB fixture verifies all10 original IDs and repeat migration.",
-        "activation": "No production migration execution/deployment; existing startup code exercised only in disposable CI.",
-        "atomic_import_count": "Existing addCase returns its input even on ON CONFLICT DO NOTHING. Add a backward-compatible insert-result method for import to count real inserted rows and suppress study/events on conflicts; verify actual writer through Drizzle in disposable PostgreSQL including concurrent conflict."
-      }
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -71,7 +29,7 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261125-afternoon",
     "report": "docs/atlas-command/runs/2026-11-25-afternoon-engineering-source-import-admission.md",
-    "status": "implemented_pending_exact_head_ci",
+    "status": "verified_slice_pending_review",
     "starting_head": "e2cb54ff34849b282ad0a17d065e24bbde0274f8",
     "lease_commit": "d07c4450879c58a0ea67056a20eccd9c3e31fea2",
     "changed_ids": [
@@ -90,7 +48,11 @@
     "next_action": "BASE-01 policy/model/preservation inventory toward TRUST-07/08 prerequisites; complete verified source-adapter admission before public jobs. Preserve full world/Place/rare-case scope.",
     "initial_implementation_commit": "e005d9c2dc16ad25bf8332a185bd549482e922b9",
     "initial_ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45712841088",
-    "initial_ci_result": "Five jobs/every step success; final typed startup failure propagation patch requires its own exact-head CI."
+    "initial_ci_result": "Five jobs/every step success; final typed startup failure propagation patch requires its own exact-head CI.",
+    "code_commit": "d38fb68891f4a6ab24670dc9e846b672872bce4a",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45713357044",
+    "ci_result": "All five jobs/every step success on final implementation SHA. Decoded logs confirm source API/UI fixtures, startup fail-closed, typecheck/normal build/package rollback, actual checked widening/all10 IDs/two-connection Drizzle conflict and existing PostGIS/replay/isolation checks.",
+    "lease_released": true
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -124,7 +86,7 @@
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45672882380"
         },
         "source_policy_baseline": {
-          "status": "implemented_pending_exact_head_ci",
+          "status": "verified_pending_independent_review",
           "scope": "Actual legacy import characterization and mandatory declared-license minimum, schema/environment admission, count reporting and deterministic source-ID compatibility. Full preservation inventory and rights authorization remain open.",
           "evidence": "docs/atlas-command/runs/2026-11-25-afternoon-engineering-source-import-admission.md",
           "paths": [
@@ -137,7 +99,9 @@
             "client/src/pages/case-sourcer.tsx",
             "scripts/verify-source-import.mjs",
             "scripts/verify-source-import-postgres.mjs"
-          ]
+          ],
+          "code_commit": "d38fb68891f4a6ab24670dc9e846b672872bce4a",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45713357044"
         }
       }
     },
@@ -2285,6 +2249,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45672882380",
         "note": "Third bounded verified capability: synthetic draft-contract/API/UI preflight only, not full WORLD-01/BASE-01 acceptance, real source ingestion, clinical entailment or production. Same baseline split is not counted separately.",
         "recorded_lease_to_verified_seconds": 673
+      },
+      {
+        "id": "BASE-01.legacy_source_import_admission",
+        "verified_at": "2026-11-25T22:29:35Z",
+        "code_commit": "d38fb68891f4a6ab24670dc9e846b672872bce4a",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45713357044",
+        "recorded_lease_to_verified_seconds": 1295,
+        "note": "Fourth coherent bounded capability: mandatory declared-license/shape/environment guard, actual insert count/UI and deterministic-ID compatibility. Not verified legal rights, full parent acceptance or durable live ingestion. Migration/startup tests are not separate capability credits."
       }
     ]
   }
