@@ -20,38 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261125-noon",
-    "role": "single_application_code_writer",
-    "started_at": "2026-11-25T18:04:00Z",
-    "expires_at": "2026-11-25T20:04:00Z",
-    "base_sha": "82bc9b234bbfa647ae83ef69d97275444e2887a3",
-    "item": "WORLD-01",
-    "objective": {
-      "subtask_ids": [
-        "BASE-01.world_contract_baseline",
-        "WORLD-01.contract_preflight"
-      ],
-      "prerequisite_evidence": "Current envelope/verification/scope in shared/runtime.ts, shared/security.ts, command contracts and synthetic-only manifest inspected; baseline exact-head five jobs success. Technical split under BASE-01 covers world contract compatibility only; full BASE-01 acceptance and WORLD-01 dependency retained. No WORLD-02 storage/job activation.",
-      "behavior": "Versioned typed world object evidence/time/coverage/source contracts and deterministic synthetic preflight shared by future Place/rare-case paths. Reject forecast-as-observed, invalid time/unit/missingness and unsafe contextual inference. Read-only synthetic administrator fixture API and panel, no public import or clinical facts.",
-      "paths": [
-        "shared/world-evidence.ts",
-        "server/command/world-evidence-preview.ts",
-        "server/command/wave2-routes.ts",
-        "client/src/components/command/world-evidence-preview.tsx",
-        "client/src/components/command/governance-center.tsx",
-        "scripts/verify-world-evidence.mjs"
-      ],
-      "tests": [
-        "all world object shapes and negative source/evidence/time/unit/coverage fixtures",
-        "scope/environment/role/purpose denial before fixture generation",
-        "actual registered handler and SSR unavailable/empty behavior",
-        "typecheck/safety/build/exact-head DB CI"
-      ],
-      "rollback": "Remove additive preview route/panel/contracts; no persisted schema/data/index migration or live jobs.",
-      "done": "Deterministic nonclinical source-contract preflight works through actual registered callback and UI, incompatible records fail closed, unknowns preserved. Full WORLD-01 and broader BASE-01 release acceptance stay open."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -60,7 +29,7 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261125-noon",
     "report": "docs/atlas-command/runs/2026-11-25-noon-engineering-world-evidence-preflight.md",
-    "status": "implemented_pending_exact_head_ci",
+    "status": "verified_slice_pending_review",
     "starting_head": "82bc9b234bbfa647ae83ef69d97275444e2887a3",
     "lease_commit": "c353f8e0be14b0f338ced0a6d78dadd9fcca29dc",
     "changed_ids": [
@@ -75,7 +44,11 @@
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
-    "next_action": "BASE-01 preservation/source-policy/model-call baseline subtask, preserving full acceptance; finish WORLD-01 reference/action/time acceptance and take TRUST-07/08 prerequisites through explicit tested splits before WORLD-02 storage. TRUST-02 model/tokenizer admission remains owner/provider-evaluation gated."
+    "next_action": "BASE-01 preservation/source-policy/model-call baseline subtask, preserving full acceptance; finish WORLD-01 reference/action/time acceptance and take TRUST-07/08 prerequisites through explicit tested splits before WORLD-02 storage. TRUST-02 model/tokenizer admission remains owner/provider-evaluation gated.",
+    "code_commit": "6cf698a33316a0b20bcefeca9b4628bbc5d35842",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45672882380",
+    "ci_result": "All five jobs/every reported step success at exact implementation SHA. New world contract/domain guard/callback/SSR suite plus full typecheck/build/package rollback and existing DB/replay/isolation pass. No full HTTP/browser/live feed/clinical claim.",
+    "lease_released": true
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -101,9 +74,11 @@
       "next_action": "Continue item-by-item acceptance reconciliation; do not treat merged source as production validation.",
       "components": {
         "world_contract_baseline": {
-          "status": "implemented_pending_exact_head_ci",
+          "status": "verified_pending_independent_review",
           "scope": "Technical prerequisite only: inspected/tested existing runtime environment, tenant/request context, verification vocabulary, source/manifest guard and preservation surfaces relevant to world contracts. Does not accept every gap-ledger ID, runtime/browser or production gates.",
-          "evidence": "docs/atlas-command/runs/2026-11-25-noon-engineering-world-evidence-preflight.md"
+          "evidence": "docs/atlas-command/runs/2026-11-25-noon-engineering-world-evidence-preflight.md",
+          "code_commit": "6cf698a33316a0b20bcefeca9b4628bbc5d35842",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45672882380"
         }
       }
     },
@@ -546,9 +521,11 @@
       "next_action": "Complete contract/reference/action acceptance under original WORLD-01, then WORLD-02 only after full required prerequisites. Advance precise BASE-01/03 policy/model subtask splits without erasing original dependencies; admit real-source manifests/jobs under INGEST. Keep preview synthetic and no-write.",
       "components": {
         "contract_preflight": {
-          "status": "implemented_pending_exact_head_ci",
+          "status": "verified_pending_independent_review",
           "prerequisite_split": "BASE-01.world_contract_baseline",
-          "scope": "Ten scoped draft object contracts and deterministic context-fit preflight with synthetic-only admin API/UI. No persistence, reference resolution, source admission or clinical validation. Full BASE-01 dependency/acceptance retained."
+          "scope": "Ten scoped draft object contracts and deterministic context-fit preflight with synthetic-only admin API/UI. No persistence, reference resolution, source admission or clinical validation. Full BASE-01 dependency/acceptance retained.",
+          "code_commit": "6cf698a33316a0b20bcefeca9b4628bbc5d35842",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45672882380"
         }
       }
     },
@@ -2235,6 +2212,14 @@
         "code_commit": "40882333e025fb3beb1a38c80a5cb48acc7c34dc",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45632170639",
         "note": "Bounded transport/corpus rejection and fallback capability, not full token-aware chunking, model admission or full task acceptance. Second of five meaningful capabilities for reassessment."
+      },
+      {
+        "id": "WORLD-01.contract_preflight",
+        "verified_at": "2026-11-25T18:15:13Z",
+        "code_commit": "6cf698a33316a0b20bcefeca9b4628bbc5d35842",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45672882380",
+        "note": "Third bounded verified capability: synthetic draft-contract/API/UI preflight only, not full WORLD-01/BASE-01 acceptance, real source ingestion, clinical entailment or production. Same baseline split is not counted separately.",
+        "recorded_lease_to_verified_seconds": 673
       }
     ]
   }

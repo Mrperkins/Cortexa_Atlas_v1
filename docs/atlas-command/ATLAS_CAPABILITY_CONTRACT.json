@@ -41,493 +41,60 @@
     "client/src/components/command/world-evidence-preview.tsx"
   ],
   "capabilities": [
-    {
-      "id": "archive",
-      "description": "Case archive, search, pagination and detail",
-      "requiredSourceTokens": [
-        "/api/cases",
-        "getCasesPaginated"
-      ]
-    },
-    {
-      "id": "case-submission",
-      "description": "Case creation and retrieval",
-      "requiredSourceTokens": [
-        "caseSubmissionSchema",
-        "/api/cases"
-      ]
-    },
-    {
-      "id": "ddx-generate",
-      "description": "Differential diagnosis generation",
-      "requiredSourceTokens": [
-        "/api/ddx/generate",
-        "differentialRequestSchema"
-      ]
-    },
-    {
-      "id": "ddx-refine",
-      "description": "Differential refinement with new findings",
-      "requiredSourceTokens": [
-        "/api/ddx/refine"
-      ]
-    },
-    {
-      "id": "ddx-stream",
-      "description": "Streaming differential generation",
-      "requiredSourceTokens": [
-        "/api/ddx/stream"
-      ]
-    },
-    {
-      "id": "specialist-panel",
-      "description": "Independent specialist panel review",
-      "requiredSourceTokens": [
-        "/api/ddx/panel-review"
-      ]
-    },
-    {
-      "id": "similar-cases",
-      "description": "Vector and text based similar-case retrieval",
-      "requiredSourceTokens": [
-        "/similar",
-        "similarity_index"
-      ]
-    },
-    {
-      "id": "literature",
-      "description": "Literature search, extraction and governed import",
-      "requiredSourceTokens": [
-        "/api/sourcer",
-        "searchPubMed",
-        "metadata_only"
-      ]
-    },
-    {
-      "id": "ontology",
-      "description": "Case ontology enrichment and statistics",
-      "requiredSourceTokens": [
-        "ontology",
-        "CaseOntology"
-      ]
-    },
-    {
-      "id": "consult",
-      "description": "Clinical consult messaging",
-      "requiredSourceTokens": [
-        "/api/consult/message",
-        "consultMessageSchema"
-      ]
-    },
-    {
-      "id": "outcomes",
-      "description": "Outcome confirmation and feedback loop",
-      "requiredSourceTokens": [
-        "/api/outcomes",
-        "outcomeSubmissionSchema"
-      ]
-    },
-    {
-      "id": "alerts",
-      "description": "Alerts, confirmation and notifications",
-      "requiredSourceTokens": [
-        "/api/alerts",
-        "confirmed"
-      ]
-    },
-    {
-      "id": "profiles",
-      "description": "Clinician profiles and legacy reputation",
-      "requiredSourceTokens": [
-        "specialists",
-        "profileUpdateSchema"
-      ]
-    },
-    {
-      "id": "signals-map",
-      "description": "Truth-safe signals and map compatibility",
-      "requiredSourceTokens": [
-        "/api/signals",
-        "/api/outbreaks",
-        "/api/cases/map"
-      ]
-    },
-    {
-      "id": "copilot-trajectory",
-      "description": "Point-of-care trajectory federation and outcome backfill",
-      "requiredSourceTokens": [
-        "/api/federate/push",
-        "/api/federate/export",
-        "session_ref"
-      ]
-    },
-    {
-      "id": "denial-prevention",
-      "description": "Denial review, payer configuration, analytics and packaging",
-      "requiredSourceTokens": [
-        "/api/denial/review",
-        "/api/denial/payers",
-        "/api/denial/summary",
-        "/api/denial/package"
-      ]
-    },
-    {
-      "id": "realtime",
-      "description": "Tenant-scoped multi-instance SSE delivery",
-      "requiredSourceTokens": [
-        "registerSseClient",
-        "broadcastEvent"
-      ]
-    },
-    {
-      "id": "runtime-boundary",
-      "description": "Server-authoritative data-environment and synthetic-data boundary",
-      "requiredSourceTokens": [
-        "getRuntimeInfo",
-        "dataEnvironment"
-      ]
-    },
-    {
-      "id": "authorization",
-      "description": "Authenticated permission, purpose and resource policy boundary",
-      "requiredSourceTokens": [
-        "atlasSecurityContext",
-        "requireAtlasPermission"
-      ]
-    },
-    {
-      "id": "uploads",
-      "description": "Quarantine, review and derivative-only publication",
-      "requiredSourceTokens": [
-        "quarantineUpload",
-        "publishArtifact",
-        "reviewArtifact"
-      ]
-    },
-    {
-      "id": "events",
-      "description": "Immutable event, outbox and projector checkpoint foundation",
-      "requiredSourceTokens": [
-        "domain_events",
-        "event_outbox",
-        "projector_checkpoints"
-      ]
-    },
-    {
-      "id": "clinical-concept-registry",
-      "description": "Versioned disease and phenotype hierarchy with ambiguity-preserving resolution",
-      "requiredSourceTokens": [
-        "ATLAS_CONCEPT_REGISTRY_VERSION",
-        "preferredName: \"Heart failure\"",
-        "water pouring diarrhea"
-      ]
-    },
-    {
-      "id": "disease-signal-explorer",
-      "description": "Strict normalized Explorer validation, preview and aggregate query boundary",
-      "requiredSourceTokens": [
-        "/api/v1/explorer/validate",
-        "/api/v1/explorer/preview",
-        "/api/v1/explorer/query"
-      ]
-    },
-    {
-      "id": "canonical-clinical-core",
-      "description": "Synthetic-only Patient, Encounter, Observation, DiagnosisAssertion, Case and Signal commands",
-      "requiredSourceTokens": [
-        "/api/v1/command/patients",
-        "/api/v1/command/encounters",
-        "/api/v1/command/observations",
-        "/api/v1/command/diagnosis-assertions",
-        "/api/v1/command/cases",
-        "/api/v1/command/signals"
-      ]
-    },
-    {
-      "id": "investigation-action-workflow",
-      "description": "Event-projected Investigation and Action creation, transition and read paths",
-      "requiredSourceTokens": [
-        "/api/v1/command/investigations",
-        "/api/v1/command/actions",
-        "atlas.command.investigation.transitioned.v1",
-        "atlas.command.action.transitioned.v1"
-      ]
-    },
-    {
-      "id": "saved-views-subscriptions",
-      "description": "Governed saved Explorer views and subscriptions",
-      "requiredSourceTokens": [
-        "/api/v1/saved-views",
-        "/api/v1/subscriptions"
-      ]
-    },
-    {
-      "id": "canonical-projector",
-      "description": "Versioned transactionally checkpointed clinical-core projector",
-      "requiredSourceTokens": [
-        "atlas-command-clinical-core-v2",
-        "last_event_position",
-        "projection_version"
-      ]
-    },
-    {
-      "id": "checked-postgis-migration",
-      "description": "Checksummed packaged Wave 2 migration with PostGIS and forced tenant/environment isolation",
-      "requiredSourceTokens": [
-        "0004_atlas_command_continuous_workflow.sql",
-        "CREATE EXTENSION IF NOT EXISTS postgis",
-        "FORCE ROW LEVEL SECURITY"
-      ]
-    },
-    {
-      "id": "connector-inbox",
-      "description": "Truthful synthetic connector manifests, health, immutable inbox, deduplication and conflict quarantine",
-      "requiredSourceTokens": [
-        "connector_inbox",
-        "classifyInboxCollision",
-        "syntheticTestAdapter",
-        "liveSourceConnected: false"
-      ]
-    },
-    {
-      "id": "synthetic-multifacility-ingest",
-      "description": "Deterministic 42-encounter, five-facility, three-source validation workflow",
-      "requiredSourceTokens": [
-        "atlas-synthetic-gi-multifacility-v1",
-        "encounters: 42",
-        "independentSources: 3"
-      ]
-    },
-    {
-      "id": "baseline-signal-detection",
-      "description": "Versioned baseline deviation with observed/expected/source/facility evidence and unknown severity",
-      "requiredSourceTokens": [
-        "atlas-seasonal-standardized-deviation",
-        "severityIndicators",
-        "Etiology unconfirmed"
-      ]
-    },
-    {
-      "id": "privacy-aggregate-map",
-      "description": "PostGIS facility aggregates with small-cell suppression and no patient locations",
-      "requiredSourceTokens": [
-        "enforceAggregatePrivacy",
-        "patientLocationsReturned: false",
-        "PATIENT DOTS DISABLED"
-      ]
-    },
-    {
-      "id": "projection-rebuild-swap",
-      "description": "Deterministic parallel replay, live parity report and guarded atomic generation alias swap",
-      "requiredSourceTokens": [
-        "projection_generation_rows",
-        "parallel_rebuild_matches_live_projection_counts",
-        "atomicAliasSwap: true"
-      ]
-    },
-    {
-      "id": "structured-investigation-collaboration",
-      "description": "Hypotheses, evidence, structured contributions, controlled reveal, decisions and audited workspace",
-      "requiredSourceTokens": [
-        "investigationContributionSchema",
-        "hidden_until_reveal",
-        "investigation_decisions"
-      ]
-    },
-    {
-      "id": "outcome-cold-case-loop",
-      "description": "Human-confirmed outcomes trigger normalized-link cold-case review without writing diagnoses",
-      "requiredSourceTokens": [
-        "outcome_confirmer_must_match_authenticated_actor",
-        "atlas.command.cold_case_reanalysis.triggered.v1",
-        "No diagnosis is inferred or written"
-      ]
-    },
-    {
-      "id": "explainable-expertise",
-      "description": "Verified outcome evidence drives transparent clinician matching and excludes conflicts/unavailability",
-      "requiredSourceTokens": [
-        "EXPERTISE_WEIGHTS",
-        "outcome_confirmed_case",
-        "rankingPolicy"
-      ]
-    },
-    {
-      "id": "subscription-delivery",
-      "description": "Deduplicated in-app synthetic subscription notifications explain why they were received",
-      "requiredSourceTokens": [
-        "notification_deliveries",
-        "deduplicationKey",
-        "In-app synthetic delivery only"
-      ]
-    },
-    {
-      "id": "command-shell",
-      "description": "Desktop-first responsive Command shell, shared Explorer, queue, privacy map and intelligence panel",
-      "requiredSourceTokens": [
-        "Healthcare intelligence command",
-        "DiseaseExplorer",
-        "AggregateMap",
-        "Command queue"
-      ]
-    },
-    {
-      "id": "authorized-signal-membership",
-      "description": "Synthetic affected-patient review applies patient/facility scope and remains production-disabled",
-      "requiredSourceTokens": [
-        "/api/v1/command/signals/:id/memberships",
-        "synthetic_signal_membership_forbidden_in_production_like_environment",
-        "AUTHORIZED SIGNAL MEMBERSHIP"
-      ]
-    },
-    {
-      "id": "continuous-investigation-ui",
-      "description": "Investigation workspace exposes evidence, independent contributions, controlled reveal, clinician reasons, actions, synthesis and reviewed outcomes",
-      "requiredSourceTokens": [
-        "Hypothesis evidence board",
-        "INDEPENDENT JUDGMENT · CONTROLLED REVEAL",
-        "Assign structured review",
-        "Record reviewed outcome"
-      ]
-    },
-    {
-      "id": "postgis-integration-assurance",
-      "description": "CI executes the idempotent migration against PostGIS and proves GiST spatial indexes plus forced-RLS cross-tenant denial",
-      "requiredSourceTokens": [
-        "ATLAS_POSTGIS_TEST_DATABASE",
-        "idx_locations_point",
-        "crossTenantDenied",
-        "wave2-postgis"
-      ]
-    },
-    {
-      "id": "command-event-timeline",
-      "description": "Command exposes a metadata-only tenant/environment-scoped canonical event timeline without clinical payloads",
-      "requiredSourceTokens": [
-        "commandEventTimeline",
-        "CANONICAL EVENT STREAM",
-        "METADATA ONLY"
-      ]
-    },
-    {
-      "id": "personalized-baseline",
-      "description": "Versioned verified-sample personalized median/MAD baselines preserve explicit unavailable state and deterministic provenance",
-      "requiredSourceTokens": [
-        "computePersonalizedBaseline",
-        "median_mad",
-        "Baseline unavailable"
-      ]
-    },
-    {
-      "id": "longitudinal-change-evidence",
-      "description": "Explainable abrupt, drift, variability, repeat and failure-to-baseline evidence remains review-only",
-      "requiredSourceTokens": [
-        "detectPatientChanges",
-        "failure_to_return_to_baseline",
-        "Review signal only"
-      ]
-    },
-    {
-      "id": "disease-monitoring-modules",
-      "description": "Heart failure, stroke, multiple sclerosis and dementia review definitions are production-ineligible pending clinical governance",
-      "requiredSourceTokens": [
-        "Heart failure longitudinal review",
-        "Stroke and cerebrovascular longitudinal review",
-        "Multiple sclerosis and demyelinating longitudinal review",
-        "Dementia and cognitive longitudinal review"
-      ]
-    },
-    {
-      "id": "patient-review-workflow",
-      "description": "Patient review signals expose baseline evidence, contradictions, limitations and guarded reasoned human dispositions",
-      "requiredSourceTokens": [
-        "/api/v1/command/wave3/patient-review-signals",
-        "patientReviewSignalTransitionAllowed",
-        "Change from personal baseline"
-      ]
-    },
-    {
-      "id": "enterprise-capacity-transfer",
-      "description": "Synthetic facility capacity and transfer events project into a truthful Operations view",
-      "requiredSourceTokens": [
-        "facility_capacity_snapshots",
-        "transfer_episodes",
-        "Facility and transfer intelligence"
-      ]
-    },
-    {
-      "id": "connector-recovery-sandboxes",
-      "description": "SMART FHIR, HL7 v2, NEMSIS, laboratory and remote-monitoring sandboxes plus bounded recovery never claim live transport",
-      "requiredSourceTokens": [
-        "SYNTHETIC_CONNECTOR_SANDBOXES",
-        "connectorRetryDelaySeconds",
-        "No remote system was contacted"
-      ]
-    },
-    {
-      "id": "federated-aggregate-privacy",
-      "description": "Local federation previews suppress small cells and insufficiently independent organizations without invoking transport",
-      "requiredSourceTokens": [
-        "enforceFederatedAggregatePrivacy",
-        "insufficient_organizations",
-        "transportInvoked: false"
-      ]
-    },
-    {
-      "id": "governed-research-cohort",
-      "description": "Reproducible expiring cohort requests remain privacy-review-required and export-ineligible",
-      "requiredSourceTokens": [
-        "research_cohort_requests",
-        "privacy_review_required",
-        "exportEligible: false"
-      ]
-    },
-    {
-      "id": "approved-action-sandbox",
-      "description": "Preview, approval, commit, confirmation and reconciliation are proven through a synthetic no-network adapter",
-      "requiredSourceTokens": [
-        "externalActionTransitionAllowed",
-        "synthetic_no_network",
-        "externalDelivery: false"
-      ]
-    },
-    {
-      "id": "model-governance-foundation",
-      "description": "Model/workflow versions, evaluation stages and outcome-confirmed label gates prohibit synthetic production activation",
-      "requiredSourceTokens": [
-        "outcome_confirmed_labels_only",
-        "offline_evaluation",
-        "productionEligible: false"
-      ]
-    },
-    {
-      "id": "role-patient-boundary",
-      "description": "Role-derived shell navigation guards deep links and the patient projection excludes unreviewed speculative signals",
-      "requiredSourceTokens": [
-        "roleNavigation",
-        "Role boundary enforced",
-        "reviewSignals: []"
-      ]
-    },
-    {
-      "id": "wave3-postgres-assurance",
-      "description": "CI proves the Wave 3 migration is idempotent, forced-RLS, cross-tenant isolated and production-gated",
-      "requiredSourceTokens": [
-        "atlas_wave3_rls_test",
-        "productionSyntheticDenied",
-        "wave3-postgres"
-      ]
-    },
-    {
-      "id": "world-evidence-preflight",
-      "description": "Synthetic-only read-only world evidence structural/context preflight; distinct from live source ingestion, clinical entailment and persistence",
-      "requiredSourceTokens": [
-        "/api/v1/command/world-evidence-preview",
-        "worldRecordSchema",
-        "assessWorldEvidence",
-        "WorldEvidencePreviewPanel",
-        "linked_evidence_not_resolved"
-      ]
-    }
+    {"id":"archive","description":"Case archive, search, pagination and detail","requiredSourceTokens":["/api/cases","getCasesPaginated"]},
+    {"id":"case-submission","description":"Case creation and retrieval","requiredSourceTokens":["caseSubmissionSchema","/api/cases"]},
+    {"id":"ddx-generate","description":"Differential diagnosis generation","requiredSourceTokens":["/api/ddx/generate","differentialRequestSchema"]},
+    {"id":"ddx-refine","description":"Differential refinement with new findings","requiredSourceTokens":["/api/ddx/refine"]},
+    {"id":"ddx-stream","description":"Streaming differential generation","requiredSourceTokens":["/api/ddx/stream"]},
+    {"id":"specialist-panel","description":"Independent specialist panel review","requiredSourceTokens":["/api/ddx/panel-review"]},
+    {"id":"similar-cases","description":"Vector and text based similar-case retrieval","requiredSourceTokens":["/similar","similarity_index"]},
+    {"id":"literature","description":"Literature search, extraction and governed import","requiredSourceTokens":["/api/sourcer","searchPubMed","metadata_only"]},
+    {"id":"ontology","description":"Case ontology enrichment and statistics","requiredSourceTokens":["ontology","CaseOntology"]},
+    {"id":"consult","description":"Clinical consult messaging","requiredSourceTokens":["/api/consult/message","consultMessageSchema"]},
+    {"id":"outcomes","description":"Outcome confirmation and feedback loop","requiredSourceTokens":["/api/outcomes","outcomeSubmissionSchema"]},
+    {"id":"alerts","description":"Alerts, confirmation and notifications","requiredSourceTokens":["/api/alerts","confirmed"]},
+    {"id":"profiles","description":"Clinician profiles and legacy reputation","requiredSourceTokens":["specialists","profileUpdateSchema"]},
+    {"id":"signals-map","description":"Truth-safe signals and map compatibility","requiredSourceTokens":["/api/signals","/api/outbreaks","/api/cases/map"]},
+    {"id":"copilot-trajectory","description":"Point-of-care trajectory federation and outcome backfill","requiredSourceTokens":["/api/federate/push","/api/federate/export","session_ref"]},
+    {"id":"denial-prevention","description":"Denial review, payer configuration, analytics and packaging","requiredSourceTokens":["/api/denial/review","/api/denial/payers","/api/denial/summary","/api/denial/package"]},
+    {"id":"realtime","description":"Tenant-scoped multi-instance SSE delivery","requiredSourceTokens":["registerSseClient","broadcastEvent"]},
+    {"id":"runtime-boundary","description":"Server-authoritative data-environment and synthetic-data boundary","requiredSourceTokens":["getRuntimeInfo","dataEnvironment"]},
+    {"id":"authorization","description":"Authenticated permission, purpose and resource policy boundary","requiredSourceTokens":["atlasSecurityContext","requireAtlasPermission"]},
+    {"id":"uploads","description":"Quarantine, review and derivative-only publication","requiredSourceTokens":["quarantineUpload","publishArtifact","reviewArtifact"]},
+    {"id":"events","description":"Immutable event, outbox and projector checkpoint foundation","requiredSourceTokens":["domain_events","event_outbox","projector_checkpoints"]},
+    {"id":"clinical-concept-registry","description":"Versioned disease and phenotype hierarchy with ambiguity-preserving resolution","requiredSourceTokens":["ATLAS_CONCEPT_REGISTRY_VERSION","preferredName: \"Heart failure\"","water pouring diarrhea"]},
+    {"id":"disease-signal-explorer","description":"Strict normalized Explorer validation, preview and aggregate query boundary","requiredSourceTokens":["/api/v1/explorer/validate","/api/v1/explorer/preview","/api/v1/explorer/query"]},
+    {"id":"canonical-clinical-core","description":"Synthetic-only Patient, Encounter, Observation, DiagnosisAssertion, Case and Signal commands","requiredSourceTokens":["/api/v1/command/patients","/api/v1/command/encounters","/api/v1/command/observations","/api/v1/command/diagnosis-assertions","/api/v1/command/cases","/api/v1/command/signals"]},
+    {"id":"investigation-action-workflow","description":"Event-projected Investigation and Action creation, transition and read paths","requiredSourceTokens":["/api/v1/command/investigations","/api/v1/command/actions","atlas.command.investigation.transitioned.v1","atlas.command.action.transitioned.v1"]},
+    {"id":"saved-views-subscriptions","description":"Governed saved Explorer views and subscriptions","requiredSourceTokens":["/api/v1/saved-views","/api/v1/subscriptions"]},
+    {"id":"canonical-projector","description":"Versioned transactionally checkpointed clinical-core projector","requiredSourceTokens":["atlas-command-clinical-core-v2","last_event_position","projection_version"]},
+    {"id":"checked-postgis-migration","description":"Checksummed packaged Wave 2 migration with PostGIS and forced tenant/environment isolation","requiredSourceTokens":["0004_atlas_command_continuous_workflow.sql","CREATE EXTENSION IF NOT EXISTS postgis","FORCE ROW LEVEL SECURITY"]},
+    {"id":"connector-inbox","description":"Truthful synthetic connector manifests, health, immutable inbox, deduplication and conflict quarantine","requiredSourceTokens":["connector_inbox","classifyInboxCollision","syntheticTestAdapter","liveSourceConnected: false"]},
+    {"id":"synthetic-multifacility-ingest","description":"Deterministic 42-encounter, five-facility, three-source validation workflow","requiredSourceTokens":["atlas-synthetic-gi-multifacility-v1","encounters: 42","independentSources: 3"]},
+    {"id":"baseline-signal-detection","description":"Versioned baseline deviation with observed/expected/source/facility evidence and unknown severity","requiredSourceTokens":["atlas-seasonal-standardized-deviation","severityIndicators","Etiology unconfirmed"]},
+    {"id":"privacy-aggregate-map","description":"PostGIS facility aggregates with small-cell suppression and no patient locations","requiredSourceTokens":["enforceAggregatePrivacy","patientLocationsReturned: false","PATIENT DOTS DISABLED"]},
+    {"id":"projection-rebuild-swap","description":"Deterministic parallel replay, live parity report and guarded atomic generation alias swap","requiredSourceTokens":["projection_generation_rows","parallel_rebuild_matches_live_projection_counts","atomicAliasSwap: true"]},
+    {"id":"structured-investigation-collaboration","description":"Hypotheses, evidence, structured contributions, controlled reveal, decisions and audited workspace","requiredSourceTokens":["investigationContributionSchema","hidden_until_reveal","investigation_decisions"]},
+    {"id":"outcome-cold-case-loop","description":"Human-confirmed outcomes trigger normalized-link cold-case review without writing diagnoses","requiredSourceTokens":["outcome_confirmer_must_match_authenticated_actor","atlas.command.cold_case_reanalysis.triggered.v1","No diagnosis is inferred or written"]},
+    {"id":"explainable-expertise","description":"Verified outcome evidence drives transparent clinician matching and excludes conflicts/unavailability","requiredSourceTokens":["EXPERTISE_WEIGHTS","outcome_confirmed_case","rankingPolicy"]},
+    {"id":"subscription-delivery","description":"Deduplicated in-app synthetic subscription notifications explain why they were received","requiredSourceTokens":["notification_deliveries","deduplicationKey","In-app synthetic delivery only"]},
+    {"id":"command-shell","description":"Desktop-first responsive Command shell, shared Explorer, queue, privacy map and intelligence panel","requiredSourceTokens":["Healthcare intelligence command","DiseaseExplorer","AggregateMap","Command queue"]},
+    {"id":"authorized-signal-membership","description":"Synthetic affected-patient review applies patient/facility scope and remains production-disabled","requiredSourceTokens":["/api/v1/command/signals/:id/memberships","synthetic_signal_membership_forbidden_in_production_like_environment","AUTHORIZED SIGNAL MEMBERSHIP"]},
+    {"id":"continuous-investigation-ui","description":"Investigation workspace exposes evidence, independent contributions, controlled reveal, clinician reasons, actions, synthesis and reviewed outcomes","requiredSourceTokens":["Hypothesis evidence board","INDEPENDENT JUDGMENT · CONTROLLED REVEAL","Assign structured review","Record reviewed outcome"]},
+    {"id":"postgis-integration-assurance","description":"CI executes the idempotent migration against PostGIS and proves GiST spatial indexes plus forced-RLS cross-tenant denial","requiredSourceTokens":["ATLAS_POSTGIS_TEST_DATABASE","idx_locations_point","crossTenantDenied","wave2-postgis"]},
+    {"id":"command-event-timeline","description":"Command exposes a metadata-only tenant/environment-scoped canonical event timeline without clinical payloads","requiredSourceTokens":["commandEventTimeline","CANONICAL EVENT STREAM","METADATA ONLY"]},
+    {"id":"personalized-baseline","description":"Versioned verified-sample personalized median/MAD baselines preserve explicit unavailable state and deterministic provenance","requiredSourceTokens":["computePersonalizedBaseline","median_mad","Baseline unavailable"]},
+    {"id":"longitudinal-change-evidence","description":"Explainable abrupt, drift, variability, repeat and failure-to-baseline evidence remains review-only","requiredSourceTokens":["detectPatientChanges","failure_to_return_to_baseline","Review signal only"]},
+    {"id":"disease-monitoring-modules","description":"Heart failure, stroke, multiple sclerosis and dementia review definitions are production-ineligible pending clinical governance","requiredSourceTokens":["Heart failure longitudinal review","Stroke and cerebrovascular longitudinal review","Multiple sclerosis and demyelinating longitudinal review","Dementia and cognitive longitudinal review"]},
+    {"id":"patient-review-workflow","description":"Patient review signals expose baseline evidence, contradictions, limitations and guarded reasoned human dispositions","requiredSourceTokens":["/api/v1/command/wave3/patient-review-signals","patientReviewSignalTransitionAllowed","Change from personal baseline"]},
+    {"id":"enterprise-capacity-transfer","description":"Synthetic facility capacity and transfer events project into a truthful Operations view","requiredSourceTokens":["facility_capacity_snapshots","transfer_episodes","Facility and transfer intelligence"]},
+    {"id":"connector-recovery-sandboxes","description":"SMART FHIR, HL7 v2, NEMSIS, laboratory and remote-monitoring sandboxes plus bounded recovery never claim live transport","requiredSourceTokens":["SYNTHETIC_CONNECTOR_SANDBOXES","connectorRetryDelaySeconds","No remote system was contacted"]},
+    {"id":"federated-aggregate-privacy","description":"Local federation previews suppress small cells and insufficiently independent organizations without invoking transport","requiredSourceTokens":["enforceFederatedAggregatePrivacy","insufficient_organizations","transportInvoked: false"]},
+    {"id":"governed-research-cohort","description":"Reproducible expiring cohort requests remain privacy-review-required and export-ineligible","requiredSourceTokens":["research_cohort_requests","privacy_review_required","exportEligible: false"]},
+    {"id":"approved-action-sandbox","description":"Preview, approval, commit, confirmation and reconciliation are proven through a synthetic no-network adapter","requiredSourceTokens":["externalActionTransitionAllowed","synthetic_no_network","externalDelivery: false"]},
+    {"id":"model-governance-foundation","description":"Model/workflow versions, evaluation stages and outcome-confirmed label gates prohibit synthetic production activation","requiredSourceTokens":["outcome_confirmed_labels_only","offline_evaluation","productionEligible: false"]},
+    {"id":"role-patient-boundary","description":"Role-derived shell navigation guards deep links and the patient projection excludes unreviewed speculative signals","requiredSourceTokens":["roleNavigation","Role boundary enforced","reviewSignals: []"]},
+    {"id":"wave3-postgres-assurance","description":"CI proves the Wave 3 migration is idempotent, forced-RLS, cross-tenant isolated and production-gated","requiredSourceTokens":["atlas_wave3_rls_test","productionSyntheticDenied","wave3-postgres"]},
+    {"id":"world-evidence-preflight","description":"Synthetic-only read-only world evidence structural/context preflight; distinct from live source ingestion, clinical entailment and persistence","requiredSourceTokens":["/api/v1/command/world-evidence-preview","worldRecordSchema","assessWorldEvidence","WorldEvidencePreviewPanel","linked_evidence_not_resolved"]}
   ]
 }
