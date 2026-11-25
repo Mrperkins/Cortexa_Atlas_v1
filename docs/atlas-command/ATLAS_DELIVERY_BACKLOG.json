@@ -46,7 +46,19 @@
         "typecheck/safety/build/exact-head DB CI"
       ],
       "rollback": "Code-only guard/report change, no persisted migration/backfill/new licenses/index or live worker; rollback must disable manual import rather than reopen bypass.",
-      "done": "Actual import route cannot bypass minimum declared-license guard by setting/unsetting legacy flag; rejected rows cause no lookup/write/derived work, UI never reports zero/partial/malformed as full success. Does not claim verified rights, transactional jobs or complete source policy."
+      "done": "Actual import route cannot bypass minimum declared-license guard by setting/unsetting legacy flag; rejected rows cause no lookup/write/derived work, UI never reports zero/partial/malformed as full success. Does not claim verified rights, transactional jobs or complete source policy.",
+      "additional_scope": {
+        "reason": "Four existing normalized demo IDs are21–26 chars, but cases.id and three legacy index key columns are varchar20. Preserve deterministic IDs rather than truncate/change them or reject valid fixtures.",
+        "paths": [
+          "migrations/0008_legacy_case_id_capacity.sql",
+          "server/db/case-id-capacity.ts",
+          "server/db.ts",
+          "shared/schema.ts",
+          "scripts/verify-source-import-postgres.mjs"
+        ],
+        "behavior": "Additive checked widening to160 or preserve text/already wider types; no ID rewrite. Transaction failure preserves prior schema/data; application rollback leaves wider columns intact. Disposable exact-head DB fixture verifies all10 original IDs and repeat migration.",
+        "activation": "No production migration execution/deployment; existing startup code exercised only in disposable CI."
+      }
     }
   },
   "automation_ids": {
