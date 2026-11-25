@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { embedBatch, EMBED_MODEL } from "./embedding-client";
 export { embedText } from "./embedding-client";
 
-const BATCH_SIZE = 96; // Voyage AI allows up to 128 per batch; use 96 for safety
+const BATCH_SIZE = 96; // Application grouping only; provider limits remain authoritative.
 
 let embeddingProgress = 0;
 let embeddingTotal = 0;
@@ -53,7 +53,7 @@ export async function computeCaseEmbeddings(): Promise<void> {
 
     for (let i = 0; i < toProcess.length; i += BATCH_SIZE) {
       const batch = toProcess.slice(i, i + BATCH_SIZE);
-      const texts = batch.map(row => (row.doc_text || "").slice(0, 32000));
+      const texts = batch.map(row => row.doc_text || "");
 
       try {
         const vectors = await embedBatch(texts, "document");

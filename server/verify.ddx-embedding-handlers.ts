@@ -27,7 +27,7 @@ function handler(path: string, services: Record<string, unknown>) {
   return new Function(...Object.keys(services), `return ${js}`)(...Object.values(services));
 }
 
-async function exercise(path: string, mode?: string, vectorEnabled = true, failure?: "embedding" | "vector" | "text" | "both" | "empty", action = "Synthetic unrelated action") {
+async function exercise(path: string, mode?: string, vectorEnabled = true, failure?: "embedding" | "vector" | "text" | "both" | "empty" | "provider_rejected", action = "Synthetic unrelated action", presentation = "Synthetic clinical presentation for offline handler verification") {
   const provider: any[] = [], vectorQueries: string[] = [], prompts: string[] = [];
   let textQueries = 0;
   const cases = [0, 1, 2].map(i => ({
@@ -44,6 +44,7 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
       apiKey: "synthetic-test-key-not-a-real-credential",
       fetch: (async (_url, init) => {
         provider.push(JSON.parse(String(init?.body)));
+        if (failure === "provider_rejected") return new Response("Synthetic sensitive over-limit input", { status: 400 });
         return new Response(JSON.stringify({ data: [{ index: 0, embedding: [0.25, 0.75] }] }));
       }) as typeof globalThis.fetch,
     }); },
@@ -68,7 +69,6 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
     write(chunk: string) { this.chunks.push(chunk); },
     end() { this.ended = true; },
   };
-  const presentation = "Synthetic clinical presentation for offline handler verification";
   await run({ body: { presentation, mode, trajectory: mode === "trajectory" ? [{ tOffsetMin: 5, tool: "Synthetic tool", action }] : [] } }, res);
   assert.equal(res.statusCode, 200);
   if (failure) {
@@ -77,6 +77,8 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
   } else if (vectorEnabled) {
     assert.equal(provider.length, 1, `${path} must reach embedding transport exactly once`);
     assert.equal(provider[0].input_type, "query", `${path} must encode the question as a query`);
+    assert.equal(provider[0].truncation, false);
+    assert.ok(provider[0].input[0].includes(presentation), "The complete presentation reaches embedding transport");
     assert.equal(vectorQueries[0], "[0.25,0.75]");
     assert.equal(textQueries, 0);
     assert.equal(provider[0].input[0].includes(`T+5m [Synthetic tool] ${action}`), mode === "trajectory");
@@ -89,7 +91,13 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
   else assert.match(prompts[0], /SYN-TEST-0/, "Grounding evidence must reach the downstream model request");
   const status = path.endsWith("stream") ? JSON.parse(res.chunks[0].slice(6)).grounding : res.payload.grounding;
   assert.equal(status.status, failure === "both" ? "unavailable" : failure === "empty" ? "no_matches" : failure || !vectorEnabled ? "degraded" : "available");
-  if (failure === "embedding" || failure === "vector") { assert.equal(status.vector, "failed"); assert.equal(status.text, "succeeded"); assert.equal(status.caseCount, 3, "Fallback matches must be deduplicated"); }
+  if (failure === "embedding" || failure === "vector" || failure === "provider_rejected") { assert.equal(status.vector, "failed"); assert.equal(status.text, "succeeded"); assert.equal(status.caseCount, 3, "Fallback matches must be deduplicated"); }
+  if (failure === "provider_rejected") {
+    assert.equal(vectorQueries.length, 0);
+    assert.equal(provider[0].input[0], presentation);
+    assert.equal(provider[0].truncation, false);
+    assert.ok(prompts[0].includes(presentation), "Downstream case context remains complete after embedding rejection");
+  }
   if (failure === "text") { assert.equal(status.caseCount, 1); assert.equal(status.text, "failed"); }
   if (path.endsWith("stream")) {
     assert.equal(res.ended, true);
@@ -120,6 +128,9 @@ await exercise("/api/ddx/generate", undefined, false);
 await exercise("/api/ddx/stream", undefined, false);
 for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
   for (const failure of ["embedding", "vector", "text", "both", "empty"] as const) await exercise(path, undefined, true, failure);
+  const longCase = "A".repeat(31999) + "🧬 No prior snakebite.\nT+35m: 0.05 mcg/kg/min. 無発熱。";
+  await exercise(path, undefined, true, undefined, undefined, longCase);
+  await exercise(path, undefined, true, "provider_rejected", undefined, longCase);
 }
 console.log("DDx handler embedding tests passed (generate, trajectory, stream, vector-not-ready text retrieval, validation; fake services, no HTTP/DB/network).");
 

@@ -55,26 +55,24 @@
   },
   "next_item": "TRUST-02",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261124-evening",
-    "report": "docs/atlas-command/runs/2026-11-24-evening-engineering-reputation-reconciliation.md",
-    "status": "verified_slice_pending_review",
-    "starting_head": "9b0da61bee88cf097eee878f1ae6441b34855067",
-    "lease_commit": "916d77b304967b2fb27f3a5c52141ca6f41d90df",
-    "code_commit": "26a96909f3806277f021e1cb2ae98f2814d3db34",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045",
-    "ci_result": "All five jobs and every step passed on exact implementation head. Actual Drizzle legacy/canonical report scope, zero/preserved totals, repeat/no-write behavior and evidence invalidation passed, alongside handler/SSR/typecheck/build/migration/isolation/replay regressions.",
-    "production_activation": "unchanged_not_authorized",
-    "public_records_imported": 0,
-    "live_model_calls": 0,
+    "run_id": "atlas-engineering-20261125-am",
+    "report": "docs/atlas-command/runs/2026-11-25-am-engineering-full-input-embeddings.md",
+    "status": "implemented_pending_exact_head_ci",
+    "starting_head": "4fc8e1adfe180bd0f2005c8053819c5e6989a390",
+    "lease_commit": "641abcebf95a424526305b803ace3dc3f00cee36",
+    "code_commit": null,
+    "ci_result": "Pending new implementation head; baseline 45531847700 is not new-head proof.",
     "changed_ids": [
-      "TRUST-06",
+      "TRUST-02",
       "BASE-02",
       "BASE-03",
       "BASE-04",
-      "EXP-002",
-      "PRES-012"
+      "PRES-003"
     ],
-    "next_action": "TRUST-02 after exact-head verification; preserve real credential/evidence gates."
+    "public_records_imported": 0,
+    "live_model_calls": 0,
+    "production_activation": "unchanged_not_authorized",
+    "next_action": "Admit exact tokenizer and provider limits under TRUST-08/RARE-04; implement section-aware source-span chunks and explicit index-version migration/rollback with multilingual/negation/timeline tests. Bounded full-input transport fix is not full TRUST-02 acceptance."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -119,7 +117,7 @@
         "runs/2026-11-24-engineering-synthetic-expertise.md"
       ],
       "blockers": [
-        "Local Node 24.22.3/npm 11.19.1; no PostgreSQL/Docker, app target or Git shell credentials. Current Chromium executable missing (exit 127); prior socket EPERM is historical. Authenticated GitHub mutations and exact-head Node 22/npm 10.9.4 DB CI are available."
+        "Fresh Nov25: local Node24.22.3/npm11.19.1; DATABASE_URL absent, psql unavailable; shell Git auth fails exit128. Chromium wrapper exists but binary missing (exit127). npm build launcher IPC EPERM; loader build and packaged migration proof pass. Authenticated GitHub mutation and exact-head Node22/npm10.9.4 database CI available."
       ],
       "next_action": "Use exact-head Node 22/npm 10.9.4 and database CI; establish authenticated shell/DB/browser staging when available."
     },
@@ -267,17 +265,34 @@
       "phase": "W1",
       "workstream": "Truth and admission",
       "title": "Implement token-aware section chunking and source offsets",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         "TRUST-01"
       ],
       "paths": [
-        "server/embeddings.ts"
+        "server/embeddings.ts",
+        "server/embedding-client.ts",
+        "server/verify.embeddings.ts",
+        "server/verify.ddx-embedding-handlers.ts",
+        "scripts/verify-embedding-corpus.mjs",
+        ".github/workflows/ci.yml"
       ],
       "acceptance": "Oversized/multilingual/negated/timeline cases preserve source spans and respect verified provider limits.",
-      "evidence": [],
-      "blockers": [],
-      "next_action": null
+      "evidence": [
+        "runs/2026-11-25-am-engineering-full-input-embeddings.md"
+      ],
+      "blockers": [
+        "Configured voyage-medical-2 model-specific tokenizer, context/batch token limits and live availability not yet verified. Source-offset chunk persistence, retrieval span merging, parallel-index migration/evaluation and legacy prefix-vector repair remain open. No paid call, new model/index or clinical admission authorized by this slice."
+      ],
+      "next_action": "Admit exact tokenizer and provider limits under TRUST-08/RARE-04; implement section-aware source-span chunks and explicit index-version migration/rollback with multilingual/negation/timeline tests. Bounded full-input transport fix is not full TRUST-02 acceptance.",
+      "components": {
+        "no_silent_input_loss": {
+          "status": "implemented_pending_exact_head_ci",
+          "audit_id": "V-24N-01",
+          "report": "docs/atlas-command/runs/2026-11-25-am-engineering-full-input-embeddings.md",
+          "claim": "Complete query/document payload, truncation=false, Unicode and application byte-cap rejection, full response validation and honest text fallback. Not token-aware chunking."
+        }
+      }
     },
     {
       "id": "TRUST-03",
