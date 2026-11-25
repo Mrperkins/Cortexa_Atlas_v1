@@ -13,6 +13,7 @@ The objective and done criteria were persisted in writer-lease commit `916d77b30
 - Atlas main: `9642dbbeb7831a04f685e253a9df99e001485f42`; sole open draft PR [#7](https://github.com/Mrperkins/Cortexa_Atlas_v1/pull/7), zero submitted reviews.
 - Starting integration head: `9b0da61bee88cf097eee878f1ae6441b34855067`, all five jobs/every reported step passed in [run 45496611358](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45496611358). This baseline pass is not used as today's implementation pass.
 - Current Copilot main: `3742cb862f636a8818e386775de4bd58c581447d`, newer than the morning baseline. Its current trajectory roadmap was read; no Copilot file was changed.
+- Repository rulesets read returned an empty collection; main branch-protection read returned HTTP 403 (integration permission limitation), not proof that protection is absent. No review policy was waived.
 - Writer lease was null before acquisition. No tracked or ancestor AGENTS applies.
 - Read the current full Library master plan, execution addendum, runbook/backlog, directive/ontology/implementation plan, original gap ledger, filter spec, capability contract, INTEGRATION_TODO, latest engineering checkpoint and independent audit `d0f51267a9c001d8cde10692f6a11bb9236596cc`.
 - Prepared a separate text/code snapshot using fresh remote Git blob hashes; 289 baseline text/code files were recovered/verified before planned source edits. Binary/reference assets omitted; this is not an authenticated shell checkout or production clone.
@@ -51,7 +52,16 @@ Node 24.22.3/npm 11.19.1 locally; required Node 22/npm 10.9.4 is supplied by CI.
 
 ## Exact-head CI
 
-Implementation commit and actual results will be recorded after push. CI/database verification is pending at this checkpoint, not passed. The extended real-Drizzle test remains narrower than full application-schema/RLS, authenticated UI, concurrency/crash recovery or clinical acceptance; existing separate database jobs retain their own scope.
+Implementation head `26a96909f3806277f021e1cb2ae98f2814d3db34` passed all five jobs and every reported step in [run 45531465045](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045). Decoded typed-contract and Wave 2 logs confirm the new actual handler/SSR and real-Drizzle reconciliation assertions passed. No pending, skipped or old-head check is counted as a pass. The extended real-Drizzle test remains narrower than full application-schema/RLS, authenticated UI, concurrency/crash recovery or clinical acceptance; existing separate database jobs retain their own scope.
+
+
+| Exact implementation job | Result |
+| --- | --- |
+| [proofs](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045/job/138927558156) | Success; all reported steps passed |
+| [wave2-postgis](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045/job/138927638220) | Success; all reported steps passed |
+| [embedding-postgres](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045/job/138927638270) | Success; all reported steps passed |
+| [typed-contracts](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045/job/138927638273) | Success; all reported steps passed |
+| [wave3-postgres](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045/job/138927638321) | Success; all reported steps passed |
 
 ## Migration and rollback
 
@@ -65,10 +75,10 @@ INGEST-01–06/WORLD/PLACE/RARE integrated items remain open. The seed test abov
 
 ## Planned versus delivered, blockers and handoff
 
-Delivered: the planned read-only administration reconciliation capability with actual local behavior/handler/SSR and preserved tests; exact-head database CI pending. No original item is promoted to accepted. TRUST-06 remains in progress for real credential/evidence admission and unresolved historical source/identity mappings; OWN-009 and OWN-011 retain their actual owner decisions.
+Delivered: the planned read-only administration reconciliation capability with actual local behavior/handler/SSR and preserved tests; exact-head database CI passed on implementation head 26a96909f3806277f021e1cb2ae98f2814d3db34. No original item is promoted to accepted. TRUST-06 remains in progress for real credential/evidence admission and unresolved historical source/identity mappings; OWN-009 and OWN-011 retain their actual owner decisions.
 
 Next: TRUST-02, token/section-aware retrieval chunking with verified provider limits, source offsets and negation/timeline/unit fixtures. Do not replace the embedding space without additive migration and benchmark/rollback. BASE-01/03 rebaseline closure and model registry/policy/world prerequisites remain on the ready-work path; local runtime/browser access needs the runtime owner.
 
-No additional independent product slice was claimed in this checkpoint. All original scope remains; December 3 is not promised. This is the first candidate new capability after the capacity-control change; count it verified only after actual CI evidence, and recalibrate after five verified capabilities rather than extrapolating from this bounded report.
+No additional independent product slice was claimed in this checkpoint. All original scope remains; December 3 is not promised. This is the first new capability verified after the capacity-control change (one of the five before reassessment). It is a bounded report, not closure of the full trust task or a basis for a calendar forecast.
 
-PR #7 stays draft for independent review and full runtime/clinical/release evidence. No merge, real PHI, paid resource, agreement, external clinical message, cohort export, destructive production migration or clinical/production activation occurred. Both Atlas tasks remain active. Lease is held until verification and the evidence completion checkpoint.
+PR #7 stays draft for independent review and full runtime/clinical/release evidence. No merge, real PHI, paid resource, agreement, external clinical message, cohort export, destructive production migration or clinical/production activation occurred. Both Atlas tasks remain active. Lease released in the documentation completion checkpoint after exact-head implementation verification. Final documentation-head CI is checked separately in the PR.
