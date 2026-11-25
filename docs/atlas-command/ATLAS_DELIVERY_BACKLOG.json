@@ -20,7 +20,31 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261124-evening",
+    "role": "single_application_code_writer",
+    "started_at": "2026-11-25T02:09:00Z",
+    "expires_at": "2026-11-25T04:09:00Z",
+    "base_sha": "9b0da61bee88cf097eee878f1ae6441b34855067",
+    "item": "TRUST-06",
+    "objective": {
+      "behavior": "Administration dry-run report separates scoped unverified historical totals from current source-backed synthetic evidence; no guessed identity link, replacement or writes.",
+      "paths": [
+        "shared/reputation-reconciliation.ts",
+        "server/command/reputation-reconciliation.ts",
+        "server/command/wave2-routes.ts",
+        "client/src/components/command/reputation-reconciliation.tsx"
+      ],
+      "tests": [
+        "behavior/registered GET/SSR scope + outage + zero/null + stable repeat",
+        "disposable PostgreSQL legacy and canonical provenance/no-write/isolation",
+        "typecheck/safety/build/exact-head CI"
+      ],
+      "done": "Traceable read-only report, actual tests and evidence checkpoint; historical data unchanged; real admission gates retained.",
+      "rollback": "Revert additive read endpoint/panel; no schema/data rewrite.",
+      "next": "TRUST-02 token-aware chunking (TRUST-01 verified)"
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
