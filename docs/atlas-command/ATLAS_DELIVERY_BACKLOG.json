@@ -20,35 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261125-am",
-    "role": "single_application_code_writer",
-    "started_at": "2026-11-25T14:11:00Z",
-    "expires_at": "2026-11-25T16:11:00Z",
-    "base_sha": "4fc8e1adfe180bd0f2005c8053819c5e6989a390",
-    "item": "TRUST-02",
-    "objective": {
-      "behavior": "Fix V-24N-01 across query/document/corpus callers: preserve complete input and Unicode, disable provider truncation, reject invalid input/ambiguous response alignment; preserve honest text-only DDx fallback on rejection.",
-      "prerequisite": "TRUST-01 verified; current exact-head CI green; official Voyage truncation=false contract inspected. Current legacy model tokenizer/context limit remain unverified.",
-      "paths": [
-        "server/embedding-client.ts",
-        "server/embeddings.ts",
-        "server/verify.embeddings.ts",
-        "server/verify.ddx-embedding-handlers.ts",
-        "scripts/verify-embedding-corpus.mjs"
-      ],
-      "tests": [
-        "previous audit repro before/after",
-        "actual transport payload long/multilingual/negation/Unicode and provider 400",
-        "actual corpus job no loss/no partial incorrect vector writes",
-        "actual DDx JSON/SSE text fallback and existing grounding SSR",
-        "typecheck/safety/build/exact-head DB CI"
-      ],
-      "done": "Bounded no-silent-input-loss repair verified; full model-specific token-aware chunking/source-span indexing remains open, not relabeled complete.",
-      "rollback": "Code revert; no model/dimension/index/data migration or automatic re-embedding.",
-      "next": "TRUST-02 admitted tokenizer/limit and source-offset chunk/index design; preserve TRUST-08/RARE-04 gates."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -57,11 +29,11 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261125-am",
     "report": "docs/atlas-command/runs/2026-11-25-am-engineering-full-input-embeddings.md",
-    "status": "implemented_pending_exact_head_ci",
+    "status": "verified_slice_pending_review",
     "starting_head": "4fc8e1adfe180bd0f2005c8053819c5e6989a390",
     "lease_commit": "641abcebf95a424526305b803ace3dc3f00cee36",
-    "code_commit": null,
-    "ci_result": "Pending new implementation head; baseline 45531847700 is not new-head proof.",
+    "code_commit": "40882333e025fb3beb1a38c80a5cb48acc7c34dc",
+    "ci_result": "All five jobs and every reported step success on exact implementation SHA; decoded typed-contracts and embedding DB logs confirm new corpus/JSON/SSE/SSR tests, typecheck/normal build/package rollback and pgvector preservation. Browser/authenticated staging/provider admission remain unavailable.",
     "changed_ids": [
       "TRUST-02",
       "BASE-02",
@@ -72,7 +44,9 @@
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
-    "next_action": "Admit exact tokenizer and provider limits under TRUST-08/RARE-04; implement section-aware source-span chunks and explicit index-version migration/rollback with multilingual/negation/timeline tests. Bounded full-input transport fix is not full TRUST-02 acceptance."
+    "next_action": "Admit exact tokenizer and provider limits under TRUST-08/RARE-04; implement section-aware source-span chunks and explicit index-version migration/rollback with multilingual/negation/timeline tests. Bounded full-input transport fix is not full TRUST-02 acceptance.",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45632170639",
+    "lease_released": true
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -287,10 +261,12 @@
       "next_action": "Admit exact tokenizer and provider limits under TRUST-08/RARE-04; implement section-aware source-span chunks and explicit index-version migration/rollback with multilingual/negation/timeline tests. Bounded full-input transport fix is not full TRUST-02 acceptance.",
       "components": {
         "no_silent_input_loss": {
-          "status": "implemented_pending_exact_head_ci",
+          "status": "verified_pending_independent_review",
           "audit_id": "V-24N-01",
           "report": "docs/atlas-command/runs/2026-11-25-am-engineering-full-input-embeddings.md",
-          "claim": "Complete query/document payload, truncation=false, Unicode and application byte-cap rejection, full response validation and honest text fallback. Not token-aware chunking."
+          "claim": "Complete query/document payload, truncation=false, Unicode and application byte-cap rejection, full response validation and honest text fallback. Not token-aware chunking.",
+          "code_commit": "40882333e025fb3beb1a38c80a5cb48acc7c34dc",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45632170639"
         }
       }
     },
@@ -2195,6 +2171,13 @@
         "code_commit": "26a96909f3806277f021e1cb2ae98f2814d3db34",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045",
         "note": "Bounded dry-run capability, not full task acceptance or historical identity recovery."
+      },
+      {
+        "id": "TRUST-02.no_silent_input_loss",
+        "verified_at": "2026-11-25T14:18:11Z",
+        "code_commit": "40882333e025fb3beb1a38c80a5cb48acc7c34dc",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45632170639",
+        "note": "Bounded transport/corpus rejection and fallback capability, not full token-aware chunking, model admission or full task acceptance. Second of five meaningful capabilities for reassessment."
       }
     ]
   }
