@@ -20,7 +20,35 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261125-am",
+    "role": "single_application_code_writer",
+    "started_at": "2026-11-25T14:11:00Z",
+    "expires_at": "2026-11-25T16:11:00Z",
+    "base_sha": "4fc8e1adfe180bd0f2005c8053819c5e6989a390",
+    "item": "TRUST-02",
+    "objective": {
+      "behavior": "Fix V-24N-01 across query/document/corpus callers: preserve complete input and Unicode, disable provider truncation, reject invalid input/ambiguous response alignment; preserve honest text-only DDx fallback on rejection.",
+      "prerequisite": "TRUST-01 verified; current exact-head CI green; official Voyage truncation=false contract inspected. Current legacy model tokenizer/context limit remain unverified.",
+      "paths": [
+        "server/embedding-client.ts",
+        "server/embeddings.ts",
+        "server/verify.embeddings.ts",
+        "server/verify.ddx-embedding-handlers.ts",
+        "scripts/verify-embedding-corpus.mjs"
+      ],
+      "tests": [
+        "previous audit repro before/after",
+        "actual transport payload long/multilingual/negation/Unicode and provider 400",
+        "actual corpus job no loss/no partial incorrect vector writes",
+        "actual DDx JSON/SSE text fallback and existing grounding SSR",
+        "typecheck/safety/build/exact-head DB CI"
+      ],
+      "done": "Bounded no-silent-input-loss repair verified; full model-specific token-aware chunking/source-span indexing remains open, not relabeled complete.",
+      "rollback": "Code revert; no model/dimension/index/data migration or automatic re-embedding.",
+      "next": "TRUST-02 admitted tokenizer/limit and source-offset chunk/index design; preserve TRUST-08/RARE-04 gates."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -1641,7 +1669,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001\u2013012 and new blockers"
+        "existing OWN-001–012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
