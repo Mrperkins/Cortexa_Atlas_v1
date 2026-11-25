@@ -12,6 +12,7 @@ import type { EnterpriseOverview, Wave3Status } from "@/command/types";
 import { G } from "@/lib/constants";
 import { ClinicianActorLinksPanel } from "./clinician-actor-links";
 import { ReputationReconciliationPanel } from "./reputation-reconciliation";
+import { WorldEvidencePreviewPanel } from "./world-evidence-preview";
 
 const NEXT_ACTION_STATE: Record<string, string | undefined> = {
   preview: "approved",
@@ -53,6 +54,7 @@ export function GovernanceCenter({
     <div style={{ margin: "0 18px 18px", display: "grid", gap: 12 }}>
       <ClinicianActorLinksPanel enabled={!!status?.synthetic && status.navigation.includes("administration")} />
       <ReputationReconciliationPanel enabled={!!status?.synthetic && status.navigation.includes("administration")} />
+      <WorldEvidencePreviewPanel enabled={!!status?.synthetic && status.roles.includes("administrator") && status.navigation.includes("administration")} />
       <section style={{ padding: 14, borderRadius: 14, border: "1px solid rgba(255,255,255,.08)", background: "#0a1828" }}>
         <div style={{ fontFamily: G.mono, fontSize: 8, color: "#6e879c", letterSpacing: ".12em" }}>
           PRODUCTION GATE MATRIX

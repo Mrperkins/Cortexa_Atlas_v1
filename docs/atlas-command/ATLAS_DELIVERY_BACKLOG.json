@@ -56,28 +56,26 @@
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
-  "next_item": "TRUST-02",
+  "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261125-am",
-    "report": "docs/atlas-command/runs/2026-11-25-am-engineering-full-input-embeddings.md",
-    "status": "verified_slice_pending_review",
-    "starting_head": "4fc8e1adfe180bd0f2005c8053819c5e6989a390",
-    "lease_commit": "641abcebf95a424526305b803ace3dc3f00cee36",
-    "code_commit": "40882333e025fb3beb1a38c80a5cb48acc7c34dc",
-    "ci_result": "All five jobs and every reported step success on exact implementation SHA; decoded typed-contracts and embedding DB logs confirm new corpus/JSON/SSE/SSR tests, typecheck/normal build/package rollback and pgvector preservation. Browser/authenticated staging/provider admission remain unavailable.",
+    "run_id": "atlas-engineering-20261125-noon",
+    "report": "docs/atlas-command/runs/2026-11-25-noon-engineering-world-evidence-preflight.md",
+    "status": "implemented_pending_exact_head_ci",
+    "starting_head": "82bc9b234bbfa647ae83ef69d97275444e2887a3",
+    "lease_commit": "c353f8e0be14b0f338ced0a6d78dadd9fcca29dc",
     "changed_ids": [
-      "TRUST-02",
+      "BASE-01.world_contract_baseline",
+      "WORLD-01.contract_preflight",
+      "ONT-001",
+      "ONT-008",
+      "ONT-012",
       "BASE-02",
-      "BASE-03",
-      "BASE-04",
-      "PRES-003"
+      "BASE-04"
     ],
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
-    "next_action": "Admit exact tokenizer and provider limits under TRUST-08/RARE-04; implement section-aware source-span chunks and explicit index-version migration/rollback with multilingual/negation/timeline tests. Bounded full-input transport fix is not full TRUST-02 acceptance.",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45632170639",
-    "lease_released": true
+    "next_action": "BASE-01 preservation/source-policy/model-call baseline subtask, preserving full acceptance; finish WORLD-01 reference/action/time acceptance and take TRUST-07/08 prerequisites through explicit tested splits before WORLD-02 storage. TRUST-02 model/tokenizer admission remains owner/provider-evaluation gated."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -100,7 +98,14 @@
         "runs/2026-11-24-engineering-synthetic-expertise.md"
       ],
       "blockers": [],
-      "next_action": "Continue item-by-item acceptance reconciliation; do not treat merged source as production validation."
+      "next_action": "Continue item-by-item acceptance reconciliation; do not treat merged source as production validation.",
+      "components": {
+        "world_contract_baseline": {
+          "status": "implemented_pending_exact_head_ci",
+          "scope": "Technical prerequisite only: inspected/tested existing runtime environment, tenant/request context, verification vocabulary, source/manifest guard and preservation surfaces relevant to world contracts. Does not accept every gap-ledger ID, runtime/browser or production gates.",
+          "evidence": "docs/atlas-command/runs/2026-11-25-noon-engineering-world-evidence-preflight.md"
+        }
+      }
     },
     {
       "id": "BASE-02",
@@ -299,6 +304,10 @@
           "code_commit": "40882333e025fb3beb1a38c80a5cb48acc7c34dc",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45632170639"
         }
+      },
+      "blocker_owners": {
+        "model_tokenizer": "Atlas maintainer/provider-evaluation owner: verified configured model availability, tokenizer and token/batch limits; no paid probe or replacement/index activation authorized",
+        "remaining_engineering": "Single Atlas writer: source-span chunk/index design, evaluation and rollback after admission"
       }
     },
     {
@@ -513,18 +522,35 @@
       "phase": "W2",
       "workstream": "World ontology",
       "title": "Define world objects and evidence/time/coverage contracts",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         "BASE-01"
       ],
       "paths": [
         "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
-        "shared/"
+        "shared/",
+        "shared/world-evidence.ts",
+        "server/command/world-evidence-preview.ts",
+        "server/command/wave2-routes.ts",
+        "client/src/components/command/world-evidence-preview.tsx",
+        "client/src/components/command/governance-center.tsx",
+        "scripts/verify-world-evidence.mjs"
       ],
       "acceptance": "ServiceArea, hazards/assets/observations/exposures/series/forecasts/briefings use existing envelope and distinct evidence vs verification semantics.",
-      "evidence": [],
-      "blockers": [],
-      "next_action": null
+      "evidence": [
+        "runs/2026-11-25-noon-engineering-world-evidence-preflight.md"
+      ],
+      "blockers": [
+        "Full BASE-01 ledger acceptance remains open; bounded contract preview does not depend on completed runtime/browser/clinical gates and does not waive them. WORLD-02 persistence requires unchanged WORLD-01/TRUST-07 dependencies. No real source rights, linkage entitlement or clinical/geospatial validation established by fixture metadata."
+      ],
+      "next_action": "Complete contract/reference/action acceptance under original WORLD-01, then WORLD-02 only after full required prerequisites. Advance precise BASE-01/03 policy/model subtask splits without erasing original dependencies; admit real-source manifests/jobs under INGEST. Keep preview synthetic and no-write.",
+      "components": {
+        "contract_preflight": {
+          "status": "implemented_pending_exact_head_ci",
+          "prerequisite_split": "BASE-01.world_contract_baseline",
+          "scope": "Ten scoped draft object contracts and deterministic context-fit preflight with synthetic-only admin API/UI. No persistence, reference resolution, source admission or clinical validation. Full BASE-01 dependency/acceptance retained."
+        }
+      }
     },
     {
       "id": "WORLD-02",

@@ -1,6 +1,7 @@
 import { contributionUsefulnessInputSchema } from "../../shared/contribution-usefulness.ts";
 import { readContributionUsefulness } from "./contribution-usefulness.ts";
 import { readReputationReconciliation } from "./reputation-reconciliation.ts";
+import { previewWorldEvidence } from "./world-evidence-preview.ts";
 import { sql } from "drizzle-orm";
 import type { Express, Request, Response } from "express";
 import { z, ZodError } from "zod";
@@ -211,6 +212,13 @@ export function registerWave2CommandRoutes(app: Express): void {
       res.json({ ...responseEnvelope(), ...(await readContributionUsefulness(db, getAtlasContext(req), param(req.params.id))) });
     } catch (error) { wave2Error(res, error); }
   });
+  app.get("/api/v1/command/world-evidence-preview", requireAdministration, (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      res.json(previewWorldEvidence(getAtlasContext(req)));
+    } catch (error) { wave2Error(res, error); }
+  });
+
   app.get("/api/v1/command/reputation-reconciliation", requireAdministration, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     try {

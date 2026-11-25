@@ -63,6 +63,7 @@ jobs:
           node --import tsx scripts/verify-contribution-usefulness.mjs
           node --import tsx scripts/verify-reputation-reconciliation.mjs
           node --experimental-strip-types scripts/verify-embedding-corpus.mjs
+          node --import tsx scripts/verify-world-evidence.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs
           npm run test:command:contracts

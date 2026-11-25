@@ -784,3 +784,29 @@ Backfill must not manufacture patients, encounters, exact times, coordinates, co
 13. Consent revocation changes access/export/training eligibility without deleting required audit history.
 14. A connector shown as healthy has a recent successful health/sync record.
 15. The legacy Case API returns equivalent supported content from canonical projections during migration.
+
+
+## 21. Physical-world draft contracts and context preflight (November 25, 2026)
+
+The bounded WORLD-01 implementation is `shared/world-evidence.ts`, version `world_evidence_v1`. These are strict draft contracts, not new persisted tables, live feeds, geospatial joins or clinical authorization. Existing canonical objects/events remain authoritative. WORLD-02 migrations/RLS and WORLD-03 correction projections are still gated.
+
+The envelope carries opaque ID, tenant/environment, schema/contract version, creation actor/time, provenance/correlation, data quality, sensitivity/policy/retention reference, source record/version/hash/upstream statement, source-rights metadata, separate evidence and verification state, event/publication/ingestion/expiry times, spatial support/precision/boundary/coverage, supersession reference and explicit limitations. Source rights metadata is not itself evidence of a signed agreement or actual publisher access. Unknowns remain null/unknown; no source independence is inferred from citation count.
+
+| Draft object | Versioned payload and boundary |
+| --- | --- |
+| ServiceArea | Region membership and boundary reference/version; no patient coordinates |
+| Hazard | Category, syndrome concept references and clinical review reference; no treatment recommendation |
+| IndustrialAsset | Power plant/data center/refinery/chemical/transport inventory, permits and separate release evidence; permit/proximity never dose or causation |
+| EnvironmentalObservation | Parameter/value/unit/method/basis; measured/preliminary observations and modeled fields remain distinct; future targets require forecast artifacts |
+| VectorObservation | Taxon, habitat/presence/abundance/pathogen evidence, integer count/effort; habitat/presence never infection, modeled suitability never detection |
+| PopulationSeries | Metric/units/population/reporting period/optional denominator; unknown denominator/value is not zero local case mix |
+| ForecastArtifact | Target/issue/valid period, model/version, point/interval/units and input evidence; forecast state survives source verification |
+| ExposureContext | Case/place/residence/travel/occupation/contact window and evidence references; assertion stays context_for_review, no measured dose/confirmed cause |
+| BriefingCard | Service area/topic/evidence references and context/hypothesis/forecast claim state; forecast cards retain forecast state |
+| Briefing | Service area/as-of/card references; no automatic observation or clinical confirmation |
+
+`assessWorldEvidence` checks draft structure and tenant/environment, requested use/region/window/as-of fit, missingness, quality, expiry and rights metadata. It rejects invalid unit/time/evidence combinations. Case context requires the requested case ID. Linked briefs/cards/forecasts/exposures remain excluded with `linked_evidence_not_resolved` until their references/entitlements and actual source content are resolved by later work. `usableAsContext` reports this preflight only; `clinicalUseAllowed` is always false. There is no clinical entailment, diagnosis, exposure pathway/dose, source independence, geospatial containment or lawfulness determination.
+
+The read-only `GET /api/v1/command/world-evidence-preview` uses the existing administration permission/purpose middleware plus a domain synthetic-principal/environment/admin/purpose guard. It generates ten fictional fixtures, never queries a database or a publisher, sets no-store, and cannot run in staging/production. The Administration panel decodes the strict response, hides failed/loading data, retains zero vs unknown and labels all output synthetic/nonclinical. No source ingestion job/health/cursor is created.
+
+Technical prerequisite split: BASE-01.world_contract_baseline inspects/tests existing source/runtime/request-envelope and verification vocabulary compatibility solely for this draft-contract slice. BASE-01's full ledger acceptance and WORLD-01's original dependency remain unchanged. The four existing code verification values are retained without mapping source_verified/clinician_verified to confirmed diagnosis or changing the target ontology's broader controlled vocabulary. Full WORLD-01 graph/action/reference mapping, source entitlement/clinical/geospatial acceptance and downstream migrations stay open.
