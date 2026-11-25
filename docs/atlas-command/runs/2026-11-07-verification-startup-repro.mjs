@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError } from "../../../server/db/embedding-schema.ts";
+import { LegacyCaseIdCapacityError } from "../../../server/db/case-id-capacity.ts";
 
 const source = ts.createSourceFile("db.ts", readFileSync(new URL("../../../server/db.ts", import.meta.url), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 const declaration = source.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === "runStartupMigrations");
@@ -31,6 +32,7 @@ const noop = async () => {};
 const services = {
   pool: { connect: async () => client },
   ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError,
+  LegacyCaseIdCapacityError,
   applyCommandFoundation: noop,
   applyCommandGovernance: noop,
   applyCommandClinicalCore: noop,
@@ -46,6 +48,12 @@ const run = new Function(...Object.keys(services), `return ${js}`)(...Object.val
 await run();
 assert.equal(released, true);
 assert.equal(caseIdMigrationCalls, 1);
+const migrationError = new LegacyCaseIdCapacityError(new Error("synthetic migration failure"));
+const failingServices = { ...services, applyLegacyCaseIdCapacity: async () => { throw migrationError; } };
+const failingRun = new Function(...Object.keys(failingServices), `return ${js}`)(...Object.values(failingServices));
+released = false;
+await assert.rejects(failingRun(), error => error === migrationError);
+assert.equal(released, true, "Failed capacity migration must release the connection and stop development startup too");
 assert.ok(queries.some(sql => /SELECT a\.atttypmod/.test(sql)), "Actual dimension inspection must execute");
 assert.ok(queries.some(sql => /CREATE INDEX IF NOT EXISTS idx_cases_embedding_hnsw/.test(sql)), "Actual embedding schema guard must execute");
 const destructive = queries.filter(sql => /ALTER TABLE cases DROP COLUMN embedding|DROP INDEX IF EXISTS idx_cases_embedding/.test(sql));

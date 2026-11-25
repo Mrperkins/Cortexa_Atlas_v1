@@ -7,7 +7,7 @@ import { applyCommandClinicalCore } from "./db/command-clinical-core";
 import { applyCommandContinuousWorkflow } from "./db/command-continuous-workflow";
 import { applyCommandLongitudinalEnterprise } from "./db/command-longitudinal-enterprise";
 import { applyGeneratedAlertState } from "./db/generated-alerts";
-import { applyLegacyCaseIdCapacity } from "./db/case-id-capacity.ts";
+import { applyLegacyCaseIdCapacity, LegacyCaseIdCapacityError } from "./db/case-id-capacity.ts";
 import { getRuntimeInfo } from "./safety/truth";
 import { postgresScopeOptions } from "./security/deployment-scope";
 import { ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError } from "./db/embedding-schema";
@@ -147,7 +147,7 @@ export async function runStartupMigrations() {
   } catch (err: any) {
     console.error("[db] Startup migration error:", err.message);
     const environment = getRuntimeInfo().dataEnvironment;
-    if (err instanceof EmbeddingSchemaMismatchError || environment === "production" || environment === "staging") throw err;
+    if (err instanceof EmbeddingSchemaMismatchError || err instanceof LegacyCaseIdCapacityError || environment === "production" || environment === "staging") throw err;
   } finally {
     client.release();
   }

@@ -6,7 +6,7 @@ import ts from "typescript";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { getTableColumns } from "drizzle-orm";
 import { casesTable } from "../shared/schema.ts";
-import { applyLegacyCaseIdCapacity } from "../server/db/case-id-capacity.ts";
+import { applyLegacyCaseIdCapacity, LegacyCaseIdCapacityError } from "../server/db/case-id-capacity.ts";
 import { planLegacyImport } from "../shared/import-admission.ts";
 import { demoAdapter } from "../server/seed/sources/demoCases.ts";
 import { normalizeCase } from "../server/seed/normalize.ts";
@@ -31,7 +31,7 @@ try{
   }
   if(fixture==="failure"){
    await client.query("CREATE TABLE similarity_index(case_id integer,similar_case_id varchar(20))");
-   await assert.rejects(applyLegacyCaseIdCapacity(client),/legacy_case_id_type_requires_review/);
+   await assert.rejects(applyLegacyCaseIdCapacity(client),error=>error instanceof LegacyCaseIdCapacityError && /legacy_case_id_type_requires_review/.test(error.cause?.message));
    const cap=(await client.query("SELECT character_maximum_length AS n FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='cases' AND column_name='id'")).rows[0].n;
    assert.equal(cap,20,"failed checked migration rolls back earlier widening");
    assert.equal((await client.query("SELECT count(*)::int AS n FROM atlas_schema_migrations")).rows[0].n,0);
