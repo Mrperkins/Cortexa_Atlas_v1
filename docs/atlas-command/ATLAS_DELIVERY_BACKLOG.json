@@ -20,73 +20,35 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261126-morning",
-    "role": "single_application_code_writer",
-    "started_at": "2026-11-26T14:00:11Z",
-    "expires_at": "2026-11-26T16:00:11.000Z",
-    "base_sha": "2948c91baf6a29b48e1db6d9d9df434f0a2f3c56",
-    "objective_ids": [
-      "BASE-01.manual_source_provenance",
-      "BASE-03",
-      "BASE-04",
-      "PRES-006",
-      "PRES-010",
-      "AUDIT-20261125-PROV-01"
-    ],
-    "prerequisite_evidence": "2948c91 exact-head CI45740905957 five jobs/every step success; fresh audit f5d1020 reproduces unknown PubMed and invented/mismatched publication dates. BASE-01 has no parent dependencies. Technical source baseline split only; all86 original acceptance/dependency arrays remain.",
-    "expected_behavior": "New manual imports persist typed unverified source/provenance with reported publication precision/conflict/unknown states and separate server ingestion time; unknown source/date never fabricated. Case and study API/UI expose declared metadata and limitations; batch atomicity/skips remain. No historical backfill or source-rights/clinical promotion.",
-    "changed_surfaces": [
-      "shared/source-provenance.ts",
-      "shared/schema.ts",
-      "server/source-import-storage.ts",
-      "server/storage.ts",
-      "server/routes.ts",
-      "migrations/0009_manual_source_provenance.sql",
-      "server/db/manual-source-provenance.ts",
-      "server/db.ts",
-      "client/src/components/literature-source-evidence.tsx",
-      "client/src/pages/case-detail.tsx",
-      "client/src/pages/case-study-library.tsx",
-      "source behavior/DB fixtures and CI"
-    ],
-    "required_tests": [
-      "actual import/extraction callbacks with unknown/conflicting/invalid/partial dates and forged metadata",
-      "case/study source renderer SSR including legacy/malformed metadata",
-      "actual checked migration/replay/rollback/legacy preservation and new metadata readback",
-      "existing atomic batch/RLS/concurrency/source-ID suites",
-      "startup fail-closed, typecheck/build/safety/package, exact-head CI"
-    ],
-    "rollback": "Add nullable provenance columns, no backfill/defaults. Retain columns/import timestamps/source identifiers on application rollback; no data deletion or narrowing; missing checked migration fails startup. Legacy data remains explicitly provenance-unavailable.",
-    "definition_of_done": "Audit repro corrected for new imports; typed server-created metadata round-trips case/study SQL/API/UI without asserting verified rights; defined failure paths and unchanged source/atomic/preservation suites pass exact-head CI. No parent acceptance/clinical/production activation. Next ready source/model policy/world/ingestion prerequisites remain."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261125-evening",
-    "report": "docs/atlas-command/runs/2026-11-25-evening-engineering-atomic-source-import.md",
+    "run_id": "atlas-engineering-20261126-morning",
+    "report": "docs/atlas-command/runs/2026-11-26-morning-engineering-source-provenance.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "7ff15350fced35fd65f26f6dac29a53153a108a3",
-    "lease_commit": "fc35027b72fad78a1cccee556a9637dda24dd680",
-    "code_commit": "b4ccb59ac5c15e9624ffa7b701c7952fc7709fc8",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45740499980",
-    "ci_result": "All five jobs/every step success on exact implementation SHA. Decoded logs confirm actual storage wrapper/transaction, second-study and study-collision rollback, retry/replay, two-connection single-pair concurrency, actual case notification commit/rollback and NOSUPERUSER/NOBYPASSRLS forced-RLS tenant/environment/unknown-context denial; typecheck/normal build/package and existing regression suites passed.",
+    "starting_head": "2948c91baf6a29b48e1db6d9d9df434f0a2f3c56",
+    "lease_commit": "18e97a206f03173387dd7a709a6ad99154485bca",
+    "code_commit": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
+    "ci_result": "All five jobs/every step success on exact implementation SHA. Decoded typed/embedding-postgres logs confirm source metadata/DTO/UI fixtures, actual nullable upgrade/legacy preservation, old-writer/readback/replay, denied verification markers, unsupported-type rollback, actual atomic/RLS/concurrency/notification paths, normal build/typecheck/startup/package and preserved PostGIS/pgvector regressions.",
     "changed_ids": [
-      "BASE-01.legacy_import_atomic_batch",
+      "BASE-01.manual_source_provenance",
       "BASE-03",
       "BASE-04",
       "PRES-006",
-      "PRES-010"
+      "PRES-010",
+      "AUDIT-20261125-PROV-01.new_import_path"
     ],
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
+    "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "capacity_reassessment": "docs/atlas-command/runs/2026-11-25-five-capability-reassessment.md",
-    "next_action": "BASE-01.policy_model_baseline toward TRUST-07/08 and rights/versioned persistent world/ingestion/Place-to-case prerequisites. Preserve all86 original items and12 packages."
+    "next_action": "BASE-01.model_policy_baseline toward unchanged TRUST-08/world/ingestion/case prerequisites; retain actual source rights, legacy corpus, runtime and clinical/release gates."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -112,7 +74,7 @@
         "runs/2026-11-26-morning-engineering-source-provenance.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.policy_model_baseline: characterize source provenance and model/policy boundaries with file/test evidence; the current source fallback/date fields and old corpus need governed source/rights admission. Preserve broad BASE-01 and TRUST-07/08 prerequisites before persistent world/Place-to-case activation.",
+      "next_action": "BASE-01.model_policy_baseline: map legacy pinned LLM/embedding calls and workflow identities to the existing registry/admission, characterize preservation/eligibility/failure boundaries, and implement the next tested prerequisite. Preserve full TRUST-08/WORLD/INGEST dependencies and historical source-rights review.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -153,7 +115,7 @@
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45740499980"
         },
         "manual_source_provenance": {
-          "status": "implemented_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "audit_finding": "AUDIT-20261125-PROV-01",
           "scope": "Technical source/policy preservation baseline only: new manual source metadata preserves unknowns/publication precision/conflicts, records independent server ingestion time, and round-trips typed unverified metadata in case/study API/UI. No historical backfill, actual source rights, clinical confirmation or full WORLD/INGEST acceptance.",
           "evidence": "docs/atlas-command/runs/2026-11-26-morning-engineering-source-provenance.md",
@@ -167,7 +129,10 @@
             "client/src/components/literature-source-evidence.tsx",
             "scripts/verify-source-provenance.mjs",
             "scripts/verify-source-provenance-postgres.mjs"
-          ]
+          ],
+          "code_commit": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
+          "verified_at": "2026-11-26T14:13:29Z"
         }
       }
     },
@@ -2345,6 +2310,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45740499980",
         "recorded_lease_to_verified_seconds": 474,
         "note": "Fifth bounded capability: one transaction for admitted manual case/teaching-study batch, rollback/retry/concurrency/scoped SQL and actual notification behavior. Not full baseline/ingestion acceptance or historical repair. Required reassessment recorded separately; no separate credits for mapping/UI/tests."
+      },
+      {
+        "id": "BASE-01.manual_source_provenance",
+        "verified_at": "2026-11-26T14:13:29Z",
+        "code_commit": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
+        "recorded_lease_to_verified_seconds": 798,
+        "note": "Sixth bounded capability: typed unverified manual source declarations/publication precision/conflicts and server import time round-trip case/study API/UI; migration/rollback, source/atomic/RLS tests. Not verified rights, historical repair, broad parent or clinical acceptance; no separate migration/UI/test credits."
       }
     ]
   }
