@@ -20,7 +20,46 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261126-morning",
+    "role": "single_application_code_writer",
+    "started_at": "2026-11-26T14:00:11Z",
+    "expires_at": "2026-11-26T16:00:11.000Z",
+    "base_sha": "2948c91baf6a29b48e1db6d9d9df434f0a2f3c56",
+    "objective_ids": [
+      "BASE-01.manual_source_provenance",
+      "BASE-03",
+      "BASE-04",
+      "PRES-006",
+      "PRES-010",
+      "AUDIT-20261125-PROV-01"
+    ],
+    "prerequisite_evidence": "2948c91 exact-head CI45740905957 five jobs/every step success; fresh audit f5d1020 reproduces unknown PubMed and invented/mismatched publication dates. BASE-01 has no parent dependencies. Technical source baseline split only; all86 original acceptance/dependency arrays remain.",
+    "expected_behavior": "New manual imports persist typed unverified source/provenance with reported publication precision/conflict/unknown states and separate server ingestion time; unknown source/date never fabricated. Case and study API/UI expose declared metadata and limitations; batch atomicity/skips remain. No historical backfill or source-rights/clinical promotion.",
+    "changed_surfaces": [
+      "shared/source-provenance.ts",
+      "shared/schema.ts",
+      "server/source-import-storage.ts",
+      "server/storage.ts",
+      "server/routes.ts",
+      "migrations/0009_manual_source_provenance.sql",
+      "server/db/manual-source-provenance.ts",
+      "server/db.ts",
+      "client/src/components/literature-source-evidence.tsx",
+      "client/src/pages/case-detail.tsx",
+      "client/src/pages/case-study-library.tsx",
+      "source behavior/DB fixtures and CI"
+    ],
+    "required_tests": [
+      "actual import/extraction callbacks with unknown/conflicting/invalid/partial dates and forged metadata",
+      "case/study source renderer SSR including legacy/malformed metadata",
+      "actual checked migration/replay/rollback/legacy preservation and new metadata readback",
+      "existing atomic batch/RLS/concurrency/source-ID suites",
+      "startup fail-closed, typecheck/build/safety/package, exact-head CI"
+    ],
+    "rollback": "Add nullable provenance columns, no backfill/defaults. Retain columns/import timestamps/source identifiers on application rollback; no data deletion or narrowing; missing checked migration fails startup. Legacy data remains explicitly provenance-unavailable.",
+    "definition_of_done": "Audit repro corrected for new imports; typed server-created metadata round-trips case/study SQL/API/UI without asserting verified rights; defined failure paths and unchanged source/atomic/preservation suites pass exact-head CI. No parent acceptance/clinical/production activation. Next ready source/model policy/world/ingestion prerequisites remain."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -1734,7 +1773,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001\u2013012 and new blockers"
+        "existing OWN-001–012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
