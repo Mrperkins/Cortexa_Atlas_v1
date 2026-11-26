@@ -20,7 +20,37 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261125-evening",
+    "role": "single_application_code_writer",
+    "started_at": "2026-11-26T02:02:52Z",
+    "expires_at": "2026-11-26T04:02:52.000Z",
+    "base_sha": "7ff15350fced35fd65f26f6dac29a53153a108a3",
+    "objective_ids": [
+      "BASE-01.legacy_import_atomic_batch",
+      "BASE-03",
+      "BASE-04",
+      "PRES-006",
+      "PRES-010"
+    ],
+    "objective": "Make each admitted manual batch of new cases and teaching studies commit or roll back together; preserve rejection/duplicate/conflict/API behavior. No real adapter/job activation.",
+    "prerequisite_evidence": "7ff15350 exact-head CI45713770295 all5 jobs success; afternoon source admission slice; current SQL writer/route inspection. Parent BASE-01 remains open.",
+    "changed_surfaces": [
+      "server/source-import-storage.ts",
+      "server/storage.ts",
+      "server/routes.ts",
+      "client/src/components/source-import-notice.tsx",
+      "scripts/verify-source-import.mjs",
+      "scripts/verify-source-import-postgres.mjs"
+    ],
+    "tests": [
+      "actual registered API/UI callbacks and SSR",
+      "real disposable PostgreSQL rollback/retry/concurrency/RLS/outbox notification isolation",
+      "typecheck/build/safety/package/exact-head CI"
+    ],
+    "rollback": "No new migration. Keep existing0008 and stored records; roll back application commit only. Do not delete or backfill historical partial imports.",
+    "definition_of_done": "New batch failure leaves no new case/study from that batch; successful retry and concurrent duplicate imports produce at most one pair per case; no post-commit event on failed transaction; relevant suites and exact-head CI pass. Full source/job/clinical gates stay open."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
