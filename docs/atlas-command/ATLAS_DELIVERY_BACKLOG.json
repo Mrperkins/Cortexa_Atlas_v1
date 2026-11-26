@@ -20,7 +20,41 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261126-afternoon",
+    "role": "single_application_code_writer",
+    "started_at": "2026-11-26T22:09:20Z",
+    "expires_at": "2026-11-27T00:09:20Z",
+    "base_sha": "ef0bb89f8b2806dda284e422d9629fc40ab8a2b9",
+    "objective_ids": [
+      "BASE-01.policy_isolation_baseline",
+      "BASE-03",
+      "BASE-04",
+      "TRUST-07.identity_sse_boundary"
+    ],
+    "prerequisite_evidence": "Fresh ef0bb89 CI45876244718 five jobs/every step success; lease null, sole draft PR7; 344 text blobs verified against fresh remote Git hashes, latest audit f5d1020 read. Existing SSE stores tenant/env/roles only, forwards raw event payloads without per-event permission/purpose or credential expiry. JWT deployment checks omit canonical development defaults.",
+    "expected_behavior": "Align authenticated tenant/organization to canonical deployment DB scope before and after governance resolution; deny invalid runtime scope. SSE retains immutable authenticated context, refuses foreign deployment/expired credentials, sends only safe versioned invalidation envelopes authorized by event permission/purpose, denies unresolvable restricted subjects, closes by expiry/bounded reauthentication. Preserve existing invalidation topics/client cache refresh; no raw clinical/source/SQL payload or numeric counts/IDs in stream. Full dynamic consent revocation, browser/session/cache/vector/source policies remain open.",
+    "changed_surfaces": [
+      "server/security/deployment-scope.ts",
+      "server/security/auth.ts",
+      "shared/realtime-policy.ts",
+      "server/realtime-hub.ts",
+      "server/sse.ts",
+      "server/routes.ts",
+      "client/src/hooks/use-sse.ts",
+      "behavioral/signed-JWT/HTTP/disposable SQL fixtures and CI"
+    ],
+    "required_tests": [
+      "execute prior fanOut raw event/expiry/purpose baseline using fake responses",
+      "actual signed JWT principal/middleware with deployment defaults, explicit tenant/org/env, tamper/expiry and resolver mismatch denial",
+      "actual SSE hub same/foreign scope, roles/purposes, expired credentials, restricted subjects, invalid/unknown topics, raw payload removal, disconnect/backpressure/timer cleanup",
+      "actual loopback HTTP SSE callback and headers, frontend cache invalidation/refresh-expiry behavior; report local browser absence",
+      "disposable real restricted-role RLS and reused pool scope paired with admitted signed principal",
+      "typecheck/build/safety/retrieval/source preservation and five exact-head CI jobs"
+    ],
+    "rollback": "No data migration or approval. Preserve canonical identity and expiry/payload denial when disabling stream; clients can use existing authorized query reads/refetch. Retain outbox storage/notification delivery/retry contracts; never roll back to raw clinical broadcast.",
+    "definition_of_done": "Demonstrated raw/purpose/expiry paths no longer deliver unauthorized data; valid scoped subscribers receive compatible invalidation topics and reconnect/reauthenticate; signed principals cannot disagree with DB deployment scope; negative HTTP/SQL/SSR or hook fixtures and exact-head checks pass. This is bounded BASE-01 technical work, not full TRUST-07 acceptance or production activation."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -1792,7 +1826,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001\u2013012 and new blockers"
+        "existing OWN-001–012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
