@@ -20,70 +20,35 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261126-noon",
-    "role": "single_application_code_writer",
-    "started_at": "2026-11-26T18:09:08Z",
-    "expires_at": "2026-11-26T20:09:08.000Z",
-    "base_sha": "c3c09128fb6d2e0f6e07573ddf2201ac9e6df0d7",
-    "objective_ids": [
-      "BASE-01.model_policy_baseline",
-      "BASE-03",
-      "BASE-04",
-      "TRUST-08.legacy_boundary"
-    ],
-    "prerequisite_evidence": "Fresh c3c0912 CI45837141712 five jobs/all steps success; no competing writer. Existing governance_models stores synthetic non-production-eligible evaluation records; active legacy shared reasoning/DDx stream/Voyage paths bypass registry admission. BASE-01 technical split only; unchanged parent dependencies.",
-    "expected_behavior": "Pin unchanged legacy provider/model/index identities in one policy inventory; deny unbound remote reasoning/embedding in staging/production or invalid environment before provider dispatch, preserve explicitly unadmitted development compatibility/text fallback. Read-only scoped Administration readiness shows actual registry candidates and unbound/blocked runtime status, never infers approval from name/stage. Failures unavailable/empty without stale approval.",
-    "changed_surfaces": [
-      "shared/model-policy.ts",
-      "shared/model-readiness.ts",
-      "server/inference/policy.ts",
-      "server/embedding-client.ts",
-      "server/routes.ts",
-      "server/replit_integrations/chat/routes.ts",
-      "server/command/model-readiness.ts",
-      "client/src/components/command/model-readiness.tsx",
-      "client/src/components/command/governance-center.tsx",
-      "behavioral/API/UI/database fixtures and CI"
-    ],
-    "required_tests": [
-      "actual shared reasoning and DDx stream callbacks denial before outbound I/O in staging/production",
-      "query/document embedding transport denial and preserved development request/index/fallback",
-      "registry same-name/approved synthetic record cannot grant runtime eligibility; scope/purpose/role/outage/malformed/empty API/SSR",
-      "actual existing-registry SQL scope/read-only/forced-RLS fixtures in disposable CI",
-      "typecheck/build/safety/package and exact-head CI"
-    ],
-    "rollback": "No migration: existing registry/table contracts retained, no candidate rows inserted or approved. Preserve new runtime denial on rollback; do not roll back to an unguarded production provider path. No production activation.",
-    "definition_of_done": "Covered actual remote dispatch paths deny unregistered production-like use with zero provider requests; development fixed-model behavior remains, readiness reads existing scoped registry without admission or stale success; tests/exact-head CI pass. Full registry bindings, per-workflow evaluation/artifacts/prompt versions and clinical authorization stay open under original TRUST-08."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261126-morning",
-    "report": "docs/atlas-command/runs/2026-11-26-morning-engineering-source-provenance.md",
+    "run_id": "atlas-engineering-20261126-noon",
+    "report": "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "2948c91baf6a29b48e1db6d9d9df434f0a2f3c56",
-    "lease_commit": "18e97a206f03173387dd7a709a6ad99154485bca",
-    "code_commit": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
-    "ci_result": "All five jobs/every step success on exact implementation SHA. Decoded typed/embedding-postgres logs confirm source metadata/DTO/UI fixtures, actual nullable upgrade/legacy preservation, old-writer/readback/replay, denied verification markers, unsupported-type rollback, actual atomic/RLS/concurrency/notification paths, normal build/typecheck/startup/package and preserved PostGIS/pgvector regressions.",
+    "starting_head": "c3c09128fb6d2e0f6e07573ddf2201ac9e6df0d7",
+    "lease_commit": "203c92faa88578d49e6475a680dcb2485141ea02",
+    "initial_code_commit": "910edc5eeef720994f612889f9f690d317cbdddb",
+    "code_commit": "da148291d0145721252a2850aed843e3acc16e79",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
+    "ci_result": "All five jobs/every step success on implementation head. CI merge tree equals implementation tree. Decoded typed and Wave3 logs confirm actual model guard/API/SSR, fixed development fallback, typecheck/normal build/package and real existing-registry SQL/forced-RLS/reused-connection/outage/malformed-row tests. Previous CI45875590741 failed a legacy fixture missing new guard dependencies; corrected without a bypass.",
     "changed_ids": [
-      "BASE-01.manual_source_provenance",
+      "BASE-01.model_policy_baseline",
+      "BASE-02",
       "BASE-03",
       "BASE-04",
-      "PRES-006",
-      "PRES-010",
-      "AUDIT-20261125-PROV-01.new_import_path"
+      "TRUST-08.legacy_boundary_prerequisite"
     ],
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.model_policy_baseline toward unchanged TRUST-08/world/ingestion/case prerequisites; retain actual source rights, legacy corpus, runtime and clinical/release gates."
+    "next_action": "BASE-01.policy_isolation_baseline: characterize actual request principal versus deployment DB scope and legacy cache/SSE boundaries with signed synthetic principals and disposable SQL/HTTP fixtures; repair demonstrated cross-scope/stale evidence paths without changing TRUST-07 original acceptance. Keep full model evaluation/binding, world/ingestion dependencies and rights gates open."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -110,7 +75,7 @@
         "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
       ],
       "blockers": [],
-      "next_action": "Complete exact-head model-policy SQL/behavior/CI verification; preserve full TRUST-08 admission and BASE-01 inventory acceptance. Then advance full retrieval/world-persistence/ingestion prerequisites under unchanged dependencies.",
+      "next_action": "BASE-01.policy_isolation_baseline: characterize actual request principal versus deployment DB scope and legacy cache/SSE boundaries with signed synthetic principals and disposable SQL/HTTP fixtures; repair demonstrated cross-scope/stale evidence paths without changing TRUST-07 original acceptance. Keep full model evaluation/binding, world/ingestion dependencies and rights gates open.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -171,7 +136,7 @@
           "verified_at": "2026-11-26T14:13:29Z"
         },
         "model_policy_baseline": {
-          "status": "implemented_pending_exact_head_ci",
+          "status": "verified_pending_independent_review",
           "scope": "Bounded legacy denial/readiness prerequisite only: unchanged fixed provider/model/index, staging/production/invalid-env denial before dispatch; unadmitted development compatibility; scoped synthetic-evaluation registry read, never approval. Full registry bindings/evaluation/rights/PHI/clinical gates remain open.",
           "evidence": "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
           "paths": [
@@ -185,7 +150,10 @@
             "client/src/components/command/model-readiness.tsx",
             "scripts/verify-model-policy.mjs",
             "scripts/verify-model-readiness-postgres.mjs"
-          ]
+          ],
+          "code_commit": "da148291d0145721252a2850aed843e3acc16e79",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
+          "verified_at": "2026-11-26T18:27:26Z"
         }
       }
     },
@@ -209,7 +177,7 @@
         "runs/2026-11-24-engineering-synthetic-expertise.md"
       ],
       "blockers": [
-        "Fresh Nov25: local Node24.22.3/npm11.19.1; DATABASE_URL absent, psql unavailable; shell Git auth fails exit128. Chromium wrapper exists but binary missing (exit127). npm build launcher IPC EPERM; loader build and packaged migration proof pass. Authenticated GitHub mutation and exact-head Node22/npm10.9.4 database CI available."
+        "November26 local Node24.22.3/npm11.19.1; no disposable DATABASE_URL/test flags or staging URL, psql/Docker unavailable. Chromium wrapper binary missing exit127. Normal tsx build IPC EPERM; loader build/package pass. Shell auth not attempted this run (prior Nov25 failure remains historical). Authenticated connector CAS and exact-head Node22/npm10.9.4 disposable database/normal-build CI available."
       ],
       "next_action": "Use exact-head Node 22/npm 10.9.4 and database CI; establish authenticated shell/DB/browser staging when available."
     },
@@ -253,7 +221,7 @@
         "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
       ],
       "blockers": [],
-      "next_action": "Synthetic investigation GET now includes source-derived expertise with actual handler/SSR coverage. Complete authenticated session/cache/browser and full lifecycle coverage."
+      "next_action": "BASE-01.policy_isolation_baseline: characterize actual request principal versus deployment DB scope and legacy cache/SSE boundaries with signed synthetic principals and disposable SQL/HTTP fixtures; repair demonstrated cross-scope/stale evidence paths without changing TRUST-07 original acceptance. Keep full model evaluation/binding, world/ingestion dependencies and rights gates open."
     },
     {
       "id": "BASE-04",
@@ -296,7 +264,7 @@
         "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
       ],
       "blockers": [],
-      "next_action": "Latest implementation head 26a96909f3806277f021e1cb2ae98f2814d3db34 passed all five exact-head CI jobs. Full authenticated runtime/browser/session/cache and release assurance remain open; current local Chromium executable is missing."
+      "next_action": "Implementation da148291d0145721252a2850aed843e3acc16e79 passed all five jobs/every step in CI45875844026. Continue exact-head acceptance for each checkpoint; full authenticated browser/staging/clinical/release assurance remains open."
     },
     {
       "id": "BASE-05",
@@ -603,9 +571,20 @@
         "server/routes.ts"
       ],
       "acceptance": "Pinned model/workflow identity, eligibility, fake-transport fallback, expiry and production-denied research models tested.",
-      "evidence": [],
+      "evidence": [
+        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "Complete BASE-01 and full per-workflow model/tokenizer/rights/prompt/preprocessing/evaluation/expiry binding, source independence and clinical gates. This bounded denial diagnostic does not admit any model or accept TRUST-08.",
+      "components": {
+        "legacy_boundary_prerequisite": {
+          "status": "verified_pending_independent_review",
+          "scope": "Technical BASE-01 split only; no full parent/dependency acceptance or evaluated registry binding. Staging/production/invalid-env legacy dispatch denied; development compatibility explicitly unadmitted; synthetic registry names/stages cannot approve calls.",
+          "code_commit": "da148291d0145721252a2850aed843e3acc16e79",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
+          "report": "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
+        }
+      }
     },
     {
       "id": "WORLD-01",
@@ -2373,6 +2352,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
         "recorded_lease_to_verified_seconds": 798,
         "note": "Sixth bounded capability: typed unverified manual source declarations/publication precision/conflicts and server import time round-trip case/study API/UI; migration/rollback, source/atomic/RLS tests. Not verified rights, historical repair, broad parent or clinical acceptance; no separate migration/UI/test credits."
+      },
+      {
+        "id": "BASE-01.model_policy_baseline",
+        "verified_at": "2026-11-26T18:27:26Z",
+        "code_commit": "da148291d0145721252a2850aed843e3acc16e79",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
+        "recorded_lease_to_verified_seconds": 1098,
+        "note": "Seventh bounded capability: fixed legacy model/index inventory, staging/production/invalid-env dispatch denial and existing synthetic-registry readiness/API/UI with actual scoped SQL/RLS/outage tests. Development remains unadmitted. Not full model registry binding, TRUST-08/BASE-01 acceptance, rights, live inference or clinical activation. Initial fixture failure corrected and all replacement exact-head checks passed; policy/UI/tests count once."
       }
     ]
   }
