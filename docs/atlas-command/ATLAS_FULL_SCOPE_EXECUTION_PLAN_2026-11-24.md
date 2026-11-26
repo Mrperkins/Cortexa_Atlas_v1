@@ -884,3 +884,10 @@ Daily success means a new working tested capability or a materially resolved cri
 After five further meaningful verified capabilities, and at each subsequent five-capability boundary, estimate remaining package effort from observed active work/cycle time, test/review delays and source/runtime availability. Report uncertainty and the engineering-capacity assumption. If the current pace does not support November 2027, say so immediately; update the forecast rather than silently reducing scope or insisting an unsupported deadline still holds. External agreements, real credentials, clinical validation and production authorization must be recorded separately from code readiness.
 
 December 3, 2026 remains a full-scope readiness decision and is not feasible as the complete launch under current evidence. This follow-up does not authorize a reduced product, new paid staffing/resources, production activation or shorter clinical validation.
+
+
+## First five-capability reassessment — November25,2026
+
+The required checkpoint is [recorded with exact implementations/CI and limitations](runs/2026-11-25-five-capability-reassessment.md). Five bounded prerequisite capabilities are verified; none of the86 full-scope items or12packages is accepted. Current machine states:13verified,7in_progress,66not_started. Three available lease-to-observed-verification intervals (673/1295/474seconds) exclude inspection/setup/review/external gates and cannot establish full-time capacity or package throughput. No public-source/clinical/release acceptance velocity has been measured.
+
+Current evidence does not support treating approximately November2027 as a scheduled or committed full-scope delivery. The47–85engineer-week range remains a subjective conditional planning scenario, not measured automation throughput. Automation-only completion date remains unknown; December3 full-scope launch is infeasible under current evidence. Preserve all scope/gates and continue. Next rolling reassessment is at10total further verified capabilities, or earlier on material capacity/gate evidence.

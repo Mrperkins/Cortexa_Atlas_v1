@@ -20,69 +20,34 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261125-evening",
-    "role": "single_application_code_writer",
-    "started_at": "2026-11-26T02:02:52Z",
-    "expires_at": "2026-11-26T04:02:52.000Z",
-    "base_sha": "7ff15350fced35fd65f26f6dac29a53153a108a3",
-    "objective_ids": [
-      "BASE-01.legacy_import_atomic_batch",
-      "BASE-03",
-      "BASE-04",
-      "PRES-006",
-      "PRES-010"
-    ],
-    "objective": "Make each admitted manual batch of new cases and teaching studies commit or roll back together; preserve rejection/duplicate/conflict/API behavior. No real adapter/job activation.",
-    "prerequisite_evidence": "7ff15350 exact-head CI45713770295 all5 jobs success; afternoon source admission slice; current SQL writer/route inspection. Parent BASE-01 remains open.",
-    "changed_surfaces": [
-      "server/source-import-storage.ts",
-      "server/storage.ts",
-      "server/routes.ts",
-      "client/src/components/source-import-notice.tsx",
-      "scripts/verify-source-import.mjs",
-      "scripts/verify-source-import-postgres.mjs"
-    ],
-    "tests": [
-      "actual registered API/UI callbacks and SSR",
-      "real disposable PostgreSQL rollback/retry/concurrency/RLS/outbox notification isolation",
-      "typecheck/build/safety/package/exact-head CI"
-    ],
-    "rollback": "No new migration. Keep existing0008 and stored records; roll back application commit only. Do not delete or backfill historical partial imports.",
-    "definition_of_done": "New batch failure leaves no new case/study from that batch; successful retry and concurrent duplicate imports produce at most one pair per case; no post-commit event on failed transaction; relevant suites and exact-head CI pass. Full source/job/clinical gates stay open."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261125-afternoon",
-    "report": "docs/atlas-command/runs/2026-11-25-afternoon-engineering-source-import-admission.md",
+    "run_id": "atlas-engineering-20261125-evening",
+    "report": "docs/atlas-command/runs/2026-11-25-evening-engineering-atomic-source-import.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "e2cb54ff34849b282ad0a17d065e24bbde0274f8",
-    "lease_commit": "d07c4450879c58a0ea67056a20eccd9c3e31fea2",
+    "starting_head": "7ff15350fced35fd65f26f6dac29a53153a108a3",
+    "lease_commit": "fc35027b72fad78a1cccee556a9637dda24dd680",
+    "code_commit": "b4ccb59ac5c15e9624ffa7b701c7952fc7709fc8",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45740499980",
+    "ci_result": "All five jobs/every step success on exact implementation SHA. Decoded logs confirm actual storage wrapper/transaction, second-study and study-collision rollback, retry/replay, two-connection single-pair concurrency, actual case notification commit/rollback and NOSUPERUSER/NOBYPASSRLS forced-RLS tenant/environment/unknown-context denial; typecheck/normal build/package and existing regression suites passed.",
     "changed_ids": [
-      "BASE-01.source_policy_baseline",
+      "BASE-01.legacy_import_atomic_batch",
       "BASE-03",
       "BASE-04",
-      "CONN-006",
-      "PRES-005",
       "PRES-006",
-      "PRES-010",
-      "INGEST-01"
+      "PRES-010"
     ],
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
-    "next_action": "BASE-01 policy/model/preservation inventory toward TRUST-07/08 prerequisites; complete verified source-adapter admission before public jobs. Preserve full world/Place/rare-case scope.",
-    "initial_implementation_commit": "e005d9c2dc16ad25bf8332a185bd549482e922b9",
-    "initial_ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45712841088",
-    "initial_ci_result": "Five jobs/every step success; final typed startup failure propagation patch requires its own exact-head CI.",
-    "code_commit": "d38fb68891f4a6ab24670dc9e846b672872bce4a",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45713357044",
-    "ci_result": "All five jobs/every step success on final implementation SHA. Decoded logs confirm source API/UI fixtures, startup fail-closed, typecheck/normal build/package rollback, actual checked widening/all10 IDs/two-connection Drizzle conflict and existing PostGIS/replay/isolation checks.",
-    "lease_released": true
+    "lease_released": true,
+    "capacity_reassessment": "docs/atlas-command/runs/2026-11-25-five-capability-reassessment.md",
+    "next_action": "BASE-01.policy_model_baseline toward TRUST-07/08 and rights/versioned persistent world/ingestion/Place-to-case prerequisites. Preserve all86 original items and12 packages."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -107,7 +72,7 @@
         "runs/2026-11-25-evening-engineering-atomic-source-import.md"
       ],
       "blockers": [],
-      "next_action": "Continue precise original-ledger policy/model and preservation characterization; this bounded import repair does not accept BASE-01 or full CONN-006/INGEST-01.",
+      "next_action": "BASE-01.policy_model_baseline: characterize source provenance and model/policy boundaries with file/test evidence; the current source fallback/date fields and old corpus need governed source/rights admission. Preserve broad BASE-01 and TRUST-07/08 prerequisites before persistent world/Place-to-case activation.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -135,7 +100,7 @@
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45713357044"
         },
         "legacy_import_atomic_batch": {
-          "status": "implemented_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Bounded recovery repair under preservation/source-policy baseline: all admitted new case/teaching-study pairs in one PostgreSQL transaction; explicit server deployment scope. Not source-job admission, canonical durable scheduling, historical partial-import repair or broad parent acceptance.",
           "evidence": "docs/atlas-command/runs/2026-11-25-evening-engineering-atomic-source-import.md",
           "paths": [
@@ -143,7 +108,9 @@
             "server/storage.ts",
             "server/routes.ts",
             "scripts/verify-source-import-atomic-postgres.mjs"
-          ]
+          ],
+          "code_commit": "b4ccb59ac5c15e9624ffa7b701c7952fc7709fc8",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45740499980"
         }
       }
     },
@@ -2268,7 +2235,17 @@
           ]
         }
       ],
-      "recalibrate_after_additional_verified_capabilities": 5
+      "recalibrate_after_additional_verified_capabilities": 5,
+      "latest_reassessment": {
+        "as_of": "2026-11-26T02:10:46Z",
+        "path": "docs/atlas-command/runs/2026-11-25-five-capability-reassessment.md",
+        "capabilities_reviewed": 5,
+        "accepted_backlog_items": 0,
+        "completed_full_scope_work_packages": 0,
+        "measured_automation_completion_date": null,
+        "assessment": "Observed bounded foundations do not establish full-time engineering capacity, package throughput or external gate durations. November2027 remains an unsupported conditional planning scenario, not a scheduled/committed delivery date. December3 full-scope launch is not feasible under current evidence.",
+        "next_reassessment_after_total_verified_capabilities": 10
+      }
     },
     "daily_delivery_control": "Record ready objective, prerequisite evidence, behavior, paths, tests, done criteria and handoff; nightly audit planned vs delivered. Misses remain explicit; no scope reduction to preserve a date.",
     "verified_capabilities_since_capacity_control": [
@@ -2301,6 +2278,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45713357044",
         "recorded_lease_to_verified_seconds": 1295,
         "note": "Fourth coherent bounded capability: mandatory declared-license/shape/environment guard, actual insert count/UI and deterministic-ID compatibility. Not verified legal rights, full parent acceptance or durable live ingestion. Migration/startup tests are not separate capability credits."
+      },
+      {
+        "id": "BASE-01.legacy_import_atomic_batch",
+        "verified_at": "2026-11-26T02:10:46Z",
+        "code_commit": "b4ccb59ac5c15e9624ffa7b701c7952fc7709fc8",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45740499980",
+        "recorded_lease_to_verified_seconds": 474,
+        "note": "Fifth bounded capability: one transaction for admitted manual case/teaching-study batch, rollback/retry/concurrency/scoped SQL and actual notification behavior. Not full baseline/ingestion acceptance or historical repair. Required reassessment recorded separately; no separate credits for mapping/UI/tests."
       }
     ]
   }
