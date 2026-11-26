@@ -213,6 +213,8 @@ function caseRowToCase(row: typeof casesTable.$inferSelect): Case {
     sourceAuthors: row.sourceAuthors ?? undefined,
     sourceJournal: row.sourceJournal ?? undefined,
     sourcePubDate: row.sourcePubDate ?? undefined,
+    sourceProvenance: row.sourceProvenance ?? null,
+    importedAt: row.importedAt instanceof Date && Number.isFinite(row.importedAt.getTime()) ? row.importedAt.toISOString() : null,
     ontology: (row as any).ontology ?? null,
   };
 }
@@ -248,6 +250,7 @@ function studyRowToStudy(row: typeof caseStudiesTable.$inferSelect): CaseStudy {
     date: row.date,
     emoji: row.emoji,
     tags: row.tags as string[],
+    sourceProvenance: row.sourceProvenance ?? null,
     source: row.source ?? undefined,
     pmid: row.pmid ?? undefined,
     sourceUrl: row.sourceUrl ?? undefined,

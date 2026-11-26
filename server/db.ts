@@ -7,6 +7,7 @@ import { applyCommandClinicalCore } from "./db/command-clinical-core";
 import { applyCommandContinuousWorkflow } from "./db/command-continuous-workflow";
 import { applyCommandLongitudinalEnterprise } from "./db/command-longitudinal-enterprise";
 import { applyGeneratedAlertState } from "./db/generated-alerts";
+import { applyManualSourceProvenance, ManualSourceProvenanceMigrationError } from "./db/manual-source-provenance.ts";
 import { applyLegacyCaseIdCapacity, LegacyCaseIdCapacityError } from "./db/case-id-capacity.ts";
 import { getRuntimeInfo } from "./safety/truth";
 import { postgresScopeOptions } from "./security/deployment-scope";
@@ -35,6 +36,7 @@ export async function runStartupMigrations() {
     await applyCommandLongitudinalEnterprise(client);
     await applyGeneratedAlertState(client);
     await applyLegacyCaseIdCapacity(client);
+    await applyManualSourceProvenance(client);
 
     const cols = await client.query(
       `SELECT column_name FROM information_schema.columns WHERE table_name = 'cases' AND column_name = 'ontology'`
@@ -147,7 +149,7 @@ export async function runStartupMigrations() {
   } catch (err: any) {
     console.error("[db] Startup migration error:", err.message);
     const environment = getRuntimeInfo().dataEnvironment;
-    if (err instanceof EmbeddingSchemaMismatchError || err instanceof LegacyCaseIdCapacityError || environment === "production" || environment === "staging") throw err;
+    if (err instanceof EmbeddingSchemaMismatchError || err instanceof LegacyCaseIdCapacityError || err instanceof ManualSourceProvenanceMigrationError || environment === "production" || environment === "staging") throw err;
   } finally {
     client.release();
   }

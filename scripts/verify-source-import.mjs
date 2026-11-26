@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import crypto from "node:crypto";
+import { buildManualSourceProvenance, countSourceProvenance } from "../shared/source-provenance.ts";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IMPORT_ADMISSION_POLICY, planLegacyImport, canQueueSourceImport, summarizeSourceImport } from "../shared/import-admission.ts";
@@ -37,7 +38,7 @@ const storage={
  getCaseStudies:async()=>studies,
 };
 const logs=[];const quiet={error:(...v)=>logs.push(v.join(" ")),log:()=>{}};
-const helpers={crypto,storage,IMPORT_ADMISSION_POLICY,planLegacyImport,isCommercialUseOk,getRuntimeInfo:()=>({dataEnvironment:environment}),generateCaseAlerts:async()=>{alerts++;},broadcastEvent:(...v)=>events.push(v),ontologyEnrichmentRunning:true,console:quiet};
+const helpers={buildManualSourceProvenance,countSourceProvenance,crypto,storage,IMPORT_ADMISSION_POLICY,planLegacyImport,isCommercialUseOk,getRuntimeInfo:()=>({dataEnvironment:environment}),generateCaseAlerts:async()=>{alerts++;},broadcastEvent:(...v)=>events.push(v),ontologyEnrichmentRunning:true,console:quiet};
 const handler=new Function(...Object.keys(helpers),"return "+expression(node.arguments[2]))(...Object.values(helpers));
 async function invoke(cases){let body,status=200;const res={status:n=>{status=n;return res;},json:v=>{body=v;return res;}};await handler({body:{cases}},res);return{status,body};}
 const reset=()=>{stored.clear();writes=[];lookups=[];studies=[];events=[];alerts=0;logs.length=0;failWrite=false;conflictWrite=false;failStudy=false;failTotals=false;environment="development";};
@@ -74,13 +75,25 @@ try{
  assert.equal(r.body.count,2);assert.equal(studies.length,1);assert.match(studies[0].id,/^CS-[a-f0-9]{16}$/);
  r=await invoke([candidate("SYN-FIRST"),{...candidate("SYN-STUDY"),resolved:true,pivot:"Synthetic pivot"}]);assert.equal(r.body.duplicateCount,2);assert.equal(studies.length,1);
  reset();failTotals=true;r=await invoke([candidate()]);assert.equal(r.status,500);assert.equal(stored.size,1,"response failure after commit is unknown, not a rollback claim");assert.equal(events.length,0);assert.doesNotMatch(JSON.stringify(r.body),/rollback|SYN-CONFIDENTIAL/);
+ // AUDIT-20261125-PROV-01: exercise the actual route, not only a metadata helper.
+ reset();r=await invoke([{...candidate(),resolved:true,pivot:"Synthetic pivot",date:"2026-11-25",importedAt:"1900-01-01",sourceProvenance:{attestation:"source_verified"}}]);
+ assert.equal(writes[0].source,undefined);assert.equal(studies[0].source,undefined);
+ assert.equal(writes[0].timeline[0].done,false);assert.equal(writes[0].timeline[0].time,"Unknown");assert.equal(studies[0].date,"Unknown");
+ assert.equal(writes[0].sourceProvenance.attestation,"unverified");assert.notEqual(writes[0].sourceProvenance.ingestedAt,"1900-01-01");
+ assert.equal(writes[0].sourceProvenance.ingestedAt,writes[0].importedAt);assert.equal(r.body.provenance.missingSource,1);assert.equal(r.body.provenance.publicationUnknown,1);
+ assert.match(summarizeSourceImport(r.body).message,/Rights not verified: 1/);
+ reset();r=await invoke([{...candidate(),resolved:true,pivot:"Synthetic",date:"2026-11-25",sourcePubDate:"2014-01-01"}]);
+ assert.equal(writes[0].timeline[0].time,"2014-01-01");assert.equal(studies[0].date,"2014-01-01");assert.equal(writes[0].dxDate,"2026-11-25");
+ reset();r=await invoke([{...candidate(),sourcePubDate:"2014-01-01",pubDate:"2025-01-01"}]);
+ assert.equal(r.body.provenance.publicationConflicting,1);assert.equal(writes[0].sourcePubDate,undefined);assert.equal(writes[0].sourceProvenance.publication.supplied.pubDate,"2025-01-01");
+ r=await invoke([{...candidate(),source:"Other source"}]);assert.equal(r.body.count,0);assert.equal(r.body.provenance.missingSource,0);assert.equal(r.body.provenance.unverifiedRights,0);
  assert.equal(canQueueSourceImport({license:"UNKNOWN"}),false);assert.equal(canQueueSourceImport({license:"CC0-1.0",recordType:"metadata_only"}),false);
  // The extraction callback overwrites a model-supplied license with UNKNOWN.
  const extract=route("/api/sourcer/extract");let modelCalls=0;
- const extractor=new Function("getRuntimeInfo","hasSufficientClinicalContent","buildMetadataOnlyLiteratureRecord","callClaude","EXTRACTION_SYSTEM","return "+expression(extract.arguments[2]))(()=>({dataEnvironment:"development"}),hasSufficientClinicalContent,buildMetadataOnlyLiteratureRecord,async()=>{modelCalls++;return JSON.stringify(candidate("SYN-MODEL","CC0-1.0"));},"synthetic prompt");
+ const extractor=new Function("getRuntimeInfo","hasSufficientClinicalContent","buildMetadataOnlyLiteratureRecord","callClaude","EXTRACTION_SYSTEM","return "+expression(extract.arguments[2]))(()=>({dataEnvironment:"development"}),hasSufficientClinicalContent,buildMetadataOnlyLiteratureRecord,async()=>{modelCalls++;return JSON.stringify({...candidate("SYN-MODEL","CC0-1.0"),source:"Invented publisher",pubDate:"1900-01-01"});},"synthetic prompt");
  let extracted;const res={status:()=>res,json:v=>{extracted=v;return res;}};
  await extractor({body:{article:{title:"Synthetic case",abstract:"A synthetic adult presented with fever, rash, hypotension and abnormal laboratory findings. Examination, laboratory tests, imaging, differential diagnosis, treatment and follow-up are described for this fictional nonpatient fixture only."}}},res);
- assert.equal(modelCalls,1);assert.equal(extracted.license,"UNKNOWN");assert.equal(canQueueSourceImport(extracted),false);
+ assert.equal(modelCalls,1);assert.equal(extracted.source,undefined);assert.equal(extracted.pubDate,undefined);assert.equal(extracted.sourcePubDate,undefined);assert.equal(extracted.license,"UNKNOWN");assert.equal(canQueueSourceImport(extracted),false);
  const html=renderToStaticMarkup(React.createElement(SourceImportNotice,{eligibleCount:0,excludedCount:1}));assert.match(html,/Unknown or restricted licenses/);assert.match(html,/saves new cases and teaching studies together/);assert.match(html,/older incomplete imports require separate review/);assert.match(html,/minimum import check: 0/);
  // Execute the production sourcer callback; fake HTTP service, no browser/network.
  const ui=ts.createSourceFile("case-sourcer.tsx",readFileSync("client/src/pages/case-sourcer.tsx","utf8"),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
@@ -90,6 +103,8 @@ try{
  let u=await uiRun([candidate()],makeResult());assert.equal(u.messages.at(-1).level,"success");
  u=await uiRun([candidate()],makeResult({imported:[],count:0,rejectedSynthetic:1,totalCases:0}));assert.equal(u.messages.at(-1).level,"error");assert.match(u.messages.at(-1).msg,/Imported 0 of 1/);
  u=await uiRun([candidate()],makeResult({imported:[],count:0,duplicateCount:1}));assert.equal(u.messages.at(-1).level,"info");
+ u=await uiRun([candidate()],makeResult({provenance:{missingSource:1,publicationUnknown:1,publicationUnparsed:0,publicationConflicting:0,publicationFuture:0,unverifiedRights:1}}));assert.match(u.messages.at(-1).msg,/Source declarations are unverified/);
+ u=await uiRun([candidate()],makeResult({provenance:{missingSource:2,publicationUnknown:1,publicationUnparsed:0,publicationConflicting:0,publicationFuture:0,unverifiedRights:1}}));assert.equal(u.messages.at(-1).level,"error");assert.equal(u.invalidations.length,0);
  u=await uiRun([candidate()],makeResult({count:2}));assert.equal(u.messages.at(-1).level,"error");assert.equal(u.invalidations.length,0);
  u=await uiRun([candidate("SYN-UNKNOWN","UNKNOWN")],null);assert.equal(u.calls,0);assert.match(u.messages.at(-1).msg,/unknown\/restricted licenses/);
  console.log("Source import passed mandatory declared-license guard for all flag states, seed-license parity/all10 original IDs, rejection before lookup/write, duplicate-only no-event behavior, metadata/environment/malformed boundaries, model-license denial, sanitized failure, count-consistent actual API/UI callbacks and notice SSR (fake services; no public import or live rights approval).");

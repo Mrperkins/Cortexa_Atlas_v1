@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError } from "../../../server/db/embedding-schema.ts";
+import { ManualSourceProvenanceMigrationError } from "../../../server/db/manual-source-provenance.ts";
 import { LegacyCaseIdCapacityError } from "../../../server/db/case-id-capacity.ts";
 
 const source = ts.createSourceFile("db.ts", readFileSync(new URL("../../../server/db.ts", import.meta.url), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -32,13 +33,14 @@ const noop = async () => {};
 const services = {
   pool: { connect: async () => client },
   ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError,
-  LegacyCaseIdCapacityError,
+  LegacyCaseIdCapacityError, ManualSourceProvenanceMigrationError,
   applyCommandFoundation: noop,
   applyCommandGovernance: noop,
   applyCommandClinicalCore: noop,
   applyCommandContinuousWorkflow: noop,
   applyCommandLongitudinalEnterprise: noop,
   applyGeneratedAlertState: noop,
+  applyManualSourceProvenance: noop,
   // Checked ID SQL is exercised separately in real PostgreSQL/package tests.
   applyLegacyCaseIdCapacity: async received => { assert.equal(received, client); caseIdMigrationCalls++; },
   getRuntimeInfo: () => ({ dataEnvironment: "development" }),
@@ -54,6 +56,12 @@ const failingRun = new Function(...Object.keys(failingServices), `return ${js}`)
 released = false;
 await assert.rejects(failingRun(), error => error === migrationError);
 assert.equal(released, true, "Failed capacity migration must release the connection and stop development startup too");
+const provenanceError = new ManualSourceProvenanceMigrationError(new Error("synthetic migration failure"));
+const failingProvenanceServices = { ...services, applyManualSourceProvenance: async () => { throw provenanceError; } };
+const failingProvenanceRun = new Function(...Object.keys(failingProvenanceServices), `return ${js}`)(...Object.values(failingProvenanceServices));
+released = false;
+await assert.rejects(failingProvenanceRun(), error => error === provenanceError);
+assert.equal(released, true);
 assert.ok(queries.some(sql => /SELECT a\.atttypmod/.test(sql)), "Actual dimension inspection must execute");
 assert.ok(queries.some(sql => /CREATE INDEX IF NOT EXISTS idx_cases_embedding_hnsw/.test(sql)), "Actual embedding schema guard must execute");
 const destructive = queries.filter(sql => /ALTER TABLE cases DROP COLUMN embedding|DROP INDEX IF EXISTS idx_cases_embedding/.test(sql));

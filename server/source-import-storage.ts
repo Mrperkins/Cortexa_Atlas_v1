@@ -18,6 +18,8 @@ export function caseInsertValues(c: Case) {
       source: c.source, pmid: c.pmid, sourceUrl: c.sourceUrl,
       sourceAuthors: c.sourceAuthors, sourceJournal: c.sourceJournal,
       sourcePubDate: c.sourcePubDate,
+      sourceProvenance: c.sourceProvenance,
+      importedAt: c.importedAt ? new Date(c.importedAt) : undefined,
       trajectorySteps: c.trajectorySteps || [],
       trajectoryText: c.trajectoryText ?? null,
       sessionRef: c.sessionRef ?? null,
@@ -30,6 +32,7 @@ export function studyInsertValues(cs: CaseStudy) {
       id: cs.id, flag: cs.flag, loc: cs.loc, specialty: cs.specialty,
       title: cs.title, pivot: cs.pivot, author: cs.author,
       authorSpec: cs.authorSpec, date: cs.date, emoji: cs.emoji,
+      sourceProvenance: cs.sourceProvenance,
       tags: cs.tags, source: cs.source, pmid: cs.pmid, sourceUrl: cs.sourceUrl,
   };
 }

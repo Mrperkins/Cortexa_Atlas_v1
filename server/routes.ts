@@ -46,6 +46,7 @@ export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
 import { embedText, getEmbeddingStatus, computeCaseEmbeddings } from "./embeddings";
 import { summarizeCaseRetrieval, type RetrievalMethodState } from "../shared/retrieval";
+import { buildManualSourceProvenance, countSourceProvenance } from "../shared/source-provenance.ts";
 import { IMPORT_ADMISSION_POLICY, planLegacyImport } from "../shared/import-admission.ts";
 import multer from "multer";
 import crypto from "crypto";
@@ -1752,12 +1753,13 @@ Return ONLY this JSON structure (no markdown):
       );
       const clean = reply.replace(/```json|```/g, "").trim();
       const parsed = JSON.parse(clean);
-      parsed.source = article.source || "PubMed";
+      parsed.source = typeof article.source === "string" ? article.source.trim() || undefined : undefined;
       parsed.pmid = article.pmid;
       parsed.sourceUrl = article.url;
       parsed.sourceAuthors = article.authors;
       parsed.sourceJournal = article.journal;
       parsed.sourcePubDate = article.pubDate;
+      parsed.pubDate = article.pubDate; // A model cannot invent a second publication date.
       parsed.recordType = "clinical_case_extraction";
       parsed.dataEnvironment = runtimeInfo.dataEnvironment;
       parsed.synthetic =
@@ -1786,7 +1788,9 @@ Return ONLY this JSON structure (no markdown):
       const importRuntime = getRuntimeInfo();
       const plan = planLegacyImport(cases, importRuntime.dataEnvironment);
       const entries: SourceImportEntry[] = [];
+      const ingestedAt = new Date().toISOString();
       for (const c of plan.accepted) {
+        const sourceProvenance = buildManualSourceProvenance(c, ingestedAt);
         const newCase: Case = {
           id: c.id,
           flag: c.flag || "XX",
@@ -1811,15 +1815,17 @@ Return ONLY this JSON structure (no markdown):
           followUp: c.followUp || null,
           experts: [],
           timeline: [
-            { label: "Published", time: c.date || "Imported", done: true },
-            { label: "Imported to Cortexa", time: new Date().toLocaleDateString(), done: true },
+            { label: "Reported publication", time: sourceProvenance.publication.value ?? "Unknown", done: sourceProvenance.publication.state === "reported" },
+            { label: "Imported to Cortexa", time: ingestedAt, done: true },
           ],
-          source: c.source || "PubMed",
+          source: sourceProvenance.sourceName ?? undefined,
           pmid: c.pmid || undefined,
           sourceUrl: c.sourceUrl || undefined,
           sourceAuthors: c.sourceAuthors || c.authors || undefined,
           sourceJournal: c.sourceJournal || c.journal || undefined,
-          sourcePubDate: c.sourcePubDate || c.pubDate || undefined,
+          sourcePubDate: sourceProvenance.publication.value ?? undefined,
+          sourceProvenance,
+          importedAt: ingestedAt,
           license: c.license || "UNKNOWN",
         };
         let study: CaseStudy | undefined;
@@ -1833,10 +1839,11 @@ Return ONLY this JSON structure (no markdown):
             pivot: c.pivot || c.cracked || "",
             author: c.crackedBy || "Unknown",
             authorSpec: c.authorSpec || c.crackedBySpec || c.specialty || "",
-            date: c.date || new Date().toLocaleDateString(),
+            date: sourceProvenance.publication.value ?? "Unknown",
+            sourceProvenance,
             emoji: c.emoji || "CS",
             tags: c.tags || [],
-            source: c.source || "PubMed",
+            source: sourceProvenance.sourceName ?? undefined,
             pmid: c.pmid || undefined,
             sourceUrl: c.sourceUrl || undefined,
           };
@@ -1854,6 +1861,7 @@ Return ONLY this JSON structure (no markdown):
       }
       res.json({
         policyVersion: IMPORT_ADMISSION_POLICY,
+        provenance: countSourceProvenance(entries.filter(e => imported.includes(e.case.id)).filter((e, i, all) => all.findIndex(a => a.case.id === e.case.id) === i).map(e => e.case.sourceProvenance!)),
         submittedCount: cases.length,
         imported,
         count: imported.length,

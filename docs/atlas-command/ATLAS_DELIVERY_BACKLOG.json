@@ -108,7 +108,8 @@
         "runs/2026-11-14-engineering-alert-review-subject.md",
         "runs/2026-11-24-engineering-synthetic-expertise.md",
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
-        "runs/2026-11-25-evening-engineering-atomic-source-import.md"
+        "runs/2026-11-25-evening-engineering-atomic-source-import.md",
+        "runs/2026-11-26-morning-engineering-source-provenance.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.policy_model_baseline: characterize source provenance and model/policy boundaries with file/test evidence; the current source fallback/date fields and old corpus need governed source/rights admission. Preserve broad BASE-01 and TRUST-07/08 prerequisites before persistent world/Place-to-case activation.",
@@ -150,6 +151,23 @@
           ],
           "code_commit": "b4ccb59ac5c15e9624ffa7b701c7952fc7709fc8",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45740499980"
+        },
+        "manual_source_provenance": {
+          "status": "implemented_pending_exact_head_CI",
+          "audit_finding": "AUDIT-20261125-PROV-01",
+          "scope": "Technical source/policy preservation baseline only: new manual source metadata preserves unknowns/publication precision/conflicts, records independent server ingestion time, and round-trips typed unverified metadata in case/study API/UI. No historical backfill, actual source rights, clinical confirmation or full WORLD/INGEST acceptance.",
+          "evidence": "docs/atlas-command/runs/2026-11-26-morning-engineering-source-provenance.md",
+          "paths": [
+            "shared/source-provenance.ts",
+            "migrations/0009_manual_source_provenance.sql",
+            "server/db/manual-source-provenance.ts",
+            "server/source-import-storage.ts",
+            "server/storage.ts",
+            "server/routes.ts",
+            "client/src/components/literature-source-evidence.tsx",
+            "scripts/verify-source-provenance.mjs",
+            "scripts/verify-source-provenance-postgres.mjs"
+          ]
         }
       }
     },
@@ -212,7 +230,8 @@
         "runs/2026-11-24-engineering-synthetic-expertise.md",
         "runs/2026-11-24-evening-engineering-reputation-reconciliation.md",
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
-        "runs/2026-11-25-evening-engineering-atomic-source-import.md"
+        "runs/2026-11-25-evening-engineering-atomic-source-import.md",
+        "runs/2026-11-26-morning-engineering-source-provenance.md"
       ],
       "blockers": [],
       "next_action": "Synthetic investigation GET now includes source-derived expertise with actual handler/SSR coverage. Complete authenticated session/cache/browser and full lifecycle coverage."
@@ -253,7 +272,8 @@
         "runs/2026-11-24-evening-engineering-reputation-reconciliation.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045",
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
-        "runs/2026-11-25-evening-engineering-atomic-source-import.md"
+        "runs/2026-11-25-evening-engineering-atomic-source-import.md",
+        "runs/2026-11-26-morning-engineering-source-provenance.md"
       ],
       "blockers": [],
       "next_action": "Latest implementation head 26a96909f3806277f021e1cb2ae98f2814d3db34 passed all five exact-head CI jobs. Full authenticated runtime/browser/session/cache and release assurance remain open; current local Chromium executable is missing."
@@ -1773,7 +1793,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001–012 and new blockers"
+        "existing OWN-001\u2013012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],

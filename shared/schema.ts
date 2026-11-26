@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ManualSourceProvenance } from "./source-provenance.ts";
 import {
   pgTable,
   text,
@@ -107,6 +108,7 @@ export const casesTable = pgTable("cases", {
   platformSuggestedDx: text("platform_suggested_dx"),
   experts: jsonb("experts").$type<string[]>().notNull().default([]),
   timeline: jsonb("timeline").$type<CaseTimeline[]>().notNull().default([]),
+  sourceProvenance: jsonb("source_provenance").$type<ManualSourceProvenance>(),
   source: text("source"),
   pmid: text("pmid"),
   sourceUrl: text("source_url"),
@@ -199,6 +201,7 @@ export const caseStudiesTable = pgTable("case_studies", {
   date: text("date").notNull(),
   emoji: text("emoji").notNull(),
   tags: jsonb("tags").$type<string[]>().notNull().default([]),
+  sourceProvenance: jsonb("source_provenance").$type<ManualSourceProvenance>(),
   source: text("source"),
   pmid: text("pmid"),
   sourceUrl: text("source_url"),
@@ -1555,6 +1558,8 @@ export interface Case {
   sourceAuthors?: string;
   sourceJournal?: string;
   sourcePubDate?: string;
+  sourceProvenance?: ManualSourceProvenance | null;
+  importedAt?: string | null;
   labFlag?: string;
   ontology?: CaseOntology | null;
   trajectorySteps?: TrajectoryStep[];
@@ -1610,6 +1615,7 @@ export interface CaseStudy {
   date: string;
   emoji: string;
   tags: string[];
+  sourceProvenance?: ManualSourceProvenance | null;
   source?: string;
   pmid?: string;
   sourceUrl?: string;

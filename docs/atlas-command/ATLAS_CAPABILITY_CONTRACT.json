@@ -3,6 +3,9 @@
   "purpose": "Machine-readable preservation contract for Atlas routes and application capabilities during the canonical migration.",
   "sourceFiles": [
     "shared/source-license.ts",
+    "shared/source-provenance.ts",
+    "server/db/manual-source-provenance.ts",
+    "client/src/components/literature-source-evidence.tsx",
     "shared/import-admission.ts",
     "server/db/case-id-capacity.ts",
     "server/source-import-storage.ts",
@@ -102,6 +105,6 @@
     {"id":"role-patient-boundary","description":"Role-derived shell navigation guards deep links and the patient projection excludes unreviewed speculative signals","requiredSourceTokens":["roleNavigation","Role boundary enforced","reviewSignals: []"]},
     {"id":"wave3-postgres-assurance","description":"CI proves the Wave 3 migration is idempotent, forced-RLS, cross-tenant isolated and production-gated","requiredSourceTokens":["atlas_wave3_rls_test","productionSyntheticDenied","wave3-postgres"]},
     {"id":"world-evidence-preflight","description":"Synthetic-only read-only world evidence structural/context preflight; distinct from live source ingestion, clinical entailment and persistence","requiredSourceTokens":["/api/v1/command/world-evidence-preview","worldRecordSchema","assessWorldEvidence","WorldEvidencePreviewPanel","linked_evidence_not_resolved"]},
-    {"id":"source-import-admission","description":"Mandatory minimum declared-license/shape/environment guard, atomic case/study batches and honest import results; verified rights and durable jobs remain separate","requiredSourceTokens":["planLegacyImport","legacy_declared_license_minimum_v1","SourceImportNotice","applyLegacyCaseIdCapacity","importLegacySourceBatch","importSourceBatch"]}
+    {"id":"source-import-admission","description":"Mandatory minimum declared-license/shape/environment guard, atomic case/study batches and honest import results; verified rights and durable jobs remain separate","requiredSourceTokens":["planLegacyImport","legacy_declared_license_minimum_v1","SourceImportNotice","applyLegacyCaseIdCapacity","importLegacySourceBatch","importSourceBatch","buildManualSourceProvenance","LiteratureSourceEvidence","applyManualSourceProvenance"]}
   ]
 }

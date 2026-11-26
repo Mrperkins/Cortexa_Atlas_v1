@@ -485,3 +485,10 @@ BASE-01.legacy_import_atomic_batch addresses the executed partial-write/retry de
 PRES-006/PRES-010 preservation is characterized further, not accepted: historical partial imports, canonical knowledge/outcome permissions, verified rights and publisher jobs remain open. No new migration or live source ingestion; retain0008 on rollback. CONN-006 stays PARTIAL. Every original parent dependency/acceptance and production/clinical gate remains.
 
 Evening handoff: bounded capability5/5 verified; [capacity reassessment](runs/2026-11-25-five-capability-reassessment.md) records no accepted full-scope item/package, no measured automation-only completion date and no support for promising November2027. All86 items/12packages and external/clinical/release gates remain. Public imports0; no deployment/merge/activation. Lease released.
+
+
+## November26 morning — audited manual-source provenance
+
+BASE-01.manual_source_provenance repairs AUDIT-20261125-PROV-01 for new manual imports/extraction: unknown publisher/date no longer falls back to PubMed/current date; supplied publication precision/conflicts/unparsed/future values and case/import times remain distinct. Nullable checked migration0009 records typed unverified declaration metadata on cases/studies; no legacy source/date backfill. Actual API/DTO/UI, migration/rollback, RLS/atomic/replay and package/startup fixtures accompany the change. See [morning evidence](runs/2026-11-26-morning-engineering-source-provenance.md). Exact-head CI pending at this checkpoint.
+
+PRES-006/PRES-010 and CONN-006 remain partial: historical corpus review, real source rights/admission/use enforcement, source versions/corrections, canonical durable jobs and full Place/rare clinical evidence are still open. No WORLD/INGEST parent dependency or original acceptance criterion is waived. No production migration or live ingestion/activation.

@@ -14,6 +14,7 @@ const filenames = [
   "0006_generated_alert_state.sql",
   "0007_generated_alert_review_revision.sql",
   "0008_legacy_case_id_capacity.sql",
+  "0009_manual_source_provenance.sql",
 ];
 const require = createRequire(import.meta.url);
 const originalCwd = process.cwd();

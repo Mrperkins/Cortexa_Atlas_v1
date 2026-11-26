@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { buildManualSourceProvenance } from "../shared/source-provenance.ts";
+import { applyManualSourceProvenance } from "../server/db/manual-source-provenance.ts";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import pg from "pg";
@@ -18,7 +20,10 @@ const schema = "atlas_atomic_" + suffix, role = "atlas_import_" + suffix;
 const scope = { tenantId: "synthetic-a", dataEnvironment: "synthetic_validation" };
 const c = id => ({ id, flag: "XX", loc: "Synthetic place", country: "Synthetic country", symptoms: "Fictional fixture", tags: [], resolved: true, experts: [], timeline: [], license: "CC0-1.0" });
 const study = id => ({ id, flag: "XX", loc: "Synthetic place", specialty: "Synthetic", title: "Fictional teaching record", pivot: "Fictional pivot", author: "Synthetic", authorSpec: "Synthetic", date: "unknown", emoji: "CS", tags: [] });
-const entry = (id, sid) => ({ case: c(id), study: sid ? study(sid) : undefined });
+const entry = (id, sid) => {
+  const provenance = buildManualSourceProvenance({ license: "CC0-1.0", sourcePubDate: "2014" }, "2026-11-26T14:00:00.000Z");
+  return { case: { ...c(id), sourceProvenance: provenance, importedAt: provenance.ingestedAt }, study: sid ? { ...study(sid), sourceProvenance: provenance } : undefined };
+};
 const source = ts.createSourceFile("storage.ts", readFileSync("server/storage.ts", "utf8"), ts.ScriptTarget.Latest, true);
 let storageMethod;
 function find(n) { if (ts.isMethodDeclaration(n) && n.name?.getText(source) === "importSourceBatch") storageMethod = n; ts.forEachChild(n, find); }
@@ -47,6 +52,7 @@ try {
     const policy = new Function("table", "return " + sql)(name);
     await client.query(policy);
   }
+  await applyManualSourceProvenance(client);
   await client.query(`CREATE ROLE ${role} NOLOGIN NOSUPERUSER NOBYPASSRLS`);
   await client.query(`GRANT USAGE ON SCHEMA ${schema} TO ${role}`);
   await client.query(`GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA ${schema} TO ${role}`);
@@ -80,6 +86,7 @@ try {
   await drainNotifications(); assert.deepEqual(notifications.map(n => n.id).sort(), ["SYN-FIRST", "SYN-SECOND"]);
   assert.ok(notifications.every(n => n.tenantId === scope.tenantId && n.dataEnvironment === scope.dataEnvironment));
   assert.equal(await count("cases"), 2); assert.equal(await count("case_studies"), 2);
+  for (const table of ["cases", "case_studies"]) assert.ok((await client.query(`SELECT source_provenance FROM ${table}`)).rows.every(r => r.source_provenance.attestation === "unverified" && r.source_provenance.publication.value === "2014"));
   assert.equal((await run(good)).duplicateCount, 2);
   assert.equal(await count("case_studies"), 2, "replay creates no extra studies");
 
