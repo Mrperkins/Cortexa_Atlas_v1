@@ -67,6 +67,8 @@ jobs:
           node --import tsx scripts/verify-source-import.mjs
           node --import tsx scripts/verify-source-provenance.mjs
           node --import tsx scripts/verify-model-policy.mjs
+          node --import tsx scripts/verify-realtime-policy.mjs
+          node --import tsx scripts/verify-realtime-http.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs
           npm run test:command:contracts
@@ -205,6 +207,7 @@ jobs:
         run: |
           npm run test:wave3:postgis
           node --import tsx scripts/verify-model-readiness-postgres.mjs
+          node --import tsx scripts/verify-realtime-postgres.mjs
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave3
           ATLAS_POSTGIS_TEST_DATABASE: "true"

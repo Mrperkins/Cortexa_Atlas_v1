@@ -11,6 +11,7 @@ import {
   type ResourceScope,
 } from "../../shared/security.ts";
 import { db } from "../db.ts";
+import { assertPrincipalDeploymentScope } from "./deployment-scope.ts";
 import { getRuntimeInfo } from "../safety/truth";
 import { recordSecurityAuditInTransaction } from "./audit";
 import {
@@ -208,18 +209,10 @@ async function jwtPrincipal(req: Request, now = new Date()): Promise<AtlasPrinci
     dataEnvironment: runtime.dataEnvironment,
     maxLifetimeSeconds: maxTokenLifetimeSeconds(),
   });
-  const deploymentTenant = process.env.ATLAS_TENANT_ID?.trim();
-  if (deploymentTenant && principal.tenantId !== deploymentTenant) {
-    throw new Error("cross_tenant_token_denied");
-  }
-  const deploymentOrganization = process.env.ATLAS_ORGANIZATION_ID?.trim();
-  if (
-    deploymentOrganization &&
-    principal.organizationId !== deploymentOrganization
-  ) {
-    throw new Error("cross_organization_token_denied");
-  }
-  return resolveGovernedPrincipal(principal, runtime.dataEnvironment, now);
+  assertPrincipalDeploymentScope(principal, runtime.dataEnvironment);
+  const governed = await resolveGovernedPrincipal(principal, runtime.dataEnvironment, now);
+  assertPrincipalDeploymentScope(governed, runtime.dataEnvironment);
+  return governed;
 }
 
 function safeRequestId(value: string | undefined): string {
@@ -235,6 +228,7 @@ export const atlasSecurityContext: RequestHandler = async (req, res, next) => {
       mode === "synthetic"
         ? syntheticPrincipal(now)
         : await jwtPrincipal(req, now);
+    assertPrincipalDeploymentScope(principal, getRuntimeInfo().dataEnvironment);
     req.atlasContext = {
       requestId: safeRequestId(req.header("x-request-id")),
       correlationId: safeRequestId(req.header("x-correlation-id")),

@@ -863,24 +863,19 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }),
     (req, res) => {
     const context = getAtlasContext(req);
+    let registration: { refreshAt: string };
+    try { registration = registerSseClient(res, context); }
+    catch { return res.status(401).json({ message: "Stream authentication unavailable" }); }
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
+      "Cache-Control": "private, no-store",
       Connection: "keep-alive",
       "X-Accel-Buffering": "no",
     });
-    res.write(`data: ${JSON.stringify({
-      type: "connected",
-      requestId: context.requestId,
-      dataEnvironment: context.dataEnvironment,
-    })}\n\n`);
-    registerSseClient(res, {
-      tenantId: context.principal.tenantId,
-      dataEnvironment: context.dataEnvironment,
-      roles: context.principal.roles,
-    });
-    const keepAlive = setInterval(() => { try { res.write(": ping\n\n"); } catch { clearInterval(keepAlive); } }, 25000);
-    req.on("close", () => { clearInterval(keepAlive); removeSseClient(res); });
+    req.on("close", () => removeSseClient(res));
+    res.on("close", () => removeSseClient(res));
+    try { res.write(`data: ${JSON.stringify({ type: "connected", version: 1, refreshAt: registration.refreshAt })}\n\n`); }
+    catch { removeSseClient(res); res.end(); }
     },
   );
 

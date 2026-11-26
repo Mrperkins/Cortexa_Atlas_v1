@@ -53,7 +53,11 @@
     "shared/world-evidence.ts",
     "server/command/world-evidence-preview.ts",
     "client/src/components/command/world-evidence-preview.tsx",
-    "shared/model-governance-schema.ts"
+    "shared/model-governance-schema.ts",
+    "shared/realtime-policy.ts",
+    "server/realtime-hub.ts",
+    "server/security/deployment-scope.ts",
+    "client/src/lib/realtime-client.ts"
   ],
   "capabilities": [
     {
@@ -191,7 +195,12 @@
       "description": "Tenant-scoped multi-instance SSE delivery",
       "requiredSourceTokens": [
         "registerSseClient",
-        "broadcastEvent"
+        "broadcastEvent",
+        "projectRealtimeInvalidation",
+        "realtimeContextAllowed",
+        "REALTIME_SESSION_LIMIT_MS",
+        "createRealtimeConnection",
+        "assertPrincipalDeploymentScope"
       ]
     },
     {

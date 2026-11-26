@@ -3,70 +3,21 @@ import pg from "pg";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
 import crypto from "crypto";
-import type { DataEnvironment } from "@shared/runtime";
-import type { AtlasRole } from "@shared/security";
+import type { AtlasRequestContext } from "../shared/security.ts";
+import { RealtimeHub } from "./realtime-hub.ts";
 import { getRuntimeInfo } from "./safety/truth";
-import { postgresScopeOptions } from "./security/deployment-scope";
+import { postgresScopeOptions, getDeploymentScope } from "./security/deployment-scope";
 
 const CHANNEL = "cortexa_events";
 const INSTANCE_ID = crypto.randomUUID();
 
-export const sseClients = new Set<Response>();
-const clientScopes = new WeakMap<
-  Response,
-  {
-    tenantId: string;
-    dataEnvironment: DataEnvironment;
-    roles: AtlasRole[];
-  }
->();
-
-function fanOut(type: string, data: Record<string, any>): void {
-  const tenantId =
-    typeof data.tenantId === "string"
-      ? data.tenantId
-      : process.env.ATLAS_TENANT_ID || "synthetic-tenant";
-  const dataEnvironment =
-    typeof data.dataEnvironment === "string"
-      ? data.dataEnvironment
-      : getRuntimeInfo().dataEnvironment;
-  const ssePayload = `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
-  const audienceRoles = Array.isArray(data.audienceRoles)
-    ? data.audienceRoles.filter(
-        (role): role is AtlasRole => typeof role === "string",
-      )
-    : [];
-  for (const client of sseClients) {
-    const scope = clientScopes.get(client);
-    if (!scope || scope.tenantId !== tenantId || scope.dataEnvironment !== dataEnvironment) {
-      continue;
-    }
-    if (
-      audienceRoles.length > 0 &&
-      !scope.roles.some(role => audienceRoles.includes(role))
-    ) {
-      continue;
-    }
-    try { client.write(ssePayload); } catch { sseClients.delete(client); }
-  }
+const realtimeHub = new RealtimeHub(getDeploymentScope);
+export const sseClients = realtimeHub.clients;
+function fanOut(type: string, data: Record<string, any>): void { realtimeHub.publish(type, data); }
+export function registerSseClient(response: Response, context: AtlasRequestContext): { refreshAt: string } {
+  return realtimeHub.register(response, context);
 }
-
-export function registerSseClient(
-  response: Response,
-  scope: {
-    tenantId: string;
-    dataEnvironment: DataEnvironment;
-    roles: AtlasRole[];
-  },
-): void {
-  clientScopes.set(response, scope);
-  sseClients.add(response);
-}
-
-export function removeSseClient(response: Response): void {
-  sseClients.delete(response);
-  clientScopes.delete(response);
-}
+export function removeSseClient(response: Response): void { realtimeHub.remove(response); }
 
 // Accepts both broadcastEvent("type", data) and broadcastEvent({ type, data })
 export function broadcastEvent(typeOrEvent: string | { type: string; [key: string]: any }, data?: any): void {

@@ -1,4 +1,5 @@
-import type { DataEnvironment } from "../../shared/runtime.ts";
+import { DATA_ENVIRONMENTS, type DataEnvironment } from "../../shared/runtime.ts";
+import type { AtlasPrincipal } from "../../shared/security.ts";
 import { getRuntimeInfo } from "../safety/truth.ts";
 
 const SAFE_DATABASE_SETTING = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
@@ -18,6 +19,7 @@ function safeSetting(name: string, value: string): string {
 }
 
 export function getDeploymentScope(): AtlasDeploymentScope {
+  if (process.env.ATLAS_DATA_ENVIRONMENT !== undefined && !DATA_ENVIRONMENTS.includes(process.env.ATLAS_DATA_ENVIRONMENT as any)) throw new Error("ATLAS_DATA_ENVIRONMENT_invalid");
   const runtime = getRuntimeInfo();
   const productionLike =
     runtime.dataEnvironment === "production" ||
@@ -56,4 +58,15 @@ export function postgresScopeOptions(): string {
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+/** One deployment owns one database scope. Verify both token and governed identity
+ * against the same canonical defaults/options used by the pool, in every runtime.
+ */
+export function assertPrincipalDeploymentScope(principal: AtlasPrincipal, dataEnvironment: DataEnvironment): AtlasDeploymentScope {
+  const scope = getDeploymentScope();
+  if (principal.tenantId !== scope.tenantId) throw new Error("cross_tenant_token_denied");
+  if (principal.organizationId !== scope.organizationId) throw new Error("cross_organization_token_denied");
+  if (dataEnvironment !== scope.dataEnvironment) throw new Error("cross_environment_token_denied");
+  return scope;
 }

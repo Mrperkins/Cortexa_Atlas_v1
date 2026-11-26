@@ -106,10 +106,11 @@
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
         "runs/2026-11-25-evening-engineering-atomic-source-import.md",
         "runs/2026-11-26-morning-engineering-source-provenance.md",
-        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
+        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
+        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.policy_isolation_baseline: characterize actual request principal versus deployment DB scope and legacy cache/SSE boundaries with signed synthetic principals and disposable SQL/HTTP fixtures; repair demonstrated cross-scope/stale evidence paths without changing TRUST-07 original acceptance. Keep full model evaluation/binding, world/ingestion dependencies and rights gates open.",
+      "next_action": "Finish exact-head policy/HTTP/database/normal-build verification; then characterize remaining legacy case/consent/cache/vector policy boundaries under BASE-01 and original TRUST-07. Do not re-count the completed SSE repair or waive WORLD/INGEST dependencies.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -188,6 +189,27 @@
           "code_commit": "da148291d0145721252a2850aed843e3acc16e79",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
           "verified_at": "2026-11-26T18:27:26Z"
+        },
+        "policy_isolation_baseline": {
+          "status": "implemented_pending_exact_head_ci",
+          "scope": "Bounded identity/SSE technical prerequisite only. Canonical deployment identity, deny disjoint constrained scopes, safe per-permission/purpose invalidation transport and bounded credential lifetime with real SQL/HTTP regression. Not full TRUST-07, real IdP/session/browser/consent/cache/vector/source rights or production acceptance.",
+          "report": "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md",
+          "paths": [
+            "server/security/deployment-scope.ts",
+            "server/security/auth.ts",
+            "server/security/governance.ts",
+            "shared/realtime-policy.ts",
+            "server/realtime-hub.ts",
+            "server/sse.ts",
+            "server/routes.ts",
+            "client/src/lib/realtime-client.ts",
+            "client/src/hooks/use-sse.ts",
+            "client/src/pages/outbreaks.tsx",
+            "scripts/fixtures/realtime-auth.mjs",
+            "scripts/verify-realtime-policy.mjs",
+            "scripts/verify-realtime-http.mjs",
+            "scripts/verify-realtime-postgres.mjs"
+          ]
         }
       }
     },
@@ -252,7 +274,8 @@
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
         "runs/2026-11-25-evening-engineering-atomic-source-import.md",
         "runs/2026-11-26-morning-engineering-source-provenance.md",
-        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
+        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
+        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.policy_isolation_baseline: characterize actual request principal versus deployment DB scope and legacy cache/SSE boundaries with signed synthetic principals and disposable SQL/HTTP fixtures; repair demonstrated cross-scope/stale evidence paths without changing TRUST-07 original acceptance. Keep full model evaluation/binding, world/ingestion dependencies and rights gates open."
@@ -295,7 +318,8 @@
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
         "runs/2026-11-25-evening-engineering-atomic-source-import.md",
         "runs/2026-11-26-morning-engineering-source-provenance.md",
-        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
+        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
+        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
       ],
       "blockers": [],
       "next_action": "Implementation da148291d0145721252a2850aed843e3acc16e79 passed all five jobs/every step in CI45875844026. Continue exact-head acceptance for each checkpoint; full authenticated browser/staging/clinical/release assurance remains open."
@@ -586,7 +610,8 @@
         "runs/2026-11-11-engineering-generated-alerts.md",
         "runs/2026-11-12-engineering-alert-evidence.md",
         "runs/2026-11-13-engineering-alert-orientation.md",
-        "runs/2026-11-14-engineering-alert-review-subject.md"
+        "runs/2026-11-14-engineering-alert-review-subject.md",
+        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
       ],
       "blockers": [],
       "next_action": null
@@ -1826,7 +1851,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001–012 and new blockers"
+        "existing OWN-001\u2013012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],

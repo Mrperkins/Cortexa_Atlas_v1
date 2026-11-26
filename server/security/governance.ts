@@ -44,7 +44,11 @@ function intersectScope(left: string[], right: string[]): string[] {
   if (left.length === 0) return [...right];
   if (right.length === 0) return [...left];
   const permitted = new Set(right);
-  return left.filter(value => permitted.has(value));
+  const intersection = left.filter(value => permitted.has(value));
+  // Empty means unrestricted elsewhere in policy. A disjoint constrained pair
+  // must deny authentication, never collapse into that unrestricted sentinel.
+  if (intersection.length === 0) throw new Error("resource_scope_intersection_empty");
+  return intersection;
 }
 
 function validRoles(value: AtlasRole[]): AtlasRole[] {
