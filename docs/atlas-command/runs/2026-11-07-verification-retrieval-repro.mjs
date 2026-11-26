@@ -6,6 +6,12 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { summarizeCaseRetrieval } from "../../../shared/retrieval.ts";
 
+import { assertLegacyModelInvocation } from "../../../server/inference/policy.ts";
+import { LEGACY_REASONING_MODEL } from "../../../shared/model-policy.ts";
+
+const previousEnvironment = process.env.ATLAS_DATA_ENVIRONMENT;
+process.env.ATLAS_DATA_ENVIRONMENT = "synthetic_validation";
+try {
 const source = ts.createSourceFile("routes.ts", readFileSync(new URL("../../../server/routes.ts", import.meta.url), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 const results = [];
 for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
@@ -27,6 +33,8 @@ for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
   const modelInputs = [];
   const services = {
     summarizeCaseRetrieval,
+    assertLegacyModelInvocation,
+    LEGACY_REASONING_MODEL,
     getEmbeddingStatus: () => ({ running: false, done: 1 }),
     embedText: async () => { throw new Error("synthetic embedding provider unavailable"); },
     storage: {
@@ -48,3 +56,8 @@ for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
 }
 console.log(JSON.stringify({ actualNetworkRequests: 0, results }, null, 2));
 assert.ok(results.every(result => result.textSearches === 1 && result.fallbackEvidenceIncluded), "Retrieval must attempt available text evidence when the embedding provider fails");
+
+} finally {
+  if (previousEnvironment === undefined) delete process.env.ATLAS_DATA_ENVIRONMENT;
+  else process.env.ATLAS_DATA_ENVIRONMENT = previousEnvironment;
+}
