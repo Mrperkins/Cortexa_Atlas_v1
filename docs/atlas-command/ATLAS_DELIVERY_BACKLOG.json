@@ -20,69 +20,38 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261126-afternoon",
-    "role": "single_application_code_writer",
-    "started_at": "2026-11-26T22:09:20Z",
-    "expires_at": "2026-11-27T00:09:20Z",
-    "base_sha": "ef0bb89f8b2806dda284e422d9629fc40ab8a2b9",
-    "objective_ids": [
-      "BASE-01.policy_isolation_baseline",
-      "BASE-03",
-      "BASE-04",
-      "TRUST-07.identity_sse_boundary"
-    ],
-    "prerequisite_evidence": "Fresh ef0bb89 CI45876244718 five jobs/every step success; lease null, sole draft PR7; 344 text blobs verified against fresh remote Git hashes, latest audit f5d1020 read. Existing SSE stores tenant/env/roles only, forwards raw event payloads without per-event permission/purpose or credential expiry. JWT deployment checks omit canonical development defaults.",
-    "expected_behavior": "Align authenticated tenant/organization to canonical deployment DB scope before and after governance resolution; deny invalid runtime scope. SSE retains immutable authenticated context, refuses foreign deployment/expired credentials, sends only safe versioned invalidation envelopes authorized by event permission/purpose, denies unresolvable restricted subjects, closes by expiry/bounded reauthentication. Preserve existing invalidation topics/client cache refresh; no raw clinical/source/SQL payload or numeric counts/IDs in stream. Full dynamic consent revocation, browser/session/cache/vector/source policies remain open.",
-    "changed_surfaces": [
-      "server/security/deployment-scope.ts",
-      "server/security/auth.ts",
-      "shared/realtime-policy.ts",
-      "server/realtime-hub.ts",
-      "server/sse.ts",
-      "server/routes.ts",
-      "client/src/hooks/use-sse.ts",
-      "behavioral/signed-JWT/HTTP/disposable SQL fixtures and CI"
-    ],
-    "required_tests": [
-      "execute prior fanOut raw event/expiry/purpose baseline using fake responses",
-      "actual signed JWT principal/middleware with deployment defaults, explicit tenant/org/env, tamper/expiry and resolver mismatch denial",
-      "actual SSE hub same/foreign scope, roles/purposes, expired credentials, restricted subjects, invalid/unknown topics, raw payload removal, disconnect/backpressure/timer cleanup",
-      "actual loopback HTTP SSE callback and headers, frontend cache invalidation/refresh-expiry behavior; report local browser absence",
-      "disposable real restricted-role RLS and reused pool scope paired with admitted signed principal",
-      "typecheck/build/safety/retrieval/source preservation and five exact-head CI jobs"
-    ],
-    "rollback": "No data migration or approval. Preserve canonical identity and expiry/payload denial when disabling stream; clients can use existing authorized query reads/refetch. Retain outbox storage/notification delivery/retry contracts; never roll back to raw clinical broadcast.",
-    "definition_of_done": "Demonstrated raw/purpose/expiry paths no longer deliver unauthorized data; valid scoped subscribers receive compatible invalidation topics and reconnect/reauthenticate; signed principals cannot disagree with DB deployment scope; negative HTTP/SQL/SSR or hook fixtures and exact-head checks pass. This is bounded BASE-01 technical work, not full TRUST-07 acceptance or production activation."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261126-noon",
-    "report": "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
+    "run_id": "atlas-engineering-20261126-afternoon",
+    "report": "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "c3c09128fb6d2e0f6e07573ddf2201ac9e6df0d7",
-    "lease_commit": "203c92faa88578d49e6475a680dcb2485141ea02",
-    "initial_code_commit": "910edc5eeef720994f612889f9f690d317cbdddb",
-    "code_commit": "da148291d0145721252a2850aed843e3acc16e79",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
-    "ci_result": "All five jobs/every step success on implementation head. CI merge tree equals implementation tree. Decoded typed and Wave3 logs confirm actual model guard/API/SSR, fixed development fallback, typecheck/normal build/package and real existing-registry SQL/forced-RLS/reused-connection/outage/malformed-row tests. Previous CI45875590741 failed a legacy fixture missing new guard dependencies; corrected without a bypass.",
+    "starting_head": "ef0bb89f8b2806dda284e422d9629fc40ab8a2b9",
+    "lease_commit": "0133c98e95a2c4c659feac5bb69b31483771c7d3",
+    "code_commit": "5c4de394eacb236d8859efc635493bdf32a763ed",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
+    "ci_result": "All five jobs/every step success on exact implementation head; CI merge tree equals implementation tree. Decoded typed/Wave3 logs confirm actual signed JWT/middleware/loopback HTTP, hub/client/query-cache behavior, checked SQL migrations and actual governance membership/revocation/legacy map queries under forced RLS/NOSUPERUSER/NOBYPASSRLS, reused scope switches and real LISTEN/NOTIFY through production callback. Normal build/typecheck/package and all preserved source/model/retrieval tests pass.",
     "changed_ids": [
-      "BASE-01.model_policy_baseline",
+      "BASE-01.policy_isolation_baseline",
       "BASE-02",
       "BASE-03",
       "BASE-04",
-      "TRUST-08.legacy_boundary_prerequisite"
+      "TRUST-07.identity_sse_boundary",
+      "AUTH-003",
+      "AUTH-004",
+      "AUTH-009",
+      "PRES-011"
     ],
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.policy_isolation_baseline: characterize actual request principal versus deployment DB scope and legacy cache/SSE boundaries with signed synthetic principals and disposable SQL/HTTP fixtures; repair demonstrated cross-scope/stale evidence paths without changing TRUST-07 original acceptance. Keep full model evaluation/binding, world/ingestion dependencies and rights gates open."
+    "next_action": "BASE-01.legacy_case_policy_baseline: characterize actual signed-principal role/purpose/patient/facility constraints versus legacy case/list/map/consent and cache/vector queries, distinguish rights-eligible public literature from patient evidence, and fix demonstrated unresolved-resource or stale/cross-scope paths with real SQL/HTTP/client fixtures. Retain original TRUST-07/RARE/WORLD/INGEST dependencies and acceptance; do not count repeated SSE/model/source proofs as new capability."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -110,7 +79,7 @@
         "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
       ],
       "blockers": [],
-      "next_action": "Finish exact-head policy/HTTP/database/normal-build verification; then characterize remaining legacy case/consent/cache/vector policy boundaries under BASE-01 and original TRUST-07. Do not re-count the completed SSE repair or waive WORLD/INGEST dependencies.",
+      "next_action": "BASE-01.legacy_case_policy_baseline: characterize actual signed-principal role/purpose/patient/facility constraints versus legacy case/list/map/consent and cache/vector queries, distinguish rights-eligible public literature from patient evidence, and fix demonstrated unresolved-resource or stale/cross-scope paths with real SQL/HTTP/client fixtures. Retain original TRUST-07/RARE/WORLD/INGEST dependencies and acceptance; do not count repeated SSE/model/source proofs as new capability.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -191,7 +160,7 @@
           "verified_at": "2026-11-26T18:27:26Z"
         },
         "policy_isolation_baseline": {
-          "status": "implemented_pending_exact_head_ci",
+          "status": "verified_pending_independent_review",
           "scope": "Bounded identity/SSE technical prerequisite only. Canonical deployment identity, deny disjoint constrained scopes, safe per-permission/purpose invalidation transport and bounded credential lifetime with real SQL/HTTP regression. Not full TRUST-07, real IdP/session/browser/consent/cache/vector/source rights or production acceptance.",
           "report": "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md",
           "paths": [
@@ -209,7 +178,10 @@
             "scripts/verify-realtime-policy.mjs",
             "scripts/verify-realtime-http.mjs",
             "scripts/verify-realtime-postgres.mjs"
-          ]
+          ],
+          "code_commit": "5c4de394eacb236d8859efc635493bdf32a763ed",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
+          "verified_at": "2026-11-26T22:23:51Z"
         }
       }
     },
@@ -233,7 +205,7 @@
         "runs/2026-11-24-engineering-synthetic-expertise.md"
       ],
       "blockers": [
-        "November26 local Node24.22.3/npm11.19.1; no disposable DATABASE_URL/test flags or staging URL, psql/Docker unavailable. Chromium wrapper binary missing exit127. Normal tsx build IPC EPERM; loader build/package pass. Shell auth not attempted this run (prior Nov25 failure remains historical). Authenticated connector CAS and exact-head Node22/npm10.9.4 disposable database/normal-build CI available."
+        "November26 afternoon fresh shell Git auth exit128 (username unavailable); Node24.22.3/npm11.19.1 locally. DATABASE_URL/test flags/staging URL absent, psql/Docker unavailable, Chromium command absent exit127. Actual loopback HTTP/SSE tests work locally. Normal tsx build launcher IPC EPERM; loader build/package pass. Authenticated GitHub CAS and exact-head Node22/npm10.9.4 real database/build CI available."
       ],
       "next_action": "Use exact-head Node 22/npm 10.9.4 and database CI; establish authenticated shell/DB/browser staging when available."
     },
@@ -278,7 +250,7 @@
         "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.policy_isolation_baseline: characterize actual request principal versus deployment DB scope and legacy cache/SSE boundaries with signed synthetic principals and disposable SQL/HTTP fixtures; repair demonstrated cross-scope/stale evidence paths without changing TRUST-07 original acceptance. Keep full model evaluation/binding, world/ingestion dependencies and rights gates open."
+      "next_action": "BASE-01.legacy_case_policy_baseline: characterize actual signed-principal role/purpose/patient/facility constraints versus legacy case/list/map/consent and cache/vector queries, distinguish rights-eligible public literature from patient evidence, and fix demonstrated unresolved-resource or stale/cross-scope paths with real SQL/HTTP/client fixtures. Retain original TRUST-07/RARE/WORLD/INGEST dependencies and acceptance; do not count repeated SSE/model/source proofs as new capability."
     },
     {
       "id": "BASE-04",
@@ -322,7 +294,7 @@
         "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
       ],
       "blockers": [],
-      "next_action": "Implementation da148291d0145721252a2850aed843e3acc16e79 passed all five jobs/every step in CI45875844026. Continue exact-head acceptance for each checkpoint; full authenticated browser/staging/clinical/release assurance remains open."
+      "next_action": "Exact implementation5c4de394eacb236d8859efc635493bdf32a763ed CI45904318476 passes all five jobs/every step, with matching merge/implementation trees. Retain full actual browser/IdP/consent/cache and release checks; check every future checkpoint exact head."
     },
     {
       "id": "BASE-05",
@@ -614,7 +586,21 @@
         "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
       ],
       "blockers": [],
-      "next_action": null
+      "next_action": "BASE-01.legacy_case_policy_baseline: characterize actual signed-principal role/purpose/patient/facility constraints versus legacy case/list/map/consent and cache/vector queries, distinguish rights-eligible public literature from patient evidence, and fix demonstrated unresolved-resource or stale/cross-scope paths with real SQL/HTTP/client fixtures. Retain original TRUST-07/RARE/WORLD/INGEST dependencies and acceptance; do not count repeated SSE/model/source proofs as new capability.",
+      "components": {
+        "identity_sse_boundary": {
+          "status": "verified_pending_independent_review",
+          "scope": "BASE-01 technical split only: canonical deployment identity, disjoint membership scope rejection, safe scoped/purpose-authorized hints, token-expiry/max60s reauthentication, actual HTTP and SQL/RLS/listener proof. No full original dependency/parent acceptance, instantaneous revocation, resolved clinical object/consent, session/cache/vector/browser/IdP or production activation.",
+          "code_commit": "5c4de394eacb236d8859efc635493bdf32a763ed",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
+          "report": "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
+        }
+      },
+      "blocker_owners": {
+        "remaining_engineering": "Single Atlas writer: unresolved legacy case/resource/consent/list/cache/vector and broad isolation suite; immediate revocation design beyond bounded invalidation connections",
+        "browser_identity": "Runtime/identity owner and writer: approved actual browser auth/session integration. Existing JWT requires Bearer; native EventSource cannot set custom headers. No token-in-URL credential workaround authorized.",
+        "independent_acceptance": "Independent security/clinical reviewers: actual browser/IdP/logout/consent and release evidence; current tests are not authorization."
+      }
     },
     {
       "id": "TRUST-08",
@@ -2419,6 +2405,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
         "recorded_lease_to_verified_seconds": 1098,
         "note": "Seventh bounded capability: fixed legacy model/index inventory, staging/production/invalid-env dispatch denial and existing synthetic-registry readiness/API/UI with actual scoped SQL/RLS/outage tests. Development remains unadmitted. Not full model registry binding, TRUST-08/BASE-01 acceptance, rights, live inference or clinical activation. Initial fixture failure corrected and all replacement exact-head checks passed; policy/UI/tests count once."
+      },
+      {
+        "id": "BASE-01.policy_isolation_baseline",
+        "verified_at": "2026-11-26T22:23:51Z",
+        "code_commit": "5c4de394eacb236d8859efc635493bdf32a763ed",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
+        "recorded_lease_to_verified_seconds": 871,
+        "note": "Eighth bounded capability: canonical identity and disjoint scope denial, expiring authenticated purpose/permission-scoped sanitized invalidation transport with actual client/HTTP and SQL/governance/RLS/listener fixtures. Not full TRUST-07/BASE-01, instantaneous session revocation, browser/IdP/consent/vector/cache or clinical acceptance. Policy/client/SQL/tests counted once; next five-capability boundary10."
       }
     ]
   }
