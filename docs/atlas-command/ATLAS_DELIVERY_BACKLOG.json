@@ -20,7 +20,42 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261126-noon",
+    "role": "single_application_code_writer",
+    "started_at": "2026-11-26T18:09:08Z",
+    "expires_at": "2026-11-26T20:09:08.000Z",
+    "base_sha": "c3c09128fb6d2e0f6e07573ddf2201ac9e6df0d7",
+    "objective_ids": [
+      "BASE-01.model_policy_baseline",
+      "BASE-03",
+      "BASE-04",
+      "TRUST-08.legacy_boundary"
+    ],
+    "prerequisite_evidence": "Fresh c3c0912 CI45837141712 five jobs/all steps success; no competing writer. Existing governance_models stores synthetic non-production-eligible evaluation records; active legacy shared reasoning/DDx stream/Voyage paths bypass registry admission. BASE-01 technical split only; unchanged parent dependencies.",
+    "expected_behavior": "Pin unchanged legacy provider/model/index identities in one policy inventory; deny unbound remote reasoning/embedding in staging/production or invalid environment before provider dispatch, preserve explicitly unadmitted development compatibility/text fallback. Read-only scoped Administration readiness shows actual registry candidates and unbound/blocked runtime status, never infers approval from name/stage. Failures unavailable/empty without stale approval.",
+    "changed_surfaces": [
+      "shared/model-policy.ts",
+      "shared/model-readiness.ts",
+      "server/inference/policy.ts",
+      "server/embedding-client.ts",
+      "server/routes.ts",
+      "server/replit_integrations/chat/routes.ts",
+      "server/command/model-readiness.ts",
+      "client/src/components/command/model-readiness.tsx",
+      "client/src/components/command/governance-center.tsx",
+      "behavioral/API/UI/database fixtures and CI"
+    ],
+    "required_tests": [
+      "actual shared reasoning and DDx stream callbacks denial before outbound I/O in staging/production",
+      "query/document embedding transport denial and preserved development request/index/fallback",
+      "registry same-name/approved synthetic record cannot grant runtime eligibility; scope/purpose/role/outage/malformed/empty API/SSR",
+      "actual existing-registry SQL scope/read-only/forced-RLS fixtures in disposable CI",
+      "typecheck/build/safety/package and exact-head CI"
+    ],
+    "rollback": "No migration: existing registry/table contracts retained, no candidate rows inserted or approved. Preserve new runtime denial on rollback; do not roll back to an unguarded production provider path. No production activation.",
+    "definition_of_done": "Covered actual remote dispatch paths deny unregistered production-like use with zero provider requests; development fixed-model behavior remains, readiness reads existing scoped registry without admission or stale success; tests/exact-head CI pass. Full registry bindings, per-workflow evaluation/artifacts/prompt versions and clinical authorization stay open under original TRUST-08."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -1758,7 +1793,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001\u2013012 and new blockers"
+        "existing OWN-001–012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
