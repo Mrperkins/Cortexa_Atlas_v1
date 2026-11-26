@@ -1,3 +1,6 @@
+import { assertLegacyModelInvocation } from "./inference/policy.ts";
+import { LEGACY_REASONING_MODEL } from "../shared/model-policy.ts";
+import { readModelReadiness } from "./command/model-readiness.ts";
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
@@ -209,15 +212,12 @@ const anthropic = new Anthropic({
 });
 
 export async function callClaude(messages: { role: "user" | "assistant"; content: string }[], system: string, maxTokens = 1024): Promise<string> {
-  const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: maxTokens,
-    system,
-    messages,
-  });
-  const block = response.content?.[0];
-  if (block && block.type === "text") return block.text;
-  return "";
+  assertLegacyModelInvocation("reasoning_shared");
+  try {
+    const response = await anthropic.messages.create({ model: LEGACY_REASONING_MODEL, max_tokens: maxTokens, system, messages });
+    const block = response.content?.[0];
+    return block && block.type === "text" ? block.text : "";
+  } catch { throw new Error("Model provider unavailable"); }
 }
 
 // ── Literature RAG helpers ────────────────────────────────────────────────────
@@ -453,6 +453,11 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   });
 
   app.use("/api", atlasSecurityContext, atlasRateLimit());
+  app.get("/api/v1/command/model-readiness", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.json(await readModelReadiness(getAtlasContext(req))); }
+    catch { res.status(403).json({ message: "Model readiness unavailable" }); }
+  });
   registerCommandRoutes(app);
   registerWave2CommandRoutes(app);
   registerWave3CommandRoutes(app);
@@ -1289,6 +1294,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
+      try { assertLegacyModelInvocation("reasoning_shared"); }
+      catch { return res.status(503).json({ message: "Model admission unavailable" }); }
       // Phase 3: trajectory-aware matching. When the caller passes the in-progress
       // decision trajectory, fold it into the embedded text so matching favours cases
       // whose management path resembles this one (not just the presentation).
@@ -1527,6 +1534,8 @@ Rules:
       return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
     }
 
+    try { assertLegacyModelInvocation("ddx_stream"); }
+    catch { return res.status(503).json({ message: "Model admission unavailable" }); }
     let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
     let vectorState: RetrievalMethodState = "not_ready";
     let textState: RetrievalMethodState = "not_attempted";
@@ -1582,8 +1591,9 @@ If corpus grounding cases are provided, reference their diagnostic pivots when r
 
     try {
       res.write(`data: ${JSON.stringify({ grounding })}\n\n`);
+      assertLegacyModelInvocation("ddx_stream");
       const stream = anthropic.messages.stream({
-        model: "claude-sonnet-4-6",
+        model: LEGACY_REASONING_MODEL,
         max_tokens: 2800,
         system: DDX_STREAM_SYSTEM,
         messages: [{ role: "user", content: `Clinical presentation: ${presentation}${litContext}${corpusBlock}` }],
@@ -1600,7 +1610,7 @@ If corpus grounding cases are provided, reference their diagnostic pivots when r
       if (!res.headersSent) {
         res.status(500).json({ message: "Stream error" });
       } else {
-        res.write(`data: ${JSON.stringify({ error: e.message })}\n\n`);
+        res.write(`data: ${JSON.stringify({ error: "Model stream unavailable" })}\n\n`);
         res.end();
       }
     }

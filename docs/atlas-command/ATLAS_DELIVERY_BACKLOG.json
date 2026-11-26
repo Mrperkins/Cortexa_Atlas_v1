@@ -106,10 +106,11 @@
         "runs/2026-11-24-engineering-synthetic-expertise.md",
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
         "runs/2026-11-25-evening-engineering-atomic-source-import.md",
-        "runs/2026-11-26-morning-engineering-source-provenance.md"
+        "runs/2026-11-26-morning-engineering-source-provenance.md",
+        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.model_policy_baseline: map legacy pinned LLM/embedding calls and workflow identities to the existing registry/admission, characterize preservation/eligibility/failure boundaries, and implement the next tested prerequisite. Preserve full TRUST-08/WORLD/INGEST dependencies and historical source-rights review.",
+      "next_action": "Complete exact-head model-policy SQL/behavior/CI verification; preserve full TRUST-08 admission and BASE-01 inventory acceptance. Then advance full retrieval/world-persistence/ingestion prerequisites under unchanged dependencies.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -168,6 +169,23 @@
           "code_commit": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
           "verified_at": "2026-11-26T14:13:29Z"
+        },
+        "model_policy_baseline": {
+          "status": "implemented_pending_exact_head_ci",
+          "scope": "Bounded legacy denial/readiness prerequisite only: unchanged fixed provider/model/index, staging/production/invalid-env denial before dispatch; unadmitted development compatibility; scoped synthetic-evaluation registry read, never approval. Full registry bindings/evaluation/rights/PHI/clinical gates remain open.",
+          "evidence": "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
+          "paths": [
+            "shared/model-policy.ts",
+            "shared/model-governance-schema.ts",
+            "shared/model-readiness.ts",
+            "server/inference/policy.ts",
+            "server/command/model-readiness.ts",
+            "server/embedding-client.ts",
+            "server/routes.ts",
+            "client/src/components/command/model-readiness.tsx",
+            "scripts/verify-model-policy.mjs",
+            "scripts/verify-model-readiness-postgres.mjs"
+          ]
         }
       }
     },
@@ -231,7 +249,8 @@
         "runs/2026-11-24-evening-engineering-reputation-reconciliation.md",
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
         "runs/2026-11-25-evening-engineering-atomic-source-import.md",
-        "runs/2026-11-26-morning-engineering-source-provenance.md"
+        "runs/2026-11-26-morning-engineering-source-provenance.md",
+        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
       ],
       "blockers": [],
       "next_action": "Synthetic investigation GET now includes source-derived expertise with actual handler/SSR coverage. Complete authenticated session/cache/browser and full lifecycle coverage."
@@ -273,7 +292,8 @@
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045",
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
         "runs/2026-11-25-evening-engineering-atomic-source-import.md",
-        "runs/2026-11-26-morning-engineering-source-provenance.md"
+        "runs/2026-11-26-morning-engineering-source-provenance.md",
+        "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md"
       ],
       "blockers": [],
       "next_action": "Latest implementation head 26a96909f3806277f021e1cb2ae98f2814d3db34 passed all five exact-head CI jobs. Full authenticated runtime/browser/session/cache and release assurance remain open; current local Chromium executable is missing."
@@ -1793,7 +1813,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001–012 and new blockers"
+        "existing OWN-001\u2013012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { assertLegacyModelInvocation } from "./inference/policy.ts";
+import { LEGACY_REASONING_MODEL } from "../shared/model-policy.ts";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { embedText } from "./embedding-client.ts";
@@ -36,6 +38,7 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
     trajectorySteps: [{ action: "Synthetic first step" }, { action: "Synthetic second step" }],
   }));
   const services = {
+    assertLegacyModelInvocation, LEGACY_REASONING_MODEL,
     summarizeCaseRetrieval,
     getEmbeddingStatus: () => ({ running: false, done: vectorEnabled ? 1 : 0 }),
     embedText: async (text: string, inputType: any) => {
@@ -172,6 +175,7 @@ for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
       return { rows: scenario[method] === "matched" ? [archiveCase] : [] };
     };
     const run = handler(path, {
+      assertLegacyModelInvocation, LEGACY_REASONING_MODEL,
       summarizeCaseRetrieval,
       getEmbeddingStatus: () => ({ running: false, done: 1 }),
       embedText: async () => [0.2, 0.3],

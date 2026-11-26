@@ -1,8 +1,10 @@
+import { assertLegacyModelInvocation } from "./inference/policy.ts";
+import { LEGACY_EMBEDDING_MODEL, LEGACY_EMBEDDING_DIMENSIONS } from "../shared/model-policy.ts";
 // Keep the legacy model/index pair unchanged in this repair. Its availability and
 // replacement require separate admission and parallel-index evaluation (TRUST-08,
 // RARE-04); changing input_type must not silently mix embedding spaces.
-export const EMBED_MODEL = "voyage-medical-2";
-export const EMBED_DIM = 1024;
+export const EMBED_MODEL = LEGACY_EMBEDDING_MODEL;
+export const EMBED_DIM = LEGACY_EMBEDDING_DIMENSIONS;
 export type EmbeddingInputType = "query" | "document";
 
 // Application payload safety caps, NOT tokenizer/context allowances. The model
@@ -54,6 +56,7 @@ export async function embedBatch(
     throw new Error("Embedding input type must be query or document");
   }
   assertEmbeddingInputs(texts);
+  assertLegacyModelInvocation(inputType === "query" ? "embedding_query" : "embedding_document");
   const apiKey = transport.apiKey ?? process.env.VOYAGE_API_KEY;
   if (!apiKey) throw new Error("VOYAGE_API_KEY not set");
   let response: Response;
