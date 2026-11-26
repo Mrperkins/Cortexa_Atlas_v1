@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import crypto from "node:crypto";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IMPORT_ADMISSION_POLICY, planLegacyImport, canQueueSourceImport, summarizeSourceImport } from "../shared/import-admission.ts";
@@ -15,14 +16,31 @@ const file=ts.createSourceFile("routes.ts",readFileSync("server/routes.ts","utf8
 function route(path){const out=[];function visit(n){if(ts.isCallExpression(n)&&n.arguments[0]?.text===path)out.push(n);ts.forEachChild(n,visit);}visit(file);assert.equal(out.length,1);return out[0];}
 const expression=(node,source=file)=>ts.transpileModule("("+node.getText(source)+")",{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const node=route("/api/sourcer/import");assert.equal(node.arguments[1].getText(file),"requireAdministration");
-let environment="development",writes=[],lookups=[],studies=[],events=[],alerts=0,failWrite=false,conflictWrite=false;
+let environment="development",writes=[],lookups=[],studies=[],events=[],alerts=0,failWrite=false,conflictWrite=false,failStudy=false,failTotals=false;
 const stored=new Map();
-const storage={getCase:async id=>{lookups.push(id);return stored.get(id);},insertCaseIfAbsent:async row=>{if(failWrite)throw Error("SYN-CONFIDENTIAL-PAYLOAD");if(conflictWrite)return{inserted:false};writes.push(row);stored.set(row.id,row);return{inserted:true};},getCaseCount:async()=>stored.size,getCaseStudies:async()=>studies,addCaseStudy:async row=>studies.push(row)};
+const storage={
+ getCase:async id=>{lookups.push(id);return stored.get(id);},
+ importSourceBatch:async entries=>{
+  const staged=new Map(stored),newWrites=[],newStudies=[],imported=[];let duplicateCount=0,conflictCount=0;
+  for(const {case:row,study} of entries){
+   lookups.push(row.id);if(staged.has(row.id)){duplicateCount++;continue;}
+   if(failWrite)throw Error("SYN-CONFIDENTIAL-PAYLOAD");
+   if(conflictWrite){conflictCount++;continue;}
+   staged.set(row.id,row);newWrites.push(row);
+   if(study){if(failStudy)throw Error("SYN-CONFIDENTIAL-PAYLOAD");newStudies.push(study);}
+   imported.push(row.id);
+  }
+  stored.clear();for(const [key,row] of staged)stored.set(key,row);writes.push(...newWrites);studies.push(...newStudies);
+  return{imported,duplicateCount,conflictCount};
+ },
+ getCaseCount:async()=>{if(failTotals)throw Error("SYN-CONFIDENTIAL-PAYLOAD");return stored.size;},
+ getCaseStudies:async()=>studies,
+};
 const logs=[];const quiet={error:(...v)=>logs.push(v.join(" ")),log:()=>{}};
-const helpers={storage,IMPORT_ADMISSION_POLICY,planLegacyImport,isCommercialUseOk,getRuntimeInfo:()=>({dataEnvironment:environment}),generateCaseAlerts:async()=>{alerts++;},broadcastEvent:(...v)=>events.push(v),ontologyEnrichmentRunning:true,console:quiet};
+const helpers={crypto,storage,IMPORT_ADMISSION_POLICY,planLegacyImport,isCommercialUseOk,getRuntimeInfo:()=>({dataEnvironment:environment}),generateCaseAlerts:async()=>{alerts++;},broadcastEvent:(...v)=>events.push(v),ontologyEnrichmentRunning:true,console:quiet};
 const handler=new Function(...Object.keys(helpers),"return "+expression(node.arguments[2]))(...Object.values(helpers));
 async function invoke(cases){let body,status=200;const res={status:n=>{status=n;return res;},json:v=>{body=v;return res;}};await handler({body:{cases}},res);return{status,body};}
-const reset=()=>{stored.clear();writes=[];lookups=[];studies=[];events=[];alerts=0;logs.length=0;failWrite=false;conflictWrite=false;environment="development";};
+const reset=()=>{stored.clear();writes=[];lookups=[];studies=[];events=[];alerts=0;logs.length=0;failWrite=false;conflictWrite=false;failStudy=false;failTotals=false;environment="development";};
 const candidate=(id="SYN-VALID",license="CC0-1.0")=>({id,license,symptoms:"Synthetic fixture only",resolved:false});
 const prior=process.env.ATLAS_STRICT_LICENSE;
 try{
@@ -49,6 +67,13 @@ try{
  for(const bad of [null,[],Array(51).fill(candidate())]){reset();assert.equal((await invoke(bad)).status,400);assert.equal(writes.length,0);}
  reset();r=await invoke([{...candidate(),id:"x".repeat(161)}]);assert.equal(r.body.rejectedMalformed,1);assert.equal(lookups.length,0);
  reset();failWrite=true;r=await invoke([candidate()]);assert.equal(r.status,500);assert.doesNotMatch(JSON.stringify(r.body)+logs.join(""),/SYN-CONFIDENTIAL-PAYLOAD/);
+ // Execute the actual route with staged storage failure: earlier entries never publish.
+ reset();failStudy=true;r=await invoke([candidate("SYN-FIRST"),{...candidate("SYN-STUDY"),resolved:true,pivot:"Synthetic pivot"}]);
+ assert.equal(r.status,500);assert.equal(writes.length,0);assert.equal(stored.size,0);assert.equal(studies.length,0);assert.equal(events.length,0);assert.equal(alerts,0);
+ failStudy=false;r=await invoke([candidate("SYN-FIRST"),{...candidate("SYN-STUDY"),resolved:true,pivot:"Synthetic pivot"}]);
+ assert.equal(r.body.count,2);assert.equal(studies.length,1);assert.match(studies[0].id,/^CS-[a-f0-9]{16}$/);
+ r=await invoke([candidate("SYN-FIRST"),{...candidate("SYN-STUDY"),resolved:true,pivot:"Synthetic pivot"}]);assert.equal(r.body.duplicateCount,2);assert.equal(studies.length,1);
+ reset();failTotals=true;r=await invoke([candidate()]);assert.equal(r.status,500);assert.equal(stored.size,1,"response failure after commit is unknown, not a rollback claim");assert.equal(events.length,0);assert.doesNotMatch(JSON.stringify(r.body),/rollback|SYN-CONFIDENTIAL/);
  assert.equal(canQueueSourceImport({license:"UNKNOWN"}),false);assert.equal(canQueueSourceImport({license:"CC0-1.0",recordType:"metadata_only"}),false);
  // The extraction callback overwrites a model-supplied license with UNKNOWN.
  const extract=route("/api/sourcer/extract");let modelCalls=0;
@@ -56,7 +81,7 @@ try{
  let extracted;const res={status:()=>res,json:v=>{extracted=v;return res;}};
  await extractor({body:{article:{title:"Synthetic case",abstract:"A synthetic adult presented with fever, rash, hypotension and abnormal laboratory findings. Examination, laboratory tests, imaging, differential diagnosis, treatment and follow-up are described for this fictional nonpatient fixture only."}}},res);
  assert.equal(modelCalls,1);assert.equal(extracted.license,"UNKNOWN");assert.equal(canQueueSourceImport(extracted),false);
- const html=renderToStaticMarkup(React.createElement(SourceImportNotice,{eligibleCount:0,excludedCount:1}));assert.match(html,/Unknown or restricted licenses/);assert.match(html,/minimum import check: 0/);
+ const html=renderToStaticMarkup(React.createElement(SourceImportNotice,{eligibleCount:0,excludedCount:1}));assert.match(html,/Unknown or restricted licenses/);assert.match(html,/saves new cases and teaching studies together/);assert.match(html,/older incomplete imports require separate review/);assert.match(html,/minimum import check: 0/);
  // Execute the production sourcer callback; fake HTTP service, no browser/network.
  const ui=ts.createSourceFile("case-sourcer.tsx",readFileSync("client/src/pages/case-sourcer.tsx","utf8"),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  let importNode;function find(n){if(ts.isVariableDeclaration(n)&&n.name.getText(ui)==="importToCortexa")importNode=n.initializer;ts.forEachChild(n,find);}find(ui);assert.ok(importNode);

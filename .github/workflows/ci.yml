@@ -108,7 +108,9 @@ jobs:
           ATLAS_EMBEDDING_TEST_DATABASE: "true"
 
       - name: Verify source import key migration and preserved seed identifiers
-        run: node --import tsx scripts/verify-source-import-postgres.mjs
+        run: |
+          node --import tsx scripts/verify-source-import-postgres.mjs
+          node --import tsx scripts/verify-source-import-atomic-postgres.mjs
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_embedding_test
           ATLAS_SOURCE_IMPORT_TEST_DATABASE: "true"

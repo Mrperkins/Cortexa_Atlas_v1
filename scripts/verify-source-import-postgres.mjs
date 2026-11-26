@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { getTableColumns } from "drizzle-orm";
+import { caseInsertValues } from "../server/source-import-storage.ts";
 import { casesTable } from "../shared/schema.ts";
 import { applyLegacyCaseIdCapacity, LegacyCaseIdCapacityError } from "../server/db/case-id-capacity.ts";
 import { planLegacyImport } from "../shared/import-admission.ts";
@@ -14,7 +15,7 @@ if(process.env.ATLAS_SOURCE_IMPORT_TEST_DATABASE!=="true"||!process.env.DATABASE
 const source=ts.createSourceFile("storage.ts",readFileSync("server/storage.ts","utf8"),ts.ScriptTarget.Latest,true);
 let method;function visit(n){if(ts.isMethodDeclaration(n)&&n.name?.getText(source)==="insertCaseIfAbsent")method=n;ts.forEachChild(n,visit);}visit(source);assert.ok(method);
 const code=ts.transpileModule("(async function "+method.getText(source).replace(/^async /,"")+")",{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const writer=connection=>new Function("db","casesTable","return "+code)(drizzle(connection),casesTable);
+const writer=connection=>new Function("db","casesTable","caseInsertValues","return "+code)(drizzle(connection),casesTable,caseInsertValues);
 const pool=new pg.Pool({connectionString:process.env.DATABASE_URL}),client=await pool.connect(),schemas=[];
 try{
  for(const fixture of ["legacy","text","wider","failure"]){

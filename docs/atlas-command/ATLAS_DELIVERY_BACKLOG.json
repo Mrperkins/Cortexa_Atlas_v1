@@ -103,7 +103,8 @@
         "runs/2026-11-10-engineering-audited-trust.md",
         "runs/2026-11-14-engineering-alert-review-subject.md",
         "runs/2026-11-24-engineering-synthetic-expertise.md",
-        "runs/2026-11-25-afternoon-engineering-source-import-admission.md"
+        "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
+        "runs/2026-11-25-evening-engineering-atomic-source-import.md"
       ],
       "blockers": [],
       "next_action": "Continue precise original-ledger policy/model and preservation characterization; this bounded import repair does not accept BASE-01 or full CONN-006/INGEST-01.",
@@ -132,6 +133,17 @@
           ],
           "code_commit": "d38fb68891f4a6ab24670dc9e846b672872bce4a",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45713357044"
+        },
+        "legacy_import_atomic_batch": {
+          "status": "implemented_pending_exact_head_CI",
+          "scope": "Bounded recovery repair under preservation/source-policy baseline: all admitted new case/teaching-study pairs in one PostgreSQL transaction; explicit server deployment scope. Not source-job admission, canonical durable scheduling, historical partial-import repair or broad parent acceptance.",
+          "evidence": "docs/atlas-command/runs/2026-11-25-evening-engineering-atomic-source-import.md",
+          "paths": [
+            "server/source-import-storage.ts",
+            "server/storage.ts",
+            "server/routes.ts",
+            "scripts/verify-source-import-atomic-postgres.mjs"
+          ]
         }
       }
     },
@@ -193,7 +205,8 @@
         "runs/2026-11-23-engineering-contribution-usefulness.md",
         "runs/2026-11-24-engineering-synthetic-expertise.md",
         "runs/2026-11-24-evening-engineering-reputation-reconciliation.md",
-        "runs/2026-11-25-afternoon-engineering-source-import-admission.md"
+        "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
+        "runs/2026-11-25-evening-engineering-atomic-source-import.md"
       ],
       "blockers": [],
       "next_action": "Synthetic investigation GET now includes source-derived expertise with actual handler/SSR coverage. Complete authenticated session/cache/browser and full lifecycle coverage."
@@ -233,7 +246,8 @@
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671",
         "runs/2026-11-24-evening-engineering-reputation-reconciliation.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045",
-        "runs/2026-11-25-afternoon-engineering-source-import-admission.md"
+        "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
+        "runs/2026-11-25-evening-engineering-atomic-source-import.md"
       ],
       "blockers": [],
       "next_action": "Latest implementation head 26a96909f3806277f021e1cb2ae98f2814d3db34 passed all five exact-head CI jobs. Full authenticated runtime/browser/session/cache and release assurance remain open; current local Chromium executable is missing."
@@ -1753,7 +1767,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001–012 and new blockers"
+        "existing OWN-001\u2013012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],

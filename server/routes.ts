@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
+import type { SourceImportEntry } from "./source-import-storage.ts";
 import { db } from "./db";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema, profileUpdateSchema } from "@shared/schema";
@@ -1784,13 +1785,8 @@ Return ONLY this JSON structure (no markdown):
       // declared labels, not verified source rights or clinical eligibility.
       const importRuntime = getRuntimeInfo();
       const plan = planLegacyImport(cases, importRuntime.dataEnvironment);
-      const imported: string[] = [];
-      let duplicateCount = 0;
-      let conflictCount = 0;
+      const entries: SourceImportEntry[] = [];
       for (const c of plan.accepted) {
-        const existing = await storage.getCase(c.id);
-        if (existing) { duplicateCount++; continue; }
-
         const newCase: Case = {
           id: c.id,
           flag: c.flag || "XX",
@@ -1826,13 +1822,10 @@ Return ONLY this JSON structure (no markdown):
           sourcePubDate: c.sourcePubDate || c.pubDate || undefined,
           license: c.license || "UNKNOWN",
         };
-        const write = await storage.insertCaseIfAbsent(newCase);
-        if (!write.inserted) { conflictCount++; continue; }
-        imported.push(newCase.id);
-
+        let study: CaseStudy | undefined;
         if (c.resolved && c.pivot) {
-          const study: CaseStudy = {
-            id: `CS-${Math.floor(1000 + Math.random() * 9000)}`,
+          study = {
+            id: `CS-${crypto.randomBytes(8).toString("hex")}`,
             flag: newCase.flag,
             loc: newCase.loc,
             specialty: c.specialty || "General",
@@ -1847,9 +1840,11 @@ Return ONLY this JSON structure (no markdown):
             pmid: c.pmid || undefined,
             sourceUrl: c.sourceUrl || undefined,
           };
-          await storage.addCaseStudy(study);
         }
+        entries.push({ case: newCase, study });
       }
+      // Only publish results/refreshes after every admitted case and study commits.
+      const { imported, duplicateCount, conflictCount } = await storage.importSourceBatch(entries);
 
       const totalCases = await storage.getCaseCount();
       const allStudies = await storage.getCaseStudies();

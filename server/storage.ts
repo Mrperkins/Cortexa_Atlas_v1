@@ -1,6 +1,7 @@
 import type { Case, Alert, AlertWithCases, CaseSummary, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown, TrajectoryStep } from "@shared/schema";
 import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable, kvTable, similarityIndexTable } from "@shared/schema";
 import { db } from "./db";
+import { caseInsertValues, studyInsertValues, importLegacySourceBatch, type SourceImportEntry } from "./source-import-storage.ts";
 import { eq, desc, sql, ilike, and, count as drizzleCount } from "drizzle-orm";
 import { buildArchivePatternSignal, getRuntimeInfo } from "./safety/truth";
 import { getDeploymentScope } from "./security/deployment-scope";
@@ -335,6 +336,7 @@ export interface IStorage {
   getArchivePatternData(): Promise<{ tagClusters: any[] }>;
   addCase(c: Case): Promise<Case>;
   insertCaseIfAbsent(c: Case): Promise<{ inserted: boolean }>;
+  importSourceBatch(entries: SourceImportEntry[]): Promise<{ imported: string[]; duplicateCount: number; conflictCount: number }>;
   updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined>;
   getAlerts(): Promise<Alert[]>;
   getAlertsWithCases(): Promise<AlertWithCases[]>;
@@ -695,25 +697,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async insertCaseIfAbsent(c: Case): Promise<{ inserted: boolean }> {
-    const rows = await db.insert(casesTable).values({
-      id: c.id, flag: c.flag, loc: c.loc, country: c.country, symptoms: c.symptoms,
-      tags: c.tags, resolved: c.resolved, dx: c.dx, cracked: c.cracked,
-      crackedBy: c.crackedBy, crackedBySpec: c.crackedBySpec,
-      diagnosisTime: c.diagnosisTime, dxDate: c.dxDate, keyMarker: c.keyMarker,
-      response: c.response, differential: c.differential || [],
-      presentation: c.presentation, pearl: c.pearl, treatment: c.treatment,
-      outcome: c.outcome, followUp: c.followUp, aiNote: c.aiNote,
-      experts: c.experts, timeline: c.timeline,
-      source: c.source, pmid: c.pmid, sourceUrl: c.sourceUrl,
-      sourceAuthors: c.sourceAuthors, sourceJournal: c.sourceJournal,
-      sourcePubDate: c.sourcePubDate,
-      trajectorySteps: c.trajectorySteps || [],
-      trajectoryText: c.trajectoryText ?? null,
-      sessionRef: c.sessionRef ?? null,
-      origin: c.origin ?? "literature",
-      license: c.license ?? "UNKNOWN",
-    }).onConflictDoNothing().returning({ id: casesTable.id });
+    const rows = await db.insert(casesTable).values(caseInsertValues(c)).onConflictDoNothing().returning({ id: casesTable.id });
     return { inserted: rows.length === 1 };
+  }
+
+  async importSourceBatch(entries: SourceImportEntry[]) {
+    return importLegacySourceBatch(db, entries, getDeploymentScope());
   }
 
   async updateCase(id: string, updates: Partial<Case>): Promise<Case | undefined> {
@@ -800,12 +789,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async addCaseStudy(cs: CaseStudy): Promise<CaseStudy> {
-    await db.insert(caseStudiesTable).values({
-      id: cs.id, flag: cs.flag, loc: cs.loc, specialty: cs.specialty,
-      title: cs.title, pivot: cs.pivot, author: cs.author,
-      authorSpec: cs.authorSpec, date: cs.date, emoji: cs.emoji,
-      tags: cs.tags, source: cs.source, pmid: cs.pmid, sourceUrl: cs.sourceUrl,
-    }).onConflictDoNothing();
+    await db.insert(caseStudiesTable).values(studyInsertValues(cs)).onConflictDoNothing();
     return cs;
   }
 

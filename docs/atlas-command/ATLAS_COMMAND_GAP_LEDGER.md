@@ -476,3 +476,10 @@ CONN-006 remains PARTIAL; full verified rights and use enforcement on ingest/que
 See [afternoon evidence](runs/2026-11-25-afternoon-engineering-source-import-admission.md) for actual commands/failures/CI, data counts and rollback. Public imports/provider calls0; no production migration execution, merge or activation.
 
 Afternoon exact implementation evidence: `d38fb68891f4a6ab24670dc9e846b672872bce4a` passed five jobs/every step in [run45713357044](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45713357044), including actual Drizzle concurrent insert counting, all10 preserved seed IDs and checked migration rollback. Source admission remains a declared-label minimum, not verified rights; CONN-006 stays PARTIAL and INGEST-01 not_started. Lease released; capability counter4/5, no parent/dependency/activation waiver.
+
+
+## November25 evening source-publication recovery baseline
+
+BASE-01.legacy_import_atomic_batch addresses the executed partial-write/retry defect in the actual legacy source import callback (500 with case saved/study missing, then duplicate skip on retry). All admitted new case/study pairs now share one transaction; scoped conflict counting, actual PostgreSQL rollback/retry/RLS/notification fixtures and API/UI failure states accompany the repair. See [evening evidence](runs/2026-11-25-evening-engineering-atomic-source-import.md). Implementation awaits exact-head CI; no database execution is inferred from local fakes.
+
+PRES-006/PRES-010 preservation is characterized further, not accepted: historical partial imports, canonical knowledge/outcome permissions, verified rights and publisher jobs remain open. No new migration or live source ingestion; retain0008 on rollback. CONN-006 stays PARTIAL. Every original parent dependency/acceptance and production/clinical gate remains.
