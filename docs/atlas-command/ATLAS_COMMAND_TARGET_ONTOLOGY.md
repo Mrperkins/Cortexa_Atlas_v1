@@ -814,3 +814,5 @@ Technical prerequisite split: BASE-01.world_contract_baseline inspects/tests exi
 ### Bounded synthetic world draft persistence — November27
 
 The existing event-store foundation can retain fixed server-generated world fixture snapshots through `atlas.world.synthetic_fixture_snapshot.saved.v1`, stream `world_fixture_snapshot:SYN-WORLD-DRAFT`. This is a default-off synthetic administration ledger, not WORLD-02 projection tables, real-source ingestion, entitlement resolution or clinical admission. Read-time preflight assesses stored timestamps; links remain unresolved. No production migration/activation or original WORLD-01/02/03 dependency/acceptance change. See the November27 noon run evidence.
+
+Verified prerequisite evidence:150688dc2e5e8e912cd66d1a3c6cb3842a1ec218 / CI46047841788; fixed saved window is retained while freshness/availability uses trusted read time. Actual API authentication/permission and disposable checked SQL replay/rollback/RLS/corrupt-latest tests pass; full WORLD-02/03 and source/clinical acceptance remain open.
