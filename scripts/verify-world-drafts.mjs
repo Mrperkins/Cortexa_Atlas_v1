@@ -3,6 +3,9 @@ import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 import {ZodError} from 'zod';
 import React from 'react';
+import express from 'express';
+import {createServer} from 'node:http';
+import {createAuthHarness,configuredFixtureEnvironment} from './fixtures/realtime-auth.mjs';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {PgDialect} from 'drizzle-orm/pg-core';
 import {worldDraftInputSchema,worldDraftOverviewSchema} from '../shared/world-drafts.ts';
@@ -43,11 +46,35 @@ try {
  const f=ts.createSourceFile('wave2',readFileSync('server/command/wave2-routes.ts','utf8'),ts.ScriptTarget.Latest,true),nodes=[];
  function visit(n){if(ts.isCallExpression(n)&&n.arguments[0]?.text==='/api/v1/command/world-drafts')nodes.push(n);ts.forEachChild(n,visit);}visit(f);assert.equal(nodes.length,2);
  const error=bind(functions('server/command/wave2-routes.ts',['wave2Error']),{ZodError},'wave2Error');
- let writes=0;const services={readWorldDrafts,prepareWorldDraft,getAtlasContext:r=>r.context,db,wave2Error:error,appendSyntheticCommand:async(c,command)=>{writes++;return{eventId:'SYN-WRITTEN',streamSequence:1,replayed:false};}};
+ let writes=0;const services={readWorldDrafts,prepareWorldDraft,getAtlasContext:r=>r.context,db,wave2Error:error,appendSyntheticCommand:async(c,command)=>{writes++;assert.equal(command.payload.savedByActorId,c.principal.actorId);return{eventId:'SYN-WRITTEN',streamSequence:1,replayed:false};}};
  async function invoke(method,c=ctx,body=input){const n=nodes.find(n=>n.expression.name.text===method);assert.equal(n.arguments[1].getText(f),'requireAdministration');const fn=bind('const handler='+n.arguments[2].getText(f),services,'handler');let status=200,result;const res={setHeader:(k,v)=>assert.equal(v,'no-store'),status:s=>{status=s;return res},json:v=>{result=v;return res}};await fn({context:c,body},res);return{status,result};}
  assert.equal((await invoke('get')).result.current.sequence,1);assert.equal((await invoke('post')).status,202);assert.equal(writes,1);
  assert.equal((await invoke('post',ctx,{...input,records:[]})).status,400);assert.equal(writes,1);
  assert.equal((await invoke('post',{...ctx,principal:{...ctx.principal,patientIds:['SYN-X']}})).status,403);assert.equal(writes,1);
  delete process.env.ATLAS_CANONICAL_WRITE;assert.equal((await invoke('post')).status,503);assert.equal(writes,1);
- console.log('world drafts: fixed10 snapshots, scope/expiry/purpose/flag/input denial before IO, persisted freshness, poison/gap fail-closed, bounded history, actual registered API and SSR loading/error/retry/empty pass; no browser/live sources');
+ // Real loopback HTTP with actual authentication/permission middleware and
+ // registered handlers. Governance, consent, audit, database and append stores
+ // are explicit fakes; checked SQL persistence is a separate CI test.
+ const restoreAuth=configuredFixtureEnvironment(),auth=createAuthHarness(),app=express(),server=createServer(app);
+ process.env.ATLAS_DATA_ENVIRONMENT='synthetic_validation';process.env.ATLAS_AUTH_MODE='synthetic';process.env.ATLAS_CANONICAL_WRITE='true';
+ app.use(express.json());app.use(auth.middleware);
+ const httpServices={...services,getAtlasContext:r=>r.atlasContext};
+ for(const n of nodes){const method=n.expression.name.text;const handler=bind('const handler='+n.arguments[2].getText(f),httpServices,'handler');app[method]('/api/v1/command/world-drafts',auth.requirePermission('administration:manage',{allowedPurposes:['healthcare_operations','system_operations'],resourceType:'atlas_wave2_administration'}),handler);}
+ try {
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  const endpoint=`http://127.0.0.1:${server.address().port}/api/v1/command/world-drafts`;
+  const get=await fetch(endpoint);assert.equal(get.status,200);assert.equal(get.headers.get('cache-control'),'no-store');assert.equal((await get.json()).current.sequence,1);
+  const post=body=>fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  assert.equal((await post(input)).status,202);const written=writes;
+  assert.equal((await post({...input,records:[]})).status,400);assert.equal(writes,written);
+  process.env.ATLAS_CANONICAL_WRITE='false';assert.equal((await post(input)).status,503);assert.equal(writes,written);
+  process.env.ATLAS_CANONICAL_WRITE='true';process.env.ATLAS_AUTH_MODE='jwt';
+  const startReads=calls;
+  for(const [claims,status] of [[{roles:['administrator'],purpose_of_use:'healthcare_operations'},503],[{roles:['clinician'],purpose_of_use:'treatment'},403],[{tenant_id:'OTHER'},401],[{exp:Math.floor(Date.now()/1000)-1},401]]){
+   const response=await fetch(endpoint,{headers:{authorization:'Bearer '+auth.sign({data_environment:'synthetic_validation',...claims})}});assert.equal(response.status,status);
+  }
+  assert.equal(calls,startReads,'authenticated denials never reach draft SQL');assert.equal(writes,written);
+  process.env.ATLAS_AUTH_MODE='synthetic';process.env.ATLAS_DATA_ENVIRONMENT='production';assert.equal((await fetch(endpoint)).status,401);assert.equal(calls,startReads);
+ } finally {server.closeAllConnections();await new Promise(resolve=>server.close(resolve));restoreAuth();}
+ console.log('world drafts: fixed10 snapshots, scope/expiry/purpose/flag/input denial before IO, persisted freshness, poison/gap fail-closed, bounded history, actual registered API, real loopback auth/permission HTTP denial and SSR loading/error/retry/empty pass; no browser/live sources');
 } finally {restore();}
