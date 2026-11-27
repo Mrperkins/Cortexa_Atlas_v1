@@ -20,79 +20,42 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261127-morning",
-    "role": "single_application_code_writer",
-    "started_at": "2026-11-27T13:59:29Z",
-    "expires_at": "2026-11-27T15:59:29.000Z",
-    "base_sha": "c410813f159709ff4afd3c9533a18d2df9b26a5f",
-    "objective_ids": [
-      "BASE-01.derived_cache_policy_baseline",
-      "BASE-03",
-      "BASE-04",
-      "TRUST-07.legacy_derived_boundary",
-      "AUDIT-20261126-CACHE-01"
-    ],
-    "prerequisite_evidence": "Fresh c410813 baseline CI45929972982 five jobs/every step success; sole draft PR7; null lease; current governing docs/master plan and newest c681002 audit read. Actual code and audit reproduce shared aggregate-cache/currentness without resolved subjects, process-global stale-success signal fallback and unproven vector cache.",
-    "expected_behavior": "Separate derivative policy from member case access; deny unresolved four resource dimensions, denied role/purpose/deployment and expiry before SQL/cache. Explicit SQL scope and post-await checks. Retire unadmitted process/KV/materialized derivative caches as authorities; fresh scoped results or unavailable, never stale success. Preserve existing vector/aggregate/signal DTOs, aliases/review/event behavior, source-admin counts and unadmitted development jobs; no implicit production service admission. Client failed derived queries clear data/timestamps with accessible unavailable notice.",
-    "changed_surfaces": [
-      "server/security/legacy-archive.ts",
-      "server/storage.ts",
-      "server/routes.ts",
-      "shared/archive-access.ts",
-      "client/src/lib/archive-cache.ts",
-      "client/src/components/archive-access-notice.tsx",
-      "derived behavior/HTTP/PostgreSQL fixtures and CI",
-      "capability/backlog/gap/run evidence"
-    ],
-    "required_tests": [
-      "Pre-change c410813 actual signed HTTP/cache audit reproduction, no real source/data access.",
-      "Real guards/domain/API/QueryClient/SSR: four restricted dimensions, role/purpose/expiry/midread denial, concurrency, unavailable/empty/recovery; no stale/future cache authority; alias/refresh event compatibility.",
-      "Disposable SQL actual counts/tags/patterns/vectors/aggregates with explicit scope, forced RLS under NOSUPERUSER/NOBYPASSRLS, reused foreign/unknown/production session, owner WHERE defense, correction-visible results and no destructive cross-scope vector writes.",
-      "Preserved source admission/atomic/provenance, DDx/rare/model/realtime/outcome/reputation; typecheck/safety/build/package and required exact-head database CI.",
-      "Real source exercise only via implemented rights-approved supported staging interface; otherwise explicit0 and access gaps.",
-      "Capability10 rolling five-capability reassessment after exact-head success, actual bounded timing/gates only; no invented calendar/package throughput."
-    ],
-    "rollback": "No destructive schema/history/backfill; retain old KV/vector rows but exclude them as authoritative derivations. Disable unsafe routes or roll forward, never restore global/stale disclosure. Future caching requires scope/privacy/freshness/correction admission and performance evidence.",
-    "definition_of_done": "Coherent derived access/freshness repair including API/UI/real SQL/preservation passes exact-head CI; preserve all86 IDs/status/dependencies/acceptance and12 packages. Record backlog/gap/report, capability10 reassessment, separate owner/runtime/source/clinical gates and release lease by CAS. No merge/production activation.",
-    "next_ready_if_complete": "Remaining BASE-01 canonical object/service/use admission and world/ingestion prerequisite inventory, then persistent world/corrections and rights-admitted Place-to-case ingestion per original dependencies; no repeat credits."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261126-evening",
-    "report": "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md",
+    "run_id": "atlas-engineering-20261127-morning",
+    "report": "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "cc52ab115727fcdbf615378821b5627b03343c28",
-    "lease_commit": "33b2b81367fa1101b207315aecb36846b68a432f",
-    "code_commit": "07ef63b1758d5fe5299513bece05dd0984eb2221",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759",
-    "ci_result": "Five jobs/every step success on exact implementation head; merge and implementation trees match. Decoded typed/embedding PostgreSQL logs confirm new actual signed HTTP/domain/cache/SSR and actual checked SQL/governance/membership/14 query methods/text/vector/joins/forced RLS under NOSUPERUSER/NOBYPASSRLS, foreign/reused session denial and owner WHERE defense. Normal build/typecheck/package and preserved source/model/retrieval/realtime suites pass, including immediate revocation and deterministic database-read-clock current/future/expired revocation boundaries. No actual browser, production runtime, publisher ingestion or clinical acceptance.",
+    "starting_head": "c410813f159709ff4afd3c9533a18d2df9b26a5f",
+    "lease_commit": "b9832bb70d904362f3df93fba472ab7f2e4ad28d",
+    "code_commit": "1068b1bcbb6a76fd1662465f55703a9d2e412cd7",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46014116380",
+    "ci_result": "Five jobs/every step success on exact implementation head; merge/implementation trees match. Decoded typed/embedding logs confirm actual derived8-method/signed HTTP/QueryClient/SSR and checked SQL/governance/scoped aggregate/tag/pattern/vector/count/accuracy, repeatable read-only snapshot, forced RLS under NOSUPERUSER/NOBYPASSRLS, reused/unknown/production session denial, owner WHERE, correction readback and outage/recovery. Normal build/typecheck/package and preserved source/model/rare/realtime/replay suites pass. No full browser/runtime/source/clinical acceptance.",
     "changed_ids": [
-      "BASE-01.legacy_case_policy_baseline",
+      "BASE-01.derived_cache_policy_baseline",
       "BASE-02",
       "BASE-03",
       "BASE-04",
-      "TRUST-07.legacy_archive_boundary",
+      "TRUST-07.legacy_derived_boundary",
+      "AUDIT-20261126-CACHE-01",
       "AUTH-003",
       "AUTH-004",
       "AUTH-006",
       "AUTH-009",
-      "PRES-001",
-      "PRES-003",
-      "PRES-006",
-      "PRES-011",
-      "PRES-012"
+      "PRES-013",
+      "REL-02",
+      "REL-03"
     ],
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.derived_cache_policy_baseline: characterize actual signal/aggregate/KV cache and derived archive outputs under actor/purpose/resource restrictions, stale/outage/revocation and source-use boundaries; fix demonstrated paths with actual behavior/SQL/API/cache fixtures. Preserve original BASE/TRUST/WORLD/INGEST/RARE dependencies and full acceptance; do not repeat completed case/SSE/model/source proofs as new capabilities."
+    "next_action": "BASE-01.world_storage_policy_baseline: reconcile remaining original AUTH/PRES policy/preservation surfaces and prove the narrow existing canonical/synthetic world-persistence prerequisites. Retain WORLD-02/TRUST-07/BASE original dependencies and full acceptance. Select a documented dependency-ready implementation split toward persistent world/corrections and rights-admitted Place-to-case ingestion; do not repeat completed derivative/source/realtime/reputation repairs for credits."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -122,7 +85,7 @@
         "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md"
       ],
       "blockers": [],
-      "next_action": "Finish exact-head derived policy/freshness SQL/preservation checks; at capability10 record the required reassessment. Then BASE-01.world_storage_policy_baseline: reconcile remaining original AUTH/PRES and establish the documented existing canonical/synthetic world persistence prerequisites, retaining WORLD-02/TRUST-07 original dependencies and full acceptance. Do not count repeated derived/source/realtime proofs as new implementation.",
+      "next_action": "BASE-01.world_storage_policy_baseline: reconcile remaining original AUTH/PRES policy/preservation surfaces and prove the narrow existing canonical/synthetic world-persistence prerequisites. Retain WORLD-02/TRUST-07/BASE original dependencies and full acceptance. Select a documented dependency-ready implementation split toward persistent world/corrections and rights-admitted Place-to-case ingestion; do not repeat completed derivative/source/realtime/reputation repairs for credits.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -251,7 +214,7 @@
           "verified_at": "2026-11-27T02:42:41Z"
         },
         "derived_cache_policy_baseline": {
-          "status": "implemented_pending_exact_head_ci",
+          "status": "verified_pending_independent_review",
           "scope": "Bounded legacy derived-read policy/freshness prerequisite only.8 actual methods and API aliases/admin counts, explicit query scope and read-only repeatable snapshot; ignores unadmitted global/KV/materialized caches, no stale-success or SQL-error zero, client cleanup/unknown-vs-zero. Not public aggregate privacy/consent/source rights, generic KV/job/export or broad parent/clinical acceptance.",
           "report": "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md",
           "paths": [
@@ -268,7 +231,10 @@
             "scripts/verify-legacy-derived.mjs",
             "scripts/verify-legacy-derived-postgres.mjs"
           ],
-          "audit_finding": "AUDIT-20261126-CACHE-01"
+          "audit_finding": "AUDIT-20261126-CACHE-01",
+          "code_commit": "1068b1bcbb6a76fd1662465f55703a9d2e412cd7",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46014116380",
+          "verified_at": "2026-11-27T14:16:33Z"
         }
       }
     },
@@ -290,10 +256,11 @@
         "runs/2026-11-10-engineering-audited-trust.md",
         "runs/2026-11-14-engineering-alert-review-subject.md",
         "runs/2026-11-24-engineering-synthetic-expertise.md",
-        "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md"
+        "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md",
+        "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md"
       ],
       "blockers": [
-        "November26 evening fresh shell Git auth exit128 (username unavailable); Node24.22.3/npm11.19.1 locally. DATABASE_URL/test flags/staging URL absent, psql/Docker unavailable, Chromium command absent exit127. Actual loopback HTTP/SSE tests work locally. Normal tsx build launcher IPC EPERM; loader build/package pass. Authenticated GitHub CAS and exact-head Node22/npm10.9.4 real database/build CI available."
+        "November27 morning: shell Git authentication exit128 username unavailable; local Node24.22.3/npm11.19.1, no disposable DB/staging URLs/flags, psql/Docker/Chromium absent. Local normal tsx launcher IPC EPERM; loader build/package and real signed loopback HTTP pass. Authenticated GitHub CAS and exact-head Node22/npm10.9.4 database/normal-build CI work. Full combined startup/browser/IdP/runtime remains unavailable."
       ],
       "next_action": "Use exact-head Node 22/npm 10.9.4 and database CI; establish authenticated shell/DB/browser staging when available."
     },
@@ -340,7 +307,7 @@
         "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.derived_cache_policy_baseline: characterize actual signal/aggregate/KV cache and derived archive outputs under actor/purpose/resource restrictions, stale/outage/revocation and source-use boundaries; fix demonstrated paths with actual behavior/SQL/API/cache fixtures. Preserve original BASE/TRUST/WORLD/INGEST/RARE dependencies and full acceptance; do not repeat completed case/SSE/model/source proofs as new capabilities."
+      "next_action": "BASE-01.world_storage_policy_baseline: reconcile remaining original AUTH/PRES policy/preservation surfaces and prove the narrow existing canonical/synthetic world-persistence prerequisites. Retain WORLD-02/TRUST-07/BASE original dependencies and full acceptance. Select a documented dependency-ready implementation split toward persistent world/corrections and rights-admitted Place-to-case ingestion; do not repeat completed derivative/source/realtime/reputation repairs for credits."
     },
     {
       "id": "BASE-04",
@@ -384,10 +351,11 @@
         "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md",
         "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759",
-        "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md"
+        "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md",
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46014116380"
       ],
       "blockers": [],
-      "next_action": "Exact implementation 07ef63b1758d5fe5299513bece05dd0984eb2221 CI https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759 passes five jobs/every step with matching merge/implementation tree. Retain actual browser/IdP/session, full release/policy and all future exact-head checks."
+      "next_action": "Implementation 1068b1bcbb6a76fd1662465f55703a9d2e412cd7: five jobs/every step success in https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46014116380, matching implementation/merge tree. Retain full real browser/session/runtime/release and every future exact-head gate."
     },
     {
       "id": "BASE-05",
@@ -681,7 +649,7 @@
         "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.derived_cache_policy_baseline: characterize actual signal/aggregate/KV cache and derived archive outputs under actor/purpose/resource restrictions, stale/outage/revocation and source-use boundaries; fix demonstrated paths with actual behavior/SQL/API/cache fixtures. Preserve original BASE/TRUST/WORLD/INGEST/RARE dependencies and full acceptance; do not repeat completed case/SSE/model/source proofs as new capabilities.",
+      "next_action": "BASE-01.world_storage_policy_baseline: reconcile remaining original AUTH/PRES policy/preservation surfaces and prove the narrow existing canonical/synthetic world-persistence prerequisites. Retain WORLD-02/TRUST-07/BASE original dependencies and full acceptance. Select a documented dependency-ready implementation split toward persistent world/corrections and rights-admitted Place-to-case ingestion; do not repeat completed derivative/source/realtime/reputation repairs for credits.",
       "components": {
         "identity_sse_boundary": {
           "status": "verified_pending_independent_review",
@@ -713,10 +681,33 @@
           "code_commit": "07ef63b1758d5fe5299513bece05dd0984eb2221",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759",
           "verified_at": "2026-11-27T02:42:41Z"
+        },
+        "legacy_derived_boundary": {
+          "status": "verified_pending_independent_review",
+          "scope": "BASE-01 technical prerequisite only. Bounded legacy derived-read policy/freshness prerequisite only.8 actual methods and API aliases/admin counts, explicit query scope and read-only repeatable snapshot; ignores unadmitted global/KV/materialized caches, no stale-success or SQL-error zero, client cleanup/unknown-vs-zero. Not public aggregate privacy/consent/source rights, generic KV/job/export or broad parent/clinical acceptance.",
+          "report": "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md",
+          "paths": [
+            "server/security/legacy-archive.ts",
+            "server/storage.ts",
+            "server/routes.ts",
+            "shared/archive-access.ts",
+            "client/src/components/archive-access-notice.tsx",
+            "client/src/lib/archive-cache.ts",
+            "client/src/lib/realtime-client.ts",
+            "client/src/pages/archive.tsx",
+            "client/src/pages/dashboard.tsx",
+            "client/src/pages/home.tsx",
+            "scripts/verify-legacy-derived.mjs",
+            "scripts/verify-legacy-derived-postgres.mjs"
+          ],
+          "audit_finding": "AUDIT-20261126-CACHE-01",
+          "code_commit": "1068b1bcbb6a76fd1662465f55703a9d2e412cd7",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46014116380",
+          "verified_at": "2026-11-27T14:16:33Z"
         }
       },
       "blocker_owners": {
-        "remaining_engineering": "Single Atlas writer: derived signal/aggregate/KV cache policy, canonical patient/encounter/consent/object resolution, real service identity, full durable object audit and remaining isolated legacy paths; immediate revocation beyond bounded connections.",
+        "remaining_engineering": "Single writer: canonical patient/encounter/object/consent and public aggregate privacy/source admission, generic KV/profile/leaderboard/export/service policy, full durable object-denial audit and immediate session/cache revocation; world persistence/correction prerequisites remain separate.",
         "browser_identity": "Runtime/identity owner and writer: approved actual browser auth/session integration. Existing JWT requires Bearer; native EventSource cannot set custom headers. No token-in-URL credential workaround authorized.",
         "independent_acceptance": "Independent security/clinical reviewers: actual browser/IdP/logout/consent and release evidence; current tests are not authorization."
       }
@@ -2459,14 +2450,15 @@
       ],
       "recalibrate_after_additional_verified_capabilities": 5,
       "latest_reassessment": {
-        "as_of": "2026-11-26T02:10:46Z",
-        "path": "docs/atlas-command/runs/2026-11-25-five-capability-reassessment.md",
+        "as_of": "2026-11-27T14:16:33Z",
+        "path": "docs/atlas-command/runs/2026-11-27-ten-capability-reassessment.md",
         "capabilities_reviewed": 5,
+        "total_capabilities_since_capacity_control": 10,
         "accepted_backlog_items": 0,
         "completed_full_scope_work_packages": 0,
         "measured_automation_completion_date": null,
-        "assessment": "Observed bounded foundations do not establish full-time engineering capacity, package throughput or external gate durations. November2027 remains an unsupported conditional planning scenario, not a scheduled/committed delivery date. December3 full-scope launch is not feasible under current evidence.",
-        "next_reassessment_after_total_verified_capabilities": 10
+        "assessment": "Second rolling five-capability review: bounded repairs verified, zero full-scope accepted packages or publisher/Place/rare/clinical acceptance throughput; lease timing excludes setup/review/external gates. Current automation evidence cannot support approximately November2027 as a committed scenario or an automation-only date. Subjective47\u201385full-time-engineer-weeks retained as unvalidated conditional planning range; December3 full-scope launch infeasible under current evidence.",
+        "next_reassessment_after_total_verified_capabilities": 15
       }
     },
     "daily_delivery_control": "Record ready objective, prerequisite evidence, behavior, paths, tests, done criteria and handoff; nightly audit planned vs delivered. Misses remain explicit; no scope reduction to preserve a date.",
@@ -2540,6 +2532,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759",
         "recorded_lease_to_verified_seconds": 1950,
         "note": "Ninth bounded capability: actual guarded14 legacy case/study/alert/profile reads, explicit scoped SQL/retrieval/joins and constrained admin import denial, preserved admin-only totals, failed-request cache removal and unavailable notice. Real signed HTTP, QueryClient and checked SQL/RLS/reuse fixtures; not full parent/consent/IdP/session/browser/source or clinical acceptance. Counts once including UI/totals/tests; next reassessment at10."
+      },
+      {
+        "id": "BASE-01.derived_cache_policy_baseline",
+        "verified_at": "2026-11-27T14:16:33Z",
+        "code_commit": "1068b1bcbb6a76fd1662465f55703a9d2e412cd7",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46014116380",
+        "recorded_lease_to_verified_seconds": 1024,
+        "note": "Tenth bounded capability:8 actual scoped derivative methods/API and unavailable/empty/recovery UI, read-only repeatable aggregate snapshot, no shared/KV/materialized stale cache authority, correction readback and real SQL/RLS/reuse/outage tests. Not full parent acceptance, public aggregate privacy/source/consent, generic KV/session or clinical readiness. Counts once including UI/tests; required second five-capability reassessment recorded."
       }
     ]
   }
