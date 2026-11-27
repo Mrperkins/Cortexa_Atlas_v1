@@ -58,6 +58,16 @@ try{
  const jti=JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString()).jti;
  await admin("INSERT INTO credential_revocations(id,tenant_id,data_environment,token_id,reason,revoked_by) VALUES('SYN-REVOKE','synthetic-tenant','development',$1,'Synthetic revocation','SYN-REVIEWER')",[jti]);await session();await assert.rejects(auth.principal(request(token)),/credential_revoked/);
  await admin("DELETE FROM credential_revocations WHERE id='SYN-REVOKE'");await session();
+ // A resolver's earlier application timestamp must not mask a revocation
+ // committed before the actual revocation read. No sleeps or clock luck.
+ const earlierApplicationTime=new Date(Date.now()-60_000);
+ await admin("INSERT INTO credential_revocations(id,tenant_id,data_environment,token_id,reason,revoked_by) VALUES('SYN-READ-CLOCK','synthetic-tenant','development',$1,'Synthetic read-clock boundary','SYN-REVIEWER')",[jti]);await session();
+ await assert.rejects(resolve(principal,"development",earlierApplicationTime),/credential_revoked/);
+ await admin("UPDATE credential_revocations SET revoked_at=NOW()+INTERVAL '1 day' WHERE id='SYN-READ-CLOCK'");await session();
+ assert.equal((await resolve(principal,"development")).actorId,"SYN-ACTOR","future revocation is not yet effective");
+ await admin("UPDATE credential_revocations SET revoked_at=NOW()-INTERVAL '1 day',expires_at=NOW()-INTERVAL '1 minute' WHERE id='SYN-READ-CLOCK'");await session();
+ assert.equal((await resolve(principal,"development",earlierApplicationTime)).actorId,"SYN-ACTOR","expired revocation follows the database read clock");
+ await admin("DELETE FROM credential_revocations WHERE id='SYN-READ-CLOCK'");await session();
  // Actual LISTEN/NOTIFY and actual listener callback through the new hub. The
  // trusted DB event remains intact internally; browser frames are projected.
  const hub=new RealtimeHub(getDeploymentScope), frames=[];

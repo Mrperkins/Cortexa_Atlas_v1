@@ -8,6 +8,7 @@ import {
   isNull,
   lte,
   or,
+  sql,
 } from "drizzle-orm";
 import {
   breakGlassAccessTable,
@@ -151,14 +152,17 @@ export async function resolveGovernedPrincipal(
       and(
         eq(credentialRevocationsTable.tenantId, tokenPrincipal.tenantId),
         eq(credentialRevocationsTable.dataEnvironment, dataEnvironment),
-        lte(credentialRevocationsTable.revokedAt, now),
+        // Revocations use the database read clock. An application timestamp
+        // captured before these queries can precede a newly committed revoke
+        // (including PostgreSQL's sub-millisecond timestamp precision).
+        lte(credentialRevocationsTable.revokedAt, sql`statement_timestamp()`),
         or(
           eq(credentialRevocationsTable.tokenId, tokenPrincipal.tokenId),
           eq(credentialRevocationsTable.principalId, principal.id),
         ),
         or(
           isNull(credentialRevocationsTable.expiresAt),
-          gt(credentialRevocationsTable.expiresAt, now),
+          gt(credentialRevocationsTable.expiresAt, sql`statement_timestamp()`),
         ),
       ),
     )
