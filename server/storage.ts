@@ -3,7 +3,7 @@ import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVe
 import { db } from "./db";
 import { assertLegacyArchiveAccess } from "./security/legacy-archive.ts";
 import { caseInsertValues, studyInsertValues, importLegacySourceBatch, type SourceImportEntry } from "./source-import-storage.ts";
-import { eq, desc, sql, ilike, and, count as drizzleCount } from "drizzle-orm";
+import { eq, desc, sql, ilike, and, inArray, count as drizzleCount } from "drizzle-orm";
 import { buildArchivePatternSignal, getRuntimeInfo } from "./safety/truth";
 import { getDeploymentScope } from "./security/deployment-scope";
 import type { ArchivePatternSignal, DataEnvironment } from "@shared/runtime";
@@ -788,7 +788,7 @@ export class DatabaseStorage implements IStorage {
       symptoms: casesTable.symptoms,
       resolved: casesTable.resolved,
       dx: casesTable.dx,
-    }).from(casesTable).where(and(eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment), sql`${casesTable.id} = ANY(${ids})`));
+    }).from(casesTable).where(and(eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment), inArray(casesTable.id, ids)));
     assertLegacyArchiveAccess();
 
     const caseMap = new Map<string, CaseSummary>();
