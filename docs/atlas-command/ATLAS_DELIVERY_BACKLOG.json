@@ -20,7 +20,39 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261127-afternoon",
+    "role": "single_application_writer",
+    "started_at": "2026-11-27T22:02:16Z",
+    "expires_at": "2026-11-27T23:32:16Z",
+    "base_sha": "874c20b5159a6f83608ade6679b0e0ba90b50e7f",
+    "objective_ids": [
+      "BASE-01.world_reference_policy_baseline"
+    ],
+    "prerequisite_evidence": [
+      "874c20b exact-head CI46048248900 five jobs/all steps success",
+      "Verified world fixture ledger; existing data_sources/regions/canonical_cases schemas and case/administration policy"
+    ],
+    "expected_behavior": "Pinned-snapshot reference audit: structural edges and same-snapshot versions, bounded current registry metadata checks in read-only repeatable transaction; explicit missing/wrong-kind/cycle/time/coverage/source-use/unstable-version reasons. Matching IDs never grant rights, clinical entailment or patient access.",
+    "surfaces": [
+      "shared/world-references.ts",
+      "server/command/world-references.ts",
+      "server/command/wave2-routes.ts",
+      "client/src/components/command/world-references.tsx",
+      "client/src/components/command/world-drafts.tsx",
+      "scripts/verify-world-references.mjs",
+      "scripts/verify-world-drafts-postgres.mjs",
+      ".github/workflows/ci.yml"
+    ],
+    "required_tests": [
+      "structural graph and pinned version negatives",
+      "registered handlers/actual HTTP middleware/SSR",
+      "checked PostgreSQL registry/source/event/case/region scope and repeatable read/correction/reuse",
+      "typecheck/safety/build/package/preservation/exact-head CI"
+    ],
+    "rollback": "Read-only addition; no DDL/backfill or source ingestion. Remove audit route/UI/modules; retain existing immutable snapshots. No production changes.",
+    "definition_of_done": "One verified reference audit capability under original BASE-01 split, original WORLD/TRUST dependencies and all full acceptance preserved. Unknown versions/rights/geometry/patient eligibility and clinical entailment stay unresolved."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
