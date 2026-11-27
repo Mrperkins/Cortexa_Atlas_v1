@@ -1,0 +1,4421 @@
+{
+  "schema_version": 1,
+  "run_id": "atlas-verification-20261126-night",
+  "role": "independent_verification_and_ingestion_audit",
+  "tested_sha": "c410813f159709ff4afd3c9533a18d2df9b26a5f",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "3742cb862f636a8818e386775de4bd58c581447d",
+  "head_ci": {
+    "run_id": 45929972982,
+    "jobs": [
+      {
+        "id": 140280096385,
+        "name": "proofs",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Offline proofs (no deps/DB/network)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Syntax check edited server modules",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 140280142529,
+        "name": "wave3-postgres",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Use lockfile npm version",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify Wave 3 migration, gates, and tenant isolation",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 140280142537,
+        "name": "wave2-postgis",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Use lockfile npm version",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify checked PostGIS migration and tenant isolation",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify generated alert replay and review preservation",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify reputation evidence snapshots",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify reviewed outcome contribution provenance",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify synthetic clinician actor-link ledger",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 140280142557,
+        "name": "typed-contracts",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Use lockfile npm version",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate command contracts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Full TypeScript check",
+            "conclusion": "success"
+          },
+          {
+            "name": "Production build",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify checked migrations from a relocated CommonJS artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 140280142568,
+        "name": "embedding-postgres",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:embedding:postgres",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify source import key migration and preserved seed identifiers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "daily_ci": [
+    {
+      "id": "BASE-01.manual_source_provenance",
+      "expected": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+      "actual": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+      "runId": "45836411127",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 139966335134,
+          "run_id": 45836411127,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAglqTIng",
+          "head_sha": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/139966335134",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127/job/139966335134",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T14:11:00Z",
+          "started_at": "2026-11-26T14:11:02Z",
+          "completed_at": "2026-11-26T14:11:14Z",
+          "name": "proofs",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T14:11:03Z",
+              "completed_at": "2026-11-26T14:11:04Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T14:11:04Z",
+              "completed_at": "2026-11-26T14:11:07Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T14:11:07Z",
+              "completed_at": "2026-11-26T14:11:08Z"
+            },
+            {
+              "name": "Offline proofs (no deps/DB/network)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T14:11:08Z",
+              "completed_at": "2026-11-26T14:11:10Z"
+            },
+            {
+              "name": "Syntax check edited server modules",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T14:11:10Z",
+              "completed_at": "2026-11-26T14:11:11Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-26T14:11:11Z",
+              "completed_at": "2026-11-26T14:11:11Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-26T14:11:11Z",
+              "completed_at": "2026-11-26T14:11:11Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-26T14:11:11Z",
+              "completed_at": "2026-11-26T14:11:11Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/139966335134",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007839,
+          "runner_name": "GitHub Actions 1000007839",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 139966475691,
+          "run_id": 45836411127,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAglqbtqw",
+          "head_sha": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/139966475691",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127/job/139966475691",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T14:11:14Z",
+          "started_at": "2026-11-26T14:11:16Z",
+          "completed_at": "2026-11-26T14:12:19Z",
+          "name": "wave2-postgis",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T14:11:17Z",
+              "completed_at": "2026-11-26T14:11:18Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T14:11:18Z",
+              "completed_at": "2026-11-26T14:11:49Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T14:11:49Z",
+              "completed_at": "2026-11-26T14:11:51Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T14:11:51Z",
+              "completed_at": "2026-11-26T14:11:54Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T14:11:54Z",
+              "completed_at": "2026-11-26T14:11:59Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T14:11:59Z",
+              "completed_at": "2026-11-26T14:12:04Z"
+            },
+            {
+              "name": "Verify checked PostGIS migration and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T14:12:04Z",
+              "completed_at": "2026-11-26T14:12:05Z"
+            },
+            {
+              "name": "Verify generated alert replay and review preservation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-26T14:12:05Z",
+              "completed_at": "2026-11-26T14:12:07Z"
+            },
+            {
+              "name": "Verify reputation evidence snapshots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-26T14:12:07Z",
+              "completed_at": "2026-11-26T14:12:08Z"
+            },
+            {
+              "name": "Verify reviewed outcome contribution provenance",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-26T14:12:08Z",
+              "completed_at": "2026-11-26T14:12:09Z"
+            },
+            {
+              "name": "Verify synthetic clinician actor-link ledger",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-26T14:12:09Z",
+              "completed_at": "2026-11-26T14:12:10Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-11-26T14:12:10Z",
+              "completed_at": "2026-11-26T14:12:10Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-11-26T14:12:10Z",
+              "completed_at": "2026-11-26T14:12:10Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-11-26T14:12:10Z",
+              "completed_at": "2026-11-26T14:12:17Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-11-26T14:12:17Z",
+              "completed_at": "2026-11-26T14:12:17Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/139966475691",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007840,
+          "runner_name": "GitHub Actions 1000007840",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 139966475770,
+          "run_id": 45836411127,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAglqbt-g",
+          "head_sha": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/139966475770",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127/job/139966475770",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T14:11:14Z",
+          "started_at": "2026-11-26T14:11:17Z",
+          "completed_at": "2026-11-26T14:12:10Z",
+          "name": "wave3-postgres",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T14:11:18Z",
+              "completed_at": "2026-11-26T14:11:18Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T14:11:19Z",
+              "completed_at": "2026-11-26T14:11:45Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T14:11:45Z",
+              "completed_at": "2026-11-26T14:11:47Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T14:11:47Z",
+              "completed_at": "2026-11-26T14:11:50Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T14:11:50Z",
+              "completed_at": "2026-11-26T14:11:56Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T14:11:56Z",
+              "completed_at": "2026-11-26T14:12:04Z"
+            },
+            {
+              "name": "Verify Wave 3 migration, gates, and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T14:12:04Z",
+              "completed_at": "2026-11-26T14:12:04Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-11-26T14:12:04Z",
+              "completed_at": "2026-11-26T14:12:05Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-11-26T14:12:05Z",
+              "completed_at": "2026-11-26T14:12:05Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-26T14:12:05Z",
+              "completed_at": "2026-11-26T14:12:07Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-26T14:12:08Z",
+              "completed_at": "2026-11-26T14:12:08Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/139966475770",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007841,
+          "runner_name": "GitHub Actions 1000007841",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 139966475864,
+          "run_id": 45836411127,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAglqbuWA",
+          "head_sha": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/139966475864",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127/job/139966475864",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T14:11:14Z",
+          "started_at": "2026-11-26T14:11:17Z",
+          "completed_at": "2026-11-26T14:12:30Z",
+          "name": "typed-contracts",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T14:11:18Z",
+              "completed_at": "2026-11-26T14:11:19Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T14:11:19Z",
+              "completed_at": "2026-11-26T14:11:21Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T14:11:21Z",
+              "completed_at": "2026-11-26T14:11:25Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T14:11:25Z",
+              "completed_at": "2026-11-26T14:11:29Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T14:11:29Z",
+              "completed_at": "2026-11-26T14:11:38Z"
+            },
+            {
+              "name": "Validate command contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T14:11:38Z",
+              "completed_at": "2026-11-26T14:12:00Z"
+            },
+            {
+              "name": "Full TypeScript check",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T14:12:00Z",
+              "completed_at": "2026-11-26T14:12:19Z"
+            },
+            {
+              "name": "Production build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-26T14:12:19Z",
+              "completed_at": "2026-11-26T14:12:27Z"
+            },
+            {
+              "name": "Verify checked migrations from a relocated CommonJS artifact",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-26T14:12:27Z",
+              "completed_at": "2026-11-26T14:12:27Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-26T14:12:27Z",
+              "completed_at": "2026-11-26T14:12:27Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-11-26T14:12:27Z",
+              "completed_at": "2026-11-26T14:12:27Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-11-26T14:12:27Z",
+              "completed_at": "2026-11-26T14:12:28Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/139966475864",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007842,
+          "runner_name": "GitHub Actions 1000007842",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 139966475964,
+          "run_id": 45836411127,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAglqbuvA",
+          "head_sha": "d638512ffc61972531ce3d46bcf666d0aa9eb169",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/139966475964",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45836411127/job/139966475964",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T14:11:14Z",
+          "started_at": "2026-11-26T14:11:16Z",
+          "completed_at": "2026-11-26T14:12:06Z",
+          "name": "embedding-postgres",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T14:11:17Z",
+              "completed_at": "2026-11-26T14:11:18Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T14:11:18Z",
+              "completed_at": "2026-11-26T14:11:41Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T14:11:41Z",
+              "completed_at": "2026-11-26T14:11:42Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T14:11:42Z",
+              "completed_at": "2026-11-26T14:11:44Z"
+            },
+            {
+              "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T14:11:44Z",
+              "completed_at": "2026-11-26T14:11:49Z"
+            },
+            {
+              "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T14:11:49Z",
+              "completed_at": "2026-11-26T14:11:57Z"
+            },
+            {
+              "name": "Run npm run test:embedding:postgres",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T14:11:57Z",
+              "completed_at": "2026-11-26T14:11:58Z"
+            },
+            {
+              "name": "Verify source import key migration and preserved seed identifiers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-26T14:11:58Z",
+              "completed_at": "2026-11-26T14:12:04Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-26T14:12:04Z",
+              "completed_at": "2026-11-26T14:12:04Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-26T14:12:04Z",
+              "completed_at": "2026-11-26T14:12:05Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-26T14:12:05Z",
+              "completed_at": "2026-11-26T14:12:05Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-26T14:12:05Z",
+              "completed_at": "2026-11-26T14:12:05Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/139966475964",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007843,
+          "runner_name": "GitHub Actions 1000007843",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        }
+      ]
+    },
+    {
+      "id": "BASE-01.model_policy_baseline",
+      "expected": "da148291d0145721252a2850aed843e3acc16e79",
+      "actual": "da148291d0145721252a2850aed843e3acc16e79",
+      "runId": "45875844026",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 140102574056,
+          "run_id": 45875844026,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgnsOf6A",
+          "head_sha": "da148291d0145721252a2850aed843e3acc16e79",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140102574056",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026/job/140102574056",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T18:25:46Z",
+          "started_at": "2026-11-26T18:25:48Z",
+          "completed_at": "2026-11-26T18:25:57Z",
+          "name": "proofs",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T18:25:50Z",
+              "completed_at": "2026-11-26T18:25:50Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T18:25:50Z",
+              "completed_at": "2026-11-26T18:25:52Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T18:25:52Z",
+              "completed_at": "2026-11-26T18:25:52Z"
+            },
+            {
+              "name": "Offline proofs (no deps/DB/network)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T18:25:52Z",
+              "completed_at": "2026-11-26T18:25:54Z"
+            },
+            {
+              "name": "Syntax check edited server modules",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T18:25:54Z",
+              "completed_at": "2026-11-26T18:25:55Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-26T18:25:55Z",
+              "completed_at": "2026-11-26T18:25:56Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-26T18:25:56Z",
+              "completed_at": "2026-11-26T18:25:56Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-26T18:25:56Z",
+              "completed_at": "2026-11-26T18:25:56Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140102574056",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007859,
+          "runner_name": "GitHub Actions 1000007859",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140102657421,
+          "run_id": 45875844026,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgnsTljQ",
+          "head_sha": "da148291d0145721252a2850aed843e3acc16e79",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140102657421",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026/job/140102657421",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T18:25:58Z",
+          "started_at": "2026-11-26T18:25:59Z",
+          "completed_at": "2026-11-26T18:26:54Z",
+          "name": "embedding-postgres",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T18:26:00Z",
+              "completed_at": "2026-11-26T18:26:01Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T18:26:01Z",
+              "completed_at": "2026-11-26T18:26:25Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T18:26:25Z",
+              "completed_at": "2026-11-26T18:26:27Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T18:26:27Z",
+              "completed_at": "2026-11-26T18:26:29Z"
+            },
+            {
+              "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T18:26:29Z",
+              "completed_at": "2026-11-26T18:26:35Z"
+            },
+            {
+              "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T18:26:35Z",
+              "completed_at": "2026-11-26T18:26:45Z"
+            },
+            {
+              "name": "Run npm run test:embedding:postgres",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T18:26:45Z",
+              "completed_at": "2026-11-26T18:26:46Z"
+            },
+            {
+              "name": "Verify source import key migration and preserved seed identifiers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-26T18:26:46Z",
+              "completed_at": "2026-11-26T18:26:52Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-26T18:26:52Z",
+              "completed_at": "2026-11-26T18:26:52Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-26T18:26:52Z",
+              "completed_at": "2026-11-26T18:26:52Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-26T18:26:52Z",
+              "completed_at": "2026-11-26T18:26:53Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-26T18:26:53Z",
+              "completed_at": "2026-11-26T18:26:54Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140102657421",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007861,
+          "runner_name": "GitHub Actions 1000007861",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140102657440,
+          "run_id": 45875844026,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgnsTloA",
+          "head_sha": "da148291d0145721252a2850aed843e3acc16e79",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140102657440",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026/job/140102657440",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T18:25:58Z",
+          "started_at": "2026-11-26T18:25:59Z",
+          "completed_at": "2026-11-26T18:26:51Z",
+          "name": "wave3-postgres",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T18:26:01Z",
+              "completed_at": "2026-11-26T18:26:01Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T18:26:01Z",
+              "completed_at": "2026-11-26T18:26:29Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T18:26:29Z",
+              "completed_at": "2026-11-26T18:26:30Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T18:26:30Z",
+              "completed_at": "2026-11-26T18:26:33Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T18:26:33Z",
+              "completed_at": "2026-11-26T18:26:36Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T18:26:36Z",
+              "completed_at": "2026-11-26T18:26:41Z"
+            },
+            {
+              "name": "Verify Wave 3 migration, gates, and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T18:26:41Z",
+              "completed_at": "2026-11-26T18:26:44Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-11-26T18:26:44Z",
+              "completed_at": "2026-11-26T18:26:44Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-11-26T18:26:44Z",
+              "completed_at": "2026-11-26T18:26:44Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-26T18:26:44Z",
+              "completed_at": "2026-11-26T18:26:49Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-26T18:26:49Z",
+              "completed_at": "2026-11-26T18:26:50Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140102657440",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007860,
+          "runner_name": "GitHub Actions 1000007860",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140102657500,
+          "run_id": 45875844026,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgnsTl3A",
+          "head_sha": "da148291d0145721252a2850aed843e3acc16e79",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140102657500",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026/job/140102657500",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T18:25:58Z",
+          "started_at": "2026-11-26T18:25:59Z",
+          "completed_at": "2026-11-26T18:26:56Z",
+          "name": "typed-contracts",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T18:26:00Z",
+              "completed_at": "2026-11-26T18:26:01Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T18:26:01Z",
+              "completed_at": "2026-11-26T18:26:02Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T18:26:02Z",
+              "completed_at": "2026-11-26T18:26:05Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T18:26:05Z",
+              "completed_at": "2026-11-26T18:26:11Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T18:26:11Z",
+              "completed_at": "2026-11-26T18:26:16Z"
+            },
+            {
+              "name": "Validate command contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T18:26:16Z",
+              "completed_at": "2026-11-26T18:26:33Z"
+            },
+            {
+              "name": "Full TypeScript check",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T18:26:33Z",
+              "completed_at": "2026-11-26T18:26:48Z"
+            },
+            {
+              "name": "Production build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-26T18:26:48Z",
+              "completed_at": "2026-11-26T18:26:54Z"
+            },
+            {
+              "name": "Verify checked migrations from a relocated CommonJS artifact",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-26T18:26:54Z",
+              "completed_at": "2026-11-26T18:26:54Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-26T18:26:54Z",
+              "completed_at": "2026-11-26T18:26:54Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-11-26T18:26:54Z",
+              "completed_at": "2026-11-26T18:26:54Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-11-26T18:26:54Z",
+              "completed_at": "2026-11-26T18:26:54Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140102657500",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007862,
+          "runner_name": "GitHub Actions 1000007862",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140102657534,
+          "run_id": 45875844026,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgnsTl_g",
+          "head_sha": "da148291d0145721252a2850aed843e3acc16e79",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140102657534",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45875844026/job/140102657534",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T18:25:58Z",
+          "started_at": "2026-11-26T18:25:59Z",
+          "completed_at": "2026-11-26T18:26:56Z",
+          "name": "wave2-postgis",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T18:26:00Z",
+              "completed_at": "2026-11-26T18:26:01Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T18:26:01Z",
+              "completed_at": "2026-11-26T18:26:30Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T18:26:30Z",
+              "completed_at": "2026-11-26T18:26:31Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T18:26:31Z",
+              "completed_at": "2026-11-26T18:26:33Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T18:26:33Z",
+              "completed_at": "2026-11-26T18:26:37Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T18:26:37Z",
+              "completed_at": "2026-11-26T18:26:44Z"
+            },
+            {
+              "name": "Verify checked PostGIS migration and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T18:26:44Z",
+              "completed_at": "2026-11-26T18:26:44Z"
+            },
+            {
+              "name": "Verify generated alert replay and review preservation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-26T18:26:44Z",
+              "completed_at": "2026-11-26T18:26:46Z"
+            },
+            {
+              "name": "Verify reputation evidence snapshots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-26T18:26:46Z",
+              "completed_at": "2026-11-26T18:26:47Z"
+            },
+            {
+              "name": "Verify reviewed outcome contribution provenance",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-26T18:26:47Z",
+              "completed_at": "2026-11-26T18:26:48Z"
+            },
+            {
+              "name": "Verify synthetic clinician actor-link ledger",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-26T18:26:48Z",
+              "completed_at": "2026-11-26T18:26:49Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-11-26T18:26:49Z",
+              "completed_at": "2026-11-26T18:26:49Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-11-26T18:26:49Z",
+              "completed_at": "2026-11-26T18:26:49Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-11-26T18:26:49Z",
+              "completed_at": "2026-11-26T18:26:54Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-11-26T18:26:54Z",
+              "completed_at": "2026-11-26T18:26:54Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140102657534",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007863,
+          "runner_name": "GitHub Actions 1000007863",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        }
+      ]
+    },
+    {
+      "id": "BASE-01.policy_isolation_baseline",
+      "expected": "5c4de394eacb236d8859efc635493bdf32a763ed",
+      "actual": "5c4de394eacb236d8859efc635493bdf32a763ed",
+      "runId": "45904318476",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 140197297010,
+          "run_id": 45904318476,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgpGj7cg",
+          "head_sha": "5c4de394eacb236d8859efc635493bdf32a763ed",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140197297010",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476/job/140197297010",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T22:22:01Z",
+          "started_at": "2026-11-26T22:22:03Z",
+          "completed_at": "2026-11-26T22:22:13Z",
+          "name": "proofs",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T22:22:04Z",
+              "completed_at": "2026-11-26T22:22:05Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T22:22:05Z",
+              "completed_at": "2026-11-26T22:22:07Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T22:22:07Z",
+              "completed_at": "2026-11-26T22:22:08Z"
+            },
+            {
+              "name": "Offline proofs (no deps/DB/network)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T22:22:08Z",
+              "completed_at": "2026-11-26T22:22:09Z"
+            },
+            {
+              "name": "Syntax check edited server modules",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T22:22:09Z",
+              "completed_at": "2026-11-26T22:22:10Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-26T22:22:10Z",
+              "completed_at": "2026-11-26T22:22:10Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-26T22:22:10Z",
+              "completed_at": "2026-11-26T22:22:11Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-26T22:22:11Z",
+              "completed_at": "2026-11-26T22:22:11Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140197297010",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007879,
+          "runner_name": "GitHub Actions 1000007879",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140197368389,
+          "run_id": 45904318476,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgpGoSRQ",
+          "head_sha": "5c4de394eacb236d8859efc635493bdf32a763ed",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140197368389",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476/job/140197368389",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T22:22:13Z",
+          "started_at": "2026-11-26T22:22:15Z",
+          "completed_at": "2026-11-26T22:23:13Z",
+          "name": "wave2-postgis",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T22:22:17Z",
+              "completed_at": "2026-11-26T22:22:17Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T22:22:17Z",
+              "completed_at": "2026-11-26T22:22:46Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T22:22:46Z",
+              "completed_at": "2026-11-26T22:22:48Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T22:22:48Z",
+              "completed_at": "2026-11-26T22:22:50Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T22:22:50Z",
+              "completed_at": "2026-11-26T22:22:54Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T22:22:54Z",
+              "completed_at": "2026-11-26T22:23:00Z"
+            },
+            {
+              "name": "Verify checked PostGIS migration and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T22:23:00Z",
+              "completed_at": "2026-11-26T22:23:01Z"
+            },
+            {
+              "name": "Verify generated alert replay and review preservation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-26T22:23:01Z",
+              "completed_at": "2026-11-26T22:23:02Z"
+            },
+            {
+              "name": "Verify reputation evidence snapshots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-26T22:23:02Z",
+              "completed_at": "2026-11-26T22:23:03Z"
+            },
+            {
+              "name": "Verify reviewed outcome contribution provenance",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-26T22:23:03Z",
+              "completed_at": "2026-11-26T22:23:05Z"
+            },
+            {
+              "name": "Verify synthetic clinician actor-link ledger",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-26T22:23:05Z",
+              "completed_at": "2026-11-26T22:23:06Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-11-26T22:23:06Z",
+              "completed_at": "2026-11-26T22:23:06Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-11-26T22:23:06Z",
+              "completed_at": "2026-11-26T22:23:06Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-11-26T22:23:06Z",
+              "completed_at": "2026-11-26T22:23:11Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-11-26T22:23:11Z",
+              "completed_at": "2026-11-26T22:23:11Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140197368389",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007881,
+          "runner_name": "GitHub Actions 1000007881",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140197368395,
+          "run_id": 45904318476,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgpGoSSw",
+          "head_sha": "5c4de394eacb236d8859efc635493bdf32a763ed",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140197368395",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476/job/140197368395",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T22:22:13Z",
+          "started_at": "2026-11-26T22:22:15Z",
+          "completed_at": "2026-11-26T22:23:32Z",
+          "name": "typed-contracts",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T22:22:16Z",
+              "completed_at": "2026-11-26T22:22:17Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T22:22:17Z",
+              "completed_at": "2026-11-26T22:22:18Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T22:22:18Z",
+              "completed_at": "2026-11-26T22:22:22Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T22:22:22Z",
+              "completed_at": "2026-11-26T22:22:26Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T22:22:26Z",
+              "completed_at": "2026-11-26T22:22:33Z"
+            },
+            {
+              "name": "Validate command contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T22:22:33Z",
+              "completed_at": "2026-11-26T22:23:03Z"
+            },
+            {
+              "name": "Full TypeScript check",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T22:23:03Z",
+              "completed_at": "2026-11-26T22:23:21Z"
+            },
+            {
+              "name": "Production build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-26T22:23:21Z",
+              "completed_at": "2026-11-26T22:23:29Z"
+            },
+            {
+              "name": "Verify checked migrations from a relocated CommonJS artifact",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-26T22:23:29Z",
+              "completed_at": "2026-11-26T22:23:29Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-26T22:23:29Z",
+              "completed_at": "2026-11-26T22:23:29Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-11-26T22:23:29Z",
+              "completed_at": "2026-11-26T22:23:30Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-11-26T22:23:30Z",
+              "completed_at": "2026-11-26T22:23:30Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140197368395",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007882,
+          "runner_name": "GitHub Actions 1000007882",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140197368415,
+          "run_id": 45904318476,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgpGoSXw",
+          "head_sha": "5c4de394eacb236d8859efc635493bdf32a763ed",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140197368415",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476/job/140197368415",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T22:22:13Z",
+          "started_at": "2026-11-26T22:22:15Z",
+          "completed_at": "2026-11-26T22:23:09Z",
+          "name": "wave3-postgres",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T22:22:16Z",
+              "completed_at": "2026-11-26T22:22:17Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T22:22:17Z",
+              "completed_at": "2026-11-26T22:22:42Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T22:22:42Z",
+              "completed_at": "2026-11-26T22:22:46Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T22:22:46Z",
+              "completed_at": "2026-11-26T22:22:52Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T22:22:52Z",
+              "completed_at": "2026-11-26T22:22:56Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T22:22:56Z",
+              "completed_at": "2026-11-26T22:23:00Z"
+            },
+            {
+              "name": "Verify Wave 3 migration, gates, and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T22:23:00Z",
+              "completed_at": "2026-11-26T22:23:03Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-11-26T22:23:03Z",
+              "completed_at": "2026-11-26T22:23:03Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-11-26T22:23:03Z",
+              "completed_at": "2026-11-26T22:23:03Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-26T22:23:03Z",
+              "completed_at": "2026-11-26T22:23:07Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-26T22:23:07Z",
+              "completed_at": "2026-11-26T22:23:07Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140197368415",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007880,
+          "runner_name": "GitHub Actions 1000007880",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140197368417,
+          "run_id": 45904318476,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgpGoSYQ",
+          "head_sha": "5c4de394eacb236d8859efc635493bdf32a763ed",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140197368417",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476/job/140197368417",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-26T22:22:13Z",
+          "started_at": "2026-11-26T22:22:15Z",
+          "completed_at": "2026-11-26T22:23:05Z",
+          "name": "embedding-postgres",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-26T22:22:16Z",
+              "completed_at": "2026-11-26T22:22:17Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-26T22:22:17Z",
+              "completed_at": "2026-11-26T22:22:40Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-26T22:22:40Z",
+              "completed_at": "2026-11-26T22:22:41Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-26T22:22:41Z",
+              "completed_at": "2026-11-26T22:22:43Z"
+            },
+            {
+              "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-26T22:22:43Z",
+              "completed_at": "2026-11-26T22:22:48Z"
+            },
+            {
+              "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-26T22:22:48Z",
+              "completed_at": "2026-11-26T22:22:56Z"
+            },
+            {
+              "name": "Run npm run test:embedding:postgres",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-26T22:22:56Z",
+              "completed_at": "2026-11-26T22:22:56Z"
+            },
+            {
+              "name": "Verify source import key migration and preserved seed identifiers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-26T22:22:56Z",
+              "completed_at": "2026-11-26T22:23:03Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-26T22:23:03Z",
+              "completed_at": "2026-11-26T22:23:03Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-26T22:23:03Z",
+              "completed_at": "2026-11-26T22:23:03Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-26T22:23:03Z",
+              "completed_at": "2026-11-26T22:23:04Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-26T22:23:04Z",
+              "completed_at": "2026-11-26T22:23:04Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140197368417",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007883,
+          "runner_name": "GitHub Actions 1000007883",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        }
+      ]
+    },
+    {
+      "id": "BASE-01.legacy_case_policy_baseline",
+      "expected": "07ef63b1758d5fe5299513bece05dd0984eb2221",
+      "actual": "07ef63b1758d5fe5299513bece05dd0984eb2221",
+      "runId": "45929765759",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 140279427037,
+          "run_id": 45929765759,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgqU4v3Q",
+          "head_sha": "07ef63b1758d5fe5299513bece05dd0984eb2221",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140279427037",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759/job/140279427037",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-27T02:40:59Z",
+          "started_at": "2026-11-27T02:41:01Z",
+          "completed_at": "2026-11-27T02:41:12Z",
+          "name": "proofs",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-27T02:41:02Z",
+              "completed_at": "2026-11-27T02:41:03Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-27T02:41:03Z",
+              "completed_at": "2026-11-27T02:41:04Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-27T02:41:04Z",
+              "completed_at": "2026-11-27T02:41:05Z"
+            },
+            {
+              "name": "Offline proofs (no deps/DB/network)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-27T02:41:05Z",
+              "completed_at": "2026-11-27T02:41:07Z"
+            },
+            {
+              "name": "Syntax check edited server modules",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-27T02:41:07Z",
+              "completed_at": "2026-11-27T02:41:09Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-27T02:41:09Z",
+              "completed_at": "2026-11-27T02:41:09Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-27T02:41:09Z",
+              "completed_at": "2026-11-27T02:41:09Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-27T02:41:09Z",
+              "completed_at": "2026-11-27T02:41:09Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140279427037",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007904,
+          "runner_name": "GitHub Actions 1000007904",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140279493920,
+          "run_id": 45929765759,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgqU81IA",
+          "head_sha": "07ef63b1758d5fe5299513bece05dd0984eb2221",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140279493920",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759/job/140279493920",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-27T02:41:12Z",
+          "started_at": "2026-11-27T02:41:14Z",
+          "completed_at": "2026-11-27T02:42:09Z",
+          "name": "wave2-postgis",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-27T02:41:15Z",
+              "completed_at": "2026-11-27T02:41:16Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-27T02:41:16Z",
+              "completed_at": "2026-11-27T02:41:45Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-27T02:41:45Z",
+              "completed_at": "2026-11-27T02:41:46Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-27T02:41:46Z",
+              "completed_at": "2026-11-27T02:41:49Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-27T02:41:49Z",
+              "completed_at": "2026-11-27T02:41:52Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-27T02:41:52Z",
+              "completed_at": "2026-11-27T02:41:58Z"
+            },
+            {
+              "name": "Verify checked PostGIS migration and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-27T02:41:58Z",
+              "completed_at": "2026-11-27T02:41:58Z"
+            },
+            {
+              "name": "Verify generated alert replay and review preservation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-27T02:41:58Z",
+              "completed_at": "2026-11-27T02:41:59Z"
+            },
+            {
+              "name": "Verify reputation evidence snapshots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-27T02:41:59Z",
+              "completed_at": "2026-11-27T02:42:00Z"
+            },
+            {
+              "name": "Verify reviewed outcome contribution provenance",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-27T02:42:00Z",
+              "completed_at": "2026-11-27T02:42:01Z"
+            },
+            {
+              "name": "Verify synthetic clinician actor-link ledger",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-27T02:42:01Z",
+              "completed_at": "2026-11-27T02:42:02Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-11-27T02:42:02Z",
+              "completed_at": "2026-11-27T02:42:02Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-11-27T02:42:02Z",
+              "completed_at": "2026-11-27T02:42:02Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-11-27T02:42:02Z",
+              "completed_at": "2026-11-27T02:42:08Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-11-27T02:42:08Z",
+              "completed_at": "2026-11-27T02:42:08Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140279493920",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007906,
+          "runner_name": "GitHub Actions 1000007906",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140279493947,
+          "run_id": 45929765759,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgqU81Ow",
+          "head_sha": "07ef63b1758d5fe5299513bece05dd0984eb2221",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140279493947",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759/job/140279493947",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-27T02:41:12Z",
+          "started_at": "2026-11-27T02:41:13Z",
+          "completed_at": "2026-11-27T02:42:06Z",
+          "name": "wave3-postgres",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-27T02:41:14Z",
+              "completed_at": "2026-11-27T02:41:15Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-27T02:41:15Z",
+              "completed_at": "2026-11-27T02:41:41Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-27T02:41:41Z",
+              "completed_at": "2026-11-27T02:41:42Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-27T02:41:42Z",
+              "completed_at": "2026-11-27T02:41:44Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-27T02:41:44Z",
+              "completed_at": "2026-11-27T02:41:49Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-27T02:41:49Z",
+              "completed_at": "2026-11-27T02:41:57Z"
+            },
+            {
+              "name": "Verify Wave 3 migration, gates, and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-27T02:41:57Z",
+              "completed_at": "2026-11-27T02:42:02Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-11-27T02:42:02Z",
+              "completed_at": "2026-11-27T02:42:02Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-11-27T02:42:02Z",
+              "completed_at": "2026-11-27T02:42:03Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-27T02:42:03Z",
+              "completed_at": "2026-11-27T02:42:05Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-27T02:42:05Z",
+              "completed_at": "2026-11-27T02:42:05Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140279493947",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007905,
+          "runner_name": "GitHub Actions 1000007905",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140279494038,
+          "run_id": 45929765759,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgqU81lg",
+          "head_sha": "07ef63b1758d5fe5299513bece05dd0984eb2221",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140279494038",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759/job/140279494038",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-27T02:41:12Z",
+          "started_at": "2026-11-27T02:41:14Z",
+          "completed_at": "2026-11-27T02:42:19Z",
+          "name": "typed-contracts",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-27T02:41:15Z",
+              "completed_at": "2026-11-27T02:41:16Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-27T02:41:16Z",
+              "completed_at": "2026-11-27T02:41:17Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-27T02:41:17Z",
+              "completed_at": "2026-11-27T02:41:21Z"
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-27T02:41:21Z",
+              "completed_at": "2026-11-27T02:41:25Z"
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-27T02:41:25Z",
+              "completed_at": "2026-11-27T02:41:30Z"
+            },
+            {
+              "name": "Validate command contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-27T02:41:30Z",
+              "completed_at": "2026-11-27T02:41:54Z"
+            },
+            {
+              "name": "Full TypeScript check",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-27T02:41:54Z",
+              "completed_at": "2026-11-27T02:42:09Z"
+            },
+            {
+              "name": "Production build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-27T02:42:09Z",
+              "completed_at": "2026-11-27T02:42:15Z"
+            },
+            {
+              "name": "Verify checked migrations from a relocated CommonJS artifact",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-27T02:42:15Z",
+              "completed_at": "2026-11-27T02:42:15Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-27T02:42:15Z",
+              "completed_at": "2026-11-27T02:42:16Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-11-27T02:42:16Z",
+              "completed_at": "2026-11-27T02:42:16Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-11-27T02:42:16Z",
+              "completed_at": "2026-11-27T02:42:16Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140279494038",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007907,
+          "runner_name": "GitHub Actions 1000007907",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 140279494043,
+          "run_id": 45929765759,
+          "workflow_name": "CI",
+          "head_branch": "agent/atlas-delivery-20261107",
+          "run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759",
+          "run_attempt": 1,
+          "node_id": "CR_kwDORt-AJM8AAAAgqU81mw",
+          "head_sha": "07ef63b1758d5fe5299513bece05dd0984eb2221",
+          "url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/actions/jobs/140279494043",
+          "html_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45929765759/job/140279494043",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-27T02:41:12Z",
+          "started_at": "2026-11-27T02:41:13Z",
+          "completed_at": "2026-11-27T02:42:07Z",
+          "name": "embedding-postgres",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-27T02:41:15Z",
+              "completed_at": "2026-11-27T02:41:15Z"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-27T02:41:15Z",
+              "completed_at": "2026-11-27T02:41:39Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-27T02:41:39Z",
+              "completed_at": "2026-11-27T02:41:40Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-27T02:41:40Z",
+              "completed_at": "2026-11-27T02:41:42Z"
+            },
+            {
+              "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-27T02:41:42Z",
+              "completed_at": "2026-11-27T02:41:47Z"
+            },
+            {
+              "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-27T02:41:47Z",
+              "completed_at": "2026-11-27T02:41:56Z"
+            },
+            {
+              "name": "Run npm run test:embedding:postgres",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-27T02:41:56Z",
+              "completed_at": "2026-11-27T02:41:57Z"
+            },
+            {
+              "name": "Verify source import key migration and preserved seed identifiers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-27T02:41:57Z",
+              "completed_at": "2026-11-27T02:42:05Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-27T02:42:05Z",
+              "completed_at": "2026-11-27T02:42:05Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-27T02:42:05Z",
+              "completed_at": "2026-11-27T02:42:06Z"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-27T02:42:06Z",
+              "completed_at": "2026-11-27T02:42:06Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-27T02:42:06Z",
+              "completed_at": "2026-11-27T02:42:06Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/Mrperkins/Cortexa_Atlas_v1/check-runs/140279494043",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 1000007908,
+          "runner_name": "GitHub Actions 1000007908",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        }
+      ]
+    }
+  ],
+  "first_five_ci": [
+    {
+      "id": "TRUST-06.historical_reconciliation_report",
+      "runId": "45531465045",
+      "expected": "26a96909f3806277f021e1cb2ae98f2814d3db34",
+      "actual": "26a96909f3806277f021e1cb2ae98f2814d3db34",
+      "result": "success",
+      "jobs": [
+        {
+          "name": "proofs",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave2-postgis",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "embedding-postgres",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "typed-contracts",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave3-postgres",
+          "result": "success",
+          "notPassed": []
+        }
+      ]
+    },
+    {
+      "id": "TRUST-02.no_silent_input_loss",
+      "runId": "45632170639",
+      "expected": "40882333e025fb3beb1a38c80a5cb48acc7c34dc",
+      "actual": "40882333e025fb3beb1a38c80a5cb48acc7c34dc",
+      "result": "success",
+      "jobs": [
+        {
+          "name": "proofs",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "embedding-postgres",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave3-postgres",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "typed-contracts",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave2-postgis",
+          "result": "success",
+          "notPassed": []
+        }
+      ]
+    },
+    {
+      "id": "WORLD-01.contract_preflight",
+      "runId": "45672882380",
+      "expected": "6cf698a33316a0b20bcefeca9b4628bbc5d35842",
+      "actual": "6cf698a33316a0b20bcefeca9b4628bbc5d35842",
+      "result": "success",
+      "jobs": [
+        {
+          "name": "proofs",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "typed-contracts",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "embedding-postgres",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave3-postgres",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave2-postgis",
+          "result": "success",
+          "notPassed": []
+        }
+      ]
+    },
+    {
+      "id": "BASE-01.legacy_source_import_admission",
+      "runId": "45713357044",
+      "expected": "d38fb68891f4a6ab24670dc9e846b672872bce4a",
+      "actual": "d38fb68891f4a6ab24670dc9e846b672872bce4a",
+      "result": "success",
+      "jobs": [
+        {
+          "name": "proofs",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave3-postgres",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "embedding-postgres",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "typed-contracts",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave2-postgis",
+          "result": "success",
+          "notPassed": []
+        }
+      ]
+    },
+    {
+      "id": "BASE-01.legacy_import_atomic_batch",
+      "runId": "45740499980",
+      "expected": "b4ccb59ac5c15e9624ffa7b701c7952fc7709fc8",
+      "actual": "b4ccb59ac5c15e9624ffa7b701c7952fc7709fc8",
+      "result": "success",
+      "jobs": [
+        {
+          "name": "proofs",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave2-postgis",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "typed-contracts",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "embedding-postgres",
+          "result": "success",
+          "notPassed": []
+        },
+        {
+          "name": "wave3-postgres",
+          "result": "success",
+          "notPassed": []
+        }
+      ]
+    }
+  ],
+  "failed_then_repaired_ci": [
+    {
+      "runId": "45929213035",
+      "head": "89382ea61531548bee96eff1c564797ce9d74850",
+      "result": "failure",
+      "failed": [
+        {
+          "id": 140277725477,
+          "name": "embedding-postgres",
+          "steps": [
+            "Verify source import key migration and preserved seed identifiers"
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "45929490286",
+      "head": "6aebd73c5da9716c02e46bb0a8ceaad270751ebd",
+      "result": "failure",
+      "failed": [
+        {
+          "id": 140278602765,
+          "name": "wave3-postgres",
+          "steps": [
+            "Verify Wave 3 migration, gates, and tenant isolation"
+          ]
+        }
+      ]
+    }
+  ],
+  "parent_comparison": {
+    "before": "2948c91baf6a29b48e1db6d9d9df434f0a2f3c56",
+    "after": "c410813f159709ff4afd3c9533a18d2df9b26a5f",
+    "unchanged": true
+  },
+  "merge_tree_check": {
+    "mergeSHA": "a211c1d3fc1747cd677947ca22b84da1beaf6ee8",
+    "mergeTree": "edb139b08a802057ac7a68167da5cd02bee64aa2",
+    "headTree": "edb139b08a802057ac7a68167da5cd02bee64aa2",
+    "match": true
+  },
+  "production_activation": "not_authorized_by_this_plan",
+  "writer_lease_observed": null,
+  "source_ingestion": {
+    "publisher_fetch_attempts": 0,
+    "jobs_run": 0,
+    "records_imported": 0,
+    "live_model_calls": 0,
+    "checkpoint": null,
+    "rejected_records": null,
+    "dead_letters": null,
+    "freshness": null,
+    "lag": null,
+    "reason": "No supported rights-approved live development/staging source interface or authorized runtime available; existing synthetic connectors/manual imports are not operational publisher-cadence admission."
+  },
+  "capability_count": 9,
+  "next_reassessment_count": 10,
+  "packages": [
+    {
+      "id": "P01",
+      "title": "Execution foundation and preserved-capability baseline",
+      "backlog_ids": [
+        "BASE-01",
+        "BASE-02",
+        "BASE-03",
+        "BASE-04",
+        "BASE-05",
+        "BASE-06",
+        "REL-09"
+      ],
+      "status_counts": {
+        "in_progress": 4,
+        "verified": 3
+      },
+      "accepted": false
+    },
+    {
+      "id": "P02",
+      "title": "Remaining trust, retrieval and governed legacy admission",
+      "backlog_ids": [
+        "TRUST-01",
+        "TRUST-02",
+        "TRUST-03",
+        "TRUST-04",
+        "TRUST-05",
+        "TRUST-06",
+        "TRUST-07",
+        "TRUST-08",
+        "TRUST-09",
+        "TRUST-10",
+        "TRUST-11",
+        "TRUST-12",
+        "TRUST-13",
+        "TRUST-14"
+      ],
+      "status_counts": {
+        "verified": 10,
+        "in_progress": 2,
+        "not_started": 2
+      },
+      "accepted": false
+    },
+    {
+      "id": "P03",
+      "title": "Physical-world ontology, migrations and source corrections",
+      "backlog_ids": [
+        "WORLD-01",
+        "WORLD-02",
+        "WORLD-03",
+        "WORLD-04",
+        "WORLD-05"
+      ],
+      "status_counts": {
+        "in_progress": 1,
+        "not_started": 4
+      },
+      "accepted": false
+    },
+    {
+      "id": "P04",
+      "title": "Durable rights-aware ingestion and first live sources",
+      "backlog_ids": [
+        "INGEST-01",
+        "INGEST-02",
+        "INGEST-03",
+        "INGEST-04",
+        "INGEST-05",
+        "INGEST-06"
+      ],
+      "status_counts": {
+        "not_started": 6
+      },
+      "accepted": false
+    },
+    {
+      "id": "P05",
+      "title": "Clinician Place briefing and complete navigation",
+      "backlog_ids": [
+        "PLACE-01",
+        "PLACE-02",
+        "PLACE-03",
+        "PLACE-04",
+        "PLACE-05"
+      ],
+      "status_counts": {
+        "not_started": 5
+      },
+      "accepted": false
+    },
+    {
+      "id": "P06",
+      "title": "Rare/difficult-case evidence integrated with place and lifetime history",
+      "backlog_ids": [
+        "RARE-01",
+        "RARE-02",
+        "RARE-03",
+        "RARE-04",
+        "RARE-05",
+        "RARE-06",
+        "RARE-07",
+        "RARE-08",
+        "RARE-09"
+      ],
+      "status_counts": {
+        "not_started": 9
+      },
+      "accepted": false
+    },
+    {
+      "id": "P07",
+      "title": "Governed AI tools, cross-case patterns, collaboration and outcomes",
+      "backlog_ids": [
+        "AI-01",
+        "AI-02",
+        "NET-01",
+        "NET-02",
+        "NET-03",
+        "NET-04"
+      ],
+      "status_counts": {
+        "not_started": 6
+      },
+      "accepted": false
+    },
+    {
+      "id": "P08",
+      "title": "Population/environment forecasts and Earth/vector models",
+      "backlog_ids": [
+        "FORE-01",
+        "FORE-02",
+        "FORE-03",
+        "FORE-04",
+        "FORE-05",
+        "FORE-06"
+      ],
+      "status_counts": {
+        "not_started": 6
+      },
+      "accepted": false
+    },
+    {
+      "id": "P09",
+      "title": "Environmental, vector, envenomation, industrial and trauma intelligence",
+      "backlog_ids": [
+        "ENV-01",
+        "ENV-02",
+        "ENV-03",
+        "ENV-04",
+        "ENV-05",
+        "IND-01",
+        "IND-02",
+        "IND-03"
+      ],
+      "status_counts": {
+        "not_started": 8
+      },
+      "accepted": false
+    },
+    {
+      "id": "P10",
+      "title": "Preserved enterprise, longitudinal and operational breadth",
+      "backlog_ids": [
+        "ENTER-01",
+        "ENTER-02",
+        "ENTER-03",
+        "ENTER-04",
+        "ENTER-05",
+        "ENTER-06",
+        "ENTER-07"
+      ],
+      "status_counts": {
+        "not_started": 7
+      },
+      "accepted": false
+    },
+    {
+      "id": "P11",
+      "title": "Trajectory research and independent Copilot boundary",
+      "backlog_ids": [
+        "PT-01",
+        "PT-02",
+        "PT-03",
+        "PT-04",
+        "PT-05"
+      ],
+      "status_counts": {
+        "not_started": 5
+      },
+      "accepted": false
+    },
+    {
+      "id": "P12",
+      "title": "Production assurance, pilot, release and full-scope acceptance",
+      "backlog_ids": [
+        "REL-01",
+        "REL-02",
+        "REL-03",
+        "REL-04",
+        "REL-05",
+        "REL-06",
+        "REL-07",
+        "REL-08"
+      ],
+      "status_counts": {
+        "not_started": 8
+      },
+      "accepted": false
+    }
+  ],
+  "items": [
+    {
+      "id": "BASE-01",
+      "title": "Reconcile all original gap-ledger and preservation rows",
+      "recorded_status": "in_progress",
+      "depends_on": [],
+      "acceptance": "Every original ID has source/test evidence and implemented/verified/activation status; stale historical failures corrected.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "BASE-02",
+      "title": "Establish authenticated runnable checkout and disposable test stack",
+      "recorded_status": "in_progress",
+      "depends_on": [],
+      "acceptance": "Node 22/npm 10.9.4 locked install; PostGIS+pgvector DB uses restricted role; exact commands/results recorded without secrets.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "BASE-03",
+      "title": "Inventory routes, jobs, caches, model calls and existing user flows",
+      "recorded_status": "in_progress",
+      "depends_on": [
+        "BASE-01"
+      ],
+      "acceptance": "Every preserved capability has characterization coverage or an explicit test gap.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "BASE-04",
+      "title": "Capture exact-head baseline test and deployment capability evidence",
+      "recorded_status": "in_progress",
+      "depends_on": [
+        "BASE-02",
+        "BASE-03"
+      ],
+      "acceptance": "Required CI outcomes linked to exact SHA; pending/skipped/blocked never labeled passed.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "BASE-05",
+      "title": "Characterize embedding callers for bounded TRUST-01 repair",
+      "recorded_status": "verified",
+      "depends_on": [],
+      "acceptance": "Enumerate all embedding callers and execute actual DDx callbacks with fake services; document-mode query mutation must fail tests. This narrower prerequisite does not close BASE-03.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "BASE-06",
+      "title": "Add a bounded disposable pgvector preservation harness",
+      "recorded_status": "verified",
+      "depends_on": [],
+      "acceptance": "Real pgvector metadata is checked; correct vectors/index persist across repeat startup; absent column preserves rows; incompatible types/dimensions are rejected without replacement. This narrower prerequisite does not close BASE-02.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-01",
+      "title": "Separate embedding query/document modes",
+      "recorded_status": "verified",
+      "depends_on": [
+        "BASE-05"
+      ],
+      "acceptance": "DDx generate/stream/similar calls tested through fake provider transport; document ingestion remains document mode.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-02",
+      "title": "Implement token-aware section chunking and source offsets",
+      "recorded_status": "in_progress",
+      "depends_on": [
+        "TRUST-01"
+      ],
+      "acceptance": "Oversized/multilingual/negated/timeline cases preserve source spans and respect verified provider limits.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "TRUST-03",
+      "title": "Remove inflated confidence and urgency-from-similarity",
+      "recorded_status": "verified",
+      "depends_on": [
+        "BASE-03"
+      ],
+      "acceptance": "Both +15 paths removed; DTO/UI identify similarity; urgency is separate; legacy response migration tested.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-04",
+      "title": "Replace random alert ages and idempotently repair legacy alerts",
+      "recorded_status": "verified",
+      "depends_on": [
+        "BASE-03"
+      ],
+      "acceptance": "Known event times retained; unverifiable dates unknown; retries/restarts do not refresh old events or duplicate alerts.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-05",
+      "title": "Separate demo clinicians from verified operational availability",
+      "recorded_status": "verified",
+      "depends_on": [
+        "BASE-03"
+      ],
+      "acceptance": "No boot/interval writes simulated availability/response metrics to real clinicians; real unknowns stay unknown.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-06",
+      "title": "Make reputation event-based and replay-idempotent",
+      "recorded_status": "in_progress",
+      "depends_on": [
+        "TRUST-05"
+      ],
+      "acceptance": "Repeated refresh/replay of the same reviewed contribution does not increase score; unique contribution/outcome evidence retained.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "TRUST-07",
+      "title": "Govern legacy reads/review/caches/SSE end to end",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "BASE-04"
+      ],
+      "acceptance": "Cross-tenant/environment/purpose tests cover storage, RLS, pooled reuse, vectors/cache/SSE; zero-row review not success; synthetic cannot become production fact.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "TRUST-08",
+      "title": "Reconcile model config with existing registry and admission",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "BASE-01"
+      ],
+      "acceptance": "Pinned model/workflow identity, eligibility, fake-transport fallback, expiry and production-denied research models tested.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "WORLD-01",
+      "title": "Define world objects and evidence/time/coverage contracts",
+      "recorded_status": "in_progress",
+      "depends_on": [
+        "BASE-01"
+      ],
+      "acceptance": "ServiceArea, hazards/assets/observations/exposures/series/forecasts/briefings use existing envelope and distinct evidence vs verification semantics.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "WORLD-02",
+      "title": "Add additive migrations, indexes and RLS",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "WORLD-01",
+        "TRUST-07"
+      ],
+      "acceptance": "Correct next migration number; restricted-role tenant/environment policies, spatial precision, source uniqueness, upgrade/rollback tests.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "WORLD-03",
+      "title": "Implement correction-aware events, reducers and projections",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "WORLD-02"
+      ],
+      "acceptance": "Replay and out-of-order source corrections invalidate dependent cards/forecasts; immutable originals remain.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "WORLD-04",
+      "title": "Extend shared Explorer query and spatial/as-of semantics",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "WORLD-03"
+      ],
+      "acceptance": "UI/API/map/export share typed filters; source geography cannot be silently downscaled; residence/workplace/watershed/transport scopes distinct.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "WORLD-05",
+      "title": "Add cross-domain synthetic fixtures and contract tests",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "WORLD-04"
+      ],
+      "acceptance": "One exposure/rare-case/asset/vector/forecast fixture passes isolation, query, correction and reconstruction tests.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "INGEST-01",
+      "title": "Add rights-aware real public-adapter admission separate from synthetic path",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "WORLD-01",
+        "TRUST-08"
+      ],
+      "acceptance": "Existing synthetic-production denial preserved; real manifests require endpoint/rights/coverage/evidence classification.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "INGEST-02",
+      "title": "Implement durable jobs, leases, checkpoint, retries and dead letters",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-01",
+        "WORLD-02"
+      ],
+      "acceptance": "Duplicate/restart/timeout/partial fetch resumes once; leases expire safely; no in-process timer as sole scheduler.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "INGEST-03",
+      "title": "Add raw snapshots, revision/lineage and source-independence handling",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-02"
+      ],
+      "acceptance": "Permitted raw hash/version/parser retained; source corrections and duplicate upstream reports do not create independent events.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "INGEST-04",
+      "title": "Add health, freshness, coverage and schema-drift monitoring",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-03"
+      ],
+      "acceptance": "Configured/degraded/healthy reflect actual runs; empty vs missing coverage distinguished; rejected rows quarantined.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "INGEST-05",
+      "title": "Implement NWS and selected ECMWF runs end to end",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-04",
+        "WORLD-05"
+      ],
+      "acceptance": "Recorded fixtures and permitted live fetch; archived issue/lead times; attribution, spatial support, expiry and upstream retention honored.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "INGEST-06",
+      "title": "Implement CDC/local respiratory, wastewater, FluSight and outbreak reports",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-04"
+      ],
+      "acceptance": "Target/geography/provider terms verified; case definitions/revisions recorded; WHO/BEACON duplicate upstream events linked, API claims tested.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PLACE-01",
+      "title": "Define Houston/county/catchment geography and role/setting selectors",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "WORLD-04"
+      ],
+      "acceptance": "Versioned service polygons and jurisdiction boundaries with no invented agency/county equivalence.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PLACE-02",
+      "title": "Build deterministic briefing/card API with evidence and coverage",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "PLACE-01",
+        "INGEST-05",
+        "INGEST-06"
+      ],
+      "acceptance": "Common/distinctive/changing/forecast sections; source versions/times/units/expiry and no-data states; no invented local case mix.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PLACE-03",
+      "title": "Build mobile-first Place workspace and accessible map/list",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "PLACE-02"
+      ],
+      "acceptance": "Touch/keyboard/browser flows show card evidence, source and differences between rotations; no jargon-only empty states.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PLACE-04",
+      "title": "Implement safe offline snapshots and stale/revoked states",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "PLACE-03"
+      ],
+      "acceptance": "Last authorized briefing has age banner; sign-out/revocation clears private state; generic cache never stores PHI.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PLACE-05",
+      "title": "Verify Place to case/investigation journeys",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "PLACE-04",
+        "RARE-04"
+      ],
+      "acceptance": "Empty/stale/conflicting/offline/denied scenarios pass; place context does not become a patient fact.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "RARE-01",
+      "title": "Extend canonical case capsule with timeline/negative/lifetime exposure history",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "WORLD-01",
+        "BASE-03"
+      ],
+      "acceptance": "Present/absent/unknown distinct; age/onset precision, units, family history, travel/occupation/exposure windows and source authority preserved.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "RARE-02",
+      "title": "Version terminology and Phenopackets exchange",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "RARE-01"
+      ],
+      "acceptance": "HPO/MONDO/ORDO rights/mappings/releases audited; round-trip exchange preserves negation/time and original values.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "RARE-03",
+      "title": "Ingest rights-eligible literature with claim spans and retractions",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-03",
+        "RARE-02"
+      ],
+      "acceptance": "Metadata-only titles excluded from patient matching/evaluation; full evidence spans, license, extraction review and invalidation tested.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "RARE-04",
+      "title": "Evaluate and migrate hybrid/phenotype retrieval with parallel indices",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "TRUST-01",
+        "TRUST-02",
+        "TRUST-03",
+        "RARE-03"
+      ],
+      "acceptance": "Frozen-query recall/nDCG and isolation; consistent model/dimension/chunk fingerprint; rollback index and no mixed embeddings.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "RARE-05",
+      "title": "Join regional/historical context without geographic exclusion",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "RARE-04",
+        "PLACE-02"
+      ],
+      "acceptance": "Common/local/rare alternatives shown with evidence and limitations; location-neutral ablation retains inherited/imported possibilities.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "RARE-06",
+      "title": "Build source-linked for/against/missing investigation output",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "RARE-05",
+        "AI-01"
+      ],
+      "acceptance": "No invented findings/tests; evidence and differentiating questions reviewed; no automatic diagnosis or orders.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "RARE-07",
+      "title": "Benchmark specialist challenger against general model",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "RARE-04",
+        "TRUST-08"
+      ],
+      "acceptance": "Approved dataset split by patient/publication/duplicates; diagnosis removed at first presentation; limitations and abstention recorded; rights confirmed.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "RARE-08",
+      "title": "Connect expert collaboration, outcomes and cold-case reanalysis",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "RARE-06",
+        "NET-02"
+      ],
+      "acceptance": "Independent initial opinions/minority view retained; reviewed evidence or confirmed outcome triggers deduplicated reanalysis; no model-authored truth.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "RARE-09",
+      "title": "Implement gated MME/federated rare-case exchange",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "RARE-02",
+        "ENTER-04"
+      ],
+      "acceptance": "Protocol sandbox passes; separate membership, partner auth and consent required; no live patient query until approved.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "AI-01",
+      "title": "Expose authorized ontology tools and versioned extraction/narration",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "TRUST-08",
+        "WORLD-03",
+        "INGEST-03"
+      ],
+      "acceptance": "No arbitrary SQL/URLs/writes; model calls carry tool/prompt/version/budget/eligibility; fake transport and timeout tests.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "AI-02",
+      "title": "Enforce citation entailment, injection containment and deterministic fallback",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "AI-01",
+        "PLACE-02"
+      ],
+      "acceptance": "Clinical/numerical/causal claims reference applicable evidence; malicious source cannot authorize tools; failed narration falls back to cards.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "NET-01",
+      "title": "Define surveillance baselines and reviewable cross-case signals",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-06",
+        "WORLD-03"
+      ],
+      "acceptance": "Case definitions/denominators/ascertainment/seasons recorded; archive counts not incidence; duplicate sources not independent evidence.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "NET-02",
+      "title": "Complete investigation/action/outcome workflow",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "NET-01",
+        "TRUST-07"
+      ],
+      "acceptance": "Signal or case to evidence board, owner, tasks, decisions, outcomes and closure; transition/permission/audit tests.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "NET-03",
+      "title": "Implement reviewed pattern suggestions and bounded notification",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "NET-02",
+        "RARE-05"
+      ],
+      "acceptance": "Similarity cannot confirm outbreak; approved verified recipients, cooldown/idempotency and restricted patient drill-through.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "NET-04",
+      "title": "Govern outcome datasets and feedback learning",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "NET-02",
+        "RARE-07"
+      ],
+      "acceptance": "Outcome-confirmed labels, consent/license/lineage, circularity/leakage and subgroup checks; re-ranking distinct from training.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "FORE-01",
+      "title": "Implement shared typed forecast artifacts and invalidation",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "WORLD-03",
+        "TRUST-08"
+      ],
+      "acceptance": "Environment/population/patient targets distinct; issue/cutoff/horizon/quantiles/input/version/expiry/use class immutable.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "FORE-02",
+      "title": "Display operational weather and target-matched health forecasts",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "FORE-01",
+        "INGEST-05",
+        "INGEST-06",
+        "PLACE-03"
+      ],
+      "acceptance": "IFS/AIFS/NWS/FluSight preserve exact geography/horizon; admissions and ED percentage separate; no model value shown as observed.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "FORE-03",
+      "title": "Build revision-aware rolling-origin benchmark and simple baselines",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "FORE-01",
+        "INGEST-03"
+      ],
+      "acceptance": "Available-at data, geographic/time holdouts, seasonal/persistence/count baseline, WIS/CRPS/coverage/alert burden; target-matched comparison.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "FORE-04",
+      "title": "Evaluate eligible time-series/climate-health challengers",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "FORE-03"
+      ],
+      "acceptance": "License/maintenance checked per checkpoint; performance and subgroup gate preregistered; reject no-benefit candidates.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "FORE-05",
+      "title": "Evaluate Earth/hydrology/land-feature adapters on measured gaps",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "FORE-03",
+        "ENV-01",
+        "ENV-02"
+      ],
+      "acceptance": "WeatherNext/Earth-2/Aurora/Prithvi/TerraMind/AlphaEarth access and terms verified; generated features labeled; no satellite pathogen claim.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "FORE-06",
+      "title": "Build species-specific vector/host transport research",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "FORE-03",
+        "ENV-03",
+        "ENV-05"
+      ],
+      "acceptance": "Presence/establishment/abundance/transport/infection/transmission distinct; flight/host biology and arrival validation; no generic HYSPLIT disease probability.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENV-01",
+      "title": "Implement air, fire and heat/cold context",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-04"
+      ],
+      "acceptance": "AirNow/AQS/CAMS/FIRMS exact rights/coverage; provisional vs validated vs forecast; hotspot not dose; local thresholds reviewed.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENV-02",
+      "title": "Implement water, rain, flood, coastal and seasonal context",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-04"
+      ],
+      "acceptance": "USGS/GPM/GloFAS/coastal/HAB/C3S product semantics and lag; no organism contamination inferred from temperature alone.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENV-03",
+      "title": "Implement vector occurrence, effort, traps and tests",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-04",
+        "WORLD-05"
+      ],
+      "acceptance": "Local/ArboNET/GBIF then covered regional sources; sample effort, taxon uncertainty and no-record vs absence preserved.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENV-04",
+      "title": "Build reviewed envenomation species/syndrome knowledge",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "RARE-03",
+        "WORLD-05"
+      ],
+      "acceptance": "Authoritative local ranges plus toxicology review; photo classifier research-only; poison resources and stock never invented.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENV-05",
+      "title": "Implement One Health/movement/population/access context",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-04"
+      ],
+      "acceptance": "WOAH/FAO/eBird/BirdCast/Movebank/WorldPop/Census/IOM rights and coverage; migration not infection; directories not capacity.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "IND-01",
+      "title": "Ingest industrial/power/data-center assets and reconcile IDs",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-04",
+        "WORLD-05"
+      ],
+      "acceptance": "EIA/EPA/TCEQ equipment vs facility/source IDs distinct; operation/as-of and unknown equipment explicit.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "IND-02",
+      "title": "Implement documented industrial exposure pathways and event cards",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "IND-01",
+        "ENV-01",
+        "ENV-02"
+      ],
+      "acceptance": "Permits/proximity not dose; data-center generator/cooling types verified; CAMEO references tied to documented substances.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "IND-03",
+      "title": "Ingest injury/crash/workforce and disruption context",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-04",
+        "PLACE-01"
+      ],
+      "acceptance": "FARS/OSHA/BLS/NEMSIS/local source coverage labels; no national sample as ZIP incidence; outage inference distinct from reports.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENTER-01",
+      "title": "Complete reviewed longitudinal methods and disease modules",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "NET-02",
+        "NET-04"
+      ],
+      "acceptance": "Personal baselines/drift/repeated episodes/cross-marker/trajectory methods; heart/stroke/neuroimmune/cognition separate reviewed evaluations and flags.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENTER-02",
+      "title": "Complete verified expertise and collaboration network",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "NET-02",
+        "TRUST-06"
+      ],
+      "acceptance": "Identity/license and evidence-backed matching; independent opinions; availability unknown without verified updates.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENTER-03",
+      "title": "Complete real clinical connector sandboxes and enterprise operations",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "INGEST-04",
+        "TRUST-07"
+      ],
+      "acceptance": "FHIR/SMART/HL7/NEMSIS/lab/pharmacy/imaging/claims/CAD/wearables prioritized; capacity/transfer/shortage fields from real authorized sources.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENTER-04",
+      "title": "Complete governed federation and research cohorts",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "ENTER-03",
+        "NET-04"
+      ],
+      "acceptance": "Consent/purpose/license/small-cell/privacy/revocation tests; reproducible query/projection versions; real activation requires agreement.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENTER-05",
+      "title": "Complete approved communications/write-back reconciliation",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "ENTER-03",
+        "NET-03"
+      ],
+      "acceptance": "Preview/approval/send/acknowledge/reconcile; duplicate/partial/conflict rollback; no autonomous clinical writes.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENTER-06",
+      "title": "Complete local encounter denominators and confirmed outcomes partnership",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "ENTER-03"
+      ],
+      "acceptance": "Data agreement and approved aggregate ingest; local case mix has service population/window/coverage and confirmed outcome authority.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "ENTER-07",
+      "title": "Preserve/complete denial operations and legacy parity",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "BASE-03",
+        "ENTER-03"
+      ],
+      "acceptance": "Pure engine/API parity, governed persistence/UI, licensed payer dictionaries and outcome loop; no illustrative seeds as reimbursement advice.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PT-01",
+      "title": "Freeze trajectory artifact, targets, preprocessing and baselines",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "FORE-01"
+      ],
+      "acceptance": "PT-0 contract and +5/+10/+20 research horizons; adult/pediatric separation; research production denial.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PT-02",
+      "title": "Build synthetic hemorrhagic-shock replay lab",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "PT-01"
+      ],
+      "acceptance": "Freeze inputs at cut points, replay HR/MAP/EtCO2 and interventions; actual vs predicted bands; synthetic performance labeled.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PT-03",
+      "title": "Add research/eligible model adapters and comparative evaluation",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "PT-02",
+        "FORE-03"
+      ],
+      "acceptance": "Per-horizon error/coverage/confounding; model/version fingerprints; no unsupported superiority or clinical efficacy.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PT-04",
+      "title": "Stress corrections/staleness and Copilot shadow boundary",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "PT-03",
+        "TRUST-07"
+      ],
+      "acceptance": "Late/out-of-order/skew/revised ledger invalidates outputs; timeout/unset/offline never blocks care or writes measured state.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "PT-05",
+      "title": "Prepare separate patient-prediction clinical authorization dossier",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "PT-04",
+        "REL-06"
+      ],
+      "acceptance": "Intended-use/hazard/human-factors/regulatory/clinical evidence reviewed; no activation on synthetic success alone.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "REL-01",
+      "title": "Configure reproducible staging and security services",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "BASE-04",
+        "TRUST-07"
+      ],
+      "acceptance": "Approved hosting/IdP/DB/object storage/scanning/extraction/secret policies; no real PHI until prerequisites; fail-closed missing secret tests.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "REL-02",
+      "title": "Expand CI to behavioral integration/browser/privacy suites",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "WORLD-05",
+        "PLACE-05",
+        "RARE-06"
+      ],
+      "acceptance": "Real API/browser/PostGIS/pgvector/replay/privacy checks complement source proofs; exact-head required checks.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "REL-03",
+      "title": "Complete security/privacy/accessibility and adversarial validation",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "REL-02",
+        "AI-02",
+        "PLACE-04"
+      ],
+      "acceptance": "Tenant/purpose/consent/cache/upload/OCR/DICOM/log leak/SSRF/injection coverage; mobile/keyboard/screen reader failures fixed.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "REL-04",
+      "title": "Prove load, queues, backup/restore/replay and rollback",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "REL-01",
+        "REL-02",
+        "INGEST-04"
+      ],
+      "acceptance": "Measured SLOs and test load; restore drill and source/model revocation; no destructive production migration; rollback rehearsed.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "REL-05",
+      "title": "Run reviewed crew pilot and address usability failures",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "REL-03",
+        "REL-04",
+        "ENV-04",
+        "IND-02",
+        "RARE-08"
+      ],
+      "acceptance": "Proposed ten users/two weeks, source comprehension/tasks/alert burden and defects recorded; no efficacy claim from usage.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "REL-06",
+      "title": "Close applicable clinical/legal/source/data prerequisites",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "BASE-01"
+      ],
+      "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "REL-07",
+      "title": "Activate capabilities by explicit reviewed canary/rollback gates",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "REL-05",
+        "REL-06",
+        "FORE-02"
+      ],
+      "acceptance": "Public briefing then governed cases/forecasts/enterprise separately; exact authorized feature scope and rollback evidence.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "REL-08",
+      "title": "Audit full scope, original roadmap and production definition",
+      "recorded_status": "not_started",
+      "depends_on": [
+        "REL-07",
+        "RARE-09",
+        "FORE-04",
+        "FORE-05",
+        "FORE-06",
+        "ENTER-01",
+        "ENTER-02",
+        "ENTER-04",
+        "ENTER-05",
+        "ENTER-06",
+        "ENTER-07",
+        "PT-05"
+      ],
+      "acceptance": "All promised scope accepted or honest external-blocked state; full completion never inferred from a public pilot; pause build tasks only after authorized full completion.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Full item acceptance remains open; preserve implemented subcomponents and documented external gates."
+    },
+    {
+      "id": "TRUST-09",
+      "title": "Remove destructive automatic embedding-column replacement at startup",
+      "recorded_status": "verified",
+      "depends_on": [
+        "BASE-06"
+      ],
+      "acceptance": "Do not drop an existing embedding column/index on startup mismatch; verify pgvector type metadata semantics, fail with actionable migration state, and prove additive migration/rollback on disposable data.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-10",
+      "title": "Preserve text retrieval on vector failure and show truthful case-grounding status",
+      "recorded_status": "verified",
+      "depends_on": [
+        "BASE-05",
+        "TRUST-01"
+      ],
+      "acceptance": "Both JSON and SSE paths attempt independent text lookup after provider/vector failure; failures/no matches/available case grounding are distinct and displayed accessibly; existing successful/trajectory behavior preserved; HTTP/auth/browser coverage remains a separate gate.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "REL-09",
+      "title": "Verify checked Wave 2/3 SQL loads from the production CommonJS package",
+      "recorded_status": "verified",
+      "depends_on": [],
+      "acceptance": "Relocated CommonJS loader finds checked packaged SQL for Waves 2 and 3, fails before queries for missing or altered SQL, preserves history and rolls back failed SQL transactions. The regression runs after the production build.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-11",
+      "title": "Require an explicit valid terminal event for the quick DDx stream",
+      "recorded_status": "verified",
+      "depends_on": [
+        "TRUST-10"
+      ],
+      "acceptance": "The production callback commits a parsed differential only after boolean completion, clears incomplete previews and releases the stream. Regressions cover complete, error, missing and malformed terminals, split UTF-8 and transport failure.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-12",
+      "title": "Distinguish rare catalog failure from a valid empty search",
+      "recorded_status": "verified",
+      "depends_on": [],
+      "acceptance": "Provider failure, partial results or invalid payload show unavailable with no current cache entry. Known-good empty results remain cacheable and old false negatives are bypassed. Recovery is exercised with a fake provider.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-13",
+      "title": "Suppress false confirmation when a legacy alert update changes no row",
+      "recorded_status": "verified",
+      "depends_on": [],
+      "acceptance": "Only one newly confirmed scoped row returns success and dispatches an event. Absent, out-of-scope and repeat results fail uniformly. Alert card refreshes and shows failure.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    },
+    {
+      "id": "TRUST-14",
+      "title": "Validate DDx results and preserve unknown and zero model scores",
+      "recorded_status": "verified",
+      "depends_on": [
+        "TRUST-11"
+      ],
+      "acceptance": "Quick DDx and refinement validate structure before display. Missing or invalid scores stay unknown, zero is retained and supplied values are labeled uncalibrated. Synthetic stream and SSR fixtures pass.",
+      "full_scope_accepted": false,
+      "audit_assessment": "Bounded engineering/test evidence retained; independent intended-use/release acceptance not supplied."
+    }
+  ],
+  "local_tests": [
+    {
+      "command": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 11.2,
+      "tail": "\n> rest-express@1.0.0 check\n> tsc\n\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "test:safety"
+      ],
+      "exit_code": 0,
+      "seconds": 3.68,
+      "tail": "l stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "test:ddx-embedding-handlers"
+      ],
+      "exit_code": 0,
+      "seconds": 1.2,
+      "tail": "\n> rest-express@1.0.0 test:ddx-embedding-handlers\n> node --experimental-strip-types server/verify.ddx-embedding-handlers.ts\n\nDDx handler embedding tests passed (generate, trajectory, stream, vector-not-ready text retrieval, validation; fake services, no HTTP/DB/network).\nDDx archive transport tests passed (healthy empty, dual outage, partial outage and fallback in JSON/SSE).\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-legacy-archive.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 2.01,
+      "tail": "LAS_LEGACY_ARCHIVE_SCOPE_UNRESOLVED'\n}\n[security] Legacy archive denied {\n  requestId: '867cb80c-b947-41d8-889b-c2b7456dd66e',\n  permission: 'case:read',\n  code: 'ATLAS_LEGACY_ARCHIVE_SCOPE_UNRESOLVED'\n}\n[security] Legacy archive denied {\n  requestId: 'ac74fa2c-7433-4713-a81f-48fccf73cc8f',\n  permission: 'case:read',\n  code: 'ATLAS_LEGACY_ARCHIVE_SCOPE_UNRESOLVED'\n}\n[security] Legacy archive denied {\n  requestId: '212d9531-1147-45ae-9edb-165d230eccf2',\n  permission: 'administration:manage',\n  code: 'ATLAS_LEGACY_ARCHIVE_SCOPE_UNRESOLVED'\n}\n[security] Authentication denied {\n  requestId: '1dfb56fe-064a-45ca-bf1e-b89d68c87fab',\n  path: '/api/cases/map',\n  reason: 'cross_tenant_token_denied'\n}\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-realtime-policy.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.94,
+      "tail": "Realtime policy passed actual signed JWT/middleware canonical deployment denial before governance, post-resolution scope guard, disjoint constrained scopes fail-closed, actual hub permission/purpose/tenant/environment/organization/expiry, raw-payload removal, bounded refresh, immutable context, slow/disconnected cleanup and actual browser controller invalidation/reconnect fixtures. Fake identity store/transports only; no DB, browser E2E, publisher, clinical or production acceptance.\n[security] Authentication denied {\n  requestId: '188cbdee-4052-40fc-ade9-a7e34293e578',\n  path: '/api/events',\n  reason: 'cross_tenant_token_denied'\n}\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-realtime-http.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 2.76,
+      "tail": "Realtime HTTP passed actual Express route callback, actual signed-JWT authentication and permission middleware, pre-stream tenant denial, private/no-store, real loopback SSE delivery, researcher case-event denial, sanitized invalidations, credential-expiry terminal/EOF and disconnect cleanup. Governance, consent and audit stores are explicit fakes; no browser/production identity or clinical authorization claimed.\n[security] Authentication denied {\n  requestId: '8ac50803-5154-482a-81b2-dca58f4bb89f',\n  path: '/api/events',\n  reason: 'cross_tenant_token_denied'\n}\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-model-policy.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9,
+      "tail": "Legacy model policy passed fixed provider/index identities, development compatibility, production/staging/invalid-env denial before actual shared reasoning/embedding/DDx/chat I/O, sanitized provider failure, synthetic-name/stage non-approval, scoped registry role/purpose/empty/outage/malformed/limited handling, actual HTTP callback and SSR. No live provider calls, clinical approval, real registry binding or source ingestion.\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-source-provenance.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.78,
+      "tail": "Manual source provenance passed unknown source/publication, case/publication/import separation, calendar precision/leap/future/conflict preservation, forged metadata denial, actual case/study DTOs, view bindings and escaped/legacy/malformed SSR. Declarations only; no source rights, clinical validation, historical repair, DB or publisher calls.\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-source-import.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.88,
+      "tail": "{\"scenario\":\"UNKNOWN license regardless of flag\",\"imported\":0,\"fakeWrites\":0,\"fakeLookups\":0,\"externalRequests\":0,\"realDatabaseWrites\":0}\nSource import passed mandatory declared-license guard for all flag states, seed-license parity/all10 original IDs, rejection before lookup/write, duplicate-only no-event behavior, metadata/environment/malformed boundaries, model-license denial, sanitized failure, count-consistent actual API/UI callbacks and notice SSR (fake services; no public import or live rights approval).\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-world-evidence.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.94,
+      "tail": "World evidence preflight passed 10 object contracts, evidence/verification separation, units/zero/missing coverage, source rights, temporal/geographic/case fit, no inferred release/infection/dose, unresolved-link exclusion, scoped synthetic-only API callback and failed/empty SSR. No DB, public ingestion, provider or clinical validation.\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-reputation-reconciliation.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 1.35,
+      "tail": "Reputation reconciliation passed preserved legacy totals/zero/invalid values, no guessed identity/replacement/write, current lineage, stable reads, admission denial, truncation, outages, registered read-only HTTP handler and SSR (fake DB/services; no historical reconstruction or clinical credit).\n[command-wave2] request failed { reason: 'fixture_database_outage' }\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-outcome-attribution.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 1.26,
+      "tail": "Outcome attribution behavior passed: authoritative review payload, rejection before writes, repeat resolution, unknown/empty display and hidden opinion suppression (fake services + SSR; no DB/network).\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-clinician-actor-links.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 1.22,
+      "tail": "Clinician actor links passed stable command/reviewer lineage, role/purpose/environment denial, malformed latest fail-closed, clinical projection separation, registered HTTP handler behavior and SSR (fake DB/services; no middleware/network).\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-contribution-usefulness.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 1.24,
+      "tail": "Contribution usefulness passed source-derived 6-point synthetic expertise, replay/volume deduplication, 12-point distinct-outcome case, source/link/withdrawal invalidation, malformed-latest/outage handling, scope denial, actual HTTP handlers and SSR (fake DB/services; no real credit/network).\n"
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/verify-audited-trust.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 1.5,
+      "tail": "\": {\n      \"status\": 404,\n      \"data\": {\n        \"message\": \"No alert available to confirm\"\n      }\n    },\n    \"emittedEvents\": 2\n  },\n  \"ddx\": {\n    \"scoreCases\": 6,\n    \"rejectedPayloads\": 5\n  },\n  \"rareOutageUi\": \"Orphanet search is temporarily unavailable. Try again.\",\n  \"refinementPreservedUnknownAndZero\": true,\n  \"outboundRequests\": 0,\n  \"realDatabaseWrites\": 0\n}\nSpecialist availability fixture passed (legacy fields withheld, profile goal independent, refresh removed).\n{\n  \"directoryResponseTime\": null,\n  \"profileAverage\": \"Unknown\",\n  \"externalRequests\": 0,\n  \"realDatabaseWrites\": 0\n}\nResponder evidence fixture passed (legacy SQL bypassed, profile rank withheld, cached rows hidden).\n"
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "scripts/verify-ddx-stream-lifecycle.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4,
+      "tail": "DDx lifecycle passed 9 synthetic stream fixtures.\n"
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "scripts/verify-embedding-corpus.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.71,
+      "tail": "Actual corpus job passed complete Unicode/negative/timeline/unit documents, provider no-truncation and explicit rejection, response alignment and zero writes on partial/invalid responses (fake DB/transport; no import/network).\n"
+    }
+  ],
+  "derived_cache_reproduction": {
+    "testedSHA": "c410813f159709ff4afd3c9533a18d2df9b26a5f",
+    "finding": "AUDIT-20261126-CACHE-01",
+    "results": [
+      {
+        "constraint": "patient_ids",
+        "caseStatus": 403,
+        "aggregateStatus": 200,
+        "totalCases": 1
+      },
+      {
+        "constraint": "facility_ids",
+        "caseStatus": 403,
+        "aggregateStatus": 200,
+        "totalCases": 1
+      },
+      {
+        "constraint": "region_ids",
+        "caseStatus": 403,
+        "aggregateStatus": 200,
+        "totalCases": 1
+      },
+      {
+        "constraint": "investigation_ids",
+        "caseStatus": 403,
+        "aggregateStatus": 200,
+        "totalCases": 1
+      }
+    ],
+    "futureCacheTimestampAccepted": true,
+    "failedAggregateRefreshRetainsPriorPayload": true,
+    "cacheKeys": [
+      "aggregate_stats_v3"
+    ],
+    "sqlReads": 0,
+    "realDatabaseWrites": 0,
+    "publicRequests": 0,
+    "liveModelCalls": 0,
+    "limitation": "Fake identity/consent/audit/cache/DB with actual signed auth, permissions, registered callbacks and storage method over real loopback HTTP. Demonstrates unresolved derived-cache admission/currentness, not a real cross-patient or cross-tenant production disclosure."
+  },
+  "local_environment": {
+    "node": "24.22.3",
+    "npm": "11.19.1",
+    "verified_text_blobs": 360,
+    "unmaterialized_binary_assets": 30,
+    "shell_git_exit": 128,
+    "normal_build_exit": 1,
+    "normal_build_error": "tsx Unix-socket listen EPERM",
+    "loader_build_exit": 0,
+    "packaged_migrations_exit": 0,
+    "browser_command_exit": 127,
+    "local_sql_exit": 1,
+    "local_sql_reason": "Explicit disposable legacy archive database required; no database connection attempted"
+  }
+}
