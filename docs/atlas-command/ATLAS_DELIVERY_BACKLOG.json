@@ -20,7 +20,41 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261126-evening",
+    "role": "single_application_code_writer",
+    "started_at": "2026-11-27T02:10:11Z",
+    "expires_at": "2026-11-27T04:10:11Z",
+    "base_sha": "cc52ab115727fcdbf615378821b5627b03343c28",
+    "objective_ids": [
+      "BASE-01.legacy_case_policy_baseline",
+      "BASE-03",
+      "BASE-04",
+      "TRUST-07.legacy_archive_boundary"
+    ],
+    "prerequisite_evidence": "Fresh cc52ab1 CI45904698073 five jobs/every step success, sole draft PR7 and no active writer.352text blobs restored and verified against fresh remote Git hashes; latest audit f5d1020 and current governing docs read. Legacy case/list/map/text/vector reads do not resolve patient/facility/investigation entitlements and omit explicit request SQL scope; route case permission alone is not subject authorization.",
+    "expected_behavior": "Capture immutable authenticated request context in a server-only boundary; domain/query guards reject unresolved constrained subjects, denied purposes/roles, expiry and deployment mismatch before row/count/text/vector disclosure. Do not infer public knowledge rights or patient entitlements from origin/license strings. Pin covered legacy queries to explicit canonical tenant/environment in addition to RLS, preserve admitted development/background behavior without admitting implicit production jobs. Case API/DTO and DDx text fallback remain compatible for eligible scopes. Structured unavailable errors and failed-query data removal/visible notice prevent a failed archive load being shown as current evidence or measured empty.",
+    "changed_surfaces": [
+      "server/security/legacy-archive.ts",
+      "server/security/auth.ts",
+      "server/routes.ts",
+      "server/storage.ts",
+      "shared/archive-access.ts",
+      "client/src/lib/queryClient.ts",
+      "client/src/components/archive-access-notice.tsx",
+      "client/src/App.tsx",
+      "signed HTTP/domain/query/QueryClient/SQL fixtures and CI"
+    ],
+    "required_tests": [
+      "execute prior actual case/list/map and permission callbacks with constrained signed fixture, record disclosure reproduction without real data",
+      "actual request-context lifetime/immutable snapshot and domain denial before query for all four resource restrictions, role/purpose/expiry/tenant/environment; no origin/license bypass",
+      "actual covered text/vector/list/detail/map queries explicit tenant/environment and forced RLS under NOSUPERUSER/NOBYPASSRLS with reused/incorrect session; signed HTTP plus real resolver integration",
+      "actual query-cache failure clears stale evidence and unavailable notice SSR; preserve eligible API/DTO/filter/text fallback/model/source tests",
+      "typecheck/safety/build/package and five exact-head CI jobs; report real browser/DB/staging availability accurately"
+    ],
+    "rollback": "No migration/backfill or entitlement activation. Keep query/domain denials and explicit scope when disabling the legacy UI or rolling forward; never restore unresolved clinical disclosure. Existing canonical governed and public-source paths remain separate; no record is auto-reclassified as public.",
+    "definition_of_done": "Covered legacy case reads cannot disclose rows/counts/text/vectors for unresolved restricted request scopes or mismatched SQL deployment, while permitted existing development DTOs/filters/retrieval remain tested. Structured denial hides failed-query cached evidence and displays unavailable, with actual HTTP/SQL/negative tests and exact-head CI. Full TRUST-07/BASE-01, consent/object migration, all derived/cache/export paths and clinical/browser/production gates remain open."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -1837,7 +1871,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001\u2013012 and new blockers"
+        "existing OWN-001–012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
