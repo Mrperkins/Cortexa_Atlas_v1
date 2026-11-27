@@ -15,6 +15,7 @@ export function WorldDraftView({ data, failed, busy, pending, save, reload }: {
     <p>Fictional fixtures only. Saves do not admit sources, confirm an exposure or resolve place-to-patient evidence. Clinical use: blocked.</p>
     {failed ? <p role="alert">Draft ledger unavailable. Reload to reconcile a conflict or retry the same save after a connection failure.</p> : !visible ? <p role="status">Loading draft ledger…</p> : <>
       <p>Current version: {visible.current?.sequence ?? "none"}. {visible.current ? `Saved ${visible.current.recordedAt}; fixture as of ${visible.current.asOf}.` : "No saved fixture; this is not evidence of absent hazards."}</p>
+      <p>Read-time freshness and availability are assessed against the saved fixture’s one-hour evidence window. No references or clinical claims are admitted.</p>
       <p>{visible.writeEnabled ? "Synthetic writes enabled." : "Synthetic writes disabled by the server."}</p>
       <ul>{visible.history.map(v => <li key={v.eventId}>Version {v.sequence}: {v.eventId}, saved {v.recordedAt}, fixture {v.asOf}</li>)}</ul>
       {visible.historyTruncated && <p>Showing the latest 20 versions. Earlier immutable events remain stored.</p>}

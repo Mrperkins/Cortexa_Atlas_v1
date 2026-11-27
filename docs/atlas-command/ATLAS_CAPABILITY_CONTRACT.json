@@ -61,7 +61,10 @@
     "shared/archive-access.ts",
     "server/security/legacy-archive.ts",
     "client/src/lib/archive-cache.ts",
-    "client/src/components/archive-access-notice.tsx"
+    "client/src/components/archive-access-notice.tsx",
+    "shared/world-drafts.ts",
+    "server/command/world-drafts.ts",
+    "client/src/components/command/world-drafts.tsx"
   ],
   "capabilities": [
     {
@@ -582,6 +585,17 @@
         "buildManualSourceProvenance",
         "LiteratureSourceEvidence",
         "applyManualSourceProvenance"
+      ]
+    },
+    {
+      "id": "synthetic-world-draft-ledger",
+      "description": "Fixed synthetic world draft persistence/version/retry and read-time preflight only; no clinical projection, public ingestion or source/reference admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/world-drafts",
+        "worldDraftInputSchema",
+        "world_draft_history_not_ready",
+        "WorldDraftPanel",
+        "Retry same synthetic save"
       ]
     }
   ]

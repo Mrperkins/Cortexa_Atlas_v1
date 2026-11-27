@@ -53,7 +53,11 @@ export async function readWorldDrafts(database: Database, context: AtlasRequestC
   `);
   const versions = result.rows.map((candidate: any, i) => {
     const payload = worldDraftPayloadSchema.safeParse(candidate.payload);
-    const date = candidate.recordedAt instanceof Date ? candidate.recordedAt.toISOString() : candidate.recordedAt;
+    // Raw Drizzle SQL returns PostgreSQL timestamptz text; the typed mapper
+    // and injected fixtures may return Date. Normalize only valid DB timestamps.
+    const recordedMs = candidate.recordedAt instanceof Date ? candidate.recordedAt.getTime()
+      : typeof candidate.recordedAt === "string" ? Date.parse(candidate.recordedAt) : NaN;
+    const date = Number.isFinite(recordedMs) ? new Date(recordedMs).toISOString() : undefined;
     const meta = worldDraftVersionSchema.safeParse({ eventId: candidate.eventId, sequence: candidate.sequence, recordedAt: date, asOf: payload.success ? payload.data.asOf : "invalid" });
     if (!payload.success || !meta.success || candidate.eventType !== WORLD_DRAFT_EVENT ||
         candidate.sourceSystem !== "atlas.synthetic.command" || candidate.actorType !== "synthetic" ||
@@ -70,7 +74,7 @@ export async function readWorldDrafts(database: Database, context: AtlasRequestC
   return worldDraftOverviewSchema.parse({ sourceMode: "saved_synthetic_fixture", clinicalUseAllowed: false,
     publicRecordsImported: 0, writeEnabled: process.env.ATLAS_CANONICAL_WRITE === "true",
     current: current?.meta ?? null, history: versions.slice(0, 20).map(v => v.meta), historyTruncated: versions.length > 20,
-    records: current?.payload.records ?? [], fit: current ? assessWorldRecords(context, current.payload.records, new Date(now).toISOString()) : null,
+    records: current?.payload.records ?? [], fit: current ? assessWorldRecords(context, current.payload.records, new Date(now).toISOString(), current.payload.asOf) : null,
   // Assess persisted records at trusted read time, never regenerate new observations.
   } satisfies WorldDraftOverview);
 }

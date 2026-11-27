@@ -50,7 +50,7 @@ try {
  saved=await readWorldDrafts(database,ctx);assert.equal(saved.current.sequence,2);assert.equal(saved.history.length,2);assert.equal((await client.query('SELECT count(*) FROM event_outbox')).rows[0].count,'2');
  // Reused connection settings cannot leak rows and mismatched WITH CHECK rejects writes.
  await client.query("SELECT set_config('atlas.tenant_id','OTHER',false)");assert.equal((await client.query('SELECT count(*) FROM domain_events')).rows[0].count,'0');assert.equal((await readWorldDrafts(database,ctx)).current,null);
- await assert.rejects(save({...input,expectedSequence:2,idempotencyKey:'world-draft-SYN-RLS-DENIED'}),/row.level security/i);
+ await assert.rejects(save({...input,expectedSequence:2,idempotencyKey:'world-draft-SYN-RLS-DENIED'}),e=>/row.level security/i.test(e.cause?.message??e.message));
  await client.query("SELECT set_config('atlas.tenant_id','synthetic-tenant',false),set_config('atlas.data_environment','production',false)");assert.equal((await readWorldDrafts(database,ctx)).current,null);
  await client.query("SELECT set_config('atlas.data_environment','synthetic_validation',false)");assert.equal((await readWorldDrafts(database,ctx)).current.sequence,2);
  // A matching scope by itself is insufficient: owner queries retain explicit WHERE.

@@ -46,14 +46,14 @@ export function previewWorldEvidence(context: AtlasRequestContext, asOf = new Da
   return assessWorldRecords(context, records, asOf);
 }
 
-export function assessWorldRecords(context: AtlasRequestContext, records: WorldRecord[], asOf: string): WorldEvidencePreview {
+export function assessWorldRecords(context: AtlasRequestContext, records: WorldRecord[], asOf: string, windowAsOf = asOf): WorldEvidencePreview {
   const p = context.principal;
   return worldPreviewResponseSchema.parse({
     contractVersion: WORLD_CONTRACT_VERSION, sourceMode: "synthetic_fixture" as const,
     asOf, persistenceApplied: false as const, clinicalUseAllowed: false as const, publicRecordsImported: 0 as const,
     rows: records.map(record => ({
       ...assessWorldEvidence(record, { tenantId: p.tenantId, dataEnvironment: context.dataEnvironment,
-        regionId: "SYN-REGION", asOf, windowStart: new Date(Date.parse(asOf) - 3600000).toISOString(), windowEnd: asOf, use: "regional_briefing" }),
+        regionId: "SYN-REGION", asOf, windowStart: new Date(Date.parse(windowAsOf) - 3600000).toISOString(), windowEnd: windowAsOf, use: "regional_briefing" }),
       publishedAt: record.times.publishedAt,
       sourceId: record.source.sourceId, sourceVersion: record.source.version,
       upstreamStatementId: record.source.upstreamStatementId, coverageState: record.coverage.state,

@@ -24,11 +24,12 @@ try {
  }
  delete process.env.ATLAS_CANONICAL_WRITE;assert.throws(()=>prepareWorldDraft(ctx,input,now),/not_enabled/);assert.equal((await readWorldDrafts(db,ctx,now)).writeEnabled,false);process.env.ATLAS_CANONICAL_WRITE='true';
  const event={eventId:'SYN-EVENT-1',sequence:1,recordedAt:new Date(now-1000),eventType:WORLD_DRAFT_EVENT,sourceSystem:'atlas.synthetic.command',actorType:'synthetic',actorId:ctx.principal.actorId,organizationId:ctx.principal.organizationId,payload:command.payload};rows=[event];
+ rows=[{...event,recordedAt:event.recordedAt.toISOString().replace('T',' ').replace('Z','+00')}];assert.equal((await readWorldDrafts(db,ctx,now)).current.recordedAt,event.recordedAt.toISOString(),'actual raw PostgreSQL timestamptz format normalizes');rows=[event];
  const saved=await readWorldDrafts(db,ctx,now);assert.equal(saved.current.sequence,1);assert.equal(saved.records.length,10);assert.equal(saved.clinicalUseAllowed,false);assert.equal(saved.publicRecordsImported,0);
  assert.ok(saved.fit.rows.find(r=>r.kind==='exposure_context').reasons.includes('linked_evidence_not_resolved'));
- assert.equal(saved.fit.rows.find(r=>r.kind==='environmental_observation').value,0);
+ assert.equal(saved.fit.rows.find(r=>r.kind==='environmental_observation').value,0);assert.equal(saved.fit.rows.find(r=>r.kind==='environmental_observation').usableAsContext,true);
  const stale=await readWorldDrafts(db,ctx,now+7200000);assert.ok(stale.fit.rows.find(r=>r.kind==='environmental_observation').reasons.includes('expired'));assert.equal(stale.records[0].times.publishedAt,saved.records[0].times.publishedAt,'never regenerate evidence on read');
- for(const alter of [e=>e.payload.records[0].tenantId='OTHER',e=>e.payload.records[0].payload.name='Fabricated claim',e=>e.payload.records.pop(),e=>e.payload.records[0].source.rightsState='withdrawn',e=>e.payload.extra='unknown',e=>e.eventType='atlas.command.patient.registered.v1',e=>e.sourceSystem='live',e=>e.actorType='human',e=>e.actorId='OTHER',e=>e.organizationId='OTHER',e=>e.recordedAt=new Date(now+1),e=>e.sequence=2]){
+ for(const alter of [e=>e.payload.records[0].tenantId='OTHER',e=>e.payload.records[0].payload.name='Fabricated claim',e=>e.payload.records.pop(),e=>e.payload.records[0].source.rightsState='withdrawn',e=>e.payload.extra='unknown',e=>e.eventType='atlas.command.patient.registered.v1',e=>e.sourceSystem='live',e=>e.actorType='human',e=>e.actorId='OTHER',e=>e.organizationId='OTHER',e=>e.recordedAt=new Date(now+1),e=>e.recordedAt=null,e=>e.recordedAt='invalid',e=>e.sequence=2]){
   const bad=copy(event);alter(bad);rows=[bad];await assert.rejects(readWorldDrafts(db,ctx,now),/not_ready/);
  }
  rows=[{...event,sequence:3},event];await assert.rejects(readWorldDrafts(db,ctx,now),/not_ready/);
