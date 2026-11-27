@@ -64,7 +64,10 @@
     "client/src/components/archive-access-notice.tsx",
     "shared/world-drafts.ts",
     "server/command/world-drafts.ts",
-    "client/src/components/command/world-drafts.tsx"
+    "client/src/components/command/world-drafts.tsx",
+    "shared/world-references.ts",
+    "server/command/world-references.ts",
+    "client/src/components/command/world-references.tsx"
   ],
   "capabilities": [
     {
@@ -596,6 +599,17 @@
         "world_draft_history_not_ready",
         "WorldDraftPanel",
         "Retry same synthetic save"
+      ]
+    },
+    {
+      "id": "synthetic-world-reference-audit",
+      "description": "Pinned saved-fixture graph and minimal scoped registry metadata audit; unknown immutable source/boundary/case versions never admit clinical/source evidence",
+      "requiredSourceTokens": [
+        "/api/v1/command/world-drafts/references",
+        "world_reference_snapshot_conflict",
+        "WorldReferencePanel",
+        "registry_match_unversioned",
+        "case_projection_version_not_pinned"
       ]
     }
   ]

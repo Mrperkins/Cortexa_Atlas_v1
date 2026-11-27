@@ -1,3 +1,4 @@
+import { WorldReferencePanel } from "./world-references";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "../../lib/queryClient";
@@ -44,6 +45,9 @@ export function WorldDraftPanel({ enabled }: { enabled: boolean }) {
   }
   async function reload() { setPending(null); setFailed(false); await query.refetch(); }
   if (!enabled) return null;
-  return <WorldDraftView data={query.data} failed={failed || query.isError} busy={writing || query.isFetching}
-    pending={pending !== null} save={save} reload={reload} />;
+  return <><WorldDraftView data={query.data} failed={failed || query.isError} busy={writing || query.isFetching}
+    pending={pending !== null} save={save} reload={reload} />
+    {!failed && !query.isError && !writing && !query.isFetching && query.data?.current && <WorldReferencePanel eventId={query.data.current.eventId} sequence={query.data.current.sequence}/>}
+  </>;
 }
+

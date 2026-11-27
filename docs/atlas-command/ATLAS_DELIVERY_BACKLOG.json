@@ -113,7 +113,8 @@
         "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md",
         "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md",
         "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md",
-        "docs/atlas-command/runs/2026-11-27-noon-engineering-world-drafts.md"
+        "docs/atlas-command/runs/2026-11-27-noon-engineering-world-drafts.md",
+        "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.world_reference_policy_baseline: characterize existing canonical source/region/case reference boundaries, then implement reference/version-aware world read prerequisites with explicit trusted scope and source-use policy. Keep unresolved links excluded until source content, entitlement and temporal/geographic fit pass. Retain original BASE/WORLD/TRUST dependencies and full acceptance; actual spatial/source migrations and rights-admitted durable INGEST jobs remain open. Do not repeat saved fixtures or completed trust repairs as new capabilities.",
@@ -293,6 +294,25 @@
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46047841788",
           "verified_at": "2026-11-27T18:15:23Z",
           "next_action": "BASE-01.world_reference_policy_baseline: characterize existing canonical source/region/case reference boundaries, then implement reference/version-aware world read prerequisites with explicit trusted scope and source-use policy. Keep unresolved links excluded until source content, entitlement and temporal/geographic fit pass. Retain original BASE/WORLD/TRUST dependencies and full acceptance; actual spatial/source migrations and rights-admitted durable INGEST jobs remain open. Do not repeat saved fixtures or completed trust repairs as new capabilities."
+        },
+        "world_reference_policy_baseline": {
+          "status": "implemented_pending_exact_head_verification",
+          "scope": "Pinned saved-fixture structural graph audit and read-only repeatable minimal source/region/synthetic deidentified canonical-case registry metadata only. Immutable manifest/boundary/case pins, actual source rights, geometry and patient/clinical entitlement remain unresolved; original full dependencies/acceptance preserved.",
+          "report": "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
+          "paths": [
+            "shared/world-references.ts",
+            "server/command/world-references.ts",
+            "server/command/wave2-routes.ts",
+            "client/src/components/command/world-references.tsx",
+            "client/src/components/command/world-drafts.tsx",
+            "scripts/verify-world-references.mjs",
+            "scripts/verify-world-drafts-postgres.mjs",
+            ".github/workflows/ci.yml",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
+            "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+            "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md"
+          ]
         }
       }
     },

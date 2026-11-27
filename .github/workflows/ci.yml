@@ -65,6 +65,7 @@ jobs:
           node --experimental-strip-types scripts/verify-embedding-corpus.mjs
           node --import tsx scripts/verify-world-evidence.mjs
           node --import tsx scripts/verify-world-drafts.mjs
+          node --import tsx scripts/verify-world-references.mjs
           node --import tsx scripts/verify-source-import.mjs
           node --import tsx scripts/verify-source-provenance.mjs
           node --import tsx scripts/verify-model-policy.mjs
@@ -222,3 +223,4 @@ jobs:
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave3
           ATLAS_POSTGIS_TEST_DATABASE: "true"
+

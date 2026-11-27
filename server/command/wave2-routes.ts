@@ -1,3 +1,5 @@
+import { readWorldReferenceAudit } from "./world-references.ts";
+import { worldReferenceQuerySchema } from "../../shared/world-references.ts";
 import { prepareWorldDraft, readWorldDrafts } from "./world-drafts.ts";
 import { appendSyntheticCommand } from "./commands.ts";
 import { contributionUsefulnessInputSchema } from "../../shared/contribution-usefulness.ts";
@@ -213,6 +215,11 @@ export function registerWave2CommandRoutes(app: Express): void {
     try {
       res.json({ ...responseEnvelope(), ...(await readContributionUsefulness(db, getAtlasContext(req), param(req.params.id))) });
     } catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/world-drafts/references", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.json(await readWorldReferenceAudit(db, getAtlasContext(req), worldReferenceQuerySchema.parse(req.query))); }
+    catch (error) { wave2Error(res, error); }
   });
   app.get("/api/v1/command/world-drafts", requireAdministration, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
@@ -904,3 +911,4 @@ export function registerWave2CommandRoutes(app: Express): void {
     },
   );
 }
+
