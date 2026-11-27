@@ -28,7 +28,16 @@ try {
  const first=new TextDecoder().decode((await clinician.read()).value);assert.match(first,/case:new/);assert.doesNotMatch(first,/SYN-PRIVATE|symptoms|count|tenantId/);
  const second=new TextDecoder().decode((await researcher.read()).value);assert.match(second,/signal:update/);assert.doesNotMatch(second,/case:new|SYN-PRIVATE/);
  const expiring=await open({exp:Math.floor(Date.now()/1000)+2});
- const terminal=new TextDecoder().decode((await expiring.read()).value);assert.match(terminal,/session:expired/);assert.equal((await expiring.read()).done,true);
+ // SSE comments/chunks may arrive before expiry. Require the actual terminal
+ // and EOF within a bound; never assume the next network chunk is the event.
+ let terminal="",expiryEnded=false;const expiryDeadline=Date.now()+4000;
+ while(Date.now()<expiryDeadline){
+  const remaining=expiryDeadline-Date.now();let timer;
+  const frame=await Promise.race([expiring.read(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("expiry_terminal_deadline_exceeded")),remaining)})]).finally(()=>clearTimeout(timer));
+  if(frame.done){expiryEnded=true;break}
+  terminal+=new TextDecoder().decode(frame.value);
+ }
+ assert.match(terminal,/session:expired/);assert.equal(expiryEnded,true,"expiry must close the real stream");assert.doesNotMatch(terminal,/SYN-PRIVATE|symptoms|tenantId/);
  for(const reader of streams)await reader.cancel();for(const controller of controllers)controller.abort();
  const deadline=Date.now()+2000;while(hub.clients.size && Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));
  assert.equal(hub.clients.size,0);assert.ok(auth.counts.audits>=3);
