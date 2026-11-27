@@ -1,3 +1,4 @@
+import { assertLegacyArchiveAccess } from "../server/security/legacy-archive.ts";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -18,7 +19,7 @@ const db=drizzle(client), resolve=actualGovernanceResolver(db,orm,tables), auth=
 const source=parseSource("server/storage.ts");let mapMethod;
 function visit(n){if(ts.isMethodDeclaration(n)&&n.name?.getText(source)==="getCasesForMap")mapMethod=n;ts.forEachChild(n,visit)}visit(source);assert.ok(mapMethod);
 const method=ts.transpileModule("(async function "+mapMethod.getText(source).replace(/^async /,"")+")",{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
-const map=new Function("db","casesTable","desc","return "+method)(db,tables.casesTable,orm.desc);
+const map=new Function("db","casesTable","desc","and","eq","assertLegacyArchiveAccess","return "+method)(db,tables.casesTable,orm.desc,orm.and,orm.eq,assertLegacyArchiveAccess);
 async function session(tenant="synthetic-tenant",environment="development",organization="synthetic-organization"){
  await client.query(`SET ROLE ${role}`);await client.query("SELECT set_config('atlas.tenant_id',$1,false),set_config('atlas.data_environment',$2,false),set_config('atlas.organization_id',$3,false)",[tenant,environment,organization]);
 }
@@ -48,7 +49,7 @@ try{
   const property={facility_ids:"facilityIds",region_ids:"regionIds",patient_ids:"patientIds",investigation_ids:"investigationIds"}[claim];assert.deepEqual(admitted[property],["SYN-ALLOWED"]);
   await admin(`UPDATE tenant_memberships SET ${column}='[]'::jsonb`);await session();
  }
- await session("SYN-OTHER");await assert.rejects(auth.principal(request(token)),/tenant_not_active/);assert.deepEqual((await map()).map(x=>x.id),["SYN-CASE-B"]);
+ await session("SYN-OTHER");await assert.rejects(auth.principal(request(token)),/tenant_not_active/);assert.deepEqual((await map()).map(x=>x.id),[],"explicit query scope also denies drifted session rows");
  await session("synthetic-tenant","production");await assert.rejects(auth.principal(request(token)),/tenant_not_active/);
  await session("", "", "");await assert.rejects(auth.principal(request(token)),/tenant_not_active/);assert.equal((await map()).length,0);
  await session();assert.equal((await auth.principal(request(token))).actorId,"SYN-ACTOR");

@@ -1,3 +1,4 @@
+import { createArchiveAwareQueryCache } from "./archive-cache";
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
 async function throwIfResNotOk(res: Response) {
@@ -42,6 +43,7 @@ export const getQueryFn: <T>(options: {
   };
 
 export const queryClient = new QueryClient({
+  queryCache: createArchiveAwareQueryCache(),
   defaultOptions: {
     queries: {
       queryFn: getQueryFn({ on401: "throw" }),

@@ -110,10 +110,11 @@
         "runs/2026-11-25-evening-engineering-atomic-source-import.md",
         "runs/2026-11-26-morning-engineering-source-provenance.md",
         "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
-        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
+        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md",
+        "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.legacy_case_policy_baseline: characterize actual signed-principal role/purpose/patient/facility constraints versus legacy case/list/map/consent and cache/vector queries, distinguish rights-eligible public literature from patient evidence, and fix demonstrated unresolved-resource or stale/cross-scope paths with real SQL/HTTP/client fixtures. Retain original TRUST-07/RARE/WORLD/INGEST dependencies and acceptance; do not count repeated SSE/model/source proofs as new capability.",
+      "next_action": "Finish exact-head HTTP/SQL/preservation verification, then BASE-01.derived_cache_policy_baseline: characterize signal/aggregate/KV caches and derived archive outputs under actor/purpose/resource restrictions, stale/outage/revocation and source-use boundaries. Keep patient/object/consent and WORLD/INGEST/RARE dependencies and full acceptance unchanged.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -216,6 +217,25 @@
           "code_commit": "5c4de394eacb236d8859efc635493bdf32a763ed",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45904318476",
           "verified_at": "2026-11-26T22:23:51Z"
+        },
+        "legacy_case_policy_baseline": {
+          "status": "implemented_pending_exact_head_ci",
+          "scope": "Bounded legacy archive boundary only: immutable async request context, unresolved subject/role/purpose/expiry/deployment denial, explicit tenant/environment WHERE for14 case/study/alert/profile read methods and private joins/retrieval, scoped administration-only source totals and failed-request cache removal/notice. No canonical patient consent/public-knowledge admission, general derived/cache/export policy or full parent/clinical acceptance.",
+          "report": "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md",
+          "paths": [
+            "shared/archive-access.ts",
+            "server/security/legacy-archive.ts",
+            "server/security/auth.ts",
+            "server/storage.ts",
+            "server/routes.ts",
+            "client/src/lib/archive-cache.ts",
+            "client/src/components/archive-access-notice.tsx",
+            "client/src/lib/queryClient.ts",
+            "client/src/App.tsx",
+            "scripts/fixtures/legacy-archive.mjs",
+            "scripts/verify-legacy-archive.mjs",
+            "scripts/verify-legacy-archive-postgres.mjs"
+          ]
         }
       }
     },
@@ -281,7 +301,8 @@
         "runs/2026-11-25-evening-engineering-atomic-source-import.md",
         "runs/2026-11-26-morning-engineering-source-provenance.md",
         "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
-        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
+        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md",
+        "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.legacy_case_policy_baseline: characterize actual signed-principal role/purpose/patient/facility constraints versus legacy case/list/map/consent and cache/vector queries, distinguish rights-eligible public literature from patient evidence, and fix demonstrated unresolved-resource or stale/cross-scope paths with real SQL/HTTP/client fixtures. Retain original TRUST-07/RARE/WORLD/INGEST dependencies and acceptance; do not count repeated SSE/model/source proofs as new capability."
@@ -325,7 +346,8 @@
         "runs/2026-11-25-evening-engineering-atomic-source-import.md",
         "runs/2026-11-26-morning-engineering-source-provenance.md",
         "docs/atlas-command/runs/2026-11-26-noon-engineering-model-policy.md",
-        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
+        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md",
+        "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md"
       ],
       "blockers": [],
       "next_action": "Exact implementation5c4de394eacb236d8859efc635493bdf32a763ed CI45904318476 passes all five jobs/every step, with matching merge/implementation trees. Retain full actual browser/IdP/consent/cache and release checks; check every future checkpoint exact head."
@@ -617,7 +639,8 @@
         "runs/2026-11-12-engineering-alert-evidence.md",
         "runs/2026-11-13-engineering-alert-orientation.md",
         "runs/2026-11-14-engineering-alert-review-subject.md",
-        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md"
+        "docs/atlas-command/runs/2026-11-26-afternoon-engineering-realtime-isolation.md",
+        "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.legacy_case_policy_baseline: characterize actual signed-principal role/purpose/patient/facility constraints versus legacy case/list/map/consent and cache/vector queries, distinguish rights-eligible public literature from patient evidence, and fix demonstrated unresolved-resource or stale/cross-scope paths with real SQL/HTTP/client fixtures. Retain original TRUST-07/RARE/WORLD/INGEST dependencies and acceptance; do not count repeated SSE/model/source proofs as new capability.",
@@ -1871,7 +1894,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001–012 and new blockers"
+        "existing OWN-001\u2013012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],

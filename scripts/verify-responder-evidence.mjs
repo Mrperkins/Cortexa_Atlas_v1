@@ -1,3 +1,5 @@
+import { and, eq } from "drizzle-orm";
+import { assertLegacyArchiveAccess } from "../server/security/legacy-archive.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -15,7 +17,7 @@ const persisted = {
   reputationScore: 10, cases_contributed: 0,
 };
 const db = {
-  select: () => ({ from: async () => { directoryReads++; return [persisted]; } }),
+  select: () => ({ from: () => { directoryReads++; const rows=[persisted]; rows.where=async()=>rows; return rows; } }),
   execute: async query => {
     const statement = query.strings.join("?");
     sqlCalls.push(statement);
@@ -30,7 +32,7 @@ const transpile = text => ts.transpileModule(text, {
 const project = new Function("return " + transpile("(" + mapper.getText(source) + ")"))();
 const expression = "({" + methods.map(name => klass.members.find(n =>
   ts.isMethodDeclaration(n) && n.name.getText(source) === name).getText(source)).join(",") + "})";
-const bindings = { db, sql, specialistsTable: {}, casesTable: {}, specialistRowToClinician: project, rawSqlRowToCase: x => x };
+const bindings = { db, sql, assertLegacyArchiveAccess, and, eq, specialistsTable: {}, casesTable: { tenantId: "tenant_id", dataEnvironment: "data_environment" }, specialistRowToClinician: project, rawSqlRowToCase: x => x };
 const storage = new Function(...Object.keys(bindings), "return " + transpile(expression))(...Object.values(bindings));
 storage.getKV = async () => null;
 const directory = await storage.getSpecialists();

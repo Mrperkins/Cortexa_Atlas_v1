@@ -57,7 +57,11 @@
     "shared/realtime-policy.ts",
     "server/realtime-hub.ts",
     "server/security/deployment-scope.ts",
-    "client/src/lib/realtime-client.ts"
+    "client/src/lib/realtime-client.ts",
+    "shared/archive-access.ts",
+    "server/security/legacy-archive.ts",
+    "client/src/lib/archive-cache.ts",
+    "client/src/components/archive-access-notice.tsx"
   ],
   "capabilities": [
     {
@@ -208,7 +212,11 @@
       "description": "Server-authoritative data-environment and synthetic-data boundary",
       "requiredSourceTokens": [
         "getRuntimeInfo",
-        "dataEnvironment"
+        "dataEnvironment",
+        "assertLegacyArchiveAccess",
+        "runLegacyArchiveRequest",
+        "createArchiveAwareQueryCache",
+        "getSourceImportTotals"
       ]
     },
     {

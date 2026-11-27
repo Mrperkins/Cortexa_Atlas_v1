@@ -1,6 +1,7 @@
 import type { Case, Alert, AlertWithCases, CaseSummary, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown, TrajectoryStep } from "@shared/schema";
 import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable, kvTable, similarityIndexTable } from "@shared/schema";
 import { db } from "./db";
+import { assertLegacyArchiveAccess } from "./security/legacy-archive.ts";
 import { caseInsertValues, studyInsertValues, importLegacySourceBatch, type SourceImportEntry } from "./source-import-storage.ts";
 import { eq, desc, sql, ilike, and, count as drizzleCount } from "drizzle-orm";
 import { buildArchivePatternSignal, getRuntimeInfo } from "./safety/truth";
@@ -344,6 +345,7 @@ export interface IStorage {
   getAlerts(): Promise<Alert[]>;
   getAlertsWithCases(): Promise<AlertWithCases[]>;
   getCaseStudies(): Promise<CaseStudy[]>;
+  getSourceImportTotals(): Promise<{ totalCases: number; totalStudies: number }>;
   addCaseStudy(cs: CaseStudy): Promise<CaseStudy>;
   getSpecialists(): Promise<Clinician[]>;
   getLeaderboard(type: string): Promise<LeaderboardEntry[]>;
@@ -434,12 +436,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCases(): Promise<Case[]> {
-    const rows = await db.select().from(casesTable).orderBy(casesTable.id);
+    const scope = assertLegacyArchiveAccess();
+    const rows = await db.select().from(casesTable).where(and(eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment))).orderBy(casesTable.id);
+    assertLegacyArchiveAccess();
     return rows.map(caseRowToCase);
   }
 
   async getCase(id: string): Promise<Case | undefined> {
-    const rows = await db.select().from(casesTable).where(eq(casesTable.id, id));
+    const scope = assertLegacyArchiveAccess();
+    const rows = await db.select().from(casesTable).where(and(eq(casesTable.id, id), eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment)));
+    assertLegacyArchiveAccess();
     return rows.length > 0 ? caseRowToCase(rows[0]) : undefined;
   }
 
@@ -467,8 +473,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCasesPaginated(opts: { page: number; limit: number; search?: string; status?: string; region?: string }): Promise<PaginatedResult<CaseListItem>> {
+    const scope = assertLegacyArchiveAccess();
     const { page, limit, search, status, region } = opts;
-    const conditions: any[] = [];
+    const conditions: any[] = [eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment)];
 
     if (status === "resolved") conditions.push(eq(casesTable.resolved, true));
     if (status === "open") conditions.push(eq(casesTable.resolved, false));
@@ -491,6 +498,7 @@ export class DatabaseStorage implements IStorage {
       .select({ count: drizzleCount() })
       .from(casesTable)
       .where(whereClause);
+    assertLegacyArchiveAccess();
 
     const total = countResult?.count ?? 0;
     const pages = Math.ceil(total / limit) || 1;
@@ -503,6 +511,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(casesTable.id))
       .limit(limit)
       .offset(offset);
+    assertLegacyArchiveAccess();
 
     return {
       items: rows.map(r => this.rowToListItem(r)),
@@ -513,6 +522,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCasesForMap(): Promise<CaseMapMarker[]> {
+    const scope = assertLegacyArchiveAccess();
     const rows = await db
       .select({
         id: casesTable.id,
@@ -526,8 +536,10 @@ export class DatabaseStorage implements IStorage {
         crackedBySpec: casesTable.crackedBySpec,
       })
       .from(casesTable)
+      .where(and(eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment)))
       .orderBy(desc(casesTable.id))
       .limit(5000);
+    assertLegacyArchiveAccess();
 
     return rows.map(r => ({
       id: r.id,
@@ -543,21 +555,26 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCasesForTicker(limit: number): Promise<CaseListItem[]> {
+    const scope = assertLegacyArchiveAccess();
     const rows = await db
       .select()
       .from(casesTable)
-      .where(eq(casesTable.resolved, false))
+      .where(and(eq(casesTable.resolved, false), eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment)))
       .orderBy(desc(casesTable.id))
       .limit(limit);
+    assertLegacyArchiveAccess();
     return rows.map(r => this.rowToListItem(r));
   }
 
   async getRecentCases(limit: number): Promise<Omit<Case, 'ontology'>[]> {
+    const scope = assertLegacyArchiveAccess();
     const rows = await db
       .select()
       .from(casesTable)
+      .where(and(eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment)))
       .orderBy(desc(casesTable.id))
       .limit(limit);
+    assertLegacyArchiveAccess();
     return rows.map(r => {
       const { ontology, ...rest } = caseRowToCase(r);
       return rest;
@@ -565,10 +582,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCasesByTag(tag: string, limit: number): Promise<Omit<Case, 'ontology'>[]> {
+    const scope = assertLegacyArchiveAccess();
     const upperTag = tag.toUpperCase().trim();
     const rows = await db.execute(
-      sql`SELECT * FROM cases WHERE EXISTS (SELECT 1 FROM jsonb_array_elements_text(tags) AS t WHERE UPPER(TRIM(t)) = ${upperTag}) ORDER BY id DESC LIMIT ${limit}`
+      sql`SELECT * FROM cases WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment} AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(tags) AS t WHERE UPPER(TRIM(t)) = ${upperTag}) ORDER BY id DESC LIMIT ${limit}`
     );
+    assertLegacyArchiveAccess();
     return (rows.rows as any[]).map(r => {
       const c = rawSqlRowToCase(r);
       const { ontology, ...rest } = c as any;
@@ -742,14 +761,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAlerts(): Promise<Alert[]> {
-    const rows = await db.select().from(alertsTable).where(sql`
+    const scope = assertLegacyArchiveAccess();
+    const rows = await db.select().from(alertsTable).where(and(eq(alertsTable.tenantId, scope.tenantId), eq(alertsTable.dataEnvironment, scope.dataEnvironment), sql`
       ${alertsTable.id} NOT LIKE 'SYN-A-%' AND ${alertsTable.generatedActive} IS DISTINCT FROM false
-    `);
+    `));
+    assertLegacyArchiveAccess();
     return rows.map(alertRowToAlert);
   }
 
   async getAlertsWithCases(): Promise<AlertWithCases[]> {
+    const scope = assertLegacyArchiveAccess();
     const alerts = await this.getAlerts();
+    assertLegacyArchiveAccess();
     const caseIds = new Set<string>();
     for (const a of alerts) {
       caseIds.add(a.caseId);
@@ -765,7 +788,8 @@ export class DatabaseStorage implements IStorage {
       symptoms: casesTable.symptoms,
       resolved: casesTable.resolved,
       dx: casesTable.dx,
-    }).from(casesTable).where(sql`${casesTable.id} = ANY(${ids})`);
+    }).from(casesTable).where(and(eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment), sql`${casesTable.id} = ANY(${ids})`));
+    assertLegacyArchiveAccess();
 
     const caseMap = new Map<string, CaseSummary>();
     for (const r of rows) {
@@ -787,8 +811,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCaseStudies(): Promise<CaseStudy[]> {
-    const rows = await db.select().from(caseStudiesTable).orderBy(caseStudiesTable.id);
+    const scope = assertLegacyArchiveAccess();
+    const rows = await db.select().from(caseStudiesTable).where(and(eq(caseStudiesTable.tenantId, scope.tenantId), eq(caseStudiesTable.dataEnvironment, scope.dataEnvironment))).orderBy(caseStudiesTable.id);
+    assertLegacyArchiveAccess();
     return rows.map(studyRowToStudy);
+  }
+
+  async getSourceImportTotals(): Promise<{ totalCases: number; totalStudies: number }> {
+    const scope = assertLegacyArchiveAccess("administration:manage");
+    const [cases] = await db.select({ count: drizzleCount() }).from(casesTable)
+      .where(and(eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment)));
+    assertLegacyArchiveAccess("administration:manage");
+    const [studies] = await db.select({ count: drizzleCount() }).from(caseStudiesTable)
+      .where(and(eq(caseStudiesTable.tenantId, scope.tenantId), eq(caseStudiesTable.dataEnvironment, scope.dataEnvironment)));
+    assertLegacyArchiveAccess("administration:manage");
+    return { totalCases: cases?.count ?? 0, totalStudies: studies?.count ?? 0 };
   }
 
   async addCaseStudy(cs: CaseStudy): Promise<CaseStudy> {
@@ -977,12 +1014,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserProfile(): Promise<UserProfile> {
+    const scope = assertLegacyArchiveAccess();
     const userId = "SC";
     const specialists = await this.getSpecialists();
+    assertLegacyArchiveAccess();
     let clinician = { ...specialists.find(s => s.id === userId)! };
 
     const originalName = clinician.name;
     const overridesJson = await this.getKV("user_profile_overrides");
+    assertLegacyArchiveAccess();
     let institution: string | undefined;
     let bio: string | undefined;
     let responseTimeGoal: string | undefined;
@@ -1002,18 +1042,21 @@ export class DatabaseStorage implements IStorage {
       contributed: sql<number>`COUNT(*) FILTER (WHERE experts::jsonb ? ${userId})`,
       cracked: sql<number>`COUNT(*) FILTER (WHERE cracked_by = ${originalName} OR cracked_by = ${clinician.name})`,
       openCases: sql<number>`COUNT(*) FILTER (WHERE experts::jsonb ? ${userId} AND resolved = false)`,
-    }).from(casesTable);
+    }).from(casesTable).where(and(eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment)));
+    assertLegacyArchiveAccess();
 
     const contributedCount = profileCounts?.contributed ?? 0;
     const crackedCount = profileCounts?.cracked ?? 0;
     const openCasesCount = profileCounts?.openCases ?? 0;
 
     const contribSample = await db.execute(
-      sql`SELECT id, flag, loc, country, symptoms, tags, dx, dx_date, resolved, source, cracked_by, experts, ai_note, timeline FROM cases WHERE experts::jsonb ? ${userId} ORDER BY id DESC LIMIT 4`
+      sql`SELECT id, flag, loc, country, symptoms, tags, dx, dx_date, resolved, source, cracked_by, experts, ai_note, timeline FROM cases WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment} AND experts::jsonb ? ${userId} ORDER BY id DESC LIMIT 4`
     );
+    assertLegacyArchiveAccess();
     const crackedSample = await db.execute(
-      sql`SELECT id, flag, loc, country, symptoms, tags, dx, dx_date, resolved, source, cracked_by, experts, ai_note, timeline FROM cases WHERE cracked_by = ${originalName} OR cracked_by = ${clinician.name} ORDER BY id DESC LIMIT 2`
+      sql`SELECT id, flag, loc, country, symptoms, tags, dx, dx_date, resolved, source, cracked_by, experts, ai_note, timeline FROM cases WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment} AND (cracked_by = ${originalName} OR cracked_by = ${clinician.name}) ORDER BY id DESC LIMIT 2`
     );
+    assertLegacyArchiveAccess();
 
     const stats: ProfileStats = {
       casesContributed: contributedCount,
@@ -1073,8 +1116,11 @@ export class DatabaseStorage implements IStorage {
     const pointsBreakdown: PointBreakdown[] = [];
 
     const diagnosticBoard = await this.getLeaderboard("diagnostic");
+    assertLegacyArchiveAccess();
     const responderBoard = await this.getLeaderboard("responder");
+    assertLegacyArchiveAccess();
     const regionalBoard = await this.getLeaderboard("regional");
+    assertLegacyArchiveAccess();
     const diagnosticRank = diagnosticBoard.find(e => e.initials === userId)?.rank;
     const responderRank = responderBoard.find(e => e.initials === userId)?.rank;
     const regionalRank = regionalBoard.find(e => e.initials === userId)?.rank;
@@ -1459,6 +1505,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getSimilarCases(caseId: string, limit: number = 6): Promise<Case[]> {
+    const scope = assertLegacyArchiveAccess();
     const rows = await db.execute(sql`
       SELECT c.id, c.flag, c.loc, c.country, c.symptoms, c.tags, c.resolved,
              c.dx, c.cracked, c.cracked_by, c.cracked_by_spec, c.diagnosis_time,
@@ -1468,25 +1515,31 @@ export class DatabaseStorage implements IStorage {
              c.source_authors, c.source_journal, c.source_pub_date,
              si.combined_score
       FROM similarity_index si
-      JOIN cases c ON c.id = si.similar_case_id
+      JOIN cases c ON c.id = si.similar_case_id AND c.tenant_id = si.tenant_id AND c.data_environment = si.data_environment
       WHERE si.case_id = ${caseId}
+        AND si.tenant_id = ${scope.tenantId} AND si.data_environment = ${scope.dataEnvironment}
+        AND c.tenant_id = ${scope.tenantId} AND c.data_environment = ${scope.dataEnvironment}
       ORDER BY si.combined_score DESC
       LIMIT ${limit}
     `);
+    assertLegacyArchiveAccess();
     return rows.rows.map(rawSqlRowToCase);
   }
 
   async searchCasesByText(query: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>> {
+    const scope = assertLegacyArchiveAccess();
     if (!query || query.trim().length < 3) return [];
     const rows = await db.execute(sql`
       SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
              ts_rank(search_vec, plainto_tsquery('english', ${query.trim()})) AS rank
       FROM cases
-      WHERE search_vec @@ plainto_tsquery('english', ${query.trim()})
+      WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment}
+        AND search_vec @@ plainto_tsquery('english', ${query.trim()})
         AND resolved = true
       ORDER BY rank DESC
       LIMIT ${limit}
     `);
+    assertLegacyArchiveAccess();
     return (rows.rows as any[]).map(r => ({
       id: r.id, flag: r.flag, loc: r.loc, symptoms: r.symptoms,
       dx: r.dx, cracked: r.cracked, pearl: r.pearl, tags: r.tags || [], resolved: r.resolved,
@@ -1511,15 +1564,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async searchCasesByVector(vecStr: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin: string | null; outcome: string | null; diagnosisTime: string | null; trajectorySteps: TrajectoryStep[] }>> {
+    const scope = assertLegacyArchiveAccess();
     const rows = await db.execute(sql`
       SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
              origin, outcome, diagnosis_time, trajectory_steps,
              1 - (embedding <=> ${vecStr}::vector) AS cosine_sim
       FROM cases
-      WHERE embedding IS NOT NULL AND resolved = true
+      WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment}
+        AND embedding IS NOT NULL AND resolved = true
       ORDER BY embedding <=> ${vecStr}::vector
       LIMIT ${limit}
     `);
+    assertLegacyArchiveAccess();
     return (rows.rows as any[]).map(r => ({
       id: r.id, flag: r.flag, loc: r.loc, symptoms: r.symptoms,
       dx: r.dx, cracked: r.cracked, pearl: r.pearl, tags: r.tags || [], resolved: r.resolved,

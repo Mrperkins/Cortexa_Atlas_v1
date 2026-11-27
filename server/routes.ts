@@ -1,3 +1,4 @@
+import { composeLegacyArchivePermission, requireLegacyArchiveAccess } from "./security/legacy-archive.ts";
 import { assertLegacyModelInvocation } from "./inference/policy.ts";
 import { LEGACY_REASONING_MODEL } from "../shared/model-policy.ts";
 import { readModelReadiness } from "./command/model-readiness.ts";
@@ -420,6 +421,8 @@ const requireCaseWrite = requireAtlasPermission("case:write", {
   resourceType: "case",
   resourceId: req => routeParam(req.params.id) || null,
 });
+const requireLegacyCaseRead = composeLegacyArchivePermission(requireCaseRead, "case:read");
+const requireLegacyCaseWrite = composeLegacyArchivePermission(requireCaseWrite, "case:write");
 const requireAtlasRead = requireAtlasPermission("atlas:read", {
   allowedPurposes: [
     "treatment",
@@ -879,7 +882,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     },
   );
 
-  app.get("/api/cases", requireCaseRead, async (req, res) => {
+  app.get("/api/cases", requireLegacyCaseRead, async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page as string) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 30));
     const search = (req.query.search as string) || undefined;
@@ -889,20 +892,20 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(result);
   });
 
-  app.get("/api/cases/map", requireCaseRead, async (_req, res) => {
+  app.get("/api/cases/map", requireLegacyCaseRead, async (_req, res) => {
     res.json(await storage.getCasesForMap());
   });
 
-  app.get("/api/cases/ticker", requireCaseRead, async (_req, res) => {
+  app.get("/api/cases/ticker", requireLegacyCaseRead, async (_req, res) => {
     res.json(await storage.getCasesForTicker(15));
   });
 
-  app.get("/api/cases/recent", requireCaseRead, async (req, res) => {
+  app.get("/api/cases/recent", requireLegacyCaseRead, async (req, res) => {
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit as string) || 20));
     res.json(await storage.getRecentCases(limit));
   });
 
-  app.get("/api/cases/:id/similar", requireCaseRead, async (req, res) => {
+  app.get("/api/cases/:id/similar", requireLegacyCaseRead, async (req, res) => {
     try {
       const limit = Math.min(10, Math.max(1, parseInt(req.query.limit as string) || 6));
       const cases = await storage.getSimilarCases(routeParam(req.params.id), limit);
@@ -913,13 +916,13 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/cases/:id", requireCaseRead, async (req, res) => {
+  app.get("/api/cases/:id", requireLegacyCaseRead, async (req, res) => {
     const c = await storage.getCase(routeParam(req.params.id));
     if (!c) return res.status(404).json({ message: "Case not found" });
     res.json(c);
   });
 
-  app.post("/api/cases", requireCaseWrite, async (req, res) => {
+  app.post("/api/cases", requireLegacyCaseWrite, async (req, res) => {
     try {
       const context = getAtlasContext(req);
       const data = caseSubmissionSchema.parse(req.body);
@@ -981,7 +984,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/alerts", requireSignalRead, async (_req, res) => {
+  app.get("/api/alerts", requireSignalRead, requireLegacyArchiveAccess("case:read"), async (_req, res) => {
     res.json(await storage.getAlertsWithCases());
   });
 
@@ -1041,7 +1044,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getLeaderboard(routeParam(req.params.type)));
   });
 
-  app.get("/api/case-studies", requireCaseRead, async (_req, res) => {
+  app.get("/api/case-studies", requireLegacyCaseRead, async (_req, res) => {
     res.json(await storage.getCaseStudies());
   });
 
@@ -1049,7 +1052,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getVectors());
   });
 
-  app.get("/api/vectors/:name/cases", requireCaseRead, async (req, res) => {
+  app.get("/api/vectors/:name/cases", requireLegacyCaseRead, async (req, res) => {
     try {
       const tag = decodeURIComponent(routeParam(req.params.name));
       const limit = Math.min(parseInt(req.query.limit as string) || 20, 50);
@@ -1060,7 +1063,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/profile", requireAtlasRead, async (_req, res) => {
+  app.get("/api/profile", requireAtlasRead, requireLegacyArchiveAccess("case:read"), async (_req, res) => {
     res.json(await storage.getUserProfile());
   });
 
@@ -1086,7 +1089,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/outcomes", requireCaseWrite, async (req, res) => {
+  app.post("/api/outcomes", requireLegacyCaseWrite, async (req, res) => {
     try {
       const context = getAtlasContext(req);
       const data = outcomeSubmissionSchema.parse(req.body);
@@ -1782,7 +1785,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.post("/api/sourcer/import", requireAdministration, async (req, res) => {
+  app.post("/api/sourcer/import", requireAdministration, requireLegacyArchiveAccess("administration:manage"), async (req, res) => {
     try {
       const cases = req.body?.cases;
       if (!Array.isArray(cases) || !cases.length) return res.status(400).json({ message: "cases array required" });
@@ -1858,8 +1861,7 @@ Return ONLY this JSON structure (no markdown):
       // Only publish results/refreshes after every admitted case and study commits.
       const { imported, duplicateCount, conflictCount } = await storage.importSourceBatch(entries);
 
-      const totalCases = await storage.getCaseCount();
-      const allStudies = await storage.getCaseStudies();
+      const { totalCases, totalStudies } = await storage.getSourceImportTotals();
       if (imported.length > 0) {
         generateCaseAlerts().catch(() => console.error("[matching] import refresh failed"));
         broadcastEvent("case:new", { count: imported.length });
@@ -1877,7 +1879,7 @@ Return ONLY this JSON structure (no markdown):
         rejectedSynthetic: plan.rejectedSynthetic,
         rejectedMalformed: plan.rejectedMalformed,
         totalCases,
-        totalStudies: allStudies.length,
+        totalStudies,
       });
 
       if (imported.length > 0 && !ontologyEnrichmentRunning) {

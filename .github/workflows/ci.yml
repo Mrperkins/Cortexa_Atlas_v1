@@ -69,6 +69,7 @@ jobs:
           node --import tsx scripts/verify-model-policy.mjs
           node --import tsx scripts/verify-realtime-policy.mjs
           node --import tsx scripts/verify-realtime-http.mjs
+          node --import tsx scripts/verify-legacy-archive.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs
           node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs
           npm run test:command:contracts
@@ -116,6 +117,7 @@ jobs:
           node --import tsx scripts/verify-source-import-postgres.mjs
           node --import tsx scripts/verify-source-import-atomic-postgres.mjs
           node --import tsx scripts/verify-source-provenance-postgres.mjs
+          node --import tsx scripts/verify-legacy-archive-postgres.mjs
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_embedding_test
           ATLAS_SOURCE_IMPORT_TEST_DATABASE: "true"

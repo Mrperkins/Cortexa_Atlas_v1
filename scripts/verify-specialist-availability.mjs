@@ -1,3 +1,5 @@
+import { and, eq } from "drizzle-orm";
+import { assertLegacyArchiveAccess } from "../server/security/legacy-archive.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
@@ -25,10 +27,11 @@ assert.equal(clinician.responseTime, undefined);
 assert.equal(clinician.reputationScore, null);
 
 const getUserProfile = compile("({" + profile.getText(source) + "})", {
+  assertLegacyArchiveAccess, and, eq,
   sql: () => ({}),
-  casesTable: {},
+  casesTable: { tenantId: "tenant_id", dataEnvironment: "data_environment" },
   db: {
-    select: () => ({ from: async () => [{ contributed: 5, cracked: 0 }] }),
+    select: () => ({ from: () => ({ where: async () => [{ contributed: 5, cracked: 0 }] }) }),
     execute: async () => ({ rows: [] }),
   },
   rawSqlRowToCase: row => row,

@@ -11,6 +11,7 @@ import {
   type ResourceScope,
 } from "../../shared/security.ts";
 import { db } from "../db.ts";
+import { runLegacyArchiveRequest } from "./legacy-archive.ts";
 import { assertPrincipalDeploymentScope } from "./deployment-scope.ts";
 import { getRuntimeInfo } from "../safety/truth";
 import { recordSecurityAuditInTransaction } from "./audit";
@@ -238,7 +239,7 @@ export const atlasSecurityContext: RequestHandler = async (req, res, next) => {
       authMode: mode,
     };
     res.setHeader("X-Request-ID", req.atlasContext.requestId);
-    next();
+    runLegacyArchiveRequest(req.atlasContext, next);
   } catch (error) {
     const requestId = safeRequestId(req.header("x-request-id"));
     res.setHeader("X-Request-ID", requestId);

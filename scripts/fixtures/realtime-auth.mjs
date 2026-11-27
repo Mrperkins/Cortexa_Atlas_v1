@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { runLegacyArchiveRequest } from "../../server/security/legacy-archive.ts";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { parseJwt, verifyParsedJwt } from "../../server/security/token.ts";
@@ -26,7 +27,7 @@ export function createAuthHarness(resolveGovernedPrincipal = async p => p) {
   const source = parseSource("server/security/auth.ts");
   const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
   const counts = { governedReads: 0, audits: 0, consentReads: 0 };
-  const bindings = { crypto, getRuntimeInfo, assertPrincipalDeploymentScope, parseJwt, verifyParsedJwt,
+  const bindings = { crypto, getRuntimeInfo, assertPrincipalDeploymentScope, parseJwt, verifyParsedJwt, runLegacyArchiveRequest,
     resolveSigningKey: async () => publicKey,
     resolveGovernedPrincipal: async (...args) => { counts.governedReads++; return resolveGovernedPrincipal(...args); },
     evaluatePolicy, evaluateConsent: async () => { counts.consentReads++; return { allowed: true, reason: "synthetic_fixture", directiveId: null, subjectRef: null }; },

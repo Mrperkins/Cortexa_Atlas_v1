@@ -1,3 +1,4 @@
+import { assertLegacyArchiveAccess } from "./security/legacy-archive.ts";
 import assert from "node:assert/strict";
 import { assertLegacyModelInvocation } from "./inference/policy.ts";
 import { LEGACY_REASONING_MODEL } from "../shared/model-policy.ts";
@@ -150,7 +151,7 @@ function archiveMethod(name: string, execute: () => Promise<unknown>) {
   const js = ts.transpileModule(`({${method.getText(storageSource)}})`, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   }).outputText;
-  return new Function("db", "sql", `return ${js}`)({ execute }, () => ({}))[name];
+  return new Function("db", "sql", "assertLegacyArchiveAccess", `return ${js}`)({ execute }, () => ({}), assertLegacyArchiveAccess)[name];
 }
 
 const archiveCase = {
