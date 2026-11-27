@@ -1,11 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
 export type RealtimeStatus = "connected" | "reconnecting" | "disconnected";
 const INVALIDATIONS: Record<string, string[]> = {
-  "case:new": ["/api/cases", "/api/case-studies", "/api/signals"],
-  "case:resolved": ["/api/cases", "/api/case-studies", "/api/signals"],
+  "case:new": ["/api/cases", "/api/case-studies", "/api/signals", "/api/stats/aggregate", "/api/stats/accuracy", "/api/vectors"],
+  "case:resolved": ["/api/cases", "/api/case-studies", "/api/signals", "/api/stats/aggregate", "/api/stats/accuracy", "/api/vectors"],
   "alert:new": ["/api/alerts", "/api/notifications"],
   "alert:confirmed": ["/api/alerts", "/api/notifications"],
-  "stats:update": ["/api/vectors", "/api/specialists", "/api/leaderboard", "/api/profile"],
+  "stats:update": ["/api/stats/aggregate", "/api/stats/accuracy", "/api/vectors", "/api/specialists", "/api/leaderboard", "/api/profile"],
   "signal:update": ["/api/signals"], "outbreak:update": ["/api/outbreaks", "/api/signals"],
   "ontology_progress": ["/api/cases"], "ontology_complete": ["/api/cases"],
   "atlas.domain_event": ["/api/v1/command"],

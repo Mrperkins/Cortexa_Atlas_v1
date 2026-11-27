@@ -1,3 +1,4 @@
+import { formatArchiveCount } from "../components/archive-access-notice";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { G } from "@/lib/constants";
@@ -105,14 +106,14 @@ export default function HomePage() {
   const { data: signals } = useQuery<SignalRecord[]>({ queryKey: ["/api/signals"] });
   const { status: sseStatus } = useSSE();
 
-  const signalCount = signals?.length ?? 0;
+  const signalCount = signals?.length ?? null;
 
   const activityItems = [];
   if (stats) {
     activityItems.push({ label: `${stats.totalCases.toLocaleString()} cases indexed across ${stats.countries} countries`, color: G.teal });
     activityItems.push({ label: `${stats.resolved} cases resolved, ${stats.open} open investigations`, color: G.green });
   }
-  if (signalCount > 0) {
+  if (signalCount !== null && signalCount > 0) {
     activityItems.push({ label: `${signalCount} archive-derived signal record${signalCount > 1 ? "s" : ""} available for review; not verified outbreaks`, color: G.blue });
   }
 
@@ -181,7 +182,7 @@ export default function HomePage() {
             {[
               { val: stats.totalCases.toLocaleString(), label: "CASES", color: G.teal },
               { val: String(stats.countries), label: "COUNTRIES", color: G.blue },
-              { val: String(signalCount), label: "SIGNALS", color: G.blue },
+              { val: formatArchiveCount(signalCount), label: "SIGNALS", color: G.blue },
               { val: String(stats.specialties), label: "SPECIALISTS", color: G.gold },
             ].map((s, i) => (
               <div key={i} data-testid={`stat-${s.label.toLowerCase()}`} style={{

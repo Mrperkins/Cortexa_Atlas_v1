@@ -1,3 +1,4 @@
+import { formatArchiveCount, formatArchiveResolution } from "../components/archive-access-notice";
 import { useState, useEffect, useMemo, memo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -1240,9 +1241,9 @@ export default function Dashboard() {
                 <Mono color="rgba(255,255,255,0.2)" size={7} spacing="0.16em">PLATFORM IMPACT</Mono>
                 <div style={{ display: "flex", gap: 0, marginTop: 16 }}>
                   {[
-                    { val: aggStats?.avgDxTime || "--", unit: "DAYS", label: "AVG. DX TIME", delta: `${aggStats?.dxMeasured || 0} measured` },
-                    { val: String(aggStats?.matchCount || 0), unit: "", label: "CASES MATCHED", delta: `${aggStats?.totalCases || 0} total cases` },
-                    { val: `${aggStats?.resolutionRate || 0}%`, unit: "", label: "RESOLUTION RATE", delta: `${aggStats?.resolved || 0} resolved` },
+                    { val: aggStats?.avgDxTime || "--", unit: "DAYS", label: "AVG. DX TIME", delta: `${formatArchiveCount(aggStats?.dxMeasured)} measured` },
+                    { val: formatArchiveCount(aggStats?.matchCount), unit: "", label: "CASES MATCHED", delta: `${formatArchiveCount(aggStats?.totalCases)} total cases` },
+                    { val: formatArchiveResolution(aggStats), unit: "", label: "RESOLUTION RATE", delta: `${formatArchiveCount(aggStats?.resolved)} resolved` },
                   ].map((s, i) => (
                     <div key={s.label} data-testid={`stat-impact-${i}`} style={{ flex: 1, padding: "0 0 0 16px", borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
                       <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>

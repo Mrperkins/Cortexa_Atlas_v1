@@ -1,4 +1,4 @@
-import { composeLegacyArchivePermission, requireLegacyArchiveAccess } from "./security/legacy-archive.ts";
+import { composeLegacyArchivePermission, requireLegacyArchiveAccess, requireLegacyDerivedAccess, assertLegacyDerivedAccess } from "./security/legacy-archive.ts";
 import { assertLegacyModelInvocation } from "./inference/policy.ts";
 import { LEGACY_REASONING_MODEL } from "../shared/model-policy.ts";
 import { readModelReadiness } from "./command/model-readiness.ts";
@@ -988,30 +988,17 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getAlertsWithCases());
   });
 
-  let signalCache: { data: any[]; timestamp: number } = { data: [], timestamp: 0 };
-  const SIGNAL_CACHE_TTL = 90 * 1000;
-
   const sendSignalPatterns = async (_req: Request, res: Response) => {
     try {
-      const now = Date.now();
-      if (signalCache.data.length > 0 && now - signalCache.timestamp < SIGNAL_CACHE_TTL) {
-        return res.json(signalCache.data);
-      }
       const signals = await storage.getSignalPatterns();
-      signalCache = { data: signals, timestamp: now };
       res.json(signals);
-    } catch (e) {
-      console.error("[signals] Archive-pattern error:", e);
-      if (signalCache.data.length > 0) {
-        res.json(signalCache.data);
-      } else {
-        res.status(500).json({ error: "Failed to compute archive patterns" });
-      }
+    } catch {
+      res.status(503).json({ error: "Archive patterns are unavailable" });
     }
   };
 
-  app.get("/api/signals", requireSignalRead, sendSignalPatterns);
-  app.get("/api/outbreaks", requireSignalRead, (req, res) => {
+  app.get("/api/signals", requireSignalRead, requireLegacyDerivedAccess("signal:read"), sendSignalPatterns);
+  app.get("/api/outbreaks", requireSignalRead, requireLegacyDerivedAccess("signal:read"), (req, res) => {
     res.setHeader("X-Atlas-Resource-Type", "archive-pattern-signals");
     res.setHeader("Warning", '299 - "Legacy route name; use /api/signals"');
     return sendSignalPatterns(req, res);
@@ -1019,9 +1006,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
 
   const refreshSignalPatterns = async (_req: Request, res: Response) => {
     try {
-      signalCache.timestamp = 0;
       const signals = await storage.getSignalPatterns();
-      signalCache = { data: signals, timestamp: Date.now() };
+      assertLegacyDerivedAccess("signal:review");
       broadcastEvent("signal:update", { count: signals.length, signalType: "archive_pattern" });
       res.json({ ok: true, count: signals.length, signalType: "archive_pattern" });
     } catch (e) {
@@ -1030,8 +1016,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   };
 
-  app.post("/api/signals/refresh", requireSignalReview, refreshSignalPatterns);
-  app.post("/api/outbreaks/refresh", requireSignalReview, (req, res) => {
+  app.post("/api/signals/refresh", requireSignalReview, requireLegacyDerivedAccess("signal:review"), refreshSignalPatterns);
+  app.post("/api/outbreaks/refresh", requireSignalReview, requireLegacyDerivedAccess("signal:review"), (req, res) => {
     res.setHeader("Warning", '299 - "Legacy route name; use /api/signals/refresh"');
     return refreshSignalPatterns(req, res);
   });
@@ -1048,7 +1034,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getCaseStudies());
   });
 
-  app.get("/api/vectors", requireAtlasRead, async (_req, res) => {
+  app.get("/api/vectors", requireAtlasRead, requireLegacyDerivedAccess("atlas:read"), async (_req, res) => {
     res.json(await storage.getVectors());
   });
 
@@ -1983,7 +1969,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/stats/aggregate", requireAtlasRead, async (_req, res) => {
+  app.get("/api/stats/aggregate", requireAtlasRead, requireLegacyDerivedAccess("atlas:read"), async (_req, res) => {
     try {
       const stats = await storage.getAggregateStats();
       res.json(stats);
@@ -1992,10 +1978,11 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/stats/ingestion", requireAdministration, async (_req, res) => {
+  app.get("/api/stats/ingestion", requireAdministration, requireLegacyDerivedAccess("administration:manage"), async (_req, res) => {
     try {
       const caseCount = await storage.getCaseCount();
       const queryIndex = await storage.getKV("bulkQueryIndex");
+      assertLegacyDerivedAccess("administration:manage");
       const target = ingestionState.target;
       const status = ingestionState.status;
       const progress = Math.min(100, Math.round((caseCount / target) * 100));
@@ -2479,7 +2466,7 @@ CRITICAL RULES:
 
   // ── Diagnostic Accuracy Tracking ──────────────────────────────────────────
 
-  app.get("/api/stats/accuracy", requireAtlasRead, async (_req, res) => {
+  app.get("/api/stats/accuracy", requireAtlasRead, requireLegacyDerivedAccess("atlas:read"), async (_req, res) => {
     try {
       const stats = await storage.getPlatformAccuracyStats();
       res.json(stats);

@@ -1,7 +1,7 @@
 import type { Case, Alert, AlertWithCases, CaseSummary, CaseStudy, Clinician, LeaderboardEntry, TrendingVector, UserProfile, ProfileStats, ActivityItem, Achievement, PointBreakdown, TrajectoryStep } from "@shared/schema";
 import { casesTable, alertsTable, caseStudiesTable, specialistsTable, trendingVectorsTable, kvTable, similarityIndexTable } from "@shared/schema";
 import { db } from "./db";
-import { assertLegacyArchiveAccess } from "./security/legacy-archive.ts";
+import { assertLegacyArchiveAccess, assertLegacyDerivedAccess } from "./security/legacy-archive.ts";
 import { caseInsertValues, studyInsertValues, importLegacySourceBatch, type SourceImportEntry } from "./source-import-storage.ts";
 import { eq, desc, sql, ilike, and, inArray, count as drizzleCount } from "drizzle-orm";
 import { buildArchivePatternSignal, getRuntimeInfo } from "./safety/truth";
@@ -677,9 +677,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTagCountsSQL(): Promise<Map<string, number>> {
+    const scope = assertLegacyDerivedAccess();
     const rows = await db.execute(
-      sql`SELECT UPPER(TRIM(t::text)) AS tag, COUNT(*) AS cnt FROM cases, jsonb_array_elements_text(tags) AS t WHERE TRIM(t::text) != '' GROUP BY UPPER(TRIM(t::text)) ORDER BY cnt DESC LIMIT 100`
+      sql`SELECT UPPER(TRIM(t::text)) AS tag, COUNT(*) AS cnt FROM cases, jsonb_array_elements_text(tags) AS t WHERE cases.tenant_id = ${scope.tenantId} AND cases.data_environment = ${scope.dataEnvironment} AND TRIM(t::text) != '' GROUP BY UPPER(TRIM(t::text)) ORDER BY cnt DESC LIMIT 100`
     );
+    assertLegacyDerivedAccess();
     const map = new Map<string, number>();
     for (const r of rows.rows as any[]) {
       map.set(r.tag, parseInt(r.cnt));
@@ -688,19 +690,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getArchivePatternData(): Promise<{ tagClusters: any[] }> {
+    const scope = assertLegacyDerivedAccess("signal:read");
     const tagRows = await db.execute(
       sql`SELECT UPPER(TRIM(t::text)) AS tag,
           COUNT(DISTINCT cases.id) AS record_count,
           COUNT(DISTINCT cases.id) FILTER (WHERE resolved = false) AS unresolved_record_count,
           ARRAY_REMOVE(ARRAY_AGG(DISTINCT NULLIF(country, 'Unknown')), NULL) AS countries
           FROM cases, jsonb_array_elements_text(tags) AS t
-          WHERE TRIM(t::text) != '' AND LENGTH(TRIM(t::text)) >= 2 AND UPPER(TRIM(t::text)) != 'TEST'
+          WHERE cases.tenant_id = ${scope.tenantId} AND cases.data_environment = ${scope.dataEnvironment}
+            AND TRIM(t::text) != '' AND LENGTH(TRIM(t::text)) >= 2 AND UPPER(TRIM(t::text)) != 'TEST'
           GROUP BY UPPER(TRIM(t::text))
           HAVING COUNT(DISTINCT cases.id) >= 3
           ORDER BY record_count DESC
           LIMIT 25`
     );
 
+    assertLegacyDerivedAccess("signal:read");
     const tagClusters = (tagRows.rows as any[])
       .map(row => ({
         tag: row.tag,
@@ -927,27 +932,25 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getVectors(): Promise<TrendingVector[]> {
-    const rows = await db.select().from(trendingVectorsTable);
-    return rows.map(vectorRowToVector);
-  }
-
-  async computeTrendingVectors(): Promise<void> {
+    const scope = assertLegacyDerivedAccess();
     const result = await db.execute(sql`
       WITH all_time AS (
         SELECT tag, COUNT(*) AS total_cnt
         FROM cases, jsonb_array_elements_text(tags) AS tag
+        WHERE cases.tenant_id = ${scope.tenantId} AND cases.data_environment = ${scope.dataEnvironment}
         GROUP BY tag
       ),
       recent AS (
         SELECT tag, COUNT(*) AS recent_cnt
         FROM cases, jsonb_array_elements_text(tags) AS tag
-        WHERE imported_at >= NOW() - INTERVAL '2 years'
+        WHERE cases.tenant_id = ${scope.tenantId} AND cases.data_environment = ${scope.dataEnvironment}
+          AND imported_at >= NOW() - INTERVAL '2 years'
         GROUP BY tag
       ),
       totals AS (
         SELECT
-          (SELECT COUNT(*) FROM cases) AS all_n,
-          (SELECT COUNT(*) FROM cases WHERE imported_at >= NOW() - INTERVAL '2 years') AS recent_n
+          (SELECT COUNT(*) FROM cases WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment}) AS all_n,
+          (SELECT COUNT(*) FROM cases WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment} AND imported_at >= NOW() - INTERVAL '2 years') AS recent_n
       )
       SELECT
         a.tag,
@@ -980,6 +983,7 @@ export class DatabaseStorage implements IStorage {
       LIMIT 8
     `);
 
+    assertLegacyDerivedAccess();
     const rows = result.rows as Array<{tag: string; total_cnt: string; recent_cnt: string; delta_pct: number}>;
 
     const vectors: TrendingVector[] = rows.map((r, i) => {
@@ -1001,16 +1005,15 @@ export class DatabaseStorage implements IStorage {
       };
     });
 
-    if (vectors.length === 0) return;
+    return vectors;
+  }
 
-    await db.delete(trendingVectorsTable);
-    for (const v of vectors) {
-      await db.insert(trendingVectorsTable).values({
-        code: v.code, name: v.name, count: v.count, delta: v.delta, up: v.up,
-      });
-    }
-    const caseCount = await this.getCaseCount();
-    console.log(`[vectors] Computed ${vectors.length} trending vectors from ${caseCount} cases (real deltas)`);
+  async computeTrendingVectors(): Promise<void> {
+    // Compatibility entry point for old refresh jobs. Reads are now derived
+    // fresh; never delete or publish unadmitted shared materialized rows.
+    assertLegacyDerivedAccess();
+    await this.getVectors();
+    assertLegacyDerivedAccess();
   }
 
   async getUserProfile(): Promise<UserProfile> {
@@ -1160,13 +1163,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCaseCount(): Promise<number> {
-    const [result] = await db.select({ count: drizzleCount() }).from(casesTable);
+    const scope = assertLegacyDerivedAccess("administration:manage");
+    const [result] = await db.select({ count: drizzleCount() }).from(casesTable).where(and(eq(casesTable.tenantId, scope.tenantId), eq(casesTable.dataEnvironment, scope.dataEnvironment)));
+    assertLegacyDerivedAccess("administration:manage");
     return result?.count ?? 0;
   }
 
   async getSignalPatterns(): Promise<ArchivePatternSignal[]> {
+    const { dataEnvironment } = assertLegacyDerivedAccess("signal:read");
     const { tagClusters } = await this.getArchivePatternData();
-    const { dataEnvironment } = getRuntimeInfo();
+    assertLegacyDerivedAccess("signal:read");
     let index = 100;
 
     const tagPatterns = tagClusters.map(cluster =>
@@ -1193,89 +1199,87 @@ export class DatabaseStorage implements IStorage {
     tagDistribution: Array<{tag: string; count: number}>;
     casesByYear: Array<{year: string; count: number}>;
   }> {
-    const CACHE_KEY = "aggregate_stats_v3";
-    const CACHE_TTL_MS = 5 * 60 * 1000;
+    const scope = assertLegacyDerivedAccess();
+    // No legacy KV cache is trusted. A snapshot gives all aggregate components
+    // one database view; source corrections appear on the next successful read.
+    return db.transaction(async tx => {
+      const mainResult = await tx.execute(sql`
+        SELECT
+          COUNT(*) AS total,
+          COUNT(*) FILTER (WHERE resolved = true) AS resolved,
+          COUNT(DISTINCT country) FILTER (WHERE country IS NOT NULL AND country NOT IN ('Unknown', '')) AS countries,
+          COUNT(DISTINCT SPLIT_PART(SPLIT_PART(cracked_by_spec, ' -- ', 1), ' · ', 1))
+            FILTER (WHERE cracked_by_spec IS NOT NULL) AS specialties,
+          COUNT(DISTINCT source_journal) FILTER (WHERE source_journal IS NOT NULL) AS journals,
+          COUNT(DISTINCT source) FILTER (WHERE source IS NOT NULL) AS sources,
+          COALESCE(ROUND(AVG(CASE WHEN diagnosis_time ~ '^[0-9.]+$' THEN diagnosis_time::numeric END), 1)::text, '--') AS avg_dx_time,
+          COUNT(*) FILTER (WHERE resolved = true AND diagnosis_time ~ '^[0-9.]+$') AS dx_measured
+        FROM cases WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment}
+      `);
+      assertLegacyDerivedAccess();
 
-    const cached = await this.getKV(CACHE_KEY);
-    if (cached) {
-      try {
-        const parsed = JSON.parse(cached);
-        if (parsed._cachedAt && Date.now() - parsed._cachedAt < CACHE_TTL_MS) {
-          const { _cachedAt, ...data } = parsed;
-          return data;
-        }
-      } catch {}
-    }
+      const [matchResult] = await tx.select({
+        count: sql<number>`COUNT(*) FILTER (WHERE ${alertsTable.type} = 'match')`,
+      }).from(alertsTable).where(and(eq(alertsTable.tenantId, scope.tenantId), eq(alertsTable.dataEnvironment, scope.dataEnvironment)));
+      assertLegacyDerivedAccess();
 
-    const mainResult = await db.execute(sql`
-      SELECT
-        COUNT(*) AS total,
-        COUNT(*) FILTER (WHERE resolved = true) AS resolved,
-        COUNT(DISTINCT country) FILTER (WHERE country IS NOT NULL AND country NOT IN ('Unknown', '')) AS countries,
-        COUNT(DISTINCT SPLIT_PART(SPLIT_PART(cracked_by_spec, ' -- ', 1), ' · ', 1))
-          FILTER (WHERE cracked_by_spec IS NOT NULL) AS specialties,
-        COUNT(DISTINCT source_journal) FILTER (WHERE source_journal IS NOT NULL) AS journals,
-        COUNT(DISTINCT source) FILTER (WHERE source IS NOT NULL) AS sources,
-        COALESCE(ROUND(AVG(CASE WHEN diagnosis_time ~ '^[0-9.]+$' THEN diagnosis_time::numeric END), 1)::text, '--') AS avg_dx_time,
-        COUNT(*) FILTER (WHERE resolved = true AND diagnosis_time ~ '^[0-9.]+$') AS dx_measured
-      FROM cases
-    `);
+      const topDxRows = await tx.execute(sql`
+        SELECT dx, COUNT(*) AS cnt
+        FROM cases
+        WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment} AND dx IS NOT NULL AND dx != '' AND LENGTH(dx) < 100
+        GROUP BY dx ORDER BY cnt DESC LIMIT 8
+      `);
+      assertLegacyDerivedAccess();
 
-    const [matchResult] = await db.select({
-      count: sql<number>`COUNT(*) FILTER (WHERE ${alertsTable.type} = 'match')`,
-    }).from(alertsTable);
+      const topCountryRows = await tx.execute(sql`
+        SELECT country, flag, COUNT(*) AS cnt
+        FROM cases
+        WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment} AND country IS NOT NULL AND country NOT IN ('Unknown', '') AND flag IS NOT NULL
+        GROUP BY country, flag ORDER BY cnt DESC LIMIT 8
+      `);
+      assertLegacyDerivedAccess();
 
-    const topDxRows = await db.execute(sql`
-      SELECT dx, COUNT(*) AS cnt
-      FROM cases
-      WHERE dx IS NOT NULL AND dx != '' AND LENGTH(dx) < 100
-      GROUP BY dx ORDER BY cnt DESC LIMIT 8
-    `);
+      const tagRows = await tx.execute(sql`
+        SELECT tag, COUNT(*) AS cnt
+        FROM cases, jsonb_array_elements_text(tags) AS tag
+        WHERE cases.tenant_id = ${scope.tenantId} AND cases.data_environment = ${scope.dataEnvironment}
+        GROUP BY tag ORDER BY cnt DESC LIMIT 12
+      `);
+      assertLegacyDerivedAccess();
 
-    const topCountryRows = await db.execute(sql`
-      SELECT country, flag, COUNT(*) AS cnt
-      FROM cases
-      WHERE country IS NOT NULL AND country NOT IN ('Unknown', '') AND flag IS NOT NULL
-      GROUP BY country, flag ORDER BY cnt DESC LIMIT 8
-    `);
+      const yearRows = await tx.execute(sql`
+        SELECT EXTRACT(YEAR FROM imported_at)::text AS year, COUNT(*) AS cnt
+        FROM cases
+        WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment} AND imported_at IS NOT NULL AND EXTRACT(YEAR FROM imported_at) >= 2000
+        GROUP BY year ORDER BY year ASC
+      `);
+      assertLegacyDerivedAccess();
 
-    const tagRows = await db.execute(sql`
-      SELECT tag, COUNT(*) AS cnt
-      FROM cases, jsonb_array_elements_text(tags) AS tag
-      GROUP BY tag ORDER BY cnt DESC LIMIT 12
-    `);
+      const r = mainResult.rows[0] as any;
+      const total = Number(r?.total ?? 0);
+      const resolved = Number(r?.resolved ?? 0);
 
-    const yearRows = await db.execute(sql`
-      SELECT EXTRACT(YEAR FROM imported_at)::text AS year, COUNT(*) AS cnt
-      FROM cases
-      WHERE imported_at IS NOT NULL AND EXTRACT(YEAR FROM imported_at) >= 2000
-      GROUP BY year ORDER BY year ASC
-    `);
+      const result = {
+        totalCases: total,
+        countries: Number(r?.countries ?? 0),
+        specialties: Number(r?.specialties ?? 0),
+        journals: Number(r?.journals ?? 0),
+        sources: Number(r?.sources ?? 0),
+        resolved,
+        open: total - resolved,
+        avgDxTime: r?.avg_dx_time || "--",
+        dxMeasured: Number(r?.dx_measured ?? 0),
+        matchCount: Number(matchResult?.count ?? 0),
+        resolutionRate: total > 0 ? Math.round((resolved / total) * 100) : 0,
+        topDiagnoses: (topDxRows.rows as any[]).map(row => ({ dx: row.dx, count: Number(row.cnt) })),
+        topCountries: (topCountryRows.rows as any[]).map(row => ({ country: row.country, flag: row.flag, count: Number(row.cnt) })),
+        tagDistribution: (tagRows.rows as any[]).map(row => ({ tag: row.tag, count: Number(row.cnt) })),
+        casesByYear: (yearRows.rows as any[]).map(row => ({ year: row.year, count: Number(row.cnt) })),
+      };
 
-    const r = mainResult.rows[0] as any;
-    const total = Number(r?.total ?? 0);
-    const resolved = Number(r?.resolved ?? 0);
-
-    const result = {
-      totalCases: total,
-      countries: Number(r?.countries ?? 0),
-      specialties: Number(r?.specialties ?? 0),
-      journals: Number(r?.journals ?? 0),
-      sources: Number(r?.sources ?? 0),
-      resolved,
-      open: total - resolved,
-      avgDxTime: r?.avg_dx_time || "--",
-      dxMeasured: Number(r?.dx_measured ?? 0),
-      matchCount: Number(matchResult?.count ?? 0),
-      resolutionRate: total > 0 ? Math.round((resolved / total) * 100) : 0,
-      topDiagnoses: (topDxRows.rows as any[]).map(row => ({ dx: row.dx, count: Number(row.cnt) })),
-      topCountries: (topCountryRows.rows as any[]).map(row => ({ country: row.country, flag: row.flag, count: Number(row.cnt) })),
-      tagDistribution: (tagRows.rows as any[]).map(row => ({ tag: row.tag, count: Number(row.cnt) })),
-      casesByYear: (yearRows.rows as any[]).map(row => ({ year: row.year, count: Number(row.cnt) })),
-    };
-
-    await this.setKV(CACHE_KEY, JSON.stringify({ ...result, _cachedAt: Date.now() }));
-    return result;
+      assertLegacyDerivedAccess();
+      return result;
+    }, { isolationLevel: "repeatable read", accessMode: "read only" });
   }
 
   private async replaceSimilarityRows(
@@ -1547,20 +1551,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getPlatformAccuracyStats(): Promise<{ hits: number; total: number; rate: number }> {
-    try {
-      const rows = await db.execute(sql`
+    const scope = assertLegacyDerivedAccess();
+    const rows = await db.execute(sql`
         SELECT
           COUNT(*) FILTER (WHERE platform_suggested_dx IS NOT NULL AND resolved = true) AS total,
-          COUNT(*) FILTER (WHERE (ontology->>'platformHit')::boolean = true) AS hits
-        FROM cases
+          COUNT(*) FILTER (WHERE platform_suggested_dx IS NOT NULL AND resolved = true AND (ontology->>'platformHit')::boolean = true) AS hits
+        FROM cases WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment}
       `);
-      const row = rows.rows[0] as any;
-      const total = Number(row?.total || 0);
-      const hits = Number(row?.hits || 0);
-      return { hits, total, rate: total > 0 ? Math.round((hits / total) * 100) : 0 };
-    } catch {
-      return { hits: 0, total: 0, rate: 0 };
-    }
+    assertLegacyDerivedAccess();
+    const row = rows.rows[0] as any;
+    const total = Number(row?.total || 0);
+    const hits = Number(row?.hits || 0);
+    return { hits, total, rate: total > 0 ? Math.round((hits / total) * 100) : 0 };
   }
 
   async searchCasesByVector(vecStr: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin: string | null; outcome: string | null; diagnosisTime: string | null; trajectorySteps: TrajectoryStep[] }>> {

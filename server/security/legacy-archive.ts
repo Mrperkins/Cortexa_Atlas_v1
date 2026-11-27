@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { RequestHandler } from "express";
-import { evaluatePolicy, type AtlasRequestContext } from "../../shared/security.ts";
+import { evaluatePolicy, type AtlasRequestContext, type AtlasPermission } from "../../shared/security.ts";
 import { LEGACY_ARCHIVE_UNAVAILABLE_CODE, LEGACY_ARCHIVE_UNAVAILABLE_MESSAGE } from "../../shared/archive-access.ts";
 import { getDeploymentScope, assertPrincipalDeploymentScope } from "./deployment-scope.ts";
 
@@ -17,7 +17,17 @@ export function runLegacyArchiveRequest<T>(context: AtlasRequestContext, next: (
  * Deny instead of treating a label, empty join or broad route permission as proof.
  * Trusted pre-existing non-request development jobs remain explicitly unadmitted.
  */
+type LegacyDerivedPermission = "atlas:read" | "signal:read" | "signal:review" | "administration:manage";
 export function assertLegacyArchiveAccess(permission: "case:read" | "case:write" | "administration:manage" = "case:read") {
+  return assertLegacyAccess(permission);
+}
+/** This is a conservative legacy derivative boundary, not member-case access.
+ * Public-health/research aggregates require separately admitted derivations and
+ * privacy policy; an origin or broad aggregate role cannot grant that here. */
+export function assertLegacyDerivedAccess(permission: LegacyDerivedPermission = "atlas:read") {
+  return assertLegacyAccess(permission);
+}
+function assertLegacyAccess(permission: AtlasPermission) {
   const deployment = getDeploymentScope();
   const context = requests.getStore();
   if (!context) {
@@ -34,11 +44,17 @@ export function assertLegacyArchiveAccess(permission: "case:read" | "case:write"
   return { tenantId: deployment.tenantId, dataEnvironment: deployment.dataEnvironment };
 }
 export function requireLegacyArchiveAccess(permission: "case:read" | "case:write" | "administration:manage"): RequestHandler {
+  return requireLegacyAccess(permission);
+}
+export function requireLegacyDerivedAccess(permission: LegacyDerivedPermission): RequestHandler {
+  return requireLegacyAccess(permission);
+}
+function requireLegacyAccess(permission: AtlasPermission): RequestHandler {
   return (req, res, next) => {
     res.setHeader("Cache-Control", "private, no-store");
     try {
       if (!req.atlasContext) throw new LegacyArchiveAccessError();
-      runLegacyArchiveRequest(req.atlasContext, () => { assertLegacyArchiveAccess(permission); next(); });
+      runLegacyArchiveRequest(req.atlasContext, () => { assertLegacyAccess(permission); next(); });
     } catch {
       console.warn("[security] Legacy archive denied", { requestId: req.atlasContext?.requestId, permission, code: LEGACY_ARCHIVE_UNAVAILABLE_CODE });
       res.status(403).json({ code: LEGACY_ARCHIVE_UNAVAILABLE_CODE, message: LEGACY_ARCHIVE_UNAVAILABLE_MESSAGE });
