@@ -20,7 +20,43 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261127-morning",
+    "role": "single_application_code_writer",
+    "started_at": "2026-11-27T13:59:29Z",
+    "expires_at": "2026-11-27T15:59:29.000Z",
+    "base_sha": "c410813f159709ff4afd3c9533a18d2df9b26a5f",
+    "objective_ids": [
+      "BASE-01.derived_cache_policy_baseline",
+      "BASE-03",
+      "BASE-04",
+      "TRUST-07.legacy_derived_boundary",
+      "AUDIT-20261126-CACHE-01"
+    ],
+    "prerequisite_evidence": "Fresh c410813 baseline CI45929972982 five jobs/every step success; sole draft PR7; null lease; current governing docs/master plan and newest c681002 audit read. Actual code and audit reproduce shared aggregate-cache/currentness without resolved subjects, process-global stale-success signal fallback and unproven vector cache.",
+    "expected_behavior": "Separate derivative policy from member case access; deny unresolved four resource dimensions, denied role/purpose/deployment and expiry before SQL/cache. Explicit SQL scope and post-await checks. Retire unadmitted process/KV/materialized derivative caches as authorities; fresh scoped results or unavailable, never stale success. Preserve existing vector/aggregate/signal DTOs, aliases/review/event behavior, source-admin counts and unadmitted development jobs; no implicit production service admission. Client failed derived queries clear data/timestamps with accessible unavailable notice.",
+    "changed_surfaces": [
+      "server/security/legacy-archive.ts",
+      "server/storage.ts",
+      "server/routes.ts",
+      "shared/archive-access.ts",
+      "client/src/lib/archive-cache.ts",
+      "client/src/components/archive-access-notice.tsx",
+      "derived behavior/HTTP/PostgreSQL fixtures and CI",
+      "capability/backlog/gap/run evidence"
+    ],
+    "required_tests": [
+      "Pre-change c410813 actual signed HTTP/cache audit reproduction, no real source/data access.",
+      "Real guards/domain/API/QueryClient/SSR: four restricted dimensions, role/purpose/expiry/midread denial, concurrency, unavailable/empty/recovery; no stale/future cache authority; alias/refresh event compatibility.",
+      "Disposable SQL actual counts/tags/patterns/vectors/aggregates with explicit scope, forced RLS under NOSUPERUSER/NOBYPASSRLS, reused foreign/unknown/production session, owner WHERE defense, correction-visible results and no destructive cross-scope vector writes.",
+      "Preserved source admission/atomic/provenance, DDx/rare/model/realtime/outcome/reputation; typecheck/safety/build/package and required exact-head database CI.",
+      "Real source exercise only via implemented rights-approved supported staging interface; otherwise explicit0 and access gaps.",
+      "Capability10 rolling five-capability reassessment after exact-head success, actual bounded timing/gates only; no invented calendar/package throughput."
+    ],
+    "rollback": "No destructive schema/history/backfill; retain old KV/vector rows but exclude them as authoritative derivations. Disable unsafe routes or roll forward, never restore global/stale disclosure. Future caching requires scope/privacy/freshness/correction admission and performance evidence.",
+    "definition_of_done": "Coherent derived access/freshness repair including API/UI/real SQL/preservation passes exact-head CI; preserve all86 IDs/status/dependencies/acceptance and12 packages. Record backlog/gap/report, capability10 reassessment, separate owner/runtime/source/clinical gates and release lease by CAS. No merge/production activation.",
+    "next_ready_if_complete": "Remaining BASE-01 canonical object/service/use admission and world/ingestion prerequisite inventory, then persistent world/corrections and rights-admitted Place-to-case ingestion per original dependencies; no repeat credits."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -1896,7 +1932,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001\u2013012 and new blockers"
+        "existing OWN-001–012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
