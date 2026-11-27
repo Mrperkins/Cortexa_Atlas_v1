@@ -8,7 +8,7 @@ export function WorldEvidencePreviewView({ data, failed }: { data?: WorldEvidenc
     <h3>World evidence contract preflight</h3>
     <p>Synthetic examples only. No public feed, patient exposure or clinical claim is validated. This preview does not import data.</p>
     {failed ? <p role="alert">World evidence preview unavailable. No previous results are shown.</p> : !data ? <p role="status">World evidence preview is loading or unavailable.</p> : <>
-      <p>Fixture as of {data.asOf}. Clinical use: blocked.</p>
+      <p>Assessment as of {data.asOf}. Clinical use: blocked.</p>
       {!data.rows.length && <p>No fixture records returned. This does not establish absence of local hazards.</p>}
       <ul>{data.rows.map(row => <li key={row.recordId} style={{ marginBottom: 12 }}>
         <strong>{row.kind.replaceAll("_", " ")}</strong> · {row.evidenceState} · {row.verification.replaceAll("_", " ")}

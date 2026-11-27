@@ -1,3 +1,5 @@
+import { prepareWorldDraft, readWorldDrafts } from "./world-drafts.ts";
+import { appendSyntheticCommand } from "./commands.ts";
 import { contributionUsefulnessInputSchema } from "../../shared/contribution-usefulness.ts";
 import { readContributionUsefulness } from "./contribution-usefulness.ts";
 import { readReputationReconciliation } from "./reputation-reconciliation.ts";
@@ -212,6 +214,21 @@ export function registerWave2CommandRoutes(app: Express): void {
       res.json({ ...responseEnvelope(), ...(await readContributionUsefulness(db, getAtlasContext(req), param(req.params.id))) });
     } catch (error) { wave2Error(res, error); }
   });
+  app.get("/api/v1/command/world-drafts", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.json(await readWorldDrafts(db, getAtlasContext(req))); }
+    catch (error) { wave2Error(res, error); }
+  });
+  app.post("/api/v1/command/world-drafts", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const context = getAtlasContext(req);
+      const command = prepareWorldDraft(context, req.body);
+      const event = await appendSyntheticCommand(context, command);
+      res.status(202).json({ event, clinicalUseAllowed: false, publicRecordsImported: 0 });
+    } catch (error) { wave2Error(res, error); }
+  });
+
   app.get("/api/v1/command/world-evidence-preview", requireAdministration, (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     try {

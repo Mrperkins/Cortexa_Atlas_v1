@@ -43,6 +43,11 @@ export function previewWorldEvidence(context: AtlasRequestContext, asOf = new Da
   if (!["demo", "synthetic_validation", "development"].includes(context.dataEnvironment) || !p.synthetic || p.actorType !== "synthetic") throw new Error("world_preview_requires_synthetic");
   if (!p.roles.includes("administrator") || !["healthcare_operations", "system_operations"].includes(p.purposeOfUse)) throw new Error("world_preview_access_denied");
   const records = worldEvidenceFixtures(p.tenantId, context.dataEnvironment, asOf);
+  return assessWorldRecords(context, records, asOf);
+}
+
+export function assessWorldRecords(context: AtlasRequestContext, records: WorldRecord[], asOf: string): WorldEvidencePreview {
+  const p = context.principal;
   return worldPreviewResponseSchema.parse({
     contractVersion: WORLD_CONTRACT_VERSION, sourceMode: "synthetic_fixture" as const,
     asOf, persistenceApplied: false as const, clinicalUseAllowed: false as const, publicRecordsImported: 0 as const,

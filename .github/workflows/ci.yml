@@ -64,6 +64,7 @@ jobs:
           node --import tsx scripts/verify-reputation-reconciliation.mjs
           node --experimental-strip-types scripts/verify-embedding-corpus.mjs
           node --import tsx scripts/verify-world-evidence.mjs
+          node --import tsx scripts/verify-world-drafts.mjs
           node --import tsx scripts/verify-source-import.mjs
           node --import tsx scripts/verify-source-provenance.mjs
           node --import tsx scripts/verify-model-policy.mjs
@@ -179,6 +180,12 @@ jobs:
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_CLINICIAN_LINK_TEST_DATABASE: "true"
+
+      - name: Verify persisted synthetic world draft ledger
+        run: node --experimental-strip-types scripts/verify-world-drafts-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_WORLD_DRAFT_TEST_DATABASE: "true"
 
   wave3-postgres:
     needs: proofs
