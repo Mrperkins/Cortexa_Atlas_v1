@@ -20,72 +20,38 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261127-afternoon",
-    "role": "single_application_writer",
-    "started_at": "2026-11-27T22:02:16Z",
-    "expires_at": "2026-11-27T23:32:16Z",
-    "base_sha": "874c20b5159a6f83608ade6679b0e0ba90b50e7f",
-    "objective_ids": [
-      "BASE-01.world_reference_policy_baseline"
-    ],
-    "prerequisite_evidence": [
-      "874c20b exact-head CI46048248900 five jobs/all steps success",
-      "Verified world fixture ledger; existing data_sources/regions/canonical_cases schemas and case/administration policy"
-    ],
-    "expected_behavior": "Pinned-snapshot reference audit: structural edges and same-snapshot versions, bounded current registry metadata checks in read-only repeatable transaction; explicit missing/wrong-kind/cycle/time/coverage/source-use/unstable-version reasons. Matching IDs never grant rights, clinical entailment or patient access.",
-    "surfaces": [
-      "shared/world-references.ts",
-      "server/command/world-references.ts",
-      "server/command/wave2-routes.ts",
-      "client/src/components/command/world-references.tsx",
-      "client/src/components/command/world-drafts.tsx",
-      "scripts/verify-world-references.mjs",
-      "scripts/verify-world-drafts-postgres.mjs",
-      ".github/workflows/ci.yml"
-    ],
-    "required_tests": [
-      "structural graph and pinned version negatives",
-      "registered handlers/actual HTTP middleware/SSR",
-      "checked PostgreSQL registry/source/event/case/region scope and repeatable read/correction/reuse",
-      "typecheck/safety/build/package/preservation/exact-head CI"
-    ],
-    "rollback": "Read-only addition; no DDL/backfill or source ingestion. Remove audit route/UI/modules; retain existing immutable snapshots. No production changes.",
-    "definition_of_done": "One verified reference audit capability under original BASE-01 split, original WORLD/TRUST dependencies and all full acceptance preserved. Unknown versions/rights/geometry/patient eligibility and clinical entailment stay unresolved."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261127-noon",
-    "report": "docs/atlas-command/runs/2026-11-27-noon-engineering-world-drafts.md",
+    "run_id": "atlas-engineering-20261127-afternoon",
+    "report": "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "573777b09f6303572cb966986890d05a5f62d4df",
-    "lease_commit": "57bea84b809fc5ea4a2d218497c9152a06a2530c",
-    "initial_code_commit": "ae374ba0f9ef910ad18a7b147b6c45c893dfe5ad",
-    "code_commit": "16e2ad42abd2c983e4cc372fcf222b9fb6ec2f51",
-    "test_commit": "150688dc2e5e8e912cd66d1a3c6cb3842a1ec218",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46047841788",
-    "ci_result": "All five jobs/every step success on exact150688d test head; PR merge/head trees match. Decoded typed/SQL logs verify actual route+auth+permission loopback HTTP, SSR strict fixed10 snapshots, PostgreSQL checked DDL/index/RLS/immutability, real append/outbox/replay/conflict/concurrency/rollback/reuse/owner-WHERE/poisoned history and clinical namespace exclusion. First ae374ba run failed raw timestamp normalization; repaired16e2ad4 passes replacement and test head. No full browser/IdP/staging/live source or clinical acceptance.",
+    "starting_head": "874c20b5159a6f83608ade6679b0e0ba90b50e7f",
+    "lease_commit": "553e7bdd04f0dcc81f1bbeffdc577645029837d0",
+    "code_commit": "742d70f32bb79b7c7ff160a8c6417bbe3396ae89",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46074925169",
+    "ci_result": "Exact742d70f implementation head: all five jobs/every step success; merge/head trees match. Decoded logs confirm actual authentication/permission loopback HTTP, graph kind/cycle/time/coverage/use/forecast/pin negatives and no-stale SSR; checked PostgreSQL source/region/case DDL/RLS, actual read-only repeatable snapshot across concurrent correction, current license/use removal, synthetic deidentified case source metadata with patient payload exclusion, wrong/reused sessions and owner-WHERE. Full typecheck/normal CI build/package/preserved source/model/rare/realtime/legacy/enterprise/replay pass. No actual public source, browser/IdP/staging or clinical acceptance.",
     "changed_ids": [
-      "BASE-01.world_storage_policy_baseline",
+      "BASE-01.world_reference_policy_baseline",
       "WORLD-01",
-      "WORLD-02",
-      "WORLD-03",
-      "TRUST-07",
       "AUTH-003",
       "AUTH-005",
       "AUTH-006",
-      "AUTH-009"
+      "AUTH-007",
+      "PRES-001",
+      "PRES-005",
+      "PRES-013"
     ],
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.world_reference_policy_baseline: characterize existing canonical source/region/case reference boundaries, then implement reference/version-aware world read prerequisites with explicit trusted scope and source-use policy. Keep unresolved links excluded until source content, entitlement and temporal/geographic fit pass. Retain original BASE/WORLD/TRUST dependencies and full acceptance; actual spatial/source migrations and rights-admitted durable INGEST jobs remain open. Do not repeat saved fixtures or completed trust repairs as new capabilities."
+    "next_action": "BASE-01.source_manifest_version_baseline: add immutable manifest/declaration and record-version/coverage/use bindings needed by world references and durable ingestion. Treat declarations as unreviewed, never rights/access approval; model endpoint/cadence/retention/provenance and rejection semantics before any supported live adapter. Retain original BASE/WORLD/INGEST dependencies and all acceptance. Source/legal stewards own actual publisher rights/manifest evidence; runtime owner supplies approved staging; writer continues independent contracts/storage/policy work. Do not repeat saved fixture/reference/trust capabilities for credits."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -117,7 +83,7 @@
         "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.world_reference_policy_baseline: characterize existing canonical source/region/case reference boundaries, then implement reference/version-aware world read prerequisites with explicit trusted scope and source-use policy. Keep unresolved links excluded until source content, entitlement and temporal/geographic fit pass. Retain original BASE/WORLD/TRUST dependencies and full acceptance; actual spatial/source migrations and rights-admitted durable INGEST jobs remain open. Do not repeat saved fixtures or completed trust repairs as new capabilities.",
+      "next_action": "BASE-01.source_manifest_version_baseline: add immutable manifest/declaration and record-version/coverage/use bindings needed by world references and durable ingestion. Treat declarations as unreviewed, never rights/access approval; model endpoint/cadence/retention/provenance and rejection semantics before any supported live adapter. Retain original BASE/WORLD/INGEST dependencies and all acceptance. Source/legal stewards own actual publisher rights/manifest evidence; runtime owner supplies approved staging; writer continues independent contracts/storage/policy work. Do not repeat saved fixture/reference/trust capabilities for credits.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -296,7 +262,7 @@
           "next_action": "BASE-01.world_reference_policy_baseline: characterize existing canonical source/region/case reference boundaries, then implement reference/version-aware world read prerequisites with explicit trusted scope and source-use policy. Keep unresolved links excluded until source content, entitlement and temporal/geographic fit pass. Retain original BASE/WORLD/TRUST dependencies and full acceptance; actual spatial/source migrations and rights-admitted durable INGEST jobs remain open. Do not repeat saved fixtures or completed trust repairs as new capabilities."
         },
         "world_reference_policy_baseline": {
-          "status": "implemented_pending_exact_head_verification",
+          "status": "verified_pending_independent_review",
           "scope": "Pinned saved-fixture structural graph audit and read-only repeatable minimal source/region/synthetic deidentified canonical-case registry metadata only. Immutable manifest/boundary/case pins, actual source rights, geometry and patient/clinical entitlement remain unresolved; original full dependencies/acceptance preserved.",
           "report": "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
           "paths": [
@@ -312,7 +278,11 @@
             "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
             "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
             "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md"
-          ]
+          ],
+          "code_commit": "742d70f32bb79b7c7ff160a8c6417bbe3396ae89",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46074925169",
+          "verified_at": "2026-11-27T22:11:29Z",
+          "next_action": "BASE-01.source_manifest_version_baseline: add immutable manifest/declaration and record-version/coverage/use bindings needed by world references and durable ingestion. Treat declarations as unreviewed, never rights/access approval; model endpoint/cadence/retention/provenance and rejection semantics before any supported live adapter. Retain original BASE/WORLD/INGEST dependencies and all acceptance. Source/legal stewards own actual publisher rights/manifest evidence; runtime owner supplies approved staging; writer continues independent contracts/storage/policy work. Do not repeat saved fixture/reference/trust capabilities for credits."
         }
       }
     },
@@ -840,12 +810,13 @@
       ],
       "acceptance": "ServiceArea, hazards/assets/observations/exposures/series/forecasts/briefings use existing envelope and distinct evidence vs verification semantics.",
       "evidence": [
-        "runs/2026-11-25-noon-engineering-world-evidence-preflight.md"
+        "runs/2026-11-25-noon-engineering-world-evidence-preflight.md",
+        "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md"
       ],
       "blockers": [
         "Full BASE-01 ledger acceptance remains open; bounded contract preview does not depend on completed runtime/browser/clinical gates and does not waive them. WORLD-02 persistence requires unchanged WORLD-01/TRUST-07 dependencies. No real source rights, linkage entitlement or clinical/geospatial validation established by fixture metadata."
       ],
-      "next_action": "Complete contract/reference/action acceptance under original WORLD-01, then WORLD-02 only after full required prerequisites. Advance precise BASE-01/03 policy/model subtask splits without erasing original dependencies; admit real-source manifests/jobs under INGEST. Keep preview synthetic and no-write.",
+      "next_action": "BASE-01 source_manifest_version_baseline supplies a narrow immutable source/version policy prerequisite; pinned synthetic reference audit is verified pending review. Original BASE-01 dependency and full graph/action/source/entitlement/geospatial acceptance stay open. Snapshot/registry matches cannot admit clinical facts.",
       "components": {
         "contract_preflight": {
           "status": "verified_pending_independent_review",
@@ -2629,6 +2600,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46047841788",
         "recorded_lease_to_verified_seconds": 835,
         "note": "Eleventh bounded capability: server-generated fixed10 synthetic world snapshots persisted/versioned in existing checked event/outbox store; strict no-patient/source input, trusted admin operations/default-off scope, idempotency/conflict/concurrency/rollback/RLS, stored freshness/nonclinical UI and actual auth/permission HTTP fixtures. Not full WORLD-02 spatial/source migrations, source/reference/clinical entitlement, ingestion/correction or parent acceptance. Initial raw timestamp readback failure repaired. Count once including UI/tests; next reassessment15."
+      },
+      {
+        "id": "BASE-01.world_reference_policy_baseline",
+        "verified_at": "2026-11-27T22:11:29Z",
+        "code_commit": "742d70f32bb79b7c7ff160a8c6417bbe3396ae89",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46074925169",
+        "recorded_lease_to_verified_seconds": 553,
+        "note": "Twelfth bounded capability: pinned saved-world reference audit, graph kind/cycle/time/coverage/use/forecast guards, read-only repeatable minimal source/region/synthetic deidentified canonical-case metadata with SQL correction/reuse/owner isolation and actual auth/permission HTTP/SSR. Registry ID matches remain unversioned; no source/clinical admission, geometry/entailment, patient joins or full parent acceptance. Count once including UI/tests; next rolling reassessment15."
       }
     ]
   }
