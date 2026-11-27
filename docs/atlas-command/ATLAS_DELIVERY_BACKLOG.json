@@ -20,7 +20,37 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261127-noon",
+    "role": "single_application_writer",
+    "started_at": "2026-11-27T18:01:28.000Z",
+    "expires_at": "2026-11-27T19:31:28.000Z",
+    "base_sha": "573777b09f6303572cb966986890d05a5f62d4df",
+    "objective_ids": [
+      "BASE-01.world_storage_policy_baseline"
+    ],
+    "prerequisite_evidence": [
+      "Current573777b exact-head five CI jobs/all steps success",
+      "WORLD-01.contract_preflight; existing checked event-store/outbox commands and deployment identity boundary"
+    ],
+    "expected_behavior": "Save only server-generated ten-record synthetic world snapshots in existing event stream; scoped read/version/replay/conflict and nonclinical administration UI. No arbitrary source/patient input.",
+    "surfaces": [
+      "shared/world-drafts.ts",
+      "server/command/world-drafts.ts",
+      "server/command/wave2-routes.ts",
+      "client/src/components/command/world-drafts.tsx",
+      "scripts/verify-world-drafts*",
+      ".github/workflows"
+    ],
+    "required_tests": [
+      "strict schema/domain denial before IO",
+      "registered API/SSR states",
+      "actual Postgres event/outbox idempotency/conflict/concurrency/rollback/scope",
+      "preservation safety/typecheck/build/package/exact-head CI"
+    ],
+    "rollback": "Disable default-off ATLAS_CANONICAL_WRITE; remove new routes/UI/module if reverted; retain immutable events ignored by existing projections. Existing checked event-store migrations reused; no new DDL or destructive rollback.",
+    "definition_of_done": "One bounded persisted synthetic draft capability with passing actual behavioral and checked database tests, exact-head CI and durable evidence. Parent BASE/WORLD/TRUST acceptance/dependencies remain unchanged."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -1947,7 +1977,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001\u2013012 and new blockers"
+        "existing OWN-001–012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
@@ -2457,7 +2487,7 @@
         "accepted_backlog_items": 0,
         "completed_full_scope_work_packages": 0,
         "measured_automation_completion_date": null,
-        "assessment": "Second rolling five-capability review: bounded repairs verified, zero full-scope accepted packages or publisher/Place/rare/clinical acceptance throughput; lease timing excludes setup/review/external gates. Current automation evidence cannot support approximately November2027 as a committed scenario or an automation-only date. Subjective47\u201385full-time-engineer-weeks retained as unvalidated conditional planning range; December3 full-scope launch infeasible under current evidence.",
+        "assessment": "Second rolling five-capability review: bounded repairs verified, zero full-scope accepted packages or publisher/Place/rare/clinical acceptance throughput; lease timing excludes setup/review/external gates. Current automation evidence cannot support approximately November2027 as a committed scenario or an automation-only date. Subjective47–85full-time-engineer-weeks retained as unvalidated conditional planning range; December3 full-scope launch infeasible under current evidence.",
         "next_reassessment_after_total_verified_capabilities": 15
       }
     },
