@@ -1,4 +1,5 @@
 import { assertWorldDraftAccess } from "./world-drafts.ts";
+import { prepareNormalizationReceipt } from "./source-normalization-receipts.ts";
 import { prepareSourceManifest } from "./source-manifests.ts";
 import { prepareContributionUsefulness } from "./contribution-usefulness.ts";
 import type { ContributionUsefulnessInput } from "../../shared/contribution-usefulness.ts";
@@ -38,6 +39,17 @@ export async function recordSourceManifestDeclaration(context: AtlasRequestConte
     const command = await prepareSourceManifest(tx, context, input);
     const event = await appendSyntheticCommandInTransaction(tx, context, command);
     return { ...event, sourceAdmissionAllowed: false, liveFetchAllowed: false, clinicalUseAllowed: false };
+  });
+}
+
+export async function recordNormalizationReceipt(context: AtlasRequestContext, input: unknown) {
+  assertWorldDraftAccess(context);
+  assertCommandWriteEnabled(context);
+  return db.transaction(async tx => {
+    const command = await prepareNormalizationReceipt(tx, context, input);
+    const event = await appendSyntheticCommandInTransaction(tx, context, command);
+    assertWorldDraftAccess(context);
+    return { ...event, receiptPersisted: true, sourceAdmissionAllowed: false, liveFetchAllowed: false, clinicalUseAllowed: false, publicRecordsImported: 0 };
   });
 }
 

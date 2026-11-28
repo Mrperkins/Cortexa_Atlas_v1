@@ -833,3 +833,8 @@ Source declaration prerequisite verified atdffbbb2 / CI46097974808 with actual t
 ### Declaration-locked normalization prerequisite (November 28)
 
 Synthetic air fixture previews bind declaration event/hash, parser/publisher version, external record identity, event/publication/server-ingestion times, units, evidence kind, region/precision and requested use. Explicit mismatch/drift/duplicate/stale/missing rejection is separate from rights admission or persistence. Declaration reference matching requires necessary evidence/coverage/parser/mapping semantics; it does not prove entailment, geometry, independence or Place-to-patient eligibility. Source/live/clinical admission stays blocked; no full WORLD/INGEST acceptance or physical migration.
+
+
+### Synthetic normalization receipt (November28)
+
+Immutable nonclinical receipts bind declaration/parser/raw fixture/result/request/actor hashes and normalization/rejection through checked event/outbox storage. Historical retry preserves original ingestion time/result; current declaration eligibility is separate from saved success. Correction/withdrawal cannot erase history or approve publication. Fixture review fit is not rights, entailment, geometry, exposure or patient eligibility. No operational source checkpoint/live feed implied.

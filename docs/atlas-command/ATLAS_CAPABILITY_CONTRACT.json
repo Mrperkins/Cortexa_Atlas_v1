@@ -73,7 +73,10 @@
     "client/src/components/command/source-manifests.tsx",
     "shared/source-normalization.ts",
     "server/command/source-normalization.ts",
-    "client/src/components/command/source-normalization.tsx"
+    "client/src/components/command/source-normalization.tsx",
+    "shared/source-normalization-receipts.ts",
+    "server/command/source-normalization-receipts.ts",
+    "client/src/components/command/source-normalization-receipts.tsx"
   ],
   "capabilities": [
     {
@@ -638,6 +641,17 @@
         "SourceNormalizationPanel",
         "declaration_coverage_mismatch",
         "record_time_order_invalid"
+      ]
+    },
+    {
+      "id": "saved-synthetic-normalization-receipts",
+      "description": "Immutable fixture result/rejection receipts with source declaration currentness and replay; no live source or clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-normalization/receipts",
+        "synthetic_normalization_receipt_v1",
+        "recordNormalizationReceipt",
+        "NormalizationReceiptView",
+        "declaration_superseded_or_unavailable"
       ]
     }
   ]

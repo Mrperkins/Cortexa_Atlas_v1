@@ -1,5 +1,7 @@
 import { readSourceManifestOverview } from "./source-manifests.ts";
 import { readSourceNormalization } from "./source-normalization.ts";
+import { readNormalizationReceipts } from "./source-normalization-receipts.ts";
+import { recordNormalizationReceipt } from "./workflow.ts";
 import { readWorldReferenceAudit } from "./world-references.ts";
 import { worldReferenceQuerySchema } from "../../shared/world-references.ts";
 import { prepareWorldDraft, readWorldDrafts } from "./world-drafts.ts";
@@ -222,6 +224,16 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.post("/api/v1/command/source-normalization/preview", requireAdministration, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     try { res.json(await readSourceNormalization(db, getAtlasContext(req), req.body)); }
+    catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/source-normalization/receipts", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.json(await db.transaction(tx => readNormalizationReceipts(tx, getAtlasContext(req), req.query), { isolationLevel: "repeatable read", accessMode: "read only" })); }
+    catch (error) { wave2Error(res, error); }
+  });
+  app.post("/api/v1/command/source-normalization/receipts", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.status(202).json(await recordNormalizationReceipt(getAtlasContext(req), req.body)); }
     catch (error) { wave2Error(res, error); }
   });
   app.get("/api/v1/command/source-manifests", requireAdministration, async (req, res) => {
