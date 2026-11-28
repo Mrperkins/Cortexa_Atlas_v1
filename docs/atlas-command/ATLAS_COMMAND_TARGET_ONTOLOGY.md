@@ -838,3 +838,8 @@ Synthetic air fixture previews bind declaration event/hash, parser/publisher ver
 ### Synthetic normalization receipt (November28)
 
 Immutable nonclinical receipts bind declaration/parser/raw fixture/result/request/actor hashes and normalization/rejection through checked event/outbox storage. Historical retry preserves original ingestion time/result; current declaration eligibility is separate from saved success. Correction/withdrawal cannot erase history or approve publication. Fixture review fit is not rights, entailment, geometry, exposure or patient eligibility. No operational source checkpoint/live feed implied.
+
+
+### Durable source fixture job (November28)
+
+Source job transitions retain declaration/parser target, actor/request/state fingerprints, DB-clock lease owner/token/fence/expiry, bounded attempt/backoff/dead-letter state and last immutable receipt checkpoint. Receipt and completion checkpoint commit together; failure/expiry cannot silently advance cursor. This event-backed job is synthetic/nonclinical and does not grant rights or operational source freshness. Legacy clinical connector inbox remains separate; real public raw/versioned inbox/retention/cadence/admission remain original INGEST/WORLD requirements.

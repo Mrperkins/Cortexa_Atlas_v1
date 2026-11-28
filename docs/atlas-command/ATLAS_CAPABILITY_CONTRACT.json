@@ -76,7 +76,10 @@
     "client/src/components/command/source-normalization.tsx",
     "shared/source-normalization-receipts.ts",
     "server/command/source-normalization-receipts.ts",
-    "client/src/components/command/source-normalization-receipts.tsx"
+    "client/src/components/command/source-normalization-receipts.tsx",
+    "shared/source-worker.ts",
+    "server/command/source-worker.ts",
+    "client/src/components/command/source-worker.tsx"
   ],
   "capabilities": [
     {
@@ -652,6 +655,17 @@
         "recordNormalizationReceipt",
         "NormalizationReceiptView",
         "declaration_superseded_or_unavailable"
+      ]
+    },
+    {
+      "id": "durable-source-fixture-worker",
+      "description": "Durable event-backed fixture job leases/fencing/retry/checkpoint and atomic normalization receipts; no public dispatch or operational polling",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-worker",
+        "synthetic_source_worker_v1",
+        "recordSourceWorker",
+        "SourceWorkerView",
+        "source_worker_lease_conflict"
       ]
     }
   ]

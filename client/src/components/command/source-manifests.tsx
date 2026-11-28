@@ -1,4 +1,5 @@
 import React,{useState} from "react";
+import {SourceWorkerPanel} from "./source-worker";
 import {SourceNormalizationPanel} from "./source-normalization";
 import {NormalizationReceiptPanel} from "./source-normalization-receipts";
 import {useQuery} from "@tanstack/react-query";
@@ -52,5 +53,6 @@ export function SourceManifestPanel({enabled}:{enabled:boolean}){
   <SourceManifestEditor key={sourceId} disabled={busy||unavailable||!!pending||!visible?.writeEnabled||!visible.registry} submit={declare}/>
   <button disabled={busy||unavailable||!!pending||!visible?.writeEnabled||visible.current?.operation!=='declare'} onClick={withdraw}>Withdraw declaration</button>
   {visible?.selectedSourceId&&(visible.current?.operation==='declare'?<SourceNormalizationPanel key={visible.selectedSourceId+visible.current.eventId+visible.bindingState} pin={{sourceId:visible.selectedSourceId,eventId:visible.current.eventId,sequence:visible.current.sequence,manifestHash:visible.current.manifestHash}}/>:<NormalizationReceiptPanel key={visible.selectedSourceId} sourceId={visible.selectedSourceId}/>)}
+  {visible?.selectedSourceId&&<SourceWorkerPanel key={visible.selectedSourceId+(visible.current?.eventId??"")+visible.bindingState} sourceId={visible.selectedSourceId} pin={visible.current?.operation==='declare'?{sourceId:visible.selectedSourceId,eventId:visible.current.eventId,sequence:visible.current.sequence,manifestHash:visible.current.manifestHash}:undefined}/>}
  </section>;
 }
