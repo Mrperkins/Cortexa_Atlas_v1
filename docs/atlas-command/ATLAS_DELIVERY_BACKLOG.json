@@ -20,7 +20,42 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261128-afternoon",
+    "role": "single_application_writer",
+    "started_at": "2026-11-28T22:06:12.009Z",
+    "expires_at": "2026-11-28T23:36:12.009Z",
+    "base_sha": "9f9f2877d7791a86f575f1fc4a6631227faaf65c",
+    "objective_ids": [
+      "BASE-01.source_worker_checkpoint_baseline"
+    ],
+    "prerequisite_evidence": [
+      "9f9f287 exact-head CI46175418759 five jobs/every step success; null lease, sole draftPR7",
+      "Current governing/master plans/backlog/newest audit and15-capability reassessment refreshed",
+      "Inspected existing connector_instances/sync_runs/inbox: clinical synthetic adapter lacks source fixture lease/fencing transitions; checked canonical event/outbox can represent durable bounded job state without new DDL"
+    ],
+    "expected_behavior": "Durable per-source fixture job enqueue/claim/run using checked event/outbox CAS. Database-clock expiring actor/token/fence ownership, restart/reclaim, bounded retry/dead-letter, immutable state hashes/history, actual receipt/checkpoint append atomic with completion; stale owners/expired leases/source changes cannot publish. Relevant admin API/UI, no arbitrary transport/raw/URLs or live fetch.",
+    "surfaces": [
+      "shared/source-worker.ts",
+      "server/command/source-worker.ts",
+      "server/command/wave2-routes.ts",
+      "client/src/components/command/source-worker.tsx",
+      "source manifest admin integration",
+      "behavioral/API/SSR and actual checked PostgreSQL worker fixtures",
+      ".github/workflows/ci.yml",
+      "backlog/gap/ontology/contract/run evidence"
+    ],
+    "required_tests": [
+      "Strict state/operation, owner/token/fence, retry/dead-letter/checkpoint/replay/currentness/hash/expiry negatives",
+      "Actual registered auth/permission HTTP and no-stale SSR",
+      "Actual checked PostgreSQL enqueue/claim contention, concurrent same-key replay, expiry/reclaim fencing, transient retry/restart, receipt+checkpoint/outbox transaction rollback, declaration withdrawal, RLS/reused/owner scope and poisoned-latest",
+      "Full typecheck/safety/build/package/preservation and exact-head CI",
+      "Approved supported public staging interfaces only if available; otherwise0 publisher jobs/fetches/imports with explicit missing approval/adapter/runtime gates"
+    ],
+    "rollback": "Reuse existing append-only source event/outbox DDL; no destructive migration/backfill. Disable canonical writes/remove fixture worker routes/UI/driver; retain job/receipt histories and all clinical/source admission blocks.",
+    "definition_of_done": "One new coherent durable fixture worker capability passes actual domain/API/UI/checked SQL and exact-head CI. Preserve all86 original parent ID/status/dependency/acceptance and12packages; no live-source/clinical/full release acceptance. Count16once incltests/UI; next rolling review20. CAS checkpoint and release lease; draftPR7 remains unmerged.",
+    "next_ready_if_complete": "Source worker scheduled polling/conditional-fetch/raw/inbox transport foundation under original INGEST dependencies and rights dispatch gates, then integrated Place/case evidence."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
