@@ -11,7 +11,7 @@ export const declarationUrlSchema=z.string().max(600).superRefine((value,ctx)=>{
 export const sourceManifestSchema=z.object({
   declarationVersion:z.literal(1), publisherVersion:z.string().trim().min(1).max(100).nullable(),
   parserVersion:z.string().trim().min(1).max(100).nullable(), endpoints:z.array(declarationUrlSchema).min(1).max(5),
-  authMode:z.enum(["none","credential_required"]), evidenceKind:z.enum(["observed","reported","modeled","forecast"]),
+  authMode:z.enum(["unknown","none","credential_required"]), evidenceKind:z.enum(["unknown","observed","reported","modeled","forecast"]),
   cadence:z.object({pollIntervalSeconds:z.number().int().min(60).max(31536000).nullable(),expectedLagSeconds:z.number().int().min(0).max(31536000).nullable(),staleAfterSeconds:z.number().int().min(60).max(31536000).nullable(),requestsPerDay:z.number().int().min(1).max(100000).nullable()}).strict(),
   coverage:z.object({state:z.enum(["unknown","declared"]),regionIds:z.array(sourceManifestIdSchema).max(50),precision:z.enum(["county","state","country","grid","unknown"])}).strict(),
   intendedUses:z.array(z.enum(["regional_briefing","case_context","research"])).min(1).max(3),

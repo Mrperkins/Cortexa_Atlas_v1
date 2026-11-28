@@ -18,7 +18,7 @@ export function SourceManifestView({data,failed,busy}:{data?:SourceManifestOverv
  </section>;
 }
 export function SourceManifestEditor({disabled,submit}:{disabled:boolean;submit:(m:SourceManifest)=>void}){
- const [values,setValues]=useState<Record<string,string>>({endpoints:"",publisherVersion:"",parserVersion:"",termsUrl:"",poll:"",lag:"",stale:"",budget:"",regions:"",precision:"county",auth:"none",kind:"reported",externalId:"",versionField:"",eventTime:"",publicationTime:"",unit:""});
+ const [values,setValues]=useState<Record<string,string>>({endpoints:"",publisherVersion:"",parserVersion:"",termsUrl:"",poll:"",lag:"",stale:"",budget:"",regions:"",precision:"county",auth:"unknown",kind:"unknown",externalId:"",versionField:"",eventTime:"",publicationTime:"",unit:""});
  const [error,setError]=useState(false);const change=(name:string)=>(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>)=>setValues(v=>({...v,[name]:e.target.value}));
  const input=(key:string,label:string)=><label key={key} style={{display:"block"}}>{label}<input value={values[key]} onChange={change(key)} disabled={disabled}/></label>;
  function save(e:React.FormEvent){e.preventDefault();const nullable=(v:string)=>v.trim()||null,num=(v:string)=>v.trim()?Number(v):null;const regions=values.regions.split(',').map(s=>s.trim()).filter(Boolean);
@@ -30,8 +30,8 @@ export function SourceManifestEditor({disabled,submit}:{disabled:boolean;submit:
   <label>HTTPS endpoints, one per line<textarea value={values.endpoints} onChange={change("endpoints")}/></label>
   {[['publisherVersion','Publisher version (blank means unknown)'],['parserVersion','Parser version (blank means unknown)'],['termsUrl','Terms URL (optional)'],['poll','Proposed poll interval, seconds'],['lag','Expected lag, seconds (optional)'],['stale','Proposed stale threshold, seconds'],['budget','Proposed requests per day'],['regions','Declared region IDs, comma-separated'],['externalId','External record ID field'],['versionField','Publisher version field'],['eventTime','Event time field'],['publicationTime','Publication time field'],['unit','Unit field']].map(([key,label])=>input(key,label))}
   <label>Coverage precision<select value={values.precision} onChange={change('precision')}>{['county','state','country','grid'].map(v=><option key={v}>{v}</option>)}</select></label>
-  <label>Authentication<select value={values.auth} onChange={change('auth')}><option>none</option><option>credential_required</option></select></label>
-  <label>Evidence kind<select value={values.kind} onChange={change('kind')}>{['observed','reported','modeled','forecast'].map(v=><option key={v}>{v}</option>)}</select></label>
+  <label>Authentication<select value={values.auth} onChange={change('auth')}><option>unknown</option><option>none</option><option>credential_required</option></select></label>
+  <label>Evidence kind<select value={values.kind} onChange={change('kind')}>{['unknown','observed','reported','modeled','forecast'].map(v=><option key={v}>{v}</option>)}</select></label>
   <p>Requested briefing/case-context uses are proposals; retention remains metadata only until separately reviewed.</p>
   {error&&<p role="alert">Check public HTTPS URLs, numeric cadence/budget, coverage and field names. Leave unknown optional values blank.</p>}<button type="submit">Record unreviewed declaration</button>
  </fieldset></form>;
