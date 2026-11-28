@@ -20,65 +20,33 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261127-evening",
-    "role": "single_application_writer",
-    "started_at": "2026-11-28T02:10:11.000Z",
-    "expires_at": "2026-11-28T03:40:11.000Z",
-    "base_sha": "4174da7e13df6f900517ffdb5c62562bc7114616",
-    "objective_ids": [
-      "BASE-01.source_manifest_version_baseline"
-    ],
-    "prerequisite_evidence": [
-      "4174da7 final-head CI46075307164 five jobs/every step success",
-      "Existing event/outbox writer, scoped data_sources and verified pinned reference audit; source registry lacks immutable manifest bindings"
-    ],
-    "expected_behavior": "Immutable unreviewed source-manifest declarations and withdrawal with endpoint/cadence/coverage/use/parser/retention metadata; actor/registry/request hashes, atomic CAS/idempotency/outbox; pinned declaration gaps visible in world references. No rights approval, fetch or clinical admission.",
-    "surfaces": [
-      "shared/source-manifests.ts",
-      "server/command/source-manifests.ts",
-      "server/command/commands.ts",
-      "server/command/workflow.ts",
-      "server/command/wave2-routes.ts",
-      "server/command/world-references.ts",
-      "shared/world-references.ts",
-      "client/src/components/command/source-manifests.tsx",
-      "client/src/components/command/governance-center.tsx",
-      "scripts/verify-source-manifests*",
-      "scripts/verify-world-references.mjs"
-    ],
-    "required_tests": [
-      "strict endpoint/input/rights/cadence schema negatives and unreviewed DTO",
-      "actual registered auth/permission HTTP/UI SSR",
-      "real checked PostgreSQL atomic writer/outbox/replay/conflict/registry drift/withdrawal after removal/RLS/read-only graph integration",
-      "typecheck/safety/build/package/preservation/exact-head CI"
-    ],
-    "rollback": "No physical DDL/backfill or publisher call. Disable canonical writes or remove new declaration route/UI; retain append-only atlas.source events ignored by clinical projections. Revert only declaration diagnostics to previous safe unresolved world-reference state.",
-    "definition_of_done": "One bounded declaration/version prerequisite verified in code/API/UI and real disposable SQL. Original BASE/WORLD/INGEST dependencies and full acceptance unchanged; all declarations unreviewed, no live source/clinical activation."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261127-afternoon",
-    "report": "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
+    "run_id": "atlas-engineering-20261127-evening",
+    "report": "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "874c20b5159a6f83608ade6679b0e0ba90b50e7f",
-    "lease_commit": "553e7bdd04f0dcc81f1bbeffdc577645029837d0",
-    "code_commit": "742d70f32bb79b7c7ff160a8c6417bbe3396ae89",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46074925169",
-    "ci_result": "Exact742d70f implementation head: all five jobs/every step success; merge/head trees match. Decoded logs confirm actual authentication/permission loopback HTTP, graph kind/cycle/time/coverage/use/forecast/pin negatives and no-stale SSR; checked PostgreSQL source/region/case DDL/RLS, actual read-only repeatable snapshot across concurrent correction, current license/use removal, synthetic deidentified case source metadata with patient payload exclusion, wrong/reused sessions and owner-WHERE. Full typecheck/normal CI build/package/preserved source/model/rare/realtime/legacy/enterprise/replay pass. No actual public source, browser/IdP/staging or clinical acceptance.",
+    "starting_head": "4174da7e13df6f900517ffdb5c62562bc7114616",
+    "lease_commit": "d1b1739144cfe5104a9e7ab989c5f90656f85751",
+    "initial_code_commit": "1e68f16739a1270f8a19f38336396bf0ad66be83",
+    "code_commit": "dffbbb25f2e5ccce2e03677c43fd0e701a199a0b",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46097974808",
+    "ci_result": "Exact dffbbb2 head all five jobs/every step success; merge/head trees match. Decoded real SQL verifies atomic source workflow/event/outbox, actor/request/content hashes, exact replay/conflicts, configuration fingerprint drift even without watermark changes, rollback, two-session CAS, FOR SHARE lock protection, withdrawal after registry deletion, poisoned history, RLS/reused/owner isolation and nonclinical namespace; world/source immutable unreviewed pin + drift/withdrawal/no-old-version fallback integration passes. Actual auth/permission loopback HTTP/schema/SSR, full typecheck/normal CI build/package and preserved source/rare/model/realtime/legacy/enterprise/replay checks pass. Unknown auth/evidence defaults verified; no actual publisher/IdP/browser/clinical acceptance.",
     "changed_ids": [
-      "BASE-01.world_reference_policy_baseline",
+      "BASE-01.source_manifest_version_baseline",
+      "INGEST-01",
       "WORLD-01",
+      "WORLD-02",
+      "WORLD-03",
       "AUTH-003",
       "AUTH-005",
       "AUTH-006",
-      "AUTH-007",
-      "PRES-001",
       "PRES-005",
+      "PRES-006",
       "PRES-013"
     ],
     "public_records_imported": 0,
@@ -86,7 +54,7 @@
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.source_manifest_version_baseline: add immutable manifest/declaration and record-version/coverage/use bindings needed by world references and durable ingestion. Treat declarations as unreviewed, never rights/access approval; model endpoint/cadence/retention/provenance and rejection semantics before any supported live adapter. Retain original BASE/WORLD/INGEST dependencies and all acceptance. Source/legal stewards own actual publisher rights/manifest evidence; runtime owner supplies approved staging; writer continues independent contracts/storage/policy work. Do not repeat saved fixture/reference/trust capabilities for credits."
+    "next_action": "BASE-01.source_normalization_policy_baseline: implement deterministic declaration/version-locked fixture normalization and rejection preview with external record/version, event/publication/ingestion time, units, coverage and requested-use provenance. Bind exact immutable declaration event/hash and parser mapping; reject unknown/mismatched required semantics and drift. No unreviewed declaration may enable fetch or publication. Retain all original BASE/WORLD/INGEST dependencies; source stewards own real rights/manifests, runtime owner approved staging, writer durable worker/adapter implementation. Do not repeat this ledger/reference/trust work for new credits."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -119,7 +87,7 @@
         "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_manifest_version_baseline: add immutable manifest/declaration and record-version/coverage/use bindings needed by world references and durable ingestion. Treat declarations as unreviewed, never rights/access approval; model endpoint/cadence/retention/provenance and rejection semantics before any supported live adapter. Retain original BASE/WORLD/INGEST dependencies and all acceptance. Source/legal stewards own actual publisher rights/manifest evidence; runtime owner supplies approved staging; writer continues independent contracts/storage/policy work. Do not repeat saved fixture/reference/trust capabilities for credits.",
+      "next_action": "BASE-01.source_normalization_policy_baseline: implement deterministic declaration/version-locked fixture normalization and rejection preview with external record/version, event/publication/ingestion time, units, coverage and requested-use provenance. Bind exact immutable declaration event/hash and parser mapping; reject unknown/mismatched required semantics and drift. No unreviewed declaration may enable fetch or publication. Retain all original BASE/WORLD/INGEST dependencies; source stewards own real rights/manifests, runtime owner approved staging, writer durable worker/adapter implementation. Do not repeat this ledger/reference/trust work for new credits.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -321,7 +289,7 @@
           "next_action": "BASE-01.source_manifest_version_baseline: add immutable manifest/declaration and record-version/coverage/use bindings needed by world references and durable ingestion. Treat declarations as unreviewed, never rights/access approval; model endpoint/cadence/retention/provenance and rejection semantics before any supported live adapter. Retain original BASE/WORLD/INGEST dependencies and all acceptance. Source/legal stewards own actual publisher rights/manifest evidence; runtime owner supplies approved staging; writer continues independent contracts/storage/policy work. Do not repeat saved fixture/reference/trust capabilities for credits."
         },
         "source_manifest_version_baseline": {
-          "status": "implemented_pending_exact_head_verification",
+          "status": "verified_pending_independent_review",
           "scope": "Immutable unreviewed source metadata declarations/withdrawals with actor/request/registry watermark+configuration hashes, atomic event/outbox and version diagnostics. No endpoint/rights approval, adapter dispatch, real publisher ingestion or full BASE/WORLD/INGEST/clinical acceptance.",
           "report": "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
           "paths": [
@@ -345,7 +313,12 @@
             "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
             "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
             "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md"
-          ]
+          ],
+          "initial_code_commit": "1e68f16739a1270f8a19f38336396bf0ad66be83",
+          "code_commit": "dffbbb25f2e5ccce2e03677c43fd0e701a199a0b",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46097974808",
+          "verified_at": "2026-11-28T02:27:18Z",
+          "next_action": "BASE-01.source_normalization_policy_baseline: implement deterministic declaration/version-locked fixture normalization and rejection preview with external record/version, event/publication/ingestion time, units, coverage and requested-use provenance. Bind exact immutable declaration event/hash and parser mapping; reject unknown/mismatched required semantics and drift. No unreviewed declaration may enable fetch or publication. Retain all original BASE/WORLD/INGEST dependencies; source stewards own real rights/manifests, runtime owner approved staging, writer durable worker/adapter implementation. Do not repeat this ledger/reference/trust work for new credits."
         }
       }
     },
@@ -982,12 +955,13 @@
       ],
       "acceptance": "Existing synthetic-production denial preserved; real manifests require endpoint/rights/coverage/evidence classification.",
       "evidence": [
-        "runs/2026-11-25-afternoon-engineering-source-import-admission.md"
+        "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
+        "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md"
       ],
       "blockers": [
         "Legacy manual import now has a mandatory minimum declared-license guard; this is not real public-adapter admission. Verified per-source/per-record rights, endpoint, coverage, versions, checkpointing and permits/use enforcement remain under unchanged WORLD-01/TRUST-08 dependencies."
       ],
-      "next_action": null
+      "next_action": "Original dependencies/full real-adapter admission acceptance remain open. BASE-01 source_manifest_version_baseline verifies unreviewed immutable declarations and withdrawal only. Next prerequisite: version-locked fixture normalization/rejection; actual rights-reviewed source manifests, endpoints, authorization, coverage/cadence and operational adapters still required."
     },
     {
       "id": "INGEST-02",
@@ -2671,6 +2645,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46074925169",
         "recorded_lease_to_verified_seconds": 553,
         "note": "Twelfth bounded capability: pinned saved-world reference audit, graph kind/cycle/time/coverage/use/forecast guards, read-only repeatable minimal source/region/synthetic deidentified canonical-case metadata with SQL correction/reuse/owner isolation and actual auth/permission HTTP/SSR. Registry ID matches remain unversioned; no source/clinical admission, geometry/entailment, patient joins or full parent acceptance. Count once including UI/tests; next rolling reassessment15."
+      },
+      {
+        "id": "BASE-01.source_manifest_version_baseline",
+        "verified_at": "2026-11-28T02:27:18Z",
+        "code_commit": "dffbbb25f2e5ccce2e03677c43fd0e701a199a0b",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46097974808",
+        "recorded_lease_to_verified_seconds": 1027,
+        "note": "Thirteenth bounded capability: immutable unreviewed source metadata declaration/withdrawal, registry watermark+configuration/request/actor hashes, atomic event/outbox/replay/CAS/row lock/rollback/RLS, actual UI/auth HTTP and world reference declaration pin/drift/withdrawal integration. Unknown auth/evidence defaults explicit. No rights approval/live fetch/publication, full adapter/worker/clinical or parent acceptance. One credit including helper/UI/tests; next rolling reassessment15."
       }
     ]
   }
