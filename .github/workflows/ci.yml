@@ -67,6 +67,7 @@ jobs:
           node --import tsx scripts/verify-world-drafts.mjs
           node --import tsx scripts/verify-world-references.mjs
           node --import tsx scripts/verify-source-manifests.mjs
+          node --import tsx scripts/verify-source-normalization.mjs
           node --import tsx scripts/verify-source-import.mjs
           node --import tsx scripts/verify-source-provenance.mjs
           node --import tsx scripts/verify-model-policy.mjs

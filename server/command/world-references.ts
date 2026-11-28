@@ -1,4 +1,5 @@
 import { readSourceManifest } from "./source-manifests.ts";
+import { declarationRecordFit } from "../../shared/source-normalization.ts";
 import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { evaluatePolicy, type AtlasRequestContext } from "../../shared/security.ts";
@@ -84,7 +85,8 @@ export function auditWorldReferences(context: AtlasRequestContext, snapshot: Sna
         if(declared.bindingState!=="unreviewed"){state="unavailable";reasons.push("declaration_"+declared.bindingState);}
         else if(declared.current.manifest?.publisherVersion!==from.source.version){state="unavailable";reasons.push("declaration_publisher_version_unmatched");}
         else if(!declared.current.manifest.intendedUses.includes(from.kind==="exposure_context"?"case_context":"regional_briefing")){state="unavailable";reasons.push("declaration_use_not_requested");}
-        else if(state==="registry_match_unversioned"){state="declaration_match_unreviewed";reasons.push("declaration_version_only_rights_unreviewed");}
+        else if(declarationRecordFit(declared.current.manifest,from).length){state="unavailable";reasons.push(...declarationRecordFit(declared.current.manifest,from));}
+        else if(state==="registry_match_unversioned"){state="declaration_match_unreviewed";reasons.push("declaration_semantics_only_rights_unreviewed");}
       }
     }
     edges.push({fromId:from.id,relation:ref.relation,targetId:ref.id,state,reasons,targetVersion,declarationPin});

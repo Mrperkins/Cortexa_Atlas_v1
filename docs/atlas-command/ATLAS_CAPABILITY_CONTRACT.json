@@ -70,7 +70,10 @@
     "client/src/components/command/world-references.tsx",
     "shared/source-manifests.ts",
     "server/command/source-manifests.ts",
-    "client/src/components/command/source-manifests.tsx"
+    "client/src/components/command/source-manifests.tsx",
+    "shared/source-normalization.ts",
+    "server/command/source-normalization.ts",
+    "client/src/components/command/source-normalization.tsx"
   ],
   "capabilities": [
     {
@@ -624,6 +627,17 @@
         "recordSourceManifestDeclaration",
         "SourceManifestPanel",
         "declaration_match_unreviewed"
+      ]
+    },
+    {
+      "id": "synthetic-source-normalization-preview",
+      "description": "Declaration/version/parser-locked synthetic normalization and explicit rejection preview; no live fetch, persisted import, rights or clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-normalization/preview",
+        "source_normalization_declaration_conflict",
+        "SourceNormalizationPanel",
+        "declaration_coverage_mismatch",
+        "record_time_order_invalid"
       ]
     }
   ]

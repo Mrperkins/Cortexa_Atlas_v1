@@ -1,4 +1,5 @@
 import React,{useState} from "react";
+import {SourceNormalizationPanel} from "./source-normalization";
 import {useQuery} from "@tanstack/react-query";
 import {apiRequest} from "../../lib/queryClient";
 import {sourceManifestSchema,sourceManifestOverviewSchema,type SourceManifest,type SourceManifestInput,type SourceManifestOverview} from "../../../../shared/source-manifests.ts";
@@ -49,5 +50,6 @@ export function SourceManifestPanel({enabled}:{enabled:boolean}){
   {pending&&<button disabled={busy} onClick={()=>send(pending)}>Retry same declaration request</button>}
   <SourceManifestEditor key={sourceId} disabled={busy||unavailable||!!pending||!visible?.writeEnabled||!visible.registry} submit={declare}/>
   <button disabled={busy||unavailable||!!pending||!visible?.writeEnabled||visible.current?.operation!=='declare'} onClick={withdraw}>Withdraw declaration</button>
+  {visible?.selectedSourceId&&visible.current?.operation==='declare'&&<SourceNormalizationPanel key={visible.selectedSourceId+visible.current.eventId+visible.bindingState} pin={{sourceId:visible.selectedSourceId,eventId:visible.current.eventId,sequence:visible.current.sequence,manifestHash:visible.current.manifestHash}}/>}
  </section>;
 }

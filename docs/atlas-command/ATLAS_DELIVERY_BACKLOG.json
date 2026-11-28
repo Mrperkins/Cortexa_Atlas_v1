@@ -119,10 +119,11 @@
         "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md",
         "docs/atlas-command/runs/2026-11-27-noon-engineering-world-drafts.md",
         "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
-        "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md"
+        "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
+        "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_normalization_policy_baseline: implement deterministic declaration/version-locked fixture normalization and rejection preview with external record/version, event/publication/ingestion time, units, coverage and requested-use provenance. Bind exact immutable declaration event/hash and parser mapping; reject unknown/mismatched required semantics and drift. No unreviewed declaration may enable fetch or publication. Retain all original BASE/WORLD/INGEST dependencies; source stewards own real rights/manifests, runtime owner approved staging, writer durable worker/adapter implementation. Do not repeat this ledger/reference/trust work for new credits.",
+      "next_action": "BASE-01.source_normalization_receipt_baseline: persist immutable declaration/parser/raw-hash-bound synthetic normalization receipts and rejection outcomes through existing scoped event/outbox/inbox foundation, with exact replay/CAS/correction/withdrawal invalidation and read-only UI. Preserve all original WORLD/INGEST dependencies; no live fetch or clinical admission until rights-approved source/runtime gates. Then advance durable adapter workers/checkpoints and integrated Place/rare evidence; no repeat credits for this preview.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -354,6 +355,14 @@
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46097974808",
           "verified_at": "2026-11-28T02:27:18Z",
           "next_action": "BASE-01.source_normalization_policy_baseline: implement deterministic declaration/version-locked fixture normalization and rejection preview with external record/version, event/publication/ingestion time, units, coverage and requested-use provenance. Bind exact immutable declaration event/hash and parser mapping; reject unknown/mismatched required semantics and drift. No unreviewed declaration may enable fetch or publication. Retain all original BASE/WORLD/INGEST dependencies; source stewards own real rights/manifests, runtime owner approved staging, writer durable worker/adapter implementation. Do not repeat this ledger/reference/trust work for new credits."
+        },
+        "source_normalization_policy_baseline": {
+          "status": "implemented_pending_exact_head_CI",
+          "scope": "Read-only declaration/version/parser-locked server synthetic normalization/rejection preview, and necessary source/world semantic-fit diagnostics. No real publisher parser/rights/dispatch, persisted import/job receipt, spatial entailment or full parent acceptance.",
+          "audit_finding": "AUDIT-20261127-DECL-FIT-01",
+          "report": "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
+          "rollback": "No new physical DDL/backfill. Remove preview route/UI/parser; retain source declarations/events, keep incompatible evidence excluded.",
+          "next_action": "BASE-01.source_normalization_receipt_baseline: persist immutable declaration/parser/raw-hash-bound synthetic normalization receipts and rejection outcomes through existing scoped event/outbox/inbox foundation, with exact replay/CAS/correction/withdrawal invalidation and read-only UI. Preserve all original WORLD/INGEST dependencies; no live fetch or clinical admission until rights-approved source/runtime gates. Then advance durable adapter workers/checkpoints and integrated Place/rare evidence; no repeat credits for this preview."
         }
       }
     },
@@ -882,12 +891,13 @@
       "acceptance": "ServiceArea, hazards/assets/observations/exposures/series/forecasts/briefings use existing envelope and distinct evidence vs verification semantics.",
       "evidence": [
         "runs/2026-11-25-noon-engineering-world-evidence-preflight.md",
-        "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md"
+        "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
+        "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md"
       ],
       "blockers": [
         "Full BASE-01 ledger acceptance remains open; bounded contract preview does not depend on completed runtime/browser/clinical gates and does not waive them. WORLD-02 persistence requires unchanged WORLD-01/TRUST-07 dependencies. No real source rights, linkage entitlement or clinical/geospatial validation established by fixture metadata."
       ],
-      "next_action": "BASE-01 source_manifest_version_baseline supplies a narrow immutable source/version policy prerequisite; pinned synthetic reference audit is verified pending review. Original BASE-01 dependency and full graph/action/source/entitlement/geospatial acceptance stay open. Snapshot/registry matches cannot admit clinical facts.",
+      "next_action": "BASE-01.source_normalization_receipt_baseline: persist immutable declaration/parser/raw-hash-bound synthetic normalization receipts and rejection outcomes through existing scoped event/outbox/inbox foundation, with exact replay/CAS/correction/withdrawal invalidation and read-only UI. Preserve all original WORLD/INGEST dependencies; no live fetch or clinical admission until rights-approved source/runtime gates. Then advance durable adapter workers/checkpoints and integrated Place/rare evidence; no repeat credits for this preview.",
       "components": {
         "contract_preflight": {
           "status": "verified_pending_independent_review",
@@ -991,12 +1001,13 @@
       "acceptance": "Existing synthetic-production denial preserved; real manifests require endpoint/rights/coverage/evidence classification.",
       "evidence": [
         "runs/2026-11-25-afternoon-engineering-source-import-admission.md",
-        "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md"
+        "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
+        "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md"
       ],
       "blockers": [
         "Legacy manual import now has a mandatory minimum declared-license guard; this is not real public-adapter admission. Verified per-source/per-record rights, endpoint, coverage, versions, checkpointing and permits/use enforcement remain under unchanged WORLD-01/TRUST-08 dependencies."
       ],
-      "next_action": "Original dependencies/full real-adapter admission acceptance remain open. BASE-01 source_manifest_version_baseline verifies unreviewed immutable declarations and withdrawal only. Next prerequisite: version-locked fixture normalization/rejection; actual rights-reviewed source manifests, endpoints, authorization, coverage/cadence and operational adapters still required."
+      "next_action": "BASE-01.source_normalization_receipt_baseline: persist immutable declaration/parser/raw-hash-bound synthetic normalization receipts and rejection outcomes through existing scoped event/outbox/inbox foundation, with exact replay/CAS/correction/withdrawal invalidation and read-only UI. Preserve all original WORLD/INGEST dependencies; no live fetch or clinical admission until rights-approved source/runtime gates. Then advance durable adapter workers/checkpoints and integrated Place/rare evidence; no repeat credits for this preview."
     },
     {
       "id": "INGEST-02",
