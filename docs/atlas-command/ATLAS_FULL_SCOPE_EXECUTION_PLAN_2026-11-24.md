@@ -896,3 +896,8 @@ Current evidence does not support treating approximately November2027 as a sched
 ## Second rolling five-capability reassessment — November27,2026
 
 At10total bounded verified capabilities, [the required6–10 review](runs/2026-11-27-ten-capability-reassessment.md) records exact implementations/CI, actual lease intervals and unchanged86parent/12package acceptance. Five additional prerequisite repairs do not establish accepted-package, clinical/source/runtime or external-gate throughput. Current automation evidence cannot support committing approximately November2027 or an automation-only date;47–85full-time-engineer-weeks remains subjective/unvalidated, not recalculated from small repairs. December3 full-scope launch remains infeasible. Preserve all scope/gates, continue dependency-ready world/ingestion/Place/rare work, and reassess at15total or earlier on material capacity/gate evidence.
+
+
+## Third rolling five-capability reassessment — November28,2026
+
+At15total bounded verified capabilities, [the11–15review](runs/2026-11-28-fifteen-capability-reassessment.md) records exact-head checks and actual session intervals. World/source ledger, reference, declaration, normalization and receipt prerequisites advance; no full86parent/12package acceptance or live-source/Place/rare/clinical gate throughput is established. Current evidence cannot support promising approximately November2027 or any automation-only date.47–85full-time-engineer-weeks remains subjective conditional planning, not recalculated from small prerequisites. December3fullscope launch infeasible; preserve all scope/gates, continue worker/checkpoint/approved adapter and integrated Place/case work. Next rolling review20or earlier on material capacity/gate evidence.

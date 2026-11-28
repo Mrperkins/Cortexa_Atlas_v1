@@ -115,4 +115,15 @@ Rollback disables canonical writes/removes receipt route/UI, retains append-only
 
 ## Exact-head acceptance
 
-Candidate code CI pending; no capability credit or lease release yet. Required database/build/typecheck/preservation must pass exact candidate; failures will be repaired and recorded.
+Code `35941d39582db9d7f2da75841c40cbe203f9fdbd`: [CI46175101380](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46175101380) all5jobs/every step success, observed 2026-11-28T18:21:22.466Z; merge/head trees match. Decoded checked SQL confirms6valid receipt versions plus deliberately poisoned seventh; exact concurrent replay/CAS, rollback/post-append expiry, registry/declaration locks, correction/withdrawal/currentness, RLS/reused-session and nonclinical exclusion pass. Full typecheck/normal CI build/package and all preserved checks pass. No candidate job failed or skipped. Final targeted local typecheck/normalization/receipts/loader build/package allpass after refinements. Lease released in evidence checkpoint; capability15once. [Required11–15review](2026-11-28-fifteen-capability-reassessment.md) completed, next boundary20. Final evidence head requires separate exact-head CI; older passes do not count for it.
+
+
+### Final targeted local refinements
+
+- `npm run check`: exit0, 3.8s.
+- `node --import tsx scripts/verify-source-normalization.mjs`: exit0, 1.58s.
+- `node --import tsx scripts/verify-source-normalization-receipts.mjs`: exit0, 1.43s.
+- `node --import tsx script/build.ts`: exit0, 4.81s.
+- `node --experimental-strip-types scripts/verify-packaged-migrations.mjs`: exit0, 0.13s.
+
+No application delta is left untested for a later session. Next durable fixture worker/checkpoint scope is recorded above; original full-scope acceptance and external/production authorization remain open.

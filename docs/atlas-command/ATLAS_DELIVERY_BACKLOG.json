@@ -20,67 +20,32 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261128-noon",
-    "role": "single_application_writer",
-    "started_at": "2026-11-28T18:06:41.733Z",
-    "expires_at": "2026-11-28T19:36:41.733Z",
-    "base_sha": "7cb52408a493529b69ee18907520c064af609978",
-    "objective_ids": [
-      "BASE-01.source_normalization_receipt_baseline"
-    ],
-    "prerequisite_evidence": [
-      "Fresh7cb5240 exact-head CI46153966278 five jobs/every step success",
-      "Null lease; sole draftPR7; current master/governing docs/newest audit refreshed",
-      "Verified immutable source declarations and deterministic normalization preview; existing checked append-only event/outbox foundation"
-    ],
-    "expected_behavior": "Persist immutable synthetic normalization receipts/rejections bound to declaration/parser/raw hashes using actual atomic event/outbox writer. Actor/key-bound exact replay survives source correction/withdrawal; new work requires current registry/declaration and expected receipt stream. Read UI labels historic receipts ineligible after drift/withdrawal rather than presenting old success as current admission. No publisher fetch or clinical publication.",
-    "surfaces": [
-      "shared/source-normalization-receipts.ts",
-      "server/command/source-normalization-receipts.ts",
-      "server/command/commands.ts",
-      "server/command/workflow.ts",
-      "server/command/wave2-routes.ts",
-      "client/src/components/command/source-normalization-receipts.tsx",
-      "actual behavioral/API/SSR/checked PostgreSQL fixtures",
-      ".github/workflows/ci.yml",
-      "backlog/gap/ontology/contract/run evidence"
-    ],
-    "required_tests": [
-      "Receipt strict input/hash/content/actor/key/replay/CAS/withdrawal/drift/malformed-latest negatives",
-      "Actual registered auth/permission HTTP, SSR unavailable/history states",
-      "Disposable checked event/outbox workflow SQL: atomic rollback, concurrent CAS, row locking across declaration change, RLS/reused/owner scopes, no clinical projector mutation",
-      "Full typecheck/safety/build/package/preservation and required exact-head CI",
-      "Supported rights-approved staging only if available; otherwise publisher jobs/fetches/imports0 and explicit gaps",
-      "Required third rolling five-capability review at15 if verified; bounded cycle time distinct from full-scope/external throughput"
-    ],
-    "rollback": "No new physical DDL/backfill; reuse append-only events/outbox. Disable canonical write/remove receipt routes/UI; retain immutable nonclinical source events. Never restore obsolete receipt as current source approval.",
-    "definition_of_done": "One coherent persisted receipt capability passes actual domain/API/UI/real SQL and exact-head CI; update same checkpoint without changing86original parent acceptance/dependencies/status. Count15once including allsurfaces, publish mandatory11–15 reassessment, release lease byCAS; no merge/activation.",
-    "next_ready_if_complete": "Durable source worker/inbox/lease/checkpoint technical foundation with fixture transport and rights-approved dispatch boundary; integrated Place/case remains full scope."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261128-morning",
-    "report": "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
+    "run_id": "atlas-engineering-20261128-noon",
+    "report": "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "3002ed1e3f15294f032c295db9068405145685e2",
-    "lease_commit": "81ae2b2f7a3dcdca133bbbe9b6eb78ffd5af2885",
-    "code_commit": "06f0ea964514ea4f0443fa8014c5273567760a43",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46153747592",
-    "ci_result": "Exact06f0ea9 head all five jobs/every step success; merge/head trees match. Actual checked PostgreSQL normalization all10 scenarios/correction/latest-version/withdrawal/reused-session denial and no event/outbox writes; existing atomic source writer/outbox/CAS/rowlock/rollback/RLS/world graph and preserved embedding/rare/model/realtime/legacy/enterprise/replay gates pass. Actual auth HTTP/schema/SSR, typecheck/normal CI build/package pass. Local shell auth128, normal tsx IPC EPERM, no local DB/browser/staging remain explicit. No real publisher/IdP/browser/clinical acceptance.",
+    "starting_head": "7cb52408a493529b69ee18907520c064af609978",
+    "lease_commit": "c14817e88e19a44084f7892e7fdf4301c5278bb3",
+    "code_commit": "35941d39582db9d7f2da75841c40cbe203f9fdbd",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46175101380",
+    "ci_result": "Exact35941d3 all5jobs/every step success; merge/head tree match. Decoded actual PostgreSQL atomic receipt/event/outbox, immutable zero/result/declaration hashes, exact concurrent retry/CAS, rollback/post-append expiry, global/registry/head locking, correction/supersession/withdrawal, RLS/reused sessions, poisoned latest and nonclinical exclusion pass. Six valid receipt versions plus deliberate poisoned seventh fixture; publisher imports0. Actual registered auth HTTP/SSR, preservation/typecheck/normal CI build/package pass; local limitations explicit. Required11–15reassessment published.",
     "changed_ids": [
-      "BASE-01.source_normalization_policy_baseline",
-      "AUDIT-20261127-DECL-FIT-01",
+      "BASE-01.source_normalization_receipt_baseline",
       "WORLD-01",
       "WORLD-02",
       "WORLD-03",
       "INGEST-01",
       "INGEST-02",
       "INGEST-06",
+      "AUTH-003",
+      "AUTH-005",
+      "AUTH-006",
       "PRES-005",
       "PRES-006",
       "PRES-013"
@@ -90,7 +55,7 @@
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.source_normalization_receipt_baseline: persist immutable declaration/parser/raw-hash-bound synthetic normalization receipts and rejection outcomes through existing scoped event/outbox/inbox foundation, with exact replay/CAS/correction/withdrawal invalidation and read-only UI. Preserve all original WORLD/INGEST dependencies; no live fetch or clinical admission until rights-approved source/runtime gates. Then advance durable adapter workers/checkpoints and integrated Place/rare evidence; no repeat credits for this preview."
+    "next_action": "BASE-01.source_worker_checkpoint_baseline: inspect existing connector inbox/outbox/lease mechanisms and implement a durable fixture-only source worker/checkpoint vertical slice with lease ownership, retry/restart/CAS/rejection semantics, stored receipt bindings and current declaration/rights dispatch denial. Reuse existing tables where adequate; preserve full original WORLD/INGEST prerequisites, approved real adapter/rights/runtime and integrated Place/rare journey gates. Do not count repeated normalization/receipt tests as new capabilities."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -389,11 +354,31 @@
           ]
         },
         "source_normalization_receipt_baseline": {
-          "status": "implemented_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Immutable synthetic normalization success/rejection receipts with declaration/parser/raw/result hashes, atomic event/outbox, actor/key replay, registry/head locking and currentness/history UI. No real public fetch, operational refresh/job checkpoint, rights/clinical publication or full parent acceptance.",
           "report": "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
           "rollback": "Disable canonical writes/remove receipt routes/UI while retaining nonclinical append-only events; no new physical DDL or historical backfill.",
-          "next_action": "BASE-01.source_worker_checkpoint_baseline: inspect existing connector inbox/outbox/lease mechanisms and implement a durable fixture-only source worker/checkpoint vertical slice with lease ownership, retry/restart/CAS/rejection semantics, stored receipt bindings and current declaration/rights dispatch denial. Reuse existing tables where adequate; preserve full original WORLD/INGEST prerequisites, approved real adapter/rights/runtime and integrated Place/rare journey gates. Do not count repeated normalization/receipt tests as new capabilities."
+          "next_action": "BASE-01.source_worker_checkpoint_baseline: inspect existing connector inbox/outbox/lease mechanisms and implement a durable fixture-only source worker/checkpoint vertical slice with lease ownership, retry/restart/CAS/rejection semantics, stored receipt bindings and current declaration/rights dispatch denial. Reuse existing tables where adequate; preserve full original WORLD/INGEST prerequisites, approved real adapter/rights/runtime and integrated Place/rare journey gates. Do not count repeated normalization/receipt tests as new capabilities.",
+          "code_commit": "35941d39582db9d7f2da75841c40cbe203f9fdbd",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46175101380",
+          "verified_at": "2026-11-28T18:21:22.466Z",
+          "paths": [
+            "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+            "client/src/components/command/source-normalization-receipts.tsx",
+            "server/command/wave2-routes.ts",
+            ".github/workflows/ci.yml",
+            "client/src/components/command/source-normalization.tsx",
+            "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+            "server/command/workflow.ts",
+            "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
+            "shared/source-normalization-receipts.ts",
+            "client/src/components/command/source-manifests.tsx",
+            "scripts/verify-source-normalization-receipts-postgres.mjs",
+            "scripts/verify-source-normalization-receipts.mjs",
+            "server/command/source-normalization-receipts.ts",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md"
+          ]
         }
       }
     },
@@ -2619,15 +2604,15 @@
       ],
       "recalibrate_after_additional_verified_capabilities": 5,
       "latest_reassessment": {
-        "as_of": "2026-11-27T14:16:33Z",
-        "path": "docs/atlas-command/runs/2026-11-27-ten-capability-reassessment.md",
+        "as_of": "2026-11-28T18:21:22.466Z",
+        "path": "docs/atlas-command/runs/2026-11-28-fifteen-capability-reassessment.md",
         "capabilities_reviewed": 5,
-        "total_capabilities_since_capacity_control": 10,
+        "total_capabilities_since_capacity_control": 15,
         "accepted_backlog_items": 0,
         "completed_full_scope_work_packages": 0,
         "measured_automation_completion_date": null,
-        "assessment": "Second rolling five-capability review: bounded repairs verified, zero full-scope accepted packages or publisher/Place/rare/clinical acceptance throughput; lease timing excludes setup/review/external gates. Current automation evidence cannot support approximately November2027 as a committed scenario or an automation-only date. Subjective47–85full-time-engineer-weeks retained as unvalidated conditional planning range; December3 full-scope launch infeasible under current evidence.",
-        "next_reassessment_after_total_verified_capabilities": 15
+        "assessment": "Third rolling11–15review: five bounded world/source prerequisites verified, zero accepted full-scope items/packages. Actual small-capability session intervals do not measure full-time capacity, live source/Place/rare/clinical acceptance or external gate delays. Current evidence cannot support committing approximately November2027 or any automation-only completion date. Retain subjective47–85full-time-engineer-week conditional planning range without deriving calendar forecasts from these prerequisites. December3full-scope launch infeasible; continue full scope; next review20.",
+        "next_reassessment_after_total_verified_capabilities": 20
       }
     },
     "daily_delivery_control": "Record ready objective, prerequisite evidence, behavior, paths, tests, done criteria and handoff; nightly audit planned vs delivered. Misses remain explicit; no scope reduction to preserve a date.",
@@ -2742,6 +2727,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46153747592",
         "recorded_lease_to_verified_seconds": 658,
         "note": "Fourteenth bounded capability: exact declaration/parser/version/hash locked server fixture normalization and rejection preview with zero/time/unit/coverage/use provenance, all10scenarios, scoped repeatable read/no writes, actual auth/permission HTTP/SSR, checked PostgreSQL correction/withdrawal/reused-session tests; necessary world declaration semantic-fit diagnostics fixed. Not real publisher adapter/rights/job/receipt, geometry/entailment/patient evidence or full parent/clinical acceptance. Counts once including UI/helper/tests; next reassessment15."
+      },
+      {
+        "id": "BASE-01.source_normalization_receipt_baseline",
+        "verified_at": "2026-11-28T18:21:22.466Z",
+        "code_commit": "35941d39582db9d7f2da75841c40cbe203f9fdbd",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46175101380",
+        "recorded_lease_to_verified_seconds": 881,
+        "note": "Fifteenth bounded capability: immutable synthetic normalization success/rejection receipts using actual atomic event/outbox, declaration/parser/raw/result/request/actor hashes, exact same-key concurrent replay, CAS/rollback/post-append expiry, registry/head locks, withdrawal/correction/currentness/history UI and actual auth HTTP/SSR/checked SQL. No real publisher job/checkpoint, rights, clinical or full parent acceptance. Count once including tests/UI; mandatory third11–15reassessment recorded."
       }
     ]
   }
