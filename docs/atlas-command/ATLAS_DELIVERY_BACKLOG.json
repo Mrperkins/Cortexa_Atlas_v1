@@ -20,66 +20,30 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261128-morning",
-    "role": "single_application_writer",
-    "started_at": "2026-11-28T14:07:13.062Z",
-    "expires_at": "2026-11-28T15:37:13.062Z",
-    "base_sha": "3002ed1e3f15294f032c295db9068405145685e2",
-    "objective_ids": [
-      "BASE-01.source_normalization_policy_baseline",
-      "AUDIT-20261127-DECL-FIT-01"
-    ],
-    "prerequisite_evidence": [
-      "Fresh3002ed1 exact-head CI46098258970 all five jobs/every step success",
-      "Null durable lease, sole draftPR7, governing docs/master plan refreshed",
-      "Independent audit3802de6 confirms version/use diagnostics lack declaration-to-record semantic fit; current non-admission safe"
-    ],
-    "expected_behavior": "Read-only immutable declaration-locked deterministic synthetic normalization/rejection preview: exact event/hash/parser/source version, external record identity, event/publication/server-ingestion times, evidence kind, units, geography and requested uses. Reject unknown/mismatched mappings, versions, times, coverage and drift; no patient/raw arbitrary input, fetch or clinical publication.",
-    "surfaces": [
-      "shared/source-normalization.ts",
-      "server/command/source-normalization.ts",
-      "server/command/world-references.ts",
-      "server/command/wave2-routes.ts",
-      "client/src/components/command/source-normalization.tsx",
-      "source normalization behavioral/API/SSR/real SQL fixtures",
-      "backlog/original gap/contract/run evidence"
-    ],
-    "required_tests": [
-      "Actual domain/schema known-good and mismatch/drift/null/withdrawal/time/unit/use negative fixtures",
-      "Actual registered authentication/permission HTTP and SSR unavailable/rejection states",
-      "Existing checked disposable PostgreSQL declaration/ref snapshot and scope/RLS/withdrawal/correction integration",
-      "Typecheck/safety/build/package/preserved suites and exact-head CI",
-      "Rights-approved supported live staging only if available; otherwise0 actual imports and explicit blocker"
-    ],
-    "rollback": "Read-only preview, no new physical DDL/backfill/publisher call. Remove preview routes/UI/modules; retain declaration events. Global non-admission remains false.",
-    "definition_of_done": "Coherent deterministic normalization preview and declaration-to-record diagnostic fix pass targeted API/UI/real SQL and required exact-head CI; original86 IDs/status/dependencies/acceptance retained. Bounded capability14 only, no full parent/clinical acceptance. CAS evidence checkpoint/release lease, draftPR7 retained.",
-    "next_ready_if_complete": "Version-locked durable normalization receipts/inbox checkpoint foundation under original BASE/WORLD/INGEST dependencies, then approved source jobs and integrated Place/case."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261127-evening",
-    "report": "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
+    "run_id": "atlas-engineering-20261128-morning",
+    "report": "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "4174da7e13df6f900517ffdb5c62562bc7114616",
-    "lease_commit": "d1b1739144cfe5104a9e7ab989c5f90656f85751",
-    "initial_code_commit": "1e68f16739a1270f8a19f38336396bf0ad66be83",
-    "code_commit": "dffbbb25f2e5ccce2e03677c43fd0e701a199a0b",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46097974808",
-    "ci_result": "Exact dffbbb2 head all five jobs/every step success; merge/head trees match. Decoded real SQL verifies atomic source workflow/event/outbox, actor/request/content hashes, exact replay/conflicts, configuration fingerprint drift even without watermark changes, rollback, two-session CAS, FOR SHARE lock protection, withdrawal after registry deletion, poisoned history, RLS/reused/owner isolation and nonclinical namespace; world/source immutable unreviewed pin + drift/withdrawal/no-old-version fallback integration passes. Actual auth/permission loopback HTTP/schema/SSR, full typecheck/normal CI build/package and preserved source/rare/model/realtime/legacy/enterprise/replay checks pass. Unknown auth/evidence defaults verified; no actual publisher/IdP/browser/clinical acceptance.",
+    "starting_head": "3002ed1e3f15294f032c295db9068405145685e2",
+    "lease_commit": "81ae2b2f7a3dcdca133bbbe9b6eb78ffd5af2885",
+    "code_commit": "06f0ea964514ea4f0443fa8014c5273567760a43",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46153747592",
+    "ci_result": "Exact06f0ea9 head all five jobs/every step success; merge/head trees match. Actual checked PostgreSQL normalization all10 scenarios/correction/latest-version/withdrawal/reused-session denial and no event/outbox writes; existing atomic source writer/outbox/CAS/rowlock/rollback/RLS/world graph and preserved embedding/rare/model/realtime/legacy/enterprise/replay gates pass. Actual auth HTTP/schema/SSR, typecheck/normal CI build/package pass. Local shell auth128, normal tsx IPC EPERM, no local DB/browser/staging remain explicit. No real publisher/IdP/browser/clinical acceptance.",
     "changed_ids": [
-      "BASE-01.source_manifest_version_baseline",
-      "INGEST-01",
+      "BASE-01.source_normalization_policy_baseline",
+      "AUDIT-20261127-DECL-FIT-01",
       "WORLD-01",
       "WORLD-02",
       "WORLD-03",
-      "AUTH-003",
-      "AUTH-005",
-      "AUTH-006",
+      "INGEST-01",
+      "INGEST-02",
+      "INGEST-06",
       "PRES-005",
       "PRES-006",
       "PRES-013"
@@ -89,7 +53,7 @@
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.source_normalization_policy_baseline: implement deterministic declaration/version-locked fixture normalization and rejection preview with external record/version, event/publication/ingestion time, units, coverage and requested-use provenance. Bind exact immutable declaration event/hash and parser mapping; reject unknown/mismatched required semantics and drift. No unreviewed declaration may enable fetch or publication. Retain all original BASE/WORLD/INGEST dependencies; source stewards own real rights/manifests, runtime owner approved staging, writer durable worker/adapter implementation. Do not repeat this ledger/reference/trust work for new credits."
+    "next_action": "BASE-01.source_normalization_receipt_baseline: persist immutable declaration/parser/raw-hash-bound synthetic normalization receipts and rejection outcomes through existing scoped event/outbox/inbox foundation, with exact replay/CAS/correction/withdrawal invalidation and read-only UI. Preserve all original WORLD/INGEST dependencies; no live fetch or clinical admission until rights-approved source/runtime gates. Then advance durable adapter workers/checkpoints and integrated Place/rare evidence; no repeat credits for this preview."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -357,12 +321,34 @@
           "next_action": "BASE-01.source_normalization_policy_baseline: implement deterministic declaration/version-locked fixture normalization and rejection preview with external record/version, event/publication/ingestion time, units, coverage and requested-use provenance. Bind exact immutable declaration event/hash and parser mapping; reject unknown/mismatched required semantics and drift. No unreviewed declaration may enable fetch or publication. Retain all original BASE/WORLD/INGEST dependencies; source stewards own real rights/manifests, runtime owner approved staging, writer durable worker/adapter implementation. Do not repeat this ledger/reference/trust work for new credits."
         },
         "source_normalization_policy_baseline": {
-          "status": "implemented_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Read-only declaration/version/parser-locked server synthetic normalization/rejection preview, and necessary source/world semantic-fit diagnostics. No real publisher parser/rights/dispatch, persisted import/job receipt, spatial entailment or full parent acceptance.",
           "audit_finding": "AUDIT-20261127-DECL-FIT-01",
           "report": "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
           "rollback": "No new physical DDL/backfill. Remove preview route/UI/parser; retain source declarations/events, keep incompatible evidence excluded.",
-          "next_action": "BASE-01.source_normalization_receipt_baseline: persist immutable declaration/parser/raw-hash-bound synthetic normalization receipts and rejection outcomes through existing scoped event/outbox/inbox foundation, with exact replay/CAS/correction/withdrawal invalidation and read-only UI. Preserve all original WORLD/INGEST dependencies; no live fetch or clinical admission until rights-approved source/runtime gates. Then advance durable adapter workers/checkpoints and integrated Place/rare evidence; no repeat credits for this preview."
+          "next_action": "BASE-01.source_normalization_receipt_baseline: persist immutable declaration/parser/raw-hash-bound synthetic normalization receipts and rejection outcomes through existing scoped event/outbox/inbox foundation, with exact replay/CAS/correction/withdrawal invalidation and read-only UI. Preserve all original WORLD/INGEST dependencies; no live fetch or clinical admission until rights-approved source/runtime gates. Then advance durable adapter workers/checkpoints and integrated Place/rare evidence; no repeat credits for this preview.",
+          "code_commit": "06f0ea964514ea4f0443fa8014c5273567760a43",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46153747592",
+          "verified_at": "2026-11-28T14:18:10.968Z",
+          "paths": [
+            "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+            "client/src/components/command/source-manifests.tsx",
+            ".github/workflows/ci.yml",
+            "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
+            "scripts/verify-world-drafts-postgres.mjs",
+            "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+            "client/src/components/command/source-normalization.tsx",
+            "scripts/verify-source-normalization.mjs",
+            "server/command/source-normalization.ts",
+            "shared/source-normalization.ts",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+            "scripts/verify-source-manifests.mjs",
+            "scripts/fixtures/source-normalization.mjs",
+            "server/command/wave2-routes.ts",
+            "scripts/verify-source-manifests-postgres.mjs",
+            "server/command/world-references.ts"
+          ]
         }
       }
     },
@@ -2699,6 +2685,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46097974808",
         "recorded_lease_to_verified_seconds": 1027,
         "note": "Thirteenth bounded capability: immutable unreviewed source metadata declaration/withdrawal, registry watermark+configuration/request/actor hashes, atomic event/outbox/replay/CAS/row lock/rollback/RLS, actual UI/auth HTTP and world reference declaration pin/drift/withdrawal integration. Unknown auth/evidence defaults explicit. No rights approval/live fetch/publication, full adapter/worker/clinical or parent acceptance. One credit including helper/UI/tests; next rolling reassessment15."
+      },
+      {
+        "id": "BASE-01.source_normalization_policy_baseline",
+        "verified_at": "2026-11-28T14:18:10.968Z",
+        "code_commit": "06f0ea964514ea4f0443fa8014c5273567760a43",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46153747592",
+        "recorded_lease_to_verified_seconds": 658,
+        "note": "Fourteenth bounded capability: exact declaration/parser/version/hash locked server fixture normalization and rejection preview with zero/time/unit/coverage/use provenance, all10scenarios, scoped repeatable read/no writes, actual auth/permission HTTP/SSR, checked PostgreSQL correction/withdrawal/reused-session tests; necessary world declaration semantic-fit diagnostics fixed. Not real publisher adapter/rights/job/receipt, geometry/entailment/patient evidence or full parent/clinical acceptance. Counts once including UI/helper/tests; next reassessment15."
       }
     ]
   }

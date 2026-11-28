@@ -114,4 +114,9 @@ Next ready: BASE-01.source_normalization_receipt_baseline: persist immutable dec
 
 ## Exact-head CI checkpoint
 
-Candidate implementation and exact-head all5jobs pending. Lease remains held until verified evidence checkpoint; no credit or source/clinical acceptance inferred from local green checks.
+Implementation `06f0ea964514ea4f0443fa8014c5273567760a43`: [CI46153747592](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46153747592) all five jobs/every step success, observed 2026-11-28T14:18:10.968Z; merge/head trees match. No candidate check failed or skipped. Decoded checked SQL explicitly confirms all10normalization scenarios/correction/withdrawal/reused-session denial and no event/outbox writes; preserved database/model/realtime/embedding/legacy and typecheck/normal-build/package all pass. Final UI refinement loader build/typecheck/targeted HTTP+midread expiry reruns and packaging passed locally. Lease released in this CAS evidence checkpoint. Count14once; next rolling review15 (not yet due); no broad acceptance or activation. Final evidence head gets its own required exact-head CI; old-head checks do not count for it.
+
+
+### Verification versus full acceptance
+
+Recorded daily objective achieved as a bounded prerequisite; not a live-source or Place/case capability launch. No original acceptance/dependency/status changed. New normalization receipt/worker scope remains ready for the next writer; real source/runtime/clinical/owner gates separate. This checkpoint provides an exact safe handoff; no unfinished application change or stale active lease is left for another session.
