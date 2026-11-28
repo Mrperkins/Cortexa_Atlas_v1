@@ -115,7 +115,8 @@
         "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md",
         "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md",
         "docs/atlas-command/runs/2026-11-27-noon-engineering-world-drafts.md",
-        "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md"
+        "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
+        "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_manifest_version_baseline: add immutable manifest/declaration and record-version/coverage/use bindings needed by world references and durable ingestion. Treat declarations as unreviewed, never rights/access approval; model endpoint/cadence/retention/provenance and rejection semantics before any supported live adapter. Retain original BASE/WORLD/INGEST dependencies and all acceptance. Source/legal stewards own actual publisher rights/manifest evidence; runtime owner supplies approved staging; writer continues independent contracts/storage/policy work. Do not repeat saved fixture/reference/trust capabilities for credits.",
@@ -318,6 +319,33 @@
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46074925169",
           "verified_at": "2026-11-27T22:11:29Z",
           "next_action": "BASE-01.source_manifest_version_baseline: add immutable manifest/declaration and record-version/coverage/use bindings needed by world references and durable ingestion. Treat declarations as unreviewed, never rights/access approval; model endpoint/cadence/retention/provenance and rejection semantics before any supported live adapter. Retain original BASE/WORLD/INGEST dependencies and all acceptance. Source/legal stewards own actual publisher rights/manifest evidence; runtime owner supplies approved staging; writer continues independent contracts/storage/policy work. Do not repeat saved fixture/reference/trust capabilities for credits."
+        },
+        "source_manifest_version_baseline": {
+          "status": "implemented_pending_exact_head_verification",
+          "scope": "Immutable unreviewed source metadata declarations/withdrawals with actor/request/registry watermark+configuration hashes, atomic event/outbox and version diagnostics. No endpoint/rights approval, adapter dispatch, real publisher ingestion or full BASE/WORLD/INGEST/clinical acceptance.",
+          "report": "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
+          "paths": [
+            "shared/source-manifests.ts",
+            "server/command/source-manifests.ts",
+            "server/command/commands.ts",
+            "server/command/workflow.ts",
+            "server/command/wave2-routes.ts",
+            "server/command/world-references.ts",
+            "shared/world-references.ts",
+            "client/src/components/command/source-manifests.tsx",
+            "client/src/components/command/governance-center.tsx",
+            "client/src/components/command/world-references.tsx",
+            "scripts/fixtures/source-manifests.mjs",
+            "scripts/verify-source-manifests.mjs",
+            "scripts/verify-source-manifests-postgres.mjs",
+            "scripts/verify-world-references.mjs",
+            "scripts/verify-world-drafts-postgres.mjs",
+            ".github/workflows/ci.yml",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
+            "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+            "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md"
+          ]
         }
       }
     },

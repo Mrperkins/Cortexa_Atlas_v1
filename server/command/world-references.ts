@@ -1,3 +1,4 @@
+import { readSourceManifest } from "./source-manifests.ts";
 import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { evaluatePolicy, type AtlasRequestContext } from "../../shared/security.ts";
@@ -13,7 +14,7 @@ const stamp = z.string().datetime({offset:true});
 const sourceRow = z.object({id:z.string(),license:z.string().nullable(),permittedUses:z.array(z.string()).max(100),updatedAt:stamp}).strict();
 const regionRow = z.object({id:z.string(),updatedAt:stamp}).strict();
 const caseRow = z.object({id:z.string(),projectionVersion:z.number().int().positive(),updatedAt:stamp,sourceRecordedAt:stamp}).strict();
-export type WorldReferenceRegistry = { sources:z.infer<typeof sourceRow>[]; regions:z.infer<typeof regionRow>[]; cases:z.infer<typeof caseRow>[]; caseReadAllowed:boolean };
+export type WorldReferenceRegistry = { sources:z.infer<typeof sourceRow>[]; regions:z.infer<typeof regionRow>[]; cases:z.infer<typeof caseRow>[]; caseReadAllowed:boolean; declarations?:{sourceId:string;result:Awaited<ReturnType<typeof readSourceManifest>>}[] };
 
 function references(record: WorldRecord): {relation:WorldReferenceEdge["relation"];id:string|null;internal:boolean;kinds?:WorldRecord["kind"][]}[] {
   const out:ReturnType<typeof references> = [ {relation:"source",id:record.source.sourceId,internal:false},
@@ -45,7 +46,7 @@ export function auditWorldReferences(context: AtlasRequestContext, snapshot: Sna
   const edges:WorldReferenceEdge[]=[];
   for(const from of records)for(const ref of references(from)){
     const reasons:string[]=[],target=ref.internal&&ref.id?byId.get(ref.id):undefined;
-    let state:WorldReferenceEdge["state"]="unavailable",targetVersion:WorldReferenceEdge["targetVersion"]=null;
+    let state:WorldReferenceEdge["state"]="unavailable",targetVersion:WorldReferenceEdge["targetVersion"]=null,declarationPin:WorldReferenceEdge["declarationPin"]=null;
     if(ref.internal){
       if(!target)reasons.push("target_missing_from_pinned_snapshot");
       else {
@@ -75,7 +76,18 @@ export function auditWorldReferences(context: AtlasRequestContext, snapshot: Sna
         if(ref.relation==="case"&&Date.parse((match as z.infer<typeof caseRow>).sourceRecordedAt)>Date.parse(snapshot.asOf))reasons.push("case_source_not_available_at_snapshot");
       }else reasons.push(ref.relation==="case"&&!registry.caseReadAllowed?"case_reference_policy_denied":ref.id===null?"reference_unknown":"reference_missing_or_policy_ineligible");
     }
-    edges.push({fromId:from.id,relation:ref.relation,targetId:ref.id,state,reasons,targetVersion});
+    if(ref.relation==="source"){
+      const declared=registry.declarations?.find(d=>d.sourceId===ref.id)?.result;
+      if(declared?.current){
+        if(Date.parse(declared.current.recordedAt)>Date.parse(snapshot.asOf))reasons.push("declaration_recorded_after_snapshot");
+        declarationPin={eventId:declared.current.eventId,sequence:declared.current.sequence,manifestHash:declared.current.manifestHash};
+        if(declared.bindingState!=="unreviewed"){state="unavailable";reasons.push("declaration_"+declared.bindingState);}
+        else if(declared.current.manifest?.publisherVersion!==from.source.version){state="unavailable";reasons.push("declaration_publisher_version_unmatched");}
+        else if(!declared.current.manifest.intendedUses.includes(from.kind==="exposure_context"?"case_context":"regional_briefing")){state="unavailable";reasons.push("declaration_use_not_requested");}
+        else if(state==="registry_match_unversioned"){state="declaration_match_unreviewed";reasons.push("declaration_version_only_rights_unreviewed");}
+      }
+    }
+    edges.push({fromId:from.id,relation:ref.relation,targetId:ref.id,state,reasons,targetVersion,declarationPin});
     if(edges.length>1000)throw new Error("world_reference_graph_not_ready");
   }
   return worldReferenceAuditSchema.parse({policy:"world_reference_audit_v1",sourceMode:"saved_synthetic_fixture",snapshot,evaluatedAt:new Date(now).toISOString(),clinicalUseAllowed:false,sourceAdmissionAllowed:false,referencesFullyResolved:false,publicRecordsImported:0,edges,
@@ -110,6 +122,8 @@ export async function readWorldReferenceAudit(database:Database,context:AtlasReq
         AND e.event_type='atlas.command.case.opened.v1' AND e.actor_type='synthetic' AND e.source_system='atlas.synthetic.command'
         AND e.payload->>'synthetic'='true' AND e.payload->>'caseId'=c.id AND e.recorded_at<=${new Date(now)}
       ORDER BY c.id LIMIT 101`):{rows:[]};
-    return auditWorldReferences(context,saved.current,saved.records,{sources:normalizeRows(sources.rows,sourceRow),regions:normalizeRows(regions.rows,regionRow),cases:normalizeRows(cases.rows,caseRow),caseReadAllowed},now);
+    const declarations=[];
+    for(const sourceId of sourceIds)declarations.push({sourceId,result:await readSourceManifest(tx,context,sourceId,now,false)});
+    return auditWorldReferences(context,saved.current,saved.records,{sources:normalizeRows(sources.rows,sourceRow),regions:normalizeRows(regions.rows,regionRow),cases:normalizeRows(cases.rows,caseRow),caseReadAllowed,declarations},now);
   },{isolationLevel:"repeatable read",accessMode:"read only"});
 }

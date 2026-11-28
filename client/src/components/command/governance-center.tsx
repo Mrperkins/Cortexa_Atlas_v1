@@ -1,3 +1,4 @@
+import { SourceManifestPanel } from "./source-manifests";
 import { WorldDraftPanel } from "./world-drafts";
 import {
   Ban,
@@ -59,6 +60,7 @@ export function GovernanceCenter({
       <ModelReadinessPanel enabled={!!status?.roles.includes("administrator") && status.navigation.includes("administration")} />
       <WorldEvidencePreviewPanel enabled={!!status?.synthetic && status.roles.includes("administrator") && status.navigation.includes("administration")} />
       <WorldDraftPanel enabled={!!status?.synthetic && status.roles.includes("administrator") && status.navigation.includes("administration")} />
+      <SourceManifestPanel enabled={!!status?.synthetic && status.roles.includes("administrator") && status.navigation.includes("administration")} />
       <section style={{ padding: 14, borderRadius: 14, border: "1px solid rgba(255,255,255,.08)", background: "#0a1828" }}>
         <div style={{ fontFamily: G.mono, fontSize: 8, color: "#6e879c", letterSpacing: ".12em" }}>
           PRODUCTION GATE MATRIX

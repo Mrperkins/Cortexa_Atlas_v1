@@ -41,13 +41,13 @@ try{
  const event={...snapshot,recordedAt:new Date(snapshot.recordedAt),eventType:WORLD_DRAFT_EVENT,sourceSystem:'atlas.synthetic.command',actorType:'synthetic',actorId:ctx.principal.actorId,organizationId:ctx.principal.organizationId,payload:command.payload};
  const db={transaction:async(fn,config)=>{configs.push(config);return fn(db)},execute:async statement=>{
   const q=new PgDialect().sqlToQuery(statement);queries.push(q);if(outage)throw Error('SYN-REGISTRY-OUTAGE');assert.ok(q.params.includes('synthetic-tenant'));assert.ok(q.params.includes('synthetic_validation'));
-  if(/FROM domain_events\s+WHERE/.test(q.sql))return{rows:[event]};
+  if(/FROM domain_events\s+WHERE/.test(q.sql)){if(q.params.some(v=>String(v).startsWith('source_manifest:')))return{rows:[]};return{rows:[event]};}
   if(q.sql.includes('FROM data_sources'))return{rows:malformed?[{...registry.sources[0],permittedUses:'not-array'}]:registry.sources};
   if(q.sql.includes('FROM regions')){assert.ok(q.params.includes('synthetic-organization'));assert.match(q.sql,/synthetic=true/);return{rows:registry.regions};}
   if(q.sql.includes('FROM canonical_cases')){assert.ok(q.params.includes('synthetic-organization'));assert.match(q.sql,/patient_id IS NULL/);assert.match(q.sql,/deidentified_subject/);assert.doesNotMatch(q.sql,/c\.capsule|c\.title|SELECT.*patient_id/);return{rows:registry.cases};}
   throw Error('unrecognized query');
  }};
- const loaded=await readWorldReferenceAudit(db,ctx,pin,now);assert.equal(loaded.snapshot.eventId,pin.eventId);assert.equal(queries.length,4);assert.deepEqual(configs[0],{isolationLevel:'repeatable read',accessMode:'read only'});
+ const loaded=await readWorldReferenceAudit(db,ctx,pin,now);assert.equal(loaded.snapshot.eventId,pin.eventId);assert.equal(queries.length,5);assert.deepEqual(configs[0],{isolationLevel:'repeatable read',accessMode:'read only'});
  queries=[];await assert.rejects(readWorldReferenceAudit(db,ctx,{...pin,sequence:2},now),/snapshot_conflict/);assert.equal(queries.length,1,'stale pin stops before registry reads');
  for(const c of [{...ctx,dataEnvironment:'production'},{...ctx,principal:{...ctx.principal,patientIds:['SYN-PATIENT']}},{...ctx,principal:{...ctx.principal,roles:['clinician']}}]){const before=configs.length;await assert.rejects(readWorldReferenceAudit(db,c,pin,now),/denied|synthetic/);assert.equal(configs.length,before);}
  malformed=true;await assert.rejects(readWorldReferenceAudit(db,ctx,pin,now),/registry_not_ready/);malformed=false;outage=true;await assert.rejects(readWorldReferenceAudit(db,ctx,pin,now),/OUTAGE/);outage=false;

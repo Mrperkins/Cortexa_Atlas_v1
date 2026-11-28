@@ -67,7 +67,10 @@
     "client/src/components/command/world-drafts.tsx",
     "shared/world-references.ts",
     "server/command/world-references.ts",
-    "client/src/components/command/world-references.tsx"
+    "client/src/components/command/world-references.tsx",
+    "shared/source-manifests.ts",
+    "server/command/source-manifests.ts",
+    "client/src/components/command/source-manifests.tsx"
   ],
   "capabilities": [
     {
@@ -610,6 +613,17 @@
         "WorldReferencePanel",
         "registry_match_unversioned",
         "case_projection_version_not_pinned"
+      ]
+    },
+    {
+      "id": "unreviewed-source-manifest-declarations",
+      "description": "Immutable unreviewed source metadata declarations/withdrawals and diagnostic version bindings; never live fetch, rights approval or clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-manifests",
+        "source_manifest_declaration_v1",
+        "recordSourceManifestDeclaration",
+        "SourceManifestPanel",
+        "declaration_match_unreviewed"
       ]
     }
   ]

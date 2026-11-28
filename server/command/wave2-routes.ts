@@ -1,3 +1,4 @@
+import { readSourceManifestOverview } from "./source-manifests.ts";
 import { readWorldReferenceAudit } from "./world-references.ts";
 import { worldReferenceQuerySchema } from "../../shared/world-references.ts";
 import { prepareWorldDraft, readWorldDrafts } from "./world-drafts.ts";
@@ -53,6 +54,7 @@ import {
   listSyntheticNotifications,
 } from "./notifications.ts";
 import {
+  recordSourceManifestDeclaration,
   addInvestigationContribution,
   addInvestigationHypothesis,
   commandEventTimeline,
@@ -215,6 +217,16 @@ export function registerWave2CommandRoutes(app: Express): void {
     try {
       res.json({ ...responseEnvelope(), ...(await readContributionUsefulness(db, getAtlasContext(req), param(req.params.id))) });
     } catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/source-manifests", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.json(await db.transaction(tx => readSourceManifestOverview(tx, getAtlasContext(req), req.query), { isolationLevel: "repeatable read", accessMode: "read only" })); }
+    catch (error) { wave2Error(res, error); }
+  });
+  app.post("/api/v1/command/source-manifests", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.status(202).json(await recordSourceManifestDeclaration(getAtlasContext(req), req.body)); }
+    catch (error) { wave2Error(res, error); }
   });
   app.get("/api/v1/command/world-drafts/references", requireAdministration, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");

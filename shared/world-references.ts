@@ -6,8 +6,9 @@ export const worldReferenceQuerySchema = z.object({ eventId, sequence: z.string(
 export const worldReferenceEdgeSchema = z.object({
   fromId: z.string().min(1).max(160), relation: z.enum(["source", "region", "boundary", "case", "place", "evidence", "forecast_input", "card", "clinical_review", "model_validation", "permit", "release", "supersedes"]),
   targetId: z.string().min(1).max(160).nullable(),
-  state: z.enum(["snapshot_match", "registry_match_unversioned", "unavailable"]),
+  state: z.enum(["snapshot_match", "registry_match_unversioned", "declaration_match_unreviewed", "unavailable"]),
   reasons: z.array(z.string().min(1).max(100)).min(1).max(20),
+  declarationPin: z.object({eventId:z.string(),sequence:z.number().int().positive(),manifestHash:z.string().regex(/^[a-f0-9]{64}$/)}).strict().nullable().default(null),
   targetVersion: z.object({ eventId, sequence: z.number().int().positive().max(Number.MAX_SAFE_INTEGER), sourceVersion: z.string().min(1), rawSnapshotHash: z.string().regex(/^[a-f0-9]{64}$/) }).strict().nullable(),
 }).strict();
 export type WorldReferenceEdge = z.infer<typeof worldReferenceEdgeSchema>;

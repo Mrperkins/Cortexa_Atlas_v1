@@ -1,3 +1,5 @@
+import {prepareSourceManifest,readSourceManifestOverview} from "../server/command/source-manifests.ts";
+import {manifestFixture} from "./fixtures/source-manifests.mjs";
 import {readWorldReferenceAudit} from "../server/command/world-references.ts";
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -96,6 +98,18 @@ try {
  await client.query('RESET ROLE');await client.query("UPDATE data_sources SET tenant_id='OTHER'");await client.query("UPDATE regions SET organization_id='OTHER'");
  refs=await readWorldReferenceAudit(database,ctx,pin);assert.equal(ref(refs,'SYN-WORLD-AIR','source').state,'unavailable');assert.equal(ref(refs,'SYN-WORLD-AIR','region').state,'unavailable');
  console.log('world reference PostgreSQL: checked source/region/case DDL/RLS, pinned read, actual read-only repeatable snapshot across correction, immediate license/use removal, deidentified-only case source lineage, patient payload exclusion, wrong/reused session and owner-WHERE isolation pass; no clinical/source admission');
+ // Exact declaration pins are diagnostic, never source rights. Real SQL
+ // integration must react to configuration drift and withdrawal without falling
+ // back to an earlier matching declaration.
+ await client.query('RESET ROLE');
+ await client.query("UPDATE data_sources SET tenant_id='synthetic-tenant',license='synthetic',permitted_uses='[\"regional_briefing\",\"case_context\"]'");
+ const beforeDeclaration=await readSourceManifestOverview(database,ctx,{sourceId:'SYN-SOURCE'});
+ const declared=await write(ctx,await prepareSourceManifest(database,ctx,{operation:'declare',sourceId:'SYN-SOURCE',idempotencyKey:'source-manifest-SYN-WORLD-BINDING',expectedSequence:0,expectedRegistryUpdatedAt:beforeDeclaration.registry.updatedAt,expectedRegistryFingerprint:beforeDeclaration.registry.fingerprint,manifest:manifestFixture}));
+ refs=await readWorldReferenceAudit(database,ctx,pin);assert.equal(ref(refs,'SYN-WORLD-AIR','source').state,'declaration_match_unreviewed');assert.equal(ref(refs,'SYN-WORLD-AIR','source').declarationPin.eventId,declared.eventId);assert.equal(refs.sourceAdmissionAllowed,false);
+ await client.query("UPDATE data_sources SET license=NULL");refs=await readWorldReferenceAudit(database,ctx,pin);assert.ok(ref(refs,'SYN-WORLD-AIR','source').reasons.includes('declaration_registry_changed'));assert.equal(ref(refs,'SYN-WORLD-AIR','source').state,'unavailable');
+ await client.query("DELETE FROM data_sources");await write(ctx,await prepareSourceManifest(database,ctx,{operation:'withdraw',sourceId:'SYN-SOURCE',idempotencyKey:'source-manifest-SYN-WORLD-WITHDRAW',expectedSequence:1,withdrawsEventId:declared.eventId,reason:'source_removed'}));
+ refs=await readWorldReferenceAudit(database,ctx,pin);assert.ok(ref(refs,'SYN-WORLD-AIR','source').reasons.includes('declaration_withdrawn'));assert.equal(ref(refs,'SYN-WORLD-AIR','source').state,'unavailable');assert.equal(refs.clinicalUseAllowed,false);
+ console.log('world/source declaration PostgreSQL integration: immutable unreviewed pin, configuration drift without timestamp change, withdrawal after registry removal and no-old-version fallback pass; source/clinical admission remainfalse');
  // Insert a deliberately poisoned latest event through the actual event writer.
  await client.query('SET ROLE '+role);const poison=prepareWorldDraft(ctx,{...input,expectedSequence:2,idempotencyKey:'world-draft-SYN-POISONED'});poison.payload.records[0].payload.name='Forged label';await write(ctx,poison);await assert.rejects(readWorldDrafts(database,ctx),/history_not_ready/);
  // Clinical projectors ignore this namespace without consuming source/clinical content.

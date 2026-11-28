@@ -14,6 +14,7 @@ export function WorldReferenceView({data,failed,busy}:{data?:WorldReferenceAudit
       <details><summary>Inspect reference evidence and gaps</summary><ul>{visible.edges.map((edge,i)=><li key={i}>
         {edge.fromId} → {edge.relation.replaceAll("_"," ")} → {edge.targetId??"unknown"}: {edge.state.replaceAll("_"," ")}
         <div>{edge.reasons.map(r=>r.replaceAll("_"," ")).join("; ")}</div>
+        {edge.declarationPin&&<div>Unreviewed declaration version {edge.declarationPin.sequence}: {edge.declarationPin.eventId}. This does not authorize source use.</div>}
         {edge.targetVersion&&<div>Bound to snapshot {edge.targetVersion.sequence}, source version {edge.targetVersion.sourceVersion}, raw hash {edge.targetVersion.rawSnapshotHash}.</div>}
       </li>)}</ul></details>
       {visible.limitations.map(s=><p key={s}>{s}</p>)}

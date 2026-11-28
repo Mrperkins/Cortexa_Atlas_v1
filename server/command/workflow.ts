@@ -1,3 +1,5 @@
+import { assertWorldDraftAccess } from "./world-drafts.ts";
+import { prepareSourceManifest } from "./source-manifests.ts";
 import { prepareContributionUsefulness } from "./contribution-usefulness.ts";
 import type { ContributionUsefulnessInput } from "../../shared/contribution-usefulness.ts";
 import { sql } from "drizzle-orm";
@@ -18,6 +20,7 @@ import type {
 import { db } from "../db.ts";
 import {
   appendSyntheticCommand,
+  appendSyntheticCommandInTransaction,
   appendSyntheticCommandsTransaction,
   assertCommandWriteEnabled,
 } from "./commands.ts";
@@ -27,6 +30,16 @@ import { assertInvestigationTransition } from "./transitions.ts";
 import { resolveOutcomeContributionReview } from "./outcome-attribution.ts";
 import { prepareClinicianActorLink } from "./clinician-actor-links.ts";
 import type { ClinicianActorLinkInput } from "../../shared/clinician-actor-links.ts";
+
+export async function recordSourceManifestDeclaration(context: AtlasRequestContext, input: unknown) {
+  assertWorldDraftAccess(context);
+  assertCommandWriteEnabled(context);
+  return db.transaction(async tx => {
+    const command = await prepareSourceManifest(tx, context, input);
+    const event = await appendSyntheticCommandInTransaction(tx, context, command);
+    return { ...event, sourceAdmissionAllowed: false, liveFetchAllowed: false, clinicalUseAllowed: false };
+  });
+}
 
 export async function recordSyntheticClinicianActorLink(context: AtlasRequestContext, input: ClinicianActorLinkInput) {
   assertCommandWriteEnabled(context);
