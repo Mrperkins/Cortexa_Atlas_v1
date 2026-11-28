@@ -20,58 +20,24 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261128-afternoon",
-    "role": "single_application_writer",
-    "started_at": "2026-11-28T22:06:12.009Z",
-    "expires_at": "2026-11-28T23:36:12.009Z",
-    "base_sha": "9f9f2877d7791a86f575f1fc4a6631227faaf65c",
-    "objective_ids": [
-      "BASE-01.source_worker_checkpoint_baseline"
-    ],
-    "prerequisite_evidence": [
-      "9f9f287 exact-head CI46175418759 five jobs/every step success; null lease, sole draftPR7",
-      "Current governing/master plans/backlog/newest audit and15-capability reassessment refreshed",
-      "Inspected existing connector_instances/sync_runs/inbox: clinical synthetic adapter lacks source fixture lease/fencing transitions; checked canonical event/outbox can represent durable bounded job state without new DDL"
-    ],
-    "expected_behavior": "Durable per-source fixture job enqueue/claim/run using checked event/outbox CAS. Database-clock expiring actor/token/fence ownership, restart/reclaim, bounded retry/dead-letter, immutable state hashes/history, actual receipt/checkpoint append atomic with completion; stale owners/expired leases/source changes cannot publish. Relevant admin API/UI, no arbitrary transport/raw/URLs or live fetch.",
-    "surfaces": [
-      "shared/source-worker.ts",
-      "server/command/source-worker.ts",
-      "server/command/wave2-routes.ts",
-      "client/src/components/command/source-worker.tsx",
-      "source manifest admin integration",
-      "behavioral/API/SSR and actual checked PostgreSQL worker fixtures",
-      ".github/workflows/ci.yml",
-      "backlog/gap/ontology/contract/run evidence"
-    ],
-    "required_tests": [
-      "Strict state/operation, owner/token/fence, retry/dead-letter/checkpoint/replay/currentness/hash/expiry negatives",
-      "Actual registered auth/permission HTTP and no-stale SSR",
-      "Actual checked PostgreSQL enqueue/claim contention, concurrent same-key replay, expiry/reclaim fencing, transient retry/restart, receipt+checkpoint/outbox transaction rollback, declaration withdrawal, RLS/reused/owner scope and poisoned-latest",
-      "Full typecheck/safety/build/package/preservation and exact-head CI",
-      "Approved supported public staging interfaces only if available; otherwise0 publisher jobs/fetches/imports with explicit missing approval/adapter/runtime gates"
-    ],
-    "rollback": "Reuse existing append-only source event/outbox DDL; no destructive migration/backfill. Disable canonical writes/remove fixture worker routes/UI/driver; retain job/receipt histories and all clinical/source admission blocks.",
-    "definition_of_done": "One new coherent durable fixture worker capability passes actual domain/API/UI/checked SQL and exact-head CI. Preserve all86 original parent ID/status/dependency/acceptance and12packages; no live-source/clinical/full release acceptance. Count16once incltests/UI; next rolling review20. CAS checkpoint and release lease; draftPR7 remains unmerged.",
-    "next_ready_if_complete": "Source worker scheduled polling/conditional-fetch/raw/inbox transport foundation under original INGEST dependencies and rights dispatch gates, then integrated Place/case evidence."
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261128-noon",
-    "report": "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
+    "run_id": "atlas-engineering-20261128-afternoon",
+    "report": "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "7cb52408a493529b69ee18907520c064af609978",
-    "lease_commit": "c14817e88e19a44084f7892e7fdf4301c5278bb3",
-    "code_commit": "35941d39582db9d7f2da75841c40cbe203f9fdbd",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46175101380",
-    "ci_result": "Exact35941d3 all5jobs/every step success; merge/head tree match. Decoded actual PostgreSQL atomic receipt/event/outbox, immutable zero/result/declaration hashes, exact concurrent retry/CAS, rollback/post-append expiry, global/registry/head locking, correction/supersession/withdrawal, RLS/reused sessions, poisoned latest and nonclinical exclusion pass. Six valid receipt versions plus deliberate poisoned seventh fixture; publisher imports0. Actual registered auth HTTP/SSR, preservation/typecheck/normal CI build/package pass; local limitations explicit. Required11–15reassessment published.",
+    "starting_head": "9f9f2877d7791a86f575f1fc4a6631227faaf65c",
+    "lease_commit": "ce263fb6a15fc77b6f85fa933f86cab2eff47104",
+    "initial_code_commit": "07fc89810a115f2c82998981cb8840dda5732249",
+    "code_commit": "762bdce481daa19306e85dcf80d39648f4925ae6",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46195968157",
+    "ci_result": "Exact762bdce all5jobs/every step success; merge/head tree match. Decoded actual PostgreSQL concurrent enqueue/claim CAS, DB-clock expiry/reclaim/fencing, atomic receipt+checkpoint rollback and post-receipt expiry rollback, transient retry/restart/backoff, rejection checkpoint, source withdrawal and transport/lease-attempt dead letters, forced RLS/reused/owner scope, immutable/poisoned history and nonclinical exclusion pass. Five synthetic receipts; publisher fetches/imports0. Real auth HTTP/SSR/typecheck/normal CI build/package/preservation pass. Initial07fc SQL fixture invalid key failed before lease assertion; corrected key with unchanged schema; old-head failure not passed.",
     "changed_ids": [
-      "BASE-01.source_normalization_receipt_baseline",
+      "BASE-01.source_worker_checkpoint_baseline",
       "WORLD-01",
       "WORLD-02",
       "WORLD-03",
@@ -90,7 +56,7 @@
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.source_worker_checkpoint_baseline: inspect existing connector inbox/outbox/lease mechanisms and implement a durable fixture-only source worker/checkpoint vertical slice with lease ownership, retry/restart/CAS/rejection semantics, stored receipt bindings and current declaration/rights dispatch denial. Reuse existing tables where adequate; preserve full original WORLD/INGEST prerequisites, approved real adapter/rights/runtime and integrated Place/rare journey gates. Do not count repeated normalization/receipt tests as new capabilities."
+    "next_action": "BASE-01.source_raw_inbox_policy_baseline: implement versioned raw/metadata-only source inbox and receipt lineage with external record/version dedup/revision/correction semantics, retention/rights policy and durable worker bindings. Keep arbitrary/live transports denied pending rights-approved adapters and runtime/source gates; progress integrated Place-to-case/rare evidence under unchanged original dependencies. No repeat credits for existing fixture leases/receipts."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -417,11 +383,31 @@
           ]
         },
         "source_worker_checkpoint_baseline": {
-          "status": "implemented_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Durable per-source server-fixture enqueue/claim/run with DB-clock fenced leases, bounded retry/dead-letter, atomic normalization receipt/checkpoint, state history and admin API/UI. No live source dispatch/operational polling, complete raw/inbox platform, source rights or clinical/full parent acceptance.",
           "report": "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
           "next_action": "BASE-01.source_raw_inbox_policy_baseline: implement versioned raw/metadata-only source inbox and receipt lineage with external record/version dedup/revision/correction semantics, retention/rights policy and durable worker bindings. Keep arbitrary/live transports denied pending rights-approved adapters and runtime/source gates; progress integrated Place-to-case/rare evidence under unchanged original dependencies. No repeat credits for existing fixture leases/receipts.",
-          "rollback": "Reuse checked append-only event/outbox DDL; disable canonical writes/remove worker routes/UI; retain job/receipt histories. No destructive migration/backfill."
+          "rollback": "Reuse checked append-only event/outbox DDL; disable canonical writes/remove worker routes/UI; retain job/receipt histories. No destructive migration/backfill.",
+          "initial_code_commit": "07fc89810a115f2c82998981cb8840dda5732249",
+          "code_commit": "762bdce481daa19306e85dcf80d39648f4925ae6",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46195968157",
+          "verified_at": "2026-11-28T22:21:15.194Z",
+          "paths": [
+            "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+            "server/command/wave2-routes.ts",
+            "client/src/components/command/source-manifests.tsx",
+            ".github/workflows/ci.yml",
+            "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+            "scripts/verify-source-worker-postgres.mjs",
+            "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
+            "client/src/components/command/source-worker.tsx",
+            "server/command/workflow.ts",
+            "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+            "shared/source-worker.ts",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "server/command/source-worker.ts",
+            "scripts/verify-source-worker.mjs"
+          ]
         }
       }
     },
@@ -2783,6 +2769,15 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46175101380",
         "recorded_lease_to_verified_seconds": 881,
         "note": "Fifteenth bounded capability: immutable synthetic normalization success/rejection receipts using actual atomic event/outbox, declaration/parser/raw/result/request/actor hashes, exact same-key concurrent replay, CAS/rollback/post-append expiry, registry/head locks, withdrawal/correction/currentness/history UI and actual auth HTTP/SSR/checked SQL. No real publisher job/checkpoint, rights, clinical or full parent acceptance. Count once including tests/UI; mandatory third11–15reassessment recorded."
+      },
+      {
+        "id": "BASE-01.source_worker_checkpoint_baseline",
+        "verified_at": "2026-11-28T22:21:15.194Z",
+        "initial_code_commit": "07fc89810a115f2c82998981cb8840dda5732249",
+        "code_commit": "762bdce481daa19306e85dcf80d39648f4925ae6",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46195968157",
+        "recorded_lease_to_verified_seconds": 903,
+        "note": "Sixteenth bounded capability: durable event/outbox fixture job enqueue/claim/run, DB-clock owned/fenced lease expiry/reclaim, restart/retry/dead-letter and atomic normalization receipt/checkpoint, actual admin HTTP/UI/SQL and RLS/owner tests. Five synthetic receipts in worker SQL fixture; no public dispatch/polling/raw source inbox, rights/clinical/full parent acceptance. First SQL key fixture validation failure corrected without relaxing schema. Count once including tests/UI; latest required review15 complete, next20."
       }
     ]
   }

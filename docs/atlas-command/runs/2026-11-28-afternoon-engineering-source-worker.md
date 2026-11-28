@@ -113,4 +113,11 @@ Next ready: BASE-01.source_raw_inbox_policy_baseline: implement versioned raw/me
 
 ## Exact-head acceptance
 
-Candidate CI pending. Keep lease until exact-head database/typecheck/build/preservation pass and evidence checkpoint; no capability credit yet. PR remains draft/unmerged; review/protection gates not waived.
+Implementation `07fc89810a115f2c82998981cb8840dda5732249`, corrected test head `762bdce481daa19306e85dcf80d39648f4925ae6`: [CI46195968157](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46195968157) all5jobs/every step success, observed 2026-11-28T22:21:15.194Z; matching merge/head trees. Decoded actual PostgreSQL confirms5synthetic receipts, concurrent idempotent enqueue/exclusive claim, DB-clock lease expiry/reclaim/fencing, receipt/checkpoint and late-expiry rollback, retry/restart/backoff, rejection checkpoint, withdrawal/three-attempt/lease-exhaustion dead letters, RLS/reused/owner WHERE, immutable/poisoned history and clinical namespace exclusion. Actual auth HTTP/SSR, typecheck/normal CI build/package/preservation pass. Counter16once; review15 completed, next20notdue. Lease released in evidence checkpoint; draftPR7unmerged and production unchanged. Final evidence head must pass separate exact-head CI; old passes are not credited to it.
+
+
+### Initial CI failure retained
+
+[Run46195790676](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46195790676) at `07fc89810a115f2c82998981cb8840dda5732249` failed the new worker SQL test: `source-worker-SYN-RUN` has only7suffix characters against the existing8minimum, so Zod rejected it before the expected lease conflict. Corrected fixture key to `source-worker-SYN-RUN-INITIAL` in `762bdce481daa19306e85dcf80d39648f4925ae6`; no application validation or ownership/expiry rule relaxed. Literal-key bounds/syntax checks passed; full replacement exact-head CI passed. This failure is not a passed check or a claimed production defect.
+
+No unfinished application change is handed to the next session. Raw/versioned source inbox, retention/rights dispatch and integrated Place/case scope remain open and recorded above.
