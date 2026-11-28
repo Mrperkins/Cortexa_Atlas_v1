@@ -20,7 +20,44 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261128-noon",
+    "role": "single_application_writer",
+    "started_at": "2026-11-28T18:06:41.733Z",
+    "expires_at": "2026-11-28T19:36:41.733Z",
+    "base_sha": "7cb52408a493529b69ee18907520c064af609978",
+    "objective_ids": [
+      "BASE-01.source_normalization_receipt_baseline"
+    ],
+    "prerequisite_evidence": [
+      "Fresh7cb5240 exact-head CI46153966278 five jobs/every step success",
+      "Null lease; sole draftPR7; current master/governing docs/newest audit refreshed",
+      "Verified immutable source declarations and deterministic normalization preview; existing checked append-only event/outbox foundation"
+    ],
+    "expected_behavior": "Persist immutable synthetic normalization receipts/rejections bound to declaration/parser/raw hashes using actual atomic event/outbox writer. Actor/key-bound exact replay survives source correction/withdrawal; new work requires current registry/declaration and expected receipt stream. Read UI labels historic receipts ineligible after drift/withdrawal rather than presenting old success as current admission. No publisher fetch or clinical publication.",
+    "surfaces": [
+      "shared/source-normalization-receipts.ts",
+      "server/command/source-normalization-receipts.ts",
+      "server/command/commands.ts",
+      "server/command/workflow.ts",
+      "server/command/wave2-routes.ts",
+      "client/src/components/command/source-normalization-receipts.tsx",
+      "actual behavioral/API/SSR/checked PostgreSQL fixtures",
+      ".github/workflows/ci.yml",
+      "backlog/gap/ontology/contract/run evidence"
+    ],
+    "required_tests": [
+      "Receipt strict input/hash/content/actor/key/replay/CAS/withdrawal/drift/malformed-latest negatives",
+      "Actual registered auth/permission HTTP, SSR unavailable/history states",
+      "Disposable checked event/outbox workflow SQL: atomic rollback, concurrent CAS, row locking across declaration change, RLS/reused/owner scopes, no clinical projector mutation",
+      "Full typecheck/safety/build/package/preservation and required exact-head CI",
+      "Supported rights-approved staging only if available; otherwise publisher jobs/fetches/imports0 and explicit gaps",
+      "Required third rolling five-capability review at15 if verified; bounded cycle time distinct from full-scope/external throughput"
+    ],
+    "rollback": "No new physical DDL/backfill; reuse append-only events/outbox. Disable canonical write/remove receipt routes/UI; retain immutable nonclinical source events. Never restore obsolete receipt as current source approval.",
+    "definition_of_done": "One coherent persisted receipt capability passes actual domain/API/UI/real SQL and exact-head CI; update same checkpoint without changing86original parent acceptance/dependencies/status. Count15once including allsurfaces, publish mandatory11–15 reassessment, release lease byCAS; no merge/activation.",
+    "next_ready_if_complete": "Durable source worker/inbox/lease/checkpoint technical foundation with fixture transport and rights-approved dispatch boundary; integrated Place/case remains full scope."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
