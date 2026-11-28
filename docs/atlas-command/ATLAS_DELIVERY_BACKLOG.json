@@ -20,7 +20,42 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261127-evening",
+    "role": "single_application_writer",
+    "started_at": "2026-11-28T02:10:11.000Z",
+    "expires_at": "2026-11-28T03:40:11.000Z",
+    "base_sha": "4174da7e13df6f900517ffdb5c62562bc7114616",
+    "objective_ids": [
+      "BASE-01.source_manifest_version_baseline"
+    ],
+    "prerequisite_evidence": [
+      "4174da7 final-head CI46075307164 five jobs/every step success",
+      "Existing event/outbox writer, scoped data_sources and verified pinned reference audit; source registry lacks immutable manifest bindings"
+    ],
+    "expected_behavior": "Immutable unreviewed source-manifest declarations and withdrawal with endpoint/cadence/coverage/use/parser/retention metadata; actor/registry/request hashes, atomic CAS/idempotency/outbox; pinned declaration gaps visible in world references. No rights approval, fetch or clinical admission.",
+    "surfaces": [
+      "shared/source-manifests.ts",
+      "server/command/source-manifests.ts",
+      "server/command/commands.ts",
+      "server/command/workflow.ts",
+      "server/command/wave2-routes.ts",
+      "server/command/world-references.ts",
+      "shared/world-references.ts",
+      "client/src/components/command/source-manifests.tsx",
+      "client/src/components/command/governance-center.tsx",
+      "scripts/verify-source-manifests*",
+      "scripts/verify-world-references.mjs"
+    ],
+    "required_tests": [
+      "strict endpoint/input/rights/cadence schema negatives and unreviewed DTO",
+      "actual registered auth/permission HTTP/UI SSR",
+      "real checked PostgreSQL atomic writer/outbox/replay/conflict/registry drift/withdrawal after removal/RLS/read-only graph integration",
+      "typecheck/safety/build/package/preservation/exact-head CI"
+    ],
+    "rollback": "No physical DDL/backfill or publisher call. Disable canonical writes or remove new declaration route/UI; retain append-only atlas.source events ignored by clinical projections. Revert only declaration diagnostics to previous safe unresolved world-reference state.",
+    "definition_of_done": "One bounded declaration/version prerequisite verified in code/API/UI and real disposable SQL. Original BASE/WORLD/INGEST dependencies and full acceptance unchanged; all declarations unreviewed, no live source/clinical activation."
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
