@@ -123,7 +123,8 @@
         "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
         "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
-        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md"
+        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
+        "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_reference_integration_baseline: Connect immutable source-world snapshot references into shared world evidence/Place-case prerequisites; keep exact entailment/geometry/patient rights unresolved and real-adapter/owner gates distinct.",
@@ -531,6 +532,23 @@
           "code_commit": "0499862f3433eb5a0bd00954eea3c04ac402d916",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46294242191",
           "verified_at": "2026-11-29T18:17:49Z"
+        },
+        "source_world_reference_integration_baseline": {
+          "status": "implemented_pending_exact_head_CI",
+          "scope": "Read-only exact-pinned actual saved source-world lineage and separately eligible synthetic deidentified case/region metadata, available-at snapshot and currentness diagnostics. No patient link, geometry, source rights, entailment, clinical or full parent acceptance.",
+          "report": "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
+          "paths": [
+            "shared/source-world-references.ts",
+            "server/command/source-world-references.ts",
+            "client/src/components/command/source-world-references.tsx",
+            "client/src/components/command/source-world-snapshots.tsx",
+            "server/command/wave2-routes.ts",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "scripts/verify-source-world-snapshots.mjs",
+            "scripts/verify-source-world-snapshots-postgres.mjs"
+          ],
+          "rollback": "Read-only integration; no DDL/backfill. Remove new route/UI/modules and retain immutable snapshot/inbox history, currentness validation and original clinical workflows.",
+          "next_action": "Implement versioned Place/briefing evidence composition over pinned source-world records with correction invalidation; retain unreviewed-rights/geometry/claim-entailment/case authorization denial and all original dependencies."
         }
       }
     },
@@ -1065,7 +1083,8 @@
         "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
         "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
-        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md"
+        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
+        "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md"
       ],
       "blockers": [
         "Full BASE-01 ledger acceptance remains open; bounded contract preview does not depend on completed runtime/browser/clinical gates and does not waive them. WORLD-02 persistence requires unchanged WORLD-01/TRUST-07 dependencies. No real source rights, linkage entitlement or clinical/geospatial validation established by fixture metadata."
@@ -1123,7 +1142,8 @@
       "evidence": [
         "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
-        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md"
+        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
+        "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
@@ -1144,7 +1164,8 @@
       "acceptance": "UI/API/map/export share typed filters; source geography cannot be silently downscaled; residence/workplace/watershed/transport scopes distinct.",
       "evidence": [
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
-        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md"
+        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
+        "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
@@ -1335,7 +1356,8 @@
       "acceptance": "Common/distinctive/changing/forecast sections; source versions/times/units/expiry and no-data states; no invented local case mix.",
       "evidence": [
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
-        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md"
+        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
+        "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
@@ -1491,7 +1513,8 @@
       "acceptance": "Common/local/rare alternatives shown with evidence and limitations; location-neutral ablation retains inherited/imported possibilities.",
       "evidence": [
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
-        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md"
+        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
+        "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."

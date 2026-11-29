@@ -88,7 +88,10 @@
     "client/src/components/command/source-world.tsx",
     "shared/source-world-snapshots.ts",
     "server/command/source-world-snapshots.ts",
-    "client/src/components/command/source-world-snapshots.tsx"
+    "client/src/components/command/source-world-snapshots.tsx",
+    "shared/source-world-references.ts",
+    "server/command/source-world-references.ts",
+    "client/src/components/command/source-world-references.tsx"
   ],
   "capabilities": [
     {
@@ -708,6 +711,17 @@
         "recordSourceWorldSnapshot",
         "SourceWorldSnapshotsView",
         "saved_source_binding_changed"
+      ]
+    },
+    {
+      "id": "pinned-source-world-case-references",
+      "description": "Pinned current source-world lineage and minimal synthetic deidentified case/region metadata inspection; never patient exposure or clinical/source admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-world/references",
+        "source_world_reference_snapshot_conflict",
+        "SourceWorldReferenceView",
+        "patientLinkAllowed",
+        "case_metadata_not_available_at_snapshot"
       ]
     }
   ]
