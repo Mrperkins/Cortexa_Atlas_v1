@@ -82,7 +82,10 @@
     "client/src/components/command/source-worker.tsx",
     "shared/source-inbox.ts",
     "server/command/source-inbox.ts",
-    "client/src/components/command/source-inbox.tsx"
+    "client/src/components/command/source-inbox.tsx",
+    "shared/source-world.ts",
+    "server/command/source-world.ts",
+    "client/src/components/command/source-world.tsx"
   ],
   "capabilities": [
     {
@@ -680,6 +683,17 @@
         "SourceInboxView",
         "revision_ancestor_conflict",
         "source_inbox_retention_not_ready"
+      ]
+    },
+    {
+      "id": "saved-source-derived-world-view",
+      "description": "Pinned current saved fixture inbox derives unreviewed environmental world observations; corrections and exclusion remove values, never clinical/source admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-world",
+        "saved_fixture_inbox_derived_world",
+        "SourceWorldView",
+        "source_world_inbox_sequence_conflict",
+        "validateNormalizationReceiptRow"
       ]
     }
   ]

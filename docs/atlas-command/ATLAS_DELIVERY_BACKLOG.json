@@ -128,10 +128,11 @@
         "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
         "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
         "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
-        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_world_correction_policy_baseline: bind saved world fixture evidence to exact durable inbox record/version/receipt/declaration pins and propagate supersession, quarantine, retraction, stale/withdrawn source and time/geographic/use mismatch into unavailable dependent views. Preserve original WORLD/INGEST/Place/rare acceptance; no ID-only clinical admission or repeat worker/inbox credits. Continue rights-reviewed real-adapter readiness and integrated Place-to-case work, with external rights/runtime gates recorded separately.",
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -480,7 +481,32 @@
           "refinement_commit": "d621b6fc4e19f9b41e20fce26222930c0ad88b1d",
           "code_commit": "0d402449ea14fe31a8dd91b24e11931f1c0dacb0",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46215270779",
-          "verified_at": "2026-11-29T02:22:38.000Z"
+          "verified_at": "2026-11-29T02:22:38.000Z",
+          "audit_followup": {
+            "id": "AUDIT-20261128-INBOX-SEQUENCE-01",
+            "status": "implemented_pending_exact_head_CI",
+            "report": "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
+            "note": "Shared complete receipt-row validation replaces payload-only inbox trust; audit reproduced before and denied after, actual SQL poison regression pending."
+          }
+        },
+        "source_world_correction_policy_baseline": {
+          "status": "implemented_pending_exact_head_CI",
+          "scope": "Technical prerequisite only: read-only world environmental observation view from actual saved fixture inbox metadata and exact pins; not full world persistence/projections, source rights/geometry/Place-to-case/clinical acceptance.",
+          "report": "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
+          "paths": [
+            "client/src/components/command/source-inbox.tsx",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "scripts/verify-source-worker-postgres.mjs",
+            "scripts/verify-source-worker.mjs",
+            "server/command/source-inbox.ts",
+            "server/command/source-normalization-receipts.ts",
+            "server/command/wave2-routes.ts",
+            "shared/source-world.ts",
+            "server/command/source-world.ts",
+            "client/src/components/command/source-world.tsx"
+          ],
+          "rollback": "No new physical DDL/backfill: existing checked immutable events/outbox retained. Remove new read API/UI, retain strengthened integrity validation and histories; no clinical admission/production activation.",
+          "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
         }
       }
     },
@@ -1013,12 +1039,13 @@
         "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
         "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
         "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
-        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
       ],
       "blockers": [
         "Full BASE-01 ledger acceptance remains open; bounded contract preview does not depend on completed runtime/browser/clinical gates and does not waive them. WORLD-02 persistence requires unchanged WORLD-01/TRUST-07 dependencies. No real source rights, linkage entitlement or clinical/geospatial validation established by fixture metadata."
       ],
-      "next_action": "BASE-01.source_world_correction_policy_baseline: bind saved world fixture evidence to exact durable inbox record/version/receipt/declaration pins and propagate supersession, quarantine, retraction, stale/withdrawn source and time/geographic/use mismatch into unavailable dependent views. Preserve original WORLD/INGEST/Place/rare acceptance; no ID-only clinical admission or repeat worker/inbox credits. Continue rights-reviewed real-adapter readiness and integrated Place-to-case work, with external rights/runtime gates recorded separately.",
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs.",
       "components": {
         "contract_preflight": {
           "status": "verified_pending_independent_review",
@@ -1047,10 +1074,11 @@
       "acceptance": "Correct next migration number; restricted-role tenant/environment policies, spatial precision, source uniqueness, upgrade/rollback tests.",
       "evidence": [
         "docs/atlas-command/runs/2026-11-27-noon-engineering-world-drafts.md",
-        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_world_correction_policy_baseline: bind saved world fixture evidence to exact durable inbox record/version/receipt/declaration pins and propagate supersession, quarantine, retraction, stale/withdrawn source and time/geographic/use mismatch into unavailable dependent views. Preserve original WORLD/INGEST/Place/rare acceptance; no ID-only clinical admission or repeat worker/inbox credits. Continue rights-reviewed real-adapter readiness and integrated Place-to-case work, with external rights/runtime gates recorded separately."
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
     },
     {
       "id": "WORLD-03",
@@ -1067,10 +1095,11 @@
       ],
       "acceptance": "Replay and out-of-order source corrections invalidate dependent cards/forecasts; immutable originals remain.",
       "evidence": [
-        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_world_correction_policy_baseline: bind saved world fixture evidence to exact durable inbox record/version/receipt/declaration pins and propagate supersession, quarantine, retraction, stale/withdrawn source and time/geographic/use mismatch into unavailable dependent views. Preserve original WORLD/INGEST/Place/rare acceptance; no ID-only clinical admission or repeat worker/inbox credits. Continue rights-reviewed real-adapter readiness and integrated Place-to-case work, with external rights/runtime gates recorded separately."
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
     },
     {
       "id": "WORLD-04",
@@ -1086,9 +1115,11 @@
         "client/src/command/types.ts"
       ],
       "acceptance": "UI/API/map/export share typed filters; source geography cannot be silently downscaled; residence/workplace/watershed/transport scopes distinct.",
-      "evidence": [],
+      "evidence": [
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
     },
     {
       "id": "WORLD-05",
@@ -1129,12 +1160,13 @@
         "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
         "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
         "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
-        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
       ],
       "blockers": [
         "Legacy manual import now has a mandatory minimum declared-license guard; this is not real public-adapter admission. Verified per-source/per-record rights, endpoint, coverage, versions, checkpointing and permits/use enforcement remain under unchanged WORLD-01/TRUST-08 dependencies."
       ],
-      "next_action": "BASE-01.source_world_correction_policy_baseline: bind saved world fixture evidence to exact durable inbox record/version/receipt/declaration pins and propagate supersession, quarantine, retraction, stale/withdrawn source and time/geographic/use mismatch into unavailable dependent views. Preserve original WORLD/INGEST/Place/rare acceptance; no ID-only clinical admission or repeat worker/inbox credits. Continue rights-reviewed real-adapter readiness and integrated Place-to-case work, with external rights/runtime gates recorded separately."
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
     },
     {
       "id": "INGEST-02",
@@ -1154,10 +1186,11 @@
       "evidence": [
         "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
         "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
-        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_world_correction_policy_baseline: bind saved world fixture evidence to exact durable inbox record/version/receipt/declaration pins and propagate supersession, quarantine, retraction, stale/withdrawn source and time/geographic/use mismatch into unavailable dependent views. Preserve original WORLD/INGEST/Place/rare acceptance; no ID-only clinical admission or repeat worker/inbox credits. Continue rights-reviewed real-adapter readiness and integrated Place-to-case work, with external rights/runtime gates recorded separately."
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
     },
     {
       "id": "INGEST-03",
@@ -1173,10 +1206,11 @@
       ],
       "acceptance": "Permitted raw hash/version/parser retained; source corrections and duplicate upstream reports do not create independent events.",
       "evidence": [
-        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_world_correction_policy_baseline: bind saved world fixture evidence to exact durable inbox record/version/receipt/declaration pins and propagate supersession, quarantine, retraction, stale/withdrawn source and time/geographic/use mismatch into unavailable dependent views. Preserve original WORLD/INGEST/Place/rare acceptance; no ID-only clinical admission or repeat worker/inbox credits. Continue rights-reviewed real-adapter readiness and integrated Place-to-case work, with external rights/runtime gates recorded separately."
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
     },
     {
       "id": "INGEST-04",
@@ -1268,9 +1302,11 @@
         "shared/"
       ],
       "acceptance": "Common/distinctive/changing/forecast sections; source versions/times/units/expiry and no-data states; no invented local case mix.",
-      "evidence": [],
+      "evidence": [
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
     },
     {
       "id": "PLACE-03",
@@ -1421,9 +1457,11 @@
         "server/command/explorer.ts"
       ],
       "acceptance": "Common/local/rare alternatives shown with evidence and limitations; location-neutral ablation retains inherited/imported possibilities.",
-      "evidence": [],
+      "evidence": [
+        "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
     },
     {
       "id": "RARE-06",

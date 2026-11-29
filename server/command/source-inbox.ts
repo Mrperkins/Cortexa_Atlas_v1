@@ -3,7 +3,7 @@ import type {AtlasRequestContext} from "../../shared/security.ts";
 import type {SyntheticCommandInput} from "./commands.ts";
 import {sourceInboxPayloadSchema,sourceInboxQuerySchema,sourceInboxOverviewSchema,type SourceInboxPayload,type SourceInboxRecord} from "../../shared/source-inbox.ts";
 import {normalizationReceiptPayloadSchema} from "../../shared/source-normalization-receipts.ts";
-import {NORMALIZATION_RECEIPT_EVENT,normalizationReceiptAggregate,validateNormalizationReceiptPayload} from "./source-normalization-receipts.ts";
+import {NORMALIZATION_RECEIPT_EVENT,normalizationReceiptAggregate,validateNormalizationReceiptPayload,validateNormalizationReceiptRow} from "./source-normalization-receipts.ts";
 import {readSourceManifest,manifestFingerprint} from "./source-manifests.ts";
 import {assertWorldDraftAccess} from "./world-drafts.ts";
 type Reader={execute(query:SQL):Promise<{rows:unknown[]}>};
@@ -35,6 +35,7 @@ export async function readSourceInbox(tx:Reader,context:AtlasRequestContext,cand
  const batches=result.rows.map((r:any,i)=>{
   try{
    const p=sourceInboxPayloadSchema.parse(r.payload),receipt=validateNormalizationReceiptPayload(r.receiptPayload,sourceId),time=r.recordedAt instanceof Date?r.recordedAt.getTime():Date.parse(r.recordedAt);
+   validateNormalizationReceiptRow({eventId:p.receipt.eventId,sequence:r.receiptSequence,recordedAt:r.receiptRecordedAt,eventType:r.receiptType,sourceSystem:r.receiptSourceSystem,actorType:r.receiptActorType,actorId:r.receiptActorId,organizationId:r.receiptOrganizationId,payload:r.receiptPayload},sourceId,context,now);
    if(r.sequence!==i+1||r.eventType!==SOURCE_INBOX_EVENT||r.sourceSystem!=="atlas.synthetic.command"||r.actorType!=="synthetic"||r.actorId!==p.actorId||r.organizationId!==context.principal.organizationId||!Number.isFinite(time)||time>now||p.sourceId!==sourceId||p.entriesHash!==manifestFingerprint(p.entries)||p.entriesHash!==manifestFingerprint(entries(receipt))||p.receipt.resultHash!==receipt.resultHash||receipt.resultHash!==manifestFingerprint(receipt.preview)||receipt.requestHash!==manifestFingerprint({actorId:receipt.actorId,request:receipt.request})||receipt.actorId!==p.actorId||receipt.preview.sourceId!==sourceId||r.receiptActorId!==p.actorId||r.receiptOrganizationId!==context.principal.organizationId||r.receiptStream!=="source_normalization:"+normalizationReceiptAggregate(sourceId)||r.receiptType!==NORMALIZATION_RECEIPT_EVENT||r.receiptSequence!==p.receipt.sequence||r.receiptActorType!=="synthetic"||r.receiptSourceSystem!=="atlas.synthetic.command"||!Number.isFinite(new Date(r.receiptRecordedAt).getTime())||new Date(r.receiptRecordedAt).getTime()>time||Date.parse(receipt.preview.evaluatedAt)>time||p.declaration.eventId!==receipt.preview.declarationPin.eventId||p.declaration.manifestHash!==receipt.preview.declarationPin.manifestHash)throw Error("invalid");
    return{eventId:r.eventId,payload:p};
   }catch{throw Error("source_inbox_history_not_ready");}

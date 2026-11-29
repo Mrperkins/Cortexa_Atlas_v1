@@ -1,3 +1,4 @@
+import {readSourceWorld} from "./source-world.ts";
 import {readSourceInbox} from "./source-inbox.ts";
 import { readSourceManifestOverview } from "./source-manifests.ts";
 import { readSourceNormalization } from "./source-normalization.ts";
@@ -227,6 +228,11 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.post("/api/v1/command/source-normalization/preview", requireAdministration, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     try { res.json(await readSourceNormalization(db, getAtlasContext(req), req.body)); }
+    catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/source-world", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.json(await db.transaction(tx => readSourceWorld(tx, getAtlasContext(req), req.query), { isolationLevel: "repeatable read", accessMode: "read only" })); }
     catch (error) { wave2Error(res, error); }
   });
   app.get("/api/v1/command/source-inbox", requireAdministration, async (req, res) => {

@@ -1,3 +1,4 @@
+import {SourceWorldPanel} from "./source-world";
 import React,{useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {apiRequest} from "../../lib/queryClient";
@@ -12,5 +13,5 @@ export function SourceInboxView({data,failed,busy}:{data?:SourceInboxOverview;fa
 export function SourceInboxPanel({sourceId}:{sourceId:string}){
  const[instance]=useState(()=>crypto.randomUUID()),endpoint="/api/v1/command/source-inbox";
  const query=useQuery({queryKey:[endpoint,sourceId,instance],retry:false,gcTime:0,staleTime:0,refetchOnMount:"always",queryFn:async()=>sourceInboxOverviewSchema.parse(await(await apiRequest("GET",endpoint+"?"+new URLSearchParams({sourceId}))).json())});
- return <section><SourceInboxView data={query.data} failed={query.isError} busy={query.isFetching}/><button disabled={query.isFetching} onClick={()=>query.refetch()}>Reload source inbox</button></section>;
+ return <section><SourceInboxView data={query.data} failed={query.isError} busy={query.isFetching}/><button disabled={query.isFetching} onClick={()=>query.refetch()}>Reload source inbox</button>{query.data&&!query.isError&&!query.isFetching&&<SourceWorldPanel key={sourceId+":"+query.data.lastSequence} sourceId={sourceId} inboxSequence={query.data.lastSequence}/>}</section>;
 }

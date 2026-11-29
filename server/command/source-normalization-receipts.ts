@@ -14,7 +14,7 @@ export function validateNormalizationReceiptPayload(candidate:unknown,sourceId:s
  if(r.sourceId!==sourceId||p.requestHash!==manifestFingerprint({actorId:p.actorId,request:r})||p.resultHash!==manifestFingerprint(v)||v.sourceId!==sourceId||v.scenario!==r.scenario||v.declarationPin.eventId!==r.eventId||v.declarationPin.sequence!==r.sequence||v.declarationPin.manifestHash!==r.manifestHash||v.counts.received!==v.rows.length||v.counts.normalized!==v.rows.filter(x=>x.normalized!==null).length||v.counts.rejected!==v.rows.filter(x=>x.normalized===null).length||v.rows.some((x,i)=>x.index!==i||(x.normalized===null?x.state!=="rejected"||!x.reasons.length:x.state!=="normalized_unreviewed"||x.reasons.length>0||x.normalized.ingestedAt!==v.evaluatedAt||x.normalized.declarationEventId!==r.eventId||x.normalized.declarationHash!==r.manifestHash)))throw Error("normalization_receipt_history_not_ready");
  return p;
 }
-function meta(row:any,sourceId:string,context:AtlasRequestContext,now:number){
+export function validateNormalizationReceiptRow(row:any,sourceId:string,context:AtlasRequestContext,now:number){
  let p;try{p=validateNormalizationReceiptPayload(row.payload,sourceId);}catch{throw Error("normalization_receipt_history_not_ready");}
  const time=row.recordedAt instanceof Date?row.recordedAt.getTime():typeof row.recordedAt==="string"?Date.parse(row.recordedAt):NaN;
  if(row.eventType!==NORMALIZATION_RECEIPT_EVENT||row.sourceSystem!=="atlas.synthetic.command"||row.actorType!=="synthetic"||row.actorId!==p.actorId||row.organizationId!==context.principal.organizationId||!Number.isFinite(time)||time>now||Date.parse(p.preview.evaluatedAt)>time||row.sequence!==p.request.expectedReceiptSequence+1)throw Error("normalization_receipt_history_not_ready");
@@ -45,7 +45,7 @@ export async function prepareNormalizationReceipt(database:Reader,context:AtlasR
 export async function readNormalizationReceipts(database:Reader,context:AtlasRequestContext,candidate:unknown,now=Date.now()){
  assertWorldDraftAccess(context,now);const{sourceId}=normalizationReceiptQuerySchema.parse(candidate);
  const result=await database.execute(sql`SELECT event_id AS "eventId",stream_sequence::float8 AS sequence,recorded_at AS "recordedAt",event_type AS "eventType",source_system AS "sourceSystem",actor_type AS "actorType",actor_id AS "actorId",organization_id AS "organizationId",payload FROM domain_events WHERE tenant_id=${context.principal.tenantId} AND data_environment=${context.dataEnvironment} AND stream_id=${stream(sourceId)} ORDER BY stream_sequence DESC LIMIT 21`);
- const versions=result.rows.map(r=>meta(r,sourceId,context,now));
+ const versions=result.rows.map(r=>validateNormalizationReceiptRow(r,sourceId,context,now));
  if(versions.some((v,i)=>i>0&&versions[i-1].sequence!==v.sequence+1)||(versions.length&&versions.length<21&&versions.at(-1)!.sequence!==1))throw Error("normalization_receipt_history_not_ready");
  const declaration=await readSourceManifest(database,context,sourceId,now),current=versions[0]??null,reasons:string[]=[];
  if(!current)reasons.push("no_receipt");
