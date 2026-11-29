@@ -20,74 +20,41 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261129-afternoon",
-    "role": "single_application_writer",
-    "started_at": "2026-11-29T21:59:56Z",
-    "expires_at": "2026-11-29T23:29:56.000Z",
-    "base_sha": "2846d5bfb682f9a64d6ce3903c4e21c4d8eabf43",
-    "objective": {
-      "objective_ids": [
-        "BASE-01.source_world_reference_integration_baseline"
-      ],
-      "prerequisite_evidence": [
-        "2846d5b exact CI46294489388 all5jobs/every step success; lease null; sole draftPR7.",
-        "Current master/runbook/directive/ontology/implementation/gap/capability/full-scope/backlog and latest auditab22ecda read. Prior inbox sequence repair and immutable source-world snapshot tests retained. 378local blobs match fresh remote Git SHA."
-      ],
-      "expected_behavior": "Pinned source-world snapshot/record reference inspection with exact event/sequence/result hash, immutable source/inbox/receipt/declaration bindings and separately recomputed currentness. Inspect minimal synthetic region/deidentified-case metadata under policy without patient payload. Stale pins conflict; correction/withdrawal/removal excludes current links; identifiers/temporal matches never imply exposure, entitlement or clinical truth.",
-      "changed_surfaces": [
-        "new shared/server source-world-reference contracts and read-only route",
-        "snapshot administration reference/case metadata UI",
-        "actual source fixture workflow/HTTP/SSR and checked PostgreSQL isolation/currentness/poison tests",
-        "backlog/original gap/run and mandatory20-capability reassessment if verified"
-      ],
-      "required_tests": [
-        "snapshot event/sequence/hash/record mismatch; no source writes/model calls/patient payloads",
-        "current vs corrected/retracted/withdrawn/stale/removed evidence; unavailable vs zero",
-        "case_context purpose and scoped case:read before case SQL; patient-linked/cross-tenant/env/org/source metadata denied; temporal available-at diagnostics",
-        "actual route auth/no-store/schema/API and failed/loading UI clearing",
-        "PostgreSQL forced RLS/reused sessions/owner WHERE/repeatable-read source/case corrections; full typecheck/build/safety/preservation exact-head CI"
-      ],
-      "rollback": "Read-only integration; no DDL/backfill. Remove new route/UI/modules and retain immutable snapshot/inbox history, currentness validation and original clinical workflows.",
-      "definition_of_done": "One bounded new source-world reference capability passes targeted HTTP/UI/SQL and all exact-head checks; all86original tuples/12packages unchanged; actual fixture/source counts and blockers recorded, 20-capability reassessment without invented calendar, CAS checkpoint/lease release.",
-      "next_ready": "Implement versioned Place/briefing evidence composition over pinned source-world records with correction invalidation; retain unreviewed-rights/geometry/claim-entailment/case authorization denial and all original dependencies."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261129-noon",
-    "report": "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
+    "run_id": "atlas-engineering-20261129-afternoon",
+    "report": "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "f84352a87df37a54dafd563e5210821200b98fe0",
-    "lease_commit": "f91905ce07811656593a2fccbeb4c3d41ef497a7",
-    "code_commit": "0499862f3433eb5a0bd00954eea3c04ac402d916",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46294242191",
-    "ci_result": "All5jobs/every step success, exact head and matching PR merge/head trees. Actual checked PostgreSQL concurrency/replay/CAS, registry lock, event/outbox/late-expiry rollback, current/history zero/correction/retraction/stale/withdrawal/removal, forced RLS/reused sessions/owner WHERE/immutable poison denial. Actual auth HTTP/SSR/typecheck/safety/normal build/package/preservation pass.",
+    "starting_head": "2846d5bfb682f9a64d6ce3903c4e21c4d8eabf43",
+    "lease_commit": "8d8b358df1cf6873cafd9c2d2324b207aa80a977",
+    "code_commit": "1e9ee7878f2ceb705ee6f0ec6cc830aee8415ce9",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46315760458",
+    "ci_result": "Exact code head allfivejobs/every step success, matching PR merge/head tree. Actual checked SQL source/case/region metadata lineage, repeatable-read concurrent case correction, patient/organization/RLS/reused-session/owner exclusion, exact pins/source correction invalidation; snapshot replay/CAS/lock/rollback/poison preserved. Registered auth HTTP/SSR/typecheck/normal CIbuild/package/preservation pass.",
     "changed_ids": [
-      "BASE-01.source_world_persistence_policy_baseline",
+      "BASE-01.source_world_reference_integration_baseline",
       "WORLD-01",
-      "WORLD-02",
       "WORLD-03",
       "WORLD-04",
-      "INGEST-01",
-      "INGEST-02",
-      "INGEST-03",
       "PLACE-02",
       "RARE-05"
     ],
     "synthetic_valid_snapshots": 4,
     "synthetic_receipts": 3,
     "synthetic_inbox_batches": 3,
+    "synthetic_deidentified_cases": 1,
+    "synthetic_regions": 1,
     "public_records_imported": 0,
     "live_model_calls": 0,
+    "capacity_reassessment": "docs/atlas-command/runs/2026-11-29-twenty-capability-reassessment.md",
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.source_world_reference_integration_baseline: Connect immutable source-world snapshot references into shared world evidence/Place-case prerequisites; keep exact entailment/geometry/patient rights unresolved and real-adapter/owner gates distinct."
+    "next_action": "BASE-01.place_evidence_composition_baseline: Implement versioned Place/briefing evidence composition over pinned source-world records with correction invalidation; retain unreviewed-rights/geometry/claim-entailment/case authorization denial and all original dependencies."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -127,7 +94,7 @@
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_world_reference_integration_baseline: Connect immutable source-world snapshot references into shared world evidence/Place-case prerequisites; keep exact entailment/geometry/patient rights unresolved and real-adapter/owner gates distinct.",
+      "next_action": "BASE-01.place_evidence_composition_baseline: Implement versioned Place/briefing evidence composition over pinned source-world records with correction invalidation; retain unreviewed-rights/geometry/claim-entailment/case authorization denial and all original dependencies.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -534,7 +501,7 @@
           "verified_at": "2026-11-29T18:17:49Z"
         },
         "source_world_reference_integration_baseline": {
-          "status": "implemented_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Read-only exact-pinned actual saved source-world lineage and separately eligible synthetic deidentified case/region metadata, available-at snapshot and currentness diagnostics. No patient link, geometry, source rights, entailment, clinical or full parent acceptance.",
           "report": "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
           "paths": [
@@ -548,7 +515,10 @@
             "scripts/verify-source-world-snapshots-postgres.mjs"
           ],
           "rollback": "Read-only integration; no DDL/backfill. Remove new route/UI/modules and retain immutable snapshot/inbox history, currentness validation and original clinical workflows.",
-          "next_action": "Implement versioned Place/briefing evidence composition over pinned source-world records with correction invalidation; retain unreviewed-rights/geometry/claim-entailment/case authorization denial and all original dependencies."
+          "next_action": "Implement versioned Place/briefing evidence composition over pinned source-world records with correction invalidation; retain unreviewed-rights/geometry/claim-entailment/case authorization denial and all original dependencies.",
+          "code_commit": "1e9ee7878f2ceb705ee6f0ec6cc830aee8415ce9",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46315760458",
+          "verified_at": "2026-11-29T22:07:11Z"
         }
       }
     },
@@ -2814,15 +2784,15 @@
       ],
       "recalibrate_after_additional_verified_capabilities": 5,
       "latest_reassessment": {
-        "as_of": "2026-11-28T18:21:22.466Z",
-        "path": "docs/atlas-command/runs/2026-11-28-fifteen-capability-reassessment.md",
+        "as_of": "2026-11-29T22:07:11Z",
+        "path": "docs/atlas-command/runs/2026-11-29-twenty-capability-reassessment.md",
         "capabilities_reviewed": 5,
-        "total_capabilities_since_capacity_control": 15,
+        "total_capabilities_since_capacity_control": 20,
         "accepted_backlog_items": 0,
         "completed_full_scope_work_packages": 0,
         "measured_automation_completion_date": null,
-        "assessment": "Third rolling11–15review: five bounded world/source prerequisites verified, zero accepted full-scope items/packages. Actual small-capability session intervals do not measure full-time capacity, live source/Place/rare/clinical acceptance or external gate delays. Current evidence cannot support committing approximately November2027 or any automation-only completion date. Retain subjective47–85full-time-engineer-week conditional planning range without deriving calendar forecasts from these prerequisites. December3full-scope launch infeasible; continue full scope; next review20.",
-        "next_reassessment_after_total_verified_capabilities": 20
+        "assessment": "Fourth rolling16–20review: five bounded durable worker/inbox/source-world/snapshot/reference prerequisites verified, zero accepted full-scope items/packages or public-source/Place-to-case/rare/clinical/runtime/release acceptance throughput. Lease-to-observed-verification intervals exclude bootstrap/review/gate delay and do not measure full-time capacity. Current demonstrated pace cannot support committing approximately November2027 or any automation-only date; subjective47–85full-time engineer-week conditional scenario remains unvalidated, not extrapolated from synthetic prerequisites. December3full-scope launch infeasible; preserve allscope/gates and continue. Next review25.",
+        "next_reassessment_after_total_verified_capabilities": 25
       }
     },
     "daily_delivery_control": "Record ready objective, prerequisite evidence, behavior, paths, tests, done criteria and handoff; nightly audit planned vs delivered. Misses remain explicit; no scope reduction to preserve a date.",
@@ -2981,6 +2951,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46294242191",
         "recorded_lease_to_verified_seconds": 676,
         "note": "Nineteenth bounded capability: immutable saved-inbox-derived source-world snapshot save/read/currentness/history, sealed request/result/actor/source pins, exact replay after correction/withdrawal/removal, atomic event/outbox/CAS/locks/rollback and actual SQL/RLS/owner/auth HTTP/SSR. Four valid snapshots, three synthetic receipt/inbox batches. No public source fetch/import, rights/geometry/clinical/full parent acceptance. Counts once including UI/tests; latest mandatory review15,next20."
+      },
+      {
+        "id": "BASE-01.source_world_reference_integration_baseline",
+        "verified_at": "2026-11-29T22:07:11Z",
+        "code_commit": "1e9ee7878f2ceb705ee6f0ec6cc830aee8415ce9",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46315760458",
+        "recorded_lease_to_verified_seconds": 435,
+        "note": "Twentieth bounded capability: actual pinned saved-source-world lineage read with minimal synthetic deidentified-case/region metadata, source and post-capture correction invalidation, no patient content/link, exact pin conflicts, actual registered auth HTTP/SSR and checked SQL concurrent snapshot/RLS/session/owner/patient exclusion. Four valid snapshots/three synthetic receipt/inbox batches; source0. Counts once including UI/tests. No full parent acceptance; required16–20reassessment recorded, next25."
       }
     ]
   }
