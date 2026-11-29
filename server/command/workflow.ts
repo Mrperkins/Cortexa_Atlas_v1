@@ -1,3 +1,4 @@
+import {prepareSourceWorldSnapshot} from "./source-world-snapshots.ts";
 import { assertWorldDraftAccess } from "./world-drafts.ts";
 import { advanceSourceWorker } from "./source-worker.ts";
 import { prepareNormalizationReceipt } from "./source-normalization-receipts.ts";
@@ -41,6 +42,11 @@ export async function recordSourceManifestDeclaration(context: AtlasRequestConte
     const event = await appendSyntheticCommandInTransaction(tx, context, command);
     return { ...event, sourceAdmissionAllowed: false, liveFetchAllowed: false, clinicalUseAllowed: false };
   });
+}
+
+export async function recordSourceWorldSnapshot(context: AtlasRequestContext, input: unknown) {
+  assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
+  return db.transaction(async tx=>{const command=await prepareSourceWorldSnapshot(tx,context,input);const event=await appendSyntheticCommandInTransaction(tx,context,command);assertWorldDraftAccess(context);return{...event,snapshotPersisted:true,sourceAdmissionAllowed:false,liveFetchAllowed:false,clinicalUseAllowed:false,publicRecordsImported:0};});
 }
 
 export async function recordSourceWorker(context: AtlasRequestContext, input: unknown) {

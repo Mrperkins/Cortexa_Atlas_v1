@@ -85,7 +85,10 @@
     "client/src/components/command/source-inbox.tsx",
     "shared/source-world.ts",
     "server/command/source-world.ts",
-    "client/src/components/command/source-world.tsx"
+    "client/src/components/command/source-world.tsx",
+    "shared/source-world-snapshots.ts",
+    "server/command/source-world-snapshots.ts",
+    "client/src/components/command/source-world-snapshots.tsx"
   ],
   "capabilities": [
     {
@@ -694,6 +697,17 @@
         "SourceWorldView",
         "source_world_inbox_sequence_conflict",
         "validateNormalizationReceiptRow"
+      ]
+    },
+    {
+      "id": "immutable-source-world-snapshots",
+      "description": "Saved fixture world evidence with sealed version pins, atomic replay/CAS and currentness separate from immutable history; no clinical/source admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-world/snapshots",
+        "synthetic_source_world_snapshot_v1",
+        "recordSourceWorldSnapshot",
+        "SourceWorldSnapshotsView",
+        "saved_source_binding_changed"
       ]
     }
   ]

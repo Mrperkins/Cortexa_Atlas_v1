@@ -1,3 +1,5 @@
+import {readSourceWorldSnapshots} from "./source-world-snapshots.ts";
+import {recordSourceWorldSnapshot} from "./workflow.ts";
 import {readSourceWorld} from "./source-world.ts";
 import {readSourceInbox} from "./source-inbox.ts";
 import { readSourceManifestOverview } from "./source-manifests.ts";
@@ -229,6 +231,16 @@ export function registerWave2CommandRoutes(app: Express): void {
     res.setHeader("Cache-Control", "no-store");
     try { res.json(await readSourceNormalization(db, getAtlasContext(req), req.body)); }
     catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/source-world/snapshots", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.json(await db.transaction(tx=>readSourceWorldSnapshots(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"})); }
+    catch(error){wave2Error(res,error);}
+  });
+  app.post("/api/v1/command/source-world/snapshots", requireAdministration, async(req,res)=>{
+    res.setHeader("Cache-Control", "no-store");
+    try{res.status(202).json(await recordSourceWorldSnapshot(getAtlasContext(req),req.body));}
+    catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/source-world", requireAdministration, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
