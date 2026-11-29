@@ -20,59 +20,23 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261129-noon",
-    "role": "single_application_writer",
-    "started_at": "2026-11-29T18:06:33.000Z",
-    "expires_at": "2026-11-29T19:36:33.000Z",
-    "base_sha": "f84352a87df37a54dafd563e5210821200b98fe0",
-    "objective": {
-      "objective_ids": [
-        "BASE-01.source_world_persistence_policy_baseline"
-      ],
-      "prerequisite_evidence": [
-        "Fresh f84352a with exact CI46271702933 allfivejobs/every step success; null lease and sole draftPR7.",
-        "Morning saved-inbox-derived world view/complete receipt-row validator verified; newest independent auditab22ecda read and morning repair evidence retained. Original86parent dependencies/acceptance unchanged."
-      ],
-      "expected_behavior": "Persist server-derived immutable source-world snapshots with exact source/inbox/receipt/declaration/record pins, actor/request/result sealing, CAS/idempotent replay and atomic outbox. Preserve snapshot history after source corrections/withdrawal/removal; independently recompute currentness and exclude invalid saved values from current UI/API display. No arbitrary measurements or clinical/source approval.",
-      "changed_surfaces": [
-        "shared/source-world-snapshots.ts",
-        "server/command/source-world-snapshots.ts",
-        "workflow and guarded administration routes",
-        "source-world snapshot UI",
-        "behavioral/auth HTTP/SSR and checked PostgreSQL replay/correction/isolation/rollback/poison fixtures",
-        "backlog/gap/run evidence"
-      ],
-      "required_tests": [
-        "Exact retry survives correction/withdrawal/removal with original result/time; changed key/request/actor and stale CAS deny.",
-        "Actual receipt/inbox/source pins, saved/current separation after duplicate/correction/retraction/stale/withdrawal, and malformed-latest no fallback.",
-        "Atomic event/outbox rollback, registry locks, concurrent same-key replay/CAS and RLS/reused sessions/owner WHERE.",
-        "Guarded API/UI no-stale/loading/error states, unavailable vs empty and history metadata.",
-        "Full typecheck/safety/build/package/preservation and required exact-head SQL CI."
-      ],
-      "rollback": "Reuse existing checked append-only event/outbox DDL; no destructive migration/backfill. Disable new save route/UI/canonical writes and retain immutable snapshots plus prior source/clinical views.",
-      "definition_of_done": "New snapshot persistence/read/currentness behavior and failure paths pass actual API/UI/SQL/exact-head CI; all86tuples/12packages and source/runtime/clinical gates retained, record actual fixture counts/source0, safe CAS evidence checkpoint and lease release. Count19once only after verification, next mandatory review20.",
-      "next_ready": "Connect immutable source-world snapshot references into shared world evidence/Place-case prerequisites; keep exact entailment/geometry/patient rights unresolved and real-adapter/owner gates distinct."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261129-morning",
-    "report": "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
+    "run_id": "atlas-engineering-20261129-noon",
+    "report": "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "3d46fc07d585c9317c696f792d4257f08194d894",
-    "lease_commit": "97cae063340b39d248b56fd7d4bbd3c7c166998b",
-    "initial_code_commit": "8d329142f8ea66845deb80e5dc81812c4a291656",
-    "code_commit": "fd3c4b780770dbfee171c7fb6a475e7fca8756ce",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46271399128",
-    "ci_result": "Exactfd3c4b7 allfivejobs/every step success; matching merge/head tree. Actual checked SQL complete receipt/inbox metadata poison denied and rolled back, source-derived world original actor/time/zero/pins/correction/retraction/stale/time/geography/use/withdrawal/RLS exclusion and prior concurrency/lease/retry/checkpoint/owner/poison tests pass. Eight synthetic receipt/inbox batches; public imports0. Actual auth HTTP/SSR/typecheck/normal CI build/package/preservation pass. Local normal launcher IPC EPERM; loader build passes. Final evidence head requires own exact-head CI.",
+    "starting_head": "f84352a87df37a54dafd563e5210821200b98fe0",
+    "lease_commit": "f91905ce07811656593a2fccbeb4c3d41ef497a7",
+    "code_commit": "0499862f3433eb5a0bd00954eea3c04ac402d916",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46294242191",
+    "ci_result": "All5jobs/every step success, exact head and matching PR merge/head trees. Actual checked PostgreSQL concurrency/replay/CAS, registry lock, event/outbox/late-expiry rollback, current/history zero/correction/retraction/stale/withdrawal/removal, forced RLS/reused sessions/owner WHERE/immutable poison denial. Actual auth HTTP/SSR/typecheck/safety/normal build/package/preservation pass.",
     "changed_ids": [
-      "BASE-01.source_world_correction_policy_baseline",
-      "AUDIT-20261128-INBOX-SEQUENCE-01",
+      "BASE-01.source_world_persistence_policy_baseline",
       "WORLD-01",
       "WORLD-02",
       "WORLD-03",
@@ -81,19 +45,17 @@
       "INGEST-02",
       "INGEST-03",
       "PLACE-02",
-      "RARE-05",
-      "AUTH-003",
-      "AUTH-005",
-      "AUTH-006"
+      "RARE-05"
     ],
-    "synthetic_receipts": 8,
-    "synthetic_inbox_batches": 8,
+    "synthetic_valid_snapshots": 4,
+    "synthetic_receipts": 3,
+    "synthetic_inbox_batches": 3,
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+    "next_action": "BASE-01.source_world_reference_integration_baseline: Connect immutable source-world snapshot references into shared world evidence/Place-case prerequisites; keep exact entailment/geometry/patient rights unresolved and real-adapter/owner gates distinct."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -132,7 +94,7 @@
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs.",
+      "next_action": "BASE-01.source_world_reference_integration_baseline: Connect immutable source-world snapshot references into shared world evidence/Place-case prerequisites; keep exact entailment/geometry/patient rights unresolved and real-adapter/owner gates distinct.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -517,7 +479,7 @@
           "verified_at": "2026-11-29T14:14:03.000Z"
         },
         "source_world_persistence_policy_baseline": {
-          "status": "implemented_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Immutable server-derived synthetic source-world snapshots with exact pins, actor/request/result sealing, atomic event/outbox replay/CAS and current-v-history invalidation. Technical prerequisite only; no real rights/source/clinical/full parent acceptance.",
           "report": "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
           "paths": [
@@ -533,7 +495,10 @@
             "scripts/verify-source-world-snapshots-postgres.mjs"
           ],
           "rollback": "Reuse existing checked append-only event/outbox DDL; no destructive migration/backfill. Disable new save route/UI/canonical writes and retain immutable snapshots plus prior source/clinical views.",
-          "next_action": "Connect immutable source-world snapshot references into shared world evidence/Place-case prerequisites; keep exact entailment/geometry/patient rights unresolved and real-adapter/owner gates distinct."
+          "next_action": "Connect immutable source-world snapshot references into shared world evidence/Place-case prerequisites; keep exact entailment/geometry/patient rights unresolved and real-adapter/owner gates distinct.",
+          "code_commit": "0499862f3433eb5a0bd00954eea3c04ac402d916",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46294242191",
+          "verified_at": "2026-11-29T18:17:49Z"
         }
       }
     },
@@ -2953,6 +2918,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46271399128",
         "recorded_lease_to_verified_seconds": 850,
         "note": "Eighteenth bounded capability: current saved-inbox-derived environmental WorldRecord view, exact record/parser/publisher/raw/receipt/declaration/inbox pins, original actor/ingestion time, zero/corrected value and supersession/retraction/quarantine/stale/time/geography/use/withdrawal exclusion; guarded API/UI and actual checked SQL/auth HTTP/SSR. Includes AUDIT-20261128-INBOX-SEQUENCE-01 repair with no separate credit. Eight disposable synthetic receipt/inbox batches; no live source/world persistence/geometry/clinical/full parent acceptance. Last mandatory review15, next20."
+      },
+      {
+        "id": "BASE-01.source_world_persistence_policy_baseline",
+        "verified_at": "2026-11-29T18:17:49Z",
+        "code_commit": "0499862f3433eb5a0bd00954eea3c04ac402d916",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46294242191",
+        "recorded_lease_to_verified_seconds": 676,
+        "note": "Nineteenth bounded capability: immutable saved-inbox-derived source-world snapshot save/read/currentness/history, sealed request/result/actor/source pins, exact replay after correction/withdrawal/removal, atomic event/outbox/CAS/locks/rollback and actual SQL/RLS/owner/auth HTTP/SSR. Four valid snapshots, three synthetic receipt/inbox batches. No public source fetch/import, rights/geometry/clinical/full parent acceptance. Counts once including UI/tests; latest mandatory review15,next20."
       }
     ]
   }
