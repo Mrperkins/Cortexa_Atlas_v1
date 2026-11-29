@@ -9,13 +9,13 @@ type Reader={execute(query:SQL):Promise<{rows:unknown[]}>};
 export const NORMALIZATION_RECEIPT_EVENT="atlas.source.normalization_receipt.recorded.v1";
 export function normalizationReceiptAggregate(sourceId:string){return "SYN-NORMALIZATION-"+manifestFingerprint(normalizationReceiptQuerySchema.parse({sourceId}).sourceId).slice(0,32);}
 function stream(sourceId:string){return "source_normalization:"+normalizationReceiptAggregate(sourceId);}
-function payload(candidate:unknown,sourceId:string){
+export function validateNormalizationReceiptPayload(candidate:unknown,sourceId:string){
  const p=normalizationReceiptPayloadSchema.parse(candidate),r=p.request,v=p.preview;
  if(r.sourceId!==sourceId||p.requestHash!==manifestFingerprint({actorId:p.actorId,request:r})||p.resultHash!==manifestFingerprint(v)||v.sourceId!==sourceId||v.scenario!==r.scenario||v.declarationPin.eventId!==r.eventId||v.declarationPin.sequence!==r.sequence||v.declarationPin.manifestHash!==r.manifestHash||v.counts.received!==v.rows.length||v.counts.normalized!==v.rows.filter(x=>x.normalized!==null).length||v.counts.rejected!==v.rows.filter(x=>x.normalized===null).length||v.rows.some((x,i)=>x.index!==i||(x.normalized===null?x.state!=="rejected"||!x.reasons.length:x.state!=="normalized_unreviewed"||x.reasons.length>0||x.normalized.ingestedAt!==v.evaluatedAt||x.normalized.declarationEventId!==r.eventId||x.normalized.declarationHash!==r.manifestHash)))throw Error("normalization_receipt_history_not_ready");
  return p;
 }
 function meta(row:any,sourceId:string,context:AtlasRequestContext,now:number){
- let p;try{p=payload(row.payload,sourceId);}catch{throw Error("normalization_receipt_history_not_ready");}
+ let p;try{p=validateNormalizationReceiptPayload(row.payload,sourceId);}catch{throw Error("normalization_receipt_history_not_ready");}
  const time=row.recordedAt instanceof Date?row.recordedAt.getTime():typeof row.recordedAt==="string"?Date.parse(row.recordedAt):NaN;
  if(row.eventType!==NORMALIZATION_RECEIPT_EVENT||row.sourceSystem!=="atlas.synthetic.command"||row.actorType!=="synthetic"||row.actorId!==p.actorId||row.organizationId!==context.principal.organizationId||!Number.isFinite(time)||time>now||Date.parse(p.preview.evaluatedAt)>time||row.sequence!==p.request.expectedReceiptSequence+1)throw Error("normalization_receipt_history_not_ready");
  return normalizationReceiptVersionSchema.parse({eventId:row.eventId,sequence:row.sequence,recordedAt:new Date(time).toISOString(),actorId:p.actorId,requestHash:p.requestHash,resultHash:p.resultHash,preview:p.preview});
@@ -29,7 +29,7 @@ export async function prepareNormalizationReceipt(database:Reader,context:AtlasR
  await database.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended('atlas-domain-event-global-position-v1',0))`);
  const prior=await database.execute(sql`SELECT stream_id AS "streamId",event_type AS "eventType",payload,actor_id AS "actorId",actor_type AS "actorType",source_system AS "sourceSystem",organization_id AS "organizationId" FROM domain_events WHERE tenant_id=${context.principal.tenantId} AND data_environment=${context.dataEnvironment} AND idempotency_key=${request.idempotencyKey} LIMIT 1`);
  let p;
- if(prior.rows.length){const row=prior.rows[0] as any;if(prior.rows.length!==1||row.streamId!==stream(request.sourceId)||row.eventType!==NORMALIZATION_RECEIPT_EVENT||row.sourceSystem!=="atlas.synthetic.command"||row.actorType!=="synthetic"||row.actorId!==context.principal.actorId||row.organizationId!==context.principal.organizationId)throw Error("event_idempotency_conflict");p=payload(row.payload,request.sourceId);if(p.requestHash!==requestHash)throw Error("event_idempotency_conflict");}
+ if(prior.rows.length){const row=prior.rows[0] as any;if(prior.rows.length!==1||row.streamId!==stream(request.sourceId)||row.eventType!==NORMALIZATION_RECEIPT_EVENT||row.sourceSystem!=="atlas.synthetic.command"||row.actorType!=="synthetic"||row.actorId!==context.principal.actorId||row.organizationId!==context.principal.organizationId)throw Error("event_idempotency_conflict");p=validateNormalizationReceiptPayload(row.payload,request.sourceId);if(p.requestHash!==requestHash)throw Error("event_idempotency_conflict");}
  else{
   // Same lock order as declaration writes: registry before declaration head.
   // Holding both through atomic append prevents registry/declaration TOCTOU.

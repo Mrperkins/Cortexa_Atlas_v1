@@ -13,7 +13,7 @@ import {context,environment,functions,bind} from './fixtures/world-drafts.mjs';
 import {registryFixture,declaration} from './fixtures/source-manifests.mjs';
 import {normalizationManifest} from './fixtures/source-normalization.mjs';
 import {createAuthHarness,configuredFixtureEnvironment} from './fixtures/realtime-auth.mjs';
-import {prepareSourceManifest} from '../server/command/source-manifests.ts';
+import {prepareSourceManifest,manifestFingerprint} from '../server/command/source-manifests.ts';
 import {assertWorldDraftAccess} from '../server/command/world-drafts.ts';
 import {advanceSourceWorker,readSourceWorker,SOURCE_WORKER_EVENT} from '../server/command/source-worker.ts';
 import {readNormalizationReceipts} from '../server/command/source-normalization-receipts.ts';
@@ -47,6 +47,7 @@ try{
  const orphan=projectSourceInbox([lineage.at(-1)]);assert.equal(orphan.records[0].reason,'revision_parent_unavailable_or_time_mismatch');
  await runFixture('retraction');incoming=await inbox();assert.equal(incoming.records.at(-1).status,'retracted');assert.equal(incoming.currentFixtureFit,false);assert.doesNotMatch(inboxHtml(incoming),/Fixture value/);
  await runFixture('version_conflict');assert.equal((await inbox()).counts.conflicts,1);assert.equal((await inbox()).currentFixtureFit,false);
+ const savedReceipt=rows.find(r=>r.eventId===incoming.records[0].receiptEventId),originalRequest=copy(savedReceipt.payload.request),originalRequestHash=savedReceipt.payload.requestHash;savedReceipt.payload.request.sourceId='SYN-OTHER';savedReceipt.payload.requestHash=manifestFingerprint({actorId:savedReceipt.payload.actorId,request:savedReceipt.payload.request});await assert.rejects(inbox(),/history_not_ready/,'self-consistent request hash cannot override source/preview binding');savedReceipt.payload.request=originalRequest;savedReceipt.payload.requestHash=originalRequestHash;
  const lastInbox=rows.filter(r=>r.eventType===SOURCE_INBOX_EVENT).at(-1),savedHash=lastInbox.payload.entriesHash;lastInbox.payload.entriesHash='0'.repeat(64);await assert.rejects(inbox(),/history_not_ready/);lastInbox.payload.entriesHash=savedHash;
  await action('enqueue',{target:{...target,transport:'fail_once'}});await action('claim',{leaseSeconds:30});current=(await read()).current;await action('run',{leaseToken:current.state.lease.token});assert.equal((await read()).current.state.status,'retry_wait');await assert.rejects(action('claim',{leaseSeconds:30}),/not_due/);clockTime+=1100;await action('claim',{leaseSeconds:30});current=(await read()).current;await action('run',{leaseToken:current.state.lease.token});assert.equal((await read()).current.state.attempt,2);assert.equal((await read()).current.state.status,'completed');
  await action('enqueue',{target:{...target,transport:'fail_always'}});for(let i=0;i<3;i++){await action('claim',{leaseSeconds:30});current=(await read()).current;await action('run',{leaseToken:current.state.lease.token});clockTime+=4100;}assert.equal((await read()).current.state.status,'dead_letter');await assert.rejects(action('claim',{leaseSeconds:30}),/not_due/);
