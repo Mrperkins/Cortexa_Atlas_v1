@@ -20,7 +20,41 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261129-noon",
+    "role": "single_application_writer",
+    "started_at": "2026-11-29T18:06:33.000Z",
+    "expires_at": "2026-11-29T19:36:33.000Z",
+    "base_sha": "f84352a87df37a54dafd563e5210821200b98fe0",
+    "objective": {
+      "objective_ids": [
+        "BASE-01.source_world_persistence_policy_baseline"
+      ],
+      "prerequisite_evidence": [
+        "Fresh f84352a with exact CI46271702933 allfivejobs/every step success; null lease and sole draftPR7.",
+        "Morning saved-inbox-derived world view/complete receipt-row validator verified; newest independent auditab22ecda read and morning repair evidence retained. Original86parent dependencies/acceptance unchanged."
+      ],
+      "expected_behavior": "Persist server-derived immutable source-world snapshots with exact source/inbox/receipt/declaration/record pins, actor/request/result sealing, CAS/idempotent replay and atomic outbox. Preserve snapshot history after source corrections/withdrawal/removal; independently recompute currentness and exclude invalid saved values from current UI/API display. No arbitrary measurements or clinical/source approval.",
+      "changed_surfaces": [
+        "shared/source-world-snapshots.ts",
+        "server/command/source-world-snapshots.ts",
+        "workflow and guarded administration routes",
+        "source-world snapshot UI",
+        "behavioral/auth HTTP/SSR and checked PostgreSQL replay/correction/isolation/rollback/poison fixtures",
+        "backlog/gap/run evidence"
+      ],
+      "required_tests": [
+        "Exact retry survives correction/withdrawal/removal with original result/time; changed key/request/actor and stale CAS deny.",
+        "Actual receipt/inbox/source pins, saved/current separation after duplicate/correction/retraction/stale/withdrawal, and malformed-latest no fallback.",
+        "Atomic event/outbox rollback, registry locks, concurrent same-key replay/CAS and RLS/reused sessions/owner WHERE.",
+        "Guarded API/UI no-stale/loading/error states, unavailable vs empty and history metadata.",
+        "Full typecheck/safety/build/package/preservation and required exact-head SQL CI."
+      ],
+      "rollback": "Reuse existing checked append-only event/outbox DDL; no destructive migration/backfill. Disable new save route/UI/canonical writes and retain immutable snapshots plus prior source/clinical views.",
+      "definition_of_done": "New snapshot persistence/read/currentness behavior and failure paths pass actual API/UI/SQL/exact-head CI; all86tuples/12packages and source/runtime/clinical gates retained, record actual fixture counts/source0, safe CAS evidence checkpoint and lease release. Count19once only after verification, next mandatory review20.",
+      "next_ready": "Connect immutable source-world snapshot references into shared world evidence/Place-case prerequisites; keep exact entailment/geometry/patient rights unresolved and real-adapter/owner gates distinct."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
