@@ -20,7 +20,39 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261129-afternoon",
+    "role": "single_application_writer",
+    "started_at": "2026-11-29T21:59:56Z",
+    "expires_at": "2026-11-29T23:29:56.000Z",
+    "base_sha": "2846d5bfb682f9a64d6ce3903c4e21c4d8eabf43",
+    "objective": {
+      "objective_ids": [
+        "BASE-01.source_world_reference_integration_baseline"
+      ],
+      "prerequisite_evidence": [
+        "2846d5b exact CI46294489388 all5jobs/every step success; lease null; sole draftPR7.",
+        "Current master/runbook/directive/ontology/implementation/gap/capability/full-scope/backlog and latest auditab22ecda read. Prior inbox sequence repair and immutable source-world snapshot tests retained. 378local blobs match fresh remote Git SHA."
+      ],
+      "expected_behavior": "Pinned source-world snapshot/record reference inspection with exact event/sequence/result hash, immutable source/inbox/receipt/declaration bindings and separately recomputed currentness. Inspect minimal synthetic region/deidentified-case metadata under policy without patient payload. Stale pins conflict; correction/withdrawal/removal excludes current links; identifiers/temporal matches never imply exposure, entitlement or clinical truth.",
+      "changed_surfaces": [
+        "new shared/server source-world-reference contracts and read-only route",
+        "snapshot administration reference/case metadata UI",
+        "actual source fixture workflow/HTTP/SSR and checked PostgreSQL isolation/currentness/poison tests",
+        "backlog/original gap/run and mandatory20-capability reassessment if verified"
+      ],
+      "required_tests": [
+        "snapshot event/sequence/hash/record mismatch; no source writes/model calls/patient payloads",
+        "current vs corrected/retracted/withdrawn/stale/removed evidence; unavailable vs zero",
+        "case_context purpose and scoped case:read before case SQL; patient-linked/cross-tenant/env/org/source metadata denied; temporal available-at diagnostics",
+        "actual route auth/no-store/schema/API and failed/loading UI clearing",
+        "PostgreSQL forced RLS/reused sessions/owner WHERE/repeatable-read source/case corrections; full typecheck/build/safety/preservation exact-head CI"
+      ],
+      "rollback": "Read-only integration; no DDL/backfill. Remove new route/UI/modules and retain immutable snapshot/inbox history, currentness validation and original clinical workflows.",
+      "definition_of_done": "One bounded new source-world reference capability passes targeted HTTP/UI/SQL and all exact-head checks; all86original tuples/12packages unchanged; actual fixture/source counts and blockers recorded, 20-capability reassessment without invented calendar, CAS checkpoint/lease release.",
+      "next_ready": "Implement versioned Place/briefing evidence composition over pinned source-world records with correction invalidation; retain unreviewed-rights/geometry/claim-entailment/case authorization denial and all original dependencies."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
