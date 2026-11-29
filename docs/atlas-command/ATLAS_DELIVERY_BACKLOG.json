@@ -503,7 +503,8 @@
             "server/command/wave2-routes.ts",
             "shared/source-world.ts",
             "server/command/source-world.ts",
-            "client/src/components/command/source-world.tsx"
+            "client/src/components/command/source-world.tsx",
+            "shared/source-inbox.ts"
           ],
           "rollback": "No new physical DDL/backfill: existing checked immutable events/outbox retained. Remove new read API/UI, retain strengthened integrity validation and histories; no clinical admission/production activation.",
           "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."

@@ -110,3 +110,5 @@ Writer owns immutable source-world persistence/shared reference/Place/case integ
 Next: BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs.
 
 Code/exact-head CI and safe final lease-release checkpoint pending.
+
+Pre-acceptance provenance refinement: the computed inbox read model now exposes the original batch actor from already-stored payloads, without event/hash/backfill mutation. Derived world createdAt/createdBy use original ingestion time and actor, not current viewer/read time. A different administrator's read must preserve the original metadata; local actual source-world/API/SSR test passes and actual SQL equivalent added. Same capability only; initial8d329142f8ea66845deb80e5dc81812c4a291656 / CI46271287866 is old-head evidence for the refined candidate.
