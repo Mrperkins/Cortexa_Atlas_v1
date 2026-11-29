@@ -20,72 +20,37 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261129-morning",
-    "role": "single_application_writer",
-    "started_at": "2026-11-29T13:59:53.000Z",
-    "expires_at": "2026-11-29T15:29:53.000Z",
-    "base_sha": "3d46fc07d585c9317c696f792d4257f08194d894",
-    "objective": {
-      "objective_ids": [
-        "BASE-01.source_raw_inbox_policy_baseline.AUDIT-20261128-INBOX-SEQUENCE-01",
-        "BASE-01.source_world_correction_policy_baseline"
-      ],
-      "prerequisites": [
-        "Fresh3d46fc0, CI46215510722 allfivejobs/every step success, sole draftPR7, null writer lease.",
-        "Newest independent auditab22ecda read; checked canonical receipt/inbox/worker/world contracts provide bounded technical prerequisites; original86parent acceptance/dependencies unchanged."
-      ],
-      "expected_behavior": "Complete receipt-row validation is shared by receipt and inbox reads; malformed sequence/history cannot retain current fit. Build a read-only world observation view from actual saved fixture inbox metadata with exact record/receipt/declaration/inbox pins and explicit time/geography/use filters; correction/retraction/quarantine/staleness/withdrawal removes current dependent values. Remain synthetic/nonclinical, rights unreviewed.",
-      "changed_surfaces": [
-        "receipt/inbox validators",
-        "source-to-world shared/server/read API/UI",
-        "behavioral/auth HTTP/SSR and ingestion fixtures",
-        "actual checked PostgreSQL poison/isolation/correction tests",
-        "backlog/gap/run evidence"
-      ],
-      "required_tests": [
-        "Reproduce audit before repair and deny after; actual SQL poison expected sequence vs row sequence.",
-        "Saved source→world zero/corrected value, receipt/declaration/record pins and frozen inbox-sequence CAS.",
-        "Retraction/conflict/withdrawal/stale/time/geography/use exclusion; no current fallback.",
-        "Registered guarded API and hidden-stale/denied UI; actual checked SQL/RLS/reuse/owner isolation.",
-        "Typecheck/safety/build/package/preservation and required exact-head CI."
-      ],
-      "rollback": "No new physical DDL/backfill: existing checked immutable events/outbox retained. Remove new read API/UI, retain strengthened integrity validation and histories; no clinical admission/production activation.",
-      "definition_of_done": "Repair audit with meaningful negative behavior/SQL; new bounded source-to-world behavior passes API/UI/SQL/exact-head tests, original86tuples/12packages unchanged, actual ingestion0 and missing runtime/rights gates recorded, safe CAS checkpoint/lease release. Repair earns no separate capability credit; new verified view may count18 once.",
-      "next_ready": "Continue approved source/world/Place-to-case integration under original dependencies; no repeated fixture/repair credits or scope reduction."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261128-evening",
-    "report": "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
+    "run_id": "atlas-engineering-20261129-morning",
+    "report": "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "611060778cec81aaf211985c7795a5addefab6c3",
-    "lease_commit": "e656c633ca2978ea53a90f5c60662d82e9c6b8da",
-    "initial_code_commit": "63bb3a6628d2bbc1edf8cbfb1be6dab56fac9db7",
-    "refinement_commit": "d621b6fc4e19f9b41e20fce26222930c0ad88b1d",
-    "code_commit": "0d402449ea14fe31a8dd91b24e11931f1c0dacb0",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46215270779",
-    "ci_result": "Exact0d402449 all5jobs/every step success; matching PR merge/head trees. Actual checked PostgreSQL8synthetic receipts/inbox batches, duplicate/correction/retraction/ancestor quarantine, atomic receipt/inbox/checkpoint rollback, expiry/reclaim/restart/retry/deadletter, RLS/reused sessions/owner WHERE and poisoned receipt binding pass. Actual auth HTTP/SSR,13normalization scenarios, typecheck/normal CI build/package/preservation pass. Initial local test selection and omitted historical-file bootstrap failures corrected; normal local launcher IPC EPERM, loader build passes. Old-head passes not credited to final evidence head.",
+    "starting_head": "3d46fc07d585c9317c696f792d4257f08194d894",
+    "lease_commit": "97cae063340b39d248b56fd7d4bbd3c7c166998b",
+    "initial_code_commit": "8d329142f8ea66845deb80e5dc81812c4a291656",
+    "code_commit": "fd3c4b780770dbfee171c7fb6a475e7fca8756ce",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46271399128",
+    "ci_result": "Exactfd3c4b7 allfivejobs/every step success; matching merge/head tree. Actual checked SQL complete receipt/inbox metadata poison denied and rolled back, source-derived world original actor/time/zero/pins/correction/retraction/stale/time/geography/use/withdrawal/RLS exclusion and prior concurrency/lease/retry/checkpoint/owner/poison tests pass. Eight synthetic receipt/inbox batches; public imports0. Actual auth HTTP/SSR/typecheck/normal CI build/package/preservation pass. Local normal launcher IPC EPERM; loader build passes. Final evidence head requires own exact-head CI.",
     "changed_ids": [
-      "BASE-01.source_raw_inbox_policy_baseline",
+      "BASE-01.source_world_correction_policy_baseline",
+      "AUDIT-20261128-INBOX-SEQUENCE-01",
       "WORLD-01",
       "WORLD-02",
       "WORLD-03",
+      "WORLD-04",
       "INGEST-01",
       "INGEST-02",
       "INGEST-03",
-      "INGEST-06",
+      "PLACE-02",
+      "RARE-05",
       "AUTH-003",
       "AUTH-005",
-      "AUTH-006",
-      "PRES-005",
-      "PRES-006",
-      "PRES-013"
+      "AUTH-006"
     ],
     "synthetic_receipts": 8,
     "synthetic_inbox_batches": 8,
@@ -94,7 +59,7 @@
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.source_world_correction_policy_baseline: bind saved world fixture evidence to exact durable inbox record/version/receipt/declaration pins and propagate supersession, quarantine, retraction, stale/withdrawn source and time/geographic/use mismatch into unavailable dependent views. Preserve original WORLD/INGEST/Place/rare acceptance; no ID-only clinical admission or repeat worker/inbox credits. Continue rights-reviewed real-adapter readiness and integrated Place-to-case work, with external rights/runtime gates recorded separately."
+    "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -484,13 +449,16 @@
           "verified_at": "2026-11-29T02:22:38.000Z",
           "audit_followup": {
             "id": "AUDIT-20261128-INBOX-SEQUENCE-01",
-            "status": "implemented_pending_exact_head_CI",
+            "status": "verified_pending_independent_review",
             "report": "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
-            "note": "Shared complete receipt-row validation replaces payload-only inbox trust; audit reproduced before and denied after, actual SQL poison regression pending."
+            "code_commit": "fd3c4b780770dbfee171c7fb6a475e7fca8756ce",
+            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46271399128",
+            "verified_at": "2026-11-29T14:14:03.000Z",
+            "note": "Audit reproduced before repair; shared complete receipt-row metadata validation denies malformed sequence in receipt and inbox readers. Actual checked SQL poison/rollback and API/domain regressions pass; no separate capability credit."
           }
         },
         "source_world_correction_policy_baseline": {
-          "status": "implemented_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Technical prerequisite only: read-only world environmental observation view from actual saved fixture inbox metadata and exact pins; not full world persistence/projections, source rights/geometry/Place-to-case/clinical acceptance.",
           "report": "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
           "paths": [
@@ -507,7 +475,11 @@
             "shared/source-inbox.ts"
           ],
           "rollback": "No new physical DDL/backfill: existing checked immutable events/outbox retained. Remove new read API/UI, retain strengthened integrity validation and histories; no clinical admission/production activation.",
-          "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+          "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs.",
+          "code_commit": "fd3c4b780770dbfee171c7fb6a475e7fca8756ce",
+          "initial_code_commit": "8d329142f8ea66845deb80e5dc81812c4a291656",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46271399128",
+          "verified_at": "2026-11-29T14:14:03.000Z"
         }
       }
     },
@@ -2909,6 +2881,15 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46215270779",
         "recorded_lease_to_verified_seconds": 825,
         "note": "Seventeenth bounded capability: metadata-only exact-receipt-bound source versions, duplicate/conflict/ancestor quarantine, correction/retraction, retention dispatch refusal, atomic receipt/inbox/worker checkpoint, guarded API/UI and actual checked SQL/auth HTTP/SSR. Eight synthetic receipt/inbox batches; no live publisher/raw retention/source-independence/clinical/full parent acceptance. Count once including validation refinements/tests/UI; last mandatory review15, next20."
+      },
+      {
+        "id": "BASE-01.source_world_correction_policy_baseline",
+        "verified_at": "2026-11-29T14:14:03.000Z",
+        "code_commit": "fd3c4b780770dbfee171c7fb6a475e7fca8756ce",
+        "initial_code_commit": "8d329142f8ea66845deb80e5dc81812c4a291656",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46271399128",
+        "recorded_lease_to_verified_seconds": 850,
+        "note": "Eighteenth bounded capability: current saved-inbox-derived environmental WorldRecord view, exact record/parser/publisher/raw/receipt/declaration/inbox pins, original actor/ingestion time, zero/corrected value and supersession/retraction/quarantine/stale/time/geography/use/withdrawal exclusion; guarded API/UI and actual checked SQL/auth HTTP/SSR. Includes AUDIT-20261128-INBOX-SEQUENCE-01 repair with no separate credit. Eight disposable synthetic receipt/inbox batches; no live source/world persistence/geometry/clinical/full parent acceptance. Last mandatory review15, next20."
       }
     ]
   }
