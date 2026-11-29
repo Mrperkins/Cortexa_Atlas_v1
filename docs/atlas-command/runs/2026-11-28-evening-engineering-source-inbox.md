@@ -104,3 +104,5 @@ Writer owns remaining source health/correction-world bindings, spatial/source mi
 Next: BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits.
 
 Code/exact-head CI and final lease release pending.
+
+Pre-acceptance review at initial code head 63bb3a6628d2bbc1edf8cbfb1be6dab56fac9db7 found an incompatible correction could quarantine its new version while leaving the prior version marked current. Tightened reducer to quarantine both and make unresolved version conflict explicit. Actual mismatched-event-time fixture now verifies no old current value survives; targeted worker/API/SSR rerun exit0. This is part of the same capability, not another credit. Initial CI46215023788 remains old-head evidence only for the refined candidate.

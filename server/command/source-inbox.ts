@@ -21,7 +21,7 @@ export function projectSourceInbox(batches:{eventId:string;payload:SourceInboxPa
   const prior=records.find(r=>r.externalId===n.externalId&&r.status==="current_unreviewed"),latest=records.filter(r=>r.externalId===n.externalId).at(-1);
   const r:SourceInboxRecord={externalId:n.externalId,recordVersion:version,rawSnapshotHash:row.rawSnapshotHash,receiptEventId:batch.payload.receipt.eventId,receiptSequence:batch.payload.receipt.sequence,inboxEventId:batch.eventId,declarationEventId:batch.payload.declaration.eventId,normalized:n,status:"current_unreviewed",reason:null};
   if(n.supersedesVersion){
-   if(!prior||prior.recordVersion!==n.supersedesVersion||prior.normalized.eventAt!==n.eventAt||Date.parse(n.publishedAt)<Date.parse(prior.normalized.publishedAt)){r.status="quarantined";r.reason="revision_parent_unavailable_or_time_mismatch";counts.conflicts++;}
+   if(!prior||prior.recordVersion!==n.supersedesVersion||prior.normalized.eventAt!==n.eventAt||Date.parse(n.publishedAt)<Date.parse(prior.normalized.publishedAt)){r.status="quarantined";r.reason="revision_parent_unavailable_or_time_mismatch";if(prior){prior.status="quarantined";prior.reason="unresolved_revision_conflict";}counts.conflicts++;}
    else{prior.status="superseded";if(n.recordOperation==="retract"){r.status="retracted";r.reason="publisher_fixture_retraction";}}
   }else if(latest||n.recordOperation==="retract"){r.status="quarantined";r.reason="revision_parent_required";counts.conflicts++;}
   records.push(r);
@@ -45,6 +45,7 @@ export async function readSourceInbox(tx:Reader,context:AtlasRequestContext,cand
   if(r.declarationEventId!==d.current?.eventId||r.normalized.declarationHash!==d.current?.manifestHash)reasons.push("declaration_superseded_or_unavailable");
   const stale=d.current?.manifest?.cadence.staleAfterSeconds;if(stale==null||now-Date.parse(r.normalized.publishedAt)>stale*1000)reasons.push("record_stale_or_policy_unknown");
  }
+ if(projected.records.some(r=>r.status==="quarantined"))reasons.push("unresolved_version_conflict");
  if(!projected.records.some(r=>r.status==="current_unreviewed"))reasons.push("no_current_record");
  const currentFixtureFit=!reasons.length;reasons.push("fixture_metadata_only_rights_unreviewed");assertWorldDraftAccess(context);
  return sourceInboxOverviewSchema.parse({sourceMode:"versioned_fixture_inbox",sourceId,retention:"metadata_only",rawContentRetained:false,lastSequence:batches.length,...projected,currentFixtureFit,reasons:[...new Set(reasons)],sourceAdmissionAllowed:false,liveFetchAllowed:false,clinicalUseAllowed:false,publicRecordsImported:0});
