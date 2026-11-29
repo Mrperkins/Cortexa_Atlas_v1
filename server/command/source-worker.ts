@@ -1,3 +1,4 @@
+import {prepareSourceInbox} from "./source-inbox.ts";
 import {sql,type SQL} from "drizzle-orm";
 import type {AtlasRequestContext} from "../../shared/security.ts";
 import type {SyntheticCommandInput} from "./commands.ts";
@@ -33,7 +34,7 @@ export async function advanceSourceWorker(tx:Reader,context:AtlasRequestContext,
  let state:SourceWorkerState,runLeaseExpiry:number|null=null;
  if(request.operation==="enqueue"){
   if(current&&["queued","leased","retry_wait"].includes(current.state.status))throw Error("source_worker_active_conflict");
-  const{transport,...pin}=request.target;normalizeSourceFixtures(context,pin,await readSourceManifest(tx,context,request.sourceId,now),now);
+  const{transport,...pin}=request.target,declaration=await readSourceManifest(tx,context,request.sourceId,now);normalizeSourceFixtures(context,pin,declaration,now);if(declaration.current?.manifest?.rawRetention!=="metadata_only")throw Error("source_inbox_retention_not_ready");
   state=sourceWorkerStateSchema.parse({sourceId:request.sourceId,target:request.target,status:"queued",attempt:0,updatedAt:new Date(now).toISOString(),lease:null,nextAttemptAt:null,reason:"queued",checkpoint:current?.state.checkpoint??null});
  }else{
   if(!current)throw Error("source_worker_not_found");state=sourceWorkerStateSchema.parse(current.state);
@@ -51,7 +52,8 @@ export async function advanceSourceWorker(tx:Reader,context:AtlasRequestContext,
      const saved=await readNormalizationReceipts(tx,context,{sourceId:request.sourceId},now),{transport,...pin}=state.target;
      const receipt=await prepareNormalizationReceipt(tx,context,{...pin,expectedReceiptSequence:saved.current?.sequence??0,idempotencyKey:"source-normalization-job-"+lease.token},now);
      const appended=await append(receipt),preview=(receipt.payload as any).preview;
-     state.checkpoint={receiptEventId:appended.eventId,receiptSequence:appended.streamSequence,...preview.counts};
+     const inbox=await append(await prepareSourceInbox(tx,context,appended,receipt.payload,now));
+     state.checkpoint={inboxEventId:inbox.eventId,inboxSequence:inbox.streamSequence,receiptEventId:appended.eventId,receiptSequence:appended.streamSequence,...preview.counts};
      state.status=preview.counts.rejected?"completed_with_rejections":"completed";state.nextAttemptAt=null;state.reason="receipt_checkpointed";
     }catch(error){const reason=error instanceof Error?error.message:"";if(!/^(source_normalization_declaration_|source_manifest_history_not_ready|normalization_receipt_history_not_ready)/.test(reason))throw error;state.status="dead_letter";state.nextAttemptAt=null;state.reason="declaration_or_receipt_unavailable";}
    }

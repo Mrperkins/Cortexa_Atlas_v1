@@ -79,7 +79,10 @@
     "client/src/components/command/source-normalization-receipts.tsx",
     "shared/source-worker.ts",
     "server/command/source-worker.ts",
-    "client/src/components/command/source-worker.tsx"
+    "client/src/components/command/source-worker.tsx",
+    "shared/source-inbox.ts",
+    "server/command/source-inbox.ts",
+    "client/src/components/command/source-inbox.tsx"
   ],
   "capabilities": [
     {
@@ -666,6 +669,17 @@
         "recordSourceWorker",
         "SourceWorkerView",
         "source_worker_lease_conflict"
+      ]
+    },
+    {
+      "id": "versioned-source-fixture-inbox",
+      "description": "Metadata-only receipt-bound external versions, dedup/conflict quarantine and immutable correction/retraction lineage; no raw/public/clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-inbox",
+        "synthetic_source_inbox_v1",
+        "SourceInboxView",
+        "revision_ancestor_conflict",
+        "source_inbox_retention_not_ready"
       ]
     }
   ]

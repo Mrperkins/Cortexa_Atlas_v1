@@ -54,6 +54,7 @@ export async function readNormalizationReceipts(database:Reader,context:AtlasReq
   const pin=current.preview.declarationPin,d=declaration.current;
   if(!d||d.eventId!==pin.eventId||d.sequence!==pin.sequence||d.manifestHash!==pin.manifestHash)reasons.push("declaration_superseded_or_unavailable");
   if(!current.preview.counts.normalized)reasons.push("receipt_has_no_normalized_fixture");
+  if(current.preview.rows.some(r=>r.normalized?.recordOperation==="retract"))reasons.push("receipt_has_retraction");
   const stale=d?.manifest?.cadence.staleAfterSeconds;
   if(stale==null||current.preview.rows.some(r=>r.normalized&&now-Date.parse(r.normalized.publishedAt)>stale*1000))reasons.push("saved_fixture_stale_or_policy_unknown");
  }

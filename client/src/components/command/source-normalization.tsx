@@ -9,7 +9,7 @@ export function SourceNormalizationView({data,failed,busy}:{data?:SourceNormaliz
  <p>Received {visible.counts.received}; normalized {visible.counts.normalized}; rejected {visible.counts.rejected}. Public imports: 0.</p>
  <p>Declaration {visible.declarationPin.eventId} version {visible.declarationPin.sequence}; parser {visible.declarationPin.parserVersion??"unknown"}; hash {visible.declarationPin.manifestHash}.</p>
  <ul>{visible.rows.map(r=><li key={r.index}>Fixture {r.index+1}: {r.state.replaceAll("_"," ")}; raw hash {r.rawSnapshotHash}. {r.reasons.join(", ")}
- {r.normalized&&<p>{r.normalized.externalId}: {r.normalized.value} {r.normalized.unit}; {r.normalized.evidenceKind}; {r.normalized.regionId} / {r.normalized.precision}. Event {r.normalized.eventAt}; published {r.normalized.publishedAt}; ingested {r.normalized.ingestedAt}. Uses: {r.normalized.requestedUses.join(", ")}.</p>}</li>)}</ul>
+ {r.normalized&&<p>{r.normalized.externalId}: {r.normalized.recordOperation==="retract"?"retracted fixture (no current value)":`${r.normalized.value} ${r.normalized.unit}`}; {r.normalized.evidenceKind}; {r.normalized.regionId} / {r.normalized.precision}. Event {r.normalized.eventAt}; published {r.normalized.publishedAt}; ingested {r.normalized.ingestedAt}. Uses: {r.normalized.requestedUses.join(", ")}.</p>}</li>)}</ul>
  {visible.limitations.map(t=><p key={t}>{t}</p>)}</>}
  </section>;
 }

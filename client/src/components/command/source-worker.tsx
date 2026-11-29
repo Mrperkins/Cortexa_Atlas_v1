@@ -1,5 +1,5 @@
 import React,{useState} from "react";
-import {useQuery} from "@tanstack/react-query";
+import {useQuery,useQueryClient} from "@tanstack/react-query";
 import {apiRequest} from "../../lib/queryClient";
 import {sourceWorkerOverviewSchema,type SourceWorkerOverview,type SourceWorkerInput} from "../../../../shared/source-worker.ts";
 import {normalizationScenarios,type SourceNormalizationInput} from "../../../../shared/source-normalization.ts";
@@ -15,9 +15,10 @@ export function SourceWorkerView({data,failed,busy}:{data?:SourceWorkerOverview;
  </section>;
 }
 export function SourceWorkerPanel({sourceId,pin}:{sourceId:string;pin?:Omit<SourceNormalizationInput,"scenario">}){
+ const queryClient=useQueryClient();
  const endpoint="/api/v1/command/source-worker",[instance]=useState(()=>crypto.randomUUID()),[scenario,setScenario]=useState<SourceNormalizationInput["scenario"]>("valid"),[transport,setTransport]=useState<"fixture"|"fail_once"|"fail_always">("fixture"),[pending,setPending]=useState<SourceWorkerInput|null>(null),[writing,setWriting]=useState(false),[failed,setFailed]=useState(false);
  const query=useQuery({queryKey:[endpoint,sourceId,instance],retry:false,gcTime:0,staleTime:0,refetchOnMount:"always",queryFn:async()=>sourceWorkerOverviewSchema.parse(await(await apiRequest("GET",endpoint+"?"+new URLSearchParams({sourceId}))).json())});
- async function send(input:SourceWorkerInput){setPending(input);setWriting(true);setFailed(false);try{await apiRequest("POST",endpoint,input);setPending(null);await query.refetch({throwOnError:true});}catch{setFailed(true);}finally{setWriting(false);}}
+ async function send(input:SourceWorkerInput){setPending(input);setWriting(true);setFailed(false);try{await apiRequest("POST",endpoint,input);setPending(null);await queryClient.invalidateQueries({queryKey:["/api/v1/command/source-inbox"]});await query.refetch({throwOnError:true});}catch{setFailed(true);}finally{setWriting(false);}}
  const busy=writing||query.isFetching,unavailable=failed||query.isError,visible=!busy&&!unavailable?query.data:undefined,state=visible?.current?.state,disabled=busy||unavailable||!!pending||!visible?.writeEnabled;
  const base=()=>({sourceId,expectedSequence:visible?.current?.sequence??0,idempotencyKey:"source-worker-"+crypto.randomUUID()});
  return <section><SourceWorkerView data={query.data} failed={unavailable} busy={busy}/><label>Fixture scenario<select disabled={disabled} value={scenario} onChange={e=>setScenario(e.target.value as typeof scenario)}>{normalizationScenarios.map(s=><option key={s}>{s}</option>)}</select></label><label>Fixture transport<select disabled={disabled} value={transport} onChange={e=>setTransport(e.target.value as typeof transport)}>{["fixture","fail_once","fail_always"].map(s=><option key={s}>{s}</option>)}</select></label>

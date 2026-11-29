@@ -7,13 +7,13 @@ import {assertWorldDraftAccess} from "./world-drafts.ts";
 type Reader={execute(query:SQL):Promise<{rows:unknown[]}>};
 type Database=Reader&{transaction<T>(fn:(tx:Reader)=>Promise<T>,config:{isolationLevel:"repeatable read";accessMode:"read only"}):Promise<T>};
 const stamp=z.string().datetime({offset:true});
-const rawSchema=z.object({id:z.string().regex(/^SYN-AIR-[0-9]+$/),version:z.literal("fixture_v1"),event_time:stamp,published_at:stamp,evidence_kind:z.literal("observed"),region:z.literal("SYN-REGION"),precision:z.literal("county"),value:z.number().finite(),unit:z.literal("ug/m3")}).strict();
+const rawSchema=z.object({id:z.string().regex(/^SYN-AIR-[0-9]+$/),version:z.literal("fixture_v1"),event_time:stamp,published_at:stamp,evidence_kind:z.literal("observed"),region:z.literal("SYN-REGION"),precision:z.literal("county"),value:z.number().finite().nullable(),record_version:z.enum(["1","2","3"]).optional(),record_operation:z.enum(["upsert","retract"]).optional(),supersedes_version:z.enum(["1","2"]).optional(),unit:z.literal("ug/m3")}).strict();
 // This is the sole implemented parser input. No request body, publisher bytes,
 // arbitrary URL or patient content is accepted. Zero remains a measured zero.
 export function normalizationFixtures(scenario:SourceNormalizationInput["scenario"],recordedAt:string):unknown[]{
  const time=Date.parse(recordedAt),iso=(n:number)=>new Date(n).toISOString();
  const r:Record<string,unknown>={id:"SYN-AIR-1",version:"fixture_v1",event_time:iso(time-120000),published_at:iso(time-60000),evidence_kind:"observed",region:"SYN-REGION",precision:"county",value:0,unit:"ug/m3"};
- switch(scenario){case "duplicate":return[r,{...r}];case "schema_drift":r.extra_field="SYN-DRIFT";break;case "publisher_mismatch":r.version="fixture_v2";break;case "coverage_mismatch":r.region="SYN-OTHER";break;case "evidence_mismatch":r.evidence_kind="forecast";break;case "unit_mismatch":r.unit="mg/m3";break;case "missing_time":r.event_time=null;break;case "future_publication":r.published_at=iso(time+86400000);break;case "stale":r.published_at=iso(time-31536000000);r.event_time=iso(time-31536060000);break;}
+ switch(scenario){case "correction":Object.assign(r,{record_version:"2",record_operation:"upsert",supersedes_version:"1",value:1,published_at:iso(time-30000)});break;case "retraction":Object.assign(r,{record_version:"3",record_operation:"retract",supersedes_version:"2",value:null,published_at:iso(time-10000)});break;case "version_conflict":r.value=9;break;case "duplicate":return[r,{...r}];case "schema_drift":r.extra_field="SYN-DRIFT";break;case "publisher_mismatch":r.version="fixture_v2";break;case "coverage_mismatch":r.region="SYN-OTHER";break;case "evidence_mismatch":r.evidence_kind="forecast";break;case "unit_mismatch":r.unit="mg/m3";break;case "missing_time":r.event_time=null;break;case "future_publication":r.published_at=iso(time+86400000);break;case "stale":r.published_at=iso(time-31536000000);r.event_time=iso(time-31536060000);break;}
  return[r];
 }
 export function normalizeSourceFixtures(context:AtlasRequestContext,candidate:unknown,declaration:Awaited<ReturnType<typeof readSourceManifest>>,now=Date.now()){
@@ -37,9 +37,10 @@ export function normalizeSourceFixtures(context:AtlasRequestContext,candidate:un
   if(!parsed.success)reasons.push("record_schema_or_semantics_drift");
   if((counts.get((r as any).id)??0)>1)reasons.push("duplicate_external_record_version");
   if(parsed.success){const v=parsed.data;
+   if((v.record_operation==="retract")!==(v.value===null))reasons.push("record_operation_value_invalid");
    if(Date.parse(v.event_time)>Date.parse(v.published_at)||Date.parse(v.published_at)>now||Date.parse(v.event_time)>now)reasons.push("record_time_order_invalid");
    if(m.cadence.staleAfterSeconds!==null&&now-Date.parse(v.published_at)>m.cadence.staleAfterSeconds*1000)reasons.push("record_stale");
-   if(!reasons.length)normalized={externalId:v.id,publisherVersion:v.version,eventAt:new Date(v.event_time).toISOString(),publishedAt:new Date(v.published_at).toISOString(),ingestedAt,evidenceKind:v.evidence_kind,regionId:v.region,precision:v.precision,value:v.value,unit:v.unit,requestedUses:[...uses],parserVersion:FIXTURE_PARSER,declarationEventId:current.eventId,declarationHash:current.manifestHash};
+   if(!reasons.length)normalized={externalId:v.id,publisherVersion:v.version,...(v.record_version?{recordVersion:v.record_version,recordOperation:v.record_operation,supersedesVersion:v.supersedes_version}:{}),eventAt:new Date(v.event_time).toISOString(),publishedAt:new Date(v.published_at).toISOString(),ingestedAt,evidenceKind:v.evidence_kind,regionId:v.region,precision:v.precision,value:v.value,unit:v.unit,requestedUses:[...uses],parserVersion:FIXTURE_PARSER,declarationEventId:current.eventId,declarationHash:current.manifestHash};
   }
   return{index,rawSnapshotHash:manifestFingerprint(r),state:normalized?"normalized_unreviewed":"rejected",reasons,normalized};
  });

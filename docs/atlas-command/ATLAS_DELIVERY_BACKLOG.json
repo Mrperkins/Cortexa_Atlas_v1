@@ -122,10 +122,11 @@
         "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
         "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
         "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
-        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md"
+        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_raw_inbox_policy_baseline: implement versioned raw/metadata-only source inbox and receipt lineage with external record/version dedup/revision/correction semantics, retention/rights policy and durable worker bindings. Keep arbitrary/live transports denied pending rights-approved adapters and runtime/source gates; progress integrated Place-to-case/rare evidence under unchanged original dependencies. No repeat credits for existing fixture leases/receipts.",
+      "next_action": "BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -441,6 +442,31 @@
             "server/command/source-worker.ts",
             "scripts/verify-source-worker.mjs"
           ]
+        },
+        "source_raw_inbox_policy_baseline": {
+          "status": "implemented_pending_exact_head_CI",
+          "scope": "Receipt-bound metadata-only fixture inbox and correction/retraction lineage under BASE-01 technical prerequisite. No raw publisher storage, live adapter/rights/clinical/source-independence or broad parent acceptance.",
+          "report": "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
+          "paths": [
+            "client/src/components/command/source-manifests.tsx",
+            "client/src/components/command/source-normalization.tsx",
+            "client/src/components/command/source-worker.tsx",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "scripts/verify-source-normalization.mjs",
+            "scripts/verify-source-worker-postgres.mjs",
+            "scripts/verify-source-worker.mjs",
+            "server/command/source-normalization-receipts.ts",
+            "server/command/source-normalization.ts",
+            "server/command/source-worker.ts",
+            "server/command/wave2-routes.ts",
+            "shared/source-normalization.ts",
+            "shared/source-worker.ts",
+            "shared/source-inbox.ts",
+            "server/command/source-inbox.ts",
+            "client/src/components/command/source-inbox.tsx"
+          ],
+          "rollback": "Disable canonical writes or remove inbox route/UI/worker binding; retain immutable events. No destructive physical migration; existing checked append-only event/outbox foundation reused.",
+          "next_action": "BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits."
         }
       }
     },
@@ -972,12 +998,13 @@
         "docs/atlas-command/runs/2026-11-27-afternoon-engineering-world-references.md",
         "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
         "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
-        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md"
+        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
       ],
       "blockers": [
         "Full BASE-01 ledger acceptance remains open; bounded contract preview does not depend on completed runtime/browser/clinical gates and does not waive them. WORLD-02 persistence requires unchanged WORLD-01/TRUST-07 dependencies. No real source rights, linkage entitlement or clinical/geospatial validation established by fixture metadata."
       ],
-      "next_action": "BASE-01.source_raw_inbox_policy_baseline: implement versioned raw/metadata-only source inbox and receipt lineage with external record/version dedup/revision/correction semantics, retention/rights policy and durable worker bindings. Keep arbitrary/live transports denied pending rights-approved adapters and runtime/source gates; progress integrated Place-to-case/rare evidence under unchanged original dependencies. No repeat credits for existing fixture leases/receipts.",
+      "next_action": "BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits.",
       "components": {
         "contract_preflight": {
           "status": "verified_pending_independent_review",
@@ -1005,10 +1032,11 @@
       ],
       "acceptance": "Correct next migration number; restricted-role tenant/environment policies, spatial precision, source uniqueness, upgrade/rollback tests.",
       "evidence": [
-        "docs/atlas-command/runs/2026-11-27-noon-engineering-world-drafts.md"
+        "docs/atlas-command/runs/2026-11-27-noon-engineering-world-drafts.md",
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
       ],
       "blockers": [],
-      "next_action": "Original WORLD-01/TRUST-07 dependencies and full acceptance still open. BASE-01 world_storage_policy_baseline verifies only fixed server-generated synthetic snapshots in existing event/outbox storage. Actual world projection/spatial/source uniqueness migrations and upgrade/rollback acceptance remain required."
+      "next_action": "BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits."
     },
     {
       "id": "WORLD-03",
@@ -1024,9 +1052,11 @@
         "server/command/projector.ts"
       ],
       "acceptance": "Replay and out-of-order source corrections invalidate dependent cards/forecasts; immutable originals remain.",
-      "evidence": [],
+      "evidence": [
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits."
     },
     {
       "id": "WORLD-04",
@@ -1084,12 +1114,13 @@
         "docs/atlas-command/runs/2026-11-27-evening-engineering-source-manifests.md",
         "docs/atlas-command/runs/2026-11-28-morning-engineering-source-normalization.md",
         "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
-        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md"
+        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
       ],
       "blockers": [
         "Legacy manual import now has a mandatory minimum declared-license guard; this is not real public-adapter admission. Verified per-source/per-record rights, endpoint, coverage, versions, checkpointing and permits/use enforcement remain under unchanged WORLD-01/TRUST-08 dependencies."
       ],
-      "next_action": "BASE-01.source_raw_inbox_policy_baseline: implement versioned raw/metadata-only source inbox and receipt lineage with external record/version dedup/revision/correction semantics, retention/rights policy and durable worker bindings. Keep arbitrary/live transports denied pending rights-approved adapters and runtime/source gates; progress integrated Place-to-case/rare evidence under unchanged original dependencies. No repeat credits for existing fixture leases/receipts."
+      "next_action": "BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits."
     },
     {
       "id": "INGEST-02",
@@ -1108,10 +1139,11 @@
       "acceptance": "Duplicate/restart/timeout/partial fetch resumes once; leases expire safely; no in-process timer as sole scheduler.",
       "evidence": [
         "docs/atlas-command/runs/2026-11-28-noon-engineering-normalization-receipts.md",
-        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md"
+        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_raw_inbox_policy_baseline: implement versioned raw/metadata-only source inbox and receipt lineage with external record/version dedup/revision/correction semantics, retention/rights policy and durable worker bindings. Keep arbitrary/live transports denied pending rights-approved adapters and runtime/source gates; progress integrated Place-to-case/rare evidence under unchanged original dependencies. No repeat credits for existing fixture leases/receipts."
+      "next_action": "BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits."
     },
     {
       "id": "INGEST-03",
@@ -1126,9 +1158,11 @@
         "proposed server/ingestion/provenance.ts"
       ],
       "acceptance": "Permitted raw hash/version/parser retained; source corrections and duplicate upstream reports do not create independent events.",
-      "evidence": [],
+      "evidence": [
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
+      ],
       "blockers": [],
-      "next_action": null
+      "next_action": "BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits."
     },
     {
       "id": "INGEST-04",
@@ -1180,10 +1214,11 @@
       ],
       "acceptance": "Target/geography/provider terms verified; case definitions/revisions recorded; WHO/BEACON duplicate upstream events linked, API claims tested.",
       "evidence": [
-        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md"
+        "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
+        "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.source_raw_inbox_policy_baseline: implement versioned raw/metadata-only source inbox and receipt lineage with external record/version dedup/revision/correction semantics, retention/rights policy and durable worker bindings. Keep arbitrary/live transports denied pending rights-approved adapters and runtime/source gates; progress integrated Place-to-case/rare evidence under unchanged original dependencies. No repeat credits for existing fixture leases/receipts."
+      "next_action": "BASE-01.source_ingestion_health_policy_baseline: derive truthful fixture job/inbox health (coverage/rejections/drift/dead-letter/current-version/retention) and source-to-world invalidation bindings from exact durable records, preserving unknown operational freshness; then rights-reviewed real adapters and integrated Place/case evidence under unchanged original dependencies. Do not repeat worker/inbox proofs for new credits."
     },
     {
       "id": "PLACE-01",
