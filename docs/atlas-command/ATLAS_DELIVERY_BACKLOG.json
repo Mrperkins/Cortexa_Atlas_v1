@@ -20,7 +20,41 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261129-evening",
+    "role": "single_application_writer",
+    "started_at": "2026-11-30T01:59:49Z",
+    "expires_at": "2026-11-30T03:29:49.000Z",
+    "base_sha": "22338ce7f8efa1aa41078961beea4cc5cc0fb073",
+    "objective": {
+      "objective_ids": [
+        "BASE-01.place_evidence_composition_baseline"
+      ],
+      "prerequisite_evidence": [
+        "22338ce exact CI46316084211 all5jobs/every step success, no prior lease, sole draftPR7.",
+        "Current master/runbook/backlog/directive/ontology/implementation/gap/capability/full-scope plan, newest auditab22ecda and recorded20-capability reassessment read; all original dependencies retained.",
+        "381local source blobs hash-match current remote tree; noAGENTS; shell auth unavailable, connectorCAS/CI available."
+      ],
+      "expected_behavior": "Persist versioned synthetic Place briefing drafts composed only from exact current source-world snapshot/record pins. Server derives observation cards and source/region/optional deidentified-case lineage for one region/use/window. No supplied measurements/claims. Exact retries retain original capture after correction/withdrawal; current read invalidates dependent cards on source/snapshot/region/case change. No rights, geometry, patient, clinical or production admission.",
+      "changed_surfaces": [
+        "shared/server Place draft composition contracts",
+        "canonical append/outbox workflow, guarded administration GET/POST API",
+        "saved-source snapshot UI compose/read/history",
+        "actual fixture worker/snapshot/composition HTTP/SSR and checked SQL concurrency/locks/rollback/isolation/poison tests",
+        "backlog/original gap/ontology/durable run evidence"
+      ],
+      "required_tests": [
+        "pin mismatch/duplicate/region/use/window/case gate denial; no arbitrary measurement/claim input",
+        "zero vs unknown and exact source pins; retry/CAS/actor conflicts; event/outbox/credential rollback and registry locks",
+        "correction/retraction/stale/source withdrawal/removal/new snapshot/case/region update invalidates current cards while retaining capture/history",
+        "actual auth/permission HTTP/no-store/UI failed/loading clearing",
+        "checked PostgreSQL concurrency/RLS/reused sessions/owner WHERE plus full typecheck/safety/build/package/preservation and exactheadCI"
+      ],
+      "rollback": "Reuse checked immutable event/outbox DDL; no physical migration/backfill. Disable new Place compose/read/UI/canonical writes; retain source/draft events and existing clinical workflows.",
+      "definition_of_done": "One coherent durable Place draft composition capability and failure paths pass actual API/UI/SQL/exact-head checks; record fixture/source counts, blockers, all86tuples/12packages unchanged, pending independent review, safeCAS checkpoint and lease release. Count21once only after verified; last rollingreview20,next25.",
+      "next_ready": "Extend versioned briefing evidence with explicit claim-span/evidence-kind and service-area boundary contracts, then admitted real-source/Place workflow and rare-case capsule integration. Keep full original prerequisites, rights/entailment/geography/patient and release gates."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
