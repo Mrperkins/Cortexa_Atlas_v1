@@ -20,7 +20,42 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261130-morning",
+    "role": "single_application_writer",
+    "started_at": "2026-11-30T14:10:26Z",
+    "expires_at": "2026-11-30T15:40:26.000Z",
+    "base_sha": "4afcaf49811f3dbc6902c2d04e627d9fdc11ea6b",
+    "objective": {
+      "objective_ids": [
+        "AUDIT-20261129-PLACE-HISTORY-01",
+        "BASE-01.place_claim_boundary_contract_baseline"
+      ],
+      "prerequisite_evidence": [
+        "Fresh4afcaf4 exact CI46339284204 all5jobs/every step success; no prior writer lease; sole draftPR7.",
+        "Current master/runbook/directive/ontology/implementation/backlog/gap/capability/fullscope and newest audit1dbe744e read. Audit reproduction confirms parent hides Place history when source rows empty; no app/backlog changes by audit.",
+        "386local blobs match fresh remote Git tree; noAGENTS. Existing source-world/Place draft capture/API/SQL prerequisites retained; mandatory review20 complete,next25."
+      ],
+      "expected_behavior": "Fix parent history/reload visibility after correction/empty current source while keeping saving disabled and stale values hidden. Add exact saved-Place-version evidence inspection deriving typed measurement metadata pointers, publication/ingestion/window diagnostics and bounded current PostGIS region-geometry fingerprint/CRS/validity diagnostics. Clearly distinguish structured fixture match from unavailable publisher spans/entailment and mutable boundary from immutable approved boundary. No source/patient/clinical admission.",
+      "changed_surfaces": [
+        "Place/source-snapshot UI parent and regression tests",
+        "shared/server Place evidence contracts and read-only guarded API",
+        "evidence inspection UI",
+        "actual existing worker/snapshot/Place behavioral/API/SSR and checked PostGIS tests",
+        "backlog/original gap/ontology/run evidence"
+      ],
+      "required_tests": [
+        "Audit before/after parent reproduction with current/empty/corrected/withdrawn/error/loading states; disabled composer and retained history/reload.",
+        "Exact draft event/sequence/hash conflicts before geometry query; invalidated drafts no current evidence; malformed input/payload/SQL outage no stale fallback.",
+        "Structured paths/zero/unknown/evidence-kind/time fit; publisher spans unavailable; valid/empty/invalid/unsupported CRS/oversize/changed mutable geometry cannot authorize clinical or exposure use.",
+        "Actual registered auth HTTP/no-store/UI hidden error/loading; PostgreSQL scoped repeatable read geometry/case/source corrections, patient/tenant/environment/org/owner isolation.",
+        "Full typecheck/safety/build/package/preservation and exact-headCI; no localSQL/browser if infrastructure absent."
+      ],
+      "rollback": "Read-only evidence integration; no DDL/backfill or source writes. Disable new evidence route/panel/modules while retaining Place history-panel repair, immutable source/Place history and stricter validation.",
+      "definition_of_done": "Audit repair and one bounded evidence-inspection capability pass behavioral/API/SSR/checked SQL and exact-headCI. Preserve86original tuples/12packages, all rights/entailment/boundary/patient/release gates; actual fixture/source counts and blockers recorded; CAS checkpoint/lease released. Repair earns no new capability credit; evidence slice22once if verified,next review25.",
+      "next_ready": "Persist immutable service-area boundary/authority versions and bind new Place captures to exact boundary hashes with correction invalidation, then licensed source-content spans/claim validation and integrated Place/case/rare workflows under original prerequisites."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
