@@ -20,75 +20,42 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261129-evening",
-    "role": "single_application_writer",
-    "started_at": "2026-11-30T01:59:49Z",
-    "expires_at": "2026-11-30T03:29:49.000Z",
-    "base_sha": "22338ce7f8efa1aa41078961beea4cc5cc0fb073",
-    "objective": {
-      "objective_ids": [
-        "BASE-01.place_evidence_composition_baseline"
-      ],
-      "prerequisite_evidence": [
-        "22338ce exact CI46316084211 all5jobs/every step success, no prior lease, sole draftPR7.",
-        "Current master/runbook/backlog/directive/ontology/implementation/gap/capability/full-scope plan, newest auditab22ecda and recorded20-capability reassessment read; all original dependencies retained.",
-        "381local source blobs hash-match current remote tree; noAGENTS; shell auth unavailable, connectorCAS/CI available."
-      ],
-      "expected_behavior": "Persist versioned synthetic Place briefing drafts composed only from exact current source-world snapshot/record pins. Server derives observation cards and source/region/optional deidentified-case lineage for one region/use/window. No supplied measurements/claims. Exact retries retain original capture after correction/withdrawal; current read invalidates dependent cards on source/snapshot/region/case change. No rights, geometry, patient, clinical or production admission.",
-      "changed_surfaces": [
-        "shared/server Place draft composition contracts",
-        "canonical append/outbox workflow, guarded administration GET/POST API",
-        "saved-source snapshot UI compose/read/history",
-        "actual fixture worker/snapshot/composition HTTP/SSR and checked SQL concurrency/locks/rollback/isolation/poison tests",
-        "backlog/original gap/ontology/durable run evidence"
-      ],
-      "required_tests": [
-        "pin mismatch/duplicate/region/use/window/case gate denial; no arbitrary measurement/claim input",
-        "zero vs unknown and exact source pins; retry/CAS/actor conflicts; event/outbox/credential rollback and registry locks",
-        "correction/retraction/stale/source withdrawal/removal/new snapshot/case/region update invalidates current cards while retaining capture/history",
-        "actual auth/permission HTTP/no-store/UI failed/loading clearing",
-        "checked PostgreSQL concurrency/RLS/reused sessions/owner WHERE plus full typecheck/safety/build/package/preservation and exactheadCI"
-      ],
-      "rollback": "Reuse checked immutable event/outbox DDL; no physical migration/backfill. Disable new Place compose/read/UI/canonical writes; retain source/draft events and existing clinical workflows.",
-      "definition_of_done": "One coherent durable Place draft composition capability and failure paths pass actual API/UI/SQL/exact-head checks; record fixture/source counts, blockers, all86tuples/12packages unchanged, pending independent review, safeCAS checkpoint and lease release. Count21once only after verified; last rollingreview20,next25.",
-      "next_ready": "Extend versioned briefing evidence with explicit claim-span/evidence-kind and service-area boundary contracts, then admitted real-source/Place workflow and rare-case capsule integration. Keep full original prerequisites, rights/entailment/geography/patient and release gates."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261129-afternoon",
-    "report": "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
+    "run_id": "atlas-engineering-20261129-evening",
+    "report": "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
     "status": "verified_slice_pending_review",
-    "starting_head": "2846d5bfb682f9a64d6ce3903c4e21c4d8eabf43",
-    "lease_commit": "8d8b358df1cf6873cafd9c2d2324b207aa80a977",
-    "code_commit": "1e9ee7878f2ceb705ee6f0ec6cc830aee8415ce9",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46315760458",
-    "ci_result": "Exact code head allfivejobs/every step success, matching PR merge/head tree. Actual checked SQL source/case/region metadata lineage, repeatable-read concurrent case correction, patient/organization/RLS/reused-session/owner exclusion, exact pins/source correction invalidation; snapshot replay/CAS/lock/rollback/poison preserved. Registered auth HTTP/SSR/typecheck/normal CIbuild/package/preservation pass.",
+    "starting_head": "22338ce7f8efa1aa41078961beea4cc5cc0fb073",
+    "lease_commit": "f0eb4deffed201a96a68f6dd35430740743d4759",
+    "code_commit": "943fb860b7180e5872c698d760bedd7acaaeb578",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46338974737",
+    "ci_result": "Exact code all5jobs/every step success; matching PR merge/head tree. Actual checked SQL composed zero/corrected Place cards/case metadata, same-key concurrency/CAS, source/region/case locks, event/outbox/expiry rollback, repeatable concurrent correction, source/snapshot/case/region invalidation, patient/RLS/reused-session/owner WHERE and poison denial. Actual auth HTTP/SSR/typecheck/normal CIbuild/package/preservation pass.",
     "changed_ids": [
-      "BASE-01.source_world_reference_integration_baseline",
+      "BASE-01.place_evidence_composition_baseline",
       "WORLD-01",
       "WORLD-03",
       "WORLD-04",
+      "PLACE-01",
       "PLACE-02",
       "RARE-05"
     ],
-    "synthetic_valid_snapshots": 4,
+    "synthetic_valid_place_drafts": 3,
+    "synthetic_valid_source_world_snapshots": 4,
     "synthetic_receipts": 3,
     "synthetic_inbox_batches": 3,
     "synthetic_deidentified_cases": 1,
     "synthetic_regions": 1,
     "public_records_imported": 0,
     "live_model_calls": 0,
-    "capacity_reassessment": "docs/atlas-command/runs/2026-11-29-twenty-capability-reassessment.md",
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
     "lease_released": true,
-    "next_action": "BASE-01.place_evidence_composition_baseline: Implement versioned Place/briefing evidence composition over pinned source-world records with correction invalidation; retain unreviewed-rights/geometry/claim-entailment/case authorization denial and all original dependencies."
+    "next_action": "BASE-01.place_claim_boundary_contract_baseline: Extend versioned briefing evidence with explicit claim-span/evidence-kind and service-area boundary contracts, then admitted real-source/Place workflow and rare-case capsule integration. Keep full original prerequisites, rights/entailment/geography/patient and release gates."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -129,7 +96,7 @@
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.place_evidence_composition_baseline: Implement versioned Place/briefing evidence composition over pinned source-world records with correction invalidation; retain unreviewed-rights/geometry/claim-entailment/case authorization denial and all original dependencies.",
+      "next_action": "BASE-01.place_claim_boundary_contract_baseline: Extend versioned briefing evidence with explicit claim-span/evidence-kind and service-area boundary contracts, then admitted real-source/Place workflow and rare-case capsule integration. Keep full original prerequisites, rights/entailment/geography/patient and release gates.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -556,7 +523,7 @@
           "verified_at": "2026-11-29T22:07:11Z"
         },
         "place_evidence_composition_baseline": {
-          "status": "implemented_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Durable synthetic Place draft cards composed only from exact current source-world pins with matching region/use/window, optional deidentified-case metadata, sealed lineage, atomic replay/CAS and dependency invalidation. No clinical/source/patient/geometry/entailment or full parent acceptance.",
           "report": "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
           "paths": [
@@ -572,7 +539,10 @@
             "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
           ],
           "rollback": "Reuse checked immutable event/outbox DDL; no physical migration/backfill. Disable new Place compose/read/UI/canonical writes; retain source/draft events and existing clinical workflows.",
-          "next_action": "Extend versioned briefing evidence with explicit claim-span/evidence-kind and service-area boundary contracts, then admitted real-source/Place workflow and rare-case capsule integration. Keep full original prerequisites, rights/entailment/geography/patient and release gates."
+          "next_action": "Extend versioned briefing evidence with explicit claim-span/evidence-kind and service-area boundary contracts, then admitted real-source/Place workflow and rare-case capsule integration. Keep full original prerequisites, rights/entailment/geography/patient and release gates.",
+          "code_commit": "943fb860b7180e5872c698d760bedd7acaaeb578",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46338974737",
+          "verified_at": "2026-11-30T02:10:03Z"
         }
       }
     },
@@ -3020,6 +2990,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46315760458",
         "recorded_lease_to_verified_seconds": 435,
         "note": "Twentieth bounded capability: actual pinned saved-source-world lineage read with minimal synthetic deidentified-case/region metadata, source and post-capture correction invalidation, no patient content/link, exact pin conflicts, actual registered auth HTTP/SSR and checked SQL concurrent snapshot/RLS/session/owner/patient exclusion. Four valid snapshots/three synthetic receipt/inbox batches; source0. Counts once including UI/tests. No full parent acceptance; required16–20reassessment recorded, next25."
+      },
+      {
+        "id": "BASE-01.place_evidence_composition_baseline",
+        "verified_at": "2026-11-30T02:10:03Z",
+        "code_commit": "943fb860b7180e5872c698d760bedd7acaaeb578",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46338974737",
+        "recorded_lease_to_verified_seconds": 614,
+        "note": "Twenty-first bounded capability: durable server-composed synthetic Place observation cards over exact source-world pins with matching region/use/window and optional deidentified-case metadata; sealed request/result, atomic replay/CAS/row locks/rollback, dependency invalidation and actual auth HTTP/SSR/checked SQL. Three valid Place drafts/four source-world snapshots/three synthetic receipt-inbox batches, public0. No source rights/geometry/entailment/patient/clinical/full parent acceptance. Counts once including UI/tests; latest mandatory review20,next25."
       }
     ]
   }
