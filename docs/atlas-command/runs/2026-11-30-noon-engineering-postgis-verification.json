@@ -271,5 +271,59 @@
   },
   "credit": "Material local database verification blocker removed; zero new functional app behavior/capability credit; counter21,next review25.",
   "activation": "not_authorized",
-  "rollback": "Only test fixture changed. Revert test patch to restore prior suite; stop/drop owned disposable DB cluster. No app/server/API/UI/migration/backfill or production data changed."
+  "rollback": "Only test fixture changed. Revert test patch to restore prior suite; stop/drop owned disposable DB cluster. No app/server/API/UI/migration/backfill or production data changed.",
+  "test_commit": "8d04cbbba9d1b73437ce561178850e4b022e7b59",
+  "exact_head_ci": {
+    "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46481199448",
+    "head": "8d04cbbba9d1b73437ce561178850e4b022e7b59",
+    "jobs": [
+      {
+        "id": 142068670870,
+        "name": "proofs",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 46481199448,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 142068694745,
+        "name": "wave2-postgis",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46481199448,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 142068694987,
+        "name": "wave3-postgres",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46481199448,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 142068695048,
+        "name": "typed-contracts",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46481199448,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 142068695510,
+        "name": "embedding-postgres",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46481199448,
+        "logs_url": null,
+        "steps": null
+      }
+    ],
+    "merge_tree_matches": true
+  },
+  "writer_lease_released": true
 }

@@ -20,38 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261130-noon",
-    "role": "single_application_writer",
-    "started_at": "2026-11-30 17:58:14 UTC",
-    "expires_at": "2026-11-30T19:28:14.000Z",
-    "base_sha": "89408b8389e618fad979e92dcd98bd60f28b2f9c",
-    "objective": {
-      "objective_ids": [
-        "BASE-02.disposable_postgis_verification",
-        "BASE-01.place_claim_boundary_contract_baseline"
-      ],
-      "prerequisite_evidence": [
-        "Fresh integration89408b8/main9642dbb/sole draftPR7; lease null; all governing docs/master/newest audit read.",
-        "Morning evidence implemented39794f2 with39localchecks but noSQL; current Actions retry still proofs failure before steps/all4dependent skipped.",
-        "Rootless distro package index download succeeded; no production credentials/resources touched."
-      ],
-      "expected_behavior": "Bootstrap disposable nonproduction PostGIS locally; execute existing pending Place evidence SQL suite, diagnose and fix any actual regressions under the same parent before further scope. Do not substitute local SQL for exact-head required CI.",
-      "changed_surfaces": [
-        "disposable local runtime only unless actual SQL/code defect discovered",
-        "existing Place evidence/API/UI/test surfaces if a defect is reproduced",
-        "backlog/original gap/run evidence"
-      ],
-      "required_tests": [
-        "actual PostGIS valid/invalid/empty geometry fingerprints/repeatable reads and source/Place correction/replay/rollback/isolation suite",
-        "targeted behavioral/API/SSR/typecheck/build/safety if code repair needed",
-        "required exact-headCI remains blocking until actual job steps run"
-      ],
-      "rollback": "Delete disposable DB/runtime after testing; no production migration. Any reproduced code repair gets explicit rollback with evidence.",
-      "definition_of_done": "Actual disposable PostGIS suite passes with observed counts or precise actionable failure. Record any code repair/test evidence; preserve86original tuples/12packages; no capability credit without requiredCI; CAS checkpoint and release lease.",
-      "next_ready": "After pending exact-head checks restore/pass, immutable boundary/authority versions then licensed source spans and integrated Place/case/rare work."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -105,7 +74,7 @@
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
-    "lease_released": false,
+    "lease_released": true,
     "daily_objective_result": "Material local database verification blocker removed; zero new functional app behavior/capability credit; counter21,next review25.",
     "blockers": [
       {
@@ -124,7 +93,11 @@
         "evidence": "No live/public source ingestion or clinical approval"
       }
     ],
-    "next_action": "Restore exact-head Actions execution and required Node22/PG16/PostGIS3.4 checks; independent audit verifies Place history/evidence. Then immutable boundary/source authority versions, licensed claim spans and integrated Place/case/rare work. No repeat credits for SQL bootstrap/test repair."
+    "next_action": "Restore exact-head Actions execution and required Node22/PG16/PostGIS3.4 checks; independent audit verifies Place history/evidence. Then immutable boundary/source authority versions, licensed claim spans and integrated Place/case/rare work. No repeat credits for SQL bootstrap/test repair.",
+    "code_commit": "8d04cbbba9d1b73437ce561178850e4b022e7b59",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46481199448",
+    "ci_result": "proofs142068670870 failed before steps/log URL; four downstream skipped. Root cause unknown. Local21SQL allpass, no requiredCI pass.",
+    "checkpoint_kind": "test_fixture_repair_and_material_DB_verification_blocker_removal"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -689,7 +662,9 @@
           "scope": "Rootless PostgreSQL17/PostGIS3.5/pgvector0.8 disposable UTF8 databases,21existingSQLcommands pass; not CI16/3.4, browser, IdP, approved staging or full runtime acceptance.",
           "test_repair": "VERIFY-20261130-REPUTATION-TZ-01",
           "test_path": "scripts/verify-reputation-postgres.mjs",
-          "application_functional_delta": false
+          "application_functional_delta": false,
+          "code_commit": "8d04cbbba9d1b73437ce561178850e4b022e7b59",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46481199448"
         }
       }
     },
