@@ -94,7 +94,10 @@
     "client/src/components/command/source-world-references.tsx",
     "shared/place-drafts.ts",
     "server/command/place-drafts.ts",
-    "client/src/components/command/place-drafts.tsx"
+    "client/src/components/command/place-drafts.tsx",
+    "shared/place-evidence.ts",
+    "server/command/place-evidence.ts",
+    "client/src/components/command/place-evidence.tsx"
   ],
   "capabilities": [
     {
@@ -736,6 +739,18 @@
         "recordPlaceDraft",
         "PlaceDraftView",
         "place_draft_dependency_unavailable"
+      ]
+    },
+    {
+      "id": "place-evidence-support-inspection",
+      "description": "Pinned Place draft structured-source/time and bounded current unversioned PostGIS boundary diagnostics, never publisher entailment or patient/clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/place-drafts/evidence",
+        "place_evidence_draft_conflict",
+        "PlaceEvidenceView",
+        "publisherEntailment",
+        "currentGeometryFingerprint",
+        "immutableBoundaryPin"
       ]
     }
   ]

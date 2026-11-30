@@ -128,7 +128,8 @@
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
-        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md"
+        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.place_claim_boundary_contract_baseline: Extend versioned briefing evidence with explicit claim-span/evidence-kind and service-area boundary contracts, then admitted real-source/Place workflow and rare-case capsule integration. Keep full original prerequisites, rights/entailment/geography/patient and release gates.",
@@ -578,6 +579,35 @@
           "code_commit": "943fb860b7180e5872c698d760bedd7acaaeb578",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46338974737",
           "verified_at": "2026-11-30T02:10:03Z"
+        },
+        "place_history_panel_repair": {
+          "audit_finding": "AUDIT-20261129-PLACE-HISTORY-01",
+          "status": "implemented_pending_exact_head_CI",
+          "scope": "Existing Place composition repair only: retain history/read/reload when no current rows or source snapshot, disable composer, remount/refetch on source snapshot/fit changes; parent failed/loading states hide old values. No new capability credit.",
+          "report": "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
+          "paths": [
+            "client/src/components/command/source-world-snapshots.tsx",
+            "scripts/verify-place-evidence.mjs"
+          ]
+        },
+        "place_claim_boundary_contract_baseline": {
+          "status": "implemented_pending_exact_head_CI",
+          "scope": "Read-only exact-Place-version evidence inspection: typed saved measurement pointers, zero/time/evidence-kind support, unavailable publisher spans/entailment, bounded current unversioned PostGIS region geometry fingerprints/CRS/validity/empty diagnostics. No immutable boundary/source authority, geometry containment, patient/clinical/source admission or full parent acceptance.",
+          "report": "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "shared/place-evidence.ts",
+            "server/command/place-evidence.ts",
+            "server/command/wave2-routes.ts",
+            "client/src/components/command/place-evidence.tsx",
+            "client/src/components/command/place-drafts.tsx",
+            "client/src/components/command/source-world-snapshots.tsx",
+            "scripts/verify-place-evidence.mjs",
+            "scripts/verify-place-evidence-postgres.mjs",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
+          ],
+          "rollback": "Read-only evidence integration; no DDL/backfill or source writes. Disable new evidence route/panel/modules while retaining Place history-panel repair, immutable source/Place history and stricter validation.",
+          "next_action": "Persist immutable service-area boundary/authority versions and bind new Place captures to exact boundary hashes with correction invalidation, then licensed source-content spans/claim validation and integrated Place/case/rare workflows under original prerequisites."
         }
       }
     },
@@ -1114,7 +1144,8 @@
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
-        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md"
+        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
       ],
       "blockers": [
         "Full BASE-01 ledger acceptance remains open; bounded contract preview does not depend on completed runtime/browser/clinical gates and does not waive them. WORLD-02 persistence requires unchanged WORLD-01/TRUST-07 dependencies. No real source rights, linkage entitlement or clinical/geospatial validation established by fixture metadata."
@@ -1197,7 +1228,8 @@
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
-        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md"
+        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
@@ -1367,7 +1399,8 @@
       ],
       "acceptance": "Versioned service polygons and jurisdiction boundaries with no invented agency/county equivalence.",
       "evidence": [
-        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md"
+        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
       ],
       "blockers": [],
       "next_action": null
@@ -1392,7 +1425,8 @@
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
-        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md"
+        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
@@ -1429,7 +1463,9 @@
         "client/src/lib/"
       ],
       "acceptance": "Last authorized briefing has age banner; sign-out/revocation clears private state; generic cache never stores PHI.",
-      "evidence": [],
+      "evidence": [
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
+      ],
       "blockers": [],
       "next_action": null
     },
@@ -1550,7 +1586,8 @@
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
-        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md"
+        "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."

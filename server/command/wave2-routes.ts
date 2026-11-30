@@ -1,3 +1,4 @@
+import {readPlaceEvidence} from "./place-evidence.ts";
 import {readPlaceDrafts} from "./place-drafts.ts";
 import {recordPlaceDraft} from "./workflow.ts";
 import {readSourceWorldReferences} from "./source-world-references.ts";
@@ -234,6 +235,10 @@ export function registerWave2CommandRoutes(app: Express): void {
     res.setHeader("Cache-Control", "no-store");
     try { res.json(await readSourceNormalization(db, getAtlasContext(req), req.body)); }
     catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/place-drafts/evidence",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{res.json(await db.transaction(tx=>readPlaceEvidence(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"}));}catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/place-drafts",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");
