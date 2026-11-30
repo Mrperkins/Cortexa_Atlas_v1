@@ -1,4 +1,5 @@
 import React from "react";
+import {RegionBoundaryPanel} from "./region-boundaries.tsx";
 import {useQuery} from "@tanstack/react-query";
 import {apiRequest} from "../../lib/queryClient";
 import {placeEvidenceAssessmentSchema,type PlaceEvidenceAssessment} from "../../../../shared/place-evidence.ts";
@@ -12,5 +13,5 @@ export function PlaceEvidenceView({data,failed,busy}:{data?:PlaceEvidenceAssessm
 }
 export function PlaceEvidencePanel({pin}:{pin:{regionId:string;use:"regional_briefing"|"case_context";eventId:string;sequence:number;resultHash:string}}){
  const endpoint="/api/v1/command/place-drafts/evidence",query=useQuery({queryKey:[endpoint,pin],retry:false,gcTime:0,staleTime:0,refetchOnMount:"always",queryFn:async()=>placeEvidenceAssessmentSchema.parse(await(await apiRequest("GET",endpoint+"?"+new URLSearchParams({...pin,sequence:String(pin.sequence)}))).json())});
- return <PlaceEvidenceView data={query.data} failed={query.isError} busy={query.isFetching}/>;
+ return <><PlaceEvidenceView data={query.data} failed={query.isError} busy={query.isFetching}/><RegionBoundaryPanel key={pin.regionId} regionId={pin.regionId}/></>;
 }

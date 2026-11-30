@@ -1,3 +1,4 @@
+import {prepareRegionBoundary} from "./region-boundaries.ts";
 import {preparePlaceDraft} from "./place-drafts.ts";
 import {prepareSourceWorldSnapshot} from "./source-world-snapshots.ts";
 import { assertWorldDraftAccess } from "./world-drafts.ts";
@@ -1010,4 +1011,9 @@ export async function commandEventTimeline(
 export async function recordPlaceDraft(context:AtlasRequestContext,input:unknown){
  assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
  return db.transaction(async tx=>{const command=await preparePlaceDraft(tx,context,input);const event=await appendSyntheticCommandInTransaction(tx,context,command);assertWorldDraftAccess(context);return{...event,placeDraftPersisted:true,clinicalUseAllowed:false,sourceAdmissionAllowed:false,patientLinkAllowed:false,publicRecordsImported:0};});
+}
+
+export async function recordRegionBoundary(context:AtlasRequestContext,input:unknown){
+ assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
+ return db.transaction(async tx=>{const command=await prepareRegionBoundary(tx,context,input);const event=await appendSyntheticCommandInTransaction(tx,context,command);assertWorldDraftAccess(context);return{...event,regionBoundaryPersisted:true,authorityApproved:false,clinicalUseAllowed:false,patientLinkAllowed:false,publicRecordsImported:0};});
 }

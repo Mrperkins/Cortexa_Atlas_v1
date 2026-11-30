@@ -1,3 +1,5 @@
+import {readRegionBoundaries} from "./region-boundaries.ts";
+import {recordRegionBoundary} from "./workflow.ts";
 import {readPlaceEvidence} from "./place-evidence.ts";
 import {readPlaceDrafts} from "./place-drafts.ts";
 import {recordPlaceDraft} from "./workflow.ts";
@@ -146,6 +148,8 @@ function wave2Error(res: Response, error: unknown): void {
   }
   if (
     reason.includes("conflict") ||
+    reason === "region_boundary_unusable" ||
+    reason === "region_boundary_unavailable" ||
     reason.includes("transition") ||
     reason.includes("stale") ||
     reason.includes("not_ready") ||
@@ -239,6 +243,14 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.get("/api/v1/command/place-drafts/evidence",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");
     try{res.json(await db.transaction(tx=>readPlaceEvidence(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"}));}catch(error){wave2Error(res,error);}
+  });
+  app.get("/api/v1/command/region-boundaries",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{res.json(await db.transaction(tx=>readRegionBoundaries(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"}));}catch(error){wave2Error(res,error);}
+  });
+  app.post("/api/v1/command/region-boundaries",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{res.status(202).json(await recordRegionBoundary(getAtlasContext(req),req.body));}catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/place-drafts",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");

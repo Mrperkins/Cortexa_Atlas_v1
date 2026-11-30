@@ -97,7 +97,10 @@
     "client/src/components/command/place-drafts.tsx",
     "shared/place-evidence.ts",
     "server/command/place-evidence.ts",
-    "client/src/components/command/place-evidence.tsx"
+    "client/src/components/command/place-evidence.tsx",
+    "shared/region-boundaries.ts",
+    "server/command/region-boundaries.ts",
+    "client/src/components/command/region-boundaries.tsx"
   ],
   "capabilities": [
     {
@@ -751,6 +754,17 @@
         "publisherEntailment",
         "currentGeometryFingerprint",
         "immutableBoundaryPin"
+      ]
+    },
+    {
+      "id": "immutable-synthetic-region-boundaries",
+      "description": "Server-only bounded synthetic boundary captures with atomic replay/CAS/current drift/history; never approved authority, containment or patient exposure",
+      "requiredSourceTokens": [
+        "/api/v1/command/region-boundaries",
+        "synthetic_region_boundary_v1",
+        "recordRegionBoundary",
+        "RegionBoundaryView",
+        "currentBindingMatches"
       ]
     }
   ]

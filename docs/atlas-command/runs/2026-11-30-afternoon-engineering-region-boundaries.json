@@ -1,0 +1,300 @@
+{
+  "run_id": "atlas-engineering-20261130-afternoon",
+  "starting_head": "89d4177230d51dd495f014218e4b6816c545678d",
+  "lease_commit": "9d710a61cf80b98e57c44ed5e3fae793b84d663a",
+  "objective": {
+    "objective_ids": [
+      "BASE-01.region_boundary_capture_baseline",
+      "WORLD-02",
+      "PLACE-02"
+    ],
+    "prerequisite_evidence": [
+      "Fresh89d4177/main9642dbb/sole draftPR7/lease null; governing docs/master/newest audit read.",
+      "Pending Place geometry diagnostic and actual local SQL foundation exist; current exactCI retry fails before steps, causeunknown, external gate retained.",
+      "Fresh remote source materialized; disposable rootless PostgreSQL/PostGIS bootstrap permitted with no PHI/prod resources."
+    ],
+    "expected_behavior": "Capture server-read bounded valid synthetic region EWKB and source/region metadata in immutable versioned event/outbox; exact fingerprint/CAS/idempotency, replay after correction/deletion; current-vs-history read diagnostics and admin UI. No user geometry, authority approval, patient/containment or clinical admission; existing Place cards unchanged.",
+    "changed_surfaces": [
+      "typed region boundary contract",
+      "read/capture server and actual event/outbox workflow",
+      "guarded admin API and relevant Place evidence UI",
+      "behavioral/API/SSR/PostGIS concurrency/replay/rollback/isolation tests",
+      "backlog/originalgap/ontology/run evidence"
+    ],
+    "required_tests": [
+      "Actual bounded PostGIS valid/empty/invalid/oversize/future/same-timestamp correction and current binding hash.",
+      "Exact same-key replay/CAS, row lock/concurrent correction and atomic event/outbox/expiry rollback, RLS/org/owner/tenant/environment exclusion/poisoned history.",
+      "Registered auth HTTP, failed/loading UI hides stale history/raw geometry; typecheck/safety/build/preservation; required exact-headCI separate."
+    ],
+    "rollback": "Reuse existing checked immutable event/outbox DDL; no physical migration/backfill. Disable new capture/read route/panel while retaining immutable events and existing Place/source capabilities.",
+    "definition_of_done": "New bounded capture/read behavior and negative paths actually pass available tests; exactCI blocked/unavailable neverpassed; all86originaltuples/12packages/gates preserved; no capability credit until requiredCI; CAS checkpoint and release lease.",
+    "next_ready": "Bind subsequent Place captures to exact immutable boundary pins, preserve historical compatibility/invalidate corrections; then licensed source claim spans and integrated Place/case/rare work."
+  },
+  "changed_source_blobs": {
+    ".github/workflows/ci.yml": "81c4d029e774076b261d4475fe14c91a3eb34279",
+    "client/src/components/command/place-evidence.tsx": "f2951adf304f0a7bad54f37897531e4c62ee3cf7",
+    "client/src/components/command/region-boundaries.tsx": "6c9ff7790498a3f762bf10c29b1fc99535d0cc33",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json": "a4aa5f526cc555b998808e1aa9f1426239d4d6f9",
+    "package.json": "2d1e8585dcb38acde19d622e31a0f967b8d4a2f6",
+    "scripts/verify-region-boundaries-postgres.mjs": "6ac5209b85e6b88817453c046b0cd88388a5802d",
+    "scripts/verify-region-boundaries.mjs": "640d678f5171fcdacbeaac62f8f5d8d3064b25a0",
+    "server/command/region-boundaries.ts": "185c336549ce8ff05d522743828c3b4f386dbefd",
+    "server/command/wave2-routes.ts": "27d3773c4b6e049c86179bae47d055dd5e30e957",
+    "server/command/workflow.ts": "bd5ad06a86bb00b02caa1d0fdc612d8a3fe91e57",
+    "shared/region-boundaries.ts": "e9df843b8d4e5c8a8723172fb1a552773dbea9f5"
+  },
+  "local_initial": [
+    {
+      "command": "npm run test:ddx-embedding-handlers",
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "command": "npm run test:retrieval-ui",
+      "exit": 0,
+      "seconds": 0.36
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
+      "exit": 0,
+      "seconds": 0.61
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
+      "exit": 0,
+      "seconds": 1.43
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
+      "exit": 0,
+      "seconds": 0.59
+    },
+    {
+      "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
+      "exit": 0,
+      "seconds": 1.23
+    },
+    {
+      "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
+      "exit": 0,
+      "seconds": 1.41
+    },
+    {
+      "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
+      "exit": 0,
+      "seconds": 1.27
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
+      "exit": 0,
+      "seconds": 0.69
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-evidence.mjs",
+      "exit": 0,
+      "seconds": 0.97
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-drafts.mjs",
+      "exit": 0,
+      "seconds": 1.63
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-references.mjs",
+      "exit": 0,
+      "seconds": 1.66
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-manifests.mjs",
+      "exit": 0,
+      "seconds": 1.64
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-normalization.mjs",
+      "exit": 0,
+      "seconds": 1.41
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
+      "exit": 0,
+      "seconds": 1.49
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-worker.mjs",
+      "exit": 0,
+      "seconds": 1.56
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
+      "exit": 0,
+      "seconds": 1.72
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-drafts.mjs",
+      "exit": 0,
+      "seconds": 1.72
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-evidence.mjs",
+      "exit": 0,
+      "seconds": 1.68
+    },
+    {
+      "command": "node --import tsx scripts/verify-region-boundaries.mjs",
+      "exit": 0,
+      "seconds": 1.6
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-import.mjs",
+      "exit": 0,
+      "seconds": 1.09
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-provenance.mjs",
+      "exit": 0,
+      "seconds": 0.93
+    },
+    {
+      "command": "node --import tsx scripts/verify-model-policy.mjs",
+      "exit": 0,
+      "seconds": 1.17
+    },
+    {
+      "command": "node --import tsx scripts/verify-realtime-policy.mjs",
+      "exit": 0,
+      "seconds": 1.14
+    },
+    {
+      "command": "node --import tsx scripts/verify-realtime-http.mjs",
+      "exit": 0,
+      "seconds": 2.72
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-archive.mjs",
+      "exit": 0,
+      "seconds": 1.94
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-derived.mjs",
+      "exit": 0,
+      "seconds": 1.76
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+      "exit": 0,
+      "seconds": 0.53
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
+      "exit": 0,
+      "seconds": 0.57
+    },
+    {
+      "command": "npm run test:command:contracts",
+      "exit": 0,
+      "seconds": 0.24
+    },
+    {
+      "command": "npm run test:wave2",
+      "exit": 0,
+      "seconds": 0.24
+    },
+    {
+      "command": "npm run test:wave3",
+      "exit": 0,
+      "seconds": 0.22
+    },
+    {
+      "command": "node scripts/verify-capability-contract.mjs",
+      "exit": 0,
+      "seconds": 0.12
+    },
+    {
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 14.62
+    },
+    {
+      "command": "npm run test:safety",
+      "exit": 0,
+      "seconds": 3.06
+    },
+    {
+      "command": "npm run build",
+      "exit": 1,
+      "seconds": 0.18
+    },
+    {
+      "command": "node --import tsx script/build.ts",
+      "exit": 0,
+      "seconds": 5.39
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+      "exit": 0,
+      "seconds": 0.14
+    }
+  ],
+  "local_final": [
+    {
+      "command": "npm ci --ignore-scripts --no-audit --no-fund",
+      "exit": 0,
+      "seconds": 6.71
+    },
+    {
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 13.31
+    },
+    {
+      "command": "npm run test:safety",
+      "exit": 0,
+      "seconds": 3.02
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "seconds": 5.12
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+      "exit": 0,
+      "seconds": 0.11
+    },
+    {
+      "command": "node --import tsx scripts/verify-region-boundaries.mjs",
+      "exit": 0,
+      "seconds": 1.61
+    }
+  ],
+  "SQL_outputs": {
+    "verify-region-boundaries-postgres.mjs": "(node:16) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:16) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nRegion boundary PostgreSQL passed4valid immutable captures/exact raw EWKB hashes, original replay after correction/deletion, same-key concurrency/CAS, region row lock, event/outbox/expiry rollback, repeatable concurrent shape correction, invalid/empty/oversize/future denial, scoped RLS/session/owner organization exclusion and poisoned latest refusal. Publisher imports0; no authority/containment/patient/clinical approval.\n",
+    "verify-place-evidence-postgres.mjs": "(node:38) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nPlace evidence PostgreSQL passed exact draft pins/structured zero/time/source paths, actual PostGIS EWKB/valid/empty/changed mutable geometry fingerprints, repeatable geometry correction, organization/RLS/reused-session denial, no patient payload/immutable-boundary/publisher entailment admission. Existing three Place drafts/four snapshots/three synthetic receipt-inbox batches; public imports0.\nPlace draft PostgreSQL passed actual composed source-world cards/case metadata, concurrent same-key replay/CAS, source/region/case row locks, event/outbox and expiry rollback, read-only repeatable concurrent correction, source/snapshot/case/region invalidation, patient/RLS/session/owner exclusion and poisoned latest denial. Three valid Place drafts, four valid source-world snapshots, three synthetic normalization receipt/inbox batches; publisher calls/imports0.\nPinned source-world references PostgreSQL passed actual source/case/region metadata lineage, repeatable-read concurrent case correction, patient/organization/RLS/session exclusion, exact pins and correction invalidation; source-world snapshots passed checked atomic event/outbox and late-expiry rollback, concurrent same-key replay/CAS, registry lock, original result after correction/retraction/withdrawal/removal, zero/corrected values, current-vs-history/stale binding, forced RLS/reused sessions/owner WHERE and immutable/poisoned latest. Four valid snapshots, three synthetic normalization receipt/inbox batches; publisher calls/imports0.\n",
+    "verify-source-worker-postgres.mjs": "(node:53) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nSource worker PostgreSQL passed actual checked event/outbox/CAS, concurrent idempotent enqueue and exclusive claim, DB-clock expiry/reclaim/fencing, wrong-owner denial, receipt+checkpoint rollback and late-expiry rollback, restarted transient retry/backoff, rejection checkpoint, withdrawal dead-letter, three-attempt exhaustion, forced RLS/reused sessions/owner WHERE, immutable/poisoned history and nonclinical exclusion. AUDIT-20261128-INBOX-SEQUENCE-01 actual receipt/inbox row-metadata poison denied and rolled back. Source-derived world exact pins/zero/correction/retraction/time/geography/use/withdrawal/RLS exclusion passed. Eight synthetic receipts/inbox batches; duplicate versions stay one record, correction/retraction and ancestor-conflict invalidation, receipt/inbox/checkpoint rollback, forced RLS/owner WHERE and poisoned receipt binding pass. Publisher fetches/imports0.\n"
+  },
+  "actual_source_counts": {
+    "place": {
+      "drafts": 3,
+      "snapshots": 4,
+      "receipts": 3,
+      "inbox_batches": 3
+    },
+    "worker": {
+      "receipts": 8,
+      "inbox_batches": 8
+    },
+    "note": "Separate disposable invocations, not additive public imports or independent cases."
+  },
+  "synthetic_boundary_captures": 4,
+  "public_records_imported": 0,
+  "live_model_calls": 0,
+  "review": "draft_unmerged_pending_independent_review_and_exact_CI",
+  "activation": "not_authorized",
+  "counter": 21,
+  "next_required_review": 25
+}
