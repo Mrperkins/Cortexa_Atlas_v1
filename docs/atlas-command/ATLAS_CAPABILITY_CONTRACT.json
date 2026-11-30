@@ -91,7 +91,10 @@
     "client/src/components/command/source-world-snapshots.tsx",
     "shared/source-world-references.ts",
     "server/command/source-world-references.ts",
-    "client/src/components/command/source-world-references.tsx"
+    "client/src/components/command/source-world-references.tsx",
+    "shared/place-drafts.ts",
+    "server/command/place-drafts.ts",
+    "client/src/components/command/place-drafts.tsx"
   ],
   "capabilities": [
     {
@@ -722,6 +725,17 @@
         "SourceWorldReferenceView",
         "patientLinkAllowed",
         "case_metadata_not_available_at_snapshot"
+      ]
+    },
+    {
+      "id": "versioned-place-evidence-drafts",
+      "description": "Durable server-composed synthetic Place cards from exact source-world pins, with replay/CAS and current dependency invalidation; no clinical/patient/source admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/place-drafts",
+        "synthetic_place_draft_v1",
+        "recordPlaceDraft",
+        "PlaceDraftView",
+        "place_draft_dependency_unavailable"
       ]
     }
   ]

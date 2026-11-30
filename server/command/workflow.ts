@@ -1,3 +1,4 @@
+import {preparePlaceDraft} from "./place-drafts.ts";
 import {prepareSourceWorldSnapshot} from "./source-world-snapshots.ts";
 import { assertWorldDraftAccess } from "./world-drafts.ts";
 import { advanceSourceWorker } from "./source-worker.ts";
@@ -1004,4 +1005,9 @@ export async function commandEventTimeline(
     LIMIT 100
   `);
   return result.rows as Record<string, unknown>[];
+}
+
+export async function recordPlaceDraft(context:AtlasRequestContext,input:unknown){
+ assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
+ return db.transaction(async tx=>{const command=await preparePlaceDraft(tx,context,input);const event=await appendSyntheticCommandInTransaction(tx,context,command);assertWorldDraftAccess(context);return{...event,placeDraftPersisted:true,clinicalUseAllowed:false,sourceAdmissionAllowed:false,patientLinkAllowed:false,publicRecordsImported:0};});
 }

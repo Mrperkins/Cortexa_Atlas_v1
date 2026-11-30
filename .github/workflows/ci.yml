@@ -71,6 +71,7 @@ jobs:
           node --import tsx scripts/verify-source-normalization-receipts.mjs
           node --import tsx scripts/verify-source-worker.mjs
           node --import tsx scripts/verify-source-world-snapshots.mjs
+          node --import tsx scripts/verify-place-drafts.mjs
           node --import tsx scripts/verify-source-import.mjs
           node --import tsx scripts/verify-source-provenance.mjs
           node --import tsx scripts/verify-model-policy.mjs
@@ -199,6 +200,7 @@ jobs:
           node --experimental-strip-types scripts/verify-source-normalization-receipts-postgres.mjs
           node --experimental-strip-types scripts/verify-source-worker-postgres.mjs
           node --experimental-strip-types scripts/verify-source-world-snapshots-postgres.mjs
+          node --experimental-strip-types scripts/verify-place-drafts-postgres.mjs
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_SOURCE_MANIFEST_TEST_DATABASE: "true"
