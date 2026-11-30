@@ -296,5 +296,60 @@
   "review": "draft_unmerged_pending_independent_review_and_exact_CI",
   "activation": "not_authorized",
   "counter": 21,
-  "next_required_review": 25
+  "next_required_review": 25,
+  "code_commit": "66b8737453240caed6609e1199cebeab40bc4ec0",
+  "exact_head_ci": {
+    "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526047604",
+    "head": "66b8737453240caed6609e1199cebeab40bc4ec0",
+    "jobs": [
+      {
+        "id": 142227236992,
+        "name": "proofs",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 46526047604,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 142227263254,
+        "name": "typed-contracts",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46526047604,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 142227263403,
+        "name": "wave2-postgis",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46526047604,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 142227263557,
+        "name": "wave3-postgres",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46526047604,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 142227264380,
+        "name": "embedding-postgres",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46526047604,
+        "logs_url": null,
+        "steps": null
+      }
+    ],
+    "source_blob_match": true,
+    "merge_tree_match": true
+  },
+  "writer_lease_released": true
 }

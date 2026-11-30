@@ -20,41 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261130-afternoon",
-    "role": "single_application_writer",
-    "started_at": "2026-11-30 22:07:49 UTC",
-    "expires_at": "2026-11-30T23:37:49.000Z",
-    "base_sha": "89d4177230d51dd495f014218e4b6816c545678d",
-    "objective": {
-      "objective_ids": [
-        "BASE-01.region_boundary_capture_baseline",
-        "WORLD-02",
-        "PLACE-02"
-      ],
-      "prerequisite_evidence": [
-        "Fresh89d4177/main9642dbb/sole draftPR7/lease null; governing docs/master/newest audit read.",
-        "Pending Place geometry diagnostic and actual local SQL foundation exist; current exactCI retry fails before steps, causeunknown, external gate retained.",
-        "Fresh remote source materialized; disposable rootless PostgreSQL/PostGIS bootstrap permitted with no PHI/prod resources."
-      ],
-      "expected_behavior": "Capture server-read bounded valid synthetic region EWKB and source/region metadata in immutable versioned event/outbox; exact fingerprint/CAS/idempotency, replay after correction/deletion; current-vs-history read diagnostics and admin UI. No user geometry, authority approval, patient/containment or clinical admission; existing Place cards unchanged.",
-      "changed_surfaces": [
-        "typed region boundary contract",
-        "read/capture server and actual event/outbox workflow",
-        "guarded admin API and relevant Place evidence UI",
-        "behavioral/API/SSR/PostGIS concurrency/replay/rollback/isolation tests",
-        "backlog/originalgap/ontology/run evidence"
-      ],
-      "required_tests": [
-        "Actual bounded PostGIS valid/empty/invalid/oversize/future/same-timestamp correction and current binding hash.",
-        "Exact same-key replay/CAS, row lock/concurrent correction and atomic event/outbox/expiry rollback, RLS/org/owner/tenant/environment exclusion/poisoned history.",
-        "Registered auth HTTP, failed/loading UI hides stale history/raw geometry; typecheck/safety/build/preservation; required exact-headCI separate."
-      ],
-      "rollback": "Reuse existing checked immutable event/outbox DDL; no physical migration/backfill. Disable new capture/read route/panel while retaining immutable events and existing Place/source capabilities.",
-      "definition_of_done": "New bounded capture/read behavior and negative paths actually pass available tests; exactCI blocked/unavailable neverpassed; all86originaltuples/12packages/gates preserved; no capability credit until requiredCI; CAS checkpoint and release lease.",
-      "next_ready": "Bind subsequent Place captures to exact immutable boundary pins, preserve historical compatibility/invalidate corrections; then licensed source claim spans and integrated Place/case/rare work."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -116,7 +82,7 @@
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
-    "lease_released": false,
+    "lease_released": true,
     "daily_objective_result": "New bounded functional capability and build-launcher blocker repair locally verified; required exactCI/browser/staging unavailable, not credited/accepted; counter21,next review25.",
     "blockers": [
       {
@@ -135,7 +101,10 @@
         "evidence": "Registry declaration unreviewed; no live/public source import or clinical activation."
       }
     ],
-    "next_action": "BASE-01.place_boundary_pin_integration: bind new Place captures to exact immutable boundary event/sequence/hash with capture-time currentness/row locking, preserve legacy draft compatibility and invalidate corrected/removed bindings; then licensed source spans and integrated Place/case/rare. Keep actual source authority/rights/patient/clinical/release gates."
+    "next_action": "BASE-01.place_boundary_pin_integration: bind new Place captures to exact immutable boundary event/sequence/hash with capture-time currentness/row locking, preserve legacy draft compatibility and invalidate corrected/removed bindings; then licensed source spans and integrated Place/case/rare. Keep actual source authority/rights/patient/clinical/release gates.",
+    "code_commit": "66b8737453240caed6609e1199cebeab40bc4ec0",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526047604",
+    "ci_result": "proofs142227236992 failed before steps/log URL;4dependent jobs skipped; root cause unknown. Local final build/check/safety/API/SSR/package and3targetedSQL suites pass; no requiredCI pass."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -685,7 +654,10 @@
           ],
           "rollback": "Remove new capture/read/panel/workflow modules while retaining immutable events and existing Place/source flows; existing checked event/outbox storage reused without physical migration/backfill.",
           "next_action": "BASE-01.place_boundary_pin_integration: bind new Place captures to exact immutable boundary event/sequence/hash with capture-time currentness/row locking, preserve legacy draft compatibility and invalidate corrected/removed bindings; then licensed source spans and integrated Place/case/rare. Keep actual source authority/rights/patient/clinical/release gates.",
-          "local_sql": "Node22/PG17.12/PostGIS3.5.2 actual4valid captures and replay/concurrency/CAS/locks/rollback/expiry/repeatable correction/invalid/empty/oversize/future/RLS/owner/poison pass. Required CI PG16/3.4 unverified."
+          "local_sql": "Node22/PG17.12/PostGIS3.5.2 actual4valid captures and replay/concurrency/CAS/locks/rollback/expiry/repeatable correction/invalid/empty/oversize/future/RLS/owner/poison pass. Required CI PG16/3.4 unverified.",
+          "code_commit": "66b8737453240caed6609e1199cebeab40bc4ec0",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526047604",
+          "ci_result": "proofs142227236992 failed before steps/log URL;4dependent jobs skipped; root cause unknown. Local final build/check/safety/API/SSR/package and3targetedSQL suites pass; no requiredCI pass."
         }
       }
     },
@@ -734,7 +706,10 @@
             "package.json"
           ],
           "scope": "Same build.ts through node --import tsx avoids CLI Unix IPC listener; normal build and packaged artifact migration checks pass. No compiler/bundler/validation/gates omitted.",
-          "rollback": "Restore tsx CLI build command; retains known host Unix IPC restriction."
+          "rollback": "Restore tsx CLI build command; retains known host Unix IPC restriction.",
+          "code_commit": "66b8737453240caed6609e1199cebeab40bc4ec0",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526047604",
+          "ci_result": "proofs142227236992 failed before steps/log URL;4dependent jobs skipped; root cause unknown. Local final build/check/safety/API/SSR/package and3targetedSQL suites pass; no requiredCI pass."
         }
       }
     },
