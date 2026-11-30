@@ -27,10 +27,10 @@ try {
       evidence_type text, disease_concept_ids jsonb DEFAULT '[]',
       phenotype_concept_ids jsonb DEFAULT '["atlas:phenotype:high-volume-diarrhea"]',
       care_settings jsonb DEFAULT '[]', verified boolean DEFAULT true,
-      outcome_confirmed boolean DEFAULT true, occurred_at timestamptz DEFAULT '2026-01-01',
+      outcome_confirmed boolean DEFAULT true, occurred_at timestamptz DEFAULT '2026-01-01T00:00:00Z',
       expires_at timestamptz, source_event_id text, synthetic boolean DEFAULT true);
     CREATE TABLE domain_events (event_id text, tenant_id text, data_environment text,
-      recorded_at timestamptz DEFAULT '2026-01-01', payload jsonb,
+      recorded_at timestamptz DEFAULT '2026-01-01T00:00:00Z', payload jsonb,
       verification text DEFAULT 'system_verified',
       event_type text DEFAULT 'atlas.fixture.expertise_evidence.recorded.v1');
     INSERT INTO clinicians (id,tenant_id,data_environment,display_name) VALUES
@@ -93,12 +93,13 @@ try {
   console.log("Historical reputation dry run PostgreSQL passed actual scoped legacy reads and canonical source projection, preserved zero/totals, no identity join/write, repeat reads and current-evidence invalidation.");
   await client.query("UPDATE expertise_evidence SET verified=false WHERE id='SYN-EVIDENCE'");
   assert.equal((await read()).score, null);
-  await client.query("UPDATE expertise_evidence SET verified=true, expires_at='2026-02-01' WHERE id='SYN-EVIDENCE'");
+  // Fixture instants must not inherit the database session's timezone.
+  await client.query("UPDATE expertise_evidence SET verified=true, expires_at='2026-02-01T00:00:00Z' WHERE id='SYN-EVIDENCE'");
   assert.equal((await read()).score, null);
   await client.query("UPDATE expertise_evidence SET expires_at=null WHERE id='SYN-EVIDENCE'");
-  await client.query("UPDATE domain_events SET recorded_at='2027-01-01'");
+  await client.query("UPDATE domain_events SET recorded_at='2027-01-01T00:00:00Z'");
   assert.equal((await read()).score, null);
-  await client.query("UPDATE domain_events SET recorded_at='2026-01-01', verification='unverified'");
+  await client.query("UPDATE domain_events SET recorded_at='2026-01-01T00:00:00Z', verification='unverified'");
   assert.equal((await read()).score, null);
   await client.query("UPDATE domain_events SET verification='system_verified'");
   assert.deepEqual(await read(), initial);
@@ -115,15 +116,18 @@ try {
   assert.equal(stored.expires_at.toISOString(), "2026-02-01T00:00:00.750Z");
   const drizzleStored = (await drizzleDb.execute(sql`SELECT expires_at FROM expertise_evidence WHERE id='SYN-EVIDENCE'`)).rows[0];
   assert.equal(typeof drizzleStored.expires_at, "string", "Pinned Drizzle raw timestamps are strings, unlike plain pg Date values");
-  for (const reader of [read, readDrizzle]) {
-    assert.equal((await reader("2026-02-01T00:00:00.124Z")).score, null);
-    assert.deepEqual(await reader("2026-02-01T00:00:00.125Z"), initial);
-    assert.deepEqual(await reader("2026-02-01T00:00:00.500Z"), initial);
-    assert.deepEqual(await reader("2026-02-01T00:00:00.749Z"), initial);
-    assert.equal((await reader("2026-02-01T00:00:00.750Z")).score, null);
-    assert.equal((await reader("2026-02-01T00:00:00.751Z")).score, null);
+  for (const timezone of ["UTC", "America/Chicago", "Asia/Tokyo"]) {
+    await client.query("SELECT set_config('TimeZone', $1, false)", [timezone]);
+    for (const reader of [read, readDrizzle]) {
+      assert.equal((await reader("2026-02-01T00:00:00.124Z")).score, null);
+      assert.deepEqual(await reader("2026-02-01T00:00:00.125Z"), initial);
+      assert.deepEqual(await reader("2026-02-01T00:00:00.500Z"), initial);
+      assert.deepEqual(await reader("2026-02-01T00:00:00.749Z"), initial);
+      assert.equal((await reader("2026-02-01T00:00:00.750Z")).score, null);
+      assert.equal((await reader("2026-02-01T00:00:00.751Z")).score, null);
+    }
   }
-  console.log("Reputation PostgreSQL passed fractional occurrence/expiry boundaries through plain pg Date and actual Drizzle text results.");
+  console.log("Reputation PostgreSQL passed fractional occurrence/expiry boundaries in UTC, America/Chicago and Asia/Tokyo through plain pg Date and actual Drizzle text results.");
   console.log("Reputation PostgreSQL passed scoped evidence, provenance, replay, correction and expiry.");
 } finally {
   await client.query("DROP SCHEMA IF EXISTS " + schema + " CASCADE");

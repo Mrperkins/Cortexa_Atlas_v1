@@ -1,0 +1,275 @@
+{
+  "run_id": "atlas-engineering-20261130-noon",
+  "role": "single_application_writer",
+  "starting_head": "89408b8389e618fad979e92dcd98bd60f28b2f9c",
+  "application_code_commit": "39794f21ae1cffcf58458701de50fc7a755bc107",
+  "lease_commit": "dd82c01063a8b0e545a5d0e14124b929cfa074d4",
+  "tested_patch": {
+    "path": "scripts/verify-reputation-postgres.mjs",
+    "git_blob_sha": "e2e1cf4bd812218c5f0791afc166e41231581642"
+  },
+  "objective": {
+    "objective_ids": [
+      "BASE-02.disposable_postgis_verification",
+      "BASE-01.place_claim_boundary_contract_baseline"
+    ],
+    "prerequisite_evidence": [
+      "Fresh integration89408b8/main9642dbb/sole draftPR7; lease null; all governing docs/master/newest audit read.",
+      "Morning evidence implemented39794f2 with39localchecks but noSQL; current Actions retry still proofs failure before steps/all4dependent skipped.",
+      "Rootless distro package index download succeeded; no production credentials/resources touched."
+    ],
+    "expected_behavior": "Bootstrap disposable nonproduction PostGIS locally; execute existing pending Place evidence SQL suite, diagnose and fix any actual regressions under the same parent before further scope. Do not substitute local SQL for exact-head required CI.",
+    "changed_surfaces": [
+      "disposable local runtime only unless actual SQL/code defect discovered",
+      "existing Place evidence/API/UI/test surfaces if a defect is reproduced",
+      "backlog/original gap/run evidence"
+    ],
+    "required_tests": [
+      "actual PostGIS valid/invalid/empty geometry fingerprints/repeatable reads and source/Place correction/replay/rollback/isolation suite",
+      "targeted behavioral/API/SSR/typecheck/build/safety if code repair needed",
+      "required exact-headCI remains blocking until actual job steps run"
+    ],
+    "rollback": "Delete disposable DB/runtime after testing; no production migration. Any reproduced code repair gets explicit rollback with evidence.",
+    "definition_of_done": "Actual disposable PostGIS suite passes with observed counts or precise actionable failure. Record any code repair/test evidence; preserve86original tuples/12packages; no capability credit without requiredCI; CAS checkpoint and release lease.",
+    "next_ready": "After pending exact-head checks restore/pass, immutable boundary/authority versions then licensed source spans and integrated Place/case/rare work."
+  },
+  "runtime": {
+    "node": "22.23.5",
+    "npm": "10.9.4",
+    "postgres": "17.12",
+    "postgis": "3.5.2",
+    "pgvector": "0.8.0",
+    "encoding": "UTF8",
+    "connection": "disposable loopback127.0.0.1:55432, no production credentials",
+    "ci_difference": "CI uses Node22/PostgreSQL16/PostGIS3.4; local run is not required exact-headCI."
+  },
+  "final_sql": [
+    {
+      "command": "npm run test:wave2:postgis",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_POSTGIS_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 0.3
+    },
+    {
+      "command": "node --import tsx scripts/verify-generated-alerts-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_GENERATED_ALERTS_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.79
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-reputation-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_REPUTATION_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 0.88
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-outcome-attribution-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_OUTCOME_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 0.97
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-clinician-actor-links-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_CLINICIAN_LINK_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.32
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-world-drafts-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_WORLD_DRAFT_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.47
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-source-manifests-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-source-normalization-receipts-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.5
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-source-worker-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 13.04
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-source-world-snapshots-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.62
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-place-drafts-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 2.76
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs",
+      "database": "atlas_wave2",
+      "flag": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 2.86
+    },
+    {
+      "command": "npm run test:wave3:postgis",
+      "database": "atlas_wave3",
+      "flag": "ATLAS_POSTGIS_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 0.25
+    },
+    {
+      "command": "node --import tsx scripts/verify-model-readiness-postgres.mjs",
+      "database": "atlas_wave3",
+      "flag": "ATLAS_POSTGIS_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.36
+    },
+    {
+      "command": "node --import tsx scripts/verify-realtime-postgres.mjs",
+      "database": "atlas_wave3",
+      "flag": "ATLAS_POSTGIS_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.71
+    },
+    {
+      "command": "npm run test:embedding:postgres",
+      "database": "atlas_embedding_test",
+      "flag": "ATLAS_EMBEDDING_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 0.26
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-import-postgres.mjs",
+      "database": "atlas_embedding_test",
+      "flag": "ATLAS_SOURCE_IMPORT_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.53
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-import-atomic-postgres.mjs",
+      "database": "atlas_embedding_test",
+      "flag": "ATLAS_SOURCE_IMPORT_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.42
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-provenance-postgres.mjs",
+      "database": "atlas_embedding_test",
+      "flag": "ATLAS_SOURCE_IMPORT_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 0.6
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-archive-postgres.mjs",
+      "database": "atlas_embedding_test",
+      "flag": "ATLAS_SOURCE_IMPORT_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 2
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-derived-postgres.mjs",
+      "database": "atlas_embedding_test",
+      "flag": "ATLAS_SOURCE_IMPORT_TEST_DATABASE",
+      "exit": 0,
+      "seconds": 1.54
+    }
+  ],
+  "local": [
+    {
+      "command": "node --import tsx scripts/verify-place-evidence.mjs",
+      "exit": 0,
+      "seconds": 2.48
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
+      "exit": 0,
+      "seconds": 0.65
+    },
+    {
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 3.02
+    },
+    {
+      "command": "npm run test:safety",
+      "exit": 0,
+      "seconds": 3.11
+    },
+    {
+      "command": "npm run build",
+      "exit": 1,
+      "seconds": 0.2
+    },
+    {
+      "command": "node --import tsx script/build.ts",
+      "exit": 0,
+      "seconds": 5.68
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+      "exit": 0,
+      "seconds": 0.17
+    }
+  ],
+  "observed_fixture_counts": {
+    "place_suite": {
+      "valid_place_drafts": 3,
+      "source_world_snapshots": 4,
+      "normalization_receipts": 3,
+      "inbox_batches": 3,
+      "synthetic_deidentified_cases": 1,
+      "regions": 1
+    },
+    "worker_suite": {
+      "receipts": 8,
+      "inbox_batches": 8
+    },
+    "receipt_suite": {
+      "valid_receipts": 6,
+      "deliberate_poison_rows": 1
+    },
+    "note": "Separate disposable invocations; not additive public imports or independent cases."
+  },
+  "source_public_calls": 0,
+  "source_public_imports": 0,
+  "live_models": 0,
+  "regressions": [
+    {
+      "id": "VERIFY-20261130-REPUTATION-TZ-01",
+      "kind": "test_fixture_timezone_dependency",
+      "before": "Original Node22 reputation SQL UTC exit0, America/Chicago exit1 at line97 actual6 expectednull; timezone-less SQL expiry instants.",
+      "repair": "Explicit UTC fixture timestamps and three-zone fractional boundary test matrix over pg Date and Drizzle text; final SQL exit0. Application behavior unchanged."
+    },
+    {
+      "kind": "disposable_harness_reuse",
+      "evidence": "First Node22 rerun reused public Wave2/Wave3 fixture tables and failed duplicate primary keys; fresh isolated UTF8 databases restored normal CI preconditions; final21SQLcommands allpass. No application/schema/assertion weakening."
+    }
+  ],
+  "remaining_checks": {
+    "github": "Run46438516472 retry attempt2 and lease46479171978 fail before steps, proof logs/steps null,4downstream skipped; root cause unknown.",
+    "normal_build": "IPC EPERM host Unix socket; loaderbuild/package pass, standard command remains failed locally.",
+    "browser": "not_run_no_approved_browser_staging_stack",
+    "source_health": "Operational rights/cadence/lag/rejections/drift/coverage/rawretention/independence/corrections unknown; fixture behavior only."
+  },
+  "credit": "Material local database verification blocker removed; zero new functional app behavior/capability credit; counter21,next review25.",
+  "activation": "not_authorized",
+  "rollback": "Only test fixture changed. Revert test patch to restore prior suite; stop/drop owned disposable DB cluster. No app/server/API/UI/migration/backfill or production data changed."
+}

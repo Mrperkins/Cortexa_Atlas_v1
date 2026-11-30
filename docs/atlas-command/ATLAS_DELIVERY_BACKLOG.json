@@ -58,62 +58,73 @@
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261130-morning",
-    "report": "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
-    "status": "implemented_locally_verified_CI_blocked",
-    "starting_head": "4afcaf49811f3dbc6902c2d04e627d9fdc11ea6b",
-    "lease_commit": "b3f8dd8064ddb90431ae4bf22de664bb8f3b7e1a",
-    "code_commit": "39794f21ae1cffcf58458701de50fc7a755bc107",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46437418220",
-    "ci_attempts": 2,
-    "ci_result": "Attempts1/2 proofs failed before steps (steps:null/logs_url:null); four dependent jobs skipped. Logs404 and annotations connector400; browser logged-out/private-repository404. Root cause unknown, not proven billing/quota.",
-    "changed_ids": [
-      "AUDIT-20261129-PLACE-HISTORY-01",
-      "BASE-01.place_claim_boundary_contract_baseline",
-      "WORLD-01",
-      "WORLD-04",
-      "PLACE-01",
-      "PLACE-02",
-      "PLACE-04",
-      "RARE-05"
-    ],
-    "local_verification": {
-      "commands": 39,
-      "passed": 38,
-      "failed": 1,
-      "failure": "npm run build: IPC EPERM; node --import tsx script/build.ts passed",
-      "checked_postgis": "not_run_no_database_or_Docker",
-      "browser": "not_run_no_app_browser_staging_runtime"
+    "run_id": "atlas-engineering-20261130-noon",
+    "report": "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md",
+    "status": "material_local_DB_blocker_removed_exact_CI_blocked",
+    "starting_head": "89408b8389e618fad979e92dcd98bd60f28b2f9c",
+    "lease_commit": "dd82c01063a8b0e545a5d0e14124b929cfa074d4",
+    "application_code_commit": "39794f21ae1cffcf58458701de50fc7a755bc107",
+    "tested_patch": {
+      "path": "scripts/verify-reputation-postgres.mjs",
+      "git_blob_sha": "e2e1cf4bd812218c5f0791afc166e41231581642"
     },
-    "synthetic_valid_place_drafts": null,
-    "synthetic_valid_source_world_snapshots": null,
-    "synthetic_receipts": null,
-    "synthetic_inbox_batches": null,
+    "changed_ids": [
+      "BASE-02.disposable_postgis_verification",
+      "BASE-01.place_claim_boundary_contract_baseline",
+      "VERIFY-20261130-REPUTATION-TZ-01",
+      "TRUST-06"
+    ],
+    "tests": {
+      "SQL_commands": 21,
+      "SQL_passed": 21,
+      "local_commands": 7,
+      "local_passed": 6,
+      "local_failed": 1,
+      "normal_build": "IPC EPERM; loaderbuild/package pass"
+    },
+    "actual_ingestion": {
+      "place_suite": {
+        "valid_place_drafts": 3,
+        "source_world_snapshots": 4,
+        "normalization_receipts": 3,
+        "inbox_batches": 3,
+        "synthetic_deidentified_cases": 1,
+        "regions": 1
+      },
+      "worker_suite": {
+        "receipts": 8,
+        "inbox_batches": 8
+      },
+      "receipt_suite": {
+        "valid_receipts": 6,
+        "deliberate_poison_rows": 1
+      },
+      "note": "Separate disposable invocations; not additive public imports or independent cases."
+    },
     "public_records_imported": 0,
     "live_model_calls": 0,
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
-    "lease_released": true,
-    "daily_objective_result": "Functional delta implemented/local behavioral/API/SSR pass; full done criteria missed: exact-head CI/SQL unavailable. No new capability credit; count21,next review25.",
+    "lease_released": false,
+    "daily_objective_result": "Material local database verification blocker removed; zero new functional app behavior/capability credit; counter21,next review25.",
     "blockers": [
       {
         "owner": "repository/GitHub Actions runtime owner",
-        "gate": "Runner startup/exact-head checks",
-        "evidence": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46437418220",
-        "root_cause": "unknown; retry2 failed before steps"
+        "gate": "Runner execution/exact-headCI",
+        "evidence": "46438516472 attempt2/46479171978 fail before steps; cause unknown"
       },
       {
-        "owner": "runtime/identity owner",
-        "gate": "Approved disposable PostGIS/browser/staging",
-        "evidence": "No local postgres/initdb/psql/Docker/DATABASE_URL/ATLAS_STAGING_BASE_URL"
+        "owner": "runtime/identity/security owner",
+        "gate": "Approved CI16/staging/browser/IdP/load/restore runtime",
+        "evidence": "Local disposable SQL now available; no browser/staging credential or standard build launcher access"
       },
       {
-        "owner": "source/legal, independent/clinical/partner reviewers and owner",
-        "gate": "Real rights/source/entailment/immutable boundary/patient/pilot/release authorization",
-        "evidence": "Not established by fixtures/diagnostics"
+        "owner": "source/legal and clinical/partner reviewers; owner",
+        "gate": "rights/real-source/entailment/immutable boundary/patient/pilot/release authorization",
+        "evidence": "No live/public source ingestion or clinical approval"
       }
     ],
-    "next_action": "Restore Actions runner execution, run all exact-head checks including PostGIS and independent history audit before credit. Then immutable service-area boundary/authority versions, licensed publisher spans and integrated Place/case/rare workflows under original dependencies."
+    "next_action": "Restore exact-head Actions execution and required Node22/PG16/PostGIS3.4 checks; independent audit verifies Place history/evidence. Then immutable boundary/source authority versions, licensed claim spans and integrated Place/case/rare work. No repeat credits for SQL bootstrap/test repair."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -152,7 +163,8 @@
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
-        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
+        "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md"
       ],
       "blockers": [],
       "next_action": "Restore Actions runner execution, run all exact-head checks including PostGIS and independent history audit before credit. Then immutable service-area boundary/authority versions, licensed publisher spans and integrated Place/case/rare workflows under original dependencies.",
@@ -605,7 +617,7 @@
         },
         "place_history_panel_repair": {
           "audit_finding": "AUDIT-20261129-PLACE-HISTORY-01",
-          "status": "implemented_locally_verified_pending_exact_head_CI",
+          "status": "locally_verified_including_SQL_pending_exact_head_CI",
           "scope": "Existing Place composition repair only: retain history/read/reload when no current rows or source snapshot, disable composer, remount/refetch on source snapshot/fit changes; parent failed/loading states hide old values. No new capability credit.",
           "report": "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
           "paths": [
@@ -614,11 +626,12 @@
           ],
           "code_commit": "39794f21ae1cffcf58458701de50fc7a755bc107",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46437418220",
-          "ci_result": "Attempts1/2 proofs failed before steps (steps:null/logs_url:null); four dependent jobs skipped. Logs404 and annotations connector400; browser logged-out/private-repository404. Root cause unknown, not proven billing/quota.",
-          "blocking_gate": "Restore Actions runner execution, run all exact-head checks including PostGIS and independent history audit before credit. Then immutable service-area boundary/authority versions, licensed publisher spans and integrated Place/case/rare workflows under original dependencies."
+          "ci_result": "Local Node22 actual PostGIS suite passed; required exact-headCI still fail before steps. Independent audit/release gates not waived.",
+          "blocking_gate": "Restore Actions runner execution, run all exact-head checks including PostGIS and independent history audit before credit. Then immutable service-area boundary/authority versions, licensed publisher spans and integrated Place/case/rare workflows under original dependencies.",
+          "local_sql_evidence": "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.json"
         },
         "place_claim_boundary_contract_baseline": {
-          "status": "implemented_locally_verified_pending_exact_head_CI",
+          "status": "locally_verified_including_SQL_pending_exact_head_CI",
           "scope": "Read-only exact-Place-version evidence inspection: typed saved measurement pointers, zero/time/evidence-kind support, unavailable publisher spans/entailment, bounded current unversioned PostGIS region geometry fingerprints/CRS/validity/empty diagnostics. No immutable boundary/source authority, geometry containment, patient/clinical/source admission or full parent acceptance.",
           "report": "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
           "paths": [
@@ -637,8 +650,9 @@
           "next_action": "Persist immutable service-area boundary/authority versions and bind new Place captures to exact boundary hashes with correction invalidation, then licensed source-content spans/claim validation and integrated Place/case/rare workflows under original prerequisites.",
           "code_commit": "39794f21ae1cffcf58458701de50fc7a755bc107",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46437418220",
-          "ci_result": "Attempts1/2 proofs failed before steps (steps:null/logs_url:null); four dependent jobs skipped. Logs404 and annotations connector400; browser logged-out/private-repository404. Root cause unknown, not proven billing/quota.",
-          "blocking_gate": "Restore Actions runner execution, run all exact-head checks including PostGIS and independent history audit before credit. Then immutable service-area boundary/authority versions, licensed publisher spans and integrated Place/case/rare workflows under original dependencies."
+          "ci_result": "Local Node22 actual PostGIS suite passed; required exact-headCI still fail before steps. Independent audit/release gates not waived.",
+          "blocking_gate": "Restore Actions runner execution, run all exact-head checks including PostGIS and independent history audit before credit. Then immutable service-area boundary/authority versions, licensed publisher spans and integrated Place/case/rare workflows under original dependencies.",
+          "local_sql_evidence": "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.json"
         }
       }
     },
@@ -661,12 +675,23 @@
         "runs/2026-11-14-engineering-alert-review-subject.md",
         "runs/2026-11-24-engineering-synthetic-expertise.md",
         "docs/atlas-command/runs/2026-11-26-evening-engineering-legacy-archive.md",
-        "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md"
+        "docs/atlas-command/runs/2026-11-27-morning-engineering-derived-boundary.md",
+        "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md"
       ],
       "blockers": [
         "November27 morning: shell Git authentication exit128 username unavailable; local Node24.22.3/npm11.19.1, no disposable DB/staging URLs/flags, psql/Docker/Chromium absent. Local normal tsx launcher IPC EPERM; loader build/package and real signed loopback HTTP pass. Authenticated GitHub CAS and exact-head Node22/npm10.9.4 database/normal-build CI work. Full combined startup/browser/IdP/runtime remains unavailable."
       ],
-      "next_action": "Use exact-head Node 22/npm 10.9.4 and database CI; establish authenticated shell/DB/browser staging when available."
+      "next_action": "Use exact-head Node 22/npm 10.9.4 and database CI; establish authenticated shell/DB/browser staging when available.",
+      "components": {
+        "disposable_postgis_verification": {
+          "status": "local_SQL_verified_CI_staging_blocked",
+          "report": "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md",
+          "scope": "Rootless PostgreSQL17/PostGIS3.5/pgvector0.8 disposable UTF8 databases,21existingSQLcommands pass; not CI16/3.4, browser, IdP, approved staging or full runtime acceptance.",
+          "test_repair": "VERIFY-20261130-REPUTATION-TZ-01",
+          "test_path": "scripts/verify-reputation-postgres.mjs",
+          "application_functional_delta": false
+        }
+      }
     },
     {
       "id": "BASE-03",
@@ -1004,7 +1029,8 @@
         "runs/2026-11-24-engineering-synthetic-expertise.md",
         "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45419303671",
         "runs/2026-11-24-evening-engineering-reputation-reconciliation.md",
-        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045"
+        "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/45531465045",
+        "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md"
       ],
       "blockers": [],
       "next_action": "Bounded historical dry-run report verified on 26a96909f3806277f021e1cb2ae98f2814d3db34 (run 45531465045). Missing historical identity/source mappings and real identity/credential/confirming-evidence admission remain unresolved. Do not rebuild synthetic score/report; next ready implementation is TRUST-02.",
@@ -1176,7 +1202,8 @@
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
-        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
+        "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md"
       ],
       "blockers": [
         "Full BASE-01 ledger acceptance remains open; bounded contract preview does not depend on completed runtime/browser/clinical gates and does not waive them. WORLD-02 persistence requires unchanged WORLD-01/TRUST-07 dependencies. No real source rights, linkage entitlement or clinical/geospatial validation established by fixture metadata."
@@ -1260,7 +1287,8 @@
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
-        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
+        "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
@@ -1306,7 +1334,8 @@
         "docs/atlas-command/runs/2026-11-28-afternoon-engineering-source-worker.md",
         "docs/atlas-command/runs/2026-11-28-evening-engineering-source-inbox.md",
         "docs/atlas-command/runs/2026-11-29-morning-engineering-source-world.md",
-        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md"
+        "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
+        "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md"
       ],
       "blockers": [
         "Legacy manual import now has a mandatory minimum declared-license guard; this is not real public-adapter admission. Verified per-source/per-record rights, endpoint, coverage, versions, checkpointing and permits/use enforcement remain under unchanged WORLD-01/TRUST-08 dependencies."
@@ -1431,7 +1460,8 @@
       "acceptance": "Versioned service polygons and jurisdiction boundaries with no invented agency/county equivalence.",
       "evidence": [
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
-        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
+        "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md"
       ],
       "blockers": [],
       "next_action": null
@@ -1457,7 +1487,8 @@
         "docs/atlas-command/runs/2026-11-29-noon-engineering-source-world-snapshots.md",
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
-        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md"
+        "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
+        "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
