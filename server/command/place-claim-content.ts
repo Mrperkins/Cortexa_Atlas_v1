@@ -13,6 +13,11 @@ export const PLACE_CLAIM_CONTENT_EVENT="atlas.world.place_claim_content.recorded
 export const placeClaimContentAggregate=(q:unknown)=>"SYN-PLACE-CLAIM-CONTENT-"+manifestFingerprint(placeDraftQuerySchema.parse(q)).slice(0,32);
 const stream=(q:unknown)=>"place_claim_content:"+placeClaimContentAggregate(q);
 const queryOf=(r:PlaceClaimContentInput)=>r.operation==="capture"?{regionId:r.pin.regionId,use:r.pin.use}:r.query;
+async function databaseTime(tx:Reader){
+ const result=await tx.execute(sql`SELECT clock_timestamp() AS now`),raw=(result.rows[0] as {now?:unknown}|undefined)?.now;
+ const time=raw instanceof Date?raw.getTime():typeof raw==="string"?Date.parse(raw):NaN;
+ if(!Number.isFinite(time))throw Error("place_claim_content_clock_not_ready");return time;
+}
 function payload(raw:unknown,context:AtlasRequestContext){
  const p=placeClaimContentPayloadSchema.parse(raw),q=queryOf(p.request);
  if(p.tenantId!==context.principal.tenantId||p.organizationId!==context.principal.organizationId||p.dataEnvironment!==context.dataEnvironment||p.requestHash!==manifestFingerprint({actorId:p.actorId,request:p.request}))throw Error("place_claim_content_history_not_ready");
@@ -51,8 +56,12 @@ async function history(tx:Reader,context:AtlasRequestContext,q:unknown,now:numbe
 export async function preparePlaceClaimContent(tx:Reader,context:AtlasRequestContext,candidate:unknown,now=Date.now()):Promise<SyntheticCommandInput>{
  assertWorldDraftAccess(context,now);if(process.env.ATLAS_CANONICAL_WRITE!=="true")throw Error("place_claim_content_write_not_enabled");const request=placeClaimContentInputSchema.parse(candidate),query=queryOf(request),requestHash=manifestFingerprint({actorId:context.principal.actorId,request});
  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended('atlas-domain-event-global-position-v1',0))`);
+ // A contender may wait while another writer commits a newer head. Validate
+ // history, expiry and capture time against the database clock after the lock,
+ // never the contender's earlier request-start timestamp.
+ now=await databaseTime(tx);assertWorldDraftAccess(context,now);
  const prior=await tx.execute(sql`SELECT event_id AS "eventId",stream_sequence::float8 AS sequence,recorded_at AS "recordedAt",stream_id AS "streamId",event_type AS "eventType",payload,actor_id AS "actorId",actor_type AS "actorType",source_system AS "sourceSystem",organization_id AS "organizationId" FROM domain_events WHERE tenant_id=${context.principal.tenantId} AND data_environment=${context.dataEnvironment} AND idempotency_key=${request.idempotencyKey} LIMIT 2`);let p:Payload;
- if(prior.rows.length){const r=prior.rows[0] as any;if(prior.rows.length!==1||r.streamId!==stream(query))throw Error("event_idempotency_conflict");const old=decode(r,context,Date.now());if(old.payload.requestHash!==requestHash)throw Error("event_idempotency_conflict");p=old.payload;}
+ if(prior.rows.length){const r=prior.rows[0] as any;if(prior.rows.length!==1||r.streamId!==stream(query))throw Error("event_idempotency_conflict");const old=decode(r,context,now);if(old.payload.requestHash!==requestHash)throw Error("event_idempotency_conflict");p=old.payload;}
  else{
   const saved=await history(tx,context,query,now),latest=saved[0];if((latest?.version.sequence??0)!==request.expectedSequence)throw Error("place_claim_content_sequence_conflict");
   let preview=null,validUntil:string|null=null;
@@ -66,6 +75,7 @@ export async function preparePlaceClaimContent(tx:Reader,context:AtlasRequestCon
    await tx.execute(sql`SELECT id FROM data_sources WHERE tenant_id=${context.principal.tenantId} AND data_environment=${context.dataEnvironment} AND id IN (${list}) ORDER BY id FOR SHARE`);
    await tx.execute(sql`SELECT id FROM regions WHERE tenant_id=${context.principal.tenantId} AND organization_id=${context.principal.organizationId} AND data_environment=${context.dataEnvironment} AND id=${query.regionId} FOR SHARE`);
    if(r.caseId)await tx.execute(sql`SELECT c.id FROM canonical_cases c WHERE c.tenant_id=${context.principal.tenantId} AND c.organization_id=${context.principal.organizationId} AND c.data_environment=${context.dataEnvironment} AND c.synthetic=true AND c.subject_type='deidentified_subject' AND c.patient_id IS NULL AND c.id=${r.caseId} FOR SHARE`);
+   now=await databaseTime(tx);assertWorldDraftAccess(context,now);
    const freshPlace=await readPlaceDrafts(tx,context,query,now),deadlines=freshPlace.currentCards.map(c=>c.observation.record.times.expiresAt);
    if(!freshPlace.currentFixtureFit||!deadlines.length||deadlines.some(t=>!t||Date.parse(t)<=now))throw Error("place_claim_content_capture_not_ready");
    validUntil=new Date(Math.min(...deadlines.map(t=>Date.parse(t!)))).toISOString();
@@ -76,8 +86,13 @@ export async function preparePlaceClaimContent(tx:Reader,context:AtlasRequestCon
  }
  assertWorldDraftAccess(context);return{aggregateType:"place_claim_content",aggregateId:placeClaimContentAggregate(query),eventType:PLACE_CLAIM_CONTENT_EVENT,idempotencyKey:request.idempotencyKey,expectedStreamSequence:request.expectedSequence,payload:p};
 }
-export async function readPlaceClaimContent(tx:Reader,context:AtlasRequestContext,candidate:unknown,now=Date.now()){
- assertWorldDraftAccess(context,now);const query=placeDraftQuerySchema.parse(candidate),saved=await history(tx,context,query,now),latest=saved[0],reasons=["retained_server_authored_fixture_only_not_publisher_content"],currentRows=[];
+export async function readPlaceClaimContent(tx:Reader,context:AtlasRequestContext,candidate:unknown,now?:number){
+ assertWorldDraftAccess(context,now??Date.now());const query=placeDraftQuerySchema.parse(candidate);
+ // The first statement establishes the caller's repeatable-read snapshot. Its
+ // database time cannot predate a visible concurrently committed head. Explicit
+ // time is an internal deterministic-test seam, never a route/query parameter.
+ now=now??await databaseTime(tx);if(!Number.isFinite(now))throw Error("place_claim_content_clock_not_ready");assertWorldDraftAccess(context,now);
+ const saved=await history(tx,context,query,now),latest=saved[0],reasons=["retained_server_authored_fixture_only_not_publisher_content"],currentRows=[];
  if(!latest)reasons.push("no_retained_claim_content");
  else if(latest.payload.request.operation==="withdraw")reasons.push("retained_claim_content_withdrawn");
  else if(!latest.payload.validUntil||Date.parse(latest.payload.validUntil)<=now)reasons.push("retained_claim_content_expired");

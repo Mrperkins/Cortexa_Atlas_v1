@@ -112,3 +112,10 @@ Original86status/dependency/acceptance tuples and12packages preserved:13verified
 Independent/security reviewers own code/advisory review (none recorded; branch-protection403not waived). Runtime/security/identity owner owns staging/IdP/browser/accessibility/load/restore. Source/legal/clinical/partner reviewers own terms/retention/authority/entailment/patient/rare/pilot; owner separately authorizes production. Copilot remains independent, trajectory research-only; no PHI, paid resources, production data writes, external messages/agreements/exports/activation. Both automations stay enabled; full-scope stop condition not met.
 
 Next ready action: INGEST-01/03 technical admission subtask under BASE-01: implement versioned source rights/retention admission and a supported bounded public-adapter transport/job interface; integrate eligible retained content pins into Place/case evidence. Verify exact publisher terms/versions/allowlist/rate budget before any development live probe; no ad-hoc importer or unimplemented live source call.
+
+
+## Required PostGIS failure and repair — pending replacement exact-head CI
+
+Initial code `8d5c61a5b6fb02bb752202fdf7981d98d5098240`, [CI46759466129](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46759466129):4jobs success/1PostGIS failure, not a passing checkpoint. ENG-20261201-RETENTION-CLOCK-01 reproduced two capture contenders against expectedSequence1. The waiting contender validated a newer committed event using its older request-start clock and returned history_not_ready rather than the required CAS sequence_conflict. The original assertion remains unchanged.
+
+Writes now obtain DB clock time after the global append lock and refresh it after mutable row-lock waits; default reads anchor their repeatable snapshot with a database clock statement. Genuine future/poisoned history and missing clocks remain denied. A deterministic newer-head regression, missing-clock denial and source expiry during mutable-lock wait pass, together with6targeted HTTP/UI/typecheck/safety/build/package commands. Replacement exact-headCI pending; no required pass claimed from the failed head.

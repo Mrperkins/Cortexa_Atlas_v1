@@ -226,7 +226,61 @@
         "state": "not_accepted"
       }
     ],
-    "next_action": "INGEST-01/03 technical admission subtask under BASE-01: implement versioned source rights/retention admission and a supported bounded public-adapter transport/job interface; integrate eligible retained content pins into Place/case evidence. Verify exact publisher terms/versions/allowlist/rate budget before any development live probe; no ad-hoc importer or unimplemented live source call."
+    "next_action": "INGEST-01/03 technical admission subtask under BASE-01: implement versioned source rights/retention admission and a supported bounded public-adapter transport/job interface; integrate eligible retained content pins into Place/case evidence. Verify exact publisher terms/versions/allowlist/rate budget before any development live probe; no ad-hoc importer or unimplemented live source call.",
+    "test_sequence": "Initial45broad43pass/2fresh ws audit failures; ws-only patch/clean install then45/45pass. First exactCI46759466129:4jobs success/1PostGIS failure exposing valid concurrent-head/request-start clock race. Clock repair then6targeted commands pass; original concurrent CAS expectation unchanged. Replacement exact-headCI pending; no localSQL/browser pass.",
+    "failed_CI": [
+      {
+        "sha": "8d5c61a5b6fb02bb752202fdf7981d98d5098240",
+        "run_id": 46759466129,
+        "job": 143044064365,
+        "step": "Verify immutable unreviewed source declaration ledger",
+        "result": "failure"
+      }
+    ],
+    "clock_regression": {
+      "id": "ENG-20261201-RETENTION-CLOCK-01",
+      "reproduction": "Two PostgreSQL writers capture against expectedSequence1; loser waited for append lock while winner's recordedAt advanced past loser request-start. Strict history decode misclassified valid head as future, returned history_not_ready instead of required sequence_conflict.",
+      "repair": "Authoritative DB clock after global lock, refreshed after mutable row locks; default repeatable reads anchor snapshot with database clock. Missing/invalid time fails closed; future/poison checks retained.",
+      "tests": [
+        {
+          "command": "node --import tsx scripts/verify-place-evidence.mjs",
+          "exit": 0,
+          "seconds": 2.75,
+          "log": "clock-fix-0.log"
+        },
+        {
+          "command": "npm run test:place-claim-content",
+          "exit": 0,
+          "seconds": 1.36,
+          "log": "clock-fix-1.log"
+        },
+        {
+          "command": "npm run check",
+          "exit": 0,
+          "seconds": 12.54,
+          "log": "clock-fix-2.log"
+        },
+        {
+          "command": "npm run test:safety",
+          "exit": 0,
+          "seconds": 2.77,
+          "log": "clock-fix-3.log"
+        },
+        {
+          "command": "npm run build",
+          "exit": 0,
+          "seconds": 5.3,
+          "log": "clock-fix-4.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+          "exit": 0,
+          "seconds": 0.11,
+          "log": "clock-fix-5.log"
+        }
+      ],
+      "replacement_exact_CI": "pending"
+    }
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -869,7 +923,51 @@
             "scripts/verify-place-claim-content.mjs"
           ],
           "rollback": "Reuse checked append-only event/outbox DDL; no physical migration/backfill/event rewrite. Disable new capture/withdraw/read UI/routes while retaining immutable metadata/events and decoder; never deploy a rollback that exposes invalidated content. Real publisher storage/deletion/use grants remain separate.",
-          "next_action": "INGEST-01/03 technical admission subtask under BASE-01: implement versioned source rights/retention admission and a supported bounded public-adapter transport/job interface; integrate eligible retained content pins into Place/case evidence. Verify exact publisher terms/versions/allowlist/rate budget before any development live probe; no ad-hoc importer or unimplemented live source call."
+          "next_action": "INGEST-01/03 technical admission subtask under BASE-01: implement versioned source rights/retention admission and a supported bounded public-adapter transport/job interface; integrate eligible retained content pins into Place/case evidence. Verify exact publisher terms/versions/allowlist/rate budget before any development live probe; no ad-hoc importer or unimplemented live source call.",
+          "clock_regression": {
+            "id": "ENG-20261201-RETENTION-CLOCK-01",
+            "reproduction": "Two PostgreSQL writers capture against expectedSequence1; loser waited for append lock while winner's recordedAt advanced past loser request-start. Strict history decode misclassified valid head as future, returned history_not_ready instead of required sequence_conflict.",
+            "repair": "Authoritative DB clock after global lock, refreshed after mutable row locks; default repeatable reads anchor snapshot with database clock. Missing/invalid time fails closed; future/poison checks retained.",
+            "tests": [
+              {
+                "command": "node --import tsx scripts/verify-place-evidence.mjs",
+                "exit": 0,
+                "seconds": 2.75,
+                "log": "clock-fix-0.log"
+              },
+              {
+                "command": "npm run test:place-claim-content",
+                "exit": 0,
+                "seconds": 1.36,
+                "log": "clock-fix-1.log"
+              },
+              {
+                "command": "npm run check",
+                "exit": 0,
+                "seconds": 12.54,
+                "log": "clock-fix-2.log"
+              },
+              {
+                "command": "npm run test:safety",
+                "exit": 0,
+                "seconds": 2.77,
+                "log": "clock-fix-3.log"
+              },
+              {
+                "command": "npm run build",
+                "exit": 0,
+                "seconds": 5.3,
+                "log": "clock-fix-4.log"
+              },
+              {
+                "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+                "exit": 0,
+                "seconds": 0.11,
+                "log": "clock-fix-5.log"
+              }
+            ],
+            "replacement_exact_CI": "pending"
+          }
         }
       }
     },

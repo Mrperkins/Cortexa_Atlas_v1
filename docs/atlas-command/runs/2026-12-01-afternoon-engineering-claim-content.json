@@ -1147,13 +1147,51 @@
           "found 0 vulnerabilities"
         ]
       }
-    }
+    },
+    "clock_fix_targeted": [
+      {
+        "command": "node --import tsx scripts/verify-place-evidence.mjs",
+        "exit": 0,
+        "seconds": 2.75,
+        "log": "clock-fix-0.log"
+      },
+      {
+        "command": "npm run test:place-claim-content",
+        "exit": 0,
+        "seconds": 1.36,
+        "log": "clock-fix-1.log"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 12.54,
+        "log": "clock-fix-2.log"
+      },
+      {
+        "command": "npm run test:safety",
+        "exit": 0,
+        "seconds": 2.77,
+        "log": "clock-fix-3.log"
+      },
+      {
+        "command": "npm run build",
+        "exit": 0,
+        "seconds": 5.3,
+        "log": "clock-fix-4.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+        "exit": 0,
+        "seconds": 0.11,
+        "log": "clock-fix-5.log"
+      }
+    ]
   },
   "initial_test_fixture_repairs": [
     "Broad text regex accidentally matched case_context; replaced with exact JSON text/quote-field absence checks, same no-content requirement.",
     "Expired-context test mixed actual time with controlled seed clock; made expiration earlier than controlled clock, retained pre-SQL rejection assertion."
   ],
-  "test_sequence": "45broad commands passed on frozen final source bytes after clean install/WS patch; actual45initial43pass/2audit failures were new1high ws finding. Expanded actualPostGIS tests await exact-headCI; no localSQL/browser pass.",
+  "test_sequence": "Initial45broad43pass/2fresh ws audit failures; ws-only patch/clean install then45/45pass. First exactCI46759466129:4jobs success/1PostGIS failure exposing valid concurrent-head/request-start clock race. Clock repair then6targeted commands pass; original concurrent CAS expectation unchanged. Replacement exact-headCI pending; no localSQL/browser pass.",
   "source_authority": {
     "fresh_remote_matching_blobs": 438,
     "verified_cached": 225,
@@ -1166,17 +1204,17 @@
     ".github/workflows/ci.yml": "dd076af3f337a2282b3d9c8323ca5df5dfe8113b",
     "client/src/components/command/place-evidence.tsx": "253da46f1cfa3d1e000dca2c90701df09d2fa42a",
     "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json": "4e737a7766ecba5c9cb9c2fbd7512a2a013bb368",
-    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md": "67510a774eb597f3a83e975bab5568ba65452394",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md": "13cf389764b69bd55c6849b0c3407df9b455c48e",
     "package-lock.json": "37b5e99224bcf01470993bb3c59a1c67f8e3da5e",
     "package.json": "f1797b3cc496c058c0bb4f4ef66e1e1448d6b959",
     "scripts/verify-dependency-security.mjs": "18b26831194a6106d763d40ff6b5ee8cc363a7ee",
     "scripts/verify-place-evidence-postgres.mjs": "d653970eca2893fc0833c574685109565627d3cc",
-    "scripts/verify-place-evidence.mjs": "6c9ccaf2bbd8cc9be71e88c49ed3f86951a15952",
+    "scripts/verify-place-evidence.mjs": "1456c3abb1d2cd95f3ca842f2ff8b34e9229585c",
     "server/command/place-claims.ts": "8a76a7acb995c6cfe5a63f50a008c5c3dbbd9b6d",
     "server/command/wave2-routes.ts": "029ff9a670aa88ac67438dec0b2ba3214ed9c8df",
     "server/command/workflow.ts": "8f20918ea55ff6c7c8c297a5421c62a2a4dd62f6",
     "shared/place-claim-content.ts": "7b59cc5e0887e55c4dac846c6dec17ba0b5cef6e",
-    "server/command/place-claim-content.ts": "45046b8a4a9ac7e7c2f3128e74cd91f0b4e11684",
+    "server/command/place-claim-content.ts": "5ee856bb9239261897a7c27323736cbb862912f3",
     "client/src/components/command/place-claim-content.tsx": "462d1131f9ff4405c521bfcd5d5b916141a83c1b",
     "scripts/verify-place-claim-content.mjs": "2dff8515d91ec7bb1352f4f77a09bf3952dbf893"
   },
@@ -1294,5 +1332,59 @@
   ],
   "next_action": "INGEST-01/03 technical admission subtask under BASE-01: implement versioned source rights/retention admission and a supported bounded public-adapter transport/job interface; integrate eligible retained content pins into Place/case evidence. Verify exact publisher terms/versions/allowlist/rate budget before any development live probe; no ad-hoc importer or unimplemented live source call.",
   "lease_released": false,
-  "stop_condition_met": false
+  "stop_condition_met": false,
+  "initial_code_commit": "8d5c61a5b6fb02bb752202fdf7981d98d5098240",
+  "failed_CI": [
+    {
+      "sha": "8d5c61a5b6fb02bb752202fdf7981d98d5098240",
+      "run_id": 46759466129,
+      "job": 143044064365,
+      "step": "Verify immutable unreviewed source declaration ledger",
+      "result": "failure"
+    }
+  ],
+  "clock_regression": {
+    "id": "ENG-20261201-RETENTION-CLOCK-01",
+    "reproduction": "Two PostgreSQL writers capture against expectedSequence1; loser waited for append lock while winner's recordedAt advanced past loser request-start. Strict history decode misclassified valid head as future, returned history_not_ready instead of required sequence_conflict.",
+    "repair": "Authoritative DB clock after global lock, refreshed after mutable row locks; default repeatable reads anchor snapshot with database clock. Missing/invalid time fails closed; future/poison checks retained.",
+    "tests": [
+      {
+        "command": "node --import tsx scripts/verify-place-evidence.mjs",
+        "exit": 0,
+        "seconds": 2.75,
+        "log": "clock-fix-0.log"
+      },
+      {
+        "command": "npm run test:place-claim-content",
+        "exit": 0,
+        "seconds": 1.36,
+        "log": "clock-fix-1.log"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 12.54,
+        "log": "clock-fix-2.log"
+      },
+      {
+        "command": "npm run test:safety",
+        "exit": 0,
+        "seconds": 2.77,
+        "log": "clock-fix-3.log"
+      },
+      {
+        "command": "npm run build",
+        "exit": 0,
+        "seconds": 5.3,
+        "log": "clock-fix-4.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+        "exit": 0,
+        "seconds": 0.11,
+        "log": "clock-fix-5.log"
+      }
+    ],
+    "replacement_exact_CI": "pending"
+  }
 }
