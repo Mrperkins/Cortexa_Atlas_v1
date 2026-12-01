@@ -117,3 +117,20 @@ Next BASE-01.place_claim_span_policy_baseline: licensed publisher content/claim 
 ## Final inspection refinement
 
 Initialcode4d507d230070daa65be6c2a0703a06918ce6c307 [CI46559757506](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46559757506) passed all5jobs/every step. Final source inspection corrected one inherited evidence reason that still said no immutable boundary after a pin exists: now explicitly immutable_boundary_pin_present_authority_and_spatial_support_unreviewed, with actualSQL and behavioral assertions rejecting the old reason for v2. Legacy reason retained for v1. This strengthens metadata truthfulness; no authority/containment activation and no separate capability. Final bytes rerun locally; new exactCI still required after refinement.
+
+
+## Exact refined-code verification and safe handoff
+
+Final functional code `801e4434292b6b819517ccbdac0b423bc777dd99`; [exactCI46560182550](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550) observed 2026-12-01 02:21:51 UTC: all5jobs/every step success; no pending/old/skipped check treated as passed. Actual logs confirm new behavioral/API/SSR and actualSQL suites ran. Code and PR merge tree both13dfbb5f88e2a6a4118fa78760f6a2fd6ab6e32b; all14sourceGitblobs match final local tested bytes. 39final local commands and3finalSQL suites pass after reason correction; owned disposable server stopped. NoChromium/Playwrightbrowser cache or approvedATLAS_STAGING_BASE_URL/ambientDATABASE_URL, so realbrowser/staging/load/restore not executed.
+
+- [proofs (142345362066)](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345362066): all8steps passed.
+- [wave3-postgres (142345468762)](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345468762): all11steps passed.
+- [embedding-postgres (142345468866)](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345468866): all12steps passed.
+- [typed-contracts (142345468869)](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345468869): all12steps passed.
+- [wave2-postgis (142345468889)](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345468889): all17steps passed.
+
+Bounded capability24 now verified pending independent review; original86ID/status/dependency/acceptance tuples/12packages unchanged,13verified-parent/7in_progress/66not_started/0accepted/fullpackages. Prior capabilities22/23 were delayed verification at baseline retry, not additional new evening implementation. Next rollingreview25,last20; lease-to-observed-refinedverification1225seconds excludes independent/externalgate delay and cannot forecast fullscope date. Current demonstrated fullscope acceptance throughput still does not support a promised November2027 or automation-only date. No scope/pilot/validation reduction.
+
+This docs-only CAS handoff records exact codeSHA/CI and sets writer_lease:null; it does not merge/activate or pause automations. Its own exact-head checks must also be inspected before reporting final handoff. Sourceimports0; real publisher cadence/checkpoints/health/coverage/license/rawretention/independence/correction propagation remain unverified (INGEST-01–06). PLACE-01/05 and RARE-03/05/06 retain authority/fit/entailment/integratedjourney gates. Blocker owners listed above remain responsible; green CI does not authorize production.
+
+Next ready: BASE-01.place_claim_span_policy_baseline: rights-aware synthetic publisher content/claim-span evidence contract and unavailable/contradictory temporal/geographic support tests under original WORLD-04/PLACE-02/RARE-03/05/06, then integrated PLACE-05 Place-to-case/rare journey. Real INGEST-01–06 transports/rights/runtime gates remain; no unimplemented live source call.

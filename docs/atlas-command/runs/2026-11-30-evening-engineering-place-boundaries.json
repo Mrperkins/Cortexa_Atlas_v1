@@ -2,7 +2,7 @@
   "schema_version": 1,
   "run_id": "atlas-engineering-20261130-evening",
   "report": "docs/atlas-command/runs/2026-11-30-evening-engineering-place-boundaries.md",
-  "status": "functional_delta_locally_verified_pending_exact_CI",
+  "status": "functional_delta_verified_pending_independent_review",
   "starting_head": "7ce6f2beb6c1a3b86769caf996c1873482919e08",
   "lease_commit": "5228a138b4849b5c67c10317c7b2e92a7a8e1eb2",
   "objective": {
@@ -83,8 +83,8 @@
   },
   "production_activation": "unchanged_not_authorized",
   "historical_production_data": "not_inspected_or_modified",
-  "lease_released": false,
-  "daily_objective_result": "New bound Place capability locally verified; pending new exact-headCI. Prior pending bounded capabilities22/23 now verified against baseline retry; not new evening implementation credits.",
+  "lease_released": true,
+  "daily_objective_result": "One new bounded Place capability implemented and locally/exact-CI verified, pending independent/browser/staging/source/clinical evidence. Prior delayed22/23 verification confirmed separately; no extra repair/bootstrap credits. Counter24,nextrollingreview25.",
   "blockers": [
     {
       "owner": "runtime/security/identity owner",
@@ -102,7 +102,7 @@
       "evidence": "Reviews empty; no actual source/patient/clinical activation."
     }
   ],
-  "next_action": "BASE-01.place_claim_span_policy_baseline: licensed publisher content/claim spans and explicit temporal/geographic/entailment evidence, integrated Place/case/rare journey under original dependencies. Record unsupported real adapters/rights/runtime/clinical gates; no live source calls until approved implemented transport.",
+  "next_action": "BASE-01.place_claim_span_policy_baseline: rights-aware synthetic publisher content/claim-span evidence contract and unavailable/contradictory temporal/geographic support tests under original WORLD-04/PLACE-02/RARE-03/05/06, then integrated PLACE-05 Place-to-case/rare journey. Real INGEST-01–06 transports/rights/runtime gates remain; no unimplemented live source call.",
   "objective_recorded_before_work": {
     "objective_ids": [
       "BASE-01.place_boundary_pin_integration",
@@ -715,7 +715,10 @@
   "runtime_access": {
     "DATABASE_URL": false,
     "ATLAS_STAGING_URL": false,
-    "PLAYWRIGHT_BASE_URL": false
+    "PLAYWRIGHT_BASE_URL": false,
+    "chromium": false,
+    "playwright_browser_cache": false,
+    "ATLAS_STAGING_BASE_URL": false
   },
   "source_health": {
     "public_calls": 0,
@@ -725,7 +728,20 @@
     "operational_freshness_lag_deadletters_schema_drift": "unknown_live_runtime_unavailable",
     "source_independence_license_coverage_raw_snapshot_retention": "unknown_not_approved",
     "correction_retraction": "Recorded synthetic fixtures only; existing worker/inbox→world→Place invalidation preserved, actual publisher propagation unverified.",
-    "entailment_and_patient_fit": "Publisher spans/content entailment, geographic containment/exposure and patient-specific temporal fit remain blocked; object IDs/pins are not clinical evidence."
+    "entailment_and_patient_fit": "Publisher spans/content entailment, geographic containment/exposure and patient-specific temporal fit remain blocked; object IDs/pins are not clinical evidence.",
+    "blocker_backlog_ids": {
+      "INGEST-01": "Rights-aware real-adapter admission; no approved implemented live transport exercised.",
+      "INGEST-02": "Fixture durable jobs proved; real operational cadence/checkpoint/lease staging gates remain.",
+      "INGEST-03": "Publisher raw retention/revision/independence unavailable.",
+      "INGEST-04": "Live lag/freshness/drift/rejection/deadletter health unavailable.",
+      "INGEST-05": "NWS/ECMWF live end-to-end unexercised.",
+      "INGEST-06": "Respiratory/wastewater/FluSight/outbreak live end-to-end unexercised.",
+      "PLACE-01": "Authoritative geography/containment unapproved.",
+      "PLACE-05": "Integrated Place-to-case journey incomplete.",
+      "RARE-03": "Rights-eligible literature claim spans/retractions incomplete.",
+      "RARE-05": "Regional/historical context and patient fit incomplete; no geographic exclusion.",
+      "RARE-06": "Source-linked for/against/missing investigation output incomplete."
+    }
   },
   "scope": {
     "items": 86,
@@ -735,7 +751,7 @@
     "not_started_parent_status": 66,
     "accepted": 0,
     "full_packages_complete": 0,
-    "verified_bounded_capabilities": 23,
+    "verified_bounded_capabilities": 24,
     "next_reassessment": 25
   },
   "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.",
@@ -1158,5 +1174,436 @@
     ],
     "conclusion": "all5jobs/every step success; final reason-contract refinement requires its own exactCI"
   },
-  "refinement": "Inspection corrected inherited reason to acknowledge immutable boundary pin while preserving unreviewed authority/spatial support; actual behavioral+SQL negative assertion added. No separate capability."
+  "refinement": "Inspection corrected inherited reason to acknowledge immutable boundary pin while preserving unreviewed authority/spatial support; actual behavioral+SQL negative assertion added. No separate capability.",
+  "pr_review": {
+    "draft": true,
+    "merged": false,
+    "independent_reviews": [],
+    "rulesets": [],
+    "branch_protection_access": "403 Resource not accessible by integration; no waiver"
+  },
+  "code_commit": "801e4434292b6b819517ccbdac0b423bc777dd99",
+  "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550",
+  "ci_result": "All5jobs/every step passed; current code and PR merge tree13dfbb5f88e2a6a4118fa78760f6a2fd6ab6e32b equal. All14changed source blob hashes match final local39commands/3SQL tests. No old-head/pending/skipped substitution.",
+  "verified_at": "2026-12-01 02:21:51 UTC",
+  "exact_code_ci": {
+    "head": "801e4434292b6b819517ccbdac0b423bc777dd99",
+    "run_id": 46560182550,
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550",
+    "conclusion": "success",
+    "verified_at": "2026-12-01 02:21:51 UTC",
+    "tree": "13dfbb5f88e2a6a4118fa78760f6a2fd6ab6e32b",
+    "merge_tree": "13dfbb5f88e2a6a4118fa78760f6a2fd6ab6e32b",
+    "jobs": [
+      {
+        "id": 142345362066,
+        "name": "proofs",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345362066",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Offline proofs (no deps/DB/network)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Syntax check edited server modules",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": 142345468762,
+        "name": "wave3-postgres",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345468762",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify Wave 3 migration, gates, and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": 142345468866,
+        "name": "embedding-postgres",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345468866",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Run npm run test:embedding:postgres",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify source import key migration and preserved seed identifiers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 142345468869,
+        "name": "typed-contracts",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345468869",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Validate command contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Full TypeScript check",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Production build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify checked migrations from a relocated CommonJS artifact",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          }
+        ]
+      },
+      {
+        "id": 142345468889,
+        "name": "wave2-postgis",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550/job/142345468889",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify checked PostGIS migration and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify generated alert replay and review preservation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify reputation evidence snapshots",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify reviewed outcome contribution provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Verify synthetic clinician actor-link ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Verify persisted synthetic world draft ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Verify immutable unreviewed source declaration ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 26
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27
+          }
+        ]
+      }
+    ],
+    "log_proof_lines": [
+      "2026-12-01T02:21:07.4733111Z Boundary-pinned Place PostgreSQL passed1legacy+3v2valid Place drafts/3boundary captures/1source-world snapshot/1receipt-inbox batch; exact pins/sealed v2 metadata and unchanged v1 hash/replay, concurrent replay/CAS, source-case-region locks, event/outbox/late-expiry rollback, repeatable geometry correction and advanced/deleted/foreign boundary invalidation, RLS/session/owner/poison denial; no patient/authority/containment/clinical approval or public imports.",
+      "2026-12-01T02:20:46.9735193Z Boundary-pinned Place passed v1 hash/replay compatibility, v2 sealed exact pins, geometry invalidation/no stale values, malformed v2 denial, actual wrapper first-capture prerequisite and failed/loading/empty/current-drift disabled controls, actual save/retry immutable body/pin, registered HTTP GET/POST/auth/no-store/400/409 and captured metadata/legacy labels. Fake SQL; real SQL suite separate; public imports0."
+    ]
+  }
 }
