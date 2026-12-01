@@ -20,45 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261201-noon",
-    "role": "single_application_writer",
-    "started_at": "2026-12-01 17:59:19 UTC",
-    "expires_at": "2026-12-01T19:29:19.000Z",
-    "base_sha": "4b9f9df66d49dc13d1c60cabe5d95352f44f927d",
-    "objective": {
-      "ids": [
-        "BASE-01.place_claim_span_policy_baseline",
-        "WORLD-04",
-        "PLACE-02",
-        "RARE-03",
-        "RARE-05",
-        "RARE-06"
-      ],
-      "prerequisites": [
-        "Fresh integration4b9f9df/main9642dbb/sole draftPR7; lease null; exact-headCI46668140081 all5jobs/every step success.",
-        "Current master/governing docs/full86item plan/newest audit and morning security checkpoint read.430materialized source blobs match exact remote SHA; no applicableAGENTS.",
-        "Existing Place v1/v2 evidence read is structured-only and publisher span/entailment unavailable. No approved live transport/staging/browser; no live source call."
-      ],
-      "behavior": "Implement typed bounded claim-document/span assessment over exact saved Place/source pins. Exact document hash/offset quote binding, structured measurement value/unit/kind/time/geographic/use comparison, missing/contradictory/retracted/metadata-only/retention-disallowed cases remain distinct. Server-generated fixture document previews explicitly synthetic; never convert to actual publisher entailment, source rights or patient/rare diagnosis admission. Integrate guarded read-only API/UI and actual failures.",
-      "surfaces": [
-        "shared claim-span contract/assessor",
-        "server exact-Place read-only fixture preview",
-        "existing Place evidence UI and route",
-        "behavioral/API/SSR/SQL fixtures and CI",
-        "capability contract/ontology/backlog/original gap/run evidence"
-      ],
-      "tests": [
-        "Baseline Node22/npm10.9.4 locked install and targeted existing Place/source tests.",
-        "Exact Unicode offset/hash/quote binding; missing, forged/tampered, metadata-only, rights/retention, numeric zero/unit/evidence-state contradiction, time/publication/region/use mismatch and prompt-text/nonclinical isolation.",
-        "Actual registered authenticated route 200/400/409/no-store/denials; UI failed/loading/stale suppression; correction/retraction/withdrawal invalidation.",
-        "Typecheck/build/safety/capability/dependency suites and exact-head5job database CI; localSQL/browser if available or explicit unavailable."
-      ],
-      "rollback": "Additive read-only contract/preview; no DDL/data backfill or event rewrite. Disable/remove preview route/UI while retaining saved Place v1/v2 decode/currentness/history and original source/clinical behavior.",
-      "done": "Reviewable tested shared/server/API/UI slice; all original86 statuses/dependencies/acceptance remain. Record actual counts/errors/gates; exact-headCI, CAS push and lease release; count once only if verified. Trigger required21–25throughput reassessment if this becomes capability25.",
-      "next": "Content retention/source authority and accepted evidence-span persistence/admitted parser integration, then PLACE-05 integrated Place-to-case/rare journey under original dependencies."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -67,7 +29,7 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261201-noon",
     "report": "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md",
-    "status": "implemented_locally_verified_pending_exact_head_CI",
+    "status": "exact_head_verified_pending_independent_review",
     "starting_head": "4b9f9df66d49dc13d1c60cabe5d95352f44f927d",
     "lease_commit": "1a26fa1f8c52855b7333e0b46e425c7c31c12829",
     "objective": {
@@ -123,8 +85,9 @@
       "final_targeted": 6,
       "passed_final_targeted": 6,
       "local_SQL": "unavailable",
-      "exact_CI": "pending",
-      "browser": "unavailable_download_denied"
+      "exact_CI": "all5jobs/every step success;PG16/PostGIS3.4",
+      "browser": "unavailable_download_denied",
+      "claim_SQL_scenarios": 9
     },
     "ingestion": {
       "publisher_calls": 0,
@@ -134,10 +97,10 @@
       "preview_scenarios": 15,
       "mode": "server-authored structured fixture document, not raw publisher text. Fifteen scenario types are not independent source records/cases/imports.",
       "supported_fixture_state": "Exact structured measurement support only; publisherEntailment always unavailable; all clinical/source/patient flags false.",
-      "existing_fixture_counts": "Worker8receipt/inbox; Place3drafts/4snapshots/3receipt-inbox; boundary-pinned Place1legacy+3v2/3boundaries/1snapshot/receipt-inbox in separate disposable suites. Current-run SQL counts await exactCI.",
+      "existing_fixture_counts": "Exact code-headCI passed: existing worker8receipt/inbox, separate Place3drafts/4snapshots/3receipt-inbox, boundary-pinned Place1legacy+3v2/3boundaries/1snapshot/receipt-inbox. New9SQLclaim assessment scenarios read existing records; no new source documents/imports/writes. Independent suites not additive.",
       "freshness_lag_rejections_deadletters_schema_drift": "unknown_live",
       "license_coverage_independence_raw_retention": "not accepted",
-      "correction_retraction": "Actual fake-DB source correction/withdrawal suppress preview. Real SQL new assertions await exactCI. No live publisher propagation or patient-fit acceptance.",
+      "correction_retraction": "Actual fake-DB correction/withdrawal suppression plus exact-head PostgreSQL source correction/patient-linked case/RLS/owner/no-write assertions pass. No live publisher propagation/patient-fit acceptance.",
       "live_access_failure": "No implemented admitted live transport/approved staging; existing worker fixture/fail_once/fail_always only. No ad-hoc importer used."
     },
     "review_activation": {
@@ -146,8 +109,8 @@
       "branch_protection": "403 Resource not accessible by integration; no waiver",
       "activation": "not_authorized"
     },
-    "capability_credit": "pending exactCI; counter24,next25. Original86 tuples unchanged.",
-    "lease_released": false,
+    "capability_credit": "25th bounded technical capability verified pending review;21–25reassessment recorded,next30. Original86tuples/12packages unchanged.",
+    "lease_released": true,
     "blockers": [
       {
         "owner": "Independent reviewers/security",
@@ -165,7 +128,12 @@
         "state": "not_accepted"
       }
     ],
-    "next_action": "BASE-01.source_content_retention_baseline: immutable permitted source-document retention and exact content/span/version pins with correction/retraction/use-revocation and source independence; admitted real parser/transport and Place-to-case/rare integration under original dependencies. Do not call unimplemented live sources."
+    "next_action": "BASE-01.source_content_retention_baseline: immutable permitted source-document retention and exact content/span/version pins with correction/retraction/use-revocation and source independence; admitted real parser/transport and Place-to-case/rare integration under original dependencies. Do not call unimplemented live sources.",
+    "code_commit": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46711843560",
+    "ci_result": "all5jobs/every step success, no pending/skipped; expanded actualPostGIS claims tests pass",
+    "verified_at": "2026-12-01 18:15:14 UTC",
+    "capacity_review": "docs/atlas-command/runs/2026-12-01-twenty-five-capability-reassessment.md"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -760,7 +728,7 @@
           "verified_at": "2026-12-01 02:21:51 UTC"
         },
         "place_claim_span_policy_baseline": {
-          "status": "implemented_locally_verified_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Bounded read-only exact saved-Place/source-version structured observation/span assessor and server-authored fixture preview/API/UI. Exact quote/hash alone insufficient; support/contradiction/unavailable/ineligible distinct. No actual publisher content persistence, natural-language entailment, rights, geographic containment, patient/rare clinical or full-parent acceptance.",
           "report": "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md",
           "paths": [
@@ -778,7 +746,11 @@
             "scripts/verify-place-claims.mjs"
           ],
           "rollback": "Additive read-only contract/preview; no DDL/data backfill or event rewrite. Disable/remove preview route/UI while retaining saved Place v1/v2 decode/currentness/history and original source/clinical behavior.",
-          "next_action": "BASE-01.source_content_retention_baseline: immutable permitted source-document retention and exact content/span/version pins with correction/retraction/use-revocation and source independence; admitted real parser/transport and Place-to-case/rare integration under original dependencies. Do not call unimplemented live sources."
+          "next_action": "BASE-01.source_content_retention_baseline: immutable permitted source-document retention and exact content/span/version pins with correction/retraction/use-revocation and source independence; admitted real parser/transport and Place-to-case/rare integration under original dependencies. Do not call unimplemented live sources.",
+          "code_commit": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46711843560",
+          "verified_at": "2026-12-01 18:15:14 UTC",
+          "ci_result": "all5jobs/every step success; actual9scenario PostgreSQL/15scenario typed+HTTP/UI logs inspected"
         }
       }
     },
@@ -3135,15 +3107,57 @@
       ],
       "recalibrate_after_additional_verified_capabilities": 5,
       "latest_reassessment": {
-        "as_of": "2026-11-29T22:07:11Z",
-        "path": "docs/atlas-command/runs/2026-11-29-twenty-capability-reassessment.md",
+        "as_of": "2026-12-01 18:15:14 UTC",
+        "path": "docs/atlas-command/runs/2026-12-01-twenty-five-capability-reassessment.md",
         "capabilities_reviewed": 5,
-        "total_capabilities_since_capacity_control": 20,
+        "total_capabilities_since_capacity_control": 25,
         "accepted_backlog_items": 0,
         "completed_full_scope_work_packages": 0,
         "measured_automation_completion_date": null,
-        "assessment": "Fourth rolling16–20review: five bounded durable worker/inbox/source-world/snapshot/reference prerequisites verified, zero accepted full-scope items/packages or public-source/Place-to-case/rare/clinical/runtime/release acceptance throughput. Lease-to-observed-verification intervals exclude bootstrap/review/gate delay and do not measure full-time capacity. Current demonstrated pace cannot support committing approximately November2027 or any automation-only date; subjective47–85full-time engineer-week conditional scenario remains unvalidated, not extrapolated from synthetic prerequisites. December3full-scope launch infeasible; preserve allscope/gates and continue. Next review25.",
-        "next_reassessment_after_total_verified_capabilities": 25
+        "rows": [
+          {
+            "id": "BASE-01.place_evidence_composition_baseline",
+            "sha": "943fb860b7180e5872c698d760bedd7acaaeb578",
+            "verified_at": "2026-11-30T02:10:03Z",
+            "recorded_lease_seconds": 614,
+            "committed_at": "2026-11-30T02:07:59Z",
+            "commit_to_observed_verification_seconds": 124
+          },
+          {
+            "id": "BASE-01.place_claim_boundary_contract_baseline",
+            "sha": "39794f21ae1cffcf58458701de50fc7a755bc107",
+            "verified_at": "2026-12-01 02:01:26 UTC",
+            "committed_at": "2026-11-30T14:17:56Z",
+            "commit_to_observed_verification_seconds": 42210
+          },
+          {
+            "id": "BASE-01.region_boundary_capture_baseline",
+            "sha": "66b8737453240caed6609e1199cebeab40bc4ec0",
+            "verified_at": "2026-12-01 02:01:26 UTC",
+            "committed_at": "2026-11-30T22:20:09Z",
+            "commit_to_observed_verification_seconds": 13277
+          },
+          {
+            "id": "BASE-01.place_boundary_pin_integration",
+            "sha": "801e4434292b6b819517ccbdac0b423bc777dd99",
+            "verified_at": "2026-12-01 02:21:51 UTC",
+            "recorded_lease_seconds": 1225,
+            "committed_at": "2026-12-01T02:19:19Z",
+            "commit_to_observed_verification_seconds": 152
+          },
+          {
+            "id": "BASE-01.place_claim_span_policy_baseline",
+            "sha": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
+            "committed_at": "2026-12-01T18:11:22Z",
+            "verified_at": "2026-12-01 18:15:14 UTC",
+            "recorded_lease_seconds": 955,
+            "commit_to_observed_verification_seconds": 232
+          }
+        ],
+        "assessment": "Fifth rolling21–25review: five bounded Place composition/inspection/boundary capture/boundary pin/structured fixture claim-span prerequisites verified, not full briefing/rare/source/clinical platform acceptance.22/23 are delayed prior implementations verified after CI startup recovery; not new evening product work. Three lease-to-observed-verification intervals include current session but exclude earlier inspection/setup/review/external waits; do not establish full-time capacity or accepted-package velocity. Current demonstrated capacity does not support committing approximatelyNovember2027 or any automation-only completion date.47–85full-time engineer-weeks remains previous subjective conditional scenario, not a measured recalculation. December3full-scope launch remains infeasible; preserve86scope/12packages/validation/pilot and all owner gates. Next rollingreview30.",
+        "rough_effort_reestimated": false,
+        "reason": "No observed accepted-package, real-source, clinical/pilot or authorization throughput; no defensible conversion from narrow prerequisite times to full package effort.",
+        "next_reassessment_after_total_verified_capabilities": 30
       }
     },
     "daily_delivery_control": "Record ready objective, prerequisite evidence, behavior, paths, tests, done criteria and handoff; nightly audit planned vs delivered. Misses remain explicit; no scope reduction to preserve a date.",
@@ -3343,6 +3357,14 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550",
         "recorded_lease_to_verified_seconds": 1225,
         "note": "Twenty-fourth bounded capability: exact immutable boundary-pinned synthetic Placev2 save/read/currentness/UI prerequisite, v1hash/replay compatibility and realSQL concurrency/rollback/isolation plus registered authHTTP/SSR/callback failure tests. Final refinement truthfully distinguishes pin from unreviewed authority. Count once; no full-parent/source/patient/clinical acceptance. Latest required rollingreview20,next25; delayed prior22/23 verification is not new evening implementation."
+      },
+      {
+        "id": "BASE-01.place_claim_span_policy_baseline",
+        "verified_at": "2026-12-01 18:15:14 UTC",
+        "code_commit": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46711843560",
+        "recorded_lease_to_verified_seconds": 955,
+        "note": "Twenty-fifth bounded capability: exact saved-Place/source-version structured observation document/span inspection with support/contradiction/unavailable/ineligible, retention-first redaction, guarded read-only API/UI and actual SQL/HTTP/SSR/callback failure coverage. Server-authored fixtures only, no real publisher content/rights/NLP entailment/geographic containment/patient/rare clinical/full-parent acceptance. Counts once; morning dependency repair no additional credit. Required21–25review recorded;next30."
       }
     ]
   }

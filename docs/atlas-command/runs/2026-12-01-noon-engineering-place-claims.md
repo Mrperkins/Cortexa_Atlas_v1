@@ -1,6 +1,6 @@
 # December 1, 2026 noon — structured Place claim support
 
-Status: implemented and locally verified; exact-head CI pending. PR7 remains draft/unmerged. No clinical/source/patient activation.
+Status: exact-head verified; independent review pending. PR7 remains draft/unmerged. No clinical/source/patient activation.
 
 ## Authority, objective and prerequisite evidence
 
@@ -45,7 +45,7 @@ Clean Node22.23.5/npm10.9.4 install470packages passed. Broad44commands passed af
 
 New suite covers15scenario types, Unicode boundaries, every version/source pin, missing values/spans, contradictory measurements/time/geography, metadata/retention/retraction, unsupported instructions, escaped SSR and actual component selection/query/retry/failure callbacks. Existing registered authenticated Express/loopback HTTP tests add200/400/409/no-store/role/purpose/tenant checks and actual saved-chain correction/withdrawal/no-write assertions. These use explicit fake stores, not a real browser or live identity.
 
-Local PostgreSQL unavailable (psql/docker/server absent), so no local SQL pass claimed. Existing PostGIS suite is extended with9claim-assessment scenarios, no-write event/outbox counts, RLS/reused-session/owner, source correction and patient-linked-case suppression; exact-head CI must execute it. Browser launch failed missing executable; attempted supported Playwright headless-shell install exited1 with access denied. Staging/IdP remains unavailable. No browser or full runtime acceptance.
+Local PostgreSQL unavailable (psql/docker/server absent), so no local SQL pass claimed. Existing PostGIS suite is extended with9claim-assessment scenarios, no-write event/outbox counts, RLS/reused-session/owner, source correction and patient-linked-case suppression; exact-head CI subsequently executed it successfully (see handoff). Browser launch failed missing executable; attempted supported Playwright headless-shell install exited1 with access denied. Staging/IdP remains unavailable. No browser or full runtime acceptance.
 
 ### atlas-noon-final-results.json
 
@@ -113,8 +113,15 @@ Publisher calls/imports0; model calls0; new persisted source documents0. Documen
 
 Operational freshness, lag, rejection/dead-letter rates, schema drift, raw publisher retention, independence, coverage/license/authority remain unknown or unaccepted. Exact structured support is not natural-language entailment, geographic containment, patient lifetime-exposure fit or rare-case clinical evidence. All original INGEST/RARE/pilot/partner/release gates remain.
 
-All86 original IDs/status/dependency/acceptance tuples and12packages preserved:13verified/7in_progress/66not_started/0accepted,0full packages complete. Current counter24; this prospective capability awaits exactCI before25credit and required21–25 reassessment. Morning security repair earns no duplicate product-capability credit. No measured accepted-package velocity supports November2027 or an automation-only date;47–85fulltime engineer-weeks remains subjective conditional planning. December3full-scope launch remains infeasible; scope/validation/pilot unchanged.
+All86 original IDs/status/dependency/acceptance tuples and12packages preserved:13verified/7in_progress/66not_started/0accepted,0full packages complete. Pre-verification counter24 was held until exactCI; the final handoff records25credit and the required21–25 reassessment. Morning security repair earns no duplicate product-capability credit. No measured accepted-package velocity supports November2027 or an automation-only date;47–85fulltime engineer-weeks remains subjective conditional planning. December3full-scope launch remains infeasible; scope/validation/pilot unchanged.
 
 Independent/security reviewers own code/security review (none recorded; branch protection403 not waived). Runtime/identity owner owns staging/IdP/browser/load/restore. Source/legal and clinical/partner reviewers own actual rights/content/authority/evidence/clinical/pilot; owner must separately authorize production. Both automations remain enabled because complete verified authorized scope is not met.
 
 Next ready action: BASE-01.source_content_retention_baseline: immutable permitted source-document retention and exact content/span/version pins with correction/retraction/use-revocation and source independence; admitted real parser/transport and Place-to-case/rare integration under original dependencies. Do not call unimplemented live sources.
+
+
+## Exact-head verification and handoff
+
+Functional commit `499bfd492618f63a2c7ae4a56e2e9de3cf5308a9`; [CI46711843560](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46711843560) completed success, all5jobs/every returned step success and none skipped/pending. Typed logs confirm15scenarios and registered HTTP/UI tests; actualPG16/PostGIS3.4 logs confirm9newSQL assessments/no writes/RLS/reused-session/owner/source-correction/patient-linked-case suppression. All12changed source/ontology/capability file hashes match locally tested bytes. Local44broad plus6final targeted commands and the additional finalHTTP rerun passed; localDB/browser remain unavailable, not passed. No application changes after the tested code commit.
+
+This is the25thbounded capability, pending independent review. Required [21–25reassessment](2026-12-01-twenty-five-capability-reassessment.md) records observed times and exact gates; next30. Original86tuples/12packages,13/7/66/0parent states unchanged. Demonstrated capacity does not support committing November2027 or an automation-only date; December3fullscope infeasible. Lease released by CAS docs-only handoff; its own exact-headCI is checked after push and recorded in PR metadata without a recursive evidence commit. Review/activation remain separate.
