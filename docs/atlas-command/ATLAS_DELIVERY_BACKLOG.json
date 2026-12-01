@@ -20,7 +20,44 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261201-morning",
+    "role": "single_application_writer",
+    "started_at": "2026-12-01 14:08:29 UTC",
+    "expires_at": "2026-12-01T15:38:29.000Z",
+    "base_sha": "69a53859343e06ef27d4080465f65b51d4a0520e",
+    "objective": {
+      "ids": [
+        "BASE-02.dependency_security_remediation",
+        "BASE-04",
+        "REL-02",
+        "REL-03",
+        "AUDIT-20261130-DEPENDENCY-01"
+      ],
+      "prerequisite_evidence": [
+        "Currentmain9642dbb/integration69a5385/sole draftPR7, lease null; all governing documents and master plan read; newest auditbe37ed4.",
+        "Exact-headCI46560641606 all5jobs/every step success;432fresh source blob hashes match remote.",
+        "Concrete audit scan repro:15full/13production graph entries including critical/high; current lock unchanged from prior audit. Technical security repair under original parents, not fullREL acceptance."
+      ],
+      "expected_behavior": "Patched locked dependencies and compatible schema/ORM/runtime integration remove flagged vulnerable graph without losing legacy DTO/event hash/replay, source/Place/case policy or UI behavior. Enforce dependency advisory gate; test actual parser/identifier/proxy boundaries and preserved contracts. No live-source,clinical or production activation.",
+      "surfaces": [
+        "package.json/package-lock.json compatible resolved graph",
+        "Zod/Drizzle-generated schemas and any necessary call-site compatibility migration",
+        "server middleware/validation and security failure-path fixtures",
+        "CI advisory and dependency behavioral gate",
+        "original backlog/gap and dated evidence"
+      ],
+      "required_tests": [
+        "Reproduce baseline full/production audit; preserve representative pre-upgrade schema outputs/hashes/DTO and failure semantics.",
+        "Actual patched identifier delimiter escaping, safe proxy trust/input behavior, bounded validation/middleware failure paths, relevant image/map/UI compatibility where dependencies change.",
+        "39existing behavioral/API/SSR/check/safety/normalbuild/package commands plus actual23SQL migration/replay/RLS/session/worker/source/Place cases; exact-head5jobCI and full/production registry audit.",
+        "Available browser/staging checks or explicit absence; no fabricated public import/source health."
+      ],
+      "rollback": "No destructive physical migration/event backfill. Revert compatible package+lock+adapter set together for isolated development diagnosis only; disable affected ingress/features rather than authorize deployment of known vulnerable graph. Preserve immutable events and prior data; no release/clinical gate waiver.",
+      "done": "Concrete security finding triaged/remediated with unchanged original86IDs/dependencies/acceptance/12packages, meaningful before/after behavior and exact-head checks. Persist code/tests/backlog/originalgap/run, release CAS lease, keep draft/review/activation gates. Count material blocker removal, not dependency/commit churn as multiple product capabilities.",
+      "next_ready": "After security gates pass, continue BASE-01 claim/evidence-span prerequisite and integrated Place-to-case/rare journey under original dependencies; rights/runtime/clinical gates separate."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
