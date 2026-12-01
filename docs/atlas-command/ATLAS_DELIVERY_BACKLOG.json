@@ -20,7 +20,45 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261201-noon",
+    "role": "single_application_writer",
+    "started_at": "2026-12-01 17:59:19 UTC",
+    "expires_at": "2026-12-01T19:29:19.000Z",
+    "base_sha": "4b9f9df66d49dc13d1c60cabe5d95352f44f927d",
+    "objective": {
+      "ids": [
+        "BASE-01.place_claim_span_policy_baseline",
+        "WORLD-04",
+        "PLACE-02",
+        "RARE-03",
+        "RARE-05",
+        "RARE-06"
+      ],
+      "prerequisites": [
+        "Fresh integration4b9f9df/main9642dbb/sole draftPR7; lease null; exact-headCI46668140081 all5jobs/every step success.",
+        "Current master/governing docs/full86item plan/newest audit and morning security checkpoint read.430materialized source blobs match exact remote SHA; no applicableAGENTS.",
+        "Existing Place v1/v2 evidence read is structured-only and publisher span/entailment unavailable. No approved live transport/staging/browser; no live source call."
+      ],
+      "behavior": "Implement typed bounded claim-document/span assessment over exact saved Place/source pins. Exact document hash/offset quote binding, structured measurement value/unit/kind/time/geographic/use comparison, missing/contradictory/retracted/metadata-only/retention-disallowed cases remain distinct. Server-generated fixture document previews explicitly synthetic; never convert to actual publisher entailment, source rights or patient/rare diagnosis admission. Integrate guarded read-only API/UI and actual failures.",
+      "surfaces": [
+        "shared claim-span contract/assessor",
+        "server exact-Place read-only fixture preview",
+        "existing Place evidence UI and route",
+        "behavioral/API/SSR/SQL fixtures and CI",
+        "capability contract/ontology/backlog/original gap/run evidence"
+      ],
+      "tests": [
+        "Baseline Node22/npm10.9.4 locked install and targeted existing Place/source tests.",
+        "Exact Unicode offset/hash/quote binding; missing, forged/tampered, metadata-only, rights/retention, numeric zero/unit/evidence-state contradiction, time/publication/region/use mismatch and prompt-text/nonclinical isolation.",
+        "Actual registered authenticated route 200/400/409/no-store/denials; UI failed/loading/stale suppression; correction/retraction/withdrawal invalidation.",
+        "Typecheck/build/safety/capability/dependency suites and exact-head5job database CI; localSQL/browser if available or explicit unavailable."
+      ],
+      "rollback": "Additive read-only contract/preview; no DDL/data backfill or event rewrite. Disable/remove preview route/UI while retaining saved Place v1/v2 decode/currentness/history and original source/clinical behavior.",
+      "done": "Reviewable tested shared/server/API/UI slice; all original86 statuses/dependencies/acceptance remain. Record actual counts/errors/gates; exact-headCI, CAS push and lease release; count once only if verified. Trigger required21–25throughput reassessment if this becomes capability25.",
+      "next": "Content retention/source authority and accepted evidence-span persistence/admitted parser integration, then PLACE-05 integrated Place-to-case/rare journey under original dependencies."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
