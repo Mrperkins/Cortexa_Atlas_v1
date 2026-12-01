@@ -20,55 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261201-afternoon",
-    "role": "single_application_writer",
-    "started_at": "2026-12-01 22:00:08 UTC",
-    "expires_at": "2026-12-01T23:30:08.000Z",
-    "base_sha": "dc9f5f266d2eb92b97176732dc4655a2ddf8e054",
-    "objective": {
-      "ids": [
-        "BASE-01.source_content_retention_baseline",
-        "INGEST-03",
-        "WORLD-04",
-        "PLACE-02",
-        "RARE-03",
-        "RARE-05",
-        "RARE-06",
-        "BASE-02.ws_dependency_patch",
-        "REL-02",
-        "REL-03",
-        "ENG-20261201-WS-01"
-      ],
-      "prerequisites": [
-        "Fresh integrationdc9f5f2/main9642dbb/sole draftPR7; lease null; exact-headCI46712801365 all5jobs/every step success.",
-        "Current master/governing docs/full86item plan/newest audit/noon checkpoint read;438source blobs match fresh remote; noAGENTS; shellgit auth exit128.",
-        "Claim preview supports exact structured fixture documents but is ephemeral. Existing checked event/outbox supports additive immutable retention. Real publisher raw rights/staging/transport absent; no live source call."
-      ],
-      "behavior": "Capture supported server-authored synthetic claim documents/spans with exact Place/source/version/hash binding in immutable event/outbox storage. Expose metadata-only history and independently revalidated current content; source correction/retraction/use/declaration/Place/case/boundary invalidation and operator withdrawal hide content while retaining receipts. No caller text/URL or real publisher retention/rights/clinical/patient admission. Idempotency/CAS/rollback/expiry and lock ordering preserved.",
-      "surfaces": [
-        "shared retained-content contracts",
-        "server capture/read/withdraw workflow and source/region/case locks",
-        "guarded API and opt-in retained-content UI",
-        "behavioral/auth/API/SSR/callback and actualPostGIS fixtures",
-        "CI/capability/ontology/backlog/originalgap/run"
-      ],
-      "tests": [
-        "Capture/read/restart/replay/CAS and exact document/span hashes; wrong actor/pin/source, tampered payload/latest, nonclinical/production/permission denial.",
-        "Actual write/receipt-outbox atomicity, rollback/expiry/concurrent writers/row locks; RLS/reused sessions/owner isolation; current source corrections/use revocation/patient-case invalidation; metadata history without text.",
-        "Registered authenticatedHTTP and UI save/withdraw/frozen-retry/loading/error/currentness suppression. Preserve Placev1/v2 and claim preview behavior.",
-        "Node22/npm10.9.4 locked install, broad behavioral/check/safety/build/package/audit and exact-head5jobCI including PostGIS. Browser/localSQL only if available; otherwise explicit failure."
-      ],
-      "rollback": "Reuse checked append-only event/outbox DDL; no physical migration/backfill/event rewrite. Disable new capture/withdraw/read UI/routes while retaining immutable metadata/events and decoder; never deploy a rollback that exposes invalidated content. Real publisher storage/deletion/use grants remain separate.",
-      "done": "Reviewable durable retained-content capability with real workflow/API/UI and behavioral/PostGIS failure evidence. Preserve all86original statuses/dependencies/acceptance and12packages. Exact-head CI, dated artifact and originalgap/backlog; CAS lease release; credit once after verification.",
-      "next": "Integrate retained content pins into governed Place evidence/rare-case source review under original prerequisites, then rights-admitted parser/transport and source independence/operational health; never treat synthetic text as actual publisher entitlement.",
-      "discovered_security_work": {
-        "finding": "ENG-20261201-WS-01",
-        "observed": "Both full and production npm audit now report1high ws advisory GHSA-37g9-w4hg-h9qr at locked8.21.1. No application exploit demonstrated; new registry finding relative to earlier successful scans.",
-        "planned": "Pin compatible patched ws8.23.1, retain new advisory gate, add bounded real loopback/corked-peer auto-pong-limit and healthy ping/pong compatibility proof, rerun clean install/broad tests/exactCI. No separate product capability credit."
-      }
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -77,7 +29,7 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261201-afternoon",
     "report": "docs/atlas-command/runs/2026-12-01-afternoon-engineering-claim-content.md",
-    "status": "implemented_locally_verified_pending_exact_head_CI",
+    "status": "exact_head_verified_pending_independent_review",
     "starting_head": "dc9f5f266d2eb92b97176732dc4655a2ddf8e054",
     "lease_commit": "a83e8d442e7594941119e14188bb40e1974b4087",
     "objective": {
@@ -146,7 +98,7 @@
       "passed": 45,
       "local_SQL": "unavailable",
       "browser": "missing executable",
-      "exact_CI": "pending"
+      "exact_CI": "all5jobs/every step success, actual PG16/PostGIS3.4 retention suite passed"
     },
     "dependency_security": {
       "finding": "ENG-20261201-WS-01",
@@ -193,13 +145,23 @@
       "public_records_imported": 0,
       "live_model_calls": 0,
       "publisher_documents_retained": 0,
-      "actual_SQL_counts": "pending exactCI; no localSQL counted",
+      "actual_SQL_counts": {
+        "valid_capture_versions": 4,
+        "unique_synthetic_document_hashes": 2,
+        "operator_withdrawals": 1,
+        "deliberately_poisoned_fixture": 1,
+        "scope": "One owned disposable PostGIS suite; no publisher documents/imports. Independent source/Place suites not additive."
+      },
       "fake_service_tests": "Capture/replay/withdraw/rollback/expiry/poison/scope, source correction/withdrawal and real registered authenticated GET/POST over fake DB. Not real publisher/case counts.",
       "currentness": "Source/Place/case/region/boundary/use validation plus sealed source-derived deadline; metadata-only history, no text in receipts; browser local expiry hiding/deadline refetch and30second active-panel server-metadata refresh, not operational publisher polling.",
       "source_independence": "unassessed; document hashes/versions never independent case counts",
       "freshness_lag_rejections_deadletters_schema_drift": "unknown_live",
       "coverage_license_authority_raw_publisher_retention": "not_accepted",
-      "live_access_failure": "Only fixture/fail_once/fail_always transports currently implemented. No admitted real publisher transport/approved staging interface; no ad-hoc importer/unimplemented source called."
+      "live_access_failure": "Only fixture/fail_once/fail_always transports currently implemented. No admitted real publisher transport/approved staging interface; no ad-hoc importer/unimplemented source called.",
+      "existing_worker_counts": {
+        "receipt_inbox_batches": 8,
+        "scope": "Separate existing disposable worker suite, not public records/cases."
+      }
     },
     "review_activation": {
       "independent_reviews": [],
@@ -207,8 +169,8 @@
       "branch_protection": "403 Resource not accessible by integration; not waived",
       "activation": "not_authorized"
     },
-    "capability_credit": "One candidate new retained-content capability pending exactCI; WS repair is blocker removal/no additional credit. No new calendar forecast.",
-    "lease_released": false,
+    "capability_credit": "One bounded retained synthetic-content capability verified pending independent review. WS repair and retention clock repair are not separate product credits.",
+    "lease_released": true,
     "blockers": [
       {
         "owner": "Independent/security reviewers",
@@ -227,7 +189,7 @@
       }
     ],
     "next_action": "INGEST-01/03 technical admission subtask under BASE-01: implement versioned source rights/retention admission and a supported bounded public-adapter transport/job interface; integrate eligible retained content pins into Place/case evidence. Verify exact publisher terms/versions/allowlist/rate budget before any development live probe; no ad-hoc importer or unimplemented live source call.",
-    "test_sequence": "Initial45broad43pass/2fresh ws audit failures; ws-only patch/clean install then45/45pass. First exactCI46759466129:4jobs success/1PostGIS failure exposing valid concurrent-head/request-start clock race. Clock repair then6targeted commands pass; original concurrent CAS expectation unchanged. Replacement exact-headCI pending; no localSQL/browser pass.",
+    "test_sequence": "45broad local checks pass after ws-only patch and clean install. Initial exactCI46759466129 failed real CAS clock race (4jobs pass/1fail), not a passing head. DB-clock repair then6targeted local HTTP/UI/check/safety/build/package checks pass; replacement exact-headCI46760792967 all5jobs/every step pass, actual fullPostGIS retention cases confirmed. No localSQL/browser acceptance.",
     "failed_CI": [
       {
         "sha": "8d5c61a5b6fb02bb752202fdf7981d98d5098240",
@@ -279,7 +241,24 @@
           "log": "clock-fix-5.log"
         }
       ],
-      "replacement_exact_CI": "pending"
+      "replacement_exact_CI": {
+        "sha": "c12fa992271be7f22c1fd68a605dd71f03cc866d",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46760792967",
+        "result": "all5jobs/every step success; original two-connection CAS assertion passes"
+      }
+    },
+    "code_commit": "c12fa992271be7f22c1fd68a605dd71f03cc866d",
+    "initial_code_commit": "8d5c61a5b6fb02bb752202fdf7981d98d5098240",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46760792967",
+    "ci_result": "all5jobs/every step success on exact repaired head; initial failed head retained as failure",
+    "verified_at": "2026-12-01 22:34:40 UTC",
+    "capacity": {
+      "verified_count": 26,
+      "latest_review": 25,
+      "next_review": 30,
+      "credit": "One bounded retained synthetic-content capability verified pending independent review. WS repair and retention clock repair are not separate product credits.",
+      "recorded_lease_to_verified_seconds": 2072,
+      "planning": "No accepted-package/live-source/clinical/pilot/authorization velocity supports an automation-only completion date or promise of the conditional November2027 scenario. Previous47–85engineer-weeks remains subjective; December3fullscope infeasible."
     }
   },
   "production_activation": "not_authorized_by_this_plan",
@@ -901,7 +880,7 @@
           "ci_result": "all5jobs/every step success; actual9scenario PostgreSQL/15scenario typed+HTTP/UI logs inspected"
         },
         "source_content_retention_baseline": {
-          "status": "implemented_locally_verified_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Immutable exact synthetic claim-document capture/withdrawal in existing event/outbox; metadata-only history, independently current source/Place/use/case/boundary/expiry-gated body, hash/grammar poison denial, replay/CAS/atomic rollback and guarded API/UI. Actual publisher text/object-store deletion/rights/source independence/patient/rare clinical/full-parent acceptance remain open.",
           "report": "docs/atlas-command/runs/2026-12-01-afternoon-engineering-claim-content.md",
           "paths": [
@@ -966,8 +945,17 @@
                 "log": "clock-fix-5.log"
               }
             ],
-            "replacement_exact_CI": "pending"
-          }
+            "replacement_exact_CI": {
+              "sha": "c12fa992271be7f22c1fd68a605dd71f03cc866d",
+              "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46760792967",
+              "result": "all5jobs/every step success; original two-connection CAS assertion passes"
+            }
+          },
+          "code_commit": "c12fa992271be7f22c1fd68a605dd71f03cc866d",
+          "initial_code_commit": "8d5c61a5b6fb02bb752202fdf7981d98d5098240",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46760792967",
+          "ci_result": "all5jobs/every step success; actual4captures/2unique fixture documents/1withdrawal+1poison, concurrency/locks/rollback/expiry/revocation/source/patient/RLS/owner cases pass",
+          "verified_at": "2026-12-01 22:34:40 UTC"
         }
       }
     },
@@ -1054,7 +1042,7 @@
           "ci_result": "all5jobs/every step success; zero registry advisories"
         },
         "ws_dependency_patch": {
-          "status": "locally_verified_pending_exact_head_CI",
+          "status": "verified_pending_independent_security_review",
           "finding": "ENG-20261201-WS-01",
           "advisory": "GHSA-37g9-w4hg-h9qr",
           "from": "8.21.1",
@@ -1066,7 +1054,10 @@
             "package-lock.json",
             "scripts/verify-dependency-security.mjs"
           ],
-          "rollback": "Retain patched ws/advisory/behavior gate when disabling feature; do not restore vulnerable graph to deploy."
+          "rollback": "Retain patched ws/advisory/behavior gate when disabling feature; do not restore vulnerable graph to deploy.",
+          "code_commit": "c12fa992271be7f22c1fd68a605dd71f03cc866d",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46760792967",
+          "ci_result": "Actual bounded3ping/healthy recovery and complete graph advisory gate passed; no application exploit/whole security acceptance claimed."
         }
       }
     },
@@ -3607,6 +3598,15 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46711843560",
         "recorded_lease_to_verified_seconds": 955,
         "note": "Twenty-fifth bounded capability: exact saved-Place/source-version structured observation document/span inspection with support/contradiction/unavailable/ineligible, retention-first redaction, guarded read-only API/UI and actual SQL/HTTP/SSR/callback failure coverage. Server-authored fixtures only, no real publisher content/rights/NLP entailment/geographic containment/patient/rare clinical/full-parent acceptance. Counts once; morning dependency repair no additional credit. Required21–25review recorded;next30."
+      },
+      {
+        "id": "BASE-01.source_content_retention_baseline",
+        "verified_at": "2026-12-01 22:34:40 UTC",
+        "code_commit": "c12fa992271be7f22c1fd68a605dd71f03cc866d",
+        "initial_code_commit": "8d5c61a5b6fb02bb752202fdf7981d98d5098240",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46760792967",
+        "recorded_lease_to_verified_seconds": 2072,
+        "note": "Twenty-sixth bounded capability: immutable exact synthetic claim-document capture/withdrawal, metadata-only history and independent source/Place/use/case/boundary/expiry-gated body; source-derived deadline/UI hiding/frozen retry/readback and actual event/outbox/RLS/concurrency/rollback/source propagation tests. Initial realCAS clock failure repaired using trusted DBtime after locks/read snapshot. Four capture versions/two fixture documents/one withdrawal plusdeliberate poison, public imports0. No publisher rights/content/clinical/full-parent acceptance. Count once; ws repair and clock repair no extra credits. Latest required review25,next30."
       }
     ]
   }

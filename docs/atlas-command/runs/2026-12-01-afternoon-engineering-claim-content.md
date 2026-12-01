@@ -1,6 +1,6 @@
 # December 1, 2026 afternoon — retained synthetic claim content
 
-Status: locally verified implementation; exact-head CI pending. PR7 draft/unmerged; no source/patient/clinical activation.
+Status: exact-head verified; independent/security review pending. PR7 draft/unmerged; no source/patient/clinical activation.
 
 ## Authority and prework objective
 
@@ -114,8 +114,17 @@ Independent/security reviewers own code/advisory review (none recorded; branch-p
 Next ready action: INGEST-01/03 technical admission subtask under BASE-01: implement versioned source rights/retention admission and a supported bounded public-adapter transport/job interface; integrate eligible retained content pins into Place/case evidence. Verify exact publisher terms/versions/allowlist/rate budget before any development live probe; no ad-hoc importer or unimplemented live source call.
 
 
-## Required PostGIS failure and repair — pending replacement exact-head CI
+## Required PostGIS failure and repair — replaced by passing exact-head CI
 
 Initial code `8d5c61a5b6fb02bb752202fdf7981d98d5098240`, [CI46759466129](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46759466129):4jobs success/1PostGIS failure, not a passing checkpoint. ENG-20261201-RETENTION-CLOCK-01 reproduced two capture contenders against expectedSequence1. The waiting contender validated a newer committed event using its older request-start clock and returned history_not_ready rather than the required CAS sequence_conflict. The original assertion remains unchanged.
 
-Writes now obtain DB clock time after the global append lock and refresh it after mutable row-lock waits; default reads anchor their repeatable snapshot with a database clock statement. Genuine future/poisoned history and missing clocks remain denied. A deterministic newer-head regression, missing-clock denial and source expiry during mutable-lock wait pass, together with6targeted HTTP/UI/typecheck/safety/build/package commands. Replacement exact-headCI pending; no required pass claimed from the failed head.
+Writes now obtain DB clock time after the global append lock and refresh it after mutable row-lock waits; default reads anchor their repeatable snapshot with a database clock statement. Genuine future/poisoned history and missing clocks remain denied. A deterministic newer-head regression, missing-clock denial and source expiry during mutable-lock wait pass, together with6targeted HTTP/UI/typecheck/safety/build/package commands. Replacement exact-head CI46760792967 passed on c12fa992271be7f22c1fd68a605dd71f03cc866d, including the unchanged two-connection CAS assertion; no required pass is claimed from the failed head.
+
+
+## Exact-head acceptance and handoff
+
+Functional repaired commit `c12fa992271be7f22c1fd68a605dd71f03cc866d`; [CI46760792967](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46760792967) completed success:all5jobs/every returned step success, none pending/skipped. Initial8d5c61a/CI46759466129 remains a failed head; no acceptance inferred from it. New actualPG16/PostGIS3.4 proof confirms4valid capture versions/2unique synthetic document hashes/1operator withdrawal plus1deliberately poisoned fixture, with real event/outbox duplicate/CAS/concurrency/rollback/expiry/row-lock/source-use/correction/retraction/patient/RLS/reused-session/owner and receipt-only replay cases. Two hashes are not independent source/case counts. Separate worker fixture still produces8receipt/inbox batches, public imports0. Typed logs confirm retained UI/callback/HTTP tests and bounded WebSocket security/healthy recovery; advisory gate found0vulnerabilities.
+
+All16changed source/ontology/capability hashes match locally verified bytes;45local commands before the clock repair and6targeted after it passed. No application changes after the repaired code commit. Current localSQL/browser/staging gaps remain unpassed. Backlog/original gap/datedJSON record failure and repair, exact source counts, rollback and owner gates. The docs-only handoff releases the CAS lease; its own exact-headCI is checked after push and linked in PR metadata without recursive evidence commits.
+
+Capability26credit once, pending independent review; WS and clock repairs no additional product-capability credits. Latest required throughput review25remains recorded,next30. Original86status/dependency/acceptance tuples and12packages remain13verified/7in_progress/66not_started/0accepted,0full packages complete. No production authorization, clinical admission or launch-date promise. Next ready action remains public-source rights/retention admission and supported bounded adapter/job transport before any live probe, plus eligible retained-pin Place/case integration.
