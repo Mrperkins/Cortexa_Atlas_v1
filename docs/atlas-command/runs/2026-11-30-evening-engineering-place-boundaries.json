@@ -493,56 +493,56 @@
     "client/src/components/command/source-world-snapshots.tsx": "a7772b1babb848d3040ac2f58e7dea5e72fae306",
     "client/src/components/command/place-evidence.tsx": "31d02fd755c7d737ece7d86f68d284b6268727c5",
     "shared/place-evidence.ts": "65e8dbab4872d74dc7a7c3ba66c5e19a563c3656",
-    "server/command/place-evidence.ts": "2dc52981601fb0d900aeee46865687bc79f9c9fa",
-    "scripts/verify-place-boundaries-postgres.mjs": "04858d5d5a4bac8dc7156ecfa93d64e1b8422c95",
-    "scripts/verify-place-boundaries.mjs": "4ad923c7291673e614665b558a26aeb556699049",
+    "server/command/place-evidence.ts": "725b476271ed407935b062658a587d1a7ac5002f",
+    "scripts/verify-place-boundaries-postgres.mjs": "9c78d12f5068dd3ead93404c753b615390a681d8",
+    "scripts/verify-place-boundaries.mjs": "0b9d70d8de469f96816ce5f9ac85ca3a06763e69",
     "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json": "03010eeb4ba615e2ebd439538e7d0d32cf0dbf09"
   },
   "local_commands": [
     {
       "command": "npm run test:ddx-embedding-handlers",
       "exit": 0,
-      "seconds": 1.37
+      "seconds": 1.52
     },
     {
       "command": "npm run test:retrieval-ui",
       "exit": 0,
-      "seconds": 0.37
+      "seconds": 0.36
     },
     {
       "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
       "exit": 0,
-      "seconds": 0.63
+      "seconds": 0.6
     },
     {
       "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
       "exit": 0,
-      "seconds": 1.47
+      "seconds": 1.65
     },
     {
       "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
       "exit": 0,
-      "seconds": 0.58
+      "seconds": 0.64
     },
     {
       "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
       "exit": 0,
-      "seconds": 1.47
+      "seconds": 1.42
     },
     {
       "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
       "exit": 0,
-      "seconds": 1.37
+      "seconds": 1.36
     },
     {
       "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
       "exit": 0,
-      "seconds": 1.5
+      "seconds": 1.19
     },
     {
       "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
       "exit": 0,
-      "seconds": 1.27
+      "seconds": 1.35
     },
     {
       "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
@@ -552,117 +552,117 @@
     {
       "command": "node --import tsx scripts/verify-world-evidence.mjs",
       "exit": 0,
-      "seconds": 1.02
+      "seconds": 1.01
     },
     {
       "command": "node --import tsx scripts/verify-world-drafts.mjs",
       "exit": 0,
-      "seconds": 1.95
+      "seconds": 1.76
     },
     {
       "command": "node --import tsx scripts/verify-world-references.mjs",
       "exit": 0,
-      "seconds": 1.8
+      "seconds": 1.64
     },
     {
       "command": "node --import tsx scripts/verify-source-manifests.mjs",
       "exit": 0,
-      "seconds": 1.61
+      "seconds": 1.51
     },
     {
       "command": "node --import tsx scripts/verify-source-normalization.mjs",
       "exit": 0,
-      "seconds": 1.47
+      "seconds": 1.49
     },
     {
       "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
       "exit": 0,
-      "seconds": 1.48
+      "seconds": 1.52
     },
     {
       "command": "node --import tsx scripts/verify-source-worker.mjs",
       "exit": 0,
-      "seconds": 1.74
+      "seconds": 1.8
     },
     {
       "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
       "exit": 0,
-      "seconds": 1.71
+      "seconds": 1.76
     },
     {
       "command": "node --import tsx scripts/verify-place-drafts.mjs",
       "exit": 0,
-      "seconds": 1.69
+      "seconds": 1.81
     },
     {
       "command": "node --import tsx scripts/verify-place-evidence.mjs",
       "exit": 0,
-      "seconds": 1.73
+      "seconds": 1.76
     },
     {
       "command": "node --import tsx scripts/verify-region-boundaries.mjs",
       "exit": 0,
-      "seconds": 1.43
+      "seconds": 1.55
     },
     {
       "command": "node --import tsx scripts/verify-place-boundaries.mjs",
       "exit": 0,
-      "seconds": 1.69
+      "seconds": 1.77
     },
     {
       "command": "node --import tsx scripts/verify-source-import.mjs",
       "exit": 0,
-      "seconds": 1.13
+      "seconds": 0.99
     },
     {
       "command": "node --import tsx scripts/verify-source-provenance.mjs",
       "exit": 0,
-      "seconds": 0.94
+      "seconds": 1.02
     },
     {
       "command": "node --import tsx scripts/verify-model-policy.mjs",
       "exit": 0,
-      "seconds": 1.19
+      "seconds": 1.02
     },
     {
       "command": "node --import tsx scripts/verify-realtime-policy.mjs",
       "exit": 0,
-      "seconds": 1.2
+      "seconds": 1.15
     },
     {
       "command": "node --import tsx scripts/verify-realtime-http.mjs",
       "exit": 0,
-      "seconds": 2.98
+      "seconds": 2.11
     },
     {
       "command": "node --import tsx scripts/verify-legacy-archive.mjs",
       "exit": 0,
-      "seconds": 2.04
+      "seconds": 2.02
     },
     {
       "command": "node --import tsx scripts/verify-legacy-derived.mjs",
       "exit": 0,
-      "seconds": 2.06
+      "seconds": 2.21
     },
     {
       "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
       "exit": 0,
-      "seconds": 0.42
+      "seconds": 0.46
     },
     {
       "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
       "exit": 0,
-      "seconds": 0.56
+      "seconds": 0.57
     },
     {
       "command": "npm run test:command:contracts",
       "exit": 0,
-      "seconds": 0.23
+      "seconds": 0.3
     },
     {
       "command": "npm run test:wave2",
       "exit": 0,
-      "seconds": 0.34
+      "seconds": 0.26
     },
     {
       "command": "npm run test:wave3",
@@ -672,27 +672,27 @@
     {
       "command": "node scripts/verify-capability-contract.mjs",
       "exit": 0,
-      "seconds": 0.13
+      "seconds": 0.12
     },
     {
       "command": "npm run check",
       "exit": 0,
-      "seconds": 3.89
+      "seconds": 14.58
     },
     {
       "command": "npm run test:safety",
       "exit": 0,
-      "seconds": 2.9
+      "seconds": 2.74
     },
     {
       "command": "npm run build",
       "exit": 0,
-      "seconds": 5.92
+      "seconds": 5.57
     },
     {
       "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
       "exit": 0,
-      "seconds": 0.16
+      "seconds": 0.14
     }
   ],
   "sql": [
@@ -738,5 +738,425 @@
     "verified_bounded_capabilities": 23,
     "next_reassessment": 25
   },
-  "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback."
+  "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.",
+  "initial_code_commit": "4d507d230070daa65be6c2a0703a06918ce6c307",
+  "initial_code_ci": {
+    "run_id": 46559757506,
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46559757506",
+    "head": "4d507d230070daa65be6c2a0703a06918ce6c307",
+    "jobs": [
+      {
+        "id": 142343887656,
+        "name": "proofs",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46559757506,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Offline proofs (no deps/DB/network)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Syntax check edited server modules",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": 142343980181,
+        "name": "wave2-postgis",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46559757506,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify checked PostGIS migration and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify generated alert replay and review preservation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify reputation evidence snapshots",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify reviewed outcome contribution provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Verify synthetic clinician actor-link ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Verify persisted synthetic world draft ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Verify immutable unreviewed source declaration ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 26
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27
+          }
+        ]
+      },
+      {
+        "id": 142343980222,
+        "name": "embedding-postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46559757506,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Run npm run test:embedding:postgres",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify source import key migration and preserved seed identifiers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 142343980268,
+        "name": "typed-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46559757506,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Validate command contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Full TypeScript check",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Production build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify checked migrations from a relocated CommonJS artifact",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          }
+        ]
+      },
+      {
+        "id": 142343980303,
+        "name": "wave3-postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46559757506,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify Wave 3 migration, gates, and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      }
+    ],
+    "conclusion": "all5jobs/every step success; final reason-contract refinement requires its own exactCI"
+  },
+  "refinement": "Inspection corrected inherited reason to acknowledge immutable boundary pin while preserving unreviewed authority/spatial support; actual behavioral+SQL negative assertion added. No separate capability."
 }

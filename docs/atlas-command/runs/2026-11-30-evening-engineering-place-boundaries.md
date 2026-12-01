@@ -49,45 +49,45 @@ New BoundaryBoundPlacePanel exposes boundary capture before first Place draft; f
 
 | Local command | Exit | Seconds |
 |---|---:|---:|
-| `npm run test:ddx-embedding-handlers` | 0 | 1.37 |
-| `npm run test:retrieval-ui` | 0 | 0.37 |
-| `node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs` | 0 | 0.63 |
-| `node --experimental-strip-types scripts/verify-audited-trust.mjs` | 0 | 1.47 |
-| `node --experimental-strip-types scripts/verify-reputation-time.mjs` | 0 | 0.58 |
-| `node --import tsx scripts/verify-outcome-attribution.mjs` | 0 | 1.47 |
-| `node --import tsx scripts/verify-clinician-actor-links.mjs` | 0 | 1.37 |
-| `node --import tsx scripts/verify-contribution-usefulness.mjs` | 0 | 1.5 |
-| `node --import tsx scripts/verify-reputation-reconciliation.mjs` | 0 | 1.27 |
+| `npm run test:ddx-embedding-handlers` | 0 | 1.52 |
+| `npm run test:retrieval-ui` | 0 | 0.36 |
+| `node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs` | 0 | 0.6 |
+| `node --experimental-strip-types scripts/verify-audited-trust.mjs` | 0 | 1.65 |
+| `node --experimental-strip-types scripts/verify-reputation-time.mjs` | 0 | 0.64 |
+| `node --import tsx scripts/verify-outcome-attribution.mjs` | 0 | 1.42 |
+| `node --import tsx scripts/verify-clinician-actor-links.mjs` | 0 | 1.36 |
+| `node --import tsx scripts/verify-contribution-usefulness.mjs` | 0 | 1.19 |
+| `node --import tsx scripts/verify-reputation-reconciliation.mjs` | 0 | 1.35 |
 | `node --experimental-strip-types scripts/verify-embedding-corpus.mjs` | 0 | 0.72 |
-| `node --import tsx scripts/verify-world-evidence.mjs` | 0 | 1.02 |
-| `node --import tsx scripts/verify-world-drafts.mjs` | 0 | 1.95 |
-| `node --import tsx scripts/verify-world-references.mjs` | 0 | 1.8 |
-| `node --import tsx scripts/verify-source-manifests.mjs` | 0 | 1.61 |
-| `node --import tsx scripts/verify-source-normalization.mjs` | 0 | 1.47 |
-| `node --import tsx scripts/verify-source-normalization-receipts.mjs` | 0 | 1.48 |
-| `node --import tsx scripts/verify-source-worker.mjs` | 0 | 1.74 |
-| `node --import tsx scripts/verify-source-world-snapshots.mjs` | 0 | 1.71 |
-| `node --import tsx scripts/verify-place-drafts.mjs` | 0 | 1.69 |
-| `node --import tsx scripts/verify-place-evidence.mjs` | 0 | 1.73 |
-| `node --import tsx scripts/verify-region-boundaries.mjs` | 0 | 1.43 |
-| `node --import tsx scripts/verify-place-boundaries.mjs` | 0 | 1.69 |
-| `node --import tsx scripts/verify-source-import.mjs` | 0 | 1.13 |
-| `node --import tsx scripts/verify-source-provenance.mjs` | 0 | 0.94 |
-| `node --import tsx scripts/verify-model-policy.mjs` | 0 | 1.19 |
-| `node --import tsx scripts/verify-realtime-policy.mjs` | 0 | 1.2 |
-| `node --import tsx scripts/verify-realtime-http.mjs` | 0 | 2.98 |
-| `node --import tsx scripts/verify-legacy-archive.mjs` | 0 | 2.04 |
-| `node --import tsx scripts/verify-legacy-derived.mjs` | 0 | 2.06 |
-| `node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs` | 0 | 0.42 |
-| `node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs` | 0 | 0.56 |
-| `npm run test:command:contracts` | 0 | 0.23 |
-| `npm run test:wave2` | 0 | 0.34 |
+| `node --import tsx scripts/verify-world-evidence.mjs` | 0 | 1.01 |
+| `node --import tsx scripts/verify-world-drafts.mjs` | 0 | 1.76 |
+| `node --import tsx scripts/verify-world-references.mjs` | 0 | 1.64 |
+| `node --import tsx scripts/verify-source-manifests.mjs` | 0 | 1.51 |
+| `node --import tsx scripts/verify-source-normalization.mjs` | 0 | 1.49 |
+| `node --import tsx scripts/verify-source-normalization-receipts.mjs` | 0 | 1.52 |
+| `node --import tsx scripts/verify-source-worker.mjs` | 0 | 1.8 |
+| `node --import tsx scripts/verify-source-world-snapshots.mjs` | 0 | 1.76 |
+| `node --import tsx scripts/verify-place-drafts.mjs` | 0 | 1.81 |
+| `node --import tsx scripts/verify-place-evidence.mjs` | 0 | 1.76 |
+| `node --import tsx scripts/verify-region-boundaries.mjs` | 0 | 1.55 |
+| `node --import tsx scripts/verify-place-boundaries.mjs` | 0 | 1.77 |
+| `node --import tsx scripts/verify-source-import.mjs` | 0 | 0.99 |
+| `node --import tsx scripts/verify-source-provenance.mjs` | 0 | 1.02 |
+| `node --import tsx scripts/verify-model-policy.mjs` | 0 | 1.02 |
+| `node --import tsx scripts/verify-realtime-policy.mjs` | 0 | 1.15 |
+| `node --import tsx scripts/verify-realtime-http.mjs` | 0 | 2.11 |
+| `node --import tsx scripts/verify-legacy-archive.mjs` | 0 | 2.02 |
+| `node --import tsx scripts/verify-legacy-derived.mjs` | 0 | 2.21 |
+| `node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs` | 0 | 0.46 |
+| `node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs` | 0 | 0.57 |
+| `npm run test:command:contracts` | 0 | 0.3 |
+| `npm run test:wave2` | 0 | 0.26 |
 | `npm run test:wave3` | 0 | 0.23 |
-| `node scripts/verify-capability-contract.mjs` | 0 | 0.13 |
-| `npm run check` | 0 | 3.89 |
-| `npm run test:safety` | 0 | 2.9 |
-| `npm run build` | 0 | 5.92 |
-| `node --experimental-strip-types scripts/verify-packaged-migrations.mjs` | 0 | 0.16 |
+| `node scripts/verify-capability-contract.mjs` | 0 | 0.12 |
+| `npm run check` | 0 | 14.58 |
+| `npm run test:safety` | 0 | 2.74 |
+| `npm run build` | 0 | 5.57 |
+| `node --experimental-strip-types scripts/verify-packaged-migrations.mjs` | 0 | 0.14 |
 
 Actual disposablePG17.12/PostGIS3.5.2 SQL commands, ATLAS_SOURCE_MANIFEST_TEST_DATABASE=true and DATABASE_URL pointing only to loopback atlas_wave2, each exit0:
 
@@ -112,3 +112,8 @@ All86originalID/status/dependency/acceptance tuples and12packages retained:13ver
 Rollback: Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.
 
 Next BASE-01.place_claim_span_policy_baseline: licensed publisher content/claim spans and explicit temporal/geographic/entailment evidence, integrated Place/case/rare journey under original dependencies. Record unsupported real adapters/rights/runtime/clinical gates; no live source calls until approved implemented transport. A coherent new behavior was delivered; complete done criteria still require exactnewheadCI and independent/browser/staging/source/clinical evidence. Final followup records actual codeSHA/CI and safely releases CAS lease. Automations remain enabled because fullscope/authorization incomplete.
+
+
+## Final inspection refinement
+
+Initialcode4d507d230070daa65be6c2a0703a06918ce6c307 [CI46559757506](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46559757506) passed all5jobs/every step. Final source inspection corrected one inherited evidence reason that still said no immutable boundary after a pin exists: now explicitly immutable_boundary_pin_present_authority_and_spatial_support_unreviewed, with actualSQL and behavioral assertions rejecting the old reason for v2. Legacy reason retained for v1. This strengthens metadata truthfulness; no authority/containment activation and no separate capability. Final bytes rerun locally; new exactCI still required after refinement.

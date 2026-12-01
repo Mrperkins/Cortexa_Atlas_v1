@@ -35,7 +35,7 @@ export async function readPlaceEvidence(tx:Reader,context:AtlasRequestContext,ca
   return{recordId:record.id,sourcePin:c.observation.pin,evidenceState:record.evidenceState,verification:record.verification,measurement:record.payload.quantity&&{parameter:record.payload.parameter,...record.payload.quantity},
    structuredSupport:{kind:"normalized_fixture_metadata",paths:["/payload/parameter","/payload/quantity/value","/payload/quantity/unit"],state:"exact_saved_fields_only"},publisherSpan:null,publisherEntailment:"unavailable",
    temporal:{eventStart:t.event.start,eventEnd:t.event.end,publishedAt:t.publishedAt,ingestedAt:t.ingestedAt,windowStart:q.windowStart,windowEnd:q.windowEnd,availableAtCapture,overlapsRequestedWindow},
-   reasons:["unreviewed_synthetic_source","no_publisher_span_or_semantic_entailment","no_immutable_boundary_or_spatial_support","not_patient_exposure_or_rare_diagnosis"],clinicalUseAllowed:false,patientLinkAllowed:false};
+   reasons:["unreviewed_synthetic_source","no_publisher_span_or_semantic_entailment",...(latest.boundary?["immutable_boundary_pin_present_authority_and_spatial_support_unreviewed"]:["no_immutable_boundary_or_spatial_support"]),"not_patient_exposure_or_rare_diagnosis"],clinicalUseAllowed:false,patientLinkAllowed:false};
  });
  assertWorldDraftAccess(context);return placeEvidenceAssessmentSchema.parse({policy:"place_evidence_assessment_v1",evaluatedAt:new Date(now).toISOString(),draft:pin,currentFixtureFit:saved.currentFixtureFit,boundary,...(latest.boundary?{capturedBoundary:latest.boundary}:{}),rows,reasons,sourceAdmissionAllowed:false,clinicalUseAllowed:false,patientLinkAllowed:false,publicRecordsImported:0});
 }
