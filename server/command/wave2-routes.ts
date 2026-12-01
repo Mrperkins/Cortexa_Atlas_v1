@@ -1,6 +1,7 @@
 import {readRegionBoundaries} from "./region-boundaries.ts";
 import {recordRegionBoundary} from "./workflow.ts";
 import {readPlaceEvidence} from "./place-evidence.ts";
+import {readPlaceClaimPreview} from "./place-claims.ts";
 import {readPlaceDrafts} from "./place-drafts.ts";
 import {recordPlaceDraft} from "./workflow.ts";
 import {readSourceWorldReferences} from "./source-world-references.ts";
@@ -243,6 +244,10 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.get("/api/v1/command/place-drafts/evidence",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");
     try{res.json(await db.transaction(tx=>readPlaceEvidence(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"}));}catch(error){wave2Error(res,error);}
+  });
+  app.get("/api/v1/command/place-drafts/claim-preview",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{res.json(await db.transaction(tx=>readPlaceClaimPreview(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"}));}catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/region-boundaries",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");

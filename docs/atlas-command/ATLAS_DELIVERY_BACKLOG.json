@@ -65,159 +65,107 @@
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261201-morning",
-    "report": "docs/atlas-command/runs/2026-12-01-morning-engineering-dependency-security.md",
-    "status": "material_security_blocker_removal_exact_head_verified_pending_independent_review",
-    "starting_head": "69a53859343e06ef27d4080465f65b51d4a0520e",
-    "lease_commit": "cf83126f3f86b869dc140f50ff7facea4d69a0d4",
+    "run_id": "atlas-engineering-20261201-noon",
+    "report": "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md",
+    "status": "implemented_locally_verified_pending_exact_head_CI",
+    "starting_head": "4b9f9df66d49dc13d1c60cabe5d95352f44f927d",
+    "lease_commit": "1a26fa1f8c52855b7333e0b46e425c7c31c12829",
     "objective": {
       "ids": [
-        "BASE-02.dependency_security_remediation",
-        "BASE-04",
-        "REL-02",
-        "REL-03",
-        "AUDIT-20261130-DEPENDENCY-01"
+        "BASE-01.place_claim_span_policy_baseline",
+        "WORLD-04",
+        "PLACE-02",
+        "RARE-03",
+        "RARE-05",
+        "RARE-06"
       ],
-      "prerequisite_evidence": [
-        "Currentmain9642dbb/integration69a5385/sole draftPR7, lease null; all governing documents and master plan read; newest auditbe37ed4.",
-        "Exact-headCI46560641606 all5jobs/every step success;432fresh source blob hashes match remote.",
-        "Concrete audit scan repro:15full/13production graph entries including critical/high; current lock unchanged from prior audit. Technical security repair under original parents, not fullREL acceptance."
+      "prerequisites": [
+        "Fresh integration4b9f9df/main9642dbb/sole draftPR7; lease null; exact-headCI46668140081 all5jobs/every step success.",
+        "Current master/governing docs/full86item plan/newest audit and morning security checkpoint read.430materialized source blobs match exact remote SHA; no applicableAGENTS.",
+        "Existing Place v1/v2 evidence read is structured-only and publisher span/entailment unavailable. No approved live transport/staging/browser; no live source call."
       ],
-      "expected_behavior": "Patched locked dependencies and compatible schema/ORM/runtime integration remove flagged vulnerable graph without losing legacy DTO/event hash/replay, source/Place/case policy or UI behavior. Enforce dependency advisory gate; test actual parser/identifier/proxy boundaries and preserved contracts. No live-source,clinical or production activation.",
+      "behavior": "Implement typed bounded claim-document/span assessment over exact saved Place/source pins. Exact document hash/offset quote binding, structured measurement value/unit/kind/time/geographic/use comparison, missing/contradictory/retracted/metadata-only/retention-disallowed cases remain distinct. Server-generated fixture document previews explicitly synthetic; never convert to actual publisher entailment, source rights or patient/rare diagnosis admission. Integrate guarded read-only API/UI and actual failures.",
       "surfaces": [
-        "package.json/package-lock.json compatible resolved graph",
-        "Zod/Drizzle-generated schemas and any necessary call-site compatibility migration",
-        "server middleware/validation and security failure-path fixtures",
-        "CI advisory and dependency behavioral gate",
-        "original backlog/gap and dated evidence"
+        "shared claim-span contract/assessor",
+        "server exact-Place read-only fixture preview",
+        "existing Place evidence UI and route",
+        "behavioral/API/SSR/SQL fixtures and CI",
+        "capability contract/ontology/backlog/original gap/run evidence"
       ],
-      "required_tests": [
-        "Reproduce baseline full/production audit; preserve representative pre-upgrade schema outputs/hashes/DTO and failure semantics.",
-        "Actual patched identifier delimiter escaping, safe proxy trust/input behavior, bounded validation/middleware failure paths, relevant image/map/UI compatibility where dependencies change.",
-        "39existing behavioral/API/SSR/check/safety/normalbuild/package commands plus actual23SQL migration/replay/RLS/session/worker/source/Place cases; exact-head5jobCI and full/production registry audit.",
-        "Available browser/staging checks or explicit absence; no fabricated public import/source health."
+      "tests": [
+        "Baseline Node22/npm10.9.4 locked install and targeted existing Place/source tests.",
+        "Exact Unicode offset/hash/quote binding; missing, forged/tampered, metadata-only, rights/retention, numeric zero/unit/evidence-state contradiction, time/publication/region/use mismatch and prompt-text/nonclinical isolation.",
+        "Actual registered authenticated route 200/400/409/no-store/denials; UI failed/loading/stale suppression; correction/retraction/withdrawal invalidation.",
+        "Typecheck/build/safety/capability/dependency suites and exact-head5job database CI; localSQL/browser if available or explicit unavailable."
       ],
-      "rollback": "No destructive physical migration/event backfill. Revert compatible package+lock+adapter set together for isolated development diagnosis only; disable affected ingress/features rather than authorize deployment of known vulnerable graph. Preserve immutable events and prior data; no release/clinical gate waiver.",
-      "done": "Concrete security finding triaged/remediated with unchanged original86IDs/dependencies/acceptance/12packages, meaningful before/after behavior and exact-head checks. Persist code/tests/backlog/originalgap/run, release CAS lease, keep draft/review/activation gates. Count material blocker removal, not dependency/commit churn as multiple product capabilities.",
-      "next_ready": "After security gates pass, continue BASE-01 claim/evidence-span prerequisite and integrated Place-to-case/rare journey under original dependencies; rights/runtime/clinical gates separate."
+      "rollback": "Additive read-only contract/preview; no DDL/data backfill or event rewrite. Disable/remove preview route/UI while retaining saved Place v1/v2 decode/currentness/history and original source/clinical behavior.",
+      "done": "Reviewable tested shared/server/API/UI slice; all original86 statuses/dependencies/acceptance remain. Record actual counts/errors/gates; exact-headCI, CAS push and lease release; count once only if verified. Trigger required21–25throughput reassessment if this becomes capability25.",
+      "next": "Content retention/source authority and accepted evidence-span persistence/admitted parser integration, then PLACE-05 integrated Place-to-case/rare journey under original dependencies."
     },
-    "changed_ids": [
-      "BASE-02.dependency_security_remediation",
-      "BASE-04",
-      "REL-02",
-      "REL-03",
-      "AUDIT-20261130-DEPENDENCY-01"
-    ],
     "paths": [
       ".github/workflows/ci.yml",
-      "package-lock.json",
+      "client/src/components/command/place-evidence.tsx",
+      "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+      "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
       "package.json",
-      "scripts/verify-place-drafts-postgres.mjs",
       "scripts/verify-place-evidence-postgres.mjs",
-      "scripts/verify-source-normalization-receipts-postgres.mjs",
-      "scripts/verify-source-world-snapshots-postgres.mjs",
-      "server/command/contracts.ts",
-      "server/command/wave3-routes.ts",
-      "shared/command.ts",
-      "shared/continuous-workflow.ts",
-      "shared/longitudinal-enterprise.ts",
-      "scripts/fixtures/dependency-compatibility-v1.json",
-      "scripts/fixtures/postgres-errors.mjs",
-      "scripts/verify-dependency-compatibility.mjs",
-      "scripts/verify-dependency-security.mjs"
+      "scripts/verify-place-evidence.mjs",
+      "server/command/wave2-routes.ts",
+      "shared/place-claims.ts",
+      "server/command/place-claims.ts",
+      "client/src/components/command/place-claims.tsx",
+      "scripts/verify-place-claims.mjs"
     ],
-    "functional_delta": "Patched actual dependency behaviors (identifier escaping/proxy matching/validation accumulation and middleware), preserved28pre-upgrade schemas/hashes/nested defaults and legacy source/Place/case workflows, new runtime/registry CI gates. No new product feature claimed.",
+    "functional_delta": "Bounded read-only exact saved-Place/source-version structured observation/span assessor and server-authored fixture preview/API/UI. Exact quote/hash alone insufficient; support/contradiction/unavailable/ineligible distinct. No actual publisher content persistence, natural-language entailment, rights, geographic containment, patient/rare clinical or full-parent acceptance.",
     "tests": {
-      "local_commands": 41,
-      "passed": 41,
-      "SQL_suites": 23,
-      "SQL_passed": 23,
-      "final_dependency_security_rerun": "pass after actual react-simple-maps SVG SSR assertion",
-      "initial_SQL_suites": 23,
-      "initial_SQL_passed": 19,
-      "initial_SQL_failures": "4 legacy top-level pg lock timeout assertions; patched Drizzle wraps actual55P03 in cause. Exact SQLSTATE predicate added; all23fresh SQL rerun pass without weakening locks/rollback.",
-      "initial_target_failure": "Remaining pinned CSS parser and7nested default type errors identified/fixed;28actual v3 baseline outputs/hashes pass.",
-      "capabilities": "70/100 preserved"
+      "broad_local": 44,
+      "passed": 44,
+      "final_targeted": 6,
+      "passed_final_targeted": 6,
+      "local_SQL": "unavailable",
+      "exact_CI": "pending",
+      "browser": "unavailable_download_denied"
     },
-    "dependency_audit": {
-      "baseline_full": {
-        "info": 0,
-        "low": 0,
-        "moderate": 3,
-        "high": 11,
-        "critical": 1,
-        "total": 15
-      },
-      "baseline_production": {
-        "info": 0,
-        "low": 0,
-        "moderate": 2,
-        "high": 10,
-        "critical": 1,
-        "total": 13
-      },
-      "candidate_full": {
-        "info": 0,
-        "low": 0,
-        "moderate": 0,
-        "high": 0,
-        "critical": 0,
-        "total": 0
-      },
-      "candidate_production": {
-        "info": 0,
-        "low": 0,
-        "moderate": 0,
-        "high": 0,
-        "critical": 0,
-        "total": 0
-      },
-      "finding_state": "locally_remediated_pending_exactCI_and_independent_security_review",
-      "application_exploit_claimed": false
+    "ingestion": {
+      "publisher_calls": 0,
+      "public_records_imported": 0,
+      "live_model_calls": 0,
+      "new_persisted_source_documents": 0,
+      "preview_scenarios": 15,
+      "mode": "server-authored structured fixture document, not raw publisher text. Fifteen scenario types are not independent source records/cases/imports.",
+      "supported_fixture_state": "Exact structured measurement support only; publisherEntailment always unavailable; all clinical/source/patient flags false.",
+      "existing_fixture_counts": "Worker8receipt/inbox; Place3drafts/4snapshots/3receipt-inbox; boundary-pinned Place1legacy+3v2/3boundaries/1snapshot/receipt-inbox in separate disposable suites. Current-run SQL counts await exactCI.",
+      "freshness_lag_rejections_deadletters_schema_drift": "unknown_live",
+      "license_coverage_independence_raw_retention": "not accepted",
+      "correction_retraction": "Actual fake-DB source correction/withdrawal suppress preview. Real SQL new assertions await exactCI. No live publisher propagation or patient-fit acceptance.",
+      "live_access_failure": "No implemented admitted live transport/approved staging; existing worker fixture/fail_once/fail_always only. No ad-hoc importer used."
     },
-    "public_records_imported": 0,
-    "live_model_calls": 0,
-    "source_fixture_evidence": {
-      "worker": {
-        "receipts": 8,
-        "inbox_batches": 8
-      },
-      "new_boundary_place": {
-        "drafts": 4,
-        "legacy_v1": 1,
-        "bound_v2": 3,
-        "boundary_versions": 3,
-        "snapshots": 1,
-        "receipt_inbox": 1
-      },
-      "note": "Independent disposable tests, not additive public/source/patient counts. Operational checkpoints/rights/health unavailable."
+    "review_activation": {
+      "independent_reviews": [],
+      "rulesets": [],
+      "branch_protection": "403 Resource not accessible by integration; no waiver",
+      "activation": "not_authorized"
     },
-    "lease_released": true,
-    "daily_objective_result": "Material dependency security blocker repaired with actual library/middleware before/after and compatible DTO/hash semantics;41 local commands,23SQL and all5 exact-headCI jobs/every step pass. No new product capability credit;counter24,next25.",
-    "production_activation": "unchanged_not_authorized",
-    "historical_production_data": "not_inspected_or_modified",
+    "capability_credit": "pending exactCI; counter24,next25. Original86 tuples unchanged.",
+    "lease_released": false,
     "blockers": [
       {
-        "owner": "Independent/security reviewers",
-        "gate": "Independent review of dependency/schema/default migration/advisory applicability",
-        "state": "pending_review_exact_CI_passed"
+        "owner": "Independent reviewers/security",
+        "gate": "Review new structured grammar/retention semantics plus morning dependency migration",
+        "state": "pending"
       },
       {
-        "owner": "Runtime/security/identity owner",
-        "gate": "Approved staging/IdP/real browser/accessibility/load/backup/restore",
+        "owner": "Runtime/security/identity",
+        "gate": "Approved staging/IdP/browser/accessibility/load/restore and full runtime",
         "state": "unavailable_not_passed"
       },
       {
-        "owner": "Source/legal and clinical/partner reviewers,owner",
-        "gate": "Actual rights-admitted transport/source authority/entailment/time-geographic/patient/rare/pilot/explicit production authorization",
+        "owner": "Source/legal/clinical/partner reviewers and owner",
+        "gate": "Publisher content retention/source rights/authority/entailment/clinical/patient/rare evidence/pilot and explicit production authorization",
         "state": "not_accepted"
       }
     ],
-    "next_action": "After security gates pass, continue BASE-01 claim/evidence-span prerequisite and integrated Place-to-case/rare journey under original dependencies; rights/runtime/clinical gates separate.",
-    "code_commit": "1afbfa24e8410a53463b491444ec9d8cbf1c9c87",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46667601475",
-    "ci_result": "all5jobs/every step success at exact code head",
-    "completed_at": "2026-12-01 14:30:08 UTC"
+    "next_action": "BASE-01.source_content_retention_baseline: immutable permitted source-document retention and exact content/span/version pins with correction/retraction/use-revocation and source independence; admitted real parser/transport and Place-to-case/rare integration under original dependencies. Do not call unimplemented live sources."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -259,10 +207,11 @@
         "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
         "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md",
         "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md",
-        "docs/atlas-command/runs/2026-11-30-evening-engineering-place-boundaries.md"
+        "docs/atlas-command/runs/2026-11-30-evening-engineering-place-boundaries.md",
+        "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.place_claim_span_policy_baseline: rights-aware synthetic publisher content/claim-span evidence contract and unavailable/contradictory temporal/geographic support tests under original WORLD-04/PLACE-02/RARE-03/05/06, then integrated PLACE-05 Place-to-case/rare journey. Real INGEST-01–06 transports/rights/runtime gates remain; no unimplemented live source call.",
+      "next_action": "BASE-01.source_content_retention_baseline: immutable permitted source-document retention and exact content/span/version pins with correction/retraction/use-revocation and source independence; admitted real parser/transport and Place-to-case/rare integration under original dependencies. Do not call unimplemented live sources.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -809,6 +758,27 @@
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550",
           "ci_result": "All5jobs/every step passed on exact refined head; actual PG16/PostGIS3.4 and typed API/SSR/normal build/package logs inspected. No independent/browser/staging/source/clinical/full-parent acceptance.",
           "verified_at": "2026-12-01 02:21:51 UTC"
+        },
+        "place_claim_span_policy_baseline": {
+          "status": "implemented_locally_verified_pending_exact_head_CI",
+          "scope": "Bounded read-only exact saved-Place/source-version structured observation/span assessor and server-authored fixture preview/API/UI. Exact quote/hash alone insufficient; support/contradiction/unavailable/ineligible distinct. No actual publisher content persistence, natural-language entailment, rights, geographic containment, patient/rare clinical or full-parent acceptance.",
+          "report": "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "client/src/components/command/place-evidence.tsx",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+            "package.json",
+            "scripts/verify-place-evidence-postgres.mjs",
+            "scripts/verify-place-evidence.mjs",
+            "server/command/wave2-routes.ts",
+            "shared/place-claims.ts",
+            "server/command/place-claims.ts",
+            "client/src/components/command/place-claims.tsx",
+            "scripts/verify-place-claims.mjs"
+          ],
+          "rollback": "Additive read-only contract/preview; no DDL/data backfill or event rewrite. Disable/remove preview route/UI while retaining saved Place v1/v2 decode/currentness/history and original source/clinical behavior.",
+          "next_action": "BASE-01.source_content_retention_baseline: immutable permitted source-document retention and exact content/span/version pins with correction/retraction/use-revocation and source independence; admitted real parser/transport and Place-to-case/rare integration under original dependencies. Do not call unimplemented live sources."
         }
       }
     },
@@ -1493,7 +1463,8 @@
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
         "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
         "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md",
-        "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md"
+        "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md",
+        "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
@@ -1694,7 +1665,8 @@
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
         "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
         "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md",
-        "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md"
+        "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md",
+        "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
@@ -1809,7 +1781,9 @@
         "server/routes.ts sourcer paths"
       ],
       "acceptance": "Metadata-only titles excluded from patient matching/evaluation; full evidence spans, license, extraction review and invalidation tested.",
-      "evidence": [],
+      "evidence": [
+        "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md"
+      ],
       "blockers": [],
       "next_action": null
     },
@@ -1856,7 +1830,8 @@
         "docs/atlas-command/runs/2026-11-29-afternoon-engineering-source-world-references.md",
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
         "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
-        "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md"
+        "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md",
+        "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md"
       ],
       "blockers": [],
       "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
@@ -1878,7 +1853,8 @@
       "acceptance": "No invented findings/tests; evidence and differentiating questions reviewed; no automatic diagnosis or orders.",
       "evidence": [
         "runs/2026-11-10-engineering-audited-trust.md",
-        "runs/2026-11-16-engineering-ddx-trajectory-history.md"
+        "runs/2026-11-16-engineering-ddx-trajectory-history.md",
+        "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md"
       ],
       "blockers": [],
       "next_action": null

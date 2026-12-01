@@ -29,7 +29,8 @@
     "test:dependency-security": "node --import tsx scripts/verify-dependency-security.mjs",
     "test:capabilities": "node scripts/verify-capability-contract.mjs",
     "test:safety": "npm run test:embedding-schema && npm run test:embeddings && npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads && npm run test:command && npm run test:wave2 && npm run test:wave3 && npm run test:wave3:ui && npm run test:command:contracts && npm run test:capabilities",
-    "db:push": "drizzle-kit push"
+    "db:push": "drizzle-kit push",
+    "test:place-claims": "node --import tsx scripts/verify-place-claims.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
