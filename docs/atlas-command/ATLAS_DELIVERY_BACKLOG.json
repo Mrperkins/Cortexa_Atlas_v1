@@ -20,7 +20,43 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261130-evening",
+    "role": "single_application_writer",
+    "started_at": "2026-12-01 02:01:26 UTC",
+    "expires_at": "2026-12-01T03:31:26.000Z",
+    "base_sha": "7ce6f2beb6c1a3b86769caf996c1873482919e08",
+    "objective": {
+      "objective_ids": [
+        "BASE-01.place_boundary_pin_integration",
+        "WORLD-04",
+        "PLACE-02",
+        "RARE-05"
+      ],
+      "prerequisite_evidence": [
+        "Fresh7ce6f2b/main9642dbb/sole draftPR7/lease null; all governing docs/master/newest audit read.",
+        "Current exact-headCI46526258604 attempt2 all5jobs/every step success, Node22/PG16/PostGIS3.4 including existing Place/boundary/API/UI tests; prior external runner failure recovered without gate/resource change.",
+        "427local source blobs match fresh Git SHA; region boundary capture and Place source/case composition prerequisites present."
+      ],
+      "expected_behavior": "Versioned Place captures can bind an exact current immutable region boundary event/sequence/hash under canonical transaction/locks; reads invalidate corrected/removed/advanced boundary bindings while retaining history. Legacy v1 drafts/clients remain readable and explicitly unbound; new UI requires current boundary pin before save. No authority/containment/patient/clinical admission.",
+      "changed_surfaces": [
+        "shared Place input/payload/version contracts",
+        "exact boundary pin validation/server compose/currentness with legacy compatibility",
+        "Place/source UI boundary prerequisite and immutable pin display",
+        "existing guarded Place API request handling",
+        "behavioral/API/SSR/SQL/replay/lock/rollback/isolation tests",
+        "backlog/originalgap/ontology/run evidence"
+      ],
+      "required_tests": [
+        "Legacy v1 body/hash/replay unchanged; v2 no missing/mismatched/corrupt/cross-scope/future boundary pin; no stale card fallback.",
+        "Actual boundary/source/case locks, concurrent same-key replay/CAS, correction/deletion/new-boundary invalidation, atomic outbox/expiry rollback, repeatable-read, owner/RLS/session exclusion.",
+        "Actual registered auth HTTP, UI first-capture boundary prerequisite/retry/failed-loading; typecheck/build/safety/package/preservation and exact-headCI."
+      ],
+      "rollback": "Additive event payload version over existing checked event/outbox DDL, no physical migration/backfill. Remove new bound UI/write path and retain v1 reading/replay plus immutable v2 events; never rewrite history.",
+      "definition_of_done": "Coherent bound Place behavior and preserved legacy semantics pass available behavioral/API/SQL/UI and exact-headCI, no scope/gate reduction; update originalgap/backlog/evidence, release CAS lease. No production/rights/clinical acceptance.",
+      "next_ready": "Rights-aware source content/claim spans with temporal/geographic entailment, then integrated Place/case/rare journey under unchanged original parents."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
