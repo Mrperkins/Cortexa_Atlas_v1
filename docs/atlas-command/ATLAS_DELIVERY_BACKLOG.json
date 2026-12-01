@@ -20,7 +20,46 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261201-afternoon",
+    "role": "single_application_writer",
+    "started_at": "2026-12-01 22:00:08 UTC",
+    "expires_at": "2026-12-01T23:30:08.000Z",
+    "base_sha": "dc9f5f266d2eb92b97176732dc4655a2ddf8e054",
+    "objective": {
+      "ids": [
+        "BASE-01.source_content_retention_baseline",
+        "INGEST-03",
+        "WORLD-04",
+        "PLACE-02",
+        "RARE-03",
+        "RARE-05",
+        "RARE-06"
+      ],
+      "prerequisites": [
+        "Fresh integrationdc9f5f2/main9642dbb/sole draftPR7; lease null; exact-headCI46712801365 all5jobs/every step success.",
+        "Current master/governing docs/full86item plan/newest audit/noon checkpoint read;438source blobs match fresh remote; noAGENTS; shellgit auth exit128.",
+        "Claim preview supports exact structured fixture documents but is ephemeral. Existing checked event/outbox supports additive immutable retention. Real publisher raw rights/staging/transport absent; no live source call."
+      ],
+      "behavior": "Capture supported server-authored synthetic claim documents/spans with exact Place/source/version/hash binding in immutable event/outbox storage. Expose metadata-only history and independently revalidated current content; source correction/retraction/use/declaration/Place/case/boundary invalidation and operator withdrawal hide content while retaining receipts. No caller text/URL or real publisher retention/rights/clinical/patient admission. Idempotency/CAS/rollback/expiry and lock ordering preserved.",
+      "surfaces": [
+        "shared retained-content contracts",
+        "server capture/read/withdraw workflow and source/region/case locks",
+        "guarded API and opt-in retained-content UI",
+        "behavioral/auth/API/SSR/callback and actualPostGIS fixtures",
+        "CI/capability/ontology/backlog/originalgap/run"
+      ],
+      "tests": [
+        "Capture/read/restart/replay/CAS and exact document/span hashes; wrong actor/pin/source, tampered payload/latest, nonclinical/production/permission denial.",
+        "Actual write/receipt-outbox atomicity, rollback/expiry/concurrent writers/row locks; RLS/reused sessions/owner isolation; current source corrections/use revocation/patient-case invalidation; metadata history without text.",
+        "Registered authenticatedHTTP and UI save/withdraw/frozen-retry/loading/error/currentness suppression. Preserve Placev1/v2 and claim preview behavior.",
+        "Node22/npm10.9.4 locked install, broad behavioral/check/safety/build/package/audit and exact-head5jobCI including PostGIS. Browser/localSQL only if available; otherwise explicit failure."
+      ],
+      "rollback": "Reuse checked append-only event/outbox DDL; no physical migration/backfill/event rewrite. Disable new capture/withdraw/read UI/routes while retaining immutable metadata/events and decoder; never deploy a rollback that exposes invalidated content. Real publisher storage/deletion/use grants remain separate.",
+      "done": "Reviewable durable retained-content capability with real workflow/API/UI and behavioral/PostGIS failure evidence. Preserve all86original statuses/dependencies/acceptance and12packages. Exact-head CI, dated artifact and originalgap/backlog; CAS lease release; credit once after verification.",
+      "next": "Integrate retained content pins into governed Place evidence/rare-case source review under original prerequisites, then rights-admitted parser/transport and source independence/operational health; never treat synthetic text as actual publisher entitlement."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
