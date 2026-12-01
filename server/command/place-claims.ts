@@ -12,7 +12,8 @@ const boundary=(text:string,i:number)=>!(i>0&&i<text.length&&/[\uD800-\uDBFF]/.t
 // Deterministic support for the declared structured observation grammar only.
 // Equal quotes, hashes or IDs alone never establish semantic support. There is
 // no natural-language/NLP entailment, source-rights or patient admission here.
-export function assessStructuredClaim(row:PlaceEvidenceAssessment["rows"][number],regionId:string,use:"regional_briefing"|"case_context",captureAt:string,document:ClaimDocument|null,span:ClaimSpan|null){
+type ClaimSupportInput=Pick<PlaceEvidenceAssessment["rows"][number],"recordId"|"measurement"|"sourcePin"|"evidenceState">&{temporal:Pick<PlaceEvidenceAssessment["rows"][number]["temporal"],"eventStart"|"publishedAt"|"availableAtCapture"|"overlapsRequestedWindow">};
+export function assessStructuredClaim(row:ClaimSupportInput,regionId:string,use:"regional_briefing"|"case_context",captureAt:string,document:ClaimDocument|null,span:ClaimSpan|null){
  const claim=observationClaimSchema.parse({parameter:row.measurement.parameter,value:row.measurement.value,unit:row.measurement.unit,evidenceState:row.evidenceState,regionId,eventAt:row.temporal.eventStart});
  const base={recordId:row.recordId,claim,sourcePin:row.sourcePin,document,span,publisherEntailment:"unavailable",clinicalUseAllowed:false,patientLinkAllowed:false};
  const result=(state:"supported_fixture"|"contradicted"|"unavailable"|"ineligible",reasons:string[])=>claimAssessmentSchema.parse({...base,...(state==="ineligible"?{document:null,span:null}:{}),state,reasons});
@@ -38,7 +39,7 @@ export function assessStructuredClaim(row:PlaceEvidenceAssessment["rows"][number
  return reasons.length?result("contradicted",reasons):result("supported_fixture",["exact_structured_fixture_claim_only","publisher_entailment_rights_and_patient_fit_unavailable"]);
 }
 
-export function fixtureClaimDocument(row:PlaceEvidenceAssessment["rows"][number],regionId:string,scenario:ReturnType<typeof placeClaimQuerySchema.parse>["scenario"]){
+export function fixtureClaimDocument(row:ClaimSupportInput,regionId:string,scenario:ReturnType<typeof placeClaimQuerySchema.parse>["scenario"]){
  if(row.measurement.value===null||row.measurement.unit===null||!row.temporal.eventStart||!row.temporal.publishedAt)return {document:null,span:null};
  const record:Record<string,unknown>={parameter:row.measurement.parameter,value:row.measurement.value,unit:row.measurement.unit,evidenceState:row.evidenceState,regionId,eventAt:row.temporal.eventStart};
  if(scenario==="value_conflict")record.value=Number(record.value)+1;

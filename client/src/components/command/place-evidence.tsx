@@ -1,5 +1,6 @@
 import React from "react";
 import {PlaceClaimPanel} from "./place-claims.tsx";
+import {PlaceClaimContentPanel} from "./place-claim-content.tsx";
 import {useQuery} from "@tanstack/react-query";
 import {apiRequest} from "../../lib/queryClient";
 import {placeEvidenceAssessmentSchema,type PlaceEvidenceAssessment} from "../../../../shared/place-evidence.ts";
@@ -13,5 +14,5 @@ export function PlaceEvidenceView({data,failed,busy}:{data?:PlaceEvidenceAssessm
 }
 export function PlaceEvidencePanel({pin}:{pin:{regionId:string;use:"regional_briefing"|"case_context";eventId:string;sequence:number;resultHash:string}}){
  const endpoint="/api/v1/command/place-drafts/evidence",query=useQuery({queryKey:[endpoint,pin],retry:false,gcTime:0,staleTime:0,refetchOnMount:"always",queryFn:async()=>placeEvidenceAssessmentSchema.parse(await(await apiRequest("GET",endpoint+"?"+new URLSearchParams({...pin,sequence:String(pin.sequence)}))).json())});
- return <><PlaceEvidenceView data={query.data} failed={query.isError} busy={query.isFetching}/>{!query.isError&&!query.isFetching&&query.data?.currentFixtureFit?<PlaceClaimPanel key={pin.eventId+":"+pin.sequence+":"+pin.resultHash} pin={pin}/>:null}</>;
+ return <><PlaceEvidenceView data={query.data} failed={query.isError} busy={query.isFetching}/><PlaceClaimContentPanel key={pin.eventId+":"+pin.sequence+":"+pin.resultHash} scope={{regionId:pin.regionId,use:pin.use}} pin={query.data?.currentFixtureFit?pin:undefined} parentUnavailable={query.isError||query.isFetching}/>{!query.isError&&!query.isFetching&&query.data?.currentFixtureFit?<PlaceClaimPanel key={pin.eventId+":"+pin.sequence+":"+pin.resultHash} pin={pin}/>:null}</>;
 }

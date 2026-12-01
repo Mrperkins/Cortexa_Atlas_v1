@@ -13,6 +13,8 @@ import compression from 'compression';
 import multer from 'multer';
 import {createServer} from 'node:http';
 import {gzipSync} from 'node:zlib';
+import {WebSocket,WebSocketServer} from 'ws';
+import {once} from 'node:events';
 import {isPostgresLockTimeout} from './fixtures/postgres-errors.mjs';
 
 const lock=JSON.parse(readFileSync(new URL('../package-lock.json',import.meta.url),'utf8'));
@@ -21,7 +23,7 @@ function atLeast(actual,minimum){
  const a=actual.split('.').map(Number),b=minimum.split('.').map(Number);
  return a.some((n,i)=>a.slice(0,i).every((v,j)=>v===b[j])&&n>b[i])||a.every((n,i)=>n===b[i]);
 }
-const floors={'proxy-addr':'2.0.8','body-parser':'2.4.0','compression':'1.8.2','multer':'2.5.0','drizzle-orm':'0.45.2','zod':'4.6.6','sharp':'0.35.6','d3-color':'3.1.0','nanoid':'3.3.18','source-map-js':'1.2.2','postcss-selector-parser':'6.1.5','qs':'6.16.1','vite':'7.3.7'};
+const floors={'proxy-addr':'2.0.8','body-parser':'2.4.0','compression':'1.8.2','multer':'2.5.0','drizzle-orm':'0.45.2','zod':'4.6.6','sharp':'0.35.6','d3-color':'3.1.0','nanoid':'3.3.18','source-map-js':'1.2.2','postcss-selector-parser':'6.1.5','qs':'6.16.1','vite':'7.3.7','ws':'8.23.0'};
 for(const[name,minimum]of Object.entries(floors)){
  const copies=Object.entries(lock.packages).filter(([path])=>path.endsWith('/node_modules/'+name)||path==='node_modules/'+name);
  assert(copies.length,name+' missing from locked graph');
@@ -47,6 +49,21 @@ assert.match(map,/viewBox="0 0 120 80"/);assert.match(map,/d="M0,0L0,10L10,10Z"/
 const png=await sharp({create:{width:2,height:2,channels:4,background:{r:10,g:20,b:30,alpha:1}}}).png().toBuffer();
 const metadata=await sharp(png).metadata();assert.equal(metadata.width,2);assert.equal(metadata.height,2);assert.equal(metadata.format,'png');
 await assert.rejects(sharp(Buffer.from('SYN-not-an-image')).metadata());
+
+// Bounded GHSA-37g9-w4hg-h9qr regression: exactly three tiny control frames.
+// Corking the owned loopback socket supplies deterministic backpressure without
+// flooding, allocating large buffers or targeting the running application.
+const wss=new WebSocketServer({host:'127.0.0.1',port:0,maxPendingAutoPongs:2}),peers=[];let stalledClient,healthyClient,stalledPeer,resolveStalled;
+const stalledClosed=new Promise(r=>{resolveStalled=r});
+const bounded=async p=>{let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('SYN-WebSocket-timeout')),3000)})])}finally{clearTimeout(timer)}};
+wss.on('connection',(peer,request)=>{peers.push(peer);peer.on('error',()=>{});if(request.url==='/stalled'){stalledPeer=peer;peer.once('close',resolveStalled);peer._socket.cork();}});
+try{
+ await bounded(once(wss,'listening'));const base='ws://127.0.0.1:'+wss.address().port;
+ stalledClient=new WebSocket(base+'/stalled');stalledClient.on('error',()=>{});await bounded(once(stalledClient,'open'));
+ for(let i=0;i<3;i++)stalledClient.ping('SYN');await bounded(stalledClosed);assert.equal(stalledPeer.readyState,WebSocket.CLOSED);assert.equal(stalledPeer._maxPendingAutoPongs,2);
+ healthyClient=new WebSocket(base+'/healthy');healthyClient.on('error',()=>{});await bounded(once(healthyClient,'open'));const pong=once(healthyClient,'pong');healthyClient.ping('SYN');assert.equal((await bounded(pong))[0].toString(),'SYN','Healthy ping/pong remains available after the bounded stalled peer is terminated');
+}finally{stalledClient?.terminate();healthyClient?.terminate();for(const peer of peers)peer.terminate();await new Promise(r=>wss.close(r));}
+console.log('WebSocket security passed actual bounded automatic-pong backpressure termination and healthy ping/pong recovery (3tiny loopback frames; no flood/app exploit).');
 
 // Actual patched middleware runs on loopback only, with tiny synthetic bodies.
 // This is a bounded failure/recovery test, not a live-app exploit or load test.

@@ -56,6 +56,7 @@ jobs:
           npm run test:dependency-compatibility
           npm run test:dependency-security
           npm run test:place-claims
+          npm run test:place-claim-content
           npm run test:ddx-embedding-handlers
           npm run test:retrieval-ui
           node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs

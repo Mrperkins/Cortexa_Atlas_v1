@@ -2,6 +2,8 @@ import {readRegionBoundaries} from "./region-boundaries.ts";
 import {recordRegionBoundary} from "./workflow.ts";
 import {readPlaceEvidence} from "./place-evidence.ts";
 import {readPlaceClaimPreview} from "./place-claims.ts";
+import {readPlaceClaimContent} from "./place-claim-content.ts";
+import {recordPlaceClaimContent} from "./workflow.ts";
 import {readPlaceDrafts} from "./place-drafts.ts";
 import {recordPlaceDraft} from "./workflow.ts";
 import {readSourceWorldReferences} from "./source-world-references.ts";
@@ -248,6 +250,14 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.get("/api/v1/command/place-drafts/claim-preview",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");
     try{res.json(await db.transaction(tx=>readPlaceClaimPreview(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"}));}catch(error){wave2Error(res,error);}
+  });
+  app.get("/api/v1/command/place-drafts/claim-content",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{res.json(await db.transaction(tx=>readPlaceClaimContent(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"}));}catch(error){wave2Error(res,error);}
+  });
+  app.post("/api/v1/command/place-drafts/claim-content",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{res.status(202).json(await recordPlaceClaimContent(getAtlasContext(req),req.body));}catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/region-boundaries",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");

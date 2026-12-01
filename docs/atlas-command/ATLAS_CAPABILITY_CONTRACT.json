@@ -104,7 +104,10 @@
     "client/src/components/command/boundary-bound-place.tsx",
     "shared/place-claims.ts",
     "server/command/place-claims.ts",
-    "client/src/components/command/place-claims.tsx"
+    "client/src/components/command/place-claims.tsx",
+    "shared/place-claim-content.ts",
+    "server/command/place-claim-content.ts",
+    "client/src/components/command/place-claim-content.tsx"
   ],
   "capabilities": [
     {
@@ -793,6 +796,19 @@
         "supported_fixture",
         "metadata_is_not_claim_content",
         "Synthetic claim support"
+      ]
+    },
+    {
+      "id": "place-claim-content-retention",
+      "description": "Immutable synthetic claim-document capture and operator withdrawal with metadata-only history and current source/Place/expiry-gated text",
+      "requiredSourceTokens": [
+        "/api/v1/command/place-drafts/claim-content",
+        "synthetic_place_claim_content_v1",
+        "place_claim_content_history_not_ready",
+        "retained_claim_content_expired",
+        "publisherContentRetained:false",
+        "Retained synthetic claim content",
+        "Retry identical retained-content request"
       ]
     }
   ]
