@@ -1,0 +1,742 @@
+{
+  "schema_version": 1,
+  "run_id": "atlas-engineering-20261130-evening",
+  "report": "docs/atlas-command/runs/2026-11-30-evening-engineering-place-boundaries.md",
+  "status": "functional_delta_locally_verified_pending_exact_CI",
+  "starting_head": "7ce6f2beb6c1a3b86769caf996c1873482919e08",
+  "lease_commit": "5228a138b4849b5c67c10317c7b2e92a7a8e1eb2",
+  "objective": {
+    "objective_ids": [
+      "BASE-01.place_boundary_pin_integration",
+      "WORLD-04",
+      "PLACE-02",
+      "RARE-05"
+    ],
+    "prerequisite_evidence": [
+      "Fresh7ce6f2b/main9642dbb/sole draftPR7/lease null; all governing docs/master/newest audit read.",
+      "Current exact-headCI46526258604 attempt2 all5jobs/every step success, Node22/PG16/PostGIS3.4 including existing Place/boundary/API/UI tests; prior external runner failure recovered without gate/resource change.",
+      "427local source blobs match fresh Git SHA; region boundary capture and Place source/case composition prerequisites present."
+    ],
+    "expected_behavior": "Versioned Place captures can bind an exact current immutable region boundary event/sequence/hash under canonical transaction/locks; reads invalidate corrected/removed/advanced boundary bindings while retaining history. Legacy v1 drafts/clients remain readable and explicitly unbound; new UI requires current boundary pin before save. No authority/containment/patient/clinical admission.",
+    "changed_surfaces": [
+      "shared Place input/payload/version contracts",
+      "exact boundary pin validation/server compose/currentness with legacy compatibility",
+      "Place/source UI boundary prerequisite and immutable pin display",
+      "existing guarded Place API request handling",
+      "behavioral/API/SSR/SQL/replay/lock/rollback/isolation tests",
+      "backlog/originalgap/ontology/run evidence"
+    ],
+    "required_tests": [
+      "Legacy v1 body/hash/replay unchanged; v2 no missing/mismatched/corrupt/cross-scope/future boundary pin; no stale card fallback.",
+      "Actual boundary/source/case locks, concurrent same-key replay/CAS, correction/deletion/new-boundary invalidation, atomic outbox/expiry rollback, repeatable-read, owner/RLS/session exclusion.",
+      "Actual registered auth HTTP, UI first-capture boundary prerequisite/retry/failed-loading; typecheck/build/safety/package/preservation and exact-headCI."
+    ],
+    "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.",
+    "definition_of_done": "Coherent bound Place behavior and preserved legacy semantics pass available behavioral/API/SQL/UI and exact-headCI, no scope/gate reduction; update originalgap/backlog/evidence, release CAS lease. No production/rights/clinical acceptance.",
+    "next_ready": "Rights-aware source content/claim spans with temporal/geographic entailment, then integrated Place/case/rare journey under unchanged original parents."
+  },
+  "changed_ids": [
+    "BASE-01.place_boundary_pin_integration",
+    "WORLD-04",
+    "PLACE-02",
+    "RARE-05"
+  ],
+  "paths": [
+    ".github/workflows/ci.yml",
+    "shared/region-boundaries.ts",
+    "server/command/region-boundaries.ts",
+    "shared/place-drafts.ts",
+    "server/command/place-drafts.ts",
+    "client/src/components/command/place-drafts.tsx",
+    "client/src/components/command/boundary-bound-place.tsx",
+    "client/src/components/command/source-world-snapshots.tsx",
+    "client/src/components/command/place-evidence.tsx",
+    "shared/place-evidence.ts",
+    "server/command/place-evidence.ts",
+    "scripts/verify-place-boundaries-postgres.mjs",
+    "scripts/verify-place-boundaries.mjs",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
+  ],
+  "functional_delta": "Optional additive v2 exact immutable boundary pin in saved synthetic Place requests/payload/hash; new UI requires current pin; corrected/advanced/removed boundary invalidates current cards while preserving history and v1 clients/hash/replay. Metadata-only unreviewed boundary; no containment/authority/source/entailment/patient/clinical/full-parent acceptance.",
+  "tests": {
+    "local_commands": 39,
+    "passed": 39,
+    "SQL_suites": 3,
+    "SQL_passed": 3,
+    "capability_contract": "70 capabilities/100sourcefiles",
+    "browser": "not_run_no_approved_staging_or_browser_fixture",
+    "baseline_exact_ci": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526258604",
+    "baseline_exact_ci_result": "all5/every step success on7ce6f2b attempt2"
+  },
+  "public_records_imported": 0,
+  "live_model_calls": 0,
+  "source_fixture_evidence": {
+    "new_sql_suite": {
+      "place_drafts": 4,
+      "legacy": 1,
+      "v2": 3,
+      "boundary_captures": 3,
+      "snapshots": 1,
+      "receipt_inbox_batches": 1
+    },
+    "note": "Disposable synthetic fixtures; separate suite counts are not additive public imports/cases."
+  },
+  "production_activation": "unchanged_not_authorized",
+  "historical_production_data": "not_inspected_or_modified",
+  "lease_released": false,
+  "daily_objective_result": "New bound Place capability locally verified; pending new exact-headCI. Prior pending bounded capabilities22/23 now verified against baseline retry; not new evening implementation credits.",
+  "blockers": [
+    {
+      "owner": "runtime/security/identity owner",
+      "gate": "Approved staging/IdP/browser/load/restore",
+      "evidence": "No ambient DATABASE_URL/ATLAS_STAGING_URL/PLAYWRIGHT_BASE_URL; disposable localSQL only plus baselineCI."
+    },
+    {
+      "owner": "source/legal stewards",
+      "gate": "Source/boundary authority,rights,coverage,raw retention,real transport and operational freshness",
+      "evidence": "Public calls/imports0; no approved implemented live interface exercised."
+    },
+    {
+      "owner": "independent/clinical/partner reviewers and owner",
+      "gate": "Independent code review,source entailment/place-to-patient/rare-case validation,pilot and explicit production authorization",
+      "evidence": "Reviews empty; no actual source/patient/clinical activation."
+    }
+  ],
+  "next_action": "BASE-01.place_claim_span_policy_baseline: licensed publisher content/claim spans and explicit temporal/geographic/entailment evidence, integrated Place/case/rare journey under original dependencies. Record unsupported real adapters/rights/runtime/clinical gates; no live source calls until approved implemented transport.",
+  "objective_recorded_before_work": {
+    "objective_ids": [
+      "BASE-01.place_boundary_pin_integration",
+      "WORLD-04",
+      "PLACE-02",
+      "RARE-05"
+    ],
+    "prerequisite_evidence": [
+      "Fresh7ce6f2b/main9642dbb/sole draftPR7/lease null; all governing docs/master/newest audit read.",
+      "Current exact-headCI46526258604 attempt2 all5jobs/every step success, Node22/PG16/PostGIS3.4 including existing Place/boundary/API/UI tests; prior external runner failure recovered without gate/resource change.",
+      "427local source blobs match fresh Git SHA; region boundary capture and Place source/case composition prerequisites present."
+    ],
+    "expected_behavior": "Versioned Place captures can bind an exact current immutable region boundary event/sequence/hash under canonical transaction/locks; reads invalidate corrected/removed/advanced boundary bindings while retaining history. Legacy v1 drafts/clients remain readable and explicitly unbound; new UI requires current boundary pin before save. No authority/containment/patient/clinical admission.",
+    "changed_surfaces": [
+      "shared Place input/payload/version contracts",
+      "exact boundary pin validation/server compose/currentness with legacy compatibility",
+      "Place/source UI boundary prerequisite and immutable pin display",
+      "existing guarded Place API request handling",
+      "behavioral/API/SSR/SQL/replay/lock/rollback/isolation tests",
+      "backlog/originalgap/ontology/run evidence"
+    ],
+    "required_tests": [
+      "Legacy v1 body/hash/replay unchanged; v2 no missing/mismatched/corrupt/cross-scope/future boundary pin; no stale card fallback.",
+      "Actual boundary/source/case locks, concurrent same-key replay/CAS, correction/deletion/new-boundary invalidation, atomic outbox/expiry rollback, repeatable-read, owner/RLS/session exclusion.",
+      "Actual registered auth HTTP, UI first-capture boundary prerequisite/retry/failed-loading; typecheck/build/safety/package/preservation and exact-headCI."
+    ],
+    "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.",
+    "definition_of_done": "Coherent bound Place behavior and preserved legacy semantics pass available behavioral/API/SQL/UI and exact-headCI, no scope/gate reduction; update originalgap/backlog/evidence, release CAS lease. No production/rights/clinical acceptance.",
+    "next_ready": "Rights-aware source content/claim spans with temporal/geographic entailment, then integrated Place/case/rare journey under unchanged original parents."
+  },
+  "baseline_verification": {
+    "head": "7ce6f2beb6c1a3b86769caf996c1873482919e08",
+    "run_id": 46526258604,
+    "attempt": 2,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 142335948543,
+        "name": "proofs",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Offline proofs (no deps/DB/network)",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Syntax check edited server modules",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "id": 142336041503,
+        "name": "wave3-postgres",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Use lockfile npm version",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Install locked dependencies",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify Wave 3 migration, gates, and tenant isolation",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "id": 142336041544,
+        "name": "embedding-postgres",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run npm run test:embedding:postgres",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify source import key migration and preserved seed identifiers",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "id": 142336041549,
+        "name": "typed-contracts",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Use lockfile npm version",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Install locked dependencies",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Validate command contracts",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Full TypeScript check",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Production build",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify checked migrations from a relocated CommonJS artifact",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "id": 142336041591,
+        "name": "wave2-postgis",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Use lockfile npm version",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Install locked dependencies",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify checked PostGIS migration and tenant isolation",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify generated alert replay and review preservation",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify reputation evidence snapshots",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify reviewed outcome contribution provenance",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify synthetic clinician actor-link ledger",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify persisted synthetic world draft ledger",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Verify immutable unreviewed source declaration ledger",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      }
+    ]
+  },
+  "environment": {
+    "node": "22.23.5",
+    "npm": "10.9.4",
+    "local_database": "Disposable PostgreSQL17.12/PostGIS3.5.2/pgvector0.8.0, rootless signed Debian20261130snapshot; loopback synthetic only. CI separatelyPG16/PostGIS3.4.",
+    "fresh_remote_source_blobs": 427
+  },
+  "source_blobs": {
+    ".github/workflows/ci.yml": "c78e215d82eb8807fe7487ef77d135f8f40f8fc3",
+    "shared/region-boundaries.ts": "70d50c5e149e2abede87fbc0b0da916a4ea2ef2f",
+    "server/command/region-boundaries.ts": "ad1553abd9811d8c29d9baf03cb59af7ea8347e2",
+    "shared/place-drafts.ts": "efd7094d10b19f88d875bceeb3a9449060d9dd1a",
+    "server/command/place-drafts.ts": "0658dc86907cb2848d10fb3aa4f9b455255c0a34",
+    "client/src/components/command/place-drafts.tsx": "b761b6c6fe19a1077799ee159105b8dc3011f24c",
+    "client/src/components/command/boundary-bound-place.tsx": "ab32f254fa9b5d35423b890e6e8820b37f015aeb",
+    "client/src/components/command/source-world-snapshots.tsx": "a7772b1babb848d3040ac2f58e7dea5e72fae306",
+    "client/src/components/command/place-evidence.tsx": "31d02fd755c7d737ece7d86f68d284b6268727c5",
+    "shared/place-evidence.ts": "65e8dbab4872d74dc7a7c3ba66c5e19a563c3656",
+    "server/command/place-evidence.ts": "2dc52981601fb0d900aeee46865687bc79f9c9fa",
+    "scripts/verify-place-boundaries-postgres.mjs": "04858d5d5a4bac8dc7156ecfa93d64e1b8422c95",
+    "scripts/verify-place-boundaries.mjs": "4ad923c7291673e614665b558a26aeb556699049",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json": "03010eeb4ba615e2ebd439538e7d0d32cf0dbf09"
+  },
+  "local_commands": [
+    {
+      "command": "npm run test:ddx-embedding-handlers",
+      "exit": 0,
+      "seconds": 1.37
+    },
+    {
+      "command": "npm run test:retrieval-ui",
+      "exit": 0,
+      "seconds": 0.37
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
+      "exit": 0,
+      "seconds": 0.63
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
+      "exit": 0,
+      "seconds": 1.47
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
+      "exit": 0,
+      "seconds": 0.58
+    },
+    {
+      "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
+      "exit": 0,
+      "seconds": 1.47
+    },
+    {
+      "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
+      "exit": 0,
+      "seconds": 1.37
+    },
+    {
+      "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
+      "exit": 0,
+      "seconds": 1.5
+    },
+    {
+      "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
+      "exit": 0,
+      "seconds": 1.27
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
+      "exit": 0,
+      "seconds": 0.72
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-evidence.mjs",
+      "exit": 0,
+      "seconds": 1.02
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-drafts.mjs",
+      "exit": 0,
+      "seconds": 1.95
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-references.mjs",
+      "exit": 0,
+      "seconds": 1.8
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-manifests.mjs",
+      "exit": 0,
+      "seconds": 1.61
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-normalization.mjs",
+      "exit": 0,
+      "seconds": 1.47
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
+      "exit": 0,
+      "seconds": 1.48
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-worker.mjs",
+      "exit": 0,
+      "seconds": 1.74
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
+      "exit": 0,
+      "seconds": 1.71
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-drafts.mjs",
+      "exit": 0,
+      "seconds": 1.69
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-evidence.mjs",
+      "exit": 0,
+      "seconds": 1.73
+    },
+    {
+      "command": "node --import tsx scripts/verify-region-boundaries.mjs",
+      "exit": 0,
+      "seconds": 1.43
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-boundaries.mjs",
+      "exit": 0,
+      "seconds": 1.69
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-import.mjs",
+      "exit": 0,
+      "seconds": 1.13
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-provenance.mjs",
+      "exit": 0,
+      "seconds": 0.94
+    },
+    {
+      "command": "node --import tsx scripts/verify-model-policy.mjs",
+      "exit": 0,
+      "seconds": 1.19
+    },
+    {
+      "command": "node --import tsx scripts/verify-realtime-policy.mjs",
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "command": "node --import tsx scripts/verify-realtime-http.mjs",
+      "exit": 0,
+      "seconds": 2.98
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-archive.mjs",
+      "exit": 0,
+      "seconds": 2.04
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-derived.mjs",
+      "exit": 0,
+      "seconds": 2.06
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+      "exit": 0,
+      "seconds": 0.42
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
+      "exit": 0,
+      "seconds": 0.56
+    },
+    {
+      "command": "npm run test:command:contracts",
+      "exit": 0,
+      "seconds": 0.23
+    },
+    {
+      "command": "npm run test:wave2",
+      "exit": 0,
+      "seconds": 0.34
+    },
+    {
+      "command": "npm run test:wave3",
+      "exit": 0,
+      "seconds": 0.23
+    },
+    {
+      "command": "node scripts/verify-capability-contract.mjs",
+      "exit": 0,
+      "seconds": 0.13
+    },
+    {
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 3.89
+    },
+    {
+      "command": "npm run test:safety",
+      "exit": 0,
+      "seconds": 2.9
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "seconds": 5.92
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+      "exit": 0,
+      "seconds": 0.16
+    }
+  ],
+  "sql": [
+    {
+      "command": "node --experimental-strip-types scripts/verify-place-boundaries-postgres.mjs",
+      "exit": 0,
+      "output": "(node:15) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nBoundary-pinned Place PostgreSQL passed1legacy+3v2valid Place drafts/3boundary captures/1source-world snapshot/1receipt-inbox batch; exact pins/sealed v2 metadata and unchanged v1 hash/replay, concurrent replay/CAS, source-case-region locks, event/outbox/late-expiry rollback, repeatable geometry correction and advanced/deleted/foreign boundary invalidation, RLS/session/owner/poison denial; no patient/authority/containment/clinical approval or public imports.\n"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs",
+      "exit": 0,
+      "output": "(node:26) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nPlace evidence PostgreSQL passed exact draft pins/structured zero/time/source paths, actual PostGIS EWKB/valid/empty/changed mutable geometry fingerprints, repeatable geometry correction, organization/RLS/reused-session denial, no patient payload/immutable-boundary/publisher entailment admission. Existing three Place drafts/four snapshots/three synthetic receipt-inbox batches; public imports0.\nPlace draft PostgreSQL passed actual composed source-world cards/case metadata, concurrent same-key replay/CAS, source/region/case row locks, event/outbox and expiry rollback, read-only repeatable concurrent correction, source/snapshot/case/region invalidation, patient/RLS/session/owner exclusion and poisoned latest denial. Three valid Place drafts, four valid source-world snapshots, three synthetic normalization receipt/inbox batches; publisher calls/imports0.\nPinned source-world references PostgreSQL passed actual source/case/region metadata lineage, repeatable-read concurrent case correction, patient/organization/RLS/session exclusion, exact pins and correction invalidation; source-world snapshots passed checked atomic event/outbox and late-expiry rollback, concurrent same-key replay/CAS, registry lock, original result after correction/retraction/withdrawal/removal, zero/corrected values, current-vs-history/stale binding, forced RLS/reused sessions/owner WHERE and immutable/poisoned latest. Four valid snapshots, three synthetic normalization receipt/inbox batches; publisher calls/imports0.\n"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-region-boundaries-postgres.mjs",
+      "exit": 0,
+      "output": "(node:37) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nRegion boundary PostgreSQL passed4valid immutable captures/exact raw EWKB hashes, original replay after correction/deletion, same-key concurrency/CAS, region row lock, event/outbox/expiry rollback, repeatable concurrent shape correction, invalid/empty/oversize/future denial, scoped RLS/session/owner organization exclusion and poisoned latest refusal. Publisher imports0; no authority/containment/patient/clinical approval.\n"
+    }
+  ],
+  "runtime_access": {
+    "DATABASE_URL": false,
+    "ATLAS_STAGING_URL": false,
+    "PLAYWRIGHT_BASE_URL": false
+  },
+  "source_health": {
+    "public_calls": 0,
+    "public_records_imported": 0,
+    "live_model_calls": 0,
+    "live_source_transport": "Not exercised: no approved implemented rights-admitted staging transport available.",
+    "operational_freshness_lag_deadletters_schema_drift": "unknown_live_runtime_unavailable",
+    "source_independence_license_coverage_raw_snapshot_retention": "unknown_not_approved",
+    "correction_retraction": "Recorded synthetic fixtures only; existing worker/inbox→world→Place invalidation preserved, actual publisher propagation unverified.",
+    "entailment_and_patient_fit": "Publisher spans/content entailment, geographic containment/exposure and patient-specific temporal fit remain blocked; object IDs/pins are not clinical evidence."
+  },
+  "scope": {
+    "items": 86,
+    "work_packages": 12,
+    "verified_parent_status": 13,
+    "in_progress_parent_status": 7,
+    "not_started_parent_status": 66,
+    "accepted": 0,
+    "full_packages_complete": 0,
+    "verified_bounded_capabilities": 23,
+    "next_reassessment": 25
+  },
+  "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback."
+}

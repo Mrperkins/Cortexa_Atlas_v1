@@ -37,5 +37,5 @@ export async function readPlaceEvidence(tx:Reader,context:AtlasRequestContext,ca
    temporal:{eventStart:t.event.start,eventEnd:t.event.end,publishedAt:t.publishedAt,ingestedAt:t.ingestedAt,windowStart:q.windowStart,windowEnd:q.windowEnd,availableAtCapture,overlapsRequestedWindow},
    reasons:["unreviewed_synthetic_source","no_publisher_span_or_semantic_entailment","no_immutable_boundary_or_spatial_support","not_patient_exposure_or_rare_diagnosis"],clinicalUseAllowed:false,patientLinkAllowed:false};
  });
- assertWorldDraftAccess(context);return placeEvidenceAssessmentSchema.parse({policy:"place_evidence_assessment_v1",evaluatedAt:new Date(now).toISOString(),draft:pin,currentFixtureFit:saved.currentFixtureFit,boundary,rows,reasons,sourceAdmissionAllowed:false,clinicalUseAllowed:false,patientLinkAllowed:false,publicRecordsImported:0});
+ assertWorldDraftAccess(context);return placeEvidenceAssessmentSchema.parse({policy:"place_evidence_assessment_v1",evaluatedAt:new Date(now).toISOString(),draft:pin,currentFixtureFit:saved.currentFixtureFit,boundary,...(latest.boundary?{capturedBoundary:latest.boundary}:{}),rows,reasons,sourceAdmissionAllowed:false,clinicalUseAllowed:false,patientLinkAllowed:false,publicRecordsImported:0});
 }

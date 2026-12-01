@@ -100,7 +100,8 @@
     "client/src/components/command/place-evidence.tsx",
     "shared/region-boundaries.ts",
     "server/command/region-boundaries.ts",
-    "client/src/components/command/region-boundaries.tsx"
+    "client/src/components/command/region-boundaries.tsx",
+    "client/src/components/command/boundary-bound-place.tsx"
   ],
   "capabilities": [
     {
@@ -765,6 +766,17 @@
         "recordRegionBoundary",
         "RegionBoundaryView",
         "currentBindingMatches"
+      ]
+    },
+    {
+      "id": "boundary-pinned-place-drafts",
+      "description": "Exact immutable boundary pins for v2 synthetic Place captures and currentness, with explicit unbound legacy compatibility; never authority/containment/patient approval",
+      "requiredSourceTokens": [
+        "synthetic_place_draft_v2",
+        "requireCurrentRegionBoundaryPin",
+        "BoundaryBoundPlacePanel",
+        "legacy_place_boundary_unbound",
+        "current_boundary_validation_unavailable_or_changed"
       ]
     }
   ]

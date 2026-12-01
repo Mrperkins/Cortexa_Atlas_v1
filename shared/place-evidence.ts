@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {regionBoundaryVersionSchema} from "./region-boundaries.ts";
 import {placeDraftQuerySchema} from "./place-drafts.ts";
 import {sourceWorldPinSchema} from "./source-world.ts";
 const stamp=z.string().datetime({offset:true}),hash=z.string().regex(/^[a-f0-9]{64}$/);
@@ -9,7 +10,7 @@ export const placeBoundaryDiagnosticSchema=z.object({
 }).strict();
 export const placeEvidenceAssessmentSchema=z.object({
  policy:z.literal("place_evidence_assessment_v1"),evaluatedAt:stamp,draft:placeEvidenceQuerySchema,currentFixtureFit:z.boolean(),
- boundary:placeBoundaryDiagnosticSchema.nullable(),rows:z.array(z.object({
+ boundary:placeBoundaryDiagnosticSchema.nullable(),capturedBoundary:regionBoundaryVersionSchema.optional(),rows:z.array(z.object({
   recordId:z.string(),sourcePin:sourceWorldPinSchema,evidenceState:z.enum(["observed","reported","modeled","forecast"]),verification:z.literal("unverified"),
   measurement:z.object({parameter:z.string(),value:z.number().finite().nullable(),unit:z.string().nullable()}).strict(),
   structuredSupport:z.object({kind:z.literal("normalized_fixture_metadata"),paths:z.tuple([z.literal("/payload/parameter"),z.literal("/payload/quantity/value"),z.literal("/payload/quantity/unit")]),state:z.literal("exact_saved_fields_only")}).strict(),

@@ -63,84 +63,109 @@
   },
   "next_item": "BASE-01",
   "last_completed_run": {
-    "run_id": "atlas-engineering-20261130-afternoon",
-    "report": "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md",
+    "run_id": "atlas-engineering-20261130-evening",
+    "report": "docs/atlas-command/runs/2026-11-30-evening-engineering-place-boundaries.md",
     "status": "functional_delta_locally_verified_pending_exact_CI",
-    "starting_head": "89d4177230d51dd495f014218e4b6816c545678d",
-    "lease_commit": "9d710a61cf80b98e57c44ed5e3fae793b84d663a",
+    "starting_head": "7ce6f2beb6c1a3b86769caf996c1873482919e08",
+    "lease_commit": "5228a138b4849b5c67c10317c7b2e92a7a8e1eb2",
+    "objective": {
+      "objective_ids": [
+        "BASE-01.place_boundary_pin_integration",
+        "WORLD-04",
+        "PLACE-02",
+        "RARE-05"
+      ],
+      "prerequisite_evidence": [
+        "Fresh7ce6f2b/main9642dbb/sole draftPR7/lease null; all governing docs/master/newest audit read.",
+        "Current exact-headCI46526258604 attempt2 all5jobs/every step success, Node22/PG16/PostGIS3.4 including existing Place/boundary/API/UI tests; prior external runner failure recovered without gate/resource change.",
+        "427local source blobs match fresh Git SHA; region boundary capture and Place source/case composition prerequisites present."
+      ],
+      "expected_behavior": "Versioned Place captures can bind an exact current immutable region boundary event/sequence/hash under canonical transaction/locks; reads invalidate corrected/removed/advanced boundary bindings while retaining history. Legacy v1 drafts/clients remain readable and explicitly unbound; new UI requires current boundary pin before save. No authority/containment/patient/clinical admission.",
+      "changed_surfaces": [
+        "shared Place input/payload/version contracts",
+        "exact boundary pin validation/server compose/currentness with legacy compatibility",
+        "Place/source UI boundary prerequisite and immutable pin display",
+        "existing guarded Place API request handling",
+        "behavioral/API/SSR/SQL/replay/lock/rollback/isolation tests",
+        "backlog/originalgap/ontology/run evidence"
+      ],
+      "required_tests": [
+        "Legacy v1 body/hash/replay unchanged; v2 no missing/mismatched/corrupt/cross-scope/future boundary pin; no stale card fallback.",
+        "Actual boundary/source/case locks, concurrent same-key replay/CAS, correction/deletion/new-boundary invalidation, atomic outbox/expiry rollback, repeatable-read, owner/RLS/session exclusion.",
+        "Actual registered auth HTTP, UI first-capture boundary prerequisite/retry/failed-loading; typecheck/build/safety/package/preservation and exact-headCI."
+      ],
+      "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.",
+      "definition_of_done": "Coherent bound Place behavior and preserved legacy semantics pass available behavioral/API/SQL/UI and exact-headCI, no scope/gate reduction; update originalgap/backlog/evidence, release CAS lease. No production/rights/clinical acceptance.",
+      "next_ready": "Rights-aware source content/claim spans with temporal/geographic entailment, then integrated Place/case/rare journey under unchanged original parents."
+    },
     "changed_ids": [
-      "BASE-01.region_boundary_capture_baseline",
-      "BASE-02.portable_build_launcher",
-      "WORLD-02",
-      "PLACE-02"
+      "BASE-01.place_boundary_pin_integration",
+      "WORLD-04",
+      "PLACE-02",
+      "RARE-05"
     ],
     "paths": [
       ".github/workflows/ci.yml",
-      "client/src/components/command/place-evidence.tsx",
-      "client/src/components/command/region-boundaries.tsx",
-      "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
-      "package.json",
-      "scripts/verify-region-boundaries-postgres.mjs",
-      "scripts/verify-region-boundaries.mjs",
+      "shared/region-boundaries.ts",
       "server/command/region-boundaries.ts",
-      "server/command/wave2-routes.ts",
-      "server/command/workflow.ts",
-      "shared/region-boundaries.ts"
+      "shared/place-drafts.ts",
+      "server/command/place-drafts.ts",
+      "client/src/components/command/place-drafts.tsx",
+      "client/src/components/command/boundary-bound-place.tsx",
+      "client/src/components/command/source-world-snapshots.tsx",
+      "client/src/components/command/place-evidence.tsx",
+      "shared/place-evidence.ts",
+      "server/command/place-evidence.ts",
+      "scripts/verify-place-boundaries-postgres.mjs",
+      "scripts/verify-place-boundaries.mjs",
+      "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
     ],
-    "functional_delta": "Immutable synthetic boundary captures and history/current-drift API/UI; standard build IPC launcher repaired; no Place boundary pin binding/authority/containment/patient admission.",
+    "functional_delta": "Optional additive v2 exact immutable boundary pin in saved synthetic Place requests/payload/hash; new UI requires current pin; corrected/advanced/removed boundary invalidates current cards while preserving history and v1 clients/hash/replay. Metadata-only unreviewed boundary; no containment/authority/source/entailment/patient/clinical/full-parent acceptance.",
     "tests": {
-      "initial_local_commands": 39,
-      "initial_passed": 38,
-      "initial_failed": 1,
-      "initial_failure": "tsx CLI Unix IPC EPERM, fixed launcher; final standard build pass",
-      "final_Node22_npm10_commands": 6,
-      "final_passed": 6,
+      "local_commands": 39,
+      "passed": 39,
       "SQL_suites": 3,
       "SQL_passed": 3,
-      "exact_CI_SQL_command": "node --experimental-strip-types scripts/verify-region-boundaries-postgres.mjs passed",
-      "earlier_defect": "New replay metadata validation used pre-lock clock; actual identical concurrent capture failed; repaired post-wait clock and concurrency suite passed."
-    },
-    "synthetic_valid_boundary_captures": 4,
-    "source_fixture_evidence": {
-      "place": {
-        "drafts": 3,
-        "snapshots": 4,
-        "receipts": 3,
-        "inbox_batches": 3
-      },
-      "worker": {
-        "receipts": 8,
-        "inbox_batches": 8
-      },
-      "note": "Separate disposable invocations, not additive public imports or independent cases."
+      "capability_contract": "70 capabilities/100sourcefiles",
+      "browser": "not_run_no_approved_staging_or_browser_fixture",
+      "baseline_exact_ci": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526258604",
+      "baseline_exact_ci_result": "all5/every step success on7ce6f2b attempt2"
     },
     "public_records_imported": 0,
     "live_model_calls": 0,
+    "source_fixture_evidence": {
+      "new_sql_suite": {
+        "place_drafts": 4,
+        "legacy": 1,
+        "v2": 3,
+        "boundary_captures": 3,
+        "snapshots": 1,
+        "receipt_inbox_batches": 1
+      },
+      "note": "Disposable synthetic fixtures; separate suite counts are not additive public imports/cases."
+    },
     "production_activation": "unchanged_not_authorized",
     "historical_production_data": "not_inspected_or_modified",
-    "lease_released": true,
-    "daily_objective_result": "New bounded functional capability and build-launcher blocker repair locally verified; required exactCI/browser/staging unavailable, not credited/accepted; counter21,next review25.",
+    "lease_released": false,
+    "daily_objective_result": "New bound Place capability locally verified; pending new exact-headCI. Prior pending bounded capabilities22/23 now verified against baseline retry; not new evening implementation credits.",
     "blockers": [
       {
-        "owner": "repository/GitHub Actions runtime owner",
-        "gate": "Exact-head required CI execution",
-        "evidence": "89d4177 run46481419804 retry2 fails proofs before steps/log URL,4dependent skipped; root cause unknown."
-      },
-      {
         "owner": "runtime/security/identity owner",
-        "gate": "Approved staging/IdP/browser/load/restore and CI PG16/3.4",
-        "evidence": "Only disposable local PG17.12/PostGIS3.5.2 tested, no approved browser/staging credential."
+        "gate": "Approved staging/IdP/browser/load/restore",
+        "evidence": "No ambient DATABASE_URL/ATLAS_STAGING_URL/PLAYWRIGHT_BASE_URL; disposable localSQL only plus baselineCI."
       },
       {
-        "owner": "source/legal, clinical/partner reviewers and owner",
-        "gate": "Actual boundary/source authority/rights/entailment/patient/pilot/release authorization",
-        "evidence": "Registry declaration unreviewed; no live/public source import or clinical activation."
+        "owner": "source/legal stewards",
+        "gate": "Source/boundary authority,rights,coverage,raw retention,real transport and operational freshness",
+        "evidence": "Public calls/imports0; no approved implemented live interface exercised."
+      },
+      {
+        "owner": "independent/clinical/partner reviewers and owner",
+        "gate": "Independent code review,source entailment/place-to-patient/rare-case validation,pilot and explicit production authorization",
+        "evidence": "Reviews empty; no actual source/patient/clinical activation."
       }
     ],
-    "next_action": "BASE-01.place_boundary_pin_integration: bind new Place captures to exact immutable boundary event/sequence/hash with capture-time currentness/row locking, preserve legacy draft compatibility and invalidate corrected/removed bindings; then licensed source spans and integrated Place/case/rare. Keep actual source authority/rights/patient/clinical/release gates.",
-    "code_commit": "66b8737453240caed6609e1199cebeab40bc4ec0",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526047604",
-    "ci_result": "proofs142227236992 failed before steps/log URL;4dependent jobs skipped; root cause unknown. Local final build/check/safety/API/SSR/package and3targetedSQL suites pass; no requiredCI pass."
+    "next_action": "BASE-01.place_claim_span_policy_baseline: licensed publisher content/claim spans and explicit temporal/geographic/entailment evidence, integrated Place/case/rare journey under original dependencies. Record unsupported real adapters/rights/runtime/clinical gates; no live source calls until approved implemented transport."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -181,10 +206,11 @@
         "docs/atlas-command/runs/2026-11-29-evening-engineering-place-drafts.md",
         "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
         "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.md",
-        "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md"
+        "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md",
+        "docs/atlas-command/runs/2026-11-30-evening-engineering-place-boundaries.md"
       ],
       "blockers": [],
-      "next_action": "BASE-01.place_boundary_pin_integration: bind new Place captures to exact immutable boundary event/sequence/hash with capture-time currentness/row locking, preserve legacy draft compatibility and invalidate corrected/removed bindings; then licensed source spans and integrated Place/case/rare. Keep actual source authority/rights/patient/clinical/release gates.",
+      "next_action": "BASE-01.place_claim_span_policy_baseline: licensed publisher content/claim spans and explicit temporal/geographic/entailment evidence, integrated Place/case/rare journey under original dependencies. Record unsupported real adapters/rights/runtime/clinical gates; no live source calls until approved implemented transport.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -634,7 +660,7 @@
         },
         "place_history_panel_repair": {
           "audit_finding": "AUDIT-20261129-PLACE-HISTORY-01",
-          "status": "locally_verified_including_SQL_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Existing Place composition repair only: retain history/read/reload when no current rows or source snapshot, disable composer, remount/refetch on source snapshot/fit changes; parent failed/loading states hide old values. No new capability credit.",
           "report": "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
           "paths": [
@@ -645,10 +671,12 @@
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46437418220",
           "ci_result": "Local Node22 actual PostGIS suite passed; required exact-headCI still fail before steps. Independent audit/release gates not waived.",
           "blocking_gate": "Restore Actions runner execution, run all exact-head checks including PostGIS and independent history audit before credit. Then immutable service-area boundary/authority versions, licensed publisher spans and integrated Place/case/rare workflows under original dependencies.",
-          "local_sql_evidence": "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.json"
+          "local_sql_evidence": "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.json",
+          "verification_ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526258604",
+          "verification_head": "7ce6f2beb6c1a3b86769caf996c1873482919e08"
         },
         "place_claim_boundary_contract_baseline": {
-          "status": "locally_verified_including_SQL_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Read-only exact-Place-version evidence inspection: typed saved measurement pointers, zero/time/evidence-kind support, unavailable publisher spans/entailment, bounded current unversioned PostGIS region geometry fingerprints/CRS/validity/empty diagnostics. No immutable boundary/source authority, geometry containment, patient/clinical/source admission or full parent acceptance.",
           "report": "docs/atlas-command/runs/2026-11-30-morning-engineering-place-evidence.md",
           "paths": [
@@ -667,12 +695,15 @@
           "next_action": "Persist immutable service-area boundary/authority versions and bind new Place captures to exact boundary hashes with correction invalidation, then licensed source-content spans/claim validation and integrated Place/case/rare workflows under original prerequisites.",
           "code_commit": "39794f21ae1cffcf58458701de50fc7a755bc107",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46437418220",
-          "ci_result": "Local Node22 actual PostGIS suite passed; required exact-headCI still fail before steps. Independent audit/release gates not waived.",
-          "blocking_gate": "Restore Actions runner execution, run all exact-head checks including PostGIS and independent history audit before credit. Then immutable service-area boundary/authority versions, licensed publisher spans and integrated Place/case/rare workflows under original dependencies.",
-          "local_sql_evidence": "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.json"
+          "ci_result": "Attempt2 all5jobs/every step passed including actual PG16/PostGIS3.4 and normal build. Prior startup failure root cause unknown; recovery does not waive independent/source/runtime/clinical acceptance.",
+          "blocking_gate": "Independent review and actual source/authority/entailment/patient/staging/clinical release gates remain.",
+          "local_sql_evidence": "docs/atlas-command/runs/2026-11-30-noon-engineering-postgis-verification.json",
+          "verification_head": "7ce6f2beb6c1a3b86769caf996c1873482919e08",
+          "verification_ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526258604",
+          "verified_at": "2026-12-01 02:01:26 UTC"
         },
         "region_boundary_capture_baseline": {
-          "status": "implemented_locally_verified_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "scope": "Synthetic-admin-only server-read valid bounded region EWKB/source metadata captures in existing immutable event/outbox with exact fingerprint/replay/CAS, metadata-only history/current drift API/UI. Source authority unreviewed, no containment/patient/clinical or full parent acceptance; existing Place drafts not retroactively bound.",
           "report": "docs/atlas-command/runs/2026-11-30-afternoon-engineering-region-boundaries.md",
           "paths": [
@@ -693,7 +724,34 @@
           "local_sql": "Node22/PG17.12/PostGIS3.5.2 actual4valid captures and replay/concurrency/CAS/locks/rollback/expiry/repeatable correction/invalid/empty/oversize/future/RLS/owner/poison pass. Required CI PG16/3.4 unverified.",
           "code_commit": "66b8737453240caed6609e1199cebeab40bc4ec0",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526047604",
-          "ci_result": "proofs142227236992 failed before steps/log URL;4dependent jobs skipped; root cause unknown. Local final build/check/safety/API/SSR/package and3targetedSQL suites pass; no requiredCI pass."
+          "ci_result": "Attempt2 all5jobs/every step passed including actual PG16/PostGIS3.4 and normal build. Prior startup failure root cause unknown; recovery does not waive independent/source/runtime/clinical acceptance.",
+          "verification_head": "7ce6f2beb6c1a3b86769caf996c1873482919e08",
+          "verification_ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526258604",
+          "verified_at": "2026-12-01 02:01:26 UTC",
+          "blocking_gate": "Independent review and actual source/authority/entailment/patient/staging/clinical release gates remain."
+        },
+        "place_boundary_pin_integration": {
+          "status": "implemented_locally_verified_pending_exact_head_CI",
+          "scope": "Optional additive v2 exact immutable boundary pin in saved synthetic Place requests/payload/hash; new UI requires current pin; corrected/advanced/removed boundary invalidates current cards while preserving history and v1 clients/hash/replay. Metadata-only unreviewed boundary; no containment/authority/source/entailment/patient/clinical/full-parent acceptance.",
+          "report": "docs/atlas-command/runs/2026-11-30-evening-engineering-place-boundaries.md",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "shared/region-boundaries.ts",
+            "server/command/region-boundaries.ts",
+            "shared/place-drafts.ts",
+            "server/command/place-drafts.ts",
+            "client/src/components/command/place-drafts.tsx",
+            "client/src/components/command/boundary-bound-place.tsx",
+            "client/src/components/command/source-world-snapshots.tsx",
+            "client/src/components/command/place-evidence.tsx",
+            "shared/place-evidence.ts",
+            "server/command/place-evidence.ts",
+            "scripts/verify-place-boundaries-postgres.mjs",
+            "scripts/verify-place-boundaries.mjs",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
+          ],
+          "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.",
+          "next_action": "BASE-01.place_claim_span_policy_baseline: licensed publisher content/claim spans and explicit temporal/geographic/entailment evidence, integrated Place/case/rare journey under original dependencies. Record unsupported real adapters/rights/runtime/clinical gates; no live source calls until approved implemented transport."
         }
       }
     },
@@ -3192,6 +3250,22 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46338974737",
         "recorded_lease_to_verified_seconds": 614,
         "note": "Twenty-first bounded capability: durable server-composed synthetic Place observation cards over exact source-world pins with matching region/use/window and optional deidentified-case metadata; sealed request/result, atomic replay/CAS/row locks/rollback, dependency invalidation and actual auth HTTP/SSR/checked SQL. Three valid Place drafts/four source-world snapshots/three synthetic receipt-inbox batches, public0. No source rights/geometry/entailment/patient/clinical/full parent acceptance. Counts once including UI/tests; latest mandatory review20,next25."
+      },
+      {
+        "id": "BASE-01.place_claim_boundary_contract_baseline",
+        "verified_at": "2026-12-01 02:01:26 UTC",
+        "code_commit": "39794f21ae1cffcf58458701de50fc7a755bc107",
+        "verification_head": "7ce6f2beb6c1a3b86769caf996c1873482919e08",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526258604",
+        "note": "Bounded capability 22 verified on fresh exact baseline retry, all5/every step including actualSQL. Review pending; no full-parent/source/clinical acceptance. Delayed CI verification, not new implementation this evening. No extra credit for build repair/history repair/bootstrap. Next reassessment25."
+      },
+      {
+        "id": "BASE-01.region_boundary_capture_baseline",
+        "verified_at": "2026-12-01 02:01:26 UTC",
+        "code_commit": "66b8737453240caed6609e1199cebeab40bc4ec0",
+        "verification_head": "7ce6f2beb6c1a3b86769caf996c1873482919e08",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46526258604",
+        "note": "Bounded capability 23 verified on fresh exact baseline retry, all5/every step including actualSQL. Review pending; no full-parent/source/clinical acceptance. Delayed CI verification, not new implementation this evening. No extra credit for build repair/history repair/bootstrap. Next reassessment25."
       }
     ]
   }

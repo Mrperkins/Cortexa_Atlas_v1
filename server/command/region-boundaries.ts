@@ -1,6 +1,6 @@
 import {sql,type SQL} from "drizzle-orm";
 import type {AtlasRequestContext} from "../../shared/security.ts";
-import {regionBoundaryInputSchema,regionBoundaryQuerySchema,regionBoundaryShapeSchema,regionBoundaryPayloadSchema,regionBoundaryVersionSchema,regionBoundaryOverviewSchema} from "../../shared/region-boundaries.ts";
+import {regionBoundaryPinSchema,regionBoundaryInputSchema,regionBoundaryQuerySchema,regionBoundaryShapeSchema,regionBoundaryPayloadSchema,regionBoundaryVersionSchema,regionBoundaryOverviewSchema} from "../../shared/region-boundaries.ts";
 import {manifestFingerprint} from "./source-manifests.ts";
 import {assertWorldDraftAccess} from "./world-drafts.ts";
 import type {SyntheticCommandInput} from "./commands.ts";
@@ -53,4 +53,13 @@ export async function readRegionBoundaries(tx:Reader,c:AtlasRequestContext,candi
  const currentFingerprint=boundary?manifestFingerprint(boundary):null,currentBindingMatches=!!latest&&currentFingerprint===latest.boundaryHash;
  if(!latest)reasons.push("no_saved_boundary");if(!currentFingerprint)reasons.push("current_boundary_unavailable");if(latest&&!currentBindingMatches)reasons.push("boundary_registry_changed");reasons.push("authority_rights_containment_and_patient_exposure_unreviewed");assertWorldDraftAccess(c);
  return regionBoundaryOverviewSchema.parse({policy:"synthetic_region_boundary_history_v1",regionId:id,evaluatedAt:new Date(now).toISOString(),writeEnabled:process.env.ATLAS_CANONICAL_WRITE==="true",currentFingerprint,latest,history:versions.slice(0,20),historyTruncated:versions.length>20,currentBindingMatches,reasons,authorityApproved:false,spatialContainmentEstablished:false,clinicalUseAllowed:false,patientLinkAllowed:false,publicRecordsImported:0});
+}
+
+// A matching object ID alone cannot establish current geometry or authority.
+// The caller's transaction/region lock binds this exact immutable version.
+export async function requireCurrentRegionBoundaryPin(tx:Reader,c:AtlasRequestContext,regionId:string,candidate:unknown,now=Date.now(),availableAt=now){
+ const pin=regionBoundaryPinSchema.parse(candidate),view=await readRegionBoundaries(tx,c,{regionId},now),latest=view.latest;
+ if(!latest||!view.currentBindingMatches||latest.eventId!==pin.eventId||latest.sequence!==pin.sequence||latest.boundaryHash!==pin.boundaryHash)throw Error("place_draft_boundary_conflict");
+ if(Date.parse(latest.recordedAt)>availableAt||Date.parse(latest.capturedAt)>availableAt)throw Error("place_draft_boundary_not_ready");
+ return latest;
 }

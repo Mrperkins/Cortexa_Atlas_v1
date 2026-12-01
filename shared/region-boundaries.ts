@@ -1,5 +1,6 @@
 import {z} from "zod";
 const hash=z.string().regex(/^[a-f0-9]{64}$/),stamp=z.string().datetime({offset:true});
+export const regionBoundaryPinSchema=z.object({eventId:z.string().regex(/^[A-Za-z0-9_-]{1,100}$/),sequence:z.number().int().positive().max(Number.MAX_SAFE_INTEGER),boundaryHash:hash}).strict();
 export const regionBoundaryQuerySchema=z.object({regionId:z.string().regex(/^SYN-[A-Za-z0-9_-]{1,90}$/)}).strict();
 export const regionBoundaryInputSchema=regionBoundaryQuerySchema.extend({expectedFingerprint:hash,expectedSequence:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-1),idempotencyKey:z.string().regex(/^region-boundary-[A-Za-z0-9-]{8,100}$/)}).strict();
 export const regionBoundaryShapeSchema=z.object({regionId:regionBoundaryQuerySchema.shape.regionId,updatedAt:stamp,source:z.string().min(1).max(100),regionType:z.string().min(1).max(100),srid:z.literal(4326),geometryType:z.enum(["ST_Polygon","ST_MultiPolygon"]),valid:z.literal(true),empty:z.literal(false),byteSize:z.number().int().min(1).max(65536),ewkbHex:z.string().regex(/^[a-f0-9]+$/).max(131072)}).strict();

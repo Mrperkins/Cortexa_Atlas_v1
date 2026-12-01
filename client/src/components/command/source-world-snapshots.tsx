@@ -1,4 +1,4 @@
-import {PlaceDraftPanel} from "./place-drafts";
+import {BoundaryBoundPlacePanel as PlaceDraftPanel} from "./boundary-bound-place";
 import {SourceWorldReferencePanel} from "./source-world-references";
 import React,{useState} from "react";
 import {useQuery} from "@tanstack/react-query";
