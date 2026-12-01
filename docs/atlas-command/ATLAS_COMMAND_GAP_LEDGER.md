@@ -624,3 +624,8 @@ Initial4d507d2 exactCI46559757506 all5/every step passed. Final inspection refin
 
 
 Final refinedcode801e4434292b6b819517ccbdac0b423bc777dd99 CI46560182550 all5jobs/every step success, sourceblobs match; bounded boundary-pinnedPlace capability24 verified pending independent review. All86originaltuples/12packages retained,0accepted/fullpackages; counter24,nextreview25(last20). CAS docs-only handoff releases writerlease, no production/clinical/source admission. Publicimports0; realbrowser/staging/source/authority/entailment/patient/rare/pilot/authorization gates remain. Next rights-aware synthetic claim/evidence span contract and unavailable/temporal/geographic failure tests under BASE-01/WORLD-04/PLACE-02/RARE-03/05/06 then PLACE-05; no unimplemented source calls. Final docsheadCI to be checked separately, no waiver.
+
+
+## 2026-12-01 morning — dependency security finding
+
+AUDIT-20261130-DEPENDENCY-01: actual full15/production13 advisory baseline repaired to zero locally, with28 baseline schema/hash goldens,41 application/build commands and23 real disposable SQL suites passing. Final map SVG security assertion separately rerun. New advisory/behavior CI gates; exact-head CI pending. BASE-02 technical component; BASE-04/REL-02/REL-03 original acceptance not waived. No DDL/event rewrite/live imports/clinical activation. No new product capability credit; counter24,next25. Evidence: [dated run](runs/2026-12-01-morning-engineering-dependency-security.md). Independent security/review, staging/browser/IdP, source rights/entailment/patient fit and clinical pilot/production authorization remain open.

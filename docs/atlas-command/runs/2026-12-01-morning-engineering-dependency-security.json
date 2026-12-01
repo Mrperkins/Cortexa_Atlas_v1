@@ -1,0 +1,2867 @@
+{
+  "schema_version": 1,
+  "run_id": "atlas-engineering-20261201-morning",
+  "report": "docs/atlas-command/runs/2026-12-01-morning-engineering-dependency-security.md",
+  "status": "material_security_blocker_removal_locally_verified_pending_exact_CI",
+  "starting_head": "69a53859343e06ef27d4080465f65b51d4a0520e",
+  "lease_commit": "cf83126f3f86b869dc140f50ff7facea4d69a0d4",
+  "objective": {
+    "ids": [
+      "BASE-02.dependency_security_remediation",
+      "BASE-04",
+      "REL-02",
+      "REL-03",
+      "AUDIT-20261130-DEPENDENCY-01"
+    ],
+    "prerequisite_evidence": [
+      "Currentmain9642dbb/integration69a5385/sole draftPR7, lease null; all governing documents and master plan read; newest auditbe37ed4.",
+      "Exact-headCI46560641606 all5jobs/every step success;432fresh source blob hashes match remote.",
+      "Concrete audit scan repro:15full/13production graph entries including critical/high; current lock unchanged from prior audit. Technical security repair under original parents, not fullREL acceptance."
+    ],
+    "expected_behavior": "Patched locked dependencies and compatible schema/ORM/runtime integration remove flagged vulnerable graph without losing legacy DTO/event hash/replay, source/Place/case policy or UI behavior. Enforce dependency advisory gate; test actual parser/identifier/proxy boundaries and preserved contracts. No live-source,clinical or production activation.",
+    "surfaces": [
+      "package.json/package-lock.json compatible resolved graph",
+      "Zod/Drizzle-generated schemas and any necessary call-site compatibility migration",
+      "server middleware/validation and security failure-path fixtures",
+      "CI advisory and dependency behavioral gate",
+      "original backlog/gap and dated evidence"
+    ],
+    "required_tests": [
+      "Reproduce baseline full/production audit; preserve representative pre-upgrade schema outputs/hashes/DTO and failure semantics.",
+      "Actual patched identifier delimiter escaping, safe proxy trust/input behavior, bounded validation/middleware failure paths, relevant image/map/UI compatibility where dependencies change.",
+      "39existing behavioral/API/SSR/check/safety/normalbuild/package commands plus actual23SQL migration/replay/RLS/session/worker/source/Place cases; exact-head5jobCI and full/production registry audit.",
+      "Available browser/staging checks or explicit absence; no fabricated public import/source health."
+    ],
+    "rollback": "No destructive physical migration/event backfill. Revert compatible package+lock+adapter set together for isolated development diagnosis only; disable affected ingress/features rather than authorize deployment of known vulnerable graph. Preserve immutable events and prior data; no release/clinical gate waiver.",
+    "done": "Concrete security finding triaged/remediated with unchanged original86IDs/dependencies/acceptance/12packages, meaningful before/after behavior and exact-head checks. Persist code/tests/backlog/originalgap/run, release CAS lease, keep draft/review/activation gates. Count material blocker removal, not dependency/commit churn as multiple product capabilities.",
+    "next_ready": "After security gates pass, continue BASE-01 claim/evidence-span prerequisite and integrated Place-to-case/rare journey under original dependencies; rights/runtime/clinical gates separate."
+  },
+  "changed_ids": [
+    "BASE-02.dependency_security_remediation",
+    "BASE-04",
+    "REL-02",
+    "REL-03",
+    "AUDIT-20261130-DEPENDENCY-01"
+  ],
+  "paths": [
+    ".github/workflows/ci.yml",
+    "package-lock.json",
+    "package.json",
+    "scripts/verify-place-drafts-postgres.mjs",
+    "scripts/verify-place-evidence-postgres.mjs",
+    "scripts/verify-source-normalization-receipts-postgres.mjs",
+    "scripts/verify-source-world-snapshots-postgres.mjs",
+    "server/command/contracts.ts",
+    "server/command/wave3-routes.ts",
+    "shared/command.ts",
+    "shared/continuous-workflow.ts",
+    "shared/longitudinal-enterprise.ts",
+    "scripts/fixtures/dependency-compatibility-v1.json",
+    "scripts/fixtures/postgres-errors.mjs",
+    "scripts/verify-dependency-compatibility.mjs",
+    "scripts/verify-dependency-security.mjs"
+  ],
+  "functional_delta": "Patched actual dependency behaviors (identifier escaping/proxy matching/validation accumulation and middleware), preserved28pre-upgrade schemas/hashes/nested defaults and legacy source/Place/case workflows, new runtime/registry CI gates. No new product feature claimed.",
+  "tests": {
+    "local_commands": 41,
+    "passed": 41,
+    "SQL_suites": 23,
+    "SQL_passed": 23,
+    "final_dependency_security_rerun": "pass after actual react-simple-maps SVG SSR assertion",
+    "initial_SQL_suites": 23,
+    "initial_SQL_passed": 19,
+    "initial_SQL_failures": "4 legacy top-level pg lock timeout assertions; patched Drizzle wraps actual55P03 in cause. Exact SQLSTATE predicate added; all23fresh SQL rerun pass without weakening locks/rollback.",
+    "initial_target_failure": "Remaining pinned CSS parser and7nested default type errors identified/fixed;28actual v3 baseline outputs/hashes pass.",
+    "capabilities": "70/100 preserved"
+  },
+  "dependency_audit": {
+    "baseline_full": {
+      "info": 0,
+      "low": 0,
+      "moderate": 3,
+      "high": 11,
+      "critical": 1,
+      "total": 15
+    },
+    "baseline_production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 2,
+      "high": 10,
+      "critical": 1,
+      "total": 13
+    },
+    "candidate_full": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "candidate_production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "finding_state": "locally_remediated_pending_exactCI_and_independent_security_review",
+    "application_exploit_claimed": false
+  },
+  "public_records_imported": 0,
+  "live_model_calls": 0,
+  "source_fixture_evidence": {
+    "worker": {
+      "receipts": 8,
+      "inbox_batches": 8
+    },
+    "new_boundary_place": {
+      "drafts": 4,
+      "legacy_v1": 1,
+      "bound_v2": 3,
+      "boundary_versions": 3,
+      "snapshots": 1,
+      "receipt_inbox": 1
+    },
+    "note": "Independent disposable tests, not additive public/source/patient counts. Operational checkpoints/rights/health unavailable."
+  },
+  "lease_released": false,
+  "daily_objective_result": "Material audited security blocker repair implemented and locally tested; pending exactCI/review. Not docs/commit volume or repeated trust delivery. No new product capability credit; counter24,nextrollingreview25 unchanged.",
+  "production_activation": "unchanged_not_authorized",
+  "historical_production_data": "not_inspected_or_modified",
+  "blockers": [
+    {
+      "owner": "Independent/security reviewers",
+      "gate": "Exact new-headCI, review of dependency/schema/default migration/advisory applicability",
+      "state": "pending"
+    },
+    {
+      "owner": "Runtime/security/identity owner",
+      "gate": "Approved staging/IdP/real browser/accessibility/load/backup/restore",
+      "state": "unavailable_not_passed"
+    },
+    {
+      "owner": "Source/legal and clinical/partner reviewers,owner",
+      "gate": "Actual rights-admitted transport/source authority/entailment/time-geographic/patient/rare/pilot/explicit production authorization",
+      "state": "not_accepted"
+    }
+  ],
+  "next_action": "After security gates pass, continue BASE-01 claim/evidence-span prerequisite and integrated Place-to-case/rare journey under original dependencies; rights/runtime/clinical gates separate.",
+  "role": "single_application_writer",
+  "date_local": "2026-12-01",
+  "master_file": "libfile_57e61d1d40d881918007e20e22d1b619",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "3742cb862f636a8818e386775de4bd58c581447d",
+  "pr": 7,
+  "draft": true,
+  "merged": false,
+  "original_items": 86,
+  "original_packages": 12,
+  "parent_status_counts": {
+    "verified": 13,
+    "in_progress": 7,
+    "not_started": 66,
+    "accepted": 0
+  },
+  "full_scope_packages_complete": 0,
+  "capability_counter": 24,
+  "next_reassessment": 25,
+  "latest_reassessment": 20,
+  "source_materialization": {
+    "fresh_matching_blobs": 432,
+    "verified_cached": 236,
+    "fresh_downloads": 196,
+    "source_mismatches_before": 0,
+    "binary_reference_assets_excluded": true,
+    "shell_git_auth": "git ls-remote exit128 could not read Username; authenticated connector mutation+exactCI used."
+  },
+  "objective_before_code": {
+    "ids": [
+      "BASE-02.dependency_security_remediation",
+      "BASE-04",
+      "REL-02",
+      "REL-03",
+      "AUDIT-20261130-DEPENDENCY-01"
+    ],
+    "prerequisite_evidence": [
+      "Currentmain9642dbb/integration69a5385/sole draftPR7, lease null; all governing documents and master plan read; newest auditbe37ed4.",
+      "Exact-headCI46560641606 all5jobs/every step success;432fresh source blob hashes match remote.",
+      "Concrete audit scan repro:15full/13production graph entries including critical/high; current lock unchanged from prior audit. Technical security repair under original parents, not fullREL acceptance."
+    ],
+    "expected_behavior": "Patched locked dependencies and compatible schema/ORM/runtime integration remove flagged vulnerable graph without losing legacy DTO/event hash/replay, source/Place/case policy or UI behavior. Enforce dependency advisory gate; test actual parser/identifier/proxy boundaries and preserved contracts. No live-source,clinical or production activation.",
+    "surfaces": [
+      "package.json/package-lock.json compatible resolved graph",
+      "Zod/Drizzle-generated schemas and any necessary call-site compatibility migration",
+      "server middleware/validation and security failure-path fixtures",
+      "CI advisory and dependency behavioral gate",
+      "original backlog/gap and dated evidence"
+    ],
+    "required_tests": [
+      "Reproduce baseline full/production audit; preserve representative pre-upgrade schema outputs/hashes/DTO and failure semantics.",
+      "Actual patched identifier delimiter escaping, safe proxy trust/input behavior, bounded validation/middleware failure paths, relevant image/map/UI compatibility where dependencies change.",
+      "39existing behavioral/API/SSR/check/safety/normalbuild/package commands plus actual23SQL migration/replay/RLS/session/worker/source/Place cases; exact-head5jobCI and full/production registry audit.",
+      "Available browser/staging checks or explicit absence; no fabricated public import/source health."
+    ],
+    "rollback": "No destructive physical migration/event backfill. Revert compatible package+lock+adapter set together for isolated development diagnosis only; disable affected ingress/features rather than authorize deployment of known vulnerable graph. Preserve immutable events and prior data; no release/clinical gate waiver.",
+    "done": "Concrete security finding triaged/remediated with unchanged original86IDs/dependencies/acceptance/12packages, meaningful before/after behavior and exact-head checks. Persist code/tests/backlog/originalgap/run, release CAS lease, keep draft/review/activation gates. Count material blocker removal, not dependency/commit churn as multiple product capabilities.",
+    "next_ready": "After security gates pass, continue BASE-01 claim/evidence-span prerequisite and integrated Place-to-case/rare journey under original dependencies; rights/runtime/clinical gates separate."
+  },
+  "results": {
+    "local-results.json": [
+      {
+        "command": "npm run test:dependency-compatibility",
+        "exit": 0,
+        "seconds": 1.24,
+        "log": "local-0.log"
+      },
+      {
+        "command": "npm run test:dependency-security",
+        "exit": 0,
+        "seconds": 1.25,
+        "log": "local-1.log"
+      },
+      {
+        "command": "npm run test:ddx-embedding-handlers",
+        "exit": 0,
+        "seconds": 1.33,
+        "log": "local-2.log"
+      },
+      {
+        "command": "npm run test:retrieval-ui",
+        "exit": 0,
+        "seconds": 0.33,
+        "log": "local-3.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
+        "exit": 0,
+        "seconds": 0.71,
+        "log": "local-4.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
+        "exit": 0,
+        "seconds": 1.41,
+        "log": "local-5.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
+        "exit": 0,
+        "seconds": 0.96,
+        "log": "local-6.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
+        "exit": 0,
+        "seconds": 1.51,
+        "log": "local-7.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
+        "exit": 0,
+        "seconds": 1.66,
+        "log": "local-8.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
+        "exit": 0,
+        "seconds": 1.58,
+        "log": "local-9.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
+        "exit": 0,
+        "seconds": 1.35,
+        "log": "local-10.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
+        "exit": 0,
+        "seconds": 0.77,
+        "log": "local-11.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-world-evidence.mjs",
+        "exit": 0,
+        "seconds": 1.06,
+        "log": "local-12.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-world-drafts.mjs",
+        "exit": 0,
+        "seconds": 1.74,
+        "log": "local-13.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-world-references.mjs",
+        "exit": 0,
+        "seconds": 1.95,
+        "log": "local-14.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-manifests.mjs",
+        "exit": 0,
+        "seconds": 1.88,
+        "log": "local-15.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-normalization.mjs",
+        "exit": 0,
+        "seconds": 1.67,
+        "log": "local-16.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
+        "exit": 0,
+        "seconds": 1.72,
+        "log": "local-17.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-worker.mjs",
+        "exit": 0,
+        "seconds": 1.94,
+        "log": "local-18.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
+        "exit": 0,
+        "seconds": 1.98,
+        "log": "local-19.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-place-drafts.mjs",
+        "exit": 0,
+        "seconds": 2.08,
+        "log": "local-20.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-place-evidence.mjs",
+        "exit": 0,
+        "seconds": 1.92,
+        "log": "local-21.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-region-boundaries.mjs",
+        "exit": 0,
+        "seconds": 1.58,
+        "log": "local-22.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-place-boundaries.mjs",
+        "exit": 0,
+        "seconds": 1.91,
+        "log": "local-23.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-import.mjs",
+        "exit": 0,
+        "seconds": 1.03,
+        "log": "local-24.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-provenance.mjs",
+        "exit": 0,
+        "seconds": 1.05,
+        "log": "local-25.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-model-policy.mjs",
+        "exit": 0,
+        "seconds": 1.12,
+        "log": "local-26.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-realtime-policy.mjs",
+        "exit": 0,
+        "seconds": 1.09,
+        "log": "local-27.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-realtime-http.mjs",
+        "exit": 0,
+        "seconds": 2.79,
+        "log": "local-28.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-legacy-archive.mjs",
+        "exit": 0,
+        "seconds": 2.26,
+        "log": "local-29.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-legacy-derived.mjs",
+        "exit": 0,
+        "seconds": 1.99,
+        "log": "local-30.log"
+      },
+      {
+        "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+        "exit": 0,
+        "seconds": 0.44,
+        "log": "local-31.log"
+      },
+      {
+        "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
+        "exit": 0,
+        "seconds": 0.68,
+        "log": "local-32.log"
+      },
+      {
+        "command": "npm run test:command:contracts",
+        "exit": 0,
+        "seconds": 0.28,
+        "log": "local-33.log"
+      },
+      {
+        "command": "npm run test:wave2",
+        "exit": 0,
+        "seconds": 0.29,
+        "log": "local-34.log"
+      },
+      {
+        "command": "npm run test:wave3",
+        "exit": 0,
+        "seconds": 0.27,
+        "log": "local-35.log"
+      },
+      {
+        "command": "node scripts/verify-capability-contract.mjs",
+        "exit": 0,
+        "seconds": 0.12,
+        "log": "local-36.log"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 2.73,
+        "log": "local-37.log"
+      },
+      {
+        "command": "npm run test:safety",
+        "exit": 0,
+        "seconds": 3.13,
+        "log": "local-38.log"
+      },
+      {
+        "command": "npm run build",
+        "exit": 0,
+        "seconds": 5.73,
+        "log": "local-39.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+        "exit": 0,
+        "seconds": 0.13,
+        "log": "local-40.log"
+      }
+    ],
+    "sql-results.json": [
+      {
+        "command": "node --experimental-strip-types scripts/verify-embedding-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.19,
+        "log": "sql-0.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-import-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.92,
+        "log": "sql-1.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-import-atomic-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.86,
+        "log": "sql-2.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-provenance-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.74,
+        "log": "sql-3.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-legacy-archive-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 2.15,
+        "log": "sql-4.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-legacy-derived-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.91,
+        "log": "sql-5.log"
+      },
+      {
+        "command": "npm run test:wave2:postgis",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.31,
+        "log": "sql-6.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-generated-alerts-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.78,
+        "log": "sql-7.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-reputation-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.94,
+        "log": "sql-8.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-outcome-attribution-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.89,
+        "log": "sql-9.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-clinician-actor-links-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.18,
+        "log": "sql-10.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-world-drafts-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.3,
+        "log": "sql-11.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-source-manifests-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.38,
+        "log": "sql-12.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-source-normalization-receipts-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.77,
+        "log": "sql-13.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-source-worker-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 13.11,
+        "log": "sql-14.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-source-world-snapshots-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.73,
+        "log": "sql-15.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-place-drafts-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 2.68,
+        "log": "sql-16.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 2.92,
+        "log": "sql-17.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-region-boundaries-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.51,
+        "log": "sql-18.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-place-boundaries-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.91,
+        "log": "sql-19.log"
+      },
+      {
+        "command": "npm run test:wave3:postgis",
+        "database": "atlas_wave3",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.28,
+        "log": "sql-20.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-model-readiness-postgres.mjs",
+        "database": "atlas_wave3",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.55,
+        "log": "sql-21.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-realtime-postgres.mjs",
+        "database": "atlas_wave3",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.66,
+        "log": "sql-22.log"
+      }
+    ],
+    "initial-target-results.json": [
+      {
+        "command": "node --import tsx scripts/verify-dependency-compatibility.mjs",
+        "exit": 0,
+        "seconds": 1.09
+      },
+      {
+        "command": "node --import tsx scripts/verify-dependency-security.mjs",
+        "exit": 1,
+        "seconds": 0.9
+      },
+      {
+        "command": "npm run check",
+        "exit": 2,
+        "seconds": 12.43
+      }
+    ],
+    "initial-sql-results.json": [
+      {
+        "command": "node --experimental-strip-types scripts/verify-embedding-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.19,
+        "log": "sql-0.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-import-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 2.03,
+        "log": "sql-1.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-import-atomic-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.75,
+        "log": "sql-2.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-provenance-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.78,
+        "log": "sql-3.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-legacy-archive-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 2,
+        "log": "sql-4.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-legacy-derived-postgres.mjs",
+        "database": "atlas_embedding_test",
+        "flags": {
+          "ATLAS_EMBEDDING_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_IMPORT_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.83,
+        "log": "sql-5.log"
+      },
+      {
+        "command": "npm run test:wave2:postgis",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.27,
+        "log": "sql-6.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-generated-alerts-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.8,
+        "log": "sql-7.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-reputation-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.15,
+        "log": "sql-8.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-outcome-attribution-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.87,
+        "log": "sql-9.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-clinician-actor-links-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.27,
+        "log": "sql-10.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-world-drafts-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.16,
+        "log": "sql-11.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-source-manifests-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.44,
+        "log": "sql-12.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-source-normalization-receipts-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 1,
+        "seconds": 1.68,
+        "log": "sql-13.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-source-worker-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 13.06,
+        "log": "sql-14.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-source-world-snapshots-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 1,
+        "seconds": 1.61,
+        "log": "sql-15.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-place-drafts-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 1,
+        "seconds": 1.72,
+        "log": "sql-16.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 1,
+        "seconds": 2.06,
+        "log": "sql-17.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-region-boundaries-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.2,
+        "log": "sql-18.log"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-place-boundaries-postgres.mjs",
+        "database": "atlas_wave2",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true",
+          "ATLAS_GENERATED_ALERTS_TEST_DATABASE": "true",
+          "ATLAS_REPUTATION_TEST_DATABASE": "true",
+          "ATLAS_OUTCOME_TEST_DATABASE": "true",
+          "ATLAS_CLINICIAN_LINK_TEST_DATABASE": "true",
+          "ATLAS_WORLD_DRAFT_TEST_DATABASE": "true",
+          "ATLAS_SOURCE_MANIFEST_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.96,
+        "log": "sql-19.log"
+      },
+      {
+        "command": "npm run test:wave3:postgis",
+        "database": "atlas_wave3",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 0.27,
+        "log": "sql-20.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-model-readiness-postgres.mjs",
+        "database": "atlas_wave3",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.48,
+        "log": "sql-21.log"
+      },
+      {
+        "command": "node --import tsx scripts/verify-realtime-postgres.mjs",
+        "database": "atlas_wave3",
+        "flags": {
+          "ATLAS_POSTGIS_TEST_DATABASE": "true"
+        },
+        "exit": 0,
+        "seconds": 1.84,
+        "log": "sql-22.log"
+      }
+    ],
+    "baseline-audit-full.json": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {
+        "@tailwindcss/typography": {
+          "name": "@tailwindcss/typography",
+          "severity": "moderate",
+          "isDirect": true,
+          "via": [
+            "postcss-selector-parser"
+          ],
+          "effects": [],
+          "range": "<=0.0.0-insiders.fda8ce5 || >=0.5.5",
+          "nodes": [
+            "node_modules/@tailwindcss/typography"
+          ],
+          "fixAvailable": {
+            "name": "@tailwindcss/typography",
+            "version": "0.5.4",
+            "isSemVerMajor": true
+          }
+        },
+        "body-parser": {
+          "name": "body-parser",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1243074,
+              "name": "body-parser",
+              "dependency": "body-parser",
+              "title": "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body",
+              "url": "https://github.com/advisories/GHSA-27r3-jxmh-p828",
+              "severity": "high",
+              "cwe": [
+                "CWE-248"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": ">=2.0.0 <2.4.0"
+            }
+          ],
+          "effects": [],
+          "range": "2.0.0 - 2.3.0",
+          "nodes": [
+            "node_modules/body-parser"
+          ],
+          "fixAvailable": true
+        },
+        "compression": {
+          "name": "compression",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1241221,
+              "name": "compression",
+              "dependency": "compression",
+              "title": "compression vulnerable to Denial of Service via memory leak on premature response close",
+              "url": "https://github.com/advisories/GHSA-vc2v-76pw-4v95",
+              "severity": "high",
+              "cwe": [
+                "CWE-401",
+                "CWE-459"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<1.8.2"
+            }
+          ],
+          "effects": [],
+          "range": "<1.8.2",
+          "nodes": [
+            "node_modules/compression"
+          ],
+          "fixAvailable": true
+        },
+        "d3-color": {
+          "name": "d3-color",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1130207,
+              "name": "d3-color",
+              "dependency": "d3-color",
+              "title": "d3-color vulnerable to ReDoS",
+              "url": "https://github.com/advisories/GHSA-36jr-mh4h-2g58",
+              "severity": "high",
+              "cwe": [
+                "CWE-400",
+                "CWE-1333"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": ">=1.0.2 <3.1.0"
+            }
+          ],
+          "effects": [],
+          "range": "1.0.2 - 3.0.1",
+          "nodes": [
+            "node_modules/d3-color"
+          ],
+          "fixAvailable": true
+        },
+        "drizzle-orm": {
+          "name": "drizzle-orm",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1116251,
+              "name": "drizzle-orm",
+              "dependency": "drizzle-orm",
+              "title": "Drizzle ORM has SQL injection via improperly escaped SQL identifiers",
+              "url": "https://github.com/advisories/GHSA-gpj5-g38j-94v9",
+              "severity": "high",
+              "cwe": [
+                "CWE-89"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+              },
+              "range": "<0.45.2"
+            }
+          ],
+          "effects": [],
+          "range": "<0.45.2",
+          "nodes": [
+            "node_modules/drizzle-orm"
+          ],
+          "fixAvailable": {
+            "name": "drizzle-orm",
+            "version": "0.45.4",
+            "isSemVerMajor": true
+          }
+        },
+        "multer": {
+          "name": "multer",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1193790,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via crafted multipart field names",
+              "url": "https://github.com/advisories/GHSA-wc9g-mqfw-jrwm",
+              "severity": "high",
+              "cwe": [
+                "CWE-248"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<2.3.0"
+            },
+            {
+              "source": 1193791,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via file descriptor leak on aborted uploads",
+              "url": "https://github.com/advisories/GHSA-qfvm-cv95-jqjf",
+              "severity": "high",
+              "cwe": [
+                "CWE-400",
+                "CWE-459"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "=2.2.0"
+            },
+            {
+              "source": 1193792,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to file size limit bypass via async fileFilter race condition",
+              "url": "https://github.com/advisories/GHSA-qvfw-j98x-7q72",
+              "severity": "low",
+              "cwe": [
+                "CWE-362"
+              ],
+              "cvss": {
+                "score": 3.7,
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N"
+              },
+              "range": "<2.3.0"
+            },
+            {
+              "source": 1193793,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via oversized array index in field names",
+              "url": "https://github.com/advisories/GHSA-535w-7cp7-47q4",
+              "severity": "high",
+              "cwe": [
+                "CWE-400"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<2.3.0"
+            },
+            {
+              "source": 1239935,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via orphaned disk writes on aborted uploads",
+              "url": "https://github.com/advisories/GHSA-3pph-fpjx-jg34",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-400",
+                "CWE-459"
+              ],
+              "cvss": {
+                "score": 5.3,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+              },
+              "range": ">=2.2.0 <2.4.0"
+            },
+            {
+              "source": 1243083,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via a pending asynchronous fileFilter after request teardown",
+              "url": "https://github.com/advisories/GHSA-q7qp-rjg7-q26m",
+              "severity": "high",
+              "cwe": [
+                "CWE-248",
+                "CWE-404"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": ">=2.0.0 <2.5.0"
+            }
+          ],
+          "effects": [],
+          "range": "<=2.4.0",
+          "nodes": [
+            "node_modules/multer"
+          ],
+          "fixAvailable": true
+        },
+        "nanoid": {
+          "name": "nanoid",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1139427,
+              "name": "nanoid",
+              "dependency": "nanoid",
+              "title": "nanoid: custom generators can loop indefinitely when size is zero",
+              "url": "https://github.com/advisories/GHSA-2v37-7h3g-55p8",
+              "severity": "high",
+              "cwe": [
+                "CWE-835"
+              ],
+              "cvss": {
+                "score": 5.9,
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<3.3.18"
+            }
+          ],
+          "effects": [],
+          "range": "<3.3.18",
+          "nodes": [
+            "node_modules/nanoid"
+          ],
+          "fixAvailable": true
+        },
+        "postcss-selector-parser": {
+          "name": "postcss-selector-parser",
+          "severity": "moderate",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1243379,
+              "name": "postcss-selector-parser",
+              "dependency": "postcss-selector-parser",
+              "title": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion",
+              "url": "https://github.com/advisories/GHSA-rj75-hqrm-r3gf",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-400",
+                "CWE-407"
+              ],
+              "cvss": {
+                "score": 5.9,
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<6.1.5"
+            }
+          ],
+          "effects": [
+            "@tailwindcss/typography"
+          ],
+          "range": "<6.1.5",
+          "nodes": [
+            "node_modules/postcss-nested/node_modules/postcss-selector-parser",
+            "node_modules/postcss-selector-parser",
+            "node_modules/tailwindcss/node_modules/postcss-selector-parser"
+          ],
+          "fixAvailable": {
+            "name": "@tailwindcss/typography",
+            "version": "0.5.4",
+            "isSemVerMajor": true
+          }
+        },
+        "proxy-addr": {
+          "name": "proxy-addr",
+          "severity": "critical",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1241210,
+              "name": "proxy-addr",
+              "dependency": "proxy-addr",
+              "title": "proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet",
+              "url": "https://github.com/advisories/GHSA-jqcg-44mw-7w3h",
+              "severity": "critical",
+              "cwe": [
+                "CWE-290",
+                "CWE-348",
+                "CWE-697"
+              ],
+              "cvss": {
+                "score": 9.1,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+              },
+              "range": ">=1.1.0 <2.0.8"
+            }
+          ],
+          "effects": [],
+          "range": "1.1.0 - 2.0.7",
+          "nodes": [
+            "node_modules/proxy-addr"
+          ],
+          "fixAvailable": true
+        },
+        "qs": {
+          "name": "qs",
+          "severity": "moderate",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1158506,
+              "name": "qs",
+              "dependency": "qs",
+              "title": "qs array-limit bypass via bracket-key comma parsing",
+              "url": "https://github.com/advisories/GHSA-x5fp-wj9c-mxmx",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-770"
+              ],
+              "cvss": {
+                "score": 3.7,
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+              },
+              "range": ">=6.14.2 <=6.15.3"
+            },
+            {
+              "source": 1158507,
+              "name": "qs",
+              "dependency": "qs",
+              "title": "qs: Denial of Service via Attacker Controlled isBuffer",
+              "url": "https://github.com/advisories/GHSA-4mjr-xmp4-gh2g",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-248",
+                "CWE-703"
+              ],
+              "cvss": {
+                "score": 5.3,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+              },
+              "range": ">=2.2.5 <6.16.0"
+            },
+            {
+              "source": 1243687,
+              "name": "qs",
+              "dependency": "qs",
+              "title": "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS)",
+              "url": "https://github.com/advisories/GHSA-6pq8-jhm2-2vcw",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-248",
+                "CWE-704"
+              ],
+              "cvss": {
+                "score": 5.3,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+              },
+              "range": ">=6.7.0 <=6.16.0"
+            }
+          ],
+          "effects": [],
+          "range": "2.2.5 - 6.16.0",
+          "nodes": [
+            "node_modules/qs"
+          ],
+          "fixAvailable": true
+        },
+        "sharp": {
+          "name": "sharp",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1124066,
+              "name": "sharp",
+              "dependency": "sharp",
+              "title": "sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591",
+              "url": "https://github.com/advisories/GHSA-f88m-g3jw-g9cj",
+              "severity": "high",
+              "cwe": [
+                "CWE-1395"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": "<0.35.0"
+            },
+            {
+              "source": 1193725,
+              "name": "sharp",
+              "dependency": "sharp",
+              "title": "sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545",
+              "url": "https://github.com/advisories/GHSA-rgj7-g3m4-5g8c",
+              "severity": "high",
+              "cwe": [
+                "CWE-122"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": "<0.35.4"
+            },
+            {
+              "source": 1241331,
+              "name": "sharp",
+              "dependency": "sharp",
+              "title": "sharp : Vulnerability in librsvg dependency CVE-2026-96889",
+              "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w",
+              "severity": "high",
+              "cwe": [
+                "CWE-416",
+                "CWE-1395"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": "<0.35.5"
+            }
+          ],
+          "effects": [],
+          "range": "<=0.35.5-rc.1",
+          "nodes": [
+            "node_modules/sharp"
+          ],
+          "fixAvailable": {
+            "name": "sharp",
+            "version": "0.35.6",
+            "isSemVerMajor": true
+          }
+        },
+        "source-map-js": {
+          "name": "source-map-js",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1241209,
+              "name": "source-map-js",
+              "dependency": "source-map-js",
+              "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+              "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q",
+              "severity": "high",
+              "cwe": [
+                "CWE-1284"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": ">=1.0.0 <1.2.2"
+            }
+          ],
+          "effects": [],
+          "range": "1.0.0 - 1.2.1",
+          "nodes": [
+            "node_modules/source-map-js"
+          ],
+          "fixAvailable": true
+        },
+        "vite": {
+          "name": "vite",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1242623,
+              "name": "vite",
+              "dependency": "vite",
+              "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+              "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-78"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": ">=7.0.0 <=7.3.6"
+            },
+            {
+              "source": 1242652,
+              "name": "vite",
+              "dependency": "vite",
+              "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+              "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-88"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": ">=7.0.0 <=7.3.6"
+            },
+            {
+              "source": 1242659,
+              "name": "vite",
+              "dependency": "vite",
+              "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+              "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm",
+              "severity": "high",
+              "cwe": [
+                "CWE-77"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": ">=7.0.0 <=7.3.6"
+            },
+            {
+              "source": 1242725,
+              "name": "vite",
+              "dependency": "vite",
+              "title": "Vite: Cross origin script execution through Vite custom middleware",
+              "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw",
+              "severity": "low",
+              "cwe": [
+                "CWE-80"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": ">=7.0.0 <=7.3.6"
+            },
+            {
+              "source": 1242731,
+              "name": "vite",
+              "dependency": "vite",
+              "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+              "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-22",
+                "CWE-284"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": ">=7.0.0 <=7.3.6"
+            }
+          ],
+          "effects": [],
+          "range": "7.0.0 - 7.3.6",
+          "nodes": [
+            "node_modules/vite"
+          ],
+          "fixAvailable": true
+        },
+        "zod": {
+          "name": "zod",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1243066,
+              "name": "zod",
+              "dependency": "zod",
+              "title": "Zod can exhaust memory while validating oversized constrained collections",
+              "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+              "severity": "high",
+              "cwe": [
+                "CWE-770"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<4.6.6"
+            }
+          ],
+          "effects": [
+            "zod-validation-error"
+          ],
+          "range": "<4.6.6",
+          "nodes": [
+            "node_modules/zod"
+          ],
+          "fixAvailable": {
+            "name": "zod",
+            "version": "4.6.7",
+            "isSemVerMajor": true
+          }
+        },
+        "zod-validation-error": {
+          "name": "zod-validation-error",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            "zod"
+          ],
+          "effects": [],
+          "range": "<=4.0.0-beta.2",
+          "nodes": [
+            "node_modules/zod-validation-error"
+          ],
+          "fixAvailable": {
+            "name": "zod-validation-error",
+            "version": "5.0.0",
+            "isSemVerMajor": true
+          }
+        }
+      },
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 3,
+          "high": 11,
+          "critical": 1,
+          "total": 15
+        },
+        "dependencies": {
+          "prod": 375,
+          "dev": 242,
+          "optional": 187,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 645
+        }
+      }
+    },
+    "baseline-audit-production.json": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {
+        "body-parser": {
+          "name": "body-parser",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1243074,
+              "name": "body-parser",
+              "dependency": "body-parser",
+              "title": "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body",
+              "url": "https://github.com/advisories/GHSA-27r3-jxmh-p828",
+              "severity": "high",
+              "cwe": [
+                "CWE-248"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": ">=2.0.0 <2.4.0"
+            }
+          ],
+          "effects": [],
+          "range": "2.0.0 - 2.3.0",
+          "nodes": [
+            "node_modules/body-parser"
+          ],
+          "fixAvailable": true
+        },
+        "compression": {
+          "name": "compression",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1241221,
+              "name": "compression",
+              "dependency": "compression",
+              "title": "compression vulnerable to Denial of Service via memory leak on premature response close",
+              "url": "https://github.com/advisories/GHSA-vc2v-76pw-4v95",
+              "severity": "high",
+              "cwe": [
+                "CWE-401",
+                "CWE-459"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<1.8.2"
+            }
+          ],
+          "effects": [],
+          "range": "<1.8.2",
+          "nodes": [
+            "node_modules/compression"
+          ],
+          "fixAvailable": true
+        },
+        "d3-color": {
+          "name": "d3-color",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1130207,
+              "name": "d3-color",
+              "dependency": "d3-color",
+              "title": "d3-color vulnerable to ReDoS",
+              "url": "https://github.com/advisories/GHSA-36jr-mh4h-2g58",
+              "severity": "high",
+              "cwe": [
+                "CWE-400",
+                "CWE-1333"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": ">=1.0.2 <3.1.0"
+            }
+          ],
+          "effects": [],
+          "range": "1.0.2 - 3.0.1",
+          "nodes": [
+            "node_modules/d3-color"
+          ],
+          "fixAvailable": true
+        },
+        "drizzle-orm": {
+          "name": "drizzle-orm",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1116251,
+              "name": "drizzle-orm",
+              "dependency": "drizzle-orm",
+              "title": "Drizzle ORM has SQL injection via improperly escaped SQL identifiers",
+              "url": "https://github.com/advisories/GHSA-gpj5-g38j-94v9",
+              "severity": "high",
+              "cwe": [
+                "CWE-89"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+              },
+              "range": "<0.45.2"
+            }
+          ],
+          "effects": [],
+          "range": "<0.45.2",
+          "nodes": [
+            "node_modules/drizzle-orm"
+          ],
+          "fixAvailable": {
+            "name": "drizzle-orm",
+            "version": "0.45.4",
+            "isSemVerMajor": true
+          }
+        },
+        "multer": {
+          "name": "multer",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1193790,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via crafted multipart field names",
+              "url": "https://github.com/advisories/GHSA-wc9g-mqfw-jrwm",
+              "severity": "high",
+              "cwe": [
+                "CWE-248"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<2.3.0"
+            },
+            {
+              "source": 1193791,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via file descriptor leak on aborted uploads",
+              "url": "https://github.com/advisories/GHSA-qfvm-cv95-jqjf",
+              "severity": "high",
+              "cwe": [
+                "CWE-400",
+                "CWE-459"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "=2.2.0"
+            },
+            {
+              "source": 1193792,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to file size limit bypass via async fileFilter race condition",
+              "url": "https://github.com/advisories/GHSA-qvfw-j98x-7q72",
+              "severity": "low",
+              "cwe": [
+                "CWE-362"
+              ],
+              "cvss": {
+                "score": 3.7,
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N"
+              },
+              "range": "<2.3.0"
+            },
+            {
+              "source": 1193793,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via oversized array index in field names",
+              "url": "https://github.com/advisories/GHSA-535w-7cp7-47q4",
+              "severity": "high",
+              "cwe": [
+                "CWE-400"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<2.3.0"
+            },
+            {
+              "source": 1239935,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via orphaned disk writes on aborted uploads",
+              "url": "https://github.com/advisories/GHSA-3pph-fpjx-jg34",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-400",
+                "CWE-459"
+              ],
+              "cvss": {
+                "score": 5.3,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+              },
+              "range": ">=2.2.0 <2.4.0"
+            },
+            {
+              "source": 1243083,
+              "name": "multer",
+              "dependency": "multer",
+              "title": "multer vulnerable to Denial of Service via a pending asynchronous fileFilter after request teardown",
+              "url": "https://github.com/advisories/GHSA-q7qp-rjg7-q26m",
+              "severity": "high",
+              "cwe": [
+                "CWE-248",
+                "CWE-404"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": ">=2.0.0 <2.5.0"
+            }
+          ],
+          "effects": [],
+          "range": "<=2.4.0",
+          "nodes": [
+            "node_modules/multer"
+          ],
+          "fixAvailable": true
+        },
+        "nanoid": {
+          "name": "nanoid",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1139427,
+              "name": "nanoid",
+              "dependency": "nanoid",
+              "title": "nanoid: custom generators can loop indefinitely when size is zero",
+              "url": "https://github.com/advisories/GHSA-2v37-7h3g-55p8",
+              "severity": "high",
+              "cwe": [
+                "CWE-835"
+              ],
+              "cvss": {
+                "score": 5.9,
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<3.3.18"
+            }
+          ],
+          "effects": [],
+          "range": "<3.3.18",
+          "nodes": [
+            "node_modules/nanoid"
+          ],
+          "fixAvailable": true
+        },
+        "postcss-selector-parser": {
+          "name": "postcss-selector-parser",
+          "severity": "moderate",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1243379,
+              "name": "postcss-selector-parser",
+              "dependency": "postcss-selector-parser",
+              "title": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion",
+              "url": "https://github.com/advisories/GHSA-rj75-hqrm-r3gf",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-400",
+                "CWE-407"
+              ],
+              "cvss": {
+                "score": 5.9,
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<6.1.5"
+            }
+          ],
+          "effects": [],
+          "range": "<6.1.5",
+          "nodes": [
+            "node_modules/postcss-nested/node_modules/postcss-selector-parser",
+            "node_modules/tailwindcss/node_modules/postcss-selector-parser"
+          ],
+          "fixAvailable": true
+        },
+        "proxy-addr": {
+          "name": "proxy-addr",
+          "severity": "critical",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1241210,
+              "name": "proxy-addr",
+              "dependency": "proxy-addr",
+              "title": "proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet",
+              "url": "https://github.com/advisories/GHSA-jqcg-44mw-7w3h",
+              "severity": "critical",
+              "cwe": [
+                "CWE-290",
+                "CWE-348",
+                "CWE-697"
+              ],
+              "cvss": {
+                "score": 9.1,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+              },
+              "range": ">=1.1.0 <2.0.8"
+            }
+          ],
+          "effects": [],
+          "range": "1.1.0 - 2.0.7",
+          "nodes": [
+            "node_modules/proxy-addr"
+          ],
+          "fixAvailable": true
+        },
+        "qs": {
+          "name": "qs",
+          "severity": "moderate",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1158506,
+              "name": "qs",
+              "dependency": "qs",
+              "title": "qs array-limit bypass via bracket-key comma parsing",
+              "url": "https://github.com/advisories/GHSA-x5fp-wj9c-mxmx",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-770"
+              ],
+              "cvss": {
+                "score": 3.7,
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+              },
+              "range": ">=6.14.2 <=6.15.3"
+            },
+            {
+              "source": 1158507,
+              "name": "qs",
+              "dependency": "qs",
+              "title": "qs: Denial of Service via Attacker Controlled isBuffer",
+              "url": "https://github.com/advisories/GHSA-4mjr-xmp4-gh2g",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-248",
+                "CWE-703"
+              ],
+              "cvss": {
+                "score": 5.3,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+              },
+              "range": ">=2.2.5 <6.16.0"
+            },
+            {
+              "source": 1243687,
+              "name": "qs",
+              "dependency": "qs",
+              "title": "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS)",
+              "url": "https://github.com/advisories/GHSA-6pq8-jhm2-2vcw",
+              "severity": "moderate",
+              "cwe": [
+                "CWE-248",
+                "CWE-704"
+              ],
+              "cvss": {
+                "score": 5.3,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+              },
+              "range": ">=6.7.0 <=6.16.0"
+            }
+          ],
+          "effects": [],
+          "range": "2.2.5 - 6.16.0",
+          "nodes": [
+            "node_modules/qs"
+          ],
+          "fixAvailable": true
+        },
+        "sharp": {
+          "name": "sharp",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1124066,
+              "name": "sharp",
+              "dependency": "sharp",
+              "title": "sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591",
+              "url": "https://github.com/advisories/GHSA-f88m-g3jw-g9cj",
+              "severity": "high",
+              "cwe": [
+                "CWE-1395"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": "<0.35.0"
+            },
+            {
+              "source": 1193725,
+              "name": "sharp",
+              "dependency": "sharp",
+              "title": "sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545",
+              "url": "https://github.com/advisories/GHSA-rgj7-g3m4-5g8c",
+              "severity": "high",
+              "cwe": [
+                "CWE-122"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": "<0.35.4"
+            },
+            {
+              "source": 1241331,
+              "name": "sharp",
+              "dependency": "sharp",
+              "title": "sharp : Vulnerability in librsvg dependency CVE-2026-96889",
+              "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w",
+              "severity": "high",
+              "cwe": [
+                "CWE-416",
+                "CWE-1395"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": "<0.35.5"
+            }
+          ],
+          "effects": [],
+          "range": "<=0.35.5-rc.1",
+          "nodes": [
+            "node_modules/sharp"
+          ],
+          "fixAvailable": {
+            "name": "sharp",
+            "version": "0.35.6",
+            "isSemVerMajor": true
+          }
+        },
+        "source-map-js": {
+          "name": "source-map-js",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1241209,
+              "name": "source-map-js",
+              "dependency": "source-map-js",
+              "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+              "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q",
+              "severity": "high",
+              "cwe": [
+                "CWE-1284"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": ">=1.0.0 <1.2.2"
+            }
+          ],
+          "effects": [],
+          "range": "1.0.0 - 1.2.1",
+          "nodes": [
+            "node_modules/source-map-js"
+          ],
+          "fixAvailable": true
+        },
+        "zod": {
+          "name": "zod",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            {
+              "source": 1243066,
+              "name": "zod",
+              "dependency": "zod",
+              "title": "Zod can exhaust memory while validating oversized constrained collections",
+              "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+              "severity": "high",
+              "cwe": [
+                "CWE-770"
+              ],
+              "cvss": {
+                "score": 7.5,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+              },
+              "range": "<4.6.6"
+            }
+          ],
+          "effects": [
+            "zod-validation-error"
+          ],
+          "range": "<4.6.6",
+          "nodes": [
+            "node_modules/zod"
+          ],
+          "fixAvailable": {
+            "name": "zod",
+            "version": "4.6.7",
+            "isSemVerMajor": true
+          }
+        },
+        "zod-validation-error": {
+          "name": "zod-validation-error",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            "zod"
+          ],
+          "effects": [],
+          "range": "<=4.0.0-beta.2",
+          "nodes": [
+            "node_modules/zod-validation-error"
+          ],
+          "fixAvailable": {
+            "name": "zod-validation-error",
+            "version": "5.0.0",
+            "isSemVerMajor": true
+          }
+        }
+      },
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 2,
+          "high": 10,
+          "critical": 1,
+          "total": 13
+        },
+        "dependencies": {
+          "prod": 375,
+          "dev": 242,
+          "optional": 187,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 645
+        }
+      }
+    },
+    "candidate-audit-full.json": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {},
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 369,
+          "dev": 241,
+          "optional": 189,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 640
+        }
+      }
+    },
+    "candidate-audit-production.json": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {},
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 369,
+          "dev": 241,
+          "optional": 189,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 640
+        }
+      }
+    }
+  },
+  "summaries": {
+    "local-0.log": {
+      "sha256": "368b73a80088aa20bc6864c4f24e4e227b9177b4af91cde55db457321200f373",
+      "proof_lines": [
+        "Dependency migration compatibility passed28pre-upgrade legacy/source/world/Place/boundary schema outputs and stable fingerprints; zero is preserved and legacy Place has no invented boundary default."
+      ]
+    },
+    "local-1.log": {
+      "sha256": "5ff82f03e5f518e3bc885df9a3c93eca88cee3c21e0008a62013c1712105130c",
+      "proof_lines": [
+        "Dependency security passed all locked patch floors, actual SQL identifier/proxy boundaries, bounded invalid collection, map colors/image decoding and loopback compressed/oversized/malformed JSON/upload rejection plus recovery. No PHI/source fetch/clinical activation."
+      ]
+    },
+    "local-2.log": {
+      "sha256": "8487836c6592bec47a763a32bbc9f89ea37ba5db06e4ca4cd4092095075de30e",
+      "proof_lines": [
+        "DDx handler embedding tests passed (generate, trajectory, stream, vector-not-ready text retrieval, validation; fake services, no HTTP/DB/network).",
+        "DDx archive transport tests passed (healthy empty, dual outage, partial outage and fallback in JSON/SSE)."
+      ]
+    },
+    "local-3.log": {
+      "sha256": "bad5d538b38e69ead2b85a796704aac07ca7bef3ea4e60ea41b0a1ab2ab08c6d",
+      "proof_lines": [
+        "Case grounding notice SSR tests passed (healthy, text/vector degradation, empty, unavailable and accessible status). Not browser E2E."
+      ]
+    },
+    "local-4.log": {
+      "sha256": "e2b8fbd049484b053d09650f43ee743db099fbb5083287a636e6eed8f5581086",
+      "proof_lines": [
+        "DDx lifecycle passed 9 synthetic stream fixtures."
+      ]
+    },
+    "local-5.log": {
+      "sha256": "a14c86c8160e37a519f0d061725a00a497015f69f66968bd345254afa942240e",
+      "proof_lines": [
+        "Specialist availability fixture passed (legacy fields withheld, profile goal independent, refresh removed).",
+        "Responder evidence fixture passed (legacy SQL bypassed, profile rank withheld, cached rows hidden)."
+      ]
+    },
+    "local-6.log": {
+      "sha256": "2d6600f914374dab05018babb4e21cc6e6e608b18b3d67037ab2097638f46ab1",
+      "proof_lines": [
+        "Reputation time projection passed pg Date, PostgreSQL text, ISO/offset strings, fractional expiry boundaries, replay and no expiry (no DB/network)."
+      ]
+    },
+    "local-7.log": {
+      "sha256": "1fc0c1eb57e0819bfe055d7fea3b2f0f3054b525e43f5b9c7c5d990de9360cee",
+      "proof_lines": [
+        "Outcome attribution behavior passed: authoritative review payload, rejection before writes, repeat resolution, unknown/empty display and hidden opinion suppression (fake services + SSR; no DB/network)."
+      ]
+    },
+    "local-8.log": {
+      "sha256": "99a4ab7b273ff5472ef00be3c006bc642e27da27564e4d6fb25920ad738eab58",
+      "proof_lines": [
+        "Clinician actor links passed stable command/reviewer lineage, role/purpose/environment denial, malformed latest fail-closed, clinical projection separation, registered HTTP handler behavior and SSR (fake DB/services; no middleware/network)."
+      ]
+    },
+    "local-9.log": {
+      "sha256": "3f310fa65321f67f23e9ff990a8804ab6ee3d4fdcd8ea200e193110e4f802769",
+      "proof_lines": [
+        "Contribution usefulness passed source-derived 6-point synthetic expertise, replay/volume deduplication, 12-point distinct-outcome case, source/link/withdrawal invalidation, malformed-latest/outage handling, scope denial, actual HTTP handlers and SSR (fake DB/services; no real credit/network)."
+      ]
+    },
+    "local-10.log": {
+      "sha256": "18851a289974dd602e52bcfbf231fbb7e4129405cfc4440e0dc1001fc909c85c",
+      "proof_lines": [
+        "Reputation reconciliation passed preserved legacy totals/zero/invalid values, no guessed identity/replacement/write, current lineage, stable reads, admission denial, truncation, outages, registered read-only HTTP handler and SSR (fake DB/services; no historical reconstruction or clinical credit)."
+      ]
+    },
+    "local-11.log": {
+      "sha256": "beba424850d9d1da6e00cd8638dc8ca5b5059fb04f740c946991a60e14c80dac",
+      "proof_lines": [
+        "Actual corpus job passed complete Unicode/negative/timeline/unit documents, provider no-truncation and explicit rejection, response alignment and zero writes on partial/invalid responses (fake DB/transport; no import/network)."
+      ]
+    },
+    "local-12.log": {
+      "sha256": "bcc2289ad6e9cd2d2023b98d950989a7864fb5093b1093050df78c36207d01aa",
+      "proof_lines": [
+        "World evidence preflight passed 10 object contracts, evidence/verification separation, units/zero/missing coverage, source rights, temporal/geographic/case fit, no inferred release/infection/dose, unresolved-link exclusion, scoped synthetic-only API callback and failed/empty SSR. No DB, public ingestion, provider or clinical validation."
+      ]
+    },
+    "local-13.log": {
+      "sha256": "b8d70f4ec54dc4cb767082e37e4a7e97ea780180d6a6dcab06902dd171e487a4",
+      "proof_lines": []
+    },
+    "local-14.log": {
+      "sha256": "01d4660848fd66decd58ef563064b1d159a8cc4928cecbefb9d03b8f0c794ba0",
+      "proof_lines": []
+    },
+    "local-15.log": {
+      "sha256": "7ba5b790ad22fe882282f6c2b089cc86b5d849234b376fa1edc1506555f0ad5c",
+      "proof_lines": []
+    },
+    "local-16.log": {
+      "sha256": "5a1a879cbf23b4dbe5b78f106b5ccda48978c678a2e32e799de287ebcd99ad76",
+      "proof_lines": []
+    },
+    "local-17.log": {
+      "sha256": "d12a959b7608623e9db2146f86b69c95a3c9dec1b131988b2299c7dda10a2773",
+      "proof_lines": []
+    },
+    "local-18.log": {
+      "sha256": "3218179095d7dddc59f123d259bc07c6d311f18a6436845540d3dace5a726c93",
+      "proof_lines": [
+        "Source-derived world passed actual saved values/pins/zero/correction/retraction/conflict/time/geography/use exclusion, frozen sequence/API/no-stale SSR; clinical admission false. Versioned metadata inbox passed duplicate/correction/retraction/conflict, ancestor invalidation/orphan quarantine, receipt binding, API and hidden-stale SSR. Source worker passed controlled-clock durable enqueue/claim/run, replay/CAS, owner/fence/expiry, lost-lease checkpoint rollback, retry/restart/dead-letter and source-drift behavior; registered auth/permission HTTP and hidden-stale SSR. Explicit fake DB/governance/clock; actual SQL tested separately. No live transport/public imports."
+      ]
+    },
+    "local-19.log": {
+      "sha256": "1a6ca4fe639d7446496e6e8f095f064739063cfbe20bca6baa64ee525fea3376",
+      "proof_lines": [
+        "Source-world pinned reference/case metadata/auth HTTP/SSR/currentness tests and snapshots passed actual workflow/prepare/append, immutable zero/pins/result/request, exact replay after correction/withdrawal/removal, CAS/actor conflicts, late-expiry rollback, current-vs-history/stale/registry/retraction/poison denial and registered auth HTTP/hidden-stale SSR. Explicit fake DB/governance; no publisher calls/imports."
+      ]
+    },
+    "local-20.log": {
+      "sha256": "e8aaff42087d6a839b45e085b5f7900bd55a524bc7adabafa7284cde0aafa1b6",
+      "proof_lines": [
+        "Place drafts passed actual source worker/snapshot/reference/compose/append, zero/pins/case metadata, duplicate/raw/scope/version rejection, exact replay/CAS/actor conflicts, rollback/expiry, source/case/region correction and withdrawal/currentness, poison denial and registered auth HTTP/hidden-stale SSR. Synthetic fake DB only; publisher calls/imports0."
+      ]
+    },
+    "local-21.log": {
+      "sha256": "e19ecf82c443671bba6df4c919479403b39d6d744aaa323e24c20309d84351bc",
+      "proof_lines": [
+        "Place evidence passed exact draft pins, saved structured paths/zero/time diagnostics, unavailable publisher spans, bounded current/unversioned geometry/CRS/validity/empty/oversize/change/outage denial, auth HTTP/SSR and AUDIT-20261129-PLACE-HISTORY-01 actual parent current/empty/correction/withdrawal/error/loading history retained with disabled composer. Fake SQL only; no real browser or publisher calls/imports."
+      ]
+    },
+    "local-22.log": {
+      "sha256": "549ae1230b887aeda49e5c034775cfeb41ecfdfe44a0966c6bf1bfbcec12a730",
+      "proof_lines": [
+        "Region boundaries passed server-only capture/schema/pins/hash/current/history/invalid/oversize/future/outage/poison checks, raw geometry exclusion, actual registered HTTP GET/POST/auth/no-store/400/409 and failed/loading SSR hiding. Fake SQL here; actual SQL suite separate; public imports0."
+      ]
+    },
+    "local-23.log": {
+      "sha256": "58d5fb97c26645e2d2e75d24decc2e0572fe58ff08eeaff00fddbb689293c410",
+      "proof_lines": [
+        "Boundary-pinned Place passed v1 hash/replay compatibility, v2 sealed exact pins, geometry invalidation/no stale values, malformed v2 denial, actual wrapper first-capture prerequisite and failed/loading/empty/current-drift disabled controls, actual save/retry immutable body/pin, registered HTTP GET/POST/auth/no-store/400/409 and captured metadata/legacy labels. Fake SQL; real SQL suite separate; public imports0."
+      ]
+    },
+    "local-24.log": {
+      "sha256": "32260e5b1a249f7578ce29906c99b6dcbf02d6c5ea9a2e5ab019bbcf70b3ea22",
+      "proof_lines": [
+        "Source import passed mandatory declared-license guard for all flag states, seed-license parity/all10 original IDs, rejection before lookup/write, duplicate-only no-event behavior, metadata/environment/malformed boundaries, model-license denial, sanitized failure, count-consistent actual API/UI callbacks and notice SSR (fake services; no public import or live rights approval)."
+      ]
+    },
+    "local-25.log": {
+      "sha256": "806208df8eaded9e7a7295d443ee766a40cfffb47d5080d79c7f5175a99b2af3",
+      "proof_lines": [
+        "Manual source provenance passed unknown source/publication, case/publication/import separation, calendar precision/leap/future/conflict preservation, forged metadata denial, actual case/study DTOs, view bindings and escaped/legacy/malformed SSR. Declarations only; no source rights, clinical validation, historical repair, DB or publisher calls."
+      ]
+    },
+    "local-26.log": {
+      "sha256": "66a7ec88008ec96cd45bc3fc08e351963e0eadccd42f02fc9f6e8029141d271f",
+      "proof_lines": [
+        "Legacy model policy passed fixed provider/index identities, development compatibility, production/staging/invalid-env denial before actual shared reasoning/embedding/DDx/chat I/O, sanitized provider failure, synthetic-name/stage non-approval, scoped registry role/purpose/empty/outage/malformed/limited handling, actual HTTP callback and SSR. No live provider calls, clinical approval, real registry binding or source ingestion."
+      ]
+    },
+    "local-27.log": {
+      "sha256": "f2d3e94f0d22aa75752cd61e1ad0fda8c4e1b2861f04e4c48fc5fcb5a8999c53",
+      "proof_lines": [
+        "Realtime policy passed actual signed JWT/middleware canonical deployment denial before governance, post-resolution scope guard, disjoint constrained scopes fail-closed, actual hub permission/purpose/tenant/environment/organization/expiry, raw-payload removal, bounded refresh, immutable context, slow/disconnected cleanup and actual browser controller invalidation/reconnect fixtures. Fake identity store/transports only; no DB, browser E2E, publisher, clinical or production acceptance."
+      ]
+    },
+    "local-28.log": {
+      "sha256": "a29ff771fb09c1ff348e81328c6ab1672ad381472f7ad3f4c268f62cbad5746a",
+      "proof_lines": [
+        "Realtime HTTP passed actual Express route callback, actual signed-JWT authentication and permission middleware, pre-stream tenant denial, private/no-store, real loopback SSE delivery, researcher case-event denial, sanitized invalidations, credential-expiry terminal/EOF and disconnect cleanup. Governance, consent and audit stores are explicit fakes; no browser/production identity or clinical authorization claimed."
+      ]
+    },
+    "local-29.log": {
+      "sha256": "8a323b0746e3d8e0b1d61e0ae6f5f6e46168d71716ae49445e7a00cda53fd351",
+      "proof_lines": [
+        "Legacy archive passed actual signed HTTP/auth/permission/domain/query boundaries; all14 covered methods deny unresolved patient/facility/region/investigation scope, wrong purpose/role/expiry/deployment before SQL; immutable async context/concurrency and post-read expiry denial; no origin/license bypass; valid map DTO; real QueryClient/observer failed-refresh removal, empty vs unavailable and recovery, and notice SSR. Fake identity/DB/audit/consent in HTTP; no live source/model, browser E2E or clinical admission."
+      ]
+    },
+    "local-30.log": {
+      "sha256": "74991ae55730758461d5c65a8f39a10b78692514befb4441f938117c7644e4fe",
+      "proof_lines": [
+        "Legacy derived boundary passed8 actual methods, separate derivative permissions, signed HTTP/auth/query/refresh aliases, denied four unresolved dimensions and purpose/expiry before SQL, post-read expiry, scoped raw statements and read-only repeatable snapshot, fresh vector DTO, no cache authority or stale-success/accuracy-zero fallback, actual QueryClient/observer unavailable/empty/recovery and notice SSR. Fake identity/consent/audit/DB; real loopback only. No live source, browser, privacy/clinical or production admission."
+      ]
+    },
+    "local-31.log": {
+      "sha256": "769ed3d7770671a6d312492d3c232fa6532ad4af2411f3e6b97c7c1597303d9b",
+      "proof_lines": []
+    },
+    "local-32.log": {
+      "sha256": "be0acd6830983006dd6b43da5aeda02086484c0610a3a5f34b2bdca2cebc627d",
+      "proof_lines": []
+    },
+    "local-33.log": {
+      "sha256": "281d933ba3f39a1b3a1523a2ab5bf6d0f6c4f8f95599734d80f7281aa9cf1519",
+      "proof_lines": [
+        "Atlas Command contract proof passed (stable queries; clinical and signal invariants)."
+      ]
+    },
+    "local-34.log": {
+      "sha256": "c9f3b459923ac5a27b9fa1a93445ed4a25a22c193f40bd1352ebb8cfcaa938b3",
+      "proof_lines": [
+        "Atlas Command Wave 2 proof passed (3 synthetic sources, 5 facilities, 42 encounters, baseline deviation, privacy suppression, controlled reveal, outcome reanalysis, checked PostGIS migration).",
+        "Evidence reputation projection passed duplicate/replay, correction, expiry and clinician isolation."
+      ]
+    },
+    "local-35.log": {
+      "sha256": "6daea6579bb29537974b8edc09a9c5c3f0ea3ad41c9780cf963d3f0a40645d45",
+      "proof_lines": [
+        "Atlas Command Wave 3 longitudinal and enterprise proofs passed."
+      ]
+    },
+    "local-36.log": {
+      "sha256": "009b970f4c764c3d9f130c6f0623ef405596a4a47b265a70d1a88e9cb82963f6",
+      "proof_lines": [
+        "Atlas capability contract passed (70 capabilities across 100 source files)."
+      ]
+    },
+    "local-37.log": {
+      "sha256": "2d228461181ab5b65a9bedce33e796b91c695c7921b8ab1994efe28239aa9cb7",
+      "proof_lines": []
+    },
+    "local-38.log": {
+      "sha256": "a88f2bb9134758097813dbf24aa6dc820c224bb01a2a359dca54637e9e8b4338",
+      "proof_lines": [
+        "upload-quarantine proof passed",
+        "Atlas Command proof passed (100 roadmap-derived starter concepts; deterministic replay; production synthetic guard; truthful suppression).",
+        "Atlas Command Wave 2 proof passed (3 synthetic sources, 5 facilities, 42 encounters, baseline deviation, privacy suppression, controlled reveal, outcome reanalysis, checked PostGIS migration).",
+        "Evidence reputation projection passed duplicate/replay, correction, expiry and clinician isolation.",
+        "Atlas Command Wave 3 longitudinal and enterprise proofs passed.",
+        "Wave 3 UI contract passed (typed controls, role/deep-link guard, responsive layouts, truthful degraded states, and patient speculation boundary).",
+        "Atlas Command contract proof passed (stable queries; clinical and signal invariants).",
+        "Atlas capability contract passed (70 capabilities across 100 source files)."
+      ]
+    },
+    "local-39.log": {
+      "sha256": "dc051d9055302587917cbb8430a6160606305523331a7bdb75f7d218d1c3bd1b",
+      "proof_lines": [
+        "✓ built in 4.62s"
+      ]
+    },
+    "local-40.log": {
+      "sha256": "b2991a3d9dddbea805c60eeb088dd7e49e23d599a432f6806a416af00a1dd19c",
+      "proof_lines": [
+        "Packaged Wave 2/3 SQL passed moved-bundle, missing, tampered, history and rollback fixtures."
+      ]
+    },
+    "sql-0.log": {
+      "sha256": "36d6d5fc136093713b55175000b35178b653047beec78095070f041da11725db",
+      "proof_lines": [
+        "Real pgvector preservation passed (typmod, repeat startup, stable index/data, absent column, mismatch/nonvector/unbounded rollback)."
+      ]
+    },
+    "sql-1.log": {
+      "sha256": "ca15585e3f876cb539340a4697d1a07d8832759ca12f9a28468fbf5ca4f3da2e",
+      "proof_lines": [
+        "Source import PostgreSQL passed checked additive key widening, all10 unchanged seed IDs, actual Drizzle insert/conflict/concurrency results, dependent-key/FK preservation, repeat/history, text/wider no-shrink, transactional failure rollback and older-client compatibility. Synthetic disposable records only; no publisher/production import."
+      ]
+    },
+    "sql-2.log": {
+      "sha256": "a2ca7ee4e48aad1410f9da3809f73023f450615314f86e16e001ed081b4135dc",
+      "proof_lines": [
+        "Atomic source batch PostgreSQL passed actual storage wrapper, second-study rollback, safe retry/replay, study collision rollback, actual case-notification commit/rollback, within-batch duplicates, two-connection single-pair concurrency, actual forced RLS under NOSUPERUSER/NOBYPASSRLS, cross-tenant/environment/unknown-context denial and connection recovery. Synthetic fixtures only; not source-rights, publisher jobs, full HTTP auth or historical repair evidence."
+      ]
+    },
+    "sql-3.log": {
+      "sha256": "9799e5f63555408568548f1fdb8e80a31ee0703e78439f737ad2708c39f4c125",
+      "proof_lines": [
+        "Manual source provenance PostgreSQL passed checked nullable upgrade/repeat/history, unchanged historical source/null provenance, old-writer compatibility, actual atomic case/study metadata and ingestion timestamp round-trip/replay, denied forged verification/missing markers, and unsupported-type transactional rollback. No source rights or historical truth invented; synthetic disposable records only."
+      ]
+    },
+    "sql-4.log": {
+      "sha256": "8b5ae4031e666b93ad2fabbbacd60f955f587956e97a21eb21b92e9d3a7a7e91",
+      "proof_lines": [
+        "Legacy archive PostgreSQL passed actual checked foundation/governance SQL and real signed identity/membership resolution; all14 actual legacy methods and scoped administration-only source totals, explicit row/count/text/vector/similarity-edge scope, preserved filters/DTO/unknown provenance, unresolved constraints denied before queries regardless of declared origin/license, forced RLS under NOSUPERUSER/NOBYPASSRLS, reused foreign/unknown/production session denial and owner-role WHERE defense. Disposable fictional fixtures; no public rights or patient entitlement/clinical/browser/production activation."
+      ]
+    },
+    "sql-5.log": {
+      "sha256": "bfc589a42f2a3cb2e177f9f9c9cd2fefa7502c5f5a92e75b902258cf6dcbb012",
+      "proof_lines": [
+        "Legacy derivatives PostgreSQL passed actual checked migrations/governed signed identity and8 domain methods, read-only repeatable-read aggregate snapshot, explicit scoped counts/tags/patterns/vectors/accuracy, unknown constraints denied before SQL, forced RLS/NOSUPERUSER/NOBYPASSRLS, reused foreign/production/unknown sessions, owner WHERE defense, immediate correction readback, preserved ignored KV/vector artifacts and SELECT outage/recovery without false zero. No live source/clinical/production admission."
+      ]
+    },
+    "sql-6.log": {
+      "sha256": "1cf447be28438ab59c85f7de920ab75b3797990975739daf6e8169aabf20dd2b",
+      "proof_lines": [
+        "Wave 2 PostGIS integration passed (3.5 USE_GEOS=1 USE_PROJ=1 USE_STATS=1; idempotent migration; GiST indexes; forced RLS cross-tenant denial)."
+      ]
+    },
+    "sql-7.log": {
+      "sha256": "d0db9587545a8130aa859f634eb2055c750869b8e63551c298517f823f0d35c3",
+      "proof_lines": [
+        "Generated alert review revisions, empty fallback, atomic index rollback and archive checks passed"
+      ]
+    },
+    "sql-8.log": {
+      "sha256": "eb30451532cfcf0dbbc90c45462b69f5162dcab43ee7f86cf227bc7167498b21",
+      "proof_lines": [
+        "Historical reputation dry run PostgreSQL passed actual scoped legacy reads and canonical source projection, preserved zero/totals, no identity join/write, repeat reads and current-evidence invalidation.",
+        "Reputation PostgreSQL passed fractional occurrence/expiry boundaries in UTC, America/Chicago and Asia/Tokyo through plain pg Date and actual Drizzle text results.",
+        "Reputation PostgreSQL passed scoped evidence, provenance, replay, correction and expiry."
+      ]
+    },
+    "sql-9.log": {
+      "sha256": "a5847b5b6a5de36e0582d5073a518d1989b37df39af4011b03fdbce1701d55f9",
+      "proof_lines": [
+        "Outcome attribution PostgreSQL passed source/author lineage, scope, duplicates, replay, time, controlled reveal and workspace readback through actual Drizzle."
+      ]
+    },
+    "sql-10.log": {
+      "sha256": "f9ac57bff3cd462b0da7026cc8c8a4eb2db01c45d050b2389f19999cc977353f",
+      "proof_lines": [
+        "Contribution usefulness PostgreSQL passed actual writer/outbox replay/conflicts, source-derived 6-point synthetic expertise, correction/restoration, revocation and withdrawal after source removal; no real credit awarded.",
+        "Clinician actor links PostgreSQL passed actual event append/outbox, replay/idempotency/conflict, scope, synthetic target, revocation after source removal and malformed-latest isolation (real Drizzle, disposable schema)."
+      ]
+    },
+    "sql-11.log": {
+      "sha256": "11382f3e32dc62803dbcfd288ae3d9f420b0b10d33b7cf9292ccc3a5ba630cf0",
+      "proof_lines": []
+    },
+    "sql-12.log": {
+      "sha256": "c9e7f615b78e9517c0b497fcba474d2170e4a9328f67afab06b5efdf69f5d1a9",
+      "proof_lines": []
+    },
+    "sql-13.log": {
+      "sha256": "8e1008fc7267f3c695ac09e375853f10de222aa9f6b8a18813c8b1c62e282d73",
+      "proof_lines": [
+        "Normalization receipt PostgreSQL passed actual atomic workflow/event/outbox, zero/result/declaration hashes, replay after source removal, actor/key/CAS conflicts, rollback/post-append expiry, concurrent receipt CAS, registry+declaration head locks, source correction/supersession/withdrawal eligibility, forced RLS/reused sessions, immutable/poisoned latest and nonclinical projection exclusion. Six valid receipts and one deliberate poisoned fixture; publisher calls/imports0."
+      ]
+    },
+    "sql-14.log": {
+      "sha256": "8b3de049ea5decaef4d3ee2933cc9a3e3aa45898eea951cd37570b4bd1b09b69",
+      "proof_lines": [
+        "Source worker PostgreSQL passed actual checked event/outbox/CAS, concurrent idempotent enqueue and exclusive claim, DB-clock expiry/reclaim/fencing, wrong-owner denial, receipt+checkpoint rollback and late-expiry rollback, restarted transient retry/backoff, rejection checkpoint, withdrawal dead-letter, three-attempt exhaustion, forced RLS/reused sessions/owner WHERE, immutable/poisoned history and nonclinical exclusion. AUDIT-20261128-INBOX-SEQUENCE-01 actual receipt/inbox row-metadata poison denied and rolled back. Source-derived world exact pins/zero/correction/retraction/time/geography/use/withdrawal/RLS exclusion passed. Eight synthetic receipts/inbox batches; duplicate versions stay one record, correction/retraction and ancestor-conflict invalidation, receipt/inbox/checkpoint rollback, forced RLS/owner WHERE and poisoned receipt binding pass. Publisher fetches/imports0."
+      ]
+    },
+    "sql-15.log": {
+      "sha256": "31d002b35edb724110e0a315aecd373b04aff36ae9ebb5d3182f738c7a437047",
+      "proof_lines": [
+        "Pinned source-world references PostgreSQL passed actual source/case/region metadata lineage, repeatable-read concurrent case correction, patient/organization/RLS/session exclusion, exact pins and correction invalidation; source-world snapshots passed checked atomic event/outbox and late-expiry rollback, concurrent same-key replay/CAS, registry lock, original result after correction/retraction/withdrawal/removal, zero/corrected values, current-vs-history/stale binding, forced RLS/reused sessions/owner WHERE and immutable/poisoned latest. Four valid snapshots, three synthetic normalization receipt/inbox batches; publisher calls/imports0."
+      ]
+    },
+    "sql-16.log": {
+      "sha256": "0aa32a8a33782e90c70bcce715be8c8b34a5a4869aa89aeeff273563b1c7f9a3",
+      "proof_lines": [
+        "Place draft PostgreSQL passed actual composed source-world cards/case metadata, concurrent same-key replay/CAS, source/region/case row locks, event/outbox and expiry rollback, read-only repeatable concurrent correction, source/snapshot/case/region invalidation, patient/RLS/session/owner exclusion and poisoned latest denial. Three valid Place drafts, four valid source-world snapshots, three synthetic normalization receipt/inbox batches; publisher calls/imports0.",
+        "Pinned source-world references PostgreSQL passed actual source/case/region metadata lineage, repeatable-read concurrent case correction, patient/organization/RLS/session exclusion, exact pins and correction invalidation; source-world snapshots passed checked atomic event/outbox and late-expiry rollback, concurrent same-key replay/CAS, registry lock, original result after correction/retraction/withdrawal/removal, zero/corrected values, current-vs-history/stale binding, forced RLS/reused sessions/owner WHERE and immutable/poisoned latest. Four valid snapshots, three synthetic normalization receipt/inbox batches; publisher calls/imports0."
+      ]
+    },
+    "sql-17.log": {
+      "sha256": "ccc88f67f2cd95b3ae2a0df2ca68b1a2f96e97eabe0ffb80d23e1574b9179c91",
+      "proof_lines": [
+        "Place evidence PostgreSQL passed exact draft pins/structured zero/time/source paths, actual PostGIS EWKB/valid/empty/changed mutable geometry fingerprints, repeatable geometry correction, organization/RLS/reused-session denial, no patient payload/immutable-boundary/publisher entailment admission. Existing three Place drafts/four snapshots/three synthetic receipt-inbox batches; public imports0.",
+        "Place draft PostgreSQL passed actual composed source-world cards/case metadata, concurrent same-key replay/CAS, source/region/case row locks, event/outbox and expiry rollback, read-only repeatable concurrent correction, source/snapshot/case/region invalidation, patient/RLS/session/owner exclusion and poisoned latest denial. Three valid Place drafts, four valid source-world snapshots, three synthetic normalization receipt/inbox batches; publisher calls/imports0.",
+        "Pinned source-world references PostgreSQL passed actual source/case/region metadata lineage, repeatable-read concurrent case correction, patient/organization/RLS/session exclusion, exact pins and correction invalidation; source-world snapshots passed checked atomic event/outbox and late-expiry rollback, concurrent same-key replay/CAS, registry lock, original result after correction/retraction/withdrawal/removal, zero/corrected values, current-vs-history/stale binding, forced RLS/reused sessions/owner WHERE and immutable/poisoned latest. Four valid snapshots, three synthetic normalization receipt/inbox batches; publisher calls/imports0."
+      ]
+    },
+    "sql-18.log": {
+      "sha256": "4ffdd180edfaef643e1cb844df6f924ad44a4b2db79d788ce486d8b6122a3953",
+      "proof_lines": [
+        "Region boundary PostgreSQL passed4valid immutable captures/exact raw EWKB hashes, original replay after correction/deletion, same-key concurrency/CAS, region row lock, event/outbox/expiry rollback, repeatable concurrent shape correction, invalid/empty/oversize/future denial, scoped RLS/session/owner organization exclusion and poisoned latest refusal. Publisher imports0; no authority/containment/patient/clinical approval."
+      ]
+    },
+    "sql-19.log": {
+      "sha256": "e327750c134beecc98e6fc021f0f9e21ab3ac53b6ce6a007e57af610ba4b44ad",
+      "proof_lines": [
+        "Boundary-pinned Place PostgreSQL passed1legacy+3v2valid Place drafts/3boundary captures/1source-world snapshot/1receipt-inbox batch; exact pins/sealed v2 metadata and unchanged v1 hash/replay, concurrent replay/CAS, source-case-region locks, event/outbox/late-expiry rollback, repeatable geometry correction and advanced/deleted/foreign boundary invalidation, RLS/session/owner/poison denial; no patient/authority/containment/clinical approval or public imports."
+      ]
+    },
+    "sql-20.log": {
+      "sha256": "5538c967d32f0e7ca68ba3c7d516edb057e3a3c9513718ce57ce46cdc84fb4ae",
+      "proof_lines": [
+        "Wave 3 PostgreSQL integration passed (idempotent migration; 21 forced-RLS tables; cross-tenant denial; synthetic-production and model-activation gates)."
+      ]
+    },
+    "sql-21.log": {
+      "sha256": "1c1710f074e3220f73b3c68613578f44fa9802ab91c02064354dab5b31f2d6ee",
+      "proof_lines": [
+        "Model readiness PostgreSQL passed actual existing-registry migration/query, synthetic same-name approved-stage non-admission, explicit scope plus forced RLS under NOSUPERUSER/NOBYPASSRLS, cross-tenant/environment/unknown-session denial, pooled connection reuse, actual permission outage/recovery and malformed-row failure without writes. Synthetic disposable fixtures only; no real provider binding or model call."
+      ]
+    },
+    "sql-22.log": {
+      "sha256": "08572a3df55ef780bb23fe6a6dafe21d448dd7c58703957db822938e29fcd510",
+      "proof_lines": [
+        "Realtime PostgreSQL passed actual foundation/governance migrations, signed JWT plus real governance tenant/organization/principal/membership/revocation queries, all four constrained-scope intersections, preserved legacy map query under forced RLS/NOSUPERUSER/NOBYPASSRLS, reused connection scope switches/unknown scope, and actual LISTEN/NOTIFY -> production listener callback -> sanitized hub. Disposable fictional fixtures only; no production identity, browser, live source or clinical activation."
+      ]
+    }
+  },
+  "source_blobs": {
+    ".github/workflows/ci.yml": "e7aaabb10c17360acf262732cf45845ef70c05dd",
+    "package-lock.json": "cc33eeea1ad3b400a0e5e27b08a9d5682060a746",
+    "package.json": "b518962f1d177d370b47942c2c9e2eb440abf40a",
+    "scripts/verify-place-drafts-postgres.mjs": "69cdf4675d8a07644c5ef278d7c95bf81011d0af",
+    "scripts/verify-place-evidence-postgres.mjs": "8611e0a1e27d0e2716e737f7c84511fe35943a38",
+    "scripts/verify-source-normalization-receipts-postgres.mjs": "3dae3a864f5f2567ee351b4222172ea0970cd023",
+    "scripts/verify-source-world-snapshots-postgres.mjs": "4df2e5759ee12b842cd6f0f00917e022a8ad56b5",
+    "server/command/contracts.ts": "81ef33437d1655db72829383dd813c0aedcc4a86",
+    "server/command/wave3-routes.ts": "274fc95fb9c7accc84efe79e2c7d4b7d4d57e3a8",
+    "shared/command.ts": "327fe5d06415e66fcb796b715809254fb9205c8d",
+    "shared/continuous-workflow.ts": "2e0741deeb25d0a0ee21176249e80504d6539ba6",
+    "shared/longitudinal-enterprise.ts": "28a4b8fcca9a10df9186ecb404ffc69a5ea3d9fe",
+    "scripts/fixtures/dependency-compatibility-v1.json": "22ad1afcbaf45211b7ab39fdb83a9a11093be9a9",
+    "scripts/fixtures/postgres-errors.mjs": "a26be64e46e0ba2c8ac0fdacea331d480f26c71d",
+    "scripts/verify-dependency-compatibility.mjs": "38dfa7d2d64ff4b97510181312e01660df45a8a5",
+    "scripts/verify-dependency-security.mjs": "419e91df56d05721093c569d3c8bd6e8c2ceff56"
+  },
+  "runtime": {
+    "node": "22.23.5",
+    "npm": "10.9.4",
+    "local_pg": "17.12",
+    "local_postgis": "3.5.2",
+    "local_vector": "0.8.0",
+    "CI_pg": "16",
+    "CI_postgis": "3.4",
+    "TZ": "America/Chicago",
+    "owned_database_stopped": true,
+    "browser": null,
+    "staging_configured": false
+  },
+  "baseline_probes": {
+    "source_sha": "69a53859343e06ef27d4080465f65b51d4a0520e",
+    "drizzle_identifier": "\"SYN-\"quoted\"",
+    "unsafe_mapped_prefix_trusts_unrelated_IP": true,
+    "invalid_constrained_array_issues": 10001,
+    "app_exploit_demonstrated": false
+  },
+  "migration": {
+    "physical_DDL": "none; existing checked migrations unchanged",
+    "runtime_contract": "Zod4 explicit record key/value and prefault input parsing preserve v3 nested defaults; Drizzle patched identifier escaping and wrapped PG causes",
+    "golden_corpus": {
+      "rows": 28,
+      "baseline_SHA": "69a53859343e06ef27d4080465f65b51d4a0520e",
+      "baseline_Zod": "3.25.76",
+      "stable_output_and_hash_parity": true
+    },
+    "test_fixture_migration": "Exact SQLSTATE55P03 through bounded/cycle-safe cause traversal rather than top-level message/code. Wrong23505/message-only/cycle denied. All actual locks, rollback, concurrency and owner/RLS checks retained."
+  },
+  "final_security_rerun": {
+    "command": "node --import tsx scripts/verify-dependency-security.mjs",
+    "exit": 0,
+    "additional_UI_evidence": "Actual react-simple-maps ComposableMap/Geography SVG output with expected path/fill; SSR only, not browser."
+  },
+  "review_policy": {
+    "independent_reviews": [],
+    "rulesets": [],
+    "branch_protection": "403 Resource not accessible by integration; not waived"
+  },
+  "primary_sources": [
+    "https://github.com/advisories/GHSA-jqcg-44mw-7w3h",
+    "https://github.com/advisories/GHSA-gpj5-g38j-94v9",
+    "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+    "https://zod.dev/v4/changelog"
+  ],
+  "source_health": {
+    "public_jobs_calls_imports": 0,
+    "live_models": 0,
+    "live_probe_attempted": false,
+    "reason": "No approved implemented rights-admitted live transport/staging interface. Supported worker fixture/fail_once/fail_always only; no ad-hoc importer or unimplemented public source called.",
+    "operational_freshness_lag_rejections_deadletters_schema_drift": "unknown_live",
+    "coverage_license_authority_upstream_independence_raw_publisher_retention": "not_accepted",
+    "correction_retraction": "Actual recorded fixture receipt/inbox→world→Place invalidation/replay preserved; no live publisher or patient propagation acceptance.",
+    "patient_and_rare_evidence": "Only separately eligible synthetic deidentified-case metadata; source/clinical/patient admission false. Publisher span/entailment/geographic authority/containment/lifetime exposure fit and integrated rare-case journey remain open."
+  },
+  "external_check_gaps": {
+    "browser": "No Chromium/Firefox/Playwright browser cache or approved staging URL; actual HTTP fixtures/SSR are not browser acceptance.",
+    "operations": "No approved load/DR/backup-restore/staging identity evidence; local SQL/migration proofs are narrower.",
+    "clinical": "No actual rights/clinical intended-use/rare retrieval/pilot/partner/legal/production authorization. Copilot independent, trajectory research-only."
+  },
+  "capacity": "Material blocker removal, no added product capability credit; counter24,last20,next25. No fullscope accepted-item/package throughput supports a promised November2027/automation-only date;47–85fulltime engineer-weeks remains subjective conditional scenario. December3fullscope infeasible; scope/validation/pilot unchanged.",
+  "stop_condition_met": false
+}

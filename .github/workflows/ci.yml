@@ -53,6 +53,8 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Validate command contracts
         run: |
+          npm run test:dependency-compatibility
+          npm run test:dependency-security
           npm run test:ddx-embedding-handlers
           npm run test:retrieval-ui
           node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs
@@ -87,6 +89,8 @@ jobs:
           npm run test:command:contracts
           npm run test:wave2
           npm run test:wave3
+      - name: Dependency advisory gate (complete locked graph)
+        run: npm audit --audit-level=moderate
       - name: Full TypeScript check
         run: npm run check
       - name: Production build

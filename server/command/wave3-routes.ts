@@ -400,7 +400,7 @@ export function registerWave3CommandRoutes(app: Express): void {
           transitionedAt: z.string().datetime({ offset: true }),
           reason: z.string().trim().min(10).max(2_000),
           idempotencyKey: z.string().trim().min(8).max(180),
-          reconciliation: z.record(z.unknown()).optional(),
+          reconciliation: z.record(z.string(), z.unknown()).optional(),
         }).strict().parse(req.body);
         res.status(202).json({
           ...envelope(),

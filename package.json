@@ -25,6 +25,8 @@
     "test:wave3:ui": "node scripts/verify-wave3-ui.mjs",
     "test:wave3:postgis": "node scripts/verify-wave3-postgis.mjs",
     "test:command:contracts": "node --experimental-strip-types server/command/verify.contracts.ts",
+    "test:dependency-compatibility": "node --import tsx scripts/verify-dependency-compatibility.mjs",
+    "test:dependency-security": "node --import tsx scripts/verify-dependency-security.mjs",
     "test:capabilities": "node scripts/verify-capability-contract.mjs",
     "test:safety": "npm run test:embedding-schema && npm run test:embeddings && npm run test:truth && npm run test:security && npm run test:governance && npm run test:uploads && npm run test:command && npm run test:wave2 && npm run test:wave3 && npm run test:wave3:ui && npm run test:command:contracts && npm run test:capabilities",
     "db:push": "drizzle-kit push"
@@ -66,11 +68,11 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "compression": "^1.8.1",
+    "compression": "1.8.2",
     "connect-pg-simple": "^10.0.0",
     "date-fns": "^3.6.0",
-    "drizzle-orm": "^0.39.3",
-    "drizzle-zod": "^0.7.1",
+    "drizzle-orm": "0.45.4",
+    "drizzle-zod": "0.8.3",
     "embla-carousel-react": "^8.6.0",
     "express": "^5.0.1",
     "express-session": "^1.18.1",
@@ -78,7 +80,7 @@
     "input-otp": "^1.4.2",
     "lucide-react": "^0.453.0",
     "memorystore": "^1.6.7",
-    "multer": "^2.1.1",
+    "multer": "2.5.0",
     "next-themes": "^0.4.6",
     "openai": "^6.27.0",
     "p-limit": "^7.3.0",
@@ -94,21 +96,21 @@
     "react-resizable-panels": "^2.1.7",
     "react-simple-maps": "^3.0.0",
     "recharts": "^2.15.2",
-    "sharp": "^0.34.5",
+    "sharp": "0.35.6",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "tw-animate-css": "^1.2.5",
     "vaul": "^1.1.2",
     "wouter": "^3.3.5",
     "ws": "^8.18.0",
-    "zod": "^3.25.76",
-    "zod-validation-error": "^3.5.4"
+    "zod": "4.6.7",
+    "zod-validation-error": "5.0.0"
   },
   "devDependencies": {
     "@replit/vite-plugin-cartographer": "^0.4.4",
     "@replit/vite-plugin-dev-banner": "^0.1.1",
     "@replit/vite-plugin-runtime-error-modal": "^0.0.3",
-    "@tailwindcss/typography": "^0.5.15",
+    "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "^4.1.18",
     "@types/connect-pg-simple": "^7.0.3",
     "@types/express": "^5.0.0",
@@ -131,6 +133,8 @@
     "vite": "^7.3.0"
   },
   "overrides": {
+    "d3-color": "3.1.0",
+    "postcss-selector-parser": "6.1.6",
     "drizzle-kit": {
       "@esbuild-kit/esm-loader": "npm:tsx@^4.20.4"
     }

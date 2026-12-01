@@ -1,0 +1,2044 @@
+{
+  "baselineSHA": "69a53859343e06ef27d4080465f65b51d4a0520e",
+  "baseline": {
+    "zod": "3.25.76",
+    "drizzleOrm": "0.39.3",
+    "drizzleZod": "0.7.1"
+  },
+  "rows": [
+    {
+      "name": "legacy-case-insert",
+      "module": "shared/schema.ts",
+      "schema": "insertCaseSchema",
+      "input": {
+        "id": "SYN-PRESERVED",
+        "flag": "SYN",
+        "loc": "Synthetic",
+        "country": "ZZ",
+        "symptoms": "fictional presentation",
+        "resolved": false
+      },
+      "expected": {
+        "id": "SYN-PRESERVED",
+        "flag": "SYN",
+        "loc": "Synthetic",
+        "country": "ZZ",
+        "symptoms": "fictional presentation",
+        "resolved": false
+      },
+      "expectedFingerprint": "0e6183a3573ec78ecdf9ce0b6156775b3ab7e385a9a17efdeefb77349deba3ce"
+    },
+    {
+      "name": "legacy-alert-zero",
+      "module": "shared/schema.ts",
+      "schema": "insertAlertSchema",
+      "input": {
+        "id": "SYN-ALERT",
+        "loc": "Synthetic",
+        "flag": "SYN",
+        "ago": "unknown",
+        "caseId": "SYN-PRESERVED",
+        "type": "similarity",
+        "conf": 0
+      },
+      "expected": {
+        "id": "SYN-ALERT",
+        "conf": 0,
+        "loc": "Synthetic",
+        "flag": "SYN",
+        "ago": "unknown",
+        "caseId": "SYN-PRESERVED",
+        "type": "similarity"
+      },
+      "expectedFingerprint": "8c5a975ec27737070a70b578224109a7d95f0debe9793b3fa8b306f485ee3f05"
+    },
+    {
+      "name": "case-capsule-compatible",
+      "module": "shared/schema.ts",
+      "schema": "caseSubmissionSchema",
+      "input": {
+        "mode": "ongoing",
+        "symptoms": [],
+        "narrative": "Synthetic negation and time remain unchanged.",
+        "workingDx": "",
+        "extra": "stripped"
+      },
+      "expected": {
+        "mode": "ongoing",
+        "symptoms": [],
+        "narrative": "Synthetic negation and time remain unchanged.",
+        "workingDx": ""
+      },
+      "expectedFingerprint": "cdd1ce25f52221e5c6ccb18da0e4cfe540d60623b9fd9abc8af6e12ea8f7becf"
+    },
+    {
+      "name": "outcome-identity",
+      "module": "shared/schema.ts",
+      "schema": "outcomeSubmissionSchema",
+      "input": {
+        "sessionRef": "SYN-SESSION",
+        "diagnosis": "Synthetic reviewed outcome",
+        "pivot": "Synthetic evidence",
+        "treatment": "",
+        "daysToResolution": ""
+      },
+      "expected": {
+        "sessionRef": "SYN-SESSION",
+        "diagnosis": "Synthetic reviewed outcome",
+        "pivot": "Synthetic evidence",
+        "treatment": "",
+        "daysToResolution": ""
+      },
+      "expectedFingerprint": "093d65a6df93cf62dc3c2426af6739b2495fac029387b854b62f640c7b5830f3"
+    },
+    {
+      "name": "consult-message",
+      "module": "shared/schema.ts",
+      "schema": "consultMessageSchema",
+      "input": {
+        "caseId": "SYN-CASE",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Synthetic question"
+          }
+        ]
+      },
+      "expected": {
+        "caseId": "SYN-CASE",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Synthetic question"
+          }
+        ]
+      },
+      "expectedFingerprint": "66afa3020872751b1f6d801cc76838c762028a03fa1a994cc97c3bf4622bb0f6"
+    },
+    {
+      "name": "retrieval-input",
+      "module": "shared/schema.ts",
+      "schema": "differentialRequestSchema",
+      "input": {
+        "narrative": "Synthetic first-presentation narrative with no confirmed diagnosis."
+      },
+      "expected": {
+        "narrative": "Synthetic first-presentation narrative with no confirmed diagnosis."
+      },
+      "expectedFingerprint": "e8c2d7f0a4767fa90c2d78910b9e323d4bb2e6eb0bc1767ef87fdfff8bddafaf"
+    },
+    {
+      "name": "ddx-zero",
+      "module": "shared/schema.ts",
+      "schema": "ddxRefineSchema",
+      "input": {
+        "presentation": "Synthetic first presentation.",
+        "newFindings": "Synthetic unknown finding",
+        "priorDifferential": [
+          {
+            "diagnosis": "Synthetic hypothesis",
+            "confidence": 0
+          }
+        ]
+      },
+      "expected": {
+        "presentation": "Synthetic first presentation.",
+        "newFindings": "Synthetic unknown finding",
+        "priorDifferential": [
+          {
+            "diagnosis": "Synthetic hypothesis",
+            "confidence": 0
+          }
+        ]
+      },
+      "expectedFingerprint": "7e62ea4dffb578fbfc92da9f5c9f55422744ab369809757a67a211a44a48a947"
+    },
+    {
+      "name": "profile-optional",
+      "module": "shared/schema.ts",
+      "schema": "profileUpdateSchema",
+      "input": {
+        "displayName": "Synthetic reviewer",
+        "bio": ""
+      },
+      "expected": {
+        "displayName": "Synthetic reviewer",
+        "bio": ""
+      },
+      "expectedFingerprint": "7362f75d40fec2d722f617c8c244249bb62f04f65bde6aed5955747d82e179e9"
+    },
+    {
+      "name": "world-draft-v1",
+      "module": "shared/world-drafts.ts",
+      "schema": "worldDraftInputSchema",
+      "input": {
+        "idempotencyKey": "world-draft-SYN-BASELINE",
+        "expectedSequence": 0,
+        "asOf": "2026-11-30T12:00:00.000Z"
+      },
+      "expected": {
+        "idempotencyKey": "world-draft-SYN-BASELINE",
+        "expectedSequence": 0,
+        "asOf": "2026-11-30T12:00:00.000Z"
+      },
+      "expectedFingerprint": "633b4f93d49ff6a6e5be7c1925fe0ca10c42164e9fffadc2f9261ff75fb19e19"
+    },
+    {
+      "name": "source-request-v1",
+      "module": "shared/source-manifests.ts",
+      "schema": "sourceManifestInputSchema",
+      "input": {
+        "sourceId": "SYN-SOURCE",
+        "operation": "declare",
+        "idempotencyKey": "source-manifest-SYN-BASELINE",
+        "expectedSequence": 0,
+        "expectedRegistryUpdatedAt": "2026-11-30T12:00:00.000Z",
+        "expectedRegistryFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "declarationVersion": 1,
+          "publisherVersion": "fixture_v1",
+          "parserVersion": "fixture-parser-1",
+          "endpoints": [
+            "https://api.synthetic.test/observations"
+          ],
+          "authMode": "none",
+          "evidenceKind": "reported",
+          "cadence": {
+            "pollIntervalSeconds": 3600,
+            "expectedLagSeconds": null,
+            "staleAfterSeconds": 7200,
+            "requestsPerDay": 24
+          },
+          "coverage": {
+            "state": "declared",
+            "regionIds": [
+              "SYN-REGION"
+            ],
+            "precision": "county"
+          },
+          "intendedUses": [
+            "regional_briefing",
+            "case_context"
+          ],
+          "termsUrl": "https://publisher.synthetic.test/terms",
+          "rawRetention": "metadata_only",
+          "recordFields": {
+            "externalId": "id",
+            "publisherVersion": "version",
+            "eventTime": "event_time",
+            "publicationTime": "published_at",
+            "unit": "unit"
+          }
+        }
+      },
+      "expected": {
+        "sourceId": "SYN-SOURCE",
+        "idempotencyKey": "source-manifest-SYN-BASELINE",
+        "expectedSequence": 0,
+        "operation": "declare",
+        "expectedRegistryUpdatedAt": "2026-11-30T12:00:00.000Z",
+        "expectedRegistryFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manifest": {
+          "declarationVersion": 1,
+          "publisherVersion": "fixture_v1",
+          "parserVersion": "fixture-parser-1",
+          "endpoints": [
+            "https://api.synthetic.test/observations"
+          ],
+          "authMode": "none",
+          "evidenceKind": "reported",
+          "cadence": {
+            "pollIntervalSeconds": 3600,
+            "expectedLagSeconds": null,
+            "staleAfterSeconds": 7200,
+            "requestsPerDay": 24
+          },
+          "coverage": {
+            "state": "declared",
+            "regionIds": [
+              "SYN-REGION"
+            ],
+            "precision": "county"
+          },
+          "intendedUses": [
+            "regional_briefing",
+            "case_context"
+          ],
+          "termsUrl": "https://publisher.synthetic.test/terms",
+          "rawRetention": "metadata_only",
+          "recordFields": {
+            "externalId": "id",
+            "publisherVersion": "version",
+            "eventTime": "event_time",
+            "publicationTime": "published_at",
+            "unit": "unit"
+          }
+        }
+      },
+      "expectedFingerprint": "b25c0e884bd43266e05ec7834c9b5c533b77552811ac4b6d2f8fa332297da555"
+    },
+    {
+      "name": "source-payload-v1-hash",
+      "module": "shared/source-manifests.ts",
+      "schema": "sourceManifestPayloadSchema",
+      "input": {
+        "policy": "source_manifest_declaration_v1",
+        "synthetic": true,
+        "actorId": "SYN-ADMIN",
+        "request": {
+          "sourceId": "SYN-SOURCE",
+          "operation": "declare",
+          "idempotencyKey": "source-manifest-SYN-BASELINE",
+          "expectedSequence": 0,
+          "expectedRegistryUpdatedAt": "2026-11-30T12:00:00.000Z",
+          "expectedRegistryFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "manifest": {
+            "declarationVersion": 1,
+            "publisherVersion": "fixture_v1",
+            "parserVersion": "fixture-parser-1",
+            "endpoints": [
+              "https://api.synthetic.test/observations"
+            ],
+            "authMode": "none",
+            "evidenceKind": "reported",
+            "cadence": {
+              "pollIntervalSeconds": 3600,
+              "expectedLagSeconds": null,
+              "staleAfterSeconds": 7200,
+              "requestsPerDay": 24
+            },
+            "coverage": {
+              "state": "declared",
+              "regionIds": [
+                "SYN-REGION"
+              ],
+              "precision": "county"
+            },
+            "intendedUses": [
+              "regional_briefing",
+              "case_context"
+            ],
+            "termsUrl": "https://publisher.synthetic.test/terms",
+            "rawRetention": "metadata_only",
+            "recordFields": {
+              "externalId": "id",
+              "publisherVersion": "version",
+              "eventTime": "event_time",
+              "publicationTime": "published_at",
+              "unit": "unit"
+            }
+          }
+        },
+        "requestHash": "33aa77dc359b9bd195961d418547941174b94f572b0eb8be70c0e55be40a2c3b",
+        "registryPin": {
+          "updatedAt": "2026-11-30T12:00:00.000Z",
+          "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "manifestHash": "c9d9926b5454283e5f8c080ed1287dc0fdeb2b6e23b6fab48f426345d4ba7ea9",
+        "reviewState": "unreviewed",
+        "sourceAdmissionAllowed": false,
+        "liveFetchAllowed": false
+      },
+      "expected": {
+        "policy": "source_manifest_declaration_v1",
+        "synthetic": true,
+        "actorId": "SYN-ADMIN",
+        "request": {
+          "sourceId": "SYN-SOURCE",
+          "idempotencyKey": "source-manifest-SYN-BASELINE",
+          "expectedSequence": 0,
+          "operation": "declare",
+          "expectedRegistryUpdatedAt": "2026-11-30T12:00:00.000Z",
+          "expectedRegistryFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "manifest": {
+            "declarationVersion": 1,
+            "publisherVersion": "fixture_v1",
+            "parserVersion": "fixture-parser-1",
+            "endpoints": [
+              "https://api.synthetic.test/observations"
+            ],
+            "authMode": "none",
+            "evidenceKind": "reported",
+            "cadence": {
+              "pollIntervalSeconds": 3600,
+              "expectedLagSeconds": null,
+              "staleAfterSeconds": 7200,
+              "requestsPerDay": 24
+            },
+            "coverage": {
+              "state": "declared",
+              "regionIds": [
+                "SYN-REGION"
+              ],
+              "precision": "county"
+            },
+            "intendedUses": [
+              "regional_briefing",
+              "case_context"
+            ],
+            "termsUrl": "https://publisher.synthetic.test/terms",
+            "rawRetention": "metadata_only",
+            "recordFields": {
+              "externalId": "id",
+              "publisherVersion": "version",
+              "eventTime": "event_time",
+              "publicationTime": "published_at",
+              "unit": "unit"
+            }
+          }
+        },
+        "requestHash": "33aa77dc359b9bd195961d418547941174b94f572b0eb8be70c0e55be40a2c3b",
+        "registryPin": {
+          "updatedAt": "2026-11-30T12:00:00.000Z",
+          "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "manifestHash": "c9d9926b5454283e5f8c080ed1287dc0fdeb2b6e23b6fab48f426345d4ba7ea9",
+        "reviewState": "unreviewed",
+        "sourceAdmissionAllowed": false,
+        "liveFetchAllowed": false
+      },
+      "expectedFingerprint": "b1913eadab2af2d5afa0bb698db2b002ec24b3f1f61605804e5fabf727c2b36b"
+    },
+    {
+      "name": "place-v1-no-boundary-default",
+      "module": "shared/place-drafts.ts",
+      "schema": "placeDraftInputSchema",
+      "input": {
+        "regionId": "SYN-REGION",
+        "use": "case_context",
+        "windowStart": "2026-11-30T12:00:00.000Z",
+        "windowEnd": "2026-11-30T12:00:00.000Z",
+        "pins": [
+          {
+            "sourceId": "SYN-SOURCE",
+            "eventId": "SYN-SNAPSHOT",
+            "sequence": 1,
+            "resultHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "recordId": "SYN-RECORD"
+          }
+        ],
+        "expectedSequence": 0,
+        "idempotencyKey": "place-draft-SYN-BASELINE"
+      },
+      "expected": {
+        "regionId": "SYN-REGION",
+        "use": "case_context",
+        "windowStart": "2026-11-30T12:00:00.000Z",
+        "windowEnd": "2026-11-30T12:00:00.000Z",
+        "pins": [
+          {
+            "sourceId": "SYN-SOURCE",
+            "eventId": "SYN-SNAPSHOT",
+            "sequence": 1,
+            "resultHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "recordId": "SYN-RECORD"
+          }
+        ],
+        "expectedSequence": 0,
+        "idempotencyKey": "place-draft-SYN-BASELINE"
+      },
+      "expectedFingerprint": "73766cd22f832bfffc3cfd5683d4c6fb4c03e54bc5737c16d77399f401e204f2"
+    },
+    {
+      "name": "place-v2-exact-boundary",
+      "module": "shared/place-drafts.ts",
+      "schema": "placeDraftInputSchema",
+      "input": {
+        "regionId": "SYN-REGION",
+        "use": "case_context",
+        "windowStart": "2026-11-30T12:00:00.000Z",
+        "windowEnd": "2026-11-30T12:00:00.000Z",
+        "pins": [
+          {
+            "sourceId": "SYN-SOURCE",
+            "eventId": "SYN-SNAPSHOT",
+            "sequence": 1,
+            "resultHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "recordId": "SYN-RECORD"
+          }
+        ],
+        "expectedSequence": 0,
+        "idempotencyKey": "place-draft-SYN-BASELINE",
+        "boundaryPin": {
+          "eventId": "SYN-BOUNDARY",
+          "sequence": 1,
+          "boundaryHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "expected": {
+        "regionId": "SYN-REGION",
+        "use": "case_context",
+        "windowStart": "2026-11-30T12:00:00.000Z",
+        "windowEnd": "2026-11-30T12:00:00.000Z",
+        "pins": [
+          {
+            "sourceId": "SYN-SOURCE",
+            "eventId": "SYN-SNAPSHOT",
+            "sequence": 1,
+            "resultHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "recordId": "SYN-RECORD"
+          }
+        ],
+        "boundaryPin": {
+          "eventId": "SYN-BOUNDARY",
+          "sequence": 1,
+          "boundaryHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "expectedSequence": 0,
+        "idempotencyKey": "place-draft-SYN-BASELINE"
+      },
+      "expectedFingerprint": "480a58f6d79e5c6794b3c632ddc4ca3120011afc2d76d1b27989d4011452e6a7"
+    },
+    {
+      "name": "boundary-request",
+      "module": "shared/region-boundaries.ts",
+      "schema": "regionBoundaryInputSchema",
+      "input": {
+        "regionId": "SYN-REGION",
+        "expectedFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedSequence": 0,
+        "idempotencyKey": "region-boundary-SYN-BASELINE"
+      },
+      "expected": {
+        "regionId": "SYN-REGION",
+        "expectedFingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedSequence": 0,
+        "idempotencyKey": "region-boundary-SYN-BASELINE"
+      },
+      "expectedFingerprint": "6710934b1a092cc9479f88080739ffe8cd505ac013f18e97a7e46a731be8cde2"
+    },
+    {
+      "name": "world-kind-service_area",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-AREA",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "service_area",
+        "payload": {
+          "name": "Fictional service area",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "boundaryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-AREA",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "service_area",
+        "payload": {
+          "name": "Fictional service area",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "boundaryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        }
+      },
+      "expectedFingerprint": "e05a35bd73ad597344fed8e03806100aa3e095503a031ed5a32af63b9dfaabba"
+    },
+    {
+      "name": "world-kind-hazard",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-HAZARD",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "hazard",
+        "payload": {
+          "name": "Fictional envenomation reference",
+          "category": "envenomation",
+          "syndromeConceptIds": [],
+          "clinicalReviewRef": null
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-HAZARD",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "hazard",
+        "payload": {
+          "name": "Fictional envenomation reference",
+          "category": "envenomation",
+          "syndromeConceptIds": [],
+          "clinicalReviewRef": null
+        }
+      },
+      "expectedFingerprint": "d33f10e01e32a3fc42a080c8563466b49c3ca953f4fea0a2ec12628744766779"
+    },
+    {
+      "name": "world-kind-industrial_asset",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-POWER",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "industrial_asset",
+        "payload": {
+          "name": "Fictional power plant",
+          "assetType": "power_plant",
+          "inventoryVersion": "fixture_v1",
+          "permitRefs": [
+            "SYN-PERMIT"
+          ],
+          "releaseStatus": "unknown",
+          "releaseEvidenceIds": []
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-POWER",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "industrial_asset",
+        "payload": {
+          "name": "Fictional power plant",
+          "assetType": "power_plant",
+          "inventoryVersion": "fixture_v1",
+          "permitRefs": [
+            "SYN-PERMIT"
+          ],
+          "releaseStatus": "unknown",
+          "releaseEvidenceIds": []
+        }
+      },
+      "expectedFingerprint": "797ca9e0e8f686a627c859585cfe0a5ba30e5742275ecb5f470958706818a423"
+    },
+    {
+      "name": "world-kind-environmental_observation",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-AIR",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "observed",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "environmental_observation",
+        "payload": {
+          "parameter": "SYN-PM25",
+          "quantity": {
+            "value": 0,
+            "unit": "ug/m3"
+          },
+          "method": "synthetic_sensor",
+          "measurementBasis": "measured"
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-AIR",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "observed",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "environmental_observation",
+        "payload": {
+          "parameter": "SYN-PM25",
+          "quantity": {
+            "value": 0,
+            "unit": "ug/m3"
+          },
+          "method": "synthetic_sensor",
+          "measurementBasis": "measured"
+        }
+      },
+      "expectedFingerprint": "f7c7227b38485847e3543fc2f78d7eddee7e2b2165794ab9801dc8412611044a"
+    },
+    {
+      "name": "world-kind-vector_observation",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-VECTOR",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "modeled",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "vector_observation",
+        "payload": {
+          "taxonId": "SYN-MOSQUITO",
+          "evidenceLevel": "habitat",
+          "count": null,
+          "samplingEffort": null,
+          "pathogenId": null
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-VECTOR",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "modeled",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "vector_observation",
+        "payload": {
+          "taxonId": "SYN-MOSQUITO",
+          "evidenceLevel": "habitat",
+          "count": null,
+          "samplingEffort": null,
+          "pathogenId": null
+        }
+      },
+      "expectedFingerprint": "d1e9397577933635359e32132f21514bdebb4bad3be81b6b4f3834128a7ea10f"
+    },
+    {
+      "name": "world-kind-population_series",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-SERIES",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "population_series",
+        "payload": {
+          "metric": "SYN-RESPIRATORY-COUNT",
+          "quantity": {
+            "value": null,
+            "unit": "encounters"
+          },
+          "denominator": null,
+          "denominatorUnit": null,
+          "populationDefinition": "Fictional participating encounters",
+          "reportingPeriod": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T13:00:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-SERIES",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "population_series",
+        "payload": {
+          "metric": "SYN-RESPIRATORY-COUNT",
+          "quantity": {
+            "value": null,
+            "unit": "encounters"
+          },
+          "denominator": null,
+          "denominatorUnit": null,
+          "populationDefinition": "Fictional participating encounters",
+          "reportingPeriod": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T13:00:00.000Z"
+          }
+        }
+      },
+      "expectedFingerprint": "2cc05924c2944b13165715f665c015347b283e6db4d275b7be4b98b77d56f2d6"
+    },
+    {
+      "name": "world-kind-forecast_artifact",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-FORECAST",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "forecast",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "forecast_artifact",
+        "payload": {
+          "target": "SYN-RESPIRATORY-COUNT",
+          "issuedAt": "2026-11-30T11:00:00.000Z",
+          "validPeriod": {
+            "start": "2026-11-30T12:00:00.000Z",
+            "end": "2026-11-30T13:00:00.000Z"
+          },
+          "modelId": "SYN-MODEL",
+          "modelVersion": "fixture_v1",
+          "quantity": {
+            "value": 5,
+            "unit": "encounters"
+          },
+          "interval": {
+            "lower": 1,
+            "upper": 10,
+            "coverage": 0.9
+          },
+          "inputEvidenceIds": [
+            "SYN-WORLD-SERIES"
+          ],
+          "validationRef": null
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-FORECAST",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "forecast",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "forecast_artifact",
+        "payload": {
+          "target": "SYN-RESPIRATORY-COUNT",
+          "issuedAt": "2026-11-30T11:00:00.000Z",
+          "validPeriod": {
+            "start": "2026-11-30T12:00:00.000Z",
+            "end": "2026-11-30T13:00:00.000Z"
+          },
+          "modelId": "SYN-MODEL",
+          "modelVersion": "fixture_v1",
+          "quantity": {
+            "value": 5,
+            "unit": "encounters"
+          },
+          "interval": {
+            "lower": 1,
+            "upper": 10,
+            "coverage": 0.9
+          },
+          "inputEvidenceIds": [
+            "SYN-WORLD-SERIES"
+          ],
+          "validationRef": null
+        }
+      },
+      "expectedFingerprint": "16590f58876a5f06d3b291a1672e07e97a267c6cf8dd122dddd661c415a88ce2"
+    },
+    {
+      "name": "world-kind-exposure_context",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-EXPOSURE",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "exposure_context",
+        "payload": {
+          "caseId": "SYN-CASE",
+          "placeId": "SYN-WORLD-AREA",
+          "relation": "travel",
+          "exposureWindow": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T13:00:00.000Z"
+          },
+          "evidenceIds": [
+            "SYN-WORLD-AREA"
+          ],
+          "assertion": "context_for_review"
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-EXPOSURE",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "exposure_context",
+        "payload": {
+          "caseId": "SYN-CASE",
+          "placeId": "SYN-WORLD-AREA",
+          "relation": "travel",
+          "exposureWindow": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T13:00:00.000Z"
+          },
+          "evidenceIds": [
+            "SYN-WORLD-AREA"
+          ],
+          "assertion": "context_for_review"
+        }
+      },
+      "expectedFingerprint": "7c56efa2ff13406d20ebbc3addd4cf1bb6e469038c2a7f52d8293dc03400682a"
+    },
+    {
+      "name": "world-kind-briefing_card",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-CARD",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "briefing_card",
+        "payload": {
+          "serviceAreaId": "SYN-WORLD-AREA",
+          "topic": "Synthetic industrial context",
+          "evidenceIds": [
+            "SYN-WORLD-POWER"
+          ],
+          "claimState": "context"
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-CARD",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "briefing_card",
+        "payload": {
+          "serviceAreaId": "SYN-WORLD-AREA",
+          "topic": "Synthetic industrial context",
+          "evidenceIds": [
+            "SYN-WORLD-POWER"
+          ],
+          "claimState": "context"
+        }
+      },
+      "expectedFingerprint": "7e1813ef5905d804d9d9569b88903aa33d6acf65fbc6dd9ac25563f2326004c0"
+    },
+    {
+      "name": "world-kind-briefing",
+      "module": "shared/world-evidence.ts",
+      "schema": "worldRecordSchema",
+      "input": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-BRIEFING",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "briefing",
+        "payload": {
+          "serviceAreaId": "SYN-WORLD-AREA",
+          "asOf": "2026-11-30T12:00:00.000Z",
+          "cardIds": [
+            "SYN-WORLD-CARD"
+          ]
+        }
+      },
+      "expected": {
+        "contractVersion": "world_evidence_v1",
+        "schemaVersion": 1,
+        "id": "SYN-WORLD-BRIEFING",
+        "tenantId": "synthetic-tenant",
+        "dataEnvironment": "synthetic_validation",
+        "createdAt": "2026-11-30T11:00:00.000Z",
+        "createdByActorId": "SYN-FIXTURE-GENERATOR",
+        "provenanceId": "SYN-PROVENANCE",
+        "correlationId": "SYN-WORLD-PREVIEW",
+        "sensitivity": "synthetic",
+        "dataQualityState": "complete",
+        "policyTags": [
+          "synthetic_fixture_only"
+        ],
+        "retentionPolicyRef": null,
+        "evidenceState": "reported",
+        "verification": "source_verified",
+        "source": {
+          "sourceId": "SYN-SOURCE",
+          "recordId": "SYN-RECORD",
+          "version": "fixture_v1",
+          "rawSnapshotHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "upstreamStatementId": "SYN-UPSTREAM-STATEMENT",
+          "licenseId": "SYN-FIXTURE-ONLY",
+          "rightsState": "reviewed",
+          "rightsReviewRef": "SYN-RIGHTS-REVIEW",
+          "permittedUses": [
+            "regional_briefing",
+            "case_context"
+          ]
+        },
+        "times": {
+          "event": {
+            "start": "2026-11-30T11:00:00.000Z",
+            "end": "2026-11-30T11:00:00.000Z"
+          },
+          "publishedAt": "2026-11-30T11:00:00.000Z",
+          "ingestedAt": "2026-11-30T11:00:00.000Z",
+          "expiresAt": "2026-11-30T13:00:00.000Z"
+        },
+        "coverage": {
+          "state": "covered",
+          "regionIds": [
+            "SYN-REGION"
+          ],
+          "support": "administrative_area",
+          "geographicPrecision": "county",
+          "geometryRef": "SYN-BOUNDARY",
+          "boundaryVersion": "fixture_v1"
+        },
+        "supersedesId": null,
+        "limitations": [
+          "Synthetic fixture; no real geography, source rights, exposure, illness or forecast skill established."
+        ],
+        "kind": "briefing",
+        "payload": {
+          "serviceAreaId": "SYN-WORLD-AREA",
+          "asOf": "2026-11-30T12:00:00.000Z",
+          "cardIds": [
+            "SYN-WORLD-CARD"
+          ]
+        }
+      },
+      "expectedFingerprint": "ad1cb3c3c42a8db3f2ac98c59b114b61df3438957f93b2a72bd813986c01b578"
+    },
+    {
+      "name": "explorer-nested-defaults",
+      "module": "shared/command.ts",
+      "schema": "explorerQuerySchema",
+      "input": {
+        "scope": {
+          "subject": "population"
+        },
+        "concepts": {}
+      },
+      "expected": {
+        "queryVersion": "1.0",
+        "registryVersion": "atlas-concepts-2026.1",
+        "targetProjection": "disease_burden",
+        "scope": {
+          "subject": "population"
+        },
+        "concepts": {
+          "diseases": [],
+          "phenotypes": []
+        },
+        "population": {},
+        "geography": {
+          "relation": "within",
+          "locationSemantic": "event"
+        },
+        "time": {
+          "field": "occurred_at",
+          "preset": "last_30_days"
+        },
+        "comparison": {
+          "type": "none"
+        },
+        "quality": {
+          "includeModelInferred": false,
+          "minimumIndependentSources": 1
+        },
+        "privacy": {
+          "requestedResolution": "aggregate"
+        }
+      },
+      "expectedFingerprint": "5b884d565f2314ece4bd27c6e97652fd26d6a279f97f73322c7117032f89d5a4"
+    },
+    {
+      "name": "facility-location-default",
+      "module": "server/command/contracts.ts",
+      "schema": "facilityRegisteredCommandSchema",
+      "input": {
+        "idempotencyKey": "SYN-BASELINE-FACILITY",
+        "facilityId": "SYN-FACILITY",
+        "displayName": "Synthetic facility",
+        "facilityType": "ems_agency"
+      },
+      "expected": {
+        "idempotencyKey": "SYN-BASELINE-FACILITY",
+        "facilityId": "SYN-FACILITY",
+        "displayName": "Synthetic facility",
+        "facilityType": "ems_agency",
+        "status": "active",
+        "location": {
+          "regionIds": []
+        },
+        "geographicPrecision": "unknown",
+        "capabilities": [],
+        "verification": "unverified"
+      },
+      "expectedFingerprint": "122af8a8ad8285d7e4d71e18b54f70c910419c4102fa1ec96f68ce8d9dde0224"
+    },
+    {
+      "name": "patient-demographic-unknown-default",
+      "module": "server/command/contracts.ts",
+      "schema": "patientRegisteredCommandSchema",
+      "input": {
+        "idempotencyKey": "SYN-BASELINE-PATIENT",
+        "patientId": "SYN-PATIENT",
+        "pseudonym": "SYN-PSEUDONYM"
+      },
+      "expected": {
+        "idempotencyKey": "SYN-BASELINE-PATIENT",
+        "patientId": "SYN-PATIENT",
+        "pseudonym": "SYN-PSEUDONYM",
+        "demographics": {
+          "ageBand": "unknown",
+          "biologicalSex": "unknown",
+          "pregnancy": "unknown"
+        },
+        "linkageState": "tenant_local"
+      },
+      "expectedFingerprint": "7ea5a63efeb94d663500acf7b4b606e64d36aa01f065a4a87856cb6755b990a5"
+    },
+    {
+      "name": "investigation-empty-scope-default",
+      "module": "server/command/contracts.ts",
+      "schema": "investigationOpenedCommandSchema",
+      "input": {
+        "idempotencyKey": "SYN-BASELINE-INVESTIGATION",
+        "investigationId": "SYN-INVESTIGATION",
+        "investigationType": "mystery_patient",
+        "title": "Synthetic investigation",
+        "priority": "routine",
+        "detectionSummary": "Synthetic unresolved question",
+        "openedAt": "2026-11-30T12:00:00.000Z"
+      },
+      "expected": {
+        "idempotencyKey": "SYN-BASELINE-INVESTIGATION",
+        "investigationId": "SYN-INVESTIGATION",
+        "investigationType": "mystery_patient",
+        "title": "Synthetic investigation",
+        "state": "open",
+        "priority": "routine",
+        "detectionSummary": "Synthetic unresolved question",
+        "scope": {
+          "patientIds": [],
+          "caseIds": [],
+          "signalIds": [],
+          "facilityIds": [],
+          "regionIds": []
+        },
+        "openedAt": "2026-11-30T12:00:00.000Z",
+        "verification": "unverified"
+      },
+      "expectedFingerprint": "6e3bb7af8b61230fe9da086dcf3bc27c0e99a15c6219b6dda843d68af118c8db"
+    }
+  ]
+}

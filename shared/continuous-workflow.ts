@@ -145,7 +145,7 @@ const observationConnectorEventSchema = z.object({
     encounterId: syntheticId,
     phenotypeConceptId: z.string().trim().regex(/^atlas:phenotype:/),
     originalText: z.string().trim().min(1).max(500),
-    canonicalValue: z.record(z.unknown()).optional(),
+    canonicalValue: z.record(z.string(), z.unknown()).optional(),
     unit: z.string().trim().min(1).max(60).optional(),
     interpretation: z.string().trim().min(1).max(60).optional(),
     method: z.string().trim().min(1).max(120),
@@ -187,7 +187,7 @@ const caseConnectorEventSchema = z.object({
     subjectType: z.enum(["patient", "deidentified_subject"]),
     title: z.string().trim().min(1).max(200),
     unresolvedQuestion: z.string().trim().min(1).max(2_000),
-    capsule: z.record(z.unknown()),
+    capsule: z.record(z.string(), z.unknown()),
   }).strict().superRefine((value, ctx) => {
     if (value.subjectType === "patient" && !value.patientId) {
       ctx.addIssue({

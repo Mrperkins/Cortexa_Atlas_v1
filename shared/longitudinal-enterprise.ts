@@ -731,7 +731,7 @@ export const externalActionPreviewSchema = z.object({
   targetSystem: z.string().trim().min(1).max(160),
   targetResourceId: z.string().trim().min(1).max(160),
   reason: z.string().trim().min(10).max(2_000),
-  payloadSummary: z.record(z.unknown()),
+  payloadSummary: z.record(z.string(), z.unknown()),
   idempotencyKey: z.string().trim().min(8).max(180),
   previewedAt: dateTime,
 }).strict();
