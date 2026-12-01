@@ -1175,7 +1175,7 @@
     "exit": 0,
     "log": "final-http.log"
   },
-  "test_sequence": "Broad44/44 passed. Final response-binding/retention-before-missing redaction refinement then6targeted commands passed including actual15scenario/HTTP/SSR/callback/typecheck/build/package. Final HTTP after SQL-test-only additions passed. Exact final-headCI pending; no local SQL run.",
+  "test_sequence": "Broad44local commands pass after source-setup correction; final6targeted checks plus finalHTTP pass after response-binding/retention refinements. Exact functional-headCI46711843560 all5jobs/every step success, including actual9assessment PostGIS checks. No local SQL/browser acceptance. Docs-only final-headCI is checked after push and linked in PR metadata.",
   "initial_failure": {
     "commands": 4,
     "reason": "Local source materialization omitted script/build.ts; authenticated fresh blob247a808 restored, complete44commands rerun all pass. This was a local setup failure, not waived assertions or an application regression."
@@ -1771,5 +1771,6 @@
   "source_hash_check": {
     "paths": 12,
     "mismatches": 0
-  }
+  },
+  "pre_push_test_sequence": "Broad44/44 passed. Final response-binding/retention-before-missing redaction refinement then6targeted commands passed including actual15scenario/HTTP/SSR/callback/typecheck/build/package. Final HTTP after SQL-test-only additions passed. Exact final-headCI pending; no local SQL run."
 }
