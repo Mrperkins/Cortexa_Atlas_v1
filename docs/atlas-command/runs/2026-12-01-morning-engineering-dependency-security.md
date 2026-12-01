@@ -1,6 +1,6 @@
 # December 1, 2026 morning engineering — dependency security
 
-Status: locally verified material security blocker removal; exact-head CI pending. PR #7 remains draft, unmerged, no clinical or production activation.
+Status: material security blocker removal verified at exact code head; independent security/review pending. PR #7 remains draft, unmerged, no clinical or production activation.
 
 Starting integration: `69a53859343e06ef27d4080465f65b51d4a0520e`; main: `9642dbbeb7831a04f685e253a9df99e001485f42`; durable CAS lease: `cf83126f3f86b869dc140f50ff7facea4d69a0d4`. Copilot `3742cb862f636a8818e386775de4bd58c581447d` untouched. Source materialization matched 432 remote Git blobs; binary/reference assets excluded. Shell Git authentication actually failed exit128 (username unavailable); authenticated connector used. Current master Library file and governing repository documents, full execution plan and latest night audit read before work.
 
@@ -55,7 +55,7 @@ Initial migration checks caught7 nested-default type errors and a pinned vulnera
 
 Node22.23.5/npm10.9.4, TZ America/Chicago. Clean npm ci470 packages passed. Local41/41 commands and fresh disposable23/23 SQL suites passed. Local PostgreSQL17.12/PostGIS3.5.2/pgvector0.8.0; exact-head CI separately uses16/3.4. Three owned synthetic databases only; server stopped after tests. Logs/proof-line hashes and exact database flags are in adjacent JSON.
 
-The actual react-simple-maps SVG assertion was added after the41-command matrix; final targeted dependency-security command was rerun and passed. New exact-head CI will run all final bytes. No browser pass inferred from SSR/HTTP.
+The actual react-simple-maps SVG assertion was added after the41-command matrix; final targeted dependency-security command was rerun and passed. Exact-head CI ran all final bytes and passed. No browser pass inferred from SSR/HTTP.
 
 ### local-results.json
 
@@ -146,5 +146,9 @@ Original86 items/12 packages and every original status/dependency/acceptance cri
 Independent reviews empty; rulesets returned empty; branch protection403 Resource not accessible by integration, not waived. Approved staging/IdP/browser/accessibility/load/backup/restore unavailable, not passed. Runtime/security owner must supply those gates; source/legal/clinical/partner reviewers and owner must supply rights/intended-use/pilot/production authorization. No clinical activation; trajectory research-only and Copilot independent. Automations remain enabled because full verified authorized completion is not met.
 
 Rollback: No destructive physical migration/event backfill. Revert compatible package+lock+adapter set together for isolated development diagnosis only; disable affected ingress/features rather than authorize deployment of known vulnerable graph. Preserve immutable events and prior data; no release/clinical gate waiver.
+
+## Exact-head acceptance and handoff
+
+Code commit: `1afbfa24e8410a53463b491444ec9d8cbf1c9c87`. [CI run46667601475](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46667601475) completed success: all5jobs and every returned step success, none pending/skipped. Typed-contract logs explicitly confirm28 baseline compatibility fixtures, actual dependency security suite, zero vulnerabilities, full typecheck/build and packaged migration proof. All16 changed source hashes match the locally tested bytes. Database CI confirms PostgreSQL16/PostGIS3.4 and existing source/Place/region/replay/RLS suites. This docs-only handoff releases the owned lease with CAS; no application changes after the tested code commit. Its own exact-head CI remains to be checked after push; PR body records the final result without a recursive evidence commit.
 
 Next dependency-ready action: After security gates pass, continue BASE-01 claim/evidence-span prerequisite and integrated Place-to-case/rare journey under original dependencies; rights/runtime/clinical gates separate.
