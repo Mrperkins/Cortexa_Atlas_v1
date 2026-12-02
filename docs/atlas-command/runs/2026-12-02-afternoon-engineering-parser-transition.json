@@ -48,7 +48,7 @@
     "server/sources/public-source-jobs.ts",
     "shared/public-source-jobs.ts"
   ],
-  "status": "implemented_local_tests_passed_exact_head_ci_pending",
+  "status": "exact_head_verified_pending_independent_review",
   "functional_delta": "Versioned v2 issuer/time-bound CAP reference metadata with retained exact v1 manifest/DTO/checkpoint history, current-only dispatch and renewed admission, supported retirement/requeue preserving cadence and immutable history; truthful parser compatibility metadata API/UI.",
   "tests": [
     {
@@ -130,11 +130,23 @@
     "parser": "nws-cap-metadata-v2",
     "retained_parser": "nws-cap-metadata-v1",
     "retained_manifest": "1e66320af9f04dd3d7310dca9090efe88b77d8dd101d75190523106605865df5",
-    "actual_sql_counts": "pending new exact-head CI; no local PG runtime",
+    "actual_sql_counts": {
+      "recovery": {
+        "immutable_controls": 5,
+        "recorded_fixture_probe_receipts": 5,
+        "including_v1_seed": 1
+      },
+      "separate_public_probe_suite": {
+        "immutable_recorded_fixture_receipts": 9
+      },
+      "qualification": "Disposable synthetic PostgreSQL schemas in exact-head CI. Counts are separate suites, not public imports, operational totals or patients."
+    },
     "source_health": "unknown_live",
     "source_independence": "unassessed",
     "actual_access": "Ambient DB/admission/flag/staging unset. No approved source decision/terms snapshot or runtime/service dispatcher. No real grant created. Official OpenAPI documentation lookup unavailable; primary CAP specification read, current NWS endpoint schema not live-validated.",
-    "corrections": "issuer/time lineage only; no applied source-world/Place/case correction or patient link"
+    "corrections": "issuer/time lineage only; no applied source-world/Place/case correction or patient link",
+    "manifest_hash": "0552230cda9df7e30ff2cf0525aba996bad95fe8098085ccaf3438e75d7137c2",
+    "fixture_checkpoint": "Actual immutable v1 raw hash/parser/conditional checkpoint binding retained and v2 fresh checkpoint asserted in real SQL. Dynamic fixture hashes are not operational publisher versions."
   },
   "environment": {
     "node": "22.23.5",
@@ -147,14 +159,22 @@
     "unmodified_blob_hash_mismatches": 0,
     "shell_auth": "git ls-remote exit128: could not read Username",
     "browser": "Python Playwright present; /usr/bin/chromium launch exit127: /usr/lib/chromium/chromium not found. Browser script failed before page; no browser pass claimed.",
-    "local_database": "psql/docker/DATABASE_URL unavailable; actualSQL delegated to exact-head CI"
+    "local_database": "psql/docker/DATABASE_URL unavailable; actualSQL delegated to exact-head CI",
+    "remote_snapshot_hash_check": {
+      "tested_sha": "e6d37c2d164ff2e3839f020334b7fbd989090e31",
+      "matching_runnable_and_doc_files": 393,
+      "intentional_difference": "Local original backlog remains starting snapshot; remote backlog was updated through structured Git tree mutation.",
+      "unexpected_mismatches": 0
+    }
   },
   "preservation": {
     "original_items": 86,
     "original_tuples_unchanged": true,
     "packages": 12,
     "accepted_items": 0,
-    "completed_packages": 0
+    "completed_packages": 0,
+    "capabilities": 75,
+    "source_files": 114
   },
   "review": {
     "pr": 7,
@@ -169,11 +189,11 @@
   "next_action": "After exact-head verification, progress admitted source-to-world/Place/case correction publication under original INGEST-03/WORLD-04/PLACE-02/05/RARE-03/05. Real source/legal admission and runtime/service dispatcher remain owner gates. No repeated synthetic trust credit.",
   "capacity": {
     "verified_bounded_capabilities_before": 28,
-    "prospective_new_credit": 29,
     "next_required_reassessment": 30,
     "latest_reassessment": 25,
     "scope_acceptance": 0,
-    "forecast": "No measured accepted package throughput supports November2027 or an automation-only date; prior47–85engineer-week range remains subjective conditional full-time scenario. December3 full-scope launch not feasible under current gates."
+    "forecast": "No measured accepted package throughput supports November2027 or an automation-only date; prior47–85engineer-week range remains subjective conditional full-time scenario. December3 full-scope launch not feasible under current gates.",
+    "verified_bounded_capabilities_after": 29
   },
   "regressions": [
     {
@@ -182,8 +202,689 @@
     }
   ],
   "daily_objective_result": {
-    "assessment": "pending_exact_head_SQL_and_CI",
-    "confirmed": "Local parser/known manifest/old admission denial/API/UI callbacks and server cadence behavior pass.",
-    "not_delivered": "No live feed schema/access, operational checkpoint, deployed service/real identity, browser, patient/rare clinical journey or full-parent acceptance."
-  }
+    "assessment": "qualified_bounded_capability_delivered",
+    "confirmed": "Current supported v1-to-v2 parser migration, retirement/requeue, immutable hash preservation, unknown/mixed version denial and current-only dispatch pass actual SQL/API/behavioral/UI callbacks and exact-head all5CI/every step.",
+    "not_delivered": "No live feed schema/access, operational checkpoint, deployed service/real identity, browser, patient/rare clinical journey or full-parent acceptance.",
+    "misses": "No permitted live feed exercise or full browser pass: external admission/runtime absent; system launcher binary missing. Current live schema not validated. No original acceptance rewritten."
+  },
+  "code_commit": "e6d37c2d164ff2e3839f020334b7fbd989090e31",
+  "ci": {
+    "run": 46983887283,
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46983887283",
+    "tested_sha": "e6d37c2d164ff2e3839f020334b7fbd989090e31",
+    "all_five_jobs_every_step_passed": true,
+    "jobs": [
+      {
+        "id": 143832191388,
+        "name": "proofs",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46983887283,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Offline proofs (no deps/DB/network)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Syntax check edited server modules",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": 143832333617,
+        "name": "wave2-postgis",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46983887283,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify checked PostGIS migration and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify generated alert replay and review preservation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify reputation evidence snapshots",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify reviewed outcome contribution provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Verify synthetic clinician actor-link ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Verify persisted synthetic world draft ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Verify immutable unreviewed source declaration ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Verify immutable public admission retirement and recovery",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Verify separate nonclinical public adapter jobs and receipts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 28
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 29
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 30
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 31
+          }
+        ]
+      },
+      {
+        "id": 143832333648,
+        "name": "typed-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46983887283,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Validate command contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Dependency advisory gate (complete locked graph)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Full TypeScript check",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Production build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify checked migrations from a relocated CommonJS artifact",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      },
+      {
+        "id": 143832333666,
+        "name": "wave3-postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46983887283,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify Wave 3 migration, gates, and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": 143832333681,
+        "name": "embedding-postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46983887283,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Run npm run test:embedding:postgres",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify source import key migration and preserved seed identifiers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      }
+    ],
+    "observed_at": "2026-12-02T22:23:05.073Z"
+  },
+  "tests_ci_block": [
+    {
+      "command": "npm run test:dependency-compatibility",
+      "exit": 0,
+      "seconds": 1.16,
+      "log_sha256": "a8de0cc64aeb7eb7b8c48cb83170fd6de06c2b46d6d2d80994e186544de8f6b0"
+    },
+    {
+      "command": "npm run test:dependency-security",
+      "exit": 0,
+      "seconds": 1.32,
+      "log_sha256": "e028277774054be7eeab2a546a388508af7dbb3cce8e9107e183cb6465f6180c"
+    },
+    {
+      "command": "npm run test:place-claims",
+      "exit": 0,
+      "seconds": 2.21,
+      "log_sha256": "21a5fce8b6a13585808410a9317bdf6d8fbb13fa2646ceaaca052a5f29617753"
+    },
+    {
+      "command": "npm run test:place-claim-content",
+      "exit": 0,
+      "seconds": 1.95,
+      "log_sha256": "2bd08fbc00bcac10fa99cf0eee832256ad12e6f14036eba5fb52f84d460b4f5a"
+    },
+    {
+      "command": "npm run test:public-source-jobs",
+      "exit": 0,
+      "seconds": 11.97,
+      "log_sha256": "7f38bb7c19272bbc2116eb6b73ff7548c7567de2d3c1dcb438fbcf9734915691"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
+      "exit": 0,
+      "seconds": 1.39,
+      "log_sha256": "9bdffa4ed55c951746ce76044601889037ac57c9e0ff1a995e9f2f87fd7a906b"
+    },
+    {
+      "command": "npm run test:ddx-embedding-handlers",
+      "exit": 0,
+      "seconds": 1.06,
+      "log_sha256": "107e01cd73bd444ba324f7247ff3f2c001fdb2a2230e47c2f0d3840a13b801bd"
+    },
+    {
+      "command": "npm run test:retrieval-ui",
+      "exit": 0,
+      "seconds": 0.44,
+      "log_sha256": "73ab690ae93a00ab9b37212fbb6fb12d478a1f17a75d46b8792283caa4a46c04"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
+      "exit": 0,
+      "seconds": 0.52,
+      "log_sha256": "de60dc75358a8fa5500208a94b7e9b9f35f49a306072aebe2370de0520246465"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
+      "exit": 0,
+      "seconds": 1.24,
+      "log_sha256": "d783e62f30f770c0d4f8739dbc0f2c6c72422b44cdc0c611a38a4b75cc663c1a"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
+      "exit": 0,
+      "seconds": 0.82,
+      "log_sha256": "e7875721c14975568cea9279b187ffb0ead1b61a38070bdfa731ed4652680997"
+    },
+    {
+      "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
+      "exit": 0,
+      "seconds": 1.48,
+      "log_sha256": "df995c3a0297f0985a788a8998cfacfeb88a4f89ec25b159d0b0a4e00cfa3def"
+    },
+    {
+      "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
+      "exit": 0,
+      "seconds": 1.42,
+      "log_sha256": "f172be9881399a065c1815f325f9efd314c2745c646dd982dc2fd7eb46cf3ed7"
+    },
+    {
+      "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
+      "exit": 0,
+      "seconds": 1.42,
+      "log_sha256": "9eda9c40253e8eb1d0c88cbd255a7ba0022948c4dd9b341751c5c426226a85ca"
+    },
+    {
+      "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
+      "exit": 0,
+      "seconds": 1.37,
+      "log_sha256": "0acda6942a8971c75f04092787ca6b842adc32f9c2c22224caded2a8290ba6f1"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
+      "exit": 0,
+      "seconds": 0.76,
+      "log_sha256": "f7ba6eb12844c483e2ca7ba90cb5216ac5c9abd8a6217f14aaf23690b373d9da"
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-evidence.mjs",
+      "exit": 0,
+      "seconds": 1.14,
+      "log_sha256": "640e9f550ce4f4aa3d0c1fd05fd5834156d05c25b43b868f7feb6eaeb44dc1c1"
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-drafts.mjs",
+      "exit": 0,
+      "seconds": 1.76,
+      "log_sha256": "9e3777289df6a104008dc3db36de66b471191d2e7fe9f2b98e52853b84e4abce"
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-references.mjs",
+      "exit": 0,
+      "seconds": 1.73,
+      "log_sha256": "4903f17beefd9455041af0d98a62ca70a66e65accaa972c665d8a0b8bd81598c"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-manifests.mjs",
+      "exit": 0,
+      "seconds": 1.84,
+      "log_sha256": "27d6cf64df8fc8a33d0e1bc508d662e2e4f1afdc3f37374a977527a12b81031c"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-normalization.mjs",
+      "exit": 0,
+      "seconds": 1.75,
+      "log_sha256": "e997769d595853edbf1bbefa6672ef47f036e4877c83c79df04ca39d30fddb61"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
+      "exit": 0,
+      "seconds": 1.72,
+      "log_sha256": "1c43fb28a740fe8e884266f24484db7db89a868fae67d4cbba1e6298de126a61"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-worker.mjs",
+      "exit": 0,
+      "seconds": 1.96,
+      "log_sha256": "4c1c178065784a5117ef18266c4cc82d0a8ee9ccea7b89fd02d7375591c412ba"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
+      "exit": 0,
+      "seconds": 2.06,
+      "log_sha256": "860d385dae234cd441f77ca021b77fc4966dd386a141f4fdcfdcafa3c2672234"
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-drafts.mjs",
+      "exit": 0,
+      "seconds": 2.09,
+      "log_sha256": "5fc7236ec629bad98399151e495854fc3cfa2a2aadffc44b90f6a6d15d1a2dbf"
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-evidence.mjs",
+      "exit": 0,
+      "seconds": 2.51,
+      "log_sha256": "4afdb1ad472a0136a43cfcb6e37a5d198c3ecbb2e797474b92d2c5af8f6645f7"
+    },
+    {
+      "command": "node --import tsx scripts/verify-region-boundaries.mjs",
+      "exit": 0,
+      "seconds": 1.83,
+      "log_sha256": "77eead0a8fe53d6e22e4b0ce671de8b476d01ab84cf67612068949407cc74697"
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-boundaries.mjs",
+      "exit": 0,
+      "seconds": 2.16,
+      "log_sha256": "6b9d17b5e164c4f0d795d58c3c5ee9960346988d28a58312b3e8479a54992a70"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-import.mjs",
+      "exit": 0,
+      "seconds": 1.39,
+      "log_sha256": "c6efaa4a9c29b19ae70df92f3a45c1204d1c2d0f52653ab0b872f5b4a21f38a0"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-provenance.mjs",
+      "exit": 0,
+      "seconds": 1.28,
+      "log_sha256": "baeec9cd4a1f91e5cea8ef9fade964f7ee4fe63f2cd7e74e8bb6db3e2d929658"
+    },
+    {
+      "command": "node --import tsx scripts/verify-model-policy.mjs",
+      "exit": 0,
+      "seconds": 1.33,
+      "log_sha256": "3e7d130dba6d7477c61b2dae3f89cdf580bbcbb1ec582c500df19612376aea0a"
+    },
+    {
+      "command": "node --import tsx scripts/verify-realtime-policy.mjs",
+      "exit": 0,
+      "seconds": 1.29,
+      "log_sha256": "d8c348b549159bb890a5ac0e8b5b8ff7b3ce7e6976322d3a853a3279485445c5"
+    },
+    {
+      "command": "node --import tsx scripts/verify-realtime-http.mjs",
+      "exit": 0,
+      "seconds": 2.4,
+      "log_sha256": "e8969582936d27bd65a4ec7b6818b6e553eb67293c79a8ee6dbbe74d30091b9f"
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-archive.mjs",
+      "exit": 0,
+      "seconds": 2.35,
+      "log_sha256": "6b4599e979918e0eb9672a611e2d89b8d26d6d0ced59bd4861cc128537272afb"
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-derived.mjs",
+      "exit": 0,
+      "seconds": 2.27,
+      "log_sha256": "5e854fd0da9c85c44478b5fea0318676148734950b10cadd7307b6019cbaa1aa"
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+      "exit": 0,
+      "seconds": 0.51,
+      "log_sha256": "cc710b32a539c2f894b0603be84ce282abc0c17d30dea24100aa89f3e5e61f3b"
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
+      "exit": 0,
+      "seconds": 0.63,
+      "log_sha256": "b904a1fd8dd55171098823b14be2ad892a2257f40c7813cb34f6e72e1d42f1cc"
+    },
+    {
+      "command": "npm run test:command:contracts",
+      "exit": 0,
+      "seconds": 0.32,
+      "log_sha256": "8cb6bdbd47a4f019fe59d8c54c7a63aafb5149eded1c5e6ad1c30a78dbdfd2e6"
+    },
+    {
+      "command": "npm run test:wave2",
+      "exit": 0,
+      "seconds": 0.31,
+      "log_sha256": "bcd2d5da5474b2882b70f3a53ff75cf7db13ab699b5d4b33ee0d32ca789ef478"
+    },
+    {
+      "command": "npm run test:wave3",
+      "exit": 0,
+      "seconds": 0.3,
+      "log_sha256": "86bfda445ba68f0c608afee79c12290b9e69003181801999d7478e853bb8d283"
+    }
+  ]
 }
