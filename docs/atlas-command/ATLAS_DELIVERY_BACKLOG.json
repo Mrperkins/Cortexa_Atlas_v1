@@ -20,7 +20,46 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "atlas-engineering-20261201-evening",
+    "role": "single_application_writer",
+    "started_at": "2026-12-02 02:02:10 UTC",
+    "expires_at": "2026-12-02T03:32:10.000Z",
+    "base_sha": "ea06cc49e5b060f8b8cc2ea7336debf1a5637ddb",
+    "objective": {
+      "ids": [
+        "BASE-01.public_adapter_job_baseline",
+        "INGEST-01",
+        "INGEST-02",
+        "INGEST-03",
+        "INGEST-04",
+        "PLACE-02",
+        "RARE-03"
+      ],
+      "prerequisites": [
+        "Fresh ea06cc49/main9642dbb/sole draftPR7; writer lease null; baselineCI46761960706 all5jobs/every step success.",
+        "Current master/runbook/directive/ontology/implementation/originalgap/capability/fullscope plan, latest Nov30audit and afternoon checkpoint read;466UTF8 remote blob matches;5binary DOCX unavailable/excluded. NoAGENTS in remote tree.",
+        "Existing durable fixture worker explicitly excludes real transports and synthetic command provenance cannot represent real publisher data. Add separate nonclinical public-probe storage; preserve clinical and synthetic paths."
+      ],
+      "behavior": "Versioned fixed NWS Texas alert adapter with bounded conditional transport, schema/temporal/revision metadata normalization and explicit no-clinical admission. Durable per-scope job/lease/fence/retry/dead-letter/checkpoint/immutable receipt store and supported guarded API/UI. Live dispatch default-off, requires independently supplied scoped expiring server admission evidence; no approval created in this run. Recorded synthetic publisher fixtures exercise actual adapter and worker, never labeled live or real imports.",
+      "surfaces": [
+        "shared public adapter contracts and fixed manifest",
+        "server NWS parser/transport and public job workflow",
+        "0010 additive forced-RLS job/receipt migration + checked loader/rollback",
+        "guarded administration API/UI",
+        "behavioral/HTTP/UI/ingestion/PostgreSQL isolation/replay/lease/rollback tests and CI",
+        "capability/ontology/originalgap/backlog/dated run"
+      ],
+      "tests": [
+        "Fixed endpoint/manifest pin, no caller URL/text/admission, default-off/scoped/expiry/permission denial before SQL/network; no clinical/staging/production activation.",
+        "NWS alert/update/cancel/reference metadata, duplicates/conflicts/rejections/schema drift/future/expired/empty-vs-missing; exact raw hash/parser/ETag and304 eligibility; timeout/size/redirect/rate-limit errors with sanitized diagnostics.",
+        "Actual PG row-lock exclusive claim, CAS/replay/restart/expiredlease/fencing, atomic receipt/checkpoint rollback, late credential/admission expiry, non-superuser forced RLS/reused sessions/owner scope; no real publisher SQL.",
+        "Actual registered HTTP roles/purpose/no-store and UI loading/error/missing/deadletter/metadata states; locked Node22/npm10.9.4 typecheck/build/safety/preservation/dependency audit/package and exact-head5jobCI. Browser/live source only if available/authorized."
+      ],
+      "rollback": "Default off. Disable routes/dispatch flag; retain additive jobs, immutable receipts and checksummed migration; no destructive down migration/backfill or reuse as clinical evidence. Do not roll back ws/security patches.",
+      "done": "One coherent supported, durable nonclinical adapter-job capability with available targeted and exact-head checks passed; actual commands/counts/errors and absent live admission recorded. Preserve all86original status/dependency/acceptance tuples and12packages, keep external rights/runtime/review/clinical gates separate; CAS release and handoff."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
