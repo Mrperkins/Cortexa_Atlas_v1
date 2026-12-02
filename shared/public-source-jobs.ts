@@ -21,3 +21,10 @@ export const publicJobOverviewSchema=z.object({adapter:z.literal(PUBLIC_ADAPTER.
 export type PublicCheckpoint=z.infer<typeof publicCheckpointSchema>;
 export type PublicProbeResult=z.infer<typeof publicProbeResultSchema>;
 export type PublicJobOverview=z.infer<typeof publicJobOverviewSchema>;
+// Use the server's evaluated clock; browser clock skew cannot enable dispatch.
+// Reload is required when a deadline passes. The server always rechecks under lock.
+export function publicJobControls(view:PublicJobOverview|undefined){
+ const state=view?.state,now=Date.parse(view?.evaluatedAt??""),due=!!state&&Date.parse(state.nextAttemptAt)<=now;
+ const admitted=!!view?.dispatchAllowed&&Number.isFinite(now);
+ return{enqueue:admitted&&(!state||due&&["completed","dead_letter"].includes(state.status)),run:admitted&&due&&!!state&&(["queued","retry_wait"].includes(state.status)||state.status==="leased"&&!!state.leaseExpiresAt&&Date.parse(state.leaseExpiresAt)<=now)};
+}

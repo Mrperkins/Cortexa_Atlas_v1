@@ -34,3 +34,14 @@ Admission replacement during an active old job fails closed. A guarded operator 
 Checked additive migration0010 creates scoped job/immutable receipt tables and indexes with forced tenant/organization/environment RLS. Jobs permit development/synthetic-validation storage only; actual network admission is development-only. The checked loader fails startup on migration errors. No existing rows/events are backfilled or rewritten. Packaging checks validate relocated CommonJS SQL/checksums/history/rollback.
 
 Rollback disables dispatch/API/UI and retains tables, immutable receipts, version/manifest decoders and checksum history. No destructive down migration or history deletion. Retain all previous security dependency patches. No PHI, paid resource, production write, external message/export or clinical activation is authorized by this document.
+
+
+## Restart cadence repair — December 2
+
+AUDIT-20261201-CADENCE-01 reproduced a lost in-flight result permitting a31second reclaim before the declared300second interval. The claim now commits next_attempt_at before HTTP, reserving300/600/1200second minimum start budgets across attempts. Reclaim requires both an expired30second lease and a due dispatch budget. Finalization takes the maximum of the committed budget, parser/publisher Retry-After and retry backoff; receipt/checkpoint rollback cannot erase the already committed claim budget. Dead-letter/requeue and changed admission cannot shorten a future budget. API early requests return409 before transport.
+
+The panel uses the server evaluated time to disable early queue/reclaim; reload after a deadline. Browser clock changes cannot enable an early request, and the server rechecks under row lock. UI eligibility is a snapshot, not a background dispatcher.
+
+No DDL change is needed: checked0010's existing next_attempt_at column stores the budget. Its checksum and receipt history remain unchanged. Jobs claimed by older code before this fix have no trustworthy start budget; keep dispatch disabled, drain old workers and inspect/retire outstanding jobs through the future guarded recovery protocol before any live activation. Do not repair them by deleting receipts or manually shortening due times.
+
+The controlled-clock regression tests31/299.999second denial,300second reclaim and old-owner fencing. Disposable PostgreSQL/API tests cover persistent budget before a failed receipt commit, expired-lease early denial, retry/deadletter/new-admission denial and2day publisher Retry-After. Synthetic test-only clock/row adjustments do not represent real publisher runs. Live admission, approved runtime/service dispatcher and independent review remain required.

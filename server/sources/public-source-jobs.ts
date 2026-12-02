@@ -56,9 +56,12 @@ export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,c
   const j=await job(tx,c,true),now=await clock(tx),g=admitted(c,now),prior=await receipt(tx,c,sql`request_key=${input.requestKey}`);
   if(prior){if(prior.admissionHash!==g.hash||prior.actorId!==c.principal.actorId||prior.requestVersion!==input.expectedVersion)throw Error("public_probe_admission_conflict");return{replayed:true,receiptId:prior.id};}
   if(!j)throw Error("public_probe_job_not_found");if(j.version!==input.expectedVersion)throw Error("public_probe_sequence_conflict");if(j.admission_hash!==g.hash)throw Error("public_probe_admission_conflict");
-  if(!(["queued","retry_wait"].includes(j.status)&&Date.parse(iso(j.next_attempt_at))<=now||j.status==="leased"&&Date.parse(iso(j.lease_expires_at))<=now))throw Error("public_probe_not_due_conflict");
+  if(Date.parse(iso(j.next_attempt_at))>now||!(["queued","retry_wait"].includes(j.status)||j.status==="leased"&&Date.parse(iso(j.lease_expires_at))<=now))throw Error("public_probe_not_due_conflict");
   if(j.attempt>=3){await tx.execute(sql`UPDATE public_source_probe_jobs SET status='dead_letter',version=version+1,lease_token=NULL,lease_expires_at=NULL WHERE ${scope(c)}`);return{exhausted:true};}
-  const token=randomUUID(),fence=j.fence+1;await tx.execute(sql`UPDATE public_source_probe_jobs SET status='leased',version=version+1,attempt=attempt+1,fence=${fence},lease_token=${token}::uuid,lease_expires_at=${new Date(now+30000).toISOString()}::timestamptz WHERE ${scope(c)}`);
+  // Reserve the next dispatch budget in the committed claim, not only on finish.
+  // A lost HTTP result/rolled-back receipt must not erase cadence or retry backoff.
+  const token=randomUUID(),fence=j.fence+1,next=now+PUBLIC_ADAPTER.minimumIntervalSeconds*1000*Math.pow(2,j.attempt);
+  await tx.execute(sql`UPDATE public_source_probe_jobs SET status='leased',version=version+1,attempt=attempt+1,fence=${fence},lease_token=${token}::uuid,lease_expires_at=${new Date(now+30000).toISOString()}::timestamptz,next_attempt_at=${new Date(next).toISOString()}::timestamptz WHERE ${scope(c)}`);
   const end=await clock(tx);if(admitted(c,end).hash!==g.hash)throw Error("public_probe_admission_conflict");if(end>=now+30000)throw Error("public_probe_lease_conflict");
   return{token,fence,attempt:j.attempt+1,checkpoint:j.checkpoint,grant:g,expires:now+30000};
  });
@@ -68,7 +71,7 @@ export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,c
   const j=await job(tx,c,true),now=await clock(tx),g=admitted(c,now);
   if(!j||j.status!=="leased"||j.lease_token!==claim.token||j.fence!==claim.fence||Date.parse(iso(j.lease_expires_at))<=now)throw Error("public_probe_lease_conflict");
   if(g.hash!==claim.grant.hash||j.admission_hash!==g.hash)throw Error("public_probe_admission_conflict");
-  const success=["data","empty","not_modified"].includes(result.outcome),next=Math.max(Date.parse(result.nextAttemptAt),now+300000*Math.pow(2,claim.attempt-1)),status=success?"completed":claim.attempt>=3?"dead_letter":"retry_wait",id=randomUUID();
+  const success=["data","empty","not_modified"].includes(result.outcome),next=Math.max(Date.parse(iso(j.next_attempt_at)),Date.parse(result.nextAttemptAt),now+PUBLIC_ADAPTER.minimumIntervalSeconds*1000*Math.pow(2,claim.attempt-1)),status=success?"completed":claim.attempt>=3?"dead_letter":"retry_wait",id=randomUUID();
   await tx.execute(sql`INSERT INTO public_source_probe_receipts(id,tenant_id,organization_id,data_environment,adapter_id,actor_id,request_version,fence,request_key,admission_hash,transport,result,result_hash,completed_at) VALUES(${id}::uuid,${c.principal.tenantId},${c.principal.organizationId},${c.dataEnvironment},${PUBLIC_ADAPTER.id},${c.principal.actorId},${input.expectedVersion},${claim.fence},${input.requestKey},${g.hash},${kind},${JSON.stringify(result)}::jsonb,${publicFingerprint(result)},${new Date(now).toISOString()}::timestamptz)`);
   await tx.execute(sql`UPDATE public_source_probe_jobs SET status=${status},version=version+1,lease_token=NULL,lease_expires_at=NULL,next_attempt_at=${new Date(next).toISOString()}::timestamptz,last_receipt_id=${id}::uuid,checkpoint_receipt_id=${success&&result.checkpoint?id:j.checkpoint_receipt_id}::uuid,checkpoint=${success&&result.checkpoint?JSON.stringify(result.checkpoint):j.checkpoint?JSON.stringify(j.checkpoint):null}::jsonb WHERE ${scope(c)}`);
   const end=await clock(tx);if(admitted(c,end).hash!==g.hash)throw Error("public_probe_admission_conflict");if(end>=claim.expires)throw Error("public_probe_lease_conflict");return{replayed:false,receiptId:id,status,publicRecordsImported:0,clinicalUseAllowed:false};
