@@ -16,6 +16,7 @@ const filenames = [
   "0008_legacy_case_id_capacity.sql",
   "0009_manual_source_provenance.sql",
   "0010_public_source_probe_jobs.sql",
+  "0011_public_source_probe_recovery.sql",
 ];
 const require = createRequire(import.meta.url);
 const originalCwd = process.cwd();

@@ -15,6 +15,7 @@ const db={transaction:async fn=>{const before=copy({row,receipts});try{return aw
  const q=new PgDialect().sqlToQuery(statement),p=q.params;statements.push(q.sql);
  if(q.sql.includes('clock_timestamp'))return{rows:[{now:new Date(time)}]};
  assert.ok(p.includes(ctx.principal.tenantId));assert.ok(p.includes(ctx.principal.organizationId));assert.ok(p.includes('development'));
+ if(q.sql.startsWith('SELECT * FROM public_source_probe_controls'))return{rows:[]};
  if(q.sql.startsWith('SELECT * FROM public_source_probe_jobs'))return{rows:[copy(row)]};
  if(q.sql.startsWith('SELECT * FROM public_source_probe_receipts'))return{rows:receipts.filter(r=>p.includes(r.request_key)||p.includes(r.id)).map(copy)};
  if(q.sql.startsWith("UPDATE public_source_probe_jobs SET status='leased'")){row={...row,status:'leased',version:row.version+1,attempt:row.attempt+1,fence:p[0],lease_token:p[1],lease_expires_at:p[2],next_attempt_at:p[3]};return{rows:[]};}

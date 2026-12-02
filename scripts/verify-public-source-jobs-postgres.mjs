@@ -1,3 +1,4 @@
+import {applyPublicSourceRecovery} from "../server/db/public-source-recovery.ts";
 import assert from 'node:assert/strict';
 import express from 'express';
 import {createServer} from 'node:http';
@@ -20,7 +21,7 @@ const restore=publicFixtureEnvironment(),ctx={...context(),dataEnvironment:'deve
 let serial=0,network=0;const key=()=>`public-probe-SYN-${++serial}-${randomUUID()}`;
 try{
  const failedSchema=schema+'_failed';await client.query('CREATE SCHEMA '+failedSchema);await client.query('SET search_path TO '+failedSchema+',public');await client.query('CREATE TABLE public_source_probe_jobs(unsupported integer)');await assert.rejects(applyPublicSourceProbeJobs(client),/public_source_probe_migration_failed/);assert.equal((await client.query("SELECT to_regclass('public_source_probe_receipts') AS t")).rows[0].t,null);assert.equal((await client.query('SELECT count(*)::int AS n FROM atlas_schema_migrations')).rows[0].n,0);await client.query('SET search_path TO public');await client.query('DROP SCHEMA '+failedSchema+' CASCADE');
- await client.query('CREATE SCHEMA '+schema);await client.query('SET search_path TO '+schema+',public');assert.equal(await applyPublicSourceProbeJobs(client),'applied');assert.equal(await applyPublicSourceProbeJobs(client),'already_applied');
+ await client.query('CREATE SCHEMA '+schema);await client.query('SET search_path TO '+schema+',public');assert.equal(await applyPublicSourceProbeJobs(client),'applied');assert.equal(await applyPublicSourceProbeJobs(client),'already_applied');assert.equal(await applyPublicSourceRecovery(client),'applied');assert.equal(await applyPublicSourceRecovery(client),'already_applied');
  const ddl=readFileSync('migrations/0010_public_source_probe_jobs.sql','utf8');assert.match(ddl,/FORCE ROW LEVEL SECURITY/);assert.match(ddl,/organization_id=current_setting/);
  await client.query('CREATE ROLE '+role+' NOSUPERUSER NOBYPASSRLS NOLOGIN');await client.query('GRANT USAGE ON SCHEMA '+schema+' TO '+role);await client.query('GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA '+schema+' TO '+role);
  for(const c of [client,second]){await c.query('SET search_path TO '+schema+',public');await c.query('SET ROLE '+role);await c.query("SELECT set_config('atlas.tenant_id','synthetic-tenant',false),set_config('atlas.organization_id','synthetic-organization',false),set_config('atlas.data_environment','development',false)");}

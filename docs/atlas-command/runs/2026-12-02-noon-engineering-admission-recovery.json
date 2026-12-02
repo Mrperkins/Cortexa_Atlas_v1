@@ -1,0 +1,286 @@
+{
+  "run_id": "atlas-engineering-20261202-noon",
+  "role": "single_application_writer",
+  "starting_head": "64922da3d1e004548e1f8715f58731a1c509b3d5",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "f417ec33d51eab31651edfd709823bfc3f4f66e8",
+  "objective": {
+    "ids": [
+      "BASE-01.public_adapter_admission_recovery",
+      "INGEST-01",
+      "INGEST-02",
+      "INGEST-03",
+      "INGEST-04"
+    ],
+    "prerequisites": [
+      "Current main9642/integration64922da, sole draftPR7, lease null, exactCI46902101928 all5jobs/every step pass; latest independent audit3104245 and morning cadence repair read.",
+      "Current master/runbook/directive/ontology/implementation/gap/contract/full86item12package plan read; no AGENTS in remote tree. Existing0010 immutable probe receipts and scoped job CAS/fencing retained. Recovery remains a technical split under original parent acceptance."
+    ],
+    "behavior": "Guarded externally admitted operator retirement of obsolete-admission or failed jobs through supported API/UI. Immutable scoped control receipt records exact actor/request/version/prior and target admission/fence/checkpoint refs and preserved deadline; no network dispatch. Active leases deny retirement. Expired leases fence old owner and conservatively retain cooldown; requeue under current grant only when due, clears obsolete conditional checkpoint. Default-off and no caller rights grant.",
+    "surfaces": [
+      "0011 additive control-receipt storage/retired job state + checked loader/startup/packaging",
+      "shared control/input/metadata recovery contracts",
+      "server scoped transactional retirement/replay/read and supported API",
+      "administration UI with truthful old-admission metadata and frozen retries",
+      "actual behavioral/API/UI/PostgreSQL RLS/concurrency/rollback/checkpoint/cadence fixtures and CI",
+      "backlog/original gap/dated run"
+    ],
+    "tests": [
+      "Default-off/no-valid-admission/pre-SQL denial; caller URLs/grants/raw text denied; no active lease retirement, stale CAS/actor/key/admission replay conflict, cross-operation key collision.",
+      "Atomic immutable control receipt/job update rollback, expired-owner fencing, cooldown and longRetryAfter survive changed admission/control/requeue; obsolete checkpoint not reused; old receipts remain immutable and hidden under new grant.",
+      "PostgreSQL checked apply/repeat/failure rollback/fatal startup and relocated package; tenant/org/env forced RLS/reused sessions/owner WHERE; real registered API202/409/400/no-store, UI metadata/error/loading/identical retry.",
+      "Node22/npm10.9.4 targeted tests/typecheck/build/safety/security audits and all5exact-head CI/every step. Browser/live only if runtime/admission available; no real grant generated."
+    ],
+    "rollback": "Disable dispatch/recovery routes/UI, retain new checked0011/control receipts/retired decoder and all immutable probe history/budgets; no destructive down migration or0010 checksum rewrite. Old code without retired-state decoder is not a safe rollback after retirement.",
+    "done": "Coherent supported retirement/current-admission requeue capability with exact-head behavioral and SQL/API tests passed, original86tuples/12packages preserved, real live access/counts explicitly recorded, review/activation separate, CAS lease release and handoff. Parser upgrades beyond fixed current manifest and source-world/Place/case publication remain separate gates."
+  },
+  "paths": [
+    ".github/workflows/ci.yml",
+    "client/src/components/command/public-source-jobs.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md",
+    "docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+    "scripts/verify-packaged-migrations.mjs",
+    "scripts/verify-public-source-cadence.mjs",
+    "scripts/verify-public-source-jobs-postgres.mjs",
+    "scripts/verify-public-source-jobs.mjs",
+    "server/db.ts",
+    "server/sources/public-source-jobs.ts",
+    "shared/public-source-jobs.ts",
+    "migrations/0011_public_source_probe_recovery.sql",
+    "server/db/public-source-recovery.ts",
+    "scripts/verify-public-source-recovery-postgres.mjs"
+  ],
+  "status": "implemented_local_verified_exact_head_ci_pending",
+  "functional_delta": "Supported externally admitted operator retirement of obsolete-admission/dead-letter/expired jobs, immutable scoped control receipt and fence, conservative cadence-preserving current-admission requeue with checkpoint clear. Metadata-only old-admission recovery UI; frozen retries. No network dispatch by controls.",
+  "tests": {
+    "initial": [
+      {
+        "command": "npm run test:public-source-jobs",
+        "exit": 0,
+        "seconds": 13.4,
+        "log_sha256": "968cf2ee3d345c45266bcb3277ca303e4b14658a5772c7a6f6a07299eaf77989"
+      },
+      {
+        "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
+        "exit": 0,
+        "seconds": 2.09,
+        "log_sha256": "e6b75a70e22cffbeb13a48393c4f762bb6ac3be810a694b7262ac5739aef78dc"
+      },
+      {
+        "command": "node --check scripts/verify-public-source-recovery-postgres.mjs",
+        "exit": 0,
+        "seconds": 0.08,
+        "log_sha256": "f0487a8c999af79a91710ed59773addfb07ce49d3c48dec5f5e4b15702a35953"
+      },
+      {
+        "command": "node --check scripts/verify-public-source-jobs-postgres.mjs",
+        "exit": 0,
+        "seconds": 0.06,
+        "log_sha256": "d5fe1f1b11a4b068bc0f180e0427371a2886b68cebed09508251445012a62c76"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 18.87,
+        "log_sha256": "52a6c93227b2e335424696ae45713d7ea267296f35c8fee179f13fda4f725223"
+      },
+      {
+        "command": "npm run test:safety",
+        "exit": 0,
+        "seconds": 4.44,
+        "log_sha256": "fbff0b3a07c8843dab1d32fb12078fe99404ce9657b308e88099c47943e954d3"
+      },
+      {
+        "command": "npm run build",
+        "exit": 0,
+        "seconds": 10.35,
+        "log_sha256": "ed3c4a1f1786741cddcb6c4ba65985473fc95442406fc8b80692de48540efe0b"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+        "exit": 0,
+        "seconds": 0.24,
+        "log_sha256": "39b024f98d81e2edd71d86fd56d2b743ab01547e1e286ddd3346401fd2d80a12"
+      },
+      {
+        "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+        "exit": 0,
+        "seconds": 0.6,
+        "log_sha256": "07e526653c2f38697e9b26ddf9d498bc14dbb685c701a99cb90b94a59e1a4e2a"
+      },
+      {
+        "command": "npm run test:dependency-security",
+        "exit": 0,
+        "seconds": 1.7,
+        "log_sha256": "24334ed7e9f1350b9ccd8486c28fd479e8215d9e7de43e44c312c62afe80dfb4"
+      },
+      {
+        "command": "npm run test:dependency-compatibility",
+        "exit": 0,
+        "seconds": 1.12,
+        "log_sha256": "50af1b93302f60e8bdff357409d5beb6fe600d38d30f6999455023c83bd26bbc"
+      },
+      {
+        "command": "npm audit --json --audit-level=moderate",
+        "exit": 0,
+        "seconds": 7.72,
+        "log_sha256": "bd099555440bca8eb77751114f586e8639f8ddcb2fce67ff217501fe3e1c8773"
+      },
+      {
+        "command": "npm audit --omit=dev --json --audit-level=moderate",
+        "exit": 0,
+        "seconds": 6.32,
+        "log_sha256": "5dc5ec7865ed4a762ca3cc5b9d6b96296416ee27f4a8a35b1aedbedf6dd7b493"
+      }
+    ],
+    "final": [
+      {
+        "command": "npm run test:public-source-jobs",
+        "exit": 0,
+        "seconds": 13.02,
+        "log_sha256": "7bf17b59c7fed131de188e6656bfd6edb7bec24e868d8d8628f72b021cc388aa"
+      },
+      {
+        "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
+        "exit": 0,
+        "seconds": 2,
+        "log_sha256": "1d146b28ecd1028449f66abc726bf6fbf38a246c4f93a6b5b0c533e365acb5f7"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 4.24,
+        "log_sha256": "0cf07a6c4b71406315a19325c4ae7efe267e22d76dbdc49af0d359da30df0f3f"
+      },
+      {
+        "command": "npm run test:safety",
+        "exit": 0,
+        "seconds": 3.99,
+        "log_sha256": "12ed4364bbe0b8bb59d97e9795b1f630d1e37a1777052dd7106617a4ace9b4ce"
+      },
+      {
+        "command": "npm run build",
+        "exit": 0,
+        "seconds": 7.69,
+        "log_sha256": "fc0c8aae2700619aee636b7e492890b6cf771406096358043c33e9bc3fe8bed6"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+        "exit": 0,
+        "seconds": 0.19,
+        "log_sha256": "3ae84b2bd8bfa56d0d54b995309515689f87d5bb9b74efe7f9cc413042a41385"
+      },
+      {
+        "command": "node --check scripts/verify-public-source-recovery-postgres.mjs",
+        "exit": 0,
+        "seconds": 0.06,
+        "log_sha256": "d206fd7ff05dbcd224f9eeed62eb662e6e606d047add857f7d7b4c6660f75a21"
+      }
+    ],
+    "prepush": [
+      {
+        "command": "npm run test:public-source-jobs",
+        "exit": 0,
+        "seconds": 13.18,
+        "log_sha256": "51f78bd1fe1cd2915ce312558e68a64dc5a5300cf25ae12cd0f060e3491486e3"
+      },
+      {
+        "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
+        "exit": 0,
+        "seconds": 1.84,
+        "log_sha256": "c781a8faf4a67490d23c8a966f0bc8ac814af8553c2f390b462bf1b2a2fb622c"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 4.62,
+        "log_sha256": "f4102737a47df9747122f793b8bf0ec53b28093e8c119768a9f27512aa136805"
+      },
+      {
+        "command": "node --check scripts/verify-public-source-recovery-postgres.mjs",
+        "exit": 0,
+        "seconds": 0.1,
+        "log_sha256": "79ee257f5c1ed0dcfcb179c7ac93292d60e691beace7844eeac4079f05f0de9f"
+      }
+    ],
+    "new_sql": "New0011 migration upgrade/repeat/failure rollback, retirement concurrency/replay/CAS/rollback/activelease/fencing/cooldown/new-admission/checkpoint clear, late revocation, real registered API and forced RLS/immutability/poison cases await exact-headCI. Syntax is not SQL execution.",
+    "local_SQL": "psql/docker/PostgreSQL unavailable",
+    "browser": "Node22 Playwright import/launch exit1 ERR_MODULE_NOT_FOUND; no browser/staging acceptance",
+    "shell_auth": "git ls-remote exit128 username unavailable; authenticated connector CAS used",
+    "install": "Node22.23.5/npm10.9.4 npm ci --ignore-scripts --no-audit --no-fund exit0/470packages"
+  },
+  "ingestion": {
+    "publisher_network_calls": 0,
+    "public_records_imported": 0,
+    "live_model_calls": 0,
+    "operational_checkpoint": null,
+    "source_health": "unknown_live",
+    "source_independence": "unassessed",
+    "actual_source_access": "No external admission/terms snapshot or approved running development/staging/service dispatcher supplied. Ambient flag/grant/DB/staging/browser target unset. Fixtures only; no real grant created.",
+    "new_recovery_SQL_counts": null,
+    "existing_public_SQL_counts": null,
+    "fixture_cadence": "controlled SQL-reader regression preserves300second budget,31/299.999deny/300reclaim; not wall-clock DB wait"
+  },
+  "migration": {
+    "id": "0011_public_source_probe_recovery",
+    "existing0010_checksum_unchanged": true,
+    "kind": "Additive control journal and scoped retired-state reference; existing jobs/probe receipts retained, no backfill/clinical event rewrite.",
+    "rollback": "Disable dispatch/recovery routes/UI, retain new checked0011/control receipts/retired decoder and all immutable probe history/budgets; no destructive down migration or0010 checksum rewrite. Old code without retired-state decoder is not a safe rollback after retirement."
+  },
+  "capacity": {
+    "verified_before": 27,
+    "verified_after": 27,
+    "new_credit": 0,
+    "note": "One prospective admission recovery capability; credit only after exact-headCI. Morning cadence repair/repeated tests/docs/migration/API/UI receive no separate credit.",
+    "latest_required_reassessment": 25,
+    "next_required_reassessment": 30,
+    "planning": "No accepted-package/live-source/clinical/pilot throughput supports November2027 or automation-only promise.47–85engineer-weeks remains subjective conditional. December3fullscope infeasible; preserve scope/validation/pilot."
+  },
+  "scope": {
+    "items": 86,
+    "packages": 12,
+    "states": {
+      "verified": 13,
+      "in_progress": 7,
+      "not_started": 66,
+      "accepted": 0
+    },
+    "completed_packages": 0,
+    "original_acceptance_rewritten": false
+  },
+  "review": {
+    "draft": true,
+    "independent_reviews": [],
+    "rulesets": [],
+    "branch_protection": "403 inaccessible, not waiver",
+    "production_authorization": "not_recorded",
+    "clinical_activation": false
+  },
+  "blockers": [
+    {
+      "owner": "source/legal stewards",
+      "gate": "Actual independent admission/terms/retention/coverage evidence and real synchronization",
+      "state": "not_supplied"
+    },
+    {
+      "owner": "runtime/security/identity",
+      "gate": "Approved development runtime/service identity/dispatcher; staging/realIdP/browser/accessibility/load/restore",
+      "state": "unavailable"
+    },
+    {
+      "owner": "engineering",
+      "gate": "Versioned manifest/parser transition/decoder compatibility and admitted source-world/Place/case corrections",
+      "state": "next_ready_technical_work"
+    },
+    {
+      "owner": "independent/clinical/partner reviewers and owner",
+      "gate": "Independent code/security/source/rare/patient intended-use validation; pilot and explicit production authorization",
+      "state": "open"
+    }
+  ],
+  "next_action": "BASE-01/INGEST-01/03: reviewed versioned manifest/parser/checkpoint transitions and admitted correction publication into source-world/Place/case; preserve original dependencies. Actual source/legal admission and approved development service runtime/dispatcher remain owner gates. No live feed activation or unimplemented source call.",
+  "lease_released": false
+}

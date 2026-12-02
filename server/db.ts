@@ -1,3 +1,4 @@
+import {applyPublicSourceRecovery,PublicSourceRecoveryMigrationError} from "./db/public-source-recovery.ts";
 import {applyPublicSourceProbeJobs,PublicSourceProbeMigrationError} from "./db/public-source-jobs.ts";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
@@ -39,6 +40,7 @@ export async function runStartupMigrations() {
     await applyLegacyCaseIdCapacity(client);
     await applyManualSourceProvenance(client);
     await applyPublicSourceProbeJobs(client);
+    await applyPublicSourceRecovery(client);
 
     const cols = await client.query(
       `SELECT column_name FROM information_schema.columns WHERE table_name = 'cases' AND column_name = 'ontology'`
@@ -151,7 +153,7 @@ export async function runStartupMigrations() {
   } catch (err: any) {
     console.error("[db] Startup migration error:", err.message);
     const environment = getRuntimeInfo().dataEnvironment;
-    if (err instanceof EmbeddingSchemaMismatchError || err instanceof LegacyCaseIdCapacityError || err instanceof ManualSourceProvenanceMigrationError || err instanceof PublicSourceProbeMigrationError || environment === "production" || environment === "staging") throw err;
+    if (err instanceof EmbeddingSchemaMismatchError || err instanceof LegacyCaseIdCapacityError || err instanceof ManualSourceProvenanceMigrationError || err instanceof PublicSourceProbeMigrationError || err instanceof PublicSourceRecoveryMigrationError || environment === "production" || environment === "staging") throw err;
   } finally {
     client.release();
   }

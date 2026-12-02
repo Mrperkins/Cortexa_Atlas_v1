@@ -113,7 +113,9 @@
     "server/sources/public-source-jobs.ts",
     "server/db/public-source-jobs.ts",
     "migrations/0010_public_source_probe_jobs.sql",
-    "client/src/components/command/public-source-jobs.tsx"
+    "client/src/components/command/public-source-jobs.tsx",
+    "server/db/public-source-recovery.ts",
+    "migrations/0011_public_source_probe_recovery.sql"
   ],
   "capabilities": [
     {
@@ -827,6 +829,16 @@
         "publicAdmissionSchema",
         "/api/v1/command/public-source-jobs",
         "PublicSourceJobsPanel"
+      ]
+    },
+    {
+      "id": "public-source-admission-recovery",
+      "description": "Default-off externally admitted nonclinical operator retirement, immutable control receipt and cadence-preserving due requeue; no live/clinical admission",
+      "requiredSourceTokens": [
+        "publicControlResultSchema",
+        "public_source_probe_controls",
+        "applyPublicSourceRecovery",
+        "Retire obsolete or failed job"
       ]
     }
   ]
