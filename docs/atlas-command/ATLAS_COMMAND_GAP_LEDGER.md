@@ -1,7 +1,7 @@
 # Atlas Command Gap Ledger
 
 **Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
-**Current source rebaseline (2026-11-24):** `main@9642dbbeb7831a04f685e253a9df99e001485f42`; PR #7 resumes at `51110d2044efb97a243d90a281b57439fcfe1acb`  
+**Current source rebaseline (2026-12-01 evening):** main@9642dbbeb7831a04f685e253a9df99e001485f42; PR7 repaired code@38bea4cf58534130da6187418ad9a74a93ee5848, exact CI46794800620 all5jobs/every step success. Historical roadmap rows below retain original acceptance; full platform/source/clinical/production gates remain unaccepted.
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
@@ -654,3 +654,8 @@ Exact-head follow-up: repaired `c12fa992271be7f22c1fd68a605dd71f03cc866d`, [CI46
 **BASE-01 / INGEST-01/02/03/04 / WORLD-04 / PLACE-02 / RARE-03.** Default-off fixed NWS Texas reported-alert metadata adapter and separate durable public-probe job/immutable receipt store implemented: external admission/manifest/parser pins, bounded conditional transport, DB-clock lease/fence/retry/deadletter, atomic receipt/checkpoint and guarded API/UI. No synthetic/clinical writer replaced.17local checks passed before and after integrity refinements; actualSQL/required exact-headCI pending. Public call/import/narrative/clinical admission0. Full original dependencies/acceptance retained. Known next technical gates: guarded admission-renewal/old-job retirement, parser/checkpoint transitions and downstream source-world/Place/case corrections. Source/legal/runtime/reviewer/clinical gates separate. [Dated evidence](runs/2026-12-01-evening-engineering-public-source-jobs.md). No original roadmap row promoted and no production-ready claim.
 
 Initial public-job CI passed new SQL/8fixture receipts but failed existing startup AST fixture binding; corrected loader/error binding and fatal-migration regression plus8targeted checks passed. Replacement exact-head CI pending; no verified capability credit yet.
+
+
+### December 1 evening verified code handoff
+
+Repaired 38bea4cf58534130da6187418ad9a74a93ee5848 / [CI46794800620](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46794800620) passes all5jobs/every step. Initialdc81a4a/CI46794203487 typed startup AST binding failure retained as failed evidence, fixed without waiving fatal migration behavior. Actual new SQL suite8immutable recorded-fixture receipts/API/leases/fencing/rollback/RLS/late expiry/revocation; public calls/imports0.19changed source hashes match;17local matrix plus8repair checks pass, browser/localDB/staging unavailable. One bounded capability27pending review, last throughputreview25,next30; all86original tuples/12packages unchanged. Source/legal/runtime/independent/clinical/pilot/production gates separate. Next guarded admission retirement/renewal and parser/checkpoint transitions, then source-world/Place/case correction publication. Dated report/JSON record exact evidence and rollback; docs-only handoff releases writer lease. No production-ready claim.

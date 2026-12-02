@@ -20,46 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "atlas-engineering-20261201-evening",
-    "role": "single_application_writer",
-    "started_at": "2026-12-02 02:02:10 UTC",
-    "expires_at": "2026-12-02T03:32:10.000Z",
-    "base_sha": "ea06cc49e5b060f8b8cc2ea7336debf1a5637ddb",
-    "objective": {
-      "ids": [
-        "BASE-01.public_adapter_job_baseline",
-        "INGEST-01",
-        "INGEST-02",
-        "INGEST-03",
-        "INGEST-04",
-        "PLACE-02",
-        "RARE-03"
-      ],
-      "prerequisites": [
-        "Fresh ea06cc49/main9642dbb/sole draftPR7; writer lease null; baselineCI46761960706 all5jobs/every step success.",
-        "Current master/runbook/directive/ontology/implementation/originalgap/capability/fullscope plan, latest Nov30audit and afternoon checkpoint read;466UTF8 remote blob matches;5binary DOCX unavailable/excluded. NoAGENTS in remote tree.",
-        "Existing durable fixture worker explicitly excludes real transports and synthetic command provenance cannot represent real publisher data. Add separate nonclinical public-probe storage; preserve clinical and synthetic paths."
-      ],
-      "behavior": "Versioned fixed NWS Texas alert adapter with bounded conditional transport, schema/temporal/revision metadata normalization and explicit no-clinical admission. Durable per-scope job/lease/fence/retry/dead-letter/checkpoint/immutable receipt store and supported guarded API/UI. Live dispatch default-off, requires independently supplied scoped expiring server admission evidence; no approval created in this run. Recorded synthetic publisher fixtures exercise actual adapter and worker, never labeled live or real imports.",
-      "surfaces": [
-        "shared public adapter contracts and fixed manifest",
-        "server NWS parser/transport and public job workflow",
-        "0010 additive forced-RLS job/receipt migration + checked loader/rollback",
-        "guarded administration API/UI",
-        "behavioral/HTTP/UI/ingestion/PostgreSQL isolation/replay/lease/rollback tests and CI",
-        "capability/ontology/originalgap/backlog/dated run"
-      ],
-      "tests": [
-        "Fixed endpoint/manifest pin, no caller URL/text/admission, default-off/scoped/expiry/permission denial before SQL/network; no clinical/staging/production activation.",
-        "NWS alert/update/cancel/reference metadata, duplicates/conflicts/rejections/schema drift/future/expired/empty-vs-missing; exact raw hash/parser/ETag and304 eligibility; timeout/size/redirect/rate-limit errors with sanitized diagnostics.",
-        "Actual PG row-lock exclusive claim, CAS/replay/restart/expiredlease/fencing, atomic receipt/checkpoint rollback, late credential/admission expiry, non-superuser forced RLS/reused sessions/owner scope; no real publisher SQL.",
-        "Actual registered HTTP roles/purpose/no-store and UI loading/error/missing/deadletter/metadata states; locked Node22/npm10.9.4 typecheck/build/safety/preservation/dependency audit/package and exact-head5jobCI. Browser/live source only if available/authorized."
-      ],
-      "rollback": "Default off. Disable routes/dispatch flag; retain additive jobs, immutable receipts and checksummed migration; no destructive down migration/backfill or reuse as clinical evidence. Do not roll back ws/security patches.",
-      "done": "One coherent supported, durable nonclinical adapter-job capability with available targeted and exact-head checks passed; actual commands/counts/errors and absent live admission recorded. Preserve all86original status/dependency/acceptance tuples and12packages, keep external rights/runtime/review/clinical gates separate; CAS release and handoff."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -68,8 +29,9 @@
   "last_completed_run": {
     "run_id": "atlas-engineering-20261201-evening",
     "report": "docs/atlas-command/runs/2026-12-01-evening-engineering-public-source-jobs.md",
-    "status": "repair_pending_exact_head_CI",
+    "status": "exact_head_verified_pending_independent_review",
     "starting_head": "ea06cc49e5b060f8b8cc2ea7336debf1a5637ddb",
+    "lease_commit": "4826e98fe5257bba11fc6fe2c3061813d1c86096",
     "objective": {
       "ids": [
         "BASE-01.public_adapter_job_baseline",
@@ -124,6 +86,12 @@
       "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md",
       "docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs"
     ],
+    "functional_delta": "Separate nonclinical fixed NWS Texas metadata adapter, bounded conditional transport/parser and durable per-scope SQL job/lease/fence/retry/dead-letter/immutable receipt/checkpoint protocol with guarded API/UI, external admission default-off. Existing synthetic/clinical pipelines preserved.",
+    "code_commit": "38bea4cf58534130da6187418ad9a74a93ee5848",
+    "initial_code_commit": "dc81a4a6b96d7abf5b68eb29fff269346088277d",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46794800620",
+    "ci_result": "all5jobs/every returned step success; no pending/skipped",
+    "verified_at": "2026-12-02 02:28:43 UTC",
     "tests": {
       "initial_matrix": [
         {
@@ -367,7 +335,7 @@
           "log_sha256": "a658387ce88186b42893fa16a2d2122c2af5e9ed409467c71eb864baf4078d89"
         }
       ],
-      "note": "17-command matrix passed twice around source integrity refinements; no extra capability credit. SQL test received additional migration-failure/API/checkpoint-poison assertions after matrix; syntax passed, actualSQL pending exactCI.",
+      "note": "17/17matrix passed after content/checkpoint integrity refinements, then8/8targeted repair checks passed. All five repaired-head CI jobs/every step passed including actual SQL and newly added late credential-expiry assertion. Local SQL/browser remain unavailable, never counted passed.",
       "fixture_repairs": [
         "Corrected actual registered route AST name to registerWave2CommandRoutes.",
         "JWT cannot declare synthetic actor_type; success fixture now uses actual synthetic administration middleware, JWT denial retained."
@@ -432,8 +400,18 @@
           "log_sha256": "1d6120d65725d7ed12a92d47dddbd6ef3bcaa65024bacc3a8304e3e2fa7853b8"
         }
       ],
-      "repair_note": "Stored schema corruption now maps to history_not_ready rather than invalid caller input; admission hash/credential time rechecked after reads/claims/finalization; SQL adds actual late credential expiry denial before receipt commit."
+      "repair_note": "Stored schema corruption now maps to history_not_ready rather than invalid caller input; admission hash/credential time rechecked after reads/claims/finalization; SQL adds actual late credential expiry denial before receipt commit.",
+      "pre_verification_note": "17-command matrix passed twice around source integrity refinements; no extra capability credit. SQL test received additional migration-failure/API/checkpoint-poison assertions after matrix; syntax passed, actualSQL pending exactCI."
     },
+    "failed_CI": [
+      {
+        "sha": "dc81a4a6b96d7abf5b68eb29fff269346088277d",
+        "run_id": 46794203487,
+        "result": "four jobs success/typed-contracts failure; later typed steps skipped, not passed",
+        "cause": "ENG-20261201-PUBLIC-STARTUP-01: existing startup AST harness omitted new migration loader/error class bindings; startup function reported ReferenceError PublicSourceProbeMigrationError.",
+        "repair": "Bind and assert new checked loader execution; add fatal migration failure/connection release regression without weakening startup."
+      }
+    ],
     "ingestion": {
       "publisher_network_calls": 0,
       "public_records_imported": 0,
@@ -441,10 +419,11 @@
       "live_model_calls": 0,
       "SQL_receipt_count": 8,
       "SQL_evidence": {
-        "sha": "dc81a4a6b96d7abf5b68eb29fff269346088277d",
-        "run_id": 46794203487,
-        "job": 143164194550,
-        "result": "New SQL suite/every step passed, eight immutable recorded-fixture receipts; whole head failed typed startup harness, not accepted."
+        "sha": "38bea4cf58534130da6187418ad9a74a93ee5848",
+        "run_id": 46794800620,
+        "job": 143166215415,
+        "result": "Eight immutable recorded-fixture receipts; actual SQL migration/repeat/failed-migration rollback, concurrent enqueue/exclusive claim, exact replay, conditional304, receipt/checkpoint rollback, lease restart/reclaim/fencing, rejection retry/dead-letter, late credential expiry and admission revocation, forced tenant/org/env RLS/session/owner exclusion, immutable/malformed checkpoint denial and actual registeredAPI202/200/400/409/no-store.",
+        "not_additive_with_existing_fixture_worker": true
       },
       "fixture_behavior": "Actual parser Alert/Update/Cancel/reference metadata, duplicate/conflict/partial rejection/schema drift/empty/expiry; conditional304/rate-limit/size/real loopback10second timeout. Rejected body hash retained, checkpoint does not advance.",
       "live_access": "No externally supplied scoped admission/approved development runtime. No live source called or granted; existing fixture worker unchanged.",
@@ -456,7 +435,28 @@
         "https://www.weather.gov/documentation/services-web-alerts",
         "https://www.weather.gov/disclaimer"
       ],
-      "downstream": "No world/Place/case/patient publication; Update/Cancel references preserved only"
+      "downstream": "No world/Place/case/patient publication; Update/Cancel references preserved only",
+      "adapter_version": "nws-alerts-tx-v1",
+      "parser_version": "nws-cap-metadata-v1",
+      "manifest_hash": "1e66320af9f04dd3d7310dca9090efe88b77d8dd101d75190523106605865df5",
+      "operational_publisher_checkpoint": null,
+      "fixture_checkpoint_note": "DB checkpoint/ETag/raw-hash-to-immutable-receipt bindings asserted in exact-head SQL; dynamic fixture raw hashes are not exported as real source versions. No operational publisher checkpoint exists."
+    },
+    "capacity": {
+      "verified_count_before": 26,
+      "verified_count_after": 27,
+      "credit": "One bounded public-adapter job capability, pending independent review. Startup/integrity repair, migration/API/UI/tests and repeated proofs receive no additional credits.",
+      "latest_required_review": 25,
+      "next_review": 30,
+      "planning": "No accepted-package/source/clinical/pilot throughput supports an automation-only date or November2027 promise.47–85engineer-weeks remains subjective conditional; December3fullscope infeasible.",
+      "recorded_lease_to_verified_seconds": 1593,
+      "active_full_time_capacity_claimed": false
+    },
+    "daily_objective_result": {
+      "assessment": "qualified_bounded_technical_capability_delivered",
+      "confirmed": "New fixed public-adapter code and separate durable job/receipt API/UI work against recorded synthetic responses; behavioral/SQL/authority/isolation/rollback checks passed on exact code SHA.",
+      "not_delivered": "No live source sync/operational health, real service identity/staging/browser, real rights admission, downstream Place/case publication or full original item acceptance.",
+      "original_acceptance_rewritten": false
     },
     "review": {
       "independent_reviews": [],
@@ -487,17 +487,8 @@
         "state": "open"
       }
     ],
-    "next_action": "Complete exact-head SQL/CI and checkpoint; next guarded admission-renewal/old-job retirement and parser/checkpoint transitions, then admitted source-world/Place/case correction integration. Do not bypass external gates or call an unimplemented source.",
-    "lease_released": false,
-    "failed_CI": [
-      {
-        "sha": "dc81a4a6b96d7abf5b68eb29fff269346088277d",
-        "run_id": 46794203487,
-        "result": "four jobs success/typed-contracts failure; later typed steps skipped, not passed",
-        "cause": "ENG-20261201-PUBLIC-STARTUP-01: existing startup AST harness omitted new migration loader/error class bindings; startup function reported ReferenceError PublicSourceProbeMigrationError.",
-        "repair": "Bind and assert new checked loader execution; add fatal migration failure/connection release regression without weakening startup."
-      }
-    ]
+    "next_action": "BASE-01/INGEST-01/02 technical follow-up: guarded old-admission job retirement/renewal and reviewed parser/checkpoint transitions; then admitted source-world/Place/case correction publication. Source/legal owner supplies independently reviewed decision/terms evidence; runtime owner supplies authorized development deployment/service identity/dispatcher. No live probe before those gates.",
+    "lease_released": true
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -545,7 +536,7 @@
         "docs/atlas-command/runs/2026-12-01-evening-engineering-public-source-jobs.md"
       ],
       "blockers": [],
-      "next_action": "Complete exact-head SQL/CI and checkpoint; next guarded admission-renewal/old-job retirement and parser/checkpoint transitions, then admitted source-world/Place/case correction integration. Do not bypass external gates or call an unimplemented source.",
+      "next_action": "BASE-01/INGEST-01/02 technical follow-up: guarded old-admission job retirement/renewal and reviewed parser/checkpoint transitions; then admitted source-world/Place/case correction publication. Source/legal owner supplies independently reviewed decision/terms evidence; runtime owner supplies authorized development deployment/service identity/dispatcher. No live probe before those gates.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -1197,7 +1188,7 @@
           "verified_at": "2026-12-01 22:34:40 UTC"
         },
         "public_adapter_job_baseline": {
-          "status": "repair_pending_exact_head_CI",
+          "status": "verified_pending_independent_review",
           "report": "docs/atlas-command/runs/2026-12-01-evening-engineering-public-source-jobs.md",
           "scope": "Separate nonclinical fixed NWS Texas metadata adapter, bounded conditional transport/parser and durable per-scope SQL job/lease/fence/retry/dead-letter/immutable receipt/checkpoint protocol with guarded API/UI, external admission default-off. Existing synthetic/clinical pipelines preserved.",
           "paths": [
@@ -1221,7 +1212,45 @@
             "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md"
           ],
           "rollback": "Default off. Disable routes/dispatch flag; retain additive jobs, immutable receipts and checksummed migration; no destructive down migration/backfill or reuse as clinical evidence. Do not roll back ws/security patches.",
-          "next_action": "Complete exact-head SQL/CI and checkpoint; next guarded admission-renewal/old-job retirement and parser/checkpoint transitions, then admitted source-world/Place/case correction integration. Do not bypass external gates or call an unimplemented source."
+          "next_action": "BASE-01/INGEST-01/02 technical follow-up: guarded old-admission job retirement/renewal and reviewed parser/checkpoint transitions; then admitted source-world/Place/case correction publication. Source/legal owner supplies independently reviewed decision/terms evidence; runtime owner supplies authorized development deployment/service identity/dispatcher. No live probe before those gates.",
+          "code_commit": "38bea4cf58534130da6187418ad9a74a93ee5848",
+          "initial_code_commit": "dc81a4a6b96d7abf5b68eb29fff269346088277d",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46794800620",
+          "verified_at": "2026-12-02 02:28:43 UTC",
+          "source_evidence": {
+            "publisher_network_calls": 0,
+            "public_records_imported": 0,
+            "publisher_narratives_retained": 0,
+            "live_model_calls": 0,
+            "SQL_receipt_count": 8,
+            "SQL_evidence": {
+              "sha": "38bea4cf58534130da6187418ad9a74a93ee5848",
+              "run_id": 46794800620,
+              "job": 143166215415,
+              "result": "Eight immutable recorded-fixture receipts; actual SQL migration/repeat/failed-migration rollback, concurrent enqueue/exclusive claim, exact replay, conditional304, receipt/checkpoint rollback, lease restart/reclaim/fencing, rejection retry/dead-letter, late credential expiry and admission revocation, forced tenant/org/env RLS/session/owner exclusion, immutable/malformed checkpoint denial and actual registeredAPI202/200/400/409/no-store.",
+              "not_additive_with_existing_fixture_worker": true
+            },
+            "fixture_behavior": "Actual parser Alert/Update/Cancel/reference metadata, duplicate/conflict/partial rejection/schema drift/empty/expiry; conditional304/rate-limit/size/real loopback10second timeout. Rejected body hash retained, checkpoint does not advance.",
+            "live_access": "No externally supplied scoped admission/approved development runtime. No live source called or granted; existing fixture worker unchanged.",
+            "source_health": "unknown_live; last-attempt metadata only, no continuous freshness/lag/coverage certification",
+            "source_independence": "unassessed",
+            "source_rights": "NWS primary docs rechecked; Atlas independent terms snapshot/decision not supplied",
+            "upstream_links": [
+              "https://www.weather.gov/documentation/services-web-api",
+              "https://www.weather.gov/documentation/services-web-alerts",
+              "https://www.weather.gov/disclaimer"
+            ],
+            "downstream": "No world/Place/case/patient publication; Update/Cancel references preserved only",
+            "adapter_version": "nws-alerts-tx-v1",
+            "parser_version": "nws-cap-metadata-v1",
+            "manifest_hash": "1e66320af9f04dd3d7310dca9090efe88b77d8dd101d75190523106605865df5",
+            "operational_publisher_checkpoint": null,
+            "fixture_checkpoint_note": "DB checkpoint/ETag/raw-hash-to-immutable-receipt bindings asserted in exact-head SQL; dynamic fixture raw hashes are not exported as real source versions. No operational publisher checkpoint exists."
+          },
+          "remaining_technical_gates": [
+            "Guarded old-admission retirement/renewal and parser/checkpoint transition",
+            "Source-to-world/Place/case correction publication"
+          ]
         }
       }
     },
@@ -3873,6 +3902,15 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46760792967",
         "recorded_lease_to_verified_seconds": 2072,
         "note": "Twenty-sixth bounded capability: immutable exact synthetic claim-document capture/withdrawal, metadata-only history and independent source/Place/use/case/boundary/expiry-gated body; source-derived deadline/UI hiding/frozen retry/readback and actual event/outbox/RLS/concurrency/rollback/source propagation tests. Initial realCAS clock failure repaired using trusted DBtime after locks/read snapshot. Four capture versions/two fixture documents/one withdrawal plusdeliberate poison, public imports0. No publisher rights/content/clinical/full-parent acceptance. Count once; ws repair and clock repair no extra credits. Latest required review25,next30."
+      },
+      {
+        "id": "BASE-01.public_adapter_job_baseline",
+        "verified_at": "2026-12-02 02:28:43 UTC",
+        "code_commit": "38bea4cf58534130da6187418ad9a74a93ee5848",
+        "initial_code_commit": "dc81a4a6b96d7abf5b68eb29fff269346088277d",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46794800620",
+        "recorded_lease_to_verified_seconds": 1593,
+        "note": "Twenty-seventh bounded capability: fixed NWS Texas reported-metadata parser/conditional bounded transport and separate default-off scoped SQL job/lease/fence/retry/deadletter/immutable receipt/checkpoint with guarded API/UI; eight recorded-fixture receipts and actual SQL/API/isolation/rollback/late expiry/revocation, preserved source/Place tests. Public calls/imports0; no source rights/operational health/clinical/full-parent acceptance. One credit; startup/integrity repair no extra credit. Latest required review25,next30."
       }
     ]
   }
