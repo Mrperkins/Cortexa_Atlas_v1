@@ -210,7 +210,14 @@
     "local_SQL": "psql/docker/PostgreSQL unavailable",
     "browser": "Node22 Playwright import/launch exit1 ERR_MODULE_NOT_FOUND; no browser/staging acceptance",
     "shell_auth": "git ls-remote exit128 username unavailable; authenticated connector CAS used",
-    "install": "Node22.23.5/npm10.9.4 npm ci --ignore-scripts --no-audit --no-fund exit0/470packages"
+    "install": "Node22.23.5/npm10.9.4 npm ci --ignore-scripts --no-audit --no-fund exit0/470packages",
+    "extension": {
+      "command": "node --check scripts/verify-public-source-recovery-postgres.mjs",
+      "initial_exit": 1,
+      "cause": "Test-only owner WHERE SQL string quote in2dayRetryAfter extension; caught before push.",
+      "corrected_Node22_exit": 0,
+      "scope": "Adds actual PostgreSQL assertion that operator retirement preserves publisher2dayRetryAfter; no new product capability credit."
+    }
   },
   "ingestion": {
     "publisher_network_calls": 0,
@@ -282,5 +289,6 @@
     }
   ],
   "next_action": "BASE-01/INGEST-01/03: reviewed versioned manifest/parser/checkpoint transitions and admitted correction publication into source-world/Place/case; preserve original dependencies. Actual source/legal admission and approved development service runtime/dispatcher remain owner gates. No live feed activation or unimplemented source call.",
-  "lease_released": false
+  "lease_released": false,
+  "initial_code_commit": "34cba6c95d1ec12e2f2c8838b0904a56159a0a38"
 }

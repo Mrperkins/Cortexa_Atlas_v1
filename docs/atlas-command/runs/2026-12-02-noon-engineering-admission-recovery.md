@@ -64,3 +64,8 @@ All86original ID/status/dependency/acceptance tuples preserved:13verified/7in_pr
 BASE-01/INGEST-01/03: reviewed versioned manifest/parser/checkpoint transitions and admitted correction publication into source-world/Place/case; preserve original dependencies. Actual source/legal admission and approved development service runtime/dispatcher remain owner gates. No live feed activation or unimplemented source call.
 
 Source/legal and runtime/security/identity owners retain actual source/runtime evidence gates. Independent/clinical/partner reviewers and owner retain review/source entailment/geographic-time/patient/rare intended-use/pilot/production decisions. PR draft/unmerged, reviews empty, protection403not waived. Patient trajectories research-only, Copilot independent. No PHI, paidresource, production write, agreement, external clinical message/export or clinical activation. Both task stop conditions false; useful full-scope work remains. Lease owned pending exact-head verification and handoff.
+
+
+### Pre-verification test extension
+
+Added a direct actualSQL2dayRetryAfter→changed-admission retirement→early-requeue denial case. A test-only quoted SQL syntax error in the owner-predicate fixture was caught exit1 before push and corrected; Node22syntax exits0. This strengthens the same prospective recovery capability, no additional credit. Initial34cba6c CI remains tracked on its own head; required CI must pass the new exact extended-test head.
