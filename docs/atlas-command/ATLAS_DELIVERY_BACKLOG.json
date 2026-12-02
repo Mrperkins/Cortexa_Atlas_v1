@@ -20,40 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "2026-12-02-morning-cadence-recovery",
-    "role": "single_application_writer",
-    "started_at": "2026-12-02T14:13:13.713Z",
-    "expires_at": "2026-12-02T15:43:13.713Z",
-    "base_sha": "8f86c1c06bc7b016a6c4fa47a21d0184ed3636a6",
-    "objective": {
-      "ids": [
-        "BASE-01.public_adapter_job_baseline",
-        "AUDIT-20261201-CADENCE-01",
-        "INGEST-02",
-        "INGEST-04"
-      ],
-      "prerequisites": [
-        "Fresh integration8f86/main9642, sole draftPR7, null lease, all5 exact-headCI46795654794 jobs/steps success; independent audit3104245 cadence reproduction read.",
-        "Current master and governing docs read; runnable source snapshot matches fresh remote hashes, no AGENTS. Existing next_attempt_at and row-lock protocol can store cooldown without changing checked migration0010."
-      ],
-      "behavior": "Persist conservative per-scope dispatch/backoff budget atomically before network, require cadence and lease expiry on reclaim, retain budget through receipt rollback, retries, exhaustion and enqueue/admission changes. Expose truthful eligible dispatch time and add controlled-clock plus actual PostgreSQL/API negative-path coverage. Continue safe admission recovery if feasible after exact-head verification.",
-      "surfaces": [
-        "server/sources/public-source-jobs.ts",
-        "shared/public-source-jobs.ts if needed",
-        "public-source API/UI",
-        "behavioral/controlled clock/real PostgreSQL tests and CI",
-        "original gap ledger/backlog/dated run"
-      ],
-      "tests": [
-        "Reproduce unchanged audit failure first; controlled31second denial/301second reclaim with fenced old owner; persisted next eligible time before transport; rollback does not erase committed budget.",
-        "PostgreSQL/API early reclaim409/no dispatch, due reclaim succeeds, SQL row locks/RLS/checkpoint atomicity/replay; retry/deadletter/enqueue/changed admission cannot shorten budget.",
-        "Node22/npm10.9.4 typecheck/build/safety/public source behavioral/HTTP/UI/package migration/security checks, exact-head all5CI jobs and no skipped steps. Browser/live probe only available approved runtime; never create source approval."
-      ],
-      "rollback": "Disable source dispatch/API/UI; retain immutable receipts/checkpoints and persisted next_attempt_at budget, checked0010 schema/checksum and security patches. No destructive migration/backfill.",
-      "done": "Audit cadence reproduction fixed with actual SQL/API coverage and required exact-head CI. Preserve all86 original acceptance/dependency/status tuples and12packages. Record misses/access failures/actual fixture counts and zero live imports; no new capability credit for repair, CAS lease release and reviewable PR handoff."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -105,7 +72,7 @@
     ],
     "functional_delta": "Persist per-scope exponential cadence budget in committed claim before HTTP; lease expiry alone cannot bypass deadline. Finalization preserves longest persisted/publisher/backoff deadline. UI controls use evaluated server time, require reload and deny early queue/reclaim.",
     "finding": "AUDIT-20261201-CADENCE-01",
-    "status": "implemented_local_verified_exact_head_ci_pending",
+    "status": "exact_head_verified_pending_independent_review",
     "tests": {
       "initial": [
         {
@@ -517,7 +484,12 @@
         "real_postgres": false
       },
       "test_invocation_miss": "verify-capability-preservation.mjs does not exist; exit1 retained, corrected npm run test:capabilities passed; safety also runs actual contract suite.",
-      "sql": "New PostgreSQL/API cases await exact-headCI. Local psql/docker absent; syntax is not SQL execution."
+      "sql": {
+        "run_id": 46901318963,
+        "job_id": 143531526257,
+        "result": "Nine immutable recorded-fixture receipts. Actual checked migration/repeat/failure rollback, non-superuser forced tenant/org/env RLS/session/owner exclusion, concurrent enqueue/exclusive claim, replay/checkpoint/receipt rollback, expired-lease early denial/API409/no dispatch, late credential expiry and admission revocation, deadletter/changed-admission/persisted2dayRetryAfter gates. No real publisher or clinical publication.",
+        "test_clock": "Controlled31/299.999/300second offsets are companion SQL-reader test; actual PostgreSQL suite advances only owned disposable mutable deadline/lease rows, no300second wall-clock sleep."
+      }
     },
     "ingestion": {
       "publisher_network_calls": 0,
@@ -527,7 +499,7 @@
       "source_health": "unknown_live",
       "source_independence": "unassessed",
       "admission": "No externally supplied scoped grant/terms snapshot or approved running backend/staging/service dispatcher; default flag unset. No live probe or self-created approval.",
-      "fixture_sql_count": null
+      "fixture_sql_count": 9
     },
     "migration": {
       "physical_ddl_changed": false,
@@ -539,11 +511,12 @@
     },
     "capacity": {
       "new_capability_credit": 0,
-      "material_blocker_removal": "cadence repair pending exact-head verification and independent audit",
+      "material_blocker_removal": "cadence repair verified in exact-head CI; independent audit still open",
       "count": 27,
       "latest_required_reassessment": 25,
       "next_required_reassessment": 30,
-      "planning": "No measured accepted-package/source/clinical/pilot velocity supports November2027 or automation-only promise. 47–85fulltime engineer-weeks remains subjective conditional. December3 full-scope launch infeasible; unchanged scope/pilot/validation."
+      "planning": "No measured accepted-package/source/clinical/pilot velocity supports November2027 or automation-only promise. 47–85fulltime engineer-weeks remains subjective conditional. December3 full-scope launch infeasible; unchanged scope/pilot/validation.",
+      "review_evidence": "Fresh current twenty-five-capability reassessment read; next30 not triggered by repair. No accepted real-source/package/clinical/pilot throughput; cannot promise November2027 or automation-only date."
     },
     "scope": {
       "original_items": 86,
@@ -582,7 +555,68 @@
       }
     ],
     "next_action": "BASE-01/INGEST-01/02: guarded old-admission retirement/renewal and parser/checkpoint transitions preserving durable cooldown, then admitted source-world/Place/case corrections. Keep live dispatch off; source/legal owner supplies independent terms/decision evidence and runtime owner approved deployment/service dispatcher.",
-    "lease_released": false
+    "lease_released": true,
+    "code_commit": "d7198746b2cd7d793046758b54b9ed62bdd7db74",
+    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46901318963",
+    "ci_result": "all5jobs/every returned step success, no pending/skipped",
+    "verified_at": "2026-12-02T14:22:51.038Z",
+    "daily_objective_result": {
+      "assessment": "verified_material_blocker_removal",
+      "confirmed": "Committed cadence/lease/retry/rollback/API/UI behavior and current exact-head SQL/typecheck/build/safety checks pass.",
+      "not_delivered": "Guarded admission retirement/renewal/parser transitions were not implemented this session; safe audited recovery requires its own coherent schema/API/UI/test cycle. Live source/runtime/browser/staging/clinical/pilot/full-scope acceptance remains absent.",
+      "new_capability_credit": 0,
+      "original_acceptance_rewritten": false
+    },
+    "source_hashes": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "expected": "6128e4c6d8a8fc9f77cc6001011991cac270d4f7",
+        "actual": "6128e4c6d8a8fc9f77cc6001011991cac270d4f7",
+        "match": true
+      },
+      {
+        "path": "client/src/components/command/public-source-jobs.tsx",
+        "expected": "b332b341aa68c052def934ac3736e81fd0035320",
+        "actual": "b332b341aa68c052def934ac3736e81fd0035320",
+        "match": true
+      },
+      {
+        "path": "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md",
+        "expected": "7feb2fd79a05fee58a3fbff12e129453fc4c76cd",
+        "actual": "7feb2fd79a05fee58a3fbff12e129453fc4c76cd",
+        "match": true
+      },
+      {
+        "path": "scripts/verify-public-source-jobs-postgres.mjs",
+        "expected": "75a2c3f3f71bc1b7221305c128d6ae96d04d458b",
+        "actual": "75a2c3f3f71bc1b7221305c128d6ae96d04d458b",
+        "match": true
+      },
+      {
+        "path": "scripts/verify-public-source-jobs.mjs",
+        "expected": "cf313adb4b14413b04267fe8cbff4ae8573466a0",
+        "actual": "cf313adb4b14413b04267fe8cbff4ae8573466a0",
+        "match": true
+      },
+      {
+        "path": "server/sources/public-source-jobs.ts",
+        "expected": "9d2ba2e1d4c961e674074e38cf5d997b303c7da7",
+        "actual": "9d2ba2e1d4c961e674074e38cf5d997b303c7da7",
+        "match": true
+      },
+      {
+        "path": "shared/public-source-jobs.ts",
+        "expected": "eec21a6b9da5aa2d77bdf0616ab94f3255591496",
+        "actual": "eec21a6b9da5aa2d77bdf0616ab94f3255591496",
+        "match": true
+      },
+      {
+        "path": "scripts/verify-public-source-cadence.mjs",
+        "expected": "69a45cc5d55eb2db5e4cbbff7cf2bab4694d2b7c",
+        "actual": "69a45cc5d55eb2db5e4cbbff7cf2bab4694d2b7c",
+        "match": true
+      }
+    ]
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -1348,10 +1382,18 @@
           ],
           "cadence_repair": {
             "finding": "AUDIT-20261201-CADENCE-01",
-            "status": "implemented_local_verified_exact_head_ci_pending",
+            "status": "verified_pending_independent_review",
             "report": "docs/atlas-command/runs/2026-12-02-morning-engineering-cadence-recovery.md",
             "scope": "Persist per-scope exponential cadence budget in committed claim before HTTP; lease expiry alone cannot bypass deadline. Finalization preserves longest persisted/publisher/backoff deadline. UI controls use evaluated server time, require reload and deny early queue/reclaim.",
-            "next_action": "BASE-01/INGEST-01/02: guarded old-admission retirement/renewal and parser/checkpoint transitions preserving durable cooldown, then admitted source-world/Place/case corrections. Keep live dispatch off; source/legal owner supplies independent terms/decision evidence and runtime owner approved deployment/service dispatcher."
+            "next_action": "BASE-01/INGEST-01/02: guarded old-admission retirement/renewal and parser/checkpoint transitions preserving durable cooldown, then admitted source-world/Place/case corrections. Keep live dispatch off; source/legal owner supplies independent terms/decision evidence and runtime owner approved deployment/service dispatcher.",
+            "code_commit": "d7198746b2cd7d793046758b54b9ed62bdd7db74",
+            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46901318963",
+            "verified_at": "2026-12-02T14:22:51.038Z",
+            "source_evidence": {
+              "publisher_calls": 0,
+              "public_imports": 0,
+              "recorded_fixture_receipts": 9
+            }
           }
         }
       }
