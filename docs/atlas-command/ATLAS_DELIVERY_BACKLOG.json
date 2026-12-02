@@ -20,7 +20,43 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-02-noon-admission-recovery",
+    "role": "single_application_writer",
+    "started_at": "2026-12-02T18:08:05.968Z",
+    "expires_at": "2026-12-02T19:38:05.968Z",
+    "base_sha": "64922da3d1e004548e1f8715f58731a1c509b3d5",
+    "objective": {
+      "ids": [
+        "BASE-01.public_adapter_admission_recovery",
+        "INGEST-01",
+        "INGEST-02",
+        "INGEST-03",
+        "INGEST-04"
+      ],
+      "prerequisites": [
+        "Current main9642/integration64922da, sole draftPR7, lease null, exactCI46902101928 all5jobs/every step pass; latest independent audit3104245 and morning cadence repair read.",
+        "Current master/runbook/directive/ontology/implementation/gap/contract/full86item12package plan read; no AGENTS in remote tree. Existing0010 immutable probe receipts and scoped job CAS/fencing retained. Recovery remains a technical split under original parent acceptance."
+      ],
+      "behavior": "Guarded externally admitted operator retirement of obsolete-admission or failed jobs through supported API/UI. Immutable scoped control receipt records exact actor/request/version/prior and target admission/fence/checkpoint refs and preserved deadline; no network dispatch. Active leases deny retirement. Expired leases fence old owner and conservatively retain cooldown; requeue under current grant only when due, clears obsolete conditional checkpoint. Default-off and no caller rights grant.",
+      "surfaces": [
+        "0011 additive control-receipt storage/retired job state + checked loader/startup/packaging",
+        "shared control/input/metadata recovery contracts",
+        "server scoped transactional retirement/replay/read and supported API",
+        "administration UI with truthful old-admission metadata and frozen retries",
+        "actual behavioral/API/UI/PostgreSQL RLS/concurrency/rollback/checkpoint/cadence fixtures and CI",
+        "backlog/original gap/dated run"
+      ],
+      "tests": [
+        "Default-off/no-valid-admission/pre-SQL denial; caller URLs/grants/raw text denied; no active lease retirement, stale CAS/actor/key/admission replay conflict, cross-operation key collision.",
+        "Atomic immutable control receipt/job update rollback, expired-owner fencing, cooldown and longRetryAfter survive changed admission/control/requeue; obsolete checkpoint not reused; old receipts remain immutable and hidden under new grant.",
+        "PostgreSQL checked apply/repeat/failure rollback/fatal startup and relocated package; tenant/org/env forced RLS/reused sessions/owner WHERE; real registered API202/409/400/no-store, UI metadata/error/loading/identical retry.",
+        "Node22/npm10.9.4 targeted tests/typecheck/build/safety/security audits and all5exact-head CI/every step. Browser/live only if runtime/admission available; no real grant generated."
+      ],
+      "rollback": "Disable dispatch/recovery routes/UI, retain new checked0011/control receipts/retired decoder and all immutable probe history/budgets; no destructive down migration or0010 checksum rewrite. Old code without retired-state decoder is not a safe rollback after retirement.",
+      "done": "Coherent supported retirement/current-admission requeue capability with exact-head behavioral and SQL/API tests passed, original86tuples/12packages preserved, real live access/counts explicitly recorded, review/activation separate, CAS lease release and handoff. Parser upgrades beyond fixed current manifest and source-world/Place/case publication remain separate gates."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
