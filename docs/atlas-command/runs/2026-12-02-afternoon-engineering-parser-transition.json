@@ -1,0 +1,189 @@
+{
+  "run_id": "2026-12-02-afternoon-parser-transition",
+  "role": "single_application_writer",
+  "starting_head": "b1b1445a7354edbb8ce712134c495a04d9afbf31",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "b758858834678f86f9ebd60156c930f5c641d1e7",
+  "objective": {
+    "ids": [
+      "BASE-01.public_parser_manifest_transition",
+      "INGEST-01",
+      "INGEST-02",
+      "INGEST-03",
+      "WORLD-04"
+    ],
+    "prerequisites": [
+      "Fresh main9642/integrationb1b1445, sole draftPR7, null lease; previous docs-headCI46948627455 all5jobs/every step passed. Latest master/governing86item12package docs and noon checkpoint read; no remoteAGENTS.",
+      "Existing0010/0011 immutable receipts/controls and admission retirement/requeue verified; decoder currently requires active manifest/parser and therefore cannot retain supported older checkpoints across upgrades. Scope technical split under unchanged original acceptance.",
+      "CAP primary specification defines reference identity using sender,identifier,sent; v1 drops sender/time. Implement current v2 lineage metadata and retain v1 decoder/manifest exactly, without self-admitting source use."
+    ],
+    "behavior": "Upgrade fixed NWS metadata parser to v2 with issuer/time-bound message references; retain exact v1 manifest/record/checkpoint decoder and hashes. Known old versions remain safely readable for scoped recovery, current dispatch requires current manifest/parser and separately renewed external admission, retired checkpoint cleared before fresh v2 fetch. Unknown/mismatched versions and invalid/future/self references fail closed. API/UI show current vs retained/unknown parser metadata; no downstream clinical publication.",
+    "surfaces": [
+      "shared versioned manifest/record/checkpoint/control/recovery contracts",
+      "server retained manifest catalog/current dispatch guard/NWSv2 parser and immutable history decoder",
+      "supported administration API/UI metadata recovery",
+      "behavioral/parser/HTTP/UI/realSQL legacy-upgrade retirement/requeue/checkpoint/rollback/isolation fixtures and CI",
+      "capability/ontology/backlog/originalgap/dated run"
+    ],
+    "tests": [
+      "Immutable v1 manifest hash1e66320a/legacy record/control hashes unchanged; supportedv1 archive vs currentv2, unknown/mixed parser/hash denial.",
+      "V2 sender/reference sender+identifier+sent, missing/invalid/future/self/duplicate reference handling; Alert/Update/Cancel fixture, privacy/bounds/schema/timeout/rate behavior preserved.",
+      "ActualSQL legacy v1 receipt/checkpoint read with current grant hidden, due/lease preserved through retirement, old grant denies preSQL, old validator never sent, renewed v2 request/current checkpoint/replay; forcedRLS/reuse/owner/rollback and existing suites.",
+      "Node22/npm10.9.4 targeted parser/API/UI/cadence tests,typecheck/build/safety/package/security audits and exact-head all5CI/every step. Browser/live only available authorized runtime; never create real admission."
+    ],
+    "rollback": "Disable public dispatch/routes/UI; keep both v1/v2 decoders/manifests, immutable receipt/control history and cadence/security guards. Existing0010/0011 storage is already versioned JSON: no DDL/backfill or checksum rewrite unless inspection proves needed. Old v1-only binary is not a safe rollback after v2 records.",
+    "done": "One coherent parser-version migration/retirement capability with actual behavioral and SQL/API tests plus exact-head CI passed, source versions/counts/errors and missing live admission explicit. Preserve86original tuples/12packages; code vs independent/source/runtime/clinical/production approvals separate. CAS lease release and exact handoff; count once after verification."
+  },
+  "paths": [
+    "client/src/components/command/public-source-jobs.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md",
+    "scripts/fixtures/public-source-jobs.mjs",
+    "scripts/verify-public-source-jobs.mjs",
+    "scripts/verify-public-source-recovery-postgres.mjs",
+    "server/sources/nws-alerts.ts",
+    "server/sources/public-source-jobs.ts",
+    "shared/public-source-jobs.ts"
+  ],
+  "status": "implemented_local_tests_passed_exact_head_ci_pending",
+  "functional_delta": "Versioned v2 issuer/time-bound CAP reference metadata with retained exact v1 manifest/DTO/checkpoint history, current-only dispatch and renewed admission, supported retirement/requeue preserving cadence and immutable history; truthful parser compatibility metadata API/UI.",
+  "tests": [
+    {
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 3.56,
+      "log_sha256": "2303fc0c2a64bf9aa9b62fc028da7d575bc3a97e9e2c76d1f465bb77bfc5bde9"
+    },
+    {
+      "command": "npm run test:public-source-jobs",
+      "exit": 0,
+      "seconds": 12.61,
+      "log_sha256": "fc20d67a44aab5e5851a1c0556adc41af5f4abecb98e5e84e3b2b09df4345f4f"
+    },
+    {
+      "command": "npm run test:safety",
+      "exit": 0,
+      "seconds": 4,
+      "log_sha256": "af55217dfacc1a4424c118bbd3c58c9ba6ded8386dbd0841408645df49b11b87"
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "seconds": 5.67,
+      "log_sha256": "0d96b5e1509e5513a020435fba340ce2430d3881dcca5226b2d970de0e02ca9b"
+    },
+    {
+      "command": "npm run test:dependency-security",
+      "exit": 0,
+      "seconds": 1.03,
+      "log_sha256": "f603925e6e96c1c49cd89413ea9d38c9b2607c4c96c124819e212d345e37c8ea"
+    },
+    {
+      "command": "npm run test:dependency-compatibility",
+      "exit": 0,
+      "seconds": 0.86,
+      "log_sha256": "6f52495a92960b6430aa30850f5a9cc6fb5e005db9c3b3c602ce9ffe9a44cd1d"
+    },
+    {
+      "command": "npm audit --json --audit-level=moderate",
+      "exit": 0,
+      "seconds": 4.86,
+      "log_sha256": "4cd0d00d02ade35190da90670cc75fa5aa35125b0446ab1e2130fbf080ceed49"
+    },
+    {
+      "command": "npm audit --omit=dev --json --audit-level=moderate",
+      "exit": 0,
+      "seconds": 1.74,
+      "log_sha256": "0bdee41e1fb1383f933df3a06fd4733e09e59955f53440d4c72f42748045b504"
+    },
+    {
+      "command": "node --check scripts/verify-public-source-recovery-postgres.mjs",
+      "exit": 0,
+      "seconds": 0.06,
+      "log_sha256": "b5926ec8a0540415debae42de0d14f2651324dfae911a18627e797cfe069dc8f"
+    }
+  ],
+  "additional_tests": [
+    {
+      "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
+      "exit": 0,
+      "qualification": "controlled SQL/clock, not real PG cadence wait"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+      "exit": 0,
+      "actualDDL": 0
+    }
+  ],
+  "source_evidence": {
+    "publisher_network_calls": 0,
+    "public_records_imported": 0,
+    "live_model_calls": 0,
+    "operational_checkpoint": null,
+    "parser": "nws-cap-metadata-v2",
+    "retained_parser": "nws-cap-metadata-v1",
+    "retained_manifest": "1e66320af9f04dd3d7310dca9090efe88b77d8dd101d75190523106605865df5",
+    "actual_sql_counts": "pending new exact-head CI; no local PG runtime",
+    "source_health": "unknown_live",
+    "source_independence": "unassessed",
+    "actual_access": "Ambient DB/admission/flag/staging unset. No approved source decision/terms snapshot or runtime/service dispatcher. No real grant created. Official OpenAPI documentation lookup unavailable; primary CAP specification read, current NWS endpoint schema not live-validated.",
+    "corrections": "issuer/time lineage only; no applied source-world/Place/case correction or patient link"
+  },
+  "environment": {
+    "node": "22.23.5",
+    "npm": "10.9.4",
+    "locked_install": {
+      "exit": 0,
+      "packages": 470
+    },
+    "snapshot_blobs": 394,
+    "unmodified_blob_hash_mismatches": 0,
+    "shell_auth": "git ls-remote exit128: could not read Username",
+    "browser": "Python Playwright present; /usr/bin/chromium launch exit127: /usr/lib/chromium/chromium not found. Browser script failed before page; no browser pass claimed.",
+    "local_database": "psql/docker/DATABASE_URL unavailable; actualSQL delegated to exact-head CI"
+  },
+  "preservation": {
+    "original_items": 86,
+    "original_tuples_unchanged": true,
+    "packages": 12,
+    "accepted_items": 0,
+    "completed_packages": 0
+  },
+  "review": {
+    "pr": 7,
+    "draft": true,
+    "merged": false,
+    "reviews": [],
+    "main_protection": "403 unavailable, not waived",
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "rollback": "Disable public dispatch/routes/UI; keep both v1/v2 decoders/manifests, immutable receipt/control history and cadence/security guards. Existing0010/0011 storage is already versioned JSON: no DDL/backfill or checksum rewrite unless inspection proves needed. Old v1-only binary is not a safe rollback after v2 records.",
+  "next_action": "After exact-head verification, progress admitted source-to-world/Place/case correction publication under original INGEST-03/WORLD-04/PLACE-02/05/RARE-03/05. Real source/legal admission and runtime/service dispatcher remain owner gates. No repeated synthetic trust credit.",
+  "capacity": {
+    "verified_bounded_capabilities_before": 28,
+    "prospective_new_credit": 29,
+    "next_required_reassessment": 30,
+    "latest_reassessment": 25,
+    "scope_acceptance": 0,
+    "forecast": "No measured accepted package throughput supports November2027 or an automation-only date; prior47–85engineer-week range remains subjective conditional full-time scenario. December3 full-scope launch not feasible under current gates."
+  },
+  "regressions": [
+    {
+      "id": "ENG-20261202-PARSER-TYPE-01",
+      "result": "Initial typecheck caught incomplete object cast; changed guard parameter to typed checkpoint/records projection, subsequent check passes."
+    }
+  ],
+  "daily_objective_result": {
+    "assessment": "pending_exact_head_SQL_and_CI",
+    "confirmed": "Local parser/known manifest/old admission denial/API/UI callbacks and server cadence behavior pass.",
+    "not_delivered": "No live feed schema/access, operational checkpoint, deployed service/real identity, browser, patient/rare clinical journey or full-parent acceptance."
+  }
+}

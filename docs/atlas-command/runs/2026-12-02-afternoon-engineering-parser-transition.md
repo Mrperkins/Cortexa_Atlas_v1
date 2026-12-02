@@ -1,0 +1,19 @@
+# December 2 afternoon engineering: public parser transition
+
+Exact-head CI pending at initial code checkpoint. Single writer lease acquired by CAS from b1b1445; no competing writer observed. Previous documentation-head CI46948627455 now all5jobs/every step passed. Current master, governing docs/full86item12package plan, noon checkpoint and newest separate audit3104245 read. Audit cadence repair already verified; not recounted as new progress.
+
+Versioned v2 issuer/time-bound CAP reference metadata with retained exact v1 manifest/DTO/checkpoint history, current-only dispatch and renewed admission, supported retirement/requeue preserving cadence and immutable history; truthful parser compatibility metadata API/UI.
+
+No physical migration/backfill: checked0010/0011 JSON already versioned. v1 manifest/hash and absent optional fields decode without synthesized data, preserving original hashes. v2 current dispatch is gated separately from retained historical decoding. Unknown/mixed manifest pairs, missing/future/self/duplicate message references deny; other issuer is retained without claiming source independence. Old grant denies preSQL; old checkpoint cannot enter v2 HTTP. Existing SQL recovery test now seeds an identifiers-only v1 fixture and asserts atomic retirement/rollback, preserved due/fence/hash, current requeue and no old conditional validator.
+
+Local nine-command results all pass; details in companionJSON. Additional cadence/packaged-migration/startup proofs pass. Actual registered API/auth, component callbacks/SSR run; these do not substitute for real browser or SQL. Browser launch failed before page because system Chromium binary missing. No local PG/docker/DB; actualSQL awaits exact-head CI. No publisher network calls/imports/modelcalls, operational checkpoints or grant supplied. CAP primary reference https://docs.oasis-open.org/emergency/cap/v1.2/CAP-v1.2-os.html defines sender,identifier,sent; official OpenAPI doc lookup unavailable. Synthetic fixtures do not establish current live endpoint compatibility.
+
+All original86ID/status/dependency/acceptance tuples preserved;12packages,0accepted/complete. Current original13verified/7in_progress/66not_started. No independent review, merge, production authorization or clinical activation. Copilot922ddf4 unchanged; trajectory research/PT8 boundary retained. Production and full-scope December3NO-GO; no scope/pilot/validation reduction. Count28 before this slice, prospective29 only after exactCI, mandatory reassessment30. Prior47–85weeks/November2027 remains conditional subjective full-time scenario, no automation-only date.
+
+Rollback: Disable public dispatch/routes/UI; keep both v1/v2 decoders/manifests, immutable receipt/control history and cadence/security guards. Existing0010/0011 storage is already versioned JSON: no DDL/backfill or checksum rewrite unless inspection proves needed. Old v1-only binary is not a safe rollback after v2 records.
+
+Next: After exact-head verification, progress admitted source-to-world/Place/case correction publication under original INGEST-03/WORLD-04/PLACE-02/05/RARE-03/05. Real source/legal admission and runtime/service dispatcher remain owner gates. No repeated synthetic trust credit.
+
+Source/legal owner: terms/admission/current schema and downstream rights. Runtime/identity owner: approved service dispatcher/staging/real identity/browser/load/restore. Clinical/partner/owner: intended-use evidence, rare journey, pilot, independent review and explicit release authorization. No PHI/paid resources/agreements/messages/production writes.
+
+Daily objective recorded before edits in lease commit; exact objective, changed paths, commands/results, failures, source evidence and gate state in companionJSON. Final acceptance/handoff will append exact commit/CI or precise unavailable checks.

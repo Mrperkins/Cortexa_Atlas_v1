@@ -840,6 +840,18 @@
         "applyPublicSourceRecovery",
         "Retire obsolete or failed job"
       ]
+    },
+    {
+      "id": "public-source-parser-transition",
+      "description": "Retained v1 immutable metadata history, issuer/time-bound v2 references and externally readmitted cadence-preserving transition; no source rights or clinical publication",
+      "requiredSourceTokens": [
+        "RETAINED_PUBLIC_ADAPTER_V1",
+        "supportedPublicCheckpoint",
+        "referenceMessages",
+        "checkpointCompatibility",
+        "priorParserVersion",
+        "targetParserVersion"
+      ]
     }
   ]
 }
