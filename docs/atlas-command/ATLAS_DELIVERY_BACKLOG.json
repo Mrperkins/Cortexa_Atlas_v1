@@ -20,7 +20,43 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-02-afternoon-parser-transition",
+    "role": "single_application_writer",
+    "started_at": "2026-12-02T22:11:31.227Z",
+    "expires_at": "2026-12-02T23:41:31.227Z",
+    "base_sha": "b1b1445a7354edbb8ce712134c495a04d9afbf31",
+    "objective": {
+      "ids": [
+        "BASE-01.public_parser_manifest_transition",
+        "INGEST-01",
+        "INGEST-02",
+        "INGEST-03",
+        "WORLD-04"
+      ],
+      "prerequisites": [
+        "Fresh main9642/integrationb1b1445, sole draftPR7, null lease; previous docs-headCI46948627455 all5jobs/every step passed. Latest master/governing86item12package docs and noon checkpoint read; no remoteAGENTS.",
+        "Existing0010/0011 immutable receipts/controls and admission retirement/requeue verified; decoder currently requires active manifest/parser and therefore cannot retain supported older checkpoints across upgrades. Scope technical split under unchanged original acceptance.",
+        "CAP primary specification defines reference identity using sender,identifier,sent; v1 drops sender/time. Implement current v2 lineage metadata and retain v1 decoder/manifest exactly, without self-admitting source use."
+      ],
+      "behavior": "Upgrade fixed NWS metadata parser to v2 with issuer/time-bound message references; retain exact v1 manifest/record/checkpoint decoder and hashes. Known old versions remain safely readable for scoped recovery, current dispatch requires current manifest/parser and separately renewed external admission, retired checkpoint cleared before fresh v2 fetch. Unknown/mismatched versions and invalid/future/self references fail closed. API/UI show current vs retained/unknown parser metadata; no downstream clinical publication.",
+      "surfaces": [
+        "shared versioned manifest/record/checkpoint/control/recovery contracts",
+        "server retained manifest catalog/current dispatch guard/NWSv2 parser and immutable history decoder",
+        "supported administration API/UI metadata recovery",
+        "behavioral/parser/HTTP/UI/realSQL legacy-upgrade retirement/requeue/checkpoint/rollback/isolation fixtures and CI",
+        "capability/ontology/backlog/originalgap/dated run"
+      ],
+      "tests": [
+        "Immutable v1 manifest hash1e66320a/legacy record/control hashes unchanged; supportedv1 archive vs currentv2, unknown/mixed parser/hash denial.",
+        "V2 sender/reference sender+identifier+sent, missing/invalid/future/self/duplicate reference handling; Alert/Update/Cancel fixture, privacy/bounds/schema/timeout/rate behavior preserved.",
+        "ActualSQL legacy v1 receipt/checkpoint read with current grant hidden, due/lease preserved through retirement, old grant denies preSQL, old validator never sent, renewed v2 request/current checkpoint/replay; forcedRLS/reuse/owner/rollback and existing suites.",
+        "Node22/npm10.9.4 targeted parser/API/UI/cadence tests,typecheck/build/safety/package/security audits and exact-head all5CI/every step. Browser/live only available authorized runtime; never create real admission."
+      ],
+      "rollback": "Disable public dispatch/routes/UI; keep both v1/v2 decoders/manifests, immutable receipt/control history and cadence/security guards. Existing0010/0011 storage is already versioned JSON: no DDL/backfill or checksum rewrite unless inspection proves needed. Old v1-only binary is not a safe rollback after v2 records.",
+      "done": "One coherent parser-version migration/retirement capability with actual behavioral and SQL/API tests plus exact-head CI passed, source versions/counts/errors and missing live admission explicit. Preserve86original tuples/12packages; code vs independent/source/runtime/clinical/production approvals separate. CAS lease release and exact handoff; count once after verification."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
