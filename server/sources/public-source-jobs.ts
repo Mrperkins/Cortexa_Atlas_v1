@@ -33,7 +33,7 @@ async function controlReceipt(tx:Reader,c:AtlasRequestContext,where:SQL){
  return{id:stored(z.string().uuid(),row.id),result,admissionHash:row.admission_hash,actorId:stored(z.string().min(1).max(100),row.actor_id),requestKey:stored(z.string().regex(/^public-probe-[A-Za-z0-9-]{8,100}$/),row.request_key),requestVersion:row.request_version,completedAt:iso(row.completed_at)};
 }
 function recovery(j:any,g:{hash:string}){
- if(!j||j.status==="retired")return null;
+ if(!j||j.status==="retired"&&j.admission_hash===g.hash)return null;
  const reason=j.admission_hash!==g.hash?"admission_changed":["dead_letter","leased"].includes(j.status)?"recover_failed_job":null;
  return reason?{version:j.version,status:j.status,nextAttemptAt:iso(j.next_attempt_at),leaseExpiresAt:j.lease_expires_at?iso(j.lease_expires_at):null,reason}:null;
 }
@@ -58,13 +58,13 @@ export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,c
   if(prior){if(prior.admissionHash!==g.hash||prior.actorId!==c.principal.actorId||prior.requestVersion!==input.expectedVersion||prior.result.reason!==input.reason||admitted(c,await clock(tx)).hash!==g.hash)throw Error("public_probe_admission_conflict");return{replayed:true,controlReceiptId:prior.id,version:prior.result.version,status:"retired"};}
   if(!j)throw Error("public_probe_job_not_found");if(j.version!==input.expectedVersion)throw Error("public_probe_sequence_conflict");
   if(j.request_key===input.requestKey||await receipt(tx,c,sql`request_key=${input.requestKey}`))throw Error("public_probe_request_conflict");
-  if(j.status==="retired")throw Error("public_probe_retirement_conflict");
+  if(j.status==="retired"&&j.admission_hash===g.hash)throw Error("public_probe_retirement_conflict");
   if(j.status==="leased"&&Date.parse(iso(j.lease_expires_at))>now)throw Error("public_probe_lease_conflict");
   const changed=j.admission_hash!==g.hash;if((input.reason==="admission_changed")!==changed||!changed&&!["dead_letter","leased"].includes(j.status))throw Error("public_probe_retirement_conflict");
   // Controls never dispatch. For expired older claims also reserve a conservative
   // interval after lease expiry: old binaries did not persist a start budget.
   const next=Math.max(Date.parse(iso(j.next_attempt_at)),j.status==="leased"?Date.parse(iso(j.lease_expires_at))+PUBLIC_ADAPTER.minimumIntervalSeconds*1000:0),id=randomUUID();
-  const result=publicControlResultSchema.parse({operation:"retire",reason:input.reason,priorVersion:j.version,version:j.version+1,priorFence:j.fence,fence:j.fence+1,priorStatus:j.status,priorAdmissionHash:j.admission_hash,targetAdmissionHash:g.hash,priorCheckpointReceiptId:j.checkpoint_receipt_id??null,priorProbeReceiptId:j.last_receipt_id??null,nextAttemptAt:new Date(next).toISOString(),clinicalUseAllowed:false,networkDispatched:false});
+  const result=publicControlResultSchema.parse({operation:"retire",reason:input.reason,priorVersion:j.version,version:j.version+1,priorFence:j.fence,fence:j.fence+1,priorStatus:j.status,priorControlReceiptId:j.control_receipt_id??null,priorAdmissionHash:j.admission_hash,targetAdmissionHash:g.hash,priorCheckpointReceiptId:j.checkpoint_receipt_id??null,priorProbeReceiptId:j.last_receipt_id??null,nextAttemptAt:new Date(next).toISOString(),clinicalUseAllowed:false,networkDispatched:false});
   await tx.execute(sql`INSERT INTO public_source_probe_controls(id,tenant_id,organization_id,data_environment,adapter_id,actor_id,request_version,request_key,admission_hash,result,result_hash,completed_at) VALUES(${id}::uuid,${c.principal.tenantId},${c.principal.organizationId},${c.dataEnvironment},${PUBLIC_ADAPTER.id},${c.principal.actorId},${input.expectedVersion},${input.requestKey},${g.hash},${JSON.stringify(result)}::jsonb,${publicFingerprint(result)},${new Date(now).toISOString()}::timestamptz)`);
   await tx.execute(sql`UPDATE public_source_probe_jobs SET status='retired',version=version+1,fence=fence+1,queued_by_actor=${c.principal.actorId},request_version=${input.expectedVersion},request_key=${input.requestKey},admission_hash=${g.hash},control_receipt_id=${id}::uuid,lease_token=NULL,lease_expires_at=NULL,checkpoint=NULL,checkpoint_receipt_id=NULL,last_receipt_id=NULL,next_attempt_at=${result.nextAttemptAt}::timestamptz WHERE ${scope(c)}`);
   if(admitted(c,await clock(tx)).hash!==g.hash)throw Error("public_probe_admission_conflict");return{replayed:false,controlReceiptId:id,version:result.version,status:"retired",networkDispatched:false};

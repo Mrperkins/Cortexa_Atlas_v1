@@ -261,6 +261,70 @@
         "seconds": 0.08,
         "log_sha256": "d76c95e32284598f6bd70e94f4a4119078f8fa4c45e7b1d153bc489175b05031"
       }
+    ],
+    "renewal": [
+      {
+        "command": "npm run test:public-source-jobs",
+        "exit": 0,
+        "seconds": 13.75,
+        "log_sha256": "2ef2ac09902a0176f4a9c80fb32e854ef8fa07525e537a4795782a4cec216c08"
+      },
+      {
+        "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
+        "exit": 0,
+        "seconds": 1.96,
+        "log_sha256": "ab94854b974810dfa74c57bf0033186f42b8c1aa4b8e29cf223570aca53eecda"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 22.71,
+        "log_sha256": "f4102737a47df9747122f793b8bf0ec53b28093e8c119768a9f27512aa136805"
+      },
+      {
+        "command": "npm run test:safety",
+        "exit": 0,
+        "seconds": 4.37,
+        "log_sha256": "7ff564b861d85281b7269e0e1467fe4f6f8d36bedfd2646c84fc2102e22919a8"
+      },
+      {
+        "command": "npm run build",
+        "exit": 0,
+        "seconds": 7.41,
+        "log_sha256": "79551c1dc903dcc2a82f62202f5120c10e4263b99ae66ebedc1d2a3e934dc5da"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+        "exit": 0,
+        "seconds": 0.2,
+        "log_sha256": "37c429f10edb97e5bd54fcf11c58356ec51a54336415dfc0cfcd3dc30d525c6d"
+      },
+      {
+        "command": "node --check scripts/verify-public-source-recovery-postgres.mjs",
+        "exit": 0,
+        "seconds": 0.07,
+        "log_sha256": "58af481cc4456817bec715f724ec41c1e292039d3f12e5ec498b80ccdd9cde9b"
+      }
+    ],
+    "legacy_control_compatibility": [
+      {
+        "command": "npm run test:public-source-jobs",
+        "exit": 0,
+        "seconds": 13.51,
+        "log_sha256": "f96e95363f1350cafa0dccded40bf058e66618ed4b5d7da4aaa6f8a0e919bb95"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 18.73,
+        "log_sha256": "8d1e702310c29872f25d663132231831ec5a7df499bb689d9e5d4c3c8be6e685"
+      },
+      {
+        "command": "node --check scripts/verify-public-source-recovery-postgres.mjs",
+        "exit": 0,
+        "seconds": 0.07,
+        "log_sha256": "f5cfba298a8cb4e568429de6222eb023218c35909144205907fd537e71779979"
+      }
     ]
   },
   "ingestion": {
@@ -340,5 +404,21 @@
     "run_id": 46939163053,
     "result": "all5jobs success; initial actual SQL recovery3controls/4fixture probe receipts including1seed; existing public suite9separate fixture receipts. Superseded by extended tests/dispatch guard; not substituted for latest exact head."
   },
-  "intermediate_test_head": "542e36d682a1d3df94e5bbfd5eeff620adad63cb"
+  "intermediate_test_head": "542e36d682a1d3df94e5bbfd5eeff620adad63cb",
+  "prior_guard_CI": {
+    "sha": "f54fff1720f638f3c82014ff9503952462c9c5a9",
+    "run_id": 46940410261,
+    "result": "Fresh later jobs/steps snapshot: all5jobs/every step success, after earlier contradictory pending/in-progress step metadata. No pending step was counted passed.",
+    "recorded_fixture_probes": 5,
+    "immutable_controls": 4,
+    "not_latest_renewal_head": true
+  },
+  "regressions": [
+    {
+      "id": "ENG-20261202-RECOVERY-RENEWAL-01",
+      "found_by": "Source inspection: recovery() suppressed every retired job and retire rejected retired state, while changed-admission enqueue denied; no old-head SQL reproduction executed.",
+      "repair": "Allow only changed-admission repeated retirement, pin prior control receipt, retain deadline/fence and existing raw control hash compatibility.",
+      "tests": "New actualSQL chained retired renewal/deadletter/2dayRetryAfter suite awaits new exact head. Exhausted status is set in owned recovery fixture; three-retry exhaustion itself remains covered by separate existing public job suite."
+    }
+  ]
 }

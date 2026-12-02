@@ -678,3 +678,6 @@ Pre-verification follow-up adds direct2dayRetryAfter retirement persistence to t
 
 
 Initial34cba6c/CI46939163053 all5jobs success; initialSQL3controls/4fixture probe receipts(+separate9existing) observed. Before final verification, add resumed expired/revoked-owner pre-HTTP guard and0transport/no-receipt controlled-clock tests; targeted7checks pass. Latest guard/extended-test exactCI required; no old-head substitution or extra capability credit.
+
+
+ENG-20261202-RECOVERY-RENEWAL-01: source inspection found another grant change after retirement was unrecoverable; fixed changed-admission-only chained retirement with prior control pin, old control hash compatibility and unchanged cooldown.7repair+3compatibility local checks pass; newSQL/CI pending. Prior f54fff1/CI46940410261 all5/every step eventually passed; earlier pending metadata not counted. Same prospective28capability, no extra repair credit.
