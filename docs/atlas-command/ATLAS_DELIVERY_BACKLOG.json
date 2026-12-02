@@ -20,7 +20,40 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-02-morning-cadence-recovery",
+    "role": "single_application_writer",
+    "started_at": "2026-12-02T14:13:13.713Z",
+    "expires_at": "2026-12-02T15:43:13.713Z",
+    "base_sha": "8f86c1c06bc7b016a6c4fa47a21d0184ed3636a6",
+    "objective": {
+      "ids": [
+        "BASE-01.public_adapter_job_baseline",
+        "AUDIT-20261201-CADENCE-01",
+        "INGEST-02",
+        "INGEST-04"
+      ],
+      "prerequisites": [
+        "Fresh integration8f86/main9642, sole draftPR7, null lease, all5 exact-headCI46795654794 jobs/steps success; independent audit3104245 cadence reproduction read.",
+        "Current master and governing docs read; runnable source snapshot matches fresh remote hashes, no AGENTS. Existing next_attempt_at and row-lock protocol can store cooldown without changing checked migration0010."
+      ],
+      "behavior": "Persist conservative per-scope dispatch/backoff budget atomically before network, require cadence and lease expiry on reclaim, retain budget through receipt rollback, retries, exhaustion and enqueue/admission changes. Expose truthful eligible dispatch time and add controlled-clock plus actual PostgreSQL/API negative-path coverage. Continue safe admission recovery if feasible after exact-head verification.",
+      "surfaces": [
+        "server/sources/public-source-jobs.ts",
+        "shared/public-source-jobs.ts if needed",
+        "public-source API/UI",
+        "behavioral/controlled clock/real PostgreSQL tests and CI",
+        "original gap ledger/backlog/dated run"
+      ],
+      "tests": [
+        "Reproduce unchanged audit failure first; controlled31second denial/301second reclaim with fenced old owner; persisted next eligible time before transport; rollback does not erase committed budget.",
+        "PostgreSQL/API early reclaim409/no dispatch, due reclaim succeeds, SQL row locks/RLS/checkpoint atomicity/replay; retry/deadletter/enqueue/changed admission cannot shorten budget.",
+        "Node22/npm10.9.4 typecheck/build/safety/public source behavioral/HTTP/UI/package migration/security checks, exact-head all5CI jobs and no skipped steps. Browser/live probe only available approved runtime; never create source approval."
+      ],
+      "rollback": "Disable source dispatch/API/UI; retain immutable receipts/checkpoints and persisted next_attempt_at budget, checked0010 schema/checksum and security patches. No destructive migration/backfill.",
+      "done": "Audit cadence reproduction fixed with actual SQL/API coverage and required exact-head CI. Preserve all86 original acceptance/dependency/status tuples and12packages. Record misses/access failures/actual fixture counts and zero live imports; no new capability credit for repair, CAS lease release and reviewable PR handoff."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
