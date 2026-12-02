@@ -1,3 +1,4 @@
+import {readPublicSourceJob,executePublicSourceJob} from "../sources/public-source-jobs.ts";
 import {readRegionBoundaries} from "./region-boundaries.ts";
 import {recordRegionBoundary} from "./workflow.ts";
 import {readPlaceEvidence} from "./place-evidence.ts";
@@ -299,6 +300,14 @@ export function registerWave2CommandRoutes(app: Express): void {
     res.setHeader("Cache-Control", "no-store");
     try { res.json(await db.transaction(tx => readSourceInbox(tx, getAtlasContext(req), req.query), { isolationLevel: "repeatable read", accessMode: "read only" })); }
     catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/public-source-jobs", requireAdministration, async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try { z.object({}).strict().parse(req.query);res.json(await readPublicSourceJob(db,getAtlasContext(req))); } catch(error){wave2Error(res,error);}
+  });
+  app.post("/api/v1/command/public-source-jobs", requireAdministration, async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try { res.status(202).json(await executePublicSourceJob(db,getAtlasContext(req),req.body)); } catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/source-worker", requireAdministration, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");

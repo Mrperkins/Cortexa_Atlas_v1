@@ -107,7 +107,13 @@
     "client/src/components/command/place-claims.tsx",
     "shared/place-claim-content.ts",
     "server/command/place-claim-content.ts",
-    "client/src/components/command/place-claim-content.tsx"
+    "client/src/components/command/place-claim-content.tsx",
+    "shared/public-source-jobs.ts",
+    "server/sources/nws-alerts.ts",
+    "server/sources/public-source-jobs.ts",
+    "server/db/public-source-jobs.ts",
+    "migrations/0010_public_source_probe_jobs.sql",
+    "client/src/components/command/public-source-jobs.tsx"
   ],
   "capabilities": [
     {
@@ -809,6 +815,18 @@
         "publisherContentRetained:false",
         "Retained synthetic claim content",
         "Retry identical retained-content request"
+      ]
+    },
+    {
+      "id": "PRES-PUBLIC-SOURCE-PROBE-JOBS",
+      "description": "Separate nonclinical default-off fixed public adapter job and immutable metadata receipts; source admission evidence, lease/fence/retry/checkpoint/RLS and no clinical publication.",
+      "requiredSourceTokens": [
+        "public_source_probe_jobs",
+        "public_source_probe_receipts",
+        "PUBLIC_MANIFEST_HASH",
+        "publicAdmissionSchema",
+        "/api/v1/command/public-source-jobs",
+        "PublicSourceJobsPanel"
       ]
     }
   ]

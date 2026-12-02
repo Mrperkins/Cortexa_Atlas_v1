@@ -1,0 +1,36 @@
+# Public source metadata probe jobs
+
+This is the BASE-01.public_adapter_job_baseline technical prerequisite under original INGEST-01/02/03/04, not full source or clinical acceptance. Existing fixture connector/worker and clinical event writers remain unchanged.
+
+## Fixed adapter
+
+`nws-alerts-tx-v1` requests only `https://api.weather.gov/alerts/active?area=TX`, using parser `nws-cap-metadata-v1`, a descriptive deployment-owner User-Agent, JSON/GeoJSON negotiation, no credentials, no redirects, a10second timeout,1MiB decoded-stream cap and250feature envelope cap. Metadata preserves CAP identifier, sent/effective/expiry, reported message type, declared UGC zones, Update/Cancel references and exact body/record hashes. It drops descriptions/instructions/headlines/geometry. No NLP entailment, county containment, patient exposure, independent-source count or disease absence is inferred. Snapshot omission is not a retraction. Partial rejection and schema drift never advance conditional validators.304requires a previously bound validator and immutable receipt/checkpoint; it creates no new records. No raw publisher narrative is retained.
+
+Publisher API/use guidance and alert cadence were rechecked December1,2026:
+- https://www.weather.gov/documentation/services-web-api
+- https://www.weather.gov/documentation/services-web-alerts
+- https://www.weather.gov/disclaimer
+
+The public API describes open use; the alert documentation recommends no more frequent requests than30seconds. This adapter is more conservative at a minimum300seconds, respects longer Retry-After values and uses conditional requests. These pages are evidence candidates; implementation does not constitute an independent Atlas terms/rights decision or production authorization. Source versions and terms snapshots still need admission evidence.
+
+## Admission and supported interface
+
+Default `ATLAS_PUBLIC_SOURCE_PROBE_ENABLED` is unset/false. A deployment owner must separately supply `ATLAS_PUBLIC_SOURCE_ADMISSION_JSON` matching `publicAdmissionSchema`: exact adapter/manifest hash, tenant/organization, development environment, external decision/reviewer identifiers, terms snapshot hash, approval/expiry times, metadata-probe-only permission and public User-Agent. Do not copy a SYN test grant into a live deployment. No API/UI can create approval or change the endpoint. The application trusts this deployment configuration; it does not independently certify the referenced legal decision. Missing/invalid/expired/mismatched evidence denies dispatch before SQL/network.
+
+This first interface retains existing synthetic administrator identity/no-patient-scope restrictions and permits network only in **development** with separately admitted configuration. Staging/production and real identity/service-account admission remain separate required work. No admission or running server was configured in this checkpoint.
+
+`GET /api/v1/command/public-source-jobs` reports admission, last attempt, durable version/due/lease/attempt metadata and immutable receipt counts/hashes. Responses are no-store. Unadmitted/failed/loading views hide prior results. `POST` takes only `{operation: "enqueue" | "run", expectedVersion, requestKey}`. Server scope and fixed manifest are authoritative; caller URLs, raw records, grants and transport choices are rejected. Queue followed by run is the supported development step. A future approved dispatcher must invoke these same durable operations; an in-process timer or scheduled assistant run is not an operational refresh guarantee. API/UI alone does not certify source cadence/availability.
+
+Job request keys bind actor and expected version. SQL row/advisory locks serialize creation/claim, DB time enforces due/lease expiry, and fenced owners cannot commit after reclaim. Receipt and checkpoint update commit atomically. Transient/rejection failures retry with bounded attempts/backoff; three attempts dead-letter. Unknown/empty/rejected/schema drift/429/timeout remain distinct; public_records_imported stays0 because this path publishes no normalized source-world or clinical objects. Recorded injected responses carry `recorded_fixture`; production transport carries `public_network` only after real admission. Last-attempt success is not continuous freshness, lag, coverage or clinical certification.
+
+## Retained gates and next implementation
+
+A configured evidence assertion is not legal/source/clinical acceptance. Real source synchronization, publisher versions and observed health/lag are unverified until an authorized runtime performs the supported probe. Full retention/deletion rights, source independence, reviewed geographic support and publisher-to-Place/case correction propagation remain required. The new adapter preserves Update/Cancel references but does not publish them into existing world/Place/patient evidence. Regional and rare-case prerequisites remain connected under unchanged original dependencies.
+
+Admission replacement during an active old job fails closed. A guarded operator retirement/admission-renewal recovery operation is still required before operational deployment; do not manually patch production rows or bypass the manifest/receipt pin. Adapter/parser upgrades similarly need a reviewed checkpoint transition. These are explicit next technical subtasks under original INGEST dependencies, not waived acceptance.
+
+## Migration and rollback
+
+Checked additive migration0010 creates scoped job/immutable receipt tables and indexes with forced tenant/organization/environment RLS. Jobs permit development/synthetic-validation storage only; actual network admission is development-only. The checked loader fails startup on migration errors. No existing rows/events are backfilled or rewritten. Packaging checks validate relocated CommonJS SQL/checksums/history/rollback.
+
+Rollback disables dispatch/API/UI and retains tables, immutable receipts, version/manifest decoders and checksum history. No destructive down migration or history deletion. Retain all previous security dependency patches. No PHI, paid resource, production write, external message/export or clinical activation is authorized by this document.

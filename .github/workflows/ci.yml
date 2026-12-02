@@ -57,6 +57,7 @@ jobs:
           npm run test:dependency-security
           npm run test:place-claims
           npm run test:place-claim-content
+          npm run test:public-source-jobs
           npm run test:ddx-embedding-handlers
           npm run test:retrieval-ui
           node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs
@@ -216,6 +217,12 @@ jobs:
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_SOURCE_MANIFEST_TEST_DATABASE: "true"
+
+      - name: Verify separate nonclinical public adapter jobs and receipts
+        run: node --import tsx scripts/verify-public-source-jobs-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_SOURCE_TEST_DATABASE: "true"
 
   wave3-postgres:
     needs: proofs

@@ -1,0 +1,29 @@
+import React,{useState} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {apiRequest} from "../../lib/queryClient";
+import {publicJobOverviewSchema,type PublicJobOverview} from "../../../../shared/public-source-jobs.ts";
+export function PublicSourceJobsView({data,busy,failed}:{data?:PublicJobOverview,busy:boolean,failed:boolean}){
+ const current=!busy&&!failed?data:undefined;
+ return <section aria-label="Public source probe jobs"><h4>Public source probe jobs</h4><p>NWS Texas alert metadata adapter. Public alerts are reports; proximity is not patient exposure. No clinical publication or patient link.</p>
+ {failed?<p role="alert">Probe state unavailable. Prior counts are hidden.</p>:!current?<p role="status">Loading probe state…</p>:<>
+ <p>Admission: {current.admission.replaceAll("_"," ")}. Server configuration references external review evidence; this panel cannot grant approval.</p>
+ <p>Last-attempt state: {current.sourceHealth.replaceAll("_"," ")}. This is not continuous source-health certification.</p>
+ {current.state?<p>Job version {current.state.version}; {current.state.status.replaceAll("_"," ")}; attempt {current.state.attempt} of 3; due {current.state.nextAttemptAt}. {current.state.leaseExpiresAt&&<>Lease expires {current.state.leaseExpiresAt}.</>}</p>:<p>No available admitted job.</p>}
+ {current.lastReceipt&&<div><p>Receipt {current.lastReceipt.id}; {current.lastReceipt.transport.replaceAll("_"," ")}; {current.lastReceipt.completedAt}.</p><p>Received {current.lastReceipt.result.received}; accepted metadata {current.lastReceipt.result.accepted}; rejected {current.lastReceipt.result.rejected}; duplicates {current.lastReceipt.result.duplicates}. {current.lastReceipt.result.outcome.replaceAll("_"," ")}. Empty alerts do not mean zero hazards.</p><p>Raw snapshot hash: {current.lastReceipt.result.rawSnapshotHash??current.lastReceipt.result.checkpoint?.rawHash??"no new body hash"}. Parser: {current.parserVersion}. Source independence unassessed; publication lag and full coverage remain unverified.</p></div>}
+ <p>Public records imported: 0. Raw publisher content retained: no. Clinical use: disabled.</p></>}
+ </section>;
+}
+export function PublicSourceJobsPanel({enabled}:{enabled:boolean}){
+ const endpoint="/api/v1/command/public-source-jobs",[instance]=useState(()=>crypto.randomUUID()),[writing,setWriting]=useState(false),[failed,setFailed]=useState(false),[pending,setPending]=useState<{operation:"enqueue"|"run",expectedVersion:number,requestKey:string}|null>(null);
+ const query=useQuery({queryKey:[endpoint,instance],enabled,retry:false,gcTime:0,staleTime:0,refetchOnMount:"always",queryFn:async()=>publicJobOverviewSchema.parse(await(await apiRequest("GET",endpoint)).json())});
+ const busy=writing||query.isFetching,error=failed||query.isError,current=!busy&&!error?query.data:undefined;
+ async function send(input:NonNullable<typeof pending>){setPending(input);setWriting(true);setFailed(false);try{await apiRequest("POST",endpoint,input);await query.refetch({throwOnError:true});setPending(null);}catch{setFailed(true);}finally{setWriting(false);}}
+ if(!enabled)return null;
+ const state=current?.state,disabled=busy||error||!!pending||!current?.dispatchAllowed;
+ const request=(operation:"enqueue"|"run")=>({operation,expectedVersion:state?.version??0,requestKey:"public-probe-"+crypto.randomUUID()});
+ return <section><PublicSourceJobsView data={query.data} busy={busy} failed={error}/>
+ <button disabled={disabled||!!state&&!["completed","dead_letter"].includes(state.status)} onClick={()=>send(request("enqueue"))}>Queue admitted metadata probe</button>
+ <button disabled={disabled||!state||!["queued","retry_wait","leased"].includes(state.status)} onClick={()=>send(request("run"))}>Run or reclaim due probe</button>
+ {pending&&<button disabled={busy} onClick={()=>send(pending)}>Retry identical probe request</button>}
+ <button disabled={busy} onClick={()=>{setFailed(false);setPending(null);query.refetch();}}>Reload probe state</button></section>;
+}
