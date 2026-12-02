@@ -54,7 +54,7 @@
     "scripts/verify-public-source-recovery-postgres.mjs"
   ],
   "status": "implemented_local_verified_exact_head_ci_pending",
-  "functional_delta": "Supported externally admitted operator retirement of obsolete-admission/dead-letter/expired jobs, immutable scoped control receipt and fence, conservative cadence-preserving current-admission requeue with checkpoint clear. Metadata-only old-admission recovery UI; frozen retries. No network dispatch by controls.",
+  "functional_delta": "Supported externally admitted operator retirement of obsolete-admission/dead-letter/expired jobs, immutable scoped control receipt and fence, conservative cadence-preserving current-admission requeue with checkpoint clear. Metadata-only old-admission recovery UI; frozen retries. No network dispatch by controls. A resumed expired or revoked owner is denied immediately before HTTP; committed cooldown retained without receipt.",
   "tests": {
     "initial": [
       {
@@ -217,7 +217,51 @@
       "cause": "Test-only owner WHERE SQL string quote in2dayRetryAfter extension; caught before push.",
       "corrected_Node22_exit": 0,
       "scope": "Adds actual PostgreSQL assertion that operator retirement preserves publisher2dayRetryAfter; no new product capability credit."
-    }
+    },
+    "dispatch_guards": [
+      {
+        "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
+        "exit": 0,
+        "seconds": 2.42,
+        "log_sha256": "2519663f27dc463a02705e6d8c6b0cbec689593a17dc6e823ee89ffb19986199"
+      },
+      {
+        "command": "npm run test:public-source-jobs",
+        "exit": 0,
+        "seconds": 12.71,
+        "log_sha256": "4a2682997b7b608c6b15a90a8b5f9e1ff88a796e95c743d0fe082bf621012b93"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 5.25,
+        "log_sha256": "6f44f963bf26941d1e3e8054330dce7bec0d3634863ecc3564b1958d13f8d963"
+      },
+      {
+        "command": "npm run test:safety",
+        "exit": 0,
+        "seconds": 4.3,
+        "log_sha256": "5282b17b3a09d3288310f7f61e3b7f6b11db944653fef8bbc2bbd3cf8baef465"
+      },
+      {
+        "command": "npm run build",
+        "exit": 0,
+        "seconds": 8.52,
+        "log_sha256": "12a5ad0044337a7c11ae9ad27ce794c77c5f6cc264b058049491cb1374a7c55a"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+        "exit": 0,
+        "seconds": 0.21,
+        "log_sha256": "2b35562c84097cc2198591093536eafd00bdf36d50f5f9c49125e0452b5aa1e0"
+      },
+      {
+        "command": "node --check scripts/verify-public-source-recovery-postgres.mjs",
+        "exit": 0,
+        "seconds": 0.08,
+        "log_sha256": "d76c95e32284598f6bd70e94f4a4119078f8fa4c45e7b1d153bc489175b05031"
+      }
+    ]
   },
   "ingestion": {
     "publisher_network_calls": 0,
@@ -290,5 +334,11 @@
   ],
   "next_action": "BASE-01/INGEST-01/03: reviewed versioned manifest/parser/checkpoint transitions and admitted correction publication into source-world/Place/case; preserve original dependencies. Actual source/legal admission and approved development service runtime/dispatcher remain owner gates. No live feed activation or unimplemented source call.",
   "lease_released": false,
-  "initial_code_commit": "34cba6c95d1ec12e2f2c8838b0904a56159a0a38"
+  "initial_code_commit": "34cba6c95d1ec12e2f2c8838b0904a56159a0a38",
+  "initial_CI": {
+    "sha": "34cba6c95d1ec12e2f2c8838b0904a56159a0a38",
+    "run_id": 46939163053,
+    "result": "all5jobs success; initial actual SQL recovery3controls/4fixture probe receipts including1seed; existing public suite9separate fixture receipts. Superseded by extended tests/dispatch guard; not substituted for latest exact head."
+  },
+  "intermediate_test_head": "542e36d682a1d3df94e5bbfd5eeff620adad63cb"
 }

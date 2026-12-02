@@ -98,6 +98,11 @@ export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,c
   return{token,fence,attempt:j.attempt+1,checkpoint:j.checkpoint,grant:g,expires:now+30000};
  });
  if("replayed" in claim||"exhausted" in claim)return claim;
+ // A process may resume long after its claim transaction committed. Retirement
+ // cannot preempt an active lease, but a resumed expired owner must not start HTTP.
+ const dispatchNow=(options.now??Date.now)();
+ if(dispatchNow>=claim.expires)throw Error("public_probe_lease_conflict");
+ if(admitted(c,dispatchNow).hash!==claim.grant.hash)throw Error("public_probe_admission_conflict");
  const result=await fetchNwsAlerts(claim.grant.userAgent,claim.checkpoint,options.now??Date.now,options.transport);
  return db.transaction(async tx=>{
   const j=await job(tx,c,true),now=await clock(tx),g=admitted(c,now);

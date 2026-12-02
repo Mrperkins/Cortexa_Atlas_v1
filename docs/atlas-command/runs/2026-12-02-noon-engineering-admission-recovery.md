@@ -69,3 +69,10 @@ Source/legal and runtime/security/identity owners retain actual source/runtime e
 ### Pre-verification test extension
 
 Added a direct actualSQL2dayRetryAfter→changed-admission retirement→early-requeue denial case. A test-only quoted SQL syntax error in the owner-predicate fixture was caught exit1 before push and corrected; Node22syntax exits0. This strengthens the same prospective recovery capability, no additional credit. Initial34cba6c CI remains tracked on its own head; required CI must pass the new exact extended-test head.
+
+
+### Resumed-owner dispatch guard
+
+Initial34cba6c/CI46939163053 all5jobs passed, including initial actualSQL3controls/4recorded-fixture probe receipts(onepre0011seed) and separate existing9receipt suite. This is a prior head, not latest acceptance. The2dayRetryAfter extension adds a fourth control/fifth fixture probe receipt pending its exact-head execution.
+
+A worker stalled after claim commit now rechecks expiry/current admission immediately before HTTP. Controlled-reader clock fixtures advance past the lease or revoke admission after commit: transport calls0, no receipt, committed cooldown retained. Seven targeted dispatch/public behavior/typecheck/safety/build/package/SQL-syntax checks pass; same prospective28capability, no extra repair credit. Latest full exact-headCI still required. Already-dispatched work cannot be canceled by retirement, but stale owners cannot finalize; old binaries remain drained before any live activation.

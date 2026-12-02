@@ -10,8 +10,8 @@ import {context} from './fixtures/world-drafts.mjs';
 import {publicFixtureEnvironment,responseFixture} from './fixtures/public-source-jobs.mjs';
 const restore=publicFixtureEnvironment(),t0=Date.now(),ctx={...context(),dataEnvironment:'development'},copy=x=>structuredClone(x);
 let time=t0,receipts=[],row={tenant_id:ctx.principal.tenantId,organization_id:ctx.principal.organizationId,data_environment:'development',adapter_id:PUBLIC_ADAPTER.id,queued_by_actor:ctx.principal.actorId,request_version:0,version:1,request_key:'public-probe-SYN-AUDIT-QUEUE',admission_hash:publicFingerprint(JSON.parse(process.env.ATLAS_PUBLIC_SOURCE_ADMISSION_JSON)),status:'queued',attempt:0,fence:0,lease_token:null,lease_expires_at:null,next_attempt_at:new Date(t0).toISOString(),checkpoint:null,checkpoint_receipt_id:null,last_receipt_id:null};
-const statements=[];
-const db={transaction:async fn=>{const before=copy({row,receipts});try{return await fn(db);}catch(e){row=before.row;receipts=before.receipts;throw e;}},execute:async statement=>{
+const initialRow=copy(row);let afterCommit=null;const statements=[];
+const db={transaction:async fn=>{const before=copy({row,receipts});try{const result=await fn(db);afterCommit?.();return result;}catch(e){row=before.row;receipts=before.receipts;throw e;}},execute:async statement=>{
  const q=new PgDialect().sqlToQuery(statement),p=q.params;statements.push(q.sql);
  if(q.sql.includes('clock_timestamp'))return{rows:[{now:new Date(time)}]};
  assert.ok(p.includes(ctx.principal.tenantId));assert.ok(p.includes(ctx.principal.organizationId));assert.ok(p.includes('development'));
@@ -37,4 +37,9 @@ try{
  assert.equal(beforeDeadlineBlocked,true,'AUDIT-20261201-CADENCE-01: expired lease must not bypass the declared300second connector cadence after a lost in-flight result');
  assert.ok(dispatchTimes[1]-dispatchTimes[0]>=PUBLIC_ADAPTER.minimumIntervalSeconds*1000);assert.equal(row.attempt,2);assert.equal(Date.parse(row.next_attempt_at)-time,600000,'reclaim reserves exponential retry budget');assert.equal(receipts.length,1);
  time+=31000;await assert.rejects(executePublicSourceJob(db,ctx,{operation:'run',expectedVersion:row.version,requestKey:'public-probe-SYN-AFTER-COMPLETE'},{now:()=>time,transport:async()=>{throw Error('completed dispatch');}}),/public_probe_not_due_conflict/);
+ // A restart/stall after claim commit must deny HTTP before invoking transport.
+ row=copy(initialRow);receipts=[];time=t0;afterCommit=()=>{time=t0+31000;afterCommit=null;};let lateDispatches=0;
+ await assert.rejects(executePublicSourceJob(db,ctx,{operation:'run',expectedVersion:1,requestKey:'public-probe-SYN-LATE-DISPATCH'},{now:()=>time,transport:async()=>{lateDispatches++;return responseFixture(time);}}),/public_probe_lease_conflict/);assert.equal(lateDispatches,0);assert.equal(receipts.length,0);assert.equal(Date.parse(row.next_attempt_at)-t0,300000);
+ row=copy(initialRow);receipts=[];time=t0;const activeGrant=process.env.ATLAS_PUBLIC_SOURCE_ADMISSION_JSON;afterCommit=()=>{process.env.ATLAS_PUBLIC_SOURCE_ADMISSION_JSON='null';afterCommit=null;};await assert.rejects(executePublicSourceJob(db,ctx,{operation:'run',expectedVersion:1,requestKey:'public-probe-SYN-REVOKED-DISPATCH'},{now:()=>time,transport:async()=>{lateDispatches++;return responseFixture(time);}}),/public_probe_not_enabled/);assert.equal(lateDispatches,0);process.env.ATLAS_PUBLIC_SOURCE_ADMISSION_JSON=activeGrant;
+ console.log('Expired or revoked owner after claim commit: transport calls0; committed cooldown retained; no receipt.');
 }finally{release?.();restore();}

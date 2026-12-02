@@ -675,3 +675,6 @@ BASE-01.public_adapter_admission_recovery under originalINGEST-01/02/03/04: scop
 
 
 Pre-verification follow-up adds direct2dayRetryAfter retirement persistence to the actualSQL suite. Test-only quoted SQL fixture syntax failure caught before push and repaired; syntax passes, actualSQL/extended exactCI still pending. Same prospective28capability; no extra credit.
+
+
+Initial34cba6c/CI46939163053 all5jobs success; initialSQL3controls/4fixture probe receipts(+separate9existing) observed. Before final verification, add resumed expired/revoked-owner pre-HTTP guard and0transport/no-receipt controlled-clock tests; targeted7checks pass. Latest guard/extended-test exactCI required; no old-head substitution or extra capability credit.
