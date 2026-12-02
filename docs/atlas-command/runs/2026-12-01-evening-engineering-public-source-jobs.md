@@ -64,3 +64,8 @@ All86original status/dependency/acceptance tuples and12packages preserved:13veri
 Complete exact-head SQL/CI and checkpoint; next guarded admission-renewal/old-job retirement and parser/checkpoint transitions, then admitted source-world/Place/case correction integration. Do not bypass external gates or call an unimplemented source.
 
 PR remains draft/unmerged; reviews empty, branch protection403not waived. Both automations continue because full completion/production authorization absent. No PHI, paid resources, production data write, external message/agreement/export or clinical activation.
+
+
+## Initial exact-head failure and bounded repair
+
+Initial code dc81a4a6b96d7abf5b68eb29fff269346088277d / [CI46794203487](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46794203487):4jobs passed, typed-contracts failed. The new PostGIS public-probe suite passed actual SQL with8immutable recorded-fixture receipts and API202/200/400/409/no-store; this is not a passing full head. ENG-20261201-PUBLIC-STARTUP-01: existing startup AST harness omitted the new loader/error binding, producing ReferenceError. It now binds/asserts the checked migration call and tests fatal migration failure plus connection release. No assertion/guard waived. Eight targeted repair commands passed, including both existing startup/retrieval reproductions, new adapter behavior, typecheck/safety/build/packaged migration and SQL syntax. Source schema corruption gets a stored-history error; admission hash/time rechecked after reads/claim/finalize; actual SQL adds credential expiry after dispatch with no receipt commit. Replacement exact-head CI is pending.

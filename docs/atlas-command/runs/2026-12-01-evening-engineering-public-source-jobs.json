@@ -45,7 +45,7 @@
     "rollback": "Default off. Disable routes/dispatch flag; retain additive jobs, immutable receipts and checksummed migration; no destructive down migration/backfill or reuse as clinical evidence. Do not roll back ws/security patches.",
     "done": "One coherent supported, durable nonclinical adapter-job capability with available targeted and exact-head checks passed; actual commands/counts/errors and absent live admission recorded. Preserve all86original status/dependency/acceptance tuples and12packages, keep external rights/runtime/review/clinical gates separate; CAS release and handoff."
   },
-  "status": "implemented_pending_exact_head_SQL_CI",
+  "status": "repair_pending_exact_head_CI",
   "paths": [
     ".github/workflows/ci.yml",
     "client/src/components/command/governance-center.tsx",
@@ -64,7 +64,8 @@
     "scripts/fixtures/public-source-jobs.mjs",
     "scripts/verify-public-source-jobs.mjs",
     "scripts/verify-public-source-jobs-postgres.mjs",
-    "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md"
+    "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md",
+    "docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs"
   ],
   "source_hashes": {
     ".github/workflows/ci.yml": "1c20b89d88f4c52d496b9e45fcadbfe0d1c2cb17",
@@ -77,14 +78,15 @@
     "server/db.ts": "7940c15d432fd2d7c000935c4c6203e4a5b28f9c",
     "shared/public-source-jobs.ts": "fb2e97fa65ead600d26aefb61b80e441db4d1d5a",
     "server/sources/nws-alerts.ts": "0aea57c1be2d3755ee35fa28cc55ac76ec7902b9",
-    "server/sources/public-source-jobs.ts": "5e4bba2e8165af0d624564f67d8689f582dabbf1",
+    "server/sources/public-source-jobs.ts": "a37000a04d1cf70603ae729c42b11529270df53f",
     "server/db/public-source-jobs.ts": "1f2c350a1603a1e3ee450cd1fe42b82e83c96848",
     "migrations/0010_public_source_probe_jobs.sql": "52740c82931de74876cb41d8241b015122129278",
     "client/src/components/command/public-source-jobs.tsx": "6a886dbd8a3dbf049d28908a8fd7276e36d7f603",
     "scripts/fixtures/public-source-jobs.mjs": "6906e9cfb64a50687ae37b579ce24c7cdce360cb",
     "scripts/verify-public-source-jobs.mjs": "220dd243f281e9139729422072a1157f35dc3a90",
-    "scripts/verify-public-source-jobs-postgres.mjs": "6fc47873a0a7450e4f1123429a80742d664f51b5",
-    "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md": "0bcf5d14f5d3e56dbbdc0d2d1d5e7e9af5ac2096"
+    "scripts/verify-public-source-jobs-postgres.mjs": "0dd08b2dd300d07b06a87def7495aa3215f680e2",
+    "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md": "0bcf5d14f5d3e56dbbdc0d2d1d5e7e9af5ac2096",
+    "docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs": "f8957b99953c5e89ffcecbb8971a498e304a62ea"
   },
   "baseline_CI": {
     "run_id": 46761960706,
@@ -341,7 +343,66 @@
       "JWT cannot declare synthetic actor_type; success fixture now uses actual synthetic administration middleware, JWT denial retained."
     ],
     "browser": "Playwright import/launch attempt exit1 package unavailable, not passed",
-    "local_SQL": "psql/docker/PostgreSQL unavailable; required existing PostGIS CI used"
+    "local_SQL": "psql/docker/PostgreSQL unavailable; required existing PostGIS CI used",
+    "repair_targeted": [
+      {
+        "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+        "exit": 0,
+        "seconds": 0.78,
+        "log": "0.log",
+        "log_sha256": "0aaf87e2698f6ab834072a1ae1a054f1c3063260b68641f0e404083b1633ec2d"
+      },
+      {
+        "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
+        "exit": 0,
+        "seconds": 0.72,
+        "log": "1.log",
+        "log_sha256": "5c980a0109ae00676f42766307f21a72997254216bc6db58e9c7ba388a312a3b"
+      },
+      {
+        "command": "npm run test:public-source-jobs",
+        "exit": 0,
+        "seconds": 12.34,
+        "log": "2.log",
+        "log_sha256": "fd0635ca85218e5cf13ebc1757604e7617ee29ca69d7f08a0af821b2f7b4679a"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 3.6,
+        "log": "3.log",
+        "log_sha256": "161eeb687fb801fc4be8edeff2500158df42e34131524423ec225e1d540ac1ea"
+      },
+      {
+        "command": "npm run test:safety",
+        "exit": 0,
+        "seconds": 2.77,
+        "log": "4.log",
+        "log_sha256": "fe0413159d1b9a2f4a0f4aa0a7abc246c3c8a010cfbc6f7534fb7514ae7b2650"
+      },
+      {
+        "command": "npm run build",
+        "exit": 0,
+        "seconds": 5.86,
+        "log": "5.log",
+        "log_sha256": "35307c8fa054b45fee42dcdc8d5b1827e1ecfd840b7b93e376a254d1966e23bf"
+      },
+      {
+        "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+        "exit": 0,
+        "seconds": 0.12,
+        "log": "6.log",
+        "log_sha256": "0b10132c3187ba7914141e57d47af917c4ba926499fb0a0b431b89a349a07348"
+      },
+      {
+        "command": "node --check scripts/verify-public-source-jobs-postgres.mjs",
+        "exit": 0,
+        "seconds": 0.04,
+        "log": "7.log",
+        "log_sha256": "1d6120d65725d7ed12a92d47dddbd6ef3bcaa65024bacc3a8304e3e2fa7853b8"
+      }
+    ],
+    "repair_note": "Stored schema corruption now maps to history_not_ready rather than invalid caller input; admission hash/credential time rechecked after reads/claims/finalization; SQL adds actual late credential expiry denial before receipt commit."
   },
   "runtime": {
     "node": "22.23.5",
@@ -370,8 +431,13 @@
     "public_records_imported": 0,
     "publisher_narratives_retained": 0,
     "live_model_calls": 0,
-    "SQL_receipt_count": null,
-    "SQL_evidence": "Pending CI, expected fixture counts are not actual import evidence.",
+    "SQL_receipt_count": 8,
+    "SQL_evidence": {
+      "sha": "dc81a4a6b96d7abf5b68eb29fff269346088277d",
+      "run_id": 46794203487,
+      "job": 143164194550,
+      "result": "New SQL suite/every step passed, eight immutable recorded-fixture receipts; whole head failed typed startup harness, not accepted."
+    },
     "fixture_behavior": "Actual parser Alert/Update/Cancel/reference metadata, duplicate/conflict/partial rejection/schema drift/empty/expiry; conditional304/rate-limit/size/real loopback10second timeout. Rejected body hash retained, checkpoint does not advance.",
     "live_access": "No externally supplied scoped admission/approved development runtime. No live source called or granted; existing fixture worker unchanged.",
     "source_health": "unknown_live; last-attempt metadata only, no continuous freshness/lag/coverage certification",
@@ -435,5 +501,14 @@
   ],
   "next_action": "Complete exact-head SQL/CI and checkpoint; next guarded admission-renewal/old-job retirement and parser/checkpoint transitions, then admitted source-world/Place/case correction integration. Do not bypass external gates or call an unimplemented source.",
   "lease_released": false,
-  "stop_condition_met": false
+  "stop_condition_met": false,
+  "failed_CI": [
+    {
+      "sha": "dc81a4a6b96d7abf5b68eb29fff269346088277d",
+      "run_id": 46794203487,
+      "result": "four jobs success/typed-contracts failure; later typed steps skipped, not passed",
+      "cause": "ENG-20261201-PUBLIC-STARTUP-01: existing startup AST harness omitted new migration loader/error class bindings; startup function reported ReferenceError PublicSourceProbeMigrationError.",
+      "repair": "Bind and assert new checked loader execution; add fatal migration failure/connection release regression without weakening startup."
+    }
+  ]
 }

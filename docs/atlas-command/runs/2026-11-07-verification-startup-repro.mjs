@@ -1,3 +1,4 @@
+import {PublicSourceProbeMigrationError} from "../../../server/db/public-source-jobs.ts";
 // Verification artifact only: executes the existing startup function with fake
 // dependencies. It never imports server/db.ts, opens a DB, or applies any DDL.
 // Failed on the November 7 audited head; now imports the extracted guard so it cannot falsely pass by skipping that code.
@@ -16,6 +17,7 @@ const js = ts.transpileModule(`(${expression})`, { compilerOptions: { target: ts
 const queries = [], messages = [];
 let released = false;
 let caseIdMigrationCalls = 0;
+let publicProbeMigrationCalls = 0;
 const client = {
   query: async statement => {
     const sql = statement.replace(/\s+/g, " ").trim();
@@ -33,7 +35,7 @@ const noop = async () => {};
 const services = {
   pool: { connect: async () => client },
   ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError,
-  LegacyCaseIdCapacityError, ManualSourceProvenanceMigrationError,
+  LegacyCaseIdCapacityError, ManualSourceProvenanceMigrationError, PublicSourceProbeMigrationError,
   applyCommandFoundation: noop,
   applyCommandGovernance: noop,
   applyCommandClinicalCore: noop,
@@ -41,6 +43,7 @@ const services = {
   applyCommandLongitudinalEnterprise: noop,
   applyGeneratedAlertState: noop,
   applyManualSourceProvenance: noop,
+  applyPublicSourceProbeJobs: async received => {assert.equal(received,client);publicProbeMigrationCalls++;},
   // Checked ID SQL is exercised separately in real PostgreSQL/package tests.
   applyLegacyCaseIdCapacity: async received => { assert.equal(received, client); caseIdMigrationCalls++; },
   getRuntimeInfo: () => ({ dataEnvironment: "development" }),
@@ -50,6 +53,7 @@ const run = new Function(...Object.keys(services), `return ${js}`)(...Object.val
 await run();
 assert.equal(released, true);
 assert.equal(caseIdMigrationCalls, 1);
+assert.equal(publicProbeMigrationCalls,1);
 const migrationError = new LegacyCaseIdCapacityError(new Error("synthetic migration failure"));
 const failingServices = { ...services, applyLegacyCaseIdCapacity: async () => { throw migrationError; } };
 const failingRun = new Function(...Object.keys(failingServices), `return ${js}`)(...Object.values(failingServices));
@@ -62,6 +66,11 @@ const failingProvenanceRun = new Function(...Object.keys(failingProvenanceServic
 released = false;
 await assert.rejects(failingProvenanceRun(), error => error === provenanceError);
 assert.equal(released, true);
+const publicProbeError=new PublicSourceProbeMigrationError(new Error("synthetic migration failure"));
+const failingPublicServices={...services,applyPublicSourceProbeJobs:async()=>{throw publicProbeError;}};
+const failingPublicRun=new Function(...Object.keys(failingPublicServices),`return ${js}`)(...Object.values(failingPublicServices));released=false;
+await assert.rejects(failingPublicRun(),error=>error===publicProbeError);
+assert.equal(released,true,"Failed public-probe migration must release connection and stop development startup");
 assert.ok(queries.some(sql => /SELECT a\.atttypmod/.test(sql)), "Actual dimension inspection must execute");
 assert.ok(queries.some(sql => /CREATE INDEX IF NOT EXISTS idx_cases_embedding_hnsw/.test(sql)), "Actual embedding schema guard must execute");
 const destructive = queries.filter(sql => /ALTER TABLE cases DROP COLUMN embedding|DROP INDEX IF EXISTS idx_cases_embedding/.test(sql));
