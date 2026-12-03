@@ -20,7 +20,39 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-03-noon-revision-preview",
+    "role": "single_application_writer",
+    "started_at": "2026-12-03T18:06:02.856Z",
+    "expires_at": "2026-12-03T19:36:02.856Z",
+    "base_sha": "4a6750f06a96393ce63d7c0f33f88716dea6f298",
+    "objective": {
+      "ids": [
+        "BASE-01.public_message_revision_preview",
+        "INGEST-03",
+        "WORLD-03",
+        "WORLD-04"
+      ],
+      "prerequisite_evidence": [
+        "Fresh main9642/integration4a6750f, sole draftPR7, reviews0, lease null, exactCI47123913700 all5/every step success.",
+        "Existing current-admission v3 sender identity/direct lineage, retained v1/v2 decoder/recovery and immutable0010/0011 receipt storage verified. Latest audit6086635 read; morning sender collision repair complete; bounded historical reputation reconciliation already delivered."
+      ],
+      "expected_behavior": "Add bounded nonclinical read-only complete revision-chain preview from same scoped immutable receipt snapshot. Exact identity/hash pins, deterministic repeat canonicalization and out-of-order recovery. Missing/conflicting/non-earlier ancestry, unsupported references, post-cancel revisions or competing terminal branches withhold the entire affected component while independent components remain inspectable. No empty/partial omission cancellation, current-warning/source-independence/clinical claim or World/Place/patient write.",
+      "changed_surfaces": [
+        "new shared revision-preview contract and server resolver",
+        "current administration API snapshot composition and UI labels/loading/error/history limits",
+        "behavioral/UI/API fixtures plus actual PostgreSQL chain/replay/RLS/admission/history/poison fixture extensions",
+        "capability contract, ontology/operator docs, original gap/backlog/dated run evidence"
+      ],
+      "required_tests": [
+        "complete Alert→Update→Cancel, missing/late-arriving ancestor, repeated/permuted receipts, exact issuer/time mismatch, conflicting ancestor or update, fork vs transitive references, merge roots, revision after Cancel, empty/304/partial exclusion, bounded receipt/message/reference limits",
+        "read-only SQL scoped current-admission API graph, unchanged receipt/job/control counts, pooled tenant/org/env/owner denial, changed admission suppression and poison rejection; UI hides cached chain on busy/error",
+        "Node22/npm10.9.4 locked install, targeted/typecheck/build/safety/advisory/package/current CI tests, all5exact-head jobs/every step; actual browser and live exercise only if available"
+      ],
+      "rollback": "No DDL/backfill. Disable new preview field/UI and keep v1/v2/v3 receipt/control decoders, current guarded dispatch/cadence and immutable storage/checksums. No downstream correction or activation.",
+      "definition_of_done": "New tested complete-chain inspection capability with API/UI and actualSQL/exact-headCI; original86status/dependency/acceptance tuples and12packages preserved. Count at most1new bounded capability after full verification; previous30, next rollingreview35. Record unavailable live/browser/clinical/review gates and CAS handoff; December3fullscopeNO-GO remains."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
