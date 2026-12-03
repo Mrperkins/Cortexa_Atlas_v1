@@ -845,14 +845,18 @@
     },
     {
       "id": "public-source-parser-transition",
-      "description": "Retained v1 immutable metadata history, issuer/time-bound v2 references and externally readmitted cadence-preserving transition; no source rights or clinical publication",
+      "description": "Retained v1/v2 immutable metadata history and explicitly versioned v3 sender/identifier/full sent identity with externally readmitted cadence-preserving transition; no source rights or clinical publication",
       "requiredSourceTokens": [
         "RETAINED_PUBLIC_ADAPTER_V1",
         "supportedPublicCheckpoint",
         "referenceMessages",
         "checkpointCompatibility",
         "priorParserVersion",
-        "targetParserVersion"
+        "targetParserVersion",
+        "RETAINED_PUBLIC_ADAPTER_V2",
+        "normalizationVersion",
+        "sender_identifier_sent_text",
+        "assertCurrentPublicCheckpoint"
       ]
     },
     {

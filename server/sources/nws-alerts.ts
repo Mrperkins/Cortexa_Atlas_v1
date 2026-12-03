@@ -1,26 +1,29 @@
 import {createHash} from "node:crypto";
 import {z} from "zod";
-import {PUBLIC_ADAPTER,RETAINED_PUBLIC_ADAPTER_V1,publicMessageReferenceSchema,publicCheckpointSchema,publicProbeResultSchema,publicRecordSchema,type PublicCheckpoint,type PublicProbeResult} from "../../shared/public-source-jobs.ts";
+import {PUBLIC_ADAPTER,RETAINED_PUBLIC_ADAPTER_V1,RETAINED_PUBLIC_ADAPTER_V2,publicMessageIdentity,publicMessageReferenceSchema,publicCheckpointSchema,publicProbeResultSchema,publicCurrentRecordSchema,type PublicCheckpoint,type PublicProbeResult} from "../../shared/public-source-jobs.ts";
 import {stableWorkflowJson} from "../../shared/continuous-workflow.ts";
 export const publicFingerprint=(v:unknown)=>createHash("sha256").update(stableWorkflowJson(v)).digest("hex");
 export const PUBLIC_MANIFEST_HASH=publicFingerprint(PUBLIC_ADAPTER);
+export const RETAINED_PUBLIC_MANIFEST_HASH_V2=publicFingerprint(RETAINED_PUBLIC_ADAPTER_V2);
 export const RETAINED_PUBLIC_MANIFEST_HASH_V1=publicFingerprint(RETAINED_PUBLIC_ADAPTER_V1);
 // Retained manifests decode immutable history only. New dispatch uses the active pair.
 export function supportedPublicCheckpoint(value:unknown){
  const p=publicCheckpointSchema.parse(value);
  const current=p.manifestHash===PUBLIC_MANIFEST_HASH&&p.parserVersion===PUBLIC_ADAPTER.parserVersion;
  const retained=p.manifestHash===RETAINED_PUBLIC_MANIFEST_HASH_V1&&p.parserVersion===RETAINED_PUBLIC_ADAPTER_V1.parserVersion;
- if(!current&&!retained)throw Error("public_probe_history_not_ready");
+ if(!current&&!retained&&!(p.manifestHash===RETAINED_PUBLIC_MANIFEST_HASH_V2&&p.parserVersion===RETAINED_PUBLIC_ADAPTER_V2.parserVersion))throw Error("public_probe_history_not_ready");
  return p;
 }
-export function assertCurrentPublicResult(result:Pick<PublicProbeResult,"checkpoint"|"records">){
- if(result.checkpoint&&(result.checkpoint.manifestHash!==PUBLIC_MANIFEST_HASH||result.checkpoint.parserVersion!==PUBLIC_ADAPTER.parserVersion)||result.records.some(v=>!v.sourceSender||!v.referenceMessages))throw Error("public_probe_checkpoint_conflict");
+export function assertCurrentPublicCheckpoint(checkpoint:PublicCheckpoint){if(checkpoint.manifestHash!==PUBLIC_MANIFEST_HASH||checkpoint.parserVersion!==PUBLIC_ADAPTER.parserVersion)throw Error("public_probe_checkpoint_conflict");}
+export function assertCurrentPublicResult(result:PublicProbeResult){
+ if(result.normalizationVersion!==PUBLIC_ADAPTER.parserVersion||result.records.some(v=>!v.sourceSender||!v.referenceMessages))throw Error("public_probe_checkpoint_conflict");
+ if(result.checkpoint)assertCurrentPublicCheckpoint(result.checkpoint);
 }
 
 const stamp=z.string().datetime({offset:true});
 const cap=z.object({id:z.string().min(1).max(200),sent:stamp,effective:stamp,expires:stamp,status:z.string(),messageType:z.string(),event:z.string().min(1).max(150),geocode:z.object({UGC:z.array(z.string()).max(100)}),references:z.array(z.object({identifier:z.string().min(1).max(200)})).max(100)});
 const iso=(n:number)=>new Date(n).toISOString();
-export function failedProbe(now:number,outcome:PublicProbeResult["outcome"]="unavailable",retrySeconds=300):PublicProbeResult{return publicProbeResultSchema.parse({rawSnapshotHash:null,outcome,received:0,accepted:0,rejected:0,duplicates:0,rejections:[],records:[],checkpoint:null,nextAttemptAt:iso(now+Math.max(300,retrySeconds)*1000),diagnostic:outcome==="rate_limited"?"http_rate_limit":outcome==="schema_drift"?"invalid_envelope":"transport_unavailable"});}
+export function failedProbe(now:number,outcome:PublicProbeResult["outcome"]="unavailable",retrySeconds=300):PublicProbeResult{return publicProbeResultSchema.parse({normalizationVersion:PUBLIC_ADAPTER.parserVersion,rawSnapshotHash:null,outcome,received:0,accepted:0,rejected:0,duplicates:0,rejections:[],records:[],checkpoint:null,nextAttemptAt:iso(now+Math.max(300,retrySeconds)*1000),diagnostic:outcome==="rate_limited"?"http_rate_limit":outcome==="schema_drift"?"invalid_envelope":"transport_unavailable"});}
 export function parseNwsAlerts(raw:Uint8Array,now:number,validators:{etag:string|null,lastModified:string|null}={etag:null,lastModified:null}):PublicProbeResult{
  if(!Number.isFinite(now)||raw.byteLength>PUBLIC_ADAPTER.maximumBytes)throw Error("public_probe_invalid_input");
  const rawHash=createHash("sha256").update(raw).digest("hex");
@@ -35,14 +38,14 @@ export function parseNwsAlerts(raw:Uint8Array,now:number,validators:{etag:string
   if(!sender.success||!references.success){rejections.push({index,reason:"invalid_record"});return;}
   if(p.status!=="Actual"||!["Alert","Update","Cancel"].includes(p.messageType)){rejections.push({index,reason:"unsupported_status"});return;}
   if(Date.parse(p.sent)>now||Date.parse(p.effective)>Date.parse(p.expires)||Date.parse(p.expires)<=now){rejections.push({index,reason:"future_or_expired"});return;}
-  const recordHash=publicFingerprint(f),previous=seen.get(p.id);if(previous){if(previous.hash===recordHash){duplicates++;return;}rejections.push({index,reason:"duplicate_conflict"});if(!rejections.some(r=>r.index===previous.index)){rejections.push({index:previous.index,reason:"duplicate_conflict"});const remove=records.findIndex(r=>r.externalId===p.id);if(remove>=0)records.splice(remove,1);}return;}seen.set(p.id,{hash:recordHash,index});
-  const record=publicRecordSchema.safeParse({externalId:p.id,recordHash,publishedAt:p.sent,effectiveAt:p.effective,expiresAt:p.expires,messageType:p.messageType,event:p.event,zoneCodes:p.geocode.UGC,references:p.references.map(r=>r.identifier),evidenceKind:"reported",sourceIndependence:"unassessed",sourceSender:sender.data,referenceMessages:references.data});
+  const key=publicMessageIdentity(sender.data,p.id,p.sent),recordHash=publicFingerprint(f),previous=seen.get(key);if(previous){if(previous.hash===recordHash){duplicates++;return;}rejections.push({index,reason:"duplicate_conflict"});if(!rejections.some(r=>r.index===previous.index)){rejections.push({index:previous.index,reason:"duplicate_conflict"});const remove=records.findIndex(r=>publicMessageIdentity(r.sourceSender!,r.externalId,r.publishedAt)===key);if(remove>=0)records.splice(remove,1);}return;}seen.set(key,{hash:recordHash,index});
+  const record=publicCurrentRecordSchema.safeParse({externalId:p.id,recordHash,publishedAt:p.sent,effectiveAt:p.effective,expiresAt:p.expires,messageType:p.messageType,event:p.event,zoneCodes:p.geocode.UGC,references:p.references.map(r=>r.identifier),evidenceKind:"reported",sourceIndependence:"unassessed",sourceSender:sender.data,referenceMessages:references.data});
   if(!record.success||((p.messageType==="Update"||p.messageType==="Cancel")&&p.references.length===0)){rejections.push({index,reason:"invalid_record"});return;}records.push(record.data);
  });
  const rejected=rejections.length;
  // A partial/rejected response never advances conditional validators: retry the full response.
  const checkpoint=rejected?null:publicCheckpointSchema.parse({manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,rawHash,...validators,fetchedAt:iso(now)});
- return publicProbeResultSchema.parse({rawSnapshotHash:rawHash,outcome:rejected?"rejected":records.length?"data":"empty",received:body.features.length,accepted:records.length,rejected,duplicates,rejections,records,checkpoint,nextAttemptAt:iso(now+300000),diagnostic:rejected?"record_rejections":records.length?"parsed_metadata":"no_active_alerts_not_zero_hazards"});
+ return publicProbeResultSchema.parse({normalizationVersion:PUBLIC_ADAPTER.parserVersion,rawSnapshotHash:rawHash,outcome:rejected?"rejected":records.length?"data":"empty",received:body.features.length,accepted:records.length,rejected,duplicates,rejections,records,checkpoint,nextAttemptAt:iso(now+300000),diagnostic:rejected?"record_rejections":records.length?"parsed_metadata":"no_active_alerts_not_zero_hazards"});
 }
 export async function fetchNwsAlerts(userAgent:string,checkpoint:PublicCheckpoint|null,now:()=>number=Date.now,transport:typeof fetch=fetch):Promise<PublicProbeResult>{
  const start=now(),controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;

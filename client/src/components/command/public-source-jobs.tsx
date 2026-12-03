@@ -7,6 +7,7 @@ export function PublicSourceJobsView({data,busy,failed}:{data?:PublicJobOverview
  return <section aria-label="Public source probe jobs"><h4>Public source probe jobs</h4><p>NWS Texas alert metadata adapter. Public alerts are reports; proximity is not patient exposure. No clinical publication or patient link.</p>
  {failed?<p role="alert">Probe state unavailable. Prior counts are hidden.</p>:!current?<p role="status">Loading probe state…</p>:<>
  <p>Admission: {current.admission.replaceAll("_"," ")}. Server configuration references external review evidence; this panel cannot grant approval.</p>
+ <p>Message identity: {current.messageIdentityPolicy??"retained or unavailable"}. Sender, identifier and full original sent timestamp distinguish reports; matching identifiers alone do not establish duplicates.</p>
  <p>Current parser: {current.parserVersion}. Checkpoint compatibility: {current.checkpointCompatibility??"unavailable"}. Retained parser history requires retirement and renewed external admission before current dispatch.</p>
  <p>Last-attempt state: {current.sourceHealth.replaceAll("_"," ")}. This is not continuous source-health certification.</p>
  {current.state?<p>Job version {current.state.version}; {current.state.status.replaceAll("_"," ")}; attempt {current.state.attempt} of 3; due {current.state.nextAttemptAt}. {current.state.leaseExpiresAt&&<>Lease expires {current.state.leaseExpiresAt}.</>}</p>:<p>No available admitted job.</p>}

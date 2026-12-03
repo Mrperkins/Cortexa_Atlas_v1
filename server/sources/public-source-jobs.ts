@@ -5,7 +5,7 @@ import {z} from "zod";
 import type {AtlasRequestContext} from "../../shared/security.ts";
 import {PUBLIC_ADAPTER,publicControlResultSchema,publicAdmissionSchema,publicJobInputSchema,publicCheckpointSchema,publicProbeResultSchema,publicJobOverviewSchema,publicJobStateSchema,type PublicJobOverview,type PublicProbeResult} from "../../shared/public-source-jobs.ts";
 import {assertWorldDraftAccess} from "../command/world-drafts.ts";
-import {PUBLIC_MANIFEST_HASH,supportedPublicCheckpoint,assertCurrentPublicResult,publicFingerprint,fetchNwsAlerts} from "./nws-alerts.ts";
+import {PUBLIC_MANIFEST_HASH,supportedPublicCheckpoint,assertCurrentPublicCheckpoint,assertCurrentPublicResult,publicFingerprint,fetchNwsAlerts} from "./nws-alerts.ts";
 type Reader={execute(q:SQL):Promise<{rows:unknown[]}>};
 type Database=Reader&{transaction<T>(f:(tx:Reader)=>Promise<T>,config?:{isolationLevel:"repeatable read",accessMode:"read only"}):Promise<T>};
 function stored<T>(schema:z.ZodType<T>,value:unknown):T{const p=schema.safeParse(value);if(!p.success)throw Error("public_probe_history_not_ready");return p.data;}
@@ -40,7 +40,7 @@ function recovery(j:any,g:{hash:string}){
  return reason?{version:j.version,status:j.status,nextAttemptAt:iso(j.next_attempt_at),leaseExpiresAt:j.lease_expires_at?iso(j.lease_expires_at):null,reason,checkpointParserVersion:j.checkpoint?.parserVersion??null}:null;
 }
 export async function readPublicSourceJob(db:Database,c:AtlasRequestContext):Promise<PublicJobOverview>{
- const a=publicAdmission(c),base={adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,evaluatedAt:new Date().toISOString(),admission:a.state,dispatchAllowed:!!a.grant,clinicalUseAllowed:false,publicRecordsImported:0,publisherContentRetained:false,checkpointCompatibility:"none",lineage:null} as const;
+ const a=publicAdmission(c),base={adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,evaluatedAt:new Date().toISOString(),admission:a.state,dispatchAllowed:!!a.grant,clinicalUseAllowed:false,publicRecordsImported:0,publisherContentRetained:false,messageIdentityPolicy:PUBLIC_ADAPTER.normalizationIdentity,checkpointCompatibility:"none",lineage:null} as const;
  if(!a.grant)return publicJobOverviewSchema.parse({...base,state:null,recovery:null,lastControl:null,lastReceipt:null,sourceHealth:"unconfigured"});
  return db.transaction(async tx=>{const now=await clock(tx),g=admitted(c,now),j=await job(tx,c);const found=j?.last_receipt_id?await receipt(tx,c,sql`id=${j.last_receipt_id}::uuid`):null;const last=found?.admissionHash===g.hash?found:null;if(last){try{assertCurrentPublicResult(last.result);}catch{throw Error("public_probe_history_not_ready");}}if(last&&(Date.parse(last.completedAt)>now||last.result.checkpoint&&Date.parse(last.result.checkpoint.fetchedAt)>Date.parse(last.completedAt)))throw Error("public_probe_history_not_ready");
  const finished=await clock(tx);if(admitted(c,finished).hash!==g.hash)throw Error("public_probe_admission_conflict");
@@ -94,7 +94,7 @@ export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,c
   if(await controlReceipt(tx,c,sql`request_key=${input.requestKey}`))throw Error("public_probe_request_conflict");
   if(prior){if(prior.admissionHash!==g.hash||prior.actorId!==c.principal.actorId||prior.requestVersion!==input.expectedVersion)throw Error("public_probe_admission_conflict");assertCurrentPublicResult(prior.result);return{replayed:true,receiptId:prior.id};}
   if(!j)throw Error("public_probe_job_not_found");if(j.version!==input.expectedVersion)throw Error("public_probe_sequence_conflict");if(j.admission_hash!==g.hash)throw Error("public_probe_admission_conflict");
-  if(j.checkpoint)assertCurrentPublicResult({checkpoint:j.checkpoint,records:[]});
+  if(j.checkpoint)assertCurrentPublicCheckpoint(j.checkpoint);
   if(Date.parse(iso(j.next_attempt_at))>now||!(["queued","retry_wait"].includes(j.status)||j.status==="leased"&&Date.parse(iso(j.lease_expires_at))<=now))throw Error("public_probe_not_due_conflict");
   if(j.attempt>=3){await tx.execute(sql`UPDATE public_source_probe_jobs SET status='dead_letter',version=version+1,lease_token=NULL,lease_expires_at=NULL WHERE ${scope(c)}`);return{exhausted:true};}
   // Reserve the next dispatch budget in the committed claim, not only on finish.
