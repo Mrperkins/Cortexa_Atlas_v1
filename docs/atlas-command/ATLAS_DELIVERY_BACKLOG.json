@@ -20,7 +20,26 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-02-evening-message-lineage-precision-repair",
+    "role": "single_application_writer",
+    "started_at": "2026-12-03T02:15:51.849Z",
+    "expires_at": "2026-12-03T03:15:51.849Z",
+    "base_sha": "950ccca926243ece3cc08590e2f6467abcd21850",
+    "objective": {
+      "ids": [
+        "BASE-01.public_message_lineage_resolution",
+        "INGEST-03"
+      ],
+      "prerequisite": "Same handoff head/lease null; source inspection findsDate.parse loses sub-millisecond identity precision.",
+      "behavior": "Exact original timestamp text in CAP message identity; format/submillisecond mismatches remain missing/unresolved, never false resolved.",
+      "tests": [
+        "Sub-millisecond and offset-format mismatch regression, existing resolver/API/UI/SQL/typecheck/build and exact-headCI"
+      ],
+      "rollback": "Disable derived view; preserve immutable v1/v2 history and cadence.",
+      "done": "Precision repair verified, same capability30/no extra credit, updated evidence/reassessment and CAS release."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
