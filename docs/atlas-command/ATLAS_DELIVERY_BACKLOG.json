@@ -20,7 +20,38 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-03-afternoon-case-history",
+    "role": "single_application_writer",
+    "started_at": "2026-12-03T22:09:23.285Z",
+    "expires_at": "2026-12-03T23:39:23.285Z",
+    "base_sha": "08baf5fda2ab0b8454f21032b9d546895d8474dc",
+    "objective": {
+      "ids": [
+        "BASE-01.structured_case_history_baseline",
+        "RARE-01"
+      ],
+      "prerequisites": [
+        "Fresh integration08baf5f/main9642, sole draftPR7/reviews0/lease null; exactCI47172255500 all5jobs/every step passed.",
+        "Existing canonical_cases.capsule JSONB, canonicalCaseOpenedCommandSchema, synthetic event/outbox/projector and admin scope checks exist. World/Place public correction bridge lacks a typed cross-ledger evidence binding; no identifier-only publication join is safe. Bounded historical reconciliation and prior public revision preview already verified, not new credit."
+      ],
+      "expected_behavior": "Versioned optional structuredHistory inside existing canonical capsule: present/absent/unknown findings, original time precision, onset age, historical residence/travel/occupation/exposure/family/medication/intervention windows, zero-valued quantities/units and source-report references. Preserve legacy capsules/hashes when absent. Same case creation event/projector persists history. Scoped synthetic deidentified admin history read returns only structured history/projection pins; missing/unsupported/invalid/patient-linked/foreign records never masquerade as empty or clinical evidence. UI shows uncertainty and historical geography without inferring exposure or excluding rare inherited/imported disease.",
+      "surfaces": [
+        "shared versioned history schema and case command/connector capsule validation",
+        "existing case event projector validation and optional JSONB persistence, no new table/DDL",
+        "scoped admin history GET plus existing case POST and synthetic UI inspector",
+        "behavioral/API/UI/source-case fixture and actualSQL event/replay/projector/RLS tests, CI",
+        "original gap/backlog/ontology and dated checkpoint"
+      ],
+      "tests": [
+        "legacy absent optional field unchanged; unknown!=absent; unknown age/value not zero; real zero retained; exact/day/month/year/unknown precision and invalid calendar/window rejection; duplicate IDs/invalid units/source refs and bounds",
+        "registered case POST/GET with synthetic fixture: real event/outbox append, deferred projection, exact structured history readback, replay/no duplicate, invalid input400, denied scope/patient exclusion, owner predicates and pooled non-bypassRLS; projector repeat and invalid field fail before queries",
+        "SSR/history loading/error/not-recorded/unsupported states; no stale sensitive state after case selection changes; Node22/npm10.9.4 locked install, full local relevant typed/type/build/safety/audit/package checks and all5exact-head CI/every step; browser/live only if available"
+      ],
+      "rollback": "No physical DDL/backfill; existing capsule JSONB carries optional versioned field. Disable inspector/new field writes, retain decoder and immutable event hashes; absent field is not injected into legacy capsules. Do not deploy an old strict case writer against new history without this compatibility decoder. No production migration or activation.",
+      "definition_of_done": "One bounded case-history capability verified by behavioral/API/UI and actualSQL/exact-headCI with original86tuples/12packages unchanged. Count at mostone new capability32 afterverification, nextreview35. Broader RARE01/world/Place/clinical/source integration gates stay open. Record live/browser/owner misses and CAS lease release."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
