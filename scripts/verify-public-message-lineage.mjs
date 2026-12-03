@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {resolvePublicMessageLineage} from '../server/sources/public-message-lineage.ts';
+import {parseNwsAlerts} from '../server/sources/nws-alerts.ts';
+import {PublicSourceJobsView} from '../client/src/components/command/public-source-jobs.tsx';
+import {alertFixture,envelope} from './fixtures/public-source-jobs.mjs';
+const now=Date.now(),stamp=n=>new Date(n).toISOString(),sender='SYN-PUBLISHER.invalid',reference={sender,identifier:'SYN-BASE',sent:stamp(now-180000)};
+const receipt=(patch={})=>({id:randomUUID(),transport:'recorded_fixture',completedAt:stamp(now),result:parseNwsAlerts(new TextEncoder().encode(JSON.stringify(envelope([alertFixture(now,{id:'SYN-BASE',sent:reference.sent,...patch})]))),now)});
+const base=receipt(),update=receipt({id:'SYN-UPDATE',sent:stamp(now-120000),messageType:'Update',references:[reference]}),cancel=receipt({id:'SYN-CANCEL',sent:stamp(now-60000),messageType:'Cancel',references:[{sender,identifier:'SYN-UPDATE',sent:stamp(now-120000)}]});
+let v=resolvePublicMessageLineage([cancel,base,update]);assert.deepEqual(v.edges.map(e=>e.resolution),['resolved','resolved']);assert.equal(v.edges.find(e=>e.messageType==='Update').targetRecordHash,base.result.records[0].recordHash);assert.equal(v.correctionsApplied,false);assert.equal(v.patientLinkAllowed,false);
+assert.equal(resolvePublicMessageLineage([base,{...base,id:randomUUID()},update]).messageVersionsExamined,2);
+assert.equal(resolvePublicMessageLineage([update]).edges[0].resolution,'missing');
+for(const patch of [{sender:'OTHER.invalid'},{sent:stamp(now-180001)},{identifier:'SYN-OTHER'}]){const changed=receipt({id:'SYN-UPDATE',sent:stamp(now-120000),messageType:'Update',references:[{...reference,...patch}]});assert.equal(resolvePublicMessageLineage([base,changed]).edges[0].resolution,'missing');}
+const conflict=receipt({event:'Different synthetic record'});assert.equal(resolvePublicMessageLineage([base,conflict,update]).edges[0].resolution,'conflicting');
+const conflictingUpdate=receipt({id:'SYN-UPDATE',sent:stamp(now-120000),messageType:'Update',event:'Conflicting update',references:[reference]});assert.ok(resolvePublicMessageLineage([base,update,conflictingUpdate]).edges.every(e=>e.resolution==='source_conflicting'));
+const sameTime=receipt({id:'SYN-SAME-TIME',sent:reference.sent,messageType:'Update',references:[reference]});assert.equal(resolvePublicMessageLineage([base,sameTime]).edges[0].resolution,'not_earlier');
+const empty={...base,id:randomUUID(),result:parseNwsAlerts(new TextEncoder().encode(JSON.stringify(envelope([]))),now)};assert.equal(resolvePublicMessageLineage([base,empty]).edges.length,0,'snapshot omission cannot synthesize cancellation');
+const rejected={...base,id:randomUUID(),result:{...base.result,outcome:'rejected',checkpoint:null,received:2,rejected:1,rejections:[{index:1,reason:'invalid_record'}]}};assert.equal(resolvePublicMessageLineage([rejected,update]).edges[0].resolution,'missing');
+assert.equal(resolvePublicMessageLineage(Array.from({length:101},()=>base)).state,'history_limit');
+const huge=Array.from({length:5},()=>({...base,id:randomUUID(),result:{...base.result,received:250,accepted:250,records:Array.from({length:250},(_,i)=>({...base.result.records[0],externalId:'SYN-'+randomUUID()}))}}));assert.equal(resolvePublicMessageLineage(huge).state,'history_limit');
+const manyEdges=Array.from({length:11},(_,i)=>receipt({id:'SYN-MANY-'+i,sent:stamp(now-60000),messageType:'Update',references:Array.from({length:100},(_,j)=>({...reference,identifier:'SYN-REF-'+j}))}));assert.equal(resolvePublicMessageLineage(manyEdges).state,'history_limit');
+const view={adapter:'nws-alerts-tx-v1',admission:'configured_external_evidence',sourceHealth:'last_attempt_succeeded',parserVersion:'nws-cap-metadata-v2',state:null,lastReceipt:null,lineage:v};
+const html=(busy=false,failed=false,lineage=v)=>renderToStaticMarkup(React.createElement(PublicSourceJobsView,{data:{...view,lineage},busy,failed}));assert.match(html(),/2 resolved references/);assert.match(html(),/No corrections applied/);assert.match(html(),/Snapshot omission is not cancellation/);assert.match(html(false,false,resolvePublicMessageLineage([update])),/missing/);assert.match(html(false,false,resolvePublicMessageLineage(Array(101).fill(base))),/bounded history limit exceeded/);for(const x of [html(true),html(false,true)])assert.doesNotMatch(x,/SYN-UPDATE|2 resolved references|target receipt/);
+console.log('Public message lineage passed exact issuer/id/time resolution, repeats, absent/wrong identity/conflicting source and ancestor, non-earlier denial, empty omission and partial rejection, history/message/edge bounds, current metadata UI and stale suppression. Synthetic fixtures only; no applied correction/patient/publication or publisher call.');

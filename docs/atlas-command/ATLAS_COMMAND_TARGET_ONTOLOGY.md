@@ -931,3 +931,6 @@ A current independently configured development admission is required even to ret
 
 ### December 2: retained public parser versions
 Public metadata message identity now retains sender/identifier/sent references under current v2 manifest. Original v1 identifiers-only receipts/checkpoints remain immutable historical evidence, never current-dispatch admission. Scoped operator controls record prior/target known parser/manifest metadata when known; unknown prior version stays null. These are unreviewed source reports, not independent cases, patient exposure, applied retractions or confirmed outcomes.
+
+### December2evening: public message reference resolution
+A PublicMessageLineage view links current-admission reported Update/Cancel identities to exact successful v2 immutable receipt/record pins. Direct identity matching is distinct from source independence, validated correction, current warning, exposure and confirmed outcome. Missing/conflicting/non-earlier references remain explicit unknowns; bounded-history overflow withholds the graph. No source-world, Place, patient or case correction is applied by this read-only view.

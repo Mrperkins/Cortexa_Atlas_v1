@@ -57,6 +57,7 @@ jobs:
           npm run test:dependency-security
           npm run test:place-claims
           npm run test:place-claim-content
+          node --import tsx scripts/verify-public-message-lineage.mjs
           npm run test:public-source-jobs
           node --import tsx scripts/verify-public-source-cadence.mjs
           npm run test:ddx-embedding-handlers
@@ -219,6 +220,11 @@ jobs:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_SOURCE_MANIFEST_TEST_DATABASE: "true"
 
+      - name: Verify current-admission public message lineage
+        run: node --import tsx scripts/verify-public-message-lineage-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_SOURCE_TEST_DATABASE: "true"
       - name: Verify immutable public admission retirement and recovery
         run: node --import tsx scripts/verify-public-source-recovery-postgres.mjs
         env:

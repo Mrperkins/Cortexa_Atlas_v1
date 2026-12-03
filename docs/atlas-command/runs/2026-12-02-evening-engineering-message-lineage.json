@@ -1,0 +1,230 @@
+{
+  "run_id": "2026-12-02-evening-message-lineage",
+  "role": "single_application_writer",
+  "started_at": "2026-12-03T02:00:30.340Z",
+  "starting_head": "662306fdd2522eae233057294ad26d738039eadd",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "ceeb312d35b163c4c027efd8e08606a4d2a05bf0",
+  "objective": {
+    "ids": [
+      "BASE-01.public_message_lineage_resolution",
+      "INGEST-03",
+      "WORLD-04",
+      "PLACE-02",
+      "RARE-03"
+    ],
+    "prerequisites": [
+      "Fresh662306f/main9642, sole draftPR7, lease null, CI46984598613 all5/every step success; v2 issuer/time reference parser and retained v1 history verified.",
+      "Current master/runbook/directive/ontology/implementation/gap/contract/full86item12package plan and newest audit read. No remoteAGENTS. Existing scoped immutable receipts and metadata-only admission support read-only lineage prerequisite; real publication remains separately gated."
+    ],
+    "behavior": "Resolve current-admission v2 Update/Cancel reference identity against successful immutable prior receipts in one repeatable-read scope. Deduplicate exact message repeats, distinguish absent/conflicting/not-earlier ancestry, bound history/records/edges and deny poisoned/future/foreign data. Report reference provenance and missingness in supported admin API/UI, never apply cancellation from omission or publish world/patient/clinical evidence.",
+    "surfaces": [
+      "shared lineage result contract",
+      "bounded scoped receipt-history reader and deterministic resolver",
+      "existing administration API/UI",
+      "behavioral/SSR/registered API and actual PostgreSQL receipt lineage/RLS/poison fixtures",
+      "backlog/originalgap/run evidence and required26–30throughput reassessment"
+    ],
+    "tests": [
+      "Exact sender/id/sent matching, repeat dedup, changed hash conflict, absent and wrong issuer/time, equal/future ancestry denial, Alert no fabricated edge; empty/304/partial and history bounds do not infer cancellation.",
+      "RealSQL current-admission receipt history, controls/admission withholding, forcedRLS/owner/reused scope, immutable hash/future-time poison denial and no writes; API/UI loading/error and reference labels.",
+      "Node22/npm10.9.4 targeted/type/build/safety/audit/package and exact-head all5CI/every step. No live source unless real independent grant/runtime supplied."
+    ],
+    "rollback": "Disable lineage view/API fields; retain immutable receipts and v1/v2 decoders, checked0010/0011 schema/checksums/cadence. Read-only derived result requires no DDL/backfill/down migration. No source rights or downstream clinical activation.",
+    "done": "Coherent new bounded lineage capability with actual behavioral/API/UI and SQL checks plus exact-headCI; all86original tuples/12packages preserved, real source/browser/runtime gates explicit, one capability credit only after verification; rolling26–30review using actual recorded intervals, CAS lease release."
+  },
+  "paths": [
+    ".github/workflows/ci.yml",
+    "client/src/components/command/public-source-jobs.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/PUBLIC_SOURCE_PROBE_JOBS.md",
+    "scripts/verify-public-source-jobs-postgres.mjs",
+    "server/sources/public-source-jobs.ts",
+    "shared/public-source-jobs.ts",
+    "shared/public-message-lineage.ts",
+    "server/sources/public-message-lineage.ts",
+    "scripts/verify-public-message-lineage.mjs",
+    "scripts/verify-public-message-lineage-postgres.mjs"
+  ],
+  "functional_delta": "Bounded current-admission immutable receipt direct-reference ancestry through existing admin API/UI: exact sender/id/sent matching, canonical repeat pins, source/ancestor conflict, absent/non-earlier diagnostics, immutable hash/transport provenance and explicit history-limit unavailable state. No omission cancellation or applied downstream publication.",
+  "status": "implemented_local_tests_passed_exact_head_SQL_pending",
+  "tests": [
+    {
+      "command": "node --import tsx scripts/verify-public-message-lineage.mjs",
+      "exit": 0,
+      "seconds": 0.68,
+      "log_sha256": "3e69c9c2ecad48c89dc331e6c8215e897f18b58c038a0eed87593228e8581a65"
+    },
+    {
+      "command": "npm run test:public-source-jobs",
+      "exit": 0,
+      "seconds": 12.69,
+      "log_sha256": "46f259ac0406d338e7b0920f48ce5ba8250c5a7fa2f2771cde2af657bad27f88"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
+      "exit": 0,
+      "seconds": 2.13,
+      "log_sha256": "8f6c47ac6e5ba033c515fac20f3c642aa400c3fff6aa0c23430eeb8694d7fa41"
+    },
+    {
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 2.95,
+      "log_sha256": "915b566d3533dc5fff7a69a4089e8e6c5845c6919201b4d5ec373c75e4d22ddc"
+    },
+    {
+      "command": "npm run test:safety",
+      "exit": 0,
+      "seconds": 3.04,
+      "log_sha256": "31af8bb0ad12f364b5a0c40706d165a99cba8864cec53fb9d18bd78b3209264d"
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "seconds": 5.45,
+      "log_sha256": "4ba73d71228d19a5139c32570ff0be683ce3bb2bb05a5649a38db66b9fff2ad4"
+    },
+    {
+      "command": "npm run test:dependency-security",
+      "exit": 0,
+      "seconds": 1.09,
+      "log_sha256": "ad9ea5217dd81b8ea3a88e6ce0ee339e0113480dd5f80449f0b2a75a3ff0663c"
+    },
+    {
+      "command": "npm run test:dependency-compatibility",
+      "exit": 0,
+      "seconds": 1.06,
+      "log_sha256": "86b447490046230eee9e4ce54103b2cb894c25e62493565581d640bf81e912f5"
+    },
+    {
+      "command": "npm audit --json --audit-level=moderate",
+      "exit": 0,
+      "seconds": 5.99,
+      "log_sha256": "aa5aba9fd68f2a864d39ace16b9fddd5416daf8b6e89805dd00b8d238ebdefe1"
+    },
+    {
+      "command": "npm audit --omit=dev --json --audit-level=moderate",
+      "exit": 0,
+      "seconds": 4.29,
+      "log_sha256": "cd0b6fdd4e655c1cbcc72e35e149702225ac5b9d53f63a6866bd5302ca479b3b"
+    },
+    {
+      "command": "node --check scripts/verify-public-message-lineage-postgres.mjs",
+      "exit": 0,
+      "seconds": 0.05,
+      "log_sha256": "ad8479481414fb8ef38753c0fafd6d6140bbd585335ad055fd20e2fbd8a48d6e"
+    }
+  ],
+  "final_tests": [
+    {
+      "command": "node --import tsx scripts/verify-public-message-lineage.mjs",
+      "exit": 0,
+      "seconds": 0.66,
+      "log_sha256": "1058f8a1d536c8aabc467d69bbd22f79b44b3888482a2f49c9349e27a45c691c"
+    },
+    {
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 3.9,
+      "log_sha256": "8d1bafe78e10fa36c7a374429e62ec62ba1db7a43378f23e4186c9038e280615"
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "seconds": 6.52,
+      "log_sha256": "003518d31fb24cacc2b897cb4bad3fc2cdc3cfaac2399b3c08915d7b3ae7e702"
+    },
+    {
+      "command": "node --check scripts/verify-public-message-lineage-postgres.mjs",
+      "exit": 0,
+      "seconds": 0.05,
+      "log_sha256": "f9747981ec9fa8d60ea8254a93b68a6d6160b9a67eb68f886eca8e6ec815f01c"
+    }
+  ],
+  "additional_tests": [
+    {
+      "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+      "exit": 0,
+      "actualDDL": 0
+    }
+  ],
+  "environment": {
+    "node": "22.23.5",
+    "npm": "10.9.4",
+    "locked_install_packages": 470,
+    "snapshot": {
+      "blobs": 396,
+      "cached_verified": 200,
+      "downloaded": 196,
+      "initial_blob_mismatches": 0
+    },
+    "shell_auth": "git ls-remote exit128: username unavailable; authenticated connector mutations + exact-head CI",
+    "database": "No local psql/docker/DATABASE_URL. Real SQL delegated to exact-head CI.",
+    "browser": "Python Playwright present; bundled Chromium absent; actual system launch failed because /usr/lib/chromium/chromium missing. No page/browser pass.",
+    "ambient_runtime_admission": "DB, probe flag, source admission JSON and staging URL unset"
+  },
+  "source_evidence": {
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "live_model_calls": 0,
+    "operational_checkpoint": null,
+    "health": "unknown_live",
+    "independence": "unassessed",
+    "parser": "nws-cap-metadata-v2",
+    "manifest_hash": "0552230cda9df7e30ff2cf0525aba996bad95fe8098085ccaf3438e75d7137c2",
+    "actual_SQL_fixture_counts": "pending new exact-head CI; no local SQL",
+    "access": "No independent source terms/decision or approved live runtime/service dispatcher supplied. No real grant created; no unsupported source live call.",
+    "interpretation": "Direct metadata identity only, not full-chain validation, current warning, independent corroboration, source-world/Place/case correction, exposure or clinical outcome."
+  },
+  "preservation": {
+    "original_items": 86,
+    "original_tuples_unchanged": true,
+    "work_packages": 12,
+    "accepted_items": 0,
+    "completed_packages": 0
+  },
+  "review": {
+    "pr": 7,
+    "draft": true,
+    "merged": false,
+    "independent_reviews": [],
+    "main_protection": "403 inaccessible, not waived",
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "rollback": "Disable lineage view/API fields; retain immutable receipts and v1/v2 decoders, checked0010/0011 schema/checksums/cadence. Read-only derived result requires no DDL/backfill/down migration. No source rights or downstream clinical activation.",
+  "misses": [
+    {
+      "id": "ENV-20261202-NODE-PATH",
+      "cause": "First exploratory batch fell back to hostNode24 because prior scratch npm path was unavailable.",
+      "recovery": "Verified actual Node22.23.5/npm10.9.4 path and reran all11commands, plus final targeted/check/build/syntax. Only corrected runtime results counted."
+    },
+    {
+      "id": "ENV-BROWSER-BINARY",
+      "cause": "System/bundled Chromium executable unavailable.",
+      "recovery": "Retain SSR/callback/HTTP tests as narrower evidence; approved browser/runtime owner restores actual binary/target."
+    }
+  ],
+  "next_action": "Under original INGEST-03/WORLD-04, stage an explicitly rights-admitted correction publication bridge into World/Place/case with actual source versions, effective-time semantics and withdrawal propagation. Source/legal supplies source decision/terms/current schema evidence; runtime/identity supplies approved dispatcher/staging; clinical/partner/owner gates stay distinct. No new clinical activation.",
+  "capacity": {
+    "before": 29,
+    "prospective": 30,
+    "mandatory_review_after_verification": "26–30",
+    "next_review_if_verified": 35,
+    "accepted_scope_velocity": 0,
+    "forecast": "No measured accepted-source/clinical/pilot/package throughput supports committing November2027 or an automation-only date.47–85full-time engineer-weeks remains subjective conditional scenario."
+  },
+  "daily_objective_result": {
+    "assessment": "pending_exact_head_SQL",
+    "confirmed": "Local direct-reference resolution and denial/bounds/UI tests pass. Recorded objective preserved.",
+    "not_delivered": "No live source/runtime/current endpoint schema/browser/full integrated patient/rare/clinical/release acceptance."
+  }
+}

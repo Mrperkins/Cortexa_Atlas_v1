@@ -115,7 +115,9 @@
     "migrations/0010_public_source_probe_jobs.sql",
     "client/src/components/command/public-source-jobs.tsx",
     "server/db/public-source-recovery.ts",
-    "migrations/0011_public_source_probe_recovery.sql"
+    "migrations/0011_public_source_probe_recovery.sql",
+    "shared/public-message-lineage.ts",
+    "server/sources/public-message-lineage.ts"
   ],
   "capabilities": [
     {
@@ -851,6 +853,17 @@
         "checkpointCompatibility",
         "priorParserVersion",
         "targetParserVersion"
+      ]
+    },
+    {
+      "id": "public-message-lineage-resolution",
+      "description": "Bounded current-admission immutable receipt ancestry, missing/conflicting/non-earlier reference diagnostics; no applied corrections or patient publication",
+      "requiredSourceTokens": [
+        "resolvePublicMessageLineage",
+        "public_message_lineage_v1",
+        "source_conflicting",
+        "Reported message lineage",
+        "correctionsApplied"
       ]
     }
   ]
