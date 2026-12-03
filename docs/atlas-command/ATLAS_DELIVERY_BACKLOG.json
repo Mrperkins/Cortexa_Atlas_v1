@@ -20,7 +20,41 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-02-evening-message-lineage",
+    "role": "single_application_writer",
+    "started_at": "2026-12-03T02:00:30.340Z",
+    "expires_at": "2026-12-03T03:30:30.340Z",
+    "base_sha": "662306fdd2522eae233057294ad26d738039eadd",
+    "objective": {
+      "ids": [
+        "BASE-01.public_message_lineage_resolution",
+        "INGEST-03",
+        "WORLD-04",
+        "PLACE-02",
+        "RARE-03"
+      ],
+      "prerequisites": [
+        "Fresh662306f/main9642, sole draftPR7, lease null, CI46984598613 all5/every step success; v2 issuer/time reference parser and retained v1 history verified.",
+        "Current master/runbook/directive/ontology/implementation/gap/contract/full86item12package plan and newest audit read. No remoteAGENTS. Existing scoped immutable receipts and metadata-only admission support read-only lineage prerequisite; real publication remains separately gated."
+      ],
+      "behavior": "Resolve current-admission v2 Update/Cancel reference identity against successful immutable prior receipts in one repeatable-read scope. Deduplicate exact message repeats, distinguish absent/conflicting/not-earlier ancestry, bound history/records/edges and deny poisoned/future/foreign data. Report reference provenance and missingness in supported admin API/UI, never apply cancellation from omission or publish world/patient/clinical evidence.",
+      "surfaces": [
+        "shared lineage result contract",
+        "bounded scoped receipt-history reader and deterministic resolver",
+        "existing administration API/UI",
+        "behavioral/SSR/registered API and actual PostgreSQL receipt lineage/RLS/poison fixtures",
+        "backlog/originalgap/run evidence and required26–30throughput reassessment"
+      ],
+      "tests": [
+        "Exact sender/id/sent matching, repeat dedup, changed hash conflict, absent and wrong issuer/time, equal/future ancestry denial, Alert no fabricated edge; empty/304/partial and history bounds do not infer cancellation.",
+        "RealSQL current-admission receipt history, controls/admission withholding, forcedRLS/owner/reused scope, immutable hash/future-time poison denial and no writes; API/UI loading/error and reference labels.",
+        "Node22/npm10.9.4 targeted/type/build/safety/audit/package and exact-head all5CI/every step. No live source unless real independent grant/runtime supplied."
+      ],
+      "rollback": "Disable lineage view/API fields; retain immutable receipts and v1/v2 decoders, checked0010/0011 schema/checksums/cadence. Read-only derived result requires no DDL/backfill/down migration. No source rights or downstream clinical activation.",
+      "done": "Coherent new bounded lineage capability with actual behavioral/API/UI and SQL checks plus exact-headCI; all86original tuples/12packages preserved, real source/browser/runtime gates explicit, one capability credit only after verification; rolling26–30review using actual recorded intervals, CAS lease release."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
