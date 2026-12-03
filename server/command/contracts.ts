@@ -1,3 +1,4 @@
+import {structuredCaseHistorySchema} from "../../shared/case-history.ts";
 import { z } from "zod";
 import {
   ACTION_STATUSES,
@@ -123,6 +124,7 @@ export const canonicalCaseOpenedCommandSchema = z.object({
   unresolvedQuestion: z.string().trim().min(10).max(2_000),
   capsule: z.object({
     patientStory: z.string().trim().min(1).max(5_000),
+    structuredHistory: structuredCaseHistorySchema.optional(),
     clinicalTimeline: z.array(z.object({
       label: z.string().trim().min(1).max(300),
       occurredAt: dateTime.optional(),

@@ -59,59 +59,61 @@
   "next_item": "BASE-01",
   "last_completed_run": {
     "schema_version": 1,
-    "run_id": "2026-12-03-noon-revision-preview",
-    "local_date": "2026-12-03",
+    "run_id": "2026-12-03-afternoon-case-history",
     "role": "single_application_writer",
-    "baseline_sha": "4a6750f06a96393ce63d7c0f33f88716dea6f298",
+    "local_date": "2026-12-03",
+    "baseline_sha": "08baf5fda2ab0b8454f21032b9d546895d8474dc",
     "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
     "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
-    "lease_commit": "cd28b332a49798297c39d25d3097d619998ebfbc",
+    "lease_commit": "90cc6150ed0bcd77368889f0508c8321b6a23940",
     "objective": {
       "ids": [
-        "BASE-01.public_message_revision_preview",
-        "INGEST-03",
-        "WORLD-03",
-        "WORLD-04"
+        "BASE-01.structured_case_history_baseline",
+        "RARE-01"
       ],
-      "prerequisite_evidence": [
-        "Fresh main9642/integration4a6750f, sole draftPR7, reviews0, lease null, exactCI47123913700 all5/every step success.",
-        "Existing current-admission v3 sender identity/direct lineage, retained v1/v2 decoder/recovery and immutable0010/0011 receipt storage verified. Latest audit6086635 read; morning sender collision repair complete; bounded historical reputation reconciliation already delivered."
+      "prerequisites": [
+        "Fresh integration08baf5f/main9642, sole draftPR7/reviews0/lease null; exactCI47172255500 all5jobs/every step passed.",
+        "Existing canonical_cases.capsule JSONB, canonicalCaseOpenedCommandSchema, synthetic event/outbox/projector and admin scope checks exist. World/Place public correction bridge lacks a typed cross-ledger evidence binding; no identifier-only publication join is safe. Bounded historical reconciliation and prior public revision preview already verified, not new credit."
       ],
-      "expected_behavior": "Add bounded nonclinical read-only complete revision-chain preview from same scoped immutable receipt snapshot. Exact identity/hash pins, deterministic repeat canonicalization and out-of-order recovery. Missing/conflicting/non-earlier ancestry, unsupported references, post-cancel revisions or competing terminal branches withhold the entire affected component while independent components remain inspectable. No empty/partial omission cancellation, current-warning/source-independence/clinical claim or World/Place/patient write.",
-      "changed_surfaces": [
-        "new shared revision-preview contract and server resolver",
-        "current administration API snapshot composition and UI labels/loading/error/history limits",
-        "behavioral/UI/API fixtures plus actual PostgreSQL chain/replay/RLS/admission/history/poison fixture extensions",
-        "capability contract, ontology/operator docs, original gap/backlog/dated run evidence"
+      "expected_behavior": "Versioned optional structuredHistory inside existing canonical capsule: present/absent/unknown findings, original time precision, onset age, historical residence/travel/occupation/exposure/family/medication/intervention windows, zero-valued quantities/units and source-report references. Preserve legacy capsules/hashes when absent. Same case creation event/projector persists history. Scoped synthetic deidentified admin history read returns only structured history/projection pins; missing/unsupported/invalid/patient-linked/foreign records never masquerade as empty or clinical evidence. UI shows uncertainty and historical geography without inferring exposure or excluding rare inherited/imported disease.",
+      "surfaces": [
+        "shared versioned history schema and case command/connector capsule validation",
+        "existing case event projector validation and optional JSONB persistence, no new table/DDL",
+        "scoped admin history GET plus existing case POST and synthetic UI inspector",
+        "behavioral/API/UI/source-case fixture and actualSQL event/replay/projector/RLS tests, CI",
+        "original gap/backlog/ontology and dated checkpoint"
       ],
-      "required_tests": [
-        "complete Alert→Update→Cancel, missing/late-arriving ancestor, repeated/permuted receipts, exact issuer/time mismatch, conflicting ancestor or update, fork vs transitive references, merge roots, revision after Cancel, empty/304/partial exclusion, bounded receipt/message/reference limits",
-        "read-only SQL scoped current-admission API graph, unchanged receipt/job/control counts, pooled tenant/org/env/owner denial, changed admission suppression and poison rejection; UI hides cached chain on busy/error",
-        "Node22/npm10.9.4 locked install, targeted/typecheck/build/safety/advisory/package/current CI tests, all5exact-head jobs/every step; actual browser and live exercise only if available"
+      "tests": [
+        "legacy absent optional field unchanged; unknown!=absent; unknown age/value not zero; real zero retained; exact/day/month/year/unknown precision and invalid calendar/window rejection; duplicate IDs/invalid units/source refs and bounds",
+        "registered case POST/GET with synthetic fixture: real event/outbox append, deferred projection, exact structured history readback, replay/no duplicate, invalid input400, denied scope/patient exclusion, owner predicates and pooled non-bypassRLS; projector repeat and invalid field fail before queries",
+        "SSR/history loading/error/not-recorded/unsupported states; no stale sensitive state after case selection changes; Node22/npm10.9.4 locked install, full local relevant typed/type/build/safety/audit/package checks and all5exact-head CI/every step; browser/live only if available"
       ],
-      "rollback": "No DDL/backfill. Disable new preview field/UI and keep v1/v2/v3 receipt/control decoders, current guarded dispatch/cadence and immutable storage/checksums. No downstream correction or activation.",
-      "definition_of_done": "New tested complete-chain inspection capability with API/UI and actualSQL/exact-headCI; original86status/dependency/acceptance tuples and12packages preserved. Count at most1new bounded capability after full verification; previous30, next rollingreview35. Record unavailable live/browser/clinical/review gates and CAS handoff; December3fullscopeNO-GO remains."
+      "rollback": "No physical DDL/backfill; existing capsule JSONB carries optional versioned field. Disable inspector/new field writes, retain decoder and immutable event hashes; absent field is not injected into legacy capsules. Do not deploy an old strict case writer against new history without this compatibility decoder. No production migration or activation.",
+      "definition_of_done": "One bounded case-history capability verified by behavioral/API/UI and actualSQL/exact-headCI with original86tuples/12packages unchanged. Count at mostone new capability32 afterverification, nextreview35. Broader RARE01/world/Place/clinical/source integration gates stay open. Record live/browser/owner misses and CAS lease release."
     },
-    "status": "exact_head_verified_pending_independent_review",
-    "functional_delta": "Read-only complete revision-component preview through existing admin API/UI. Exact immutable root/member/terminal pins; deterministic repeats/permutations; transitive ancestry, missing/conflict/fork/post-cancel withholding, late ancestor recovery, independent components retained. No source/world/Place/patient correction applied.",
+    "status": "implemented_local_verified_exact_head_SQL_pending",
+    "functional_delta": "Optional versioned structured history within existing canonical case capsule and existing case creation event/projector. Explicit present/absent/unknown findings, onset age/time precision, lifetime reported geography/exposure/family/medication/intervention windows, units and zero values/source wording. Scoped synthetic deidentified read verifies exact saved-event/history/projection binding; inspector labels unsupported/not-recorded and hides stale data; fixed fixture creation uses existing case API with stable retries.",
     "changed_paths": [
-      "shared/public-message-revisions.ts",
-      "server/sources/public-message-revisions.ts",
-      "scripts/verify-public-message-revisions.mjs",
-      "shared/public-source-jobs.ts",
-      "server/sources/public-source-jobs.ts",
-      "client/src/components/command/public-source-jobs.tsx",
-      "scripts/verify-public-message-lineage-postgres.mjs",
-      "scripts/verify-public-source-jobs-postgres.mjs",
+      "shared/case-history.ts",
+      "shared/case-history-fixtures.ts",
+      "server/command/case-history.ts",
+      "client/src/components/command/case-history.tsx",
+      "server/command/contracts.ts",
+      "shared/continuous-workflow.ts",
+      "server/command/projector.ts",
+      "server/command/wave2-routes.ts",
+      "client/src/components/command/governance-center.tsx",
+      "scripts/verify-case-history.mjs",
+      "scripts/verify-case-history-postgres.mjs",
       ".github/workflows/ci.yml",
       "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
     ],
     "materialization": {
-      "fresh_remote_text_files": 400,
-      "initial_hash_matches": 400,
-      "cached_only_after_matching_fresh_Git_blob": 200,
-      "newly_fetched": 200,
-      "AGENTS": "No remote AGENTS or ancestor AGENTS found"
+      "fresh_remote_files": 403,
+      "initial_blob_hash_matches": 403,
+      "cached_only_after_matching_remote_blob": 200,
+      "newly_fetched": 203,
+      "AGENTS": "No remote or ancestor AGENTS found."
     },
     "runtime": {
       "node": "22.23.5",
@@ -121,431 +123,351 @@
         "packages": 470
       },
       "shell_checkout": {
+        "command": "GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/Mrperkins/Cortexa_Atlas_v1.git HEAD",
         "exit": 128,
-        "error": "could not read Username; terminal prompts disabled; authenticated connector CAS used"
+        "error": "could not read Username; connector CAS used"
       },
-      "local_database": "Unavailable locally. Actual SQL verified in exact-head CI47171533495 with disposable restricted-role PostgreSQL/PostGIS fixtures.",
+      "database": "No local psql/docker/postgres/DATABASE_URL; new actualSQL fixture pending exact-head CI",
       "browser": {
         "command": "chromium --headless --no-sandbox --dump-dom about:blank",
         "exit": 127,
-        "error": "/usr/lib/chromium/chromium not found; no page/browser pass"
+        "error": "/usr/lib/chromium/chromium missing; no page/browser pass"
       }
     },
     "local_commands": [
       {
         "command": "npm run test:dependency-compatibility",
         "exit": 0,
-        "seconds": 1.35,
-        "log_sha256": "4405ede16be58c8a49a956969504c4ad040a5ca6cbc168e77d79b3ecabff016a",
-        "log": "/tmp/atlas-noon-logs/validation-0.log"
+        "seconds": 1.11,
+        "log_sha256": "4b8d852ef3bcb6137fef16437de312a9866dbe18897a7dbdb794e19eddd0e278"
       },
       {
         "command": "npm run test:dependency-security",
         "exit": 0,
-        "seconds": 1.6,
-        "log_sha256": "0e940ec8892f556ceec70b6794f3856082463b2c4ce0497189b26c2df6e92b2e",
-        "log": "/tmp/atlas-noon-logs/validation-1.log"
+        "seconds": 1.35,
+        "log_sha256": "6774bc2350f14935660fb9344cc96bee400d08b82c8d101035bdebf098ed09a0"
       },
       {
         "command": "npm run test:place-claims",
         "exit": 0,
-        "seconds": 2.18,
-        "log_sha256": "d163972d97f578e55cda923f07346349b9094c1769368f0811cf7cd8cd8a6ace",
-        "log": "/tmp/atlas-noon-logs/validation-2.log"
+        "seconds": 1.89,
+        "log_sha256": "cadc32cb57ae9cb833ec668730465d8780eb712735b3890754a6b73f8d2533c7"
       },
       {
         "command": "npm run test:place-claim-content",
         "exit": 0,
-        "seconds": 1.66,
-        "log_sha256": "0cb23a6b2d3d1c094947d36e82be3be5136a4287b943a4b267a1e9d59f9098de",
-        "log": "/tmp/atlas-noon-logs/validation-3.log"
+        "seconds": 1.82,
+        "log_sha256": "7eac4274f4763583b12a67e7cac7620bd598f15ee0ef8918555e60094b65bb10"
+      },
+      {
+        "command": "node --import tsx scripts/verify-case-history.mjs",
+        "exit": 0,
+        "seconds": 1.84,
+        "log_sha256": "ed3cb350e80c9a53ed6eac172aedb9def96114615ca0910d0629ba9f6acb53d2"
       },
       {
         "command": "node --import tsx scripts/verify-public-message-revisions.mjs",
         "exit": 0,
-        "seconds": 0.5,
-        "log_sha256": "1675d37f331a120af56849837e476e0dabfc6be75fb9b027a2ce5e6f44002248",
-        "log": "/tmp/atlas-noon-logs/validation-4.log"
+        "seconds": 0.54,
+        "log_sha256": "1b5e38deb25c64c6990aaabbdf160f8cfd346c8c018dccd71f6b3d4365c8535f"
       },
       {
         "command": "node --import tsx scripts/verify-public-message-identity.mjs",
         "exit": 0,
-        "seconds": 1.27,
-        "log_sha256": "7deea8a352fae802a85d57af172fd7989065d9a2db3495aaeb02880c768f3b5d",
-        "log": "/tmp/atlas-noon-logs/validation-5.log"
+        "seconds": 1.14,
+        "log_sha256": "c25d593fb3be89461585a175e2d747217c6a78021f47de8bd21b6be9c1280341"
       },
       {
         "command": "node --import tsx scripts/verify-public-message-lineage.mjs",
         "exit": 0,
-        "seconds": 0.53,
-        "log_sha256": "021e3e38d15e680ab805ea6d251adac69bdf3280adf9dc6fef822d0c125f7e83",
-        "log": "/tmp/atlas-noon-logs/validation-6.log"
+        "seconds": 0.41,
+        "log_sha256": "dcbe848f9d5108e1cdf8ecf750ddf93ef12be9018ce1995d95125b417befd89a"
       },
       {
         "command": "npm run test:public-source-jobs",
         "exit": 0,
-        "seconds": 11.94,
-        "log_sha256": "6a7106e09437da64b420a27025d76ca78d10d09bc0c8c1cc3072bf47ce8d8eb4",
-        "log": "/tmp/atlas-noon-logs/validation-7.log"
+        "seconds": 11.79,
+        "log_sha256": "cf01d198d6e8cd0eb110dd378ecc7fb05841f591acd183527ba4413328f0c0ef"
       },
       {
         "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
         "exit": 0,
-        "seconds": 1.48,
-        "log_sha256": "72ca330156af1f3f4a2d987f443ee86d856874e665695614899b05e232bfdb74",
-        "log": "/tmp/atlas-noon-logs/validation-8.log"
+        "seconds": 1.44,
+        "log_sha256": "30ffc9037972d02f9ccafd06ee71184bb4ced6314ce4791dfa276511a62170bd"
       },
       {
         "command": "npm run test:ddx-embedding-handlers",
         "exit": 0,
-        "seconds": 1.1,
-        "log_sha256": "394ecae2ce4a236c3d3626638ae68a77fe88a768d3157bd132e8bc4625b13245",
-        "log": "/tmp/atlas-noon-logs/validation-9.log"
+        "seconds": 1.06,
+        "log_sha256": "9f2aa9c721ee61bacee301b6f574d503fde6769cc20c32362ac518f02fa7387f"
       },
       {
         "command": "npm run test:retrieval-ui",
         "exit": 0,
-        "seconds": 0.37,
-        "log_sha256": "19d4965e7a02176c3eac8028b834b8f7b9ac09d531e0623995c0e69541ba191d",
-        "log": "/tmp/atlas-noon-logs/validation-10.log"
+        "seconds": 0.29,
+        "log_sha256": "00cd4095ef59ca4db5d1f86b13e66f7ed6a229c026b5abe9e1d9c5ff57ebe7c4"
       },
       {
         "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
         "exit": 0,
-        "seconds": 0.54,
-        "log_sha256": "dfd5d41e7abb5140c1b31a09a76e685567482ea9bcf7ce0c4d85dccbd475676f",
-        "log": "/tmp/atlas-noon-logs/validation-11.log"
+        "seconds": 0.53,
+        "log_sha256": "4853491233516a32fc5d293ab77a85b5319a55bddf4b2b1af5085e95f97e1bf3"
       },
       {
         "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
         "exit": 0,
-        "seconds": 1.23,
-        "log_sha256": "eed40acb6936f69d01385cb1f7dbea72828bc906fa56adaaff06d305e407f66a",
-        "log": "/tmp/atlas-noon-logs/validation-12.log"
+        "seconds": 1.36,
+        "log_sha256": "d3b1bede853581c46849f2bb9bc3e456f472dbd8740416d1747334555981f9f9"
       },
       {
         "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
         "exit": 0,
-        "seconds": 0.73,
-        "log_sha256": "50f664a5aace5c76c7dfb504f80435c6a2534f647f7d3004d37575f5a042d922",
-        "log": "/tmp/atlas-noon-logs/validation-13.log"
+        "seconds": 0.9,
+        "log_sha256": "c59b0028d5550ceaadca0971cec930f6815be71c6a4df7fc74092721cec89f1c"
       },
       {
         "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
         "exit": 0,
-        "seconds": 1.5,
-        "log_sha256": "500c9fb5f1c4e8a65a29dbaa0f1c47286e7facea6529b3699fb1aa79cb2a82d9",
-        "log": "/tmp/atlas-noon-logs/validation-14.log"
+        "seconds": 1.44,
+        "log_sha256": "492774ca997935e50f70ab1573bf8671d014e0b4f03501ef37a51bccd9b93c47"
       },
       {
         "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
         "exit": 0,
-        "seconds": 1.62,
-        "log_sha256": "c6d4b50f6eb9668d5680e84ae5895b0e2239e4afecafa1dae2e66369bc300454",
-        "log": "/tmp/atlas-noon-logs/validation-15.log"
+        "seconds": 1.43,
+        "log_sha256": "287eb87a0c65a6d5f1d5c5053852c2a128e519db4f2fa1b0000e2c560af0fde6"
       },
       {
         "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
         "exit": 0,
-        "seconds": 1.65,
-        "log_sha256": "dc16d8032d602c9e9bac0e0070bbdde2cb7d2acf9a4f9921c1ed7019ec053921",
-        "log": "/tmp/atlas-noon-logs/validation-16.log"
+        "seconds": 1.47,
+        "log_sha256": "b1d99cd7a087b533aa873cc83ec24f4468601ddbbfacc590eb60dd08b8c5effc"
       },
       {
         "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
         "exit": 0,
-        "seconds": 1.68,
-        "log_sha256": "f43e155f36b30558750ac136ed5b42a11c2b4eebc06d966bec0adc872c03be9e",
-        "log": "/tmp/atlas-noon-logs/validation-17.log"
+        "seconds": 1.46,
+        "log_sha256": "c50a912ef654d587741f5ae639b09552a276af64e20311fe34f73ba73b12f237"
       },
       {
         "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
         "exit": 0,
-        "seconds": 0.84,
-        "log_sha256": "43a0506415abc3e96cd2d59864d13aff2d41b4299998d55fe410e140b0ab398b",
-        "log": "/tmp/atlas-noon-logs/validation-18.log"
+        "seconds": 0.76,
+        "log_sha256": "2df6c466c4ff9d8518da16315fafd906e47131f039b2b95b1c3f42300fe459c0"
       },
       {
         "command": "node --import tsx scripts/verify-world-evidence.mjs",
         "exit": 0,
-        "seconds": 1.32,
-        "log_sha256": "a7b94c5a580a3d0d68bc1b820ebe3cea4a7d575df842f344e66e8236230a24d9",
-        "log": "/tmp/atlas-noon-logs/validation-19.log"
+        "seconds": 1.06,
+        "log_sha256": "16ce949bc83d0aee5e17cd0db9f51564354b8eacf844405f9a66a3ed37233bd4"
       },
       {
         "command": "node --import tsx scripts/verify-world-drafts.mjs",
         "exit": 0,
-        "seconds": 2,
-        "log_sha256": "f659950888ed0ded684007ecb3fab19229aa3d4d9260ffc2f5bddd8961bfb39b",
-        "log": "/tmp/atlas-noon-logs/validation-20.log"
+        "seconds": 1.68,
+        "log_sha256": "8de2ae31567d9117f4ca73e8f10929a004d12de8baf2e2bbd07f4cdde15f502e"
       },
       {
         "command": "node --import tsx scripts/verify-world-references.mjs",
         "exit": 0,
-        "seconds": 1.86,
-        "log_sha256": "da4e9a3dbb75b6a800c3918ec96133f97bf6f9c5b2cea0f7aec027fb5e01daa6",
-        "log": "/tmp/atlas-noon-logs/validation-21.log"
+        "seconds": 1.64,
+        "log_sha256": "62c91f1bb4e4f167601d45170cb2ca54d0d70e88bfc913e330e092f6168dac86"
       },
       {
         "command": "node --import tsx scripts/verify-source-manifests.mjs",
         "exit": 0,
-        "seconds": 2.09,
-        "log_sha256": "7b2cdb95b07819f14cb1652f7213be2a5c1ce5f7267467d34aef1a471e0f650e",
-        "log": "/tmp/atlas-noon-logs/validation-22.log"
+        "seconds": 1.86,
+        "log_sha256": "c77a2439f2a977609b94324f41c68e6cc4d134c8c21aa135138d75ce21383bff"
       },
       {
         "command": "node --import tsx scripts/verify-source-normalization.mjs",
         "exit": 0,
-        "seconds": 1.85,
-        "log_sha256": "e0db1659b5490c7ba66cee0bc1681305000a818e6cf6a750878f58b8cebcac61",
-        "log": "/tmp/atlas-noon-logs/validation-23.log"
+        "seconds": 1.8,
+        "log_sha256": "0868f2b584f7e7ca903290776411df17ed978a81e44b4a676c290fa875e588d7"
       },
       {
         "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
         "exit": 0,
-        "seconds": 1.81,
-        "log_sha256": "ba8d635f078427231ada5e09a29336ddc664faae8461240a7047c5e43fdf4cba",
-        "log": "/tmp/atlas-noon-logs/validation-24.log"
+        "seconds": 1.66,
+        "log_sha256": "dd1ebea6181521a98e51c032a54d0ead7d780f473c98a966c2d097e8b8898a02"
       },
       {
         "command": "node --import tsx scripts/verify-source-worker.mjs",
         "exit": 0,
-        "seconds": 2.17,
-        "log_sha256": "2c14a142aff285102bcd76a0eb3076d83e014ba83259efe91b7632ad1f5eea00",
-        "log": "/tmp/atlas-noon-logs/validation-25.log"
+        "seconds": 2.14,
+        "log_sha256": "9e12d21ad2c1126b0d88bc1b38b3bdd328a559b3a70935dfe3ae8eaab19782bb"
       },
       {
         "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
         "exit": 0,
-        "seconds": 2.15,
-        "log_sha256": "2fb4aeb1dd7b6b6daec008b300f771d7cabc8b34410904bb9665af06d6287d86",
-        "log": "/tmp/atlas-noon-logs/validation-26.log"
+        "seconds": 2.06,
+        "log_sha256": "020e550c7130fe92cfaf527058bf7e696e51ebda153689276bd9a1baa0203f94"
       },
       {
         "command": "node --import tsx scripts/verify-place-drafts.mjs",
         "exit": 0,
-        "seconds": 2.2,
-        "log_sha256": "6ed57a931ce9934b3ba6dec80339c032fca76e787954c63ac5071dce459de033",
-        "log": "/tmp/atlas-noon-logs/validation-27.log"
+        "seconds": 2.24,
+        "log_sha256": "0cb670a3b1bc08b403631a280bad700c6b241bcc955a6a5e89a87b06f7a93320"
       },
       {
         "command": "node --import tsx scripts/verify-place-evidence.mjs",
         "exit": 0,
-        "seconds": 2.45,
-        "log_sha256": "2453e0aa1036cd302814d0edf1bf2c1d7eefffbedaa522286e494028ee5b17c8",
-        "log": "/tmp/atlas-noon-logs/validation-28.log"
+        "seconds": 2.52,
+        "log_sha256": "81fdeab398f10b20671dea3b1eadb9579ba0a5982db9528942a85e9d17726fa1"
       },
       {
         "command": "node --import tsx scripts/verify-region-boundaries.mjs",
         "exit": 0,
-        "seconds": 1.76,
-        "log_sha256": "98138691e3e5e334912f66b7c2e4915f3eb50da2683064c56d34130fe60741d6",
-        "log": "/tmp/atlas-noon-logs/validation-29.log"
+        "seconds": 1.94,
+        "log_sha256": "ed6aea8202fc3d445b37bb65ee1838ae1910b8edb40dd5830581399de5b7c531"
       },
       {
         "command": "node --import tsx scripts/verify-place-boundaries.mjs",
         "exit": 0,
-        "seconds": 2.04,
-        "log_sha256": "ccab3abac0dafd696dcc5b41f3ec9065cd8cc74a9cda44cd27d76149283da7d4",
-        "log": "/tmp/atlas-noon-logs/validation-30.log"
+        "seconds": 2.11,
+        "log_sha256": "99228c101ee51f3cc3a5edf8b90acfaf36049c79521592d8e28e98d9cbd29c18"
       },
       {
         "command": "node --import tsx scripts/verify-source-import.mjs",
         "exit": 0,
-        "seconds": 1.21,
-        "log_sha256": "1d55d2a1abb9416f4ad8a403d21346e57697beb7ec6e8cbf8a0ce96b232db30b",
-        "log": "/tmp/atlas-noon-logs/validation-31.log"
+        "seconds": 1.25,
+        "log_sha256": "321131ba6624eb1ba898dc4c5cee564934983b8d05bb549b3daea509160a4d94"
       },
       {
         "command": "node --import tsx scripts/verify-source-provenance.mjs",
         "exit": 0,
-        "seconds": 1.07,
-        "log_sha256": "6d6b7da04ec3c48f4001e493064144065169e9d5e7137f94b3e30a37a0fc4005",
-        "log": "/tmp/atlas-noon-logs/validation-32.log"
+        "seconds": 1.06,
+        "log_sha256": "bdfb96fa3280ea9024246cbd9ad09c3617b66be649f0e7224140ab886982efad"
       },
       {
         "command": "node --import tsx scripts/verify-model-policy.mjs",
         "exit": 0,
-        "seconds": 1.27,
-        "log_sha256": "580d13ff1593f298539e6c4957ec192df0293420f59f223ce1268a66a578d5a9",
-        "log": "/tmp/atlas-noon-logs/validation-33.log"
+        "seconds": 1.15,
+        "log_sha256": "68ac25e447e015368c367145a3cb3ec7471357eecd440fa47c028b45f2f7b04f"
       },
       {
         "command": "node --import tsx scripts/verify-realtime-policy.mjs",
         "exit": 0,
-        "seconds": 1.24,
-        "log_sha256": "57a430edbdd6cdf55e509df5e171d533deeb1111de061f8ca4293a40cba13612",
-        "log": "/tmp/atlas-noon-logs/validation-34.log"
+        "seconds": 1.17,
+        "log_sha256": "0ad0e71dc39169cae9533d24788f1a0bd8b04cbb85f104fa42b15c9c1317b555"
       },
       {
         "command": "node --import tsx scripts/verify-realtime-http.mjs",
         "exit": 0,
-        "seconds": 3.15,
-        "log_sha256": "de4adeb1d2d18ec58b95b1a60e9abfdda383ff31c6447cc56e70f0880b3a980d",
-        "log": "/tmp/atlas-noon-logs/validation-35.log"
+        "seconds": 2.34,
+        "log_sha256": "43978afc86bf6501013c228168f2d0b6b2e78fe14fd72913de292d7f31f5b5d3"
       },
       {
         "command": "node --import tsx scripts/verify-legacy-archive.mjs",
         "exit": 0,
-        "seconds": 2.14,
-        "log_sha256": "3e253a046a70f0fb4611053f8a24cbb857f147a2c5c1e6d7370c545eb781248b",
-        "log": "/tmp/atlas-noon-logs/validation-36.log"
+        "seconds": 2.08,
+        "log_sha256": "da36ec8a694c135e923f9bd21f982cf3a1cffb094f918822f8ac54b4f64234e4"
       },
       {
         "command": "node --import tsx scripts/verify-legacy-derived.mjs",
         "exit": 0,
-        "seconds": 2.1,
-        "log_sha256": "21168192c33ddd5c1ea3203fa176fafc0c1a68f80eee80c98960c05e03f4f8ea",
-        "log": "/tmp/atlas-noon-logs/validation-37.log"
+        "seconds": 1.99,
+        "log_sha256": "1270f71719149eee622f5dc5e201ae24e2d0325a3cd34ab68c014051266aaf9b"
       },
       {
         "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
         "exit": 0,
-        "seconds": 0.54,
-        "log_sha256": "d0d08a5377394468b22eabe7091d607362f53f15cb6f62ddd499c76d04e1e5ea",
-        "log": "/tmp/atlas-noon-logs/validation-38.log"
+        "seconds": 0.59,
+        "log_sha256": "f25f66b32018fdefa1c342e6dbf0f07dfd694ba16e8d446ce0550ddfb3e59e81"
       },
       {
         "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
         "exit": 0,
-        "seconds": 0.76,
-        "log_sha256": "9d8b1808109dcc2a7b22985e01b41f051b1eb75a8a7ec07436ad9c095153ac0d",
-        "log": "/tmp/atlas-noon-logs/validation-39.log"
+        "seconds": 0.71,
+        "log_sha256": "891bc68b40eb529c9c311668d271f5a1cc694330b7d6e517871617241d256a2d"
       },
       {
         "command": "npm run test:command:contracts",
         "exit": 0,
-        "seconds": 0.31,
-        "log_sha256": "9b72a40dc1edafcfc3f5be509e9892a8e67ff7531eb73ab4c86f7e71613a41c0",
-        "log": "/tmp/atlas-noon-logs/validation-40.log"
+        "seconds": 0.43,
+        "log_sha256": "3d10cc6fc0a93cfe2d5727089bb44fe0bfd8ff0788ffa3896a3dbd2cad9f3279"
       },
       {
         "command": "npm run test:wave2",
         "exit": 0,
-        "seconds": 0.37,
-        "log_sha256": "f1d12ff8a995b10443aeeeb306c1c3f1a17f8e136db1456ddb5f758ec1005911",
-        "log": "/tmp/atlas-noon-logs/validation-41.log"
+        "seconds": 0.34,
+        "log_sha256": "b100576afa7553d209d7c7c2c29a0e21d9116a44cbc29e0df6692c22d35d04d1"
       },
       {
         "command": "npm run test:wave3",
         "exit": 0,
-        "seconds": 0.38,
-        "log_sha256": "098860215d1400af3db321d7e32d1f376a146cf69310aace2e63a505447a7fc1",
-        "log": "/tmp/atlas-noon-logs/validation-42.log"
+        "seconds": 0.33,
+        "log_sha256": "0855ccc62eb8ba3bb08e89258a63d7fe95a13e661cd9373d6c2d4b228398484f"
       },
       {
         "command": "npm run check",
         "exit": 0,
-        "seconds": 3.13,
-        "log_sha256": "549cee085231e8919c79a199737de83cff5f8728646fe8dd4dd69839905a058b",
-        "log": "/tmp/atlas-noon-logs/validation-43.log"
+        "seconds": 3.01,
+        "log_sha256": "4ee043a5b09b9a4d749bbebd5539799731160b37ccea35c43dbbd007328665a2"
       },
       {
         "command": "npm run build",
         "exit": 0,
-        "seconds": 6.24,
-        "log_sha256": "7ff0ea6a344b30116f5a96f47fa7f9efd1b0856276de70f164017ed5805662de",
-        "log": "/tmp/atlas-noon-logs/validation-44.log"
+        "seconds": 5.98,
+        "log_sha256": "ba730c9b88e2f0d488e233d5e18b76d592b713f7279b16f8b4aefa99bb601283"
       },
       {
         "command": "npm run test:safety",
         "exit": 0,
-        "seconds": 3.62,
-        "log_sha256": "8bd998dde41b5b359602b8986041828269ac5ae1caa4a10721e3195a38a8ab7a",
-        "log": "/tmp/atlas-noon-logs/validation-45.log"
+        "seconds": 3.59,
+        "log_sha256": "724e388329e32c47c3b553c87504465417d35b93eab6c0ac0fadf8773a068b8f"
       },
       {
         "command": "npm audit --audit-level=moderate",
         "exit": 0,
-        "seconds": 4.68,
-        "log_sha256": "ae4551f5d12c6f5f2d3496dd50efa189fe01344a3423a45a690530783ba79dce",
-        "log": "/tmp/atlas-noon-logs/validation-46.log"
+        "seconds": 7.17,
+        "log_sha256": "ff33cde42f61a12a703eeae3ee4253c0ebd55d9a29106815da10da7b1e11503f"
       },
       {
-        "command": "node --check scripts/verify-public-message-lineage-postgres.mjs",
-        "exit": 0,
-        "seconds": 0.06,
-        "log_sha256": "2123dff5694c75595fc0ac871d64c2a38772a291cae27eaef832293657607d15",
-        "log": "/tmp/atlas-noon-logs/validation-47.log"
-      },
-      {
-        "command": "node --check scripts/verify-public-source-jobs-postgres.mjs",
+        "command": "node --check scripts/verify-case-history-postgres.mjs",
         "exit": 0,
         "seconds": 0.05,
-        "log_sha256": "4877f22e6909d1ab0aea7b3e2a535da1ca52983c2e43b57868c46e5ed7cf2646",
-        "log": "/tmp/atlas-noon-logs/validation-48.log"
+        "log_sha256": "6959956f1729e9a5c55822ac64e9a302b2970a4417ba7305c0e256d8c60285d1"
       }
     ],
-    "additional_passes": [
-      "node --experimental-strip-types scripts/verify-packaged-migrations.mjs after build",
-      "supported readPublicSourceJob with synthetic development admin and no configured admission: disabled/dispatchfalse/previewnull/lineagenull/sourceHealthunconfigured/SQL0"
+    "additional_local_passes": [
+      "post-build node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+      "targeted case-history and npm run check after saved-event binding and non-transforming source text changes"
     ],
-    "actual_SQL": {
-      "execution": "Exact-head CI disposable PostgreSQL/PostGIS, no local DB execution",
-      "lineage_revision_suite": {
-        "initial_scoped_fixture_receipts": 8,
-        "scoped_at_history_limit": 101,
-        "foreign_scope_fixture": 1,
-        "additional_future_then_hash_source_time_poison_fixture": 1,
-        "total_seeded_fixture_rows": 103,
-        "qualification": "101bound includes initial8; these are the extended existing suite, not103new source records.",
-        "new_verified_cases": [
-          "late ancestor: component withheld then resolved exact root/terminal receipt pins",
-          "conflicting ancestor: whole connected component withheld while direct edge has separate semantics",
-          "read-only receipt count unchanged",
-          "preview withheld on admission/RLS scope changes and history overflow; poisoned receipts reject"
-        ]
-      },
-      "registered_API_job_suite": {
-        "fixture_receipts": 9,
-        "actual_GET_preview_contract": "public_revision_preview_v1, previewOnlytrue/correctionsAppliedfalse/nonempty bounded components",
-        "other_statuses": "202/200/400/409/no-store; replay/checkpoint/RLS tests retained"
-      },
-      "separate_identity_repair_suite": {
-        "fixture_receipts": 3,
-        "including_retained_v2_seed": 1,
-        "controls": 1,
-        "fixture_transports": 2,
-        "qualification": "Preserved morning repair; no additional noon capability credit."
-      },
-      "publisher_calls": 0,
-      "public_imports": 0
+    "recovered_test_failure": {
+      "kind": "fixture_auth_configuration",
+      "actual": "First registered GET test returned401 invalid_actor_type for a synthetic JWT, which production JWT admission correctly rejects.",
+      "correction": "Used existing explicit synthetic auth mode for synthetic success and JWT mode for signed negative permission paths. No auth relaxation or production change."
     },
-    "observed_at": "2026-12-03T18:13:21.537Z",
-    "behavioral_cases": [
-      "complete Alert→Update→Cancel exact root/terminal pins",
-      "late original turns withheld incomplete chain into resolved metadata component",
-      "permuted/repeated receipts have deterministic original pins",
-      "missing/wrong sender/time/precision ancestor withholds component",
-      "conflicting ancestor/update, competing branches, cycles and post-cancel revisions withhold affected component",
-      "transitive ancestor references are not false forks; merge roots explicit",
-      "independent components preserved",
-      "empty/304/partial receipts do not imply cancellation or become ancestry",
-      "100receipt/1000version/1000reference limits withhold preview",
-      "UI cached preview hidden during busy/error; withheld/bounded/no applied correction labels"
-    ],
+    "actual_SQL": {
+      "status": "pending_not_passed",
+      "command": "node --import tsx scripts/verify-case-history-postgres.mjs",
+      "planned_evidence": "Disposable checked DDL restricted-role actual case POST/event/outbox, pending-before-projector GET, real dispatcher/projector rollback/replay, known/absent/opaque history, no narrative outbox leak, exact event binding, RLS/reused/owner/patient denial. Counts not claimed before CI."
+    },
     "migration": {
       "new_DDL": false,
       "backfill": false,
-      "physical_reason": "Derived read-only view over immutable existing receipts; optional API field. No storage schema or parser/version change.",
+      "why": "Existing canonical_cases.capsule JSONB and case.opened.v1 event hold optional nested case_history_v1; no schema/history rewrite.",
       "checksums": {
+        "0003_atlas_command_clinical_core.sql": "c212b6a75087abd6f445a5a232b903737e786dc0348580159cc6f2da055d496d",
         "0010_public_source_probe_jobs.sql": "5648a42c2278b1ce9d4690b3c2ead0dc45b22e94830c1a01f5ed4953b377a713",
         "0011_public_source_probe_recovery.sql": "2d0f3161374dca6758262c26d8de65194f4c4148f205135e73f4d53b0260293d"
       },
-      "rollback": "No DDL/backfill. Disable new preview field/UI and keep v1/v2/v3 receipt/control decoders, current guarded dispatch/cadence and immutable storage/checksums. No downstream correction or activation."
+      "compatibility": "Absent history never injected into old capsule. Old opaque connector fields/unknown versions retained uninterpreted, not admitted as typed history. Current case-command intake only v1; malformed known v1 fails before projector SQL. Read verifies immutable source binding before displaying any structured data.",
+      "rollback": "No physical DDL/backfill; existing capsule JSONB carries optional versioned field. Disable inspector/new field writes, retain decoder and immutable event hashes; absent field is not injected into legacy capsules. Do not deploy an old strict case writer against new history without this compatibility decoder. No production migration or activation."
     },
     "source_ingestion": {
       "publisher_calls": 0,
       "public_imports": 0,
+      "real_patient_cases": 0,
       "operational_checkpoint": null,
-      "source_version": "recorded synthetic fixture only",
-      "sourceHealth": "unconfigured; no measured live health/freshness/lag/coverage",
-      "actual_external_admission": false,
-      "live_access": "No real source decision/terms/current endpoint schema, approved service/runtime/dispatcher/staging. No unimplemented feed or ad-hoc importer. No missing NWS API-key assertion.",
-      "rights_independence_clinical": "Metadata ancestry only, no publisher entailment/source independence/patient exposure or source-world/Place/case publication accepted."
+      "source_version": "synthetic case/connector history fixtures only",
+      "health": "Public source unconfigured; no measured operational freshness/lag/coverage",
+      "admission": "Probe flag/admissionJSON/staging URL unset; no real rights/current-schema/service dispatcher evidence. No live feed/ad-hoc importer/new grant.",
+      "entailment": "Reports/sourceRef/originalText are preserved, not clinically verified or automatically mapped to HPO/UCUM/diagnosis/exposure. Historical placeRef does not become patient exposure or exclude rare inherited/imported possibilities."
     },
     "scope": {
-      "original_items": 86,
+      "items": 86,
       "packages": 12,
       "states": {
         "verified": 13,
@@ -555,29 +477,27 @@
       },
       "completed_packages": 0,
       "original_status_dependency_acceptance_tuples_unchanged": true,
-      "full_scope_go_no_go": "NO-GO",
-      "published_go_no_go": "docs/atlas-command/runs/2026-12-03-full-scope-go-no-go.md"
+      "parent_qualification": "BASE-01 technical prerequisite for RARE-01; broader original WORLD-01/BASE-03/RARE-01 dependencies/acceptance remain open. No full case/Place/clinical workflow accepted.",
+      "go_no_go": "NO-GO",
+      "published": "docs/atlas-command/runs/2026-12-03-full-scope-go-no-go.md"
+    },
+    "prior_bridge": {
+      "status": "open_not_delivered",
+      "reason": "Public metadata receipts and saved synthetic World/Place pins are different evidence contracts. Explicit typed association/admitted normalization and source rights are required; identifier-only join cannot safely publish clinical corrections.",
+      "recovery": "Continue that contract as independent technical work; no scope omitted. This session advances existing-case history in parallel with required evidence boundaries."
     },
     "capacity": {
-      "previous_count": 30,
-      "current_verified_count": 31,
-      "new_credit": 1,
+      "previous_verified": 31,
+      "current_verified": 31,
+      "additional_credit": "pending exact-head SQL/CI, at most1bounded capability32",
       "next_reassessment": 35,
       "latest_review": "docs/atlas-command/runs/2026-12-02-thirty-capability-reassessment.json",
-      "qualification": "26–30 arithmetic/heads independently checked by latest audit; morning identity repaired without extra credit. Preservation checks are not new delivery.",
+      "scenario": "ApproximatelyNovember2027 remains aggressive/conditional on experienced full-time engineer+AI, working staging and timely decisions, not promised or supported by automation-only throughput. Current evidence cannot support committing it.",
       "subjective_remaining_engineer_weeks": [
         47,
         85
       ],
-      "scenario": "ApproximatelyNovember2027 only conditional on experienced full-time engineer with AI, working staging and timely decisions. Current capacity/gates cannot support committing it; no automation-only date.",
-      "observed_interval": {
-        "lease_started_at": "2026-12-03T18:06:02.856Z",
-        "verified_at": "2026-12-03T18:18:06.005Z",
-        "lease_to_observed_verification_seconds": 723.149,
-        "committed_at": "2026-12-03T18:14:21Z",
-        "commit_to_observed_verification_seconds": 225.005,
-        "qualification": "Recorded window includes setup/inspection/testing/tool/CI waits, not active full-time engineering hours or gate clearance. No calendar forecast inferred."
-      }
+      "accepted_package_velocity": "No accepted full-scope/source/clinical/pilot gate throughput measured."
     },
     "release_gates": [
       {
@@ -632,510 +552,50 @@
     ],
     "blockers": [
       {
-        "owner": "source/legal",
+        "owner": "source/legal/runtime/identity",
         "ids": [
           "INGEST-01",
           "INGEST-03",
-          "INGEST-04"
+          "INGEST-04",
+          "REL-01"
         ],
-        "required": "Actual decision/terms/current schema/coverage/independence/retention rights."
+        "required": "Actual rights/terms/current endpoint schema/source independence/coverage and approved dispatcher/staging/service identity."
       },
       {
-        "owner": "runtime/security/identity",
+        "owner": "runtime/security and owner",
         "ids": [
           "BASE-02",
-          "REL-01",
           "REL-02",
+          "REL-03",
           "REL-04"
         ],
-        "required": "Approved service/dispatcher/staging/IdP/browser/security/load/restore."
+        "required": "Browser executable/authorized runtime, identity/privacy/security/accessibility/load/restore."
       },
       {
         "owner": "independent clinical/partner/repository reviewers and owner",
         "ids": [
+          "RARE-01",
+          "RARE-02",
           "RARE-03",
+          "RARE-04",
           "RARE-05",
           "PLACE-05",
-          "REL-03",
           "REL-05",
           "REL-06",
           "REL-07",
           "REL-08",
           "PT-05"
         ],
-        "required": "Integrated clinical/rare/model/enterprise/partner/pilot review and production authority; reviews0/protection403unknown not waived."
+        "required": "Clinical/terminology/retrieval/partner/full-pilot/intended-use evidence and production authority; reviews0/protection403unknown not waived."
       }
     ],
-    "review": "PR7 draft/unmerged; independent review outstanding",
+    "review": "PR7 draft/unmerged, independent review open",
     "clinical_activation": false,
     "production_authorization": false,
-    "automations_stop_condition_met": false,
     "automations_changed": false,
-    "next_action": "Define/test a scoped correction-impact bridge into saved World/Place projections under original WORLD-03/INGEST-03 acceptance; no metadata-to-patient fact or clinical/source activation.",
-    "code_commit": "9226571ec70607baaea74424f61d844ddb229c8c",
-    "exact_head_CI": {
-      "run": 47171533495,
-      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47171533495",
-      "head_sha": "9226571ec70607baaea74424f61d844ddb229c8c",
-      "observed_at": "2026-12-03T18:18:06.005Z",
-      "all_five_jobs_every_step_passed": true,
-      "jobs": [
-        {
-          "id": 144485910298,
-          "name": "proofs",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 47171533495,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Offline proofs (no deps/DB/network)",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Syntax check edited server modules",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Post Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 9
-            },
-            {
-              "name": "Post Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 10
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            }
-          ]
-        },
-        {
-          "id": 144486082702,
-          "name": "typed-contracts",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 47171533495,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Use lockfile npm version",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install locked dependencies",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Validate command contracts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Dependency advisory gate (complete locked graph)",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Full TypeScript check",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Production build",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 9
-            },
-            {
-              "name": "Verify checked migrations from a relocated CommonJS artifact",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 10
-            },
-            {
-              "name": "Post Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 19
-            },
-            {
-              "name": "Post Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 20
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 21
-            }
-          ]
-        },
-        {
-          "id": 144486082759,
-          "name": "wave3-postgres",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 47171533495,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Initialize containers",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Use lockfile npm version",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Install locked dependencies",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Verify Wave 3 migration, gates, and tenant isolation",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 12
-            },
-            {
-              "name": "Post Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 13
-            },
-            {
-              "name": "Stop containers",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
-        },
-        {
-          "id": 144486082798,
-          "name": "wave2-postgis",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 47171533495,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Initialize containers",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Use lockfile npm version",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Install locked dependencies",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Verify checked PostGIS migration and tenant isolation",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Verify generated alert replay and review preservation",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Verify reputation evidence snapshots",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 9
-            },
-            {
-              "name": "Verify reviewed outcome contribution provenance",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 10
-            },
-            {
-              "name": "Verify synthetic clinician actor-link ledger",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            },
-            {
-              "name": "Verify persisted synthetic world draft ledger",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 12
-            },
-            {
-              "name": "Verify immutable unreviewed source declaration ledger",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 13
-            },
-            {
-              "name": "Verify versioned sender-aware public identity and checkpoint recovery",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Verify current-admission public message lineage",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            },
-            {
-              "name": "Verify immutable public admission retirement and recovery",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 16
-            },
-            {
-              "name": "Verify separate nonclinical public adapter jobs and receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 17
-            },
-            {
-              "name": "Post Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 32
-            },
-            {
-              "name": "Post Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 33
-            },
-            {
-              "name": "Stop containers",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 34
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 35
-            }
-          ]
-        },
-        {
-          "id": 144486082956,
-          "name": "embedding-postgres",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 47171533495,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Initialize containers",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Run npm run test:embedding:postgres",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Verify source import key migration and preserved seed identifiers",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Post Run actions/setup-node@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Post Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            },
-            {
-              "name": "Stop containers",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 16
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 17
-            }
-          ]
-        }
-      ]
-    },
-    "daily_objective_assessment": {
-      "claim": "Confirmed bounded complete metadata revision-preview capability",
-      "done_criteria_result": "Contract/server/API/UI/behavioral/actualSQL/read-only/isolation/history-bound/checksum rollback/evidence requirements met at exact code head. Original86tuples/12packages preserved.",
-      "qualifications": "No current warning/source validation/independence or applied World/Place/case/patient correction. Broader INGEST03/WORLD03/04 acceptance not closed.",
-      "misses": "Live source/staging/current endpoint schema/freshness/coverage and actual browser unavailable; source/legal/runtime owners must supply evidence/runtime/browser. These gates are not passed.",
-      "next_action": "Define/test a scoped correction-impact bridge into saved World/Place projections under original WORLD-03/INGEST-03 acceptance; no metadata-to-patient fact or clinical/source activation."
-    },
-    "handoff": {
-      "lease_released_at": "2026-12-03T18:18:06.005Z",
-      "expected_parent": "9226571ec70607baaea74424f61d844ddb229c8c",
-      "review": "PR7 draft/unmerged,0reviews; protection403unknown not waived",
-      "production_authorization": false,
-      "clinical_activation": false
-    }
+    "automations_stop_condition_met": false,
+    "next_action": "BASE-01/RARE-01: versioned capsule-history correction events with exact prior pins, replay/CAS and as-of readback; retain source/public-to-World association contract as open work. No automatic source-to-patient fact, geography exclusion or clinical activation.",
+    "observed_at": "2026-12-03T22:32:10.961Z"
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -1188,7 +648,7 @@
         "docs/atlas-command/runs/2026-12-03-morning-engineering-public-identity.json"
       ],
       "blockers": [],
-      "next_action": "Define/test a scoped correction-impact bridge into saved World/Place projections under original WORLD-03/INGEST-03 acceptance; no metadata-to-patient fact or clinical/source activation.",
+      "next_action": "BASE-01/RARE-01: versioned capsule-history correction events with exact prior pins, replay/CAS and as-of readback; retain source/public-to-World association contract as open work. No automatic source-to-patient fact, geography exclusion or clinical activation.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -2256,6 +1716,42 @@
             "public_imports": 0
           },
           "additional_bounded_capability_credit": 1
+        },
+        "structured_case_history_baseline": {
+          "status": "implemented_local_verified_exact_head_SQL_pending",
+          "report": "docs/atlas-command/runs/2026-12-03-afternoon-engineering-case-history.json",
+          "paths": [
+            "shared/case-history.ts",
+            "shared/case-history-fixtures.ts",
+            "server/command/case-history.ts",
+            "client/src/components/command/case-history.tsx",
+            "server/command/contracts.ts",
+            "shared/continuous-workflow.ts",
+            "server/command/projector.ts",
+            "server/command/wave2-routes.ts",
+            "client/src/components/command/governance-center.tsx",
+            "scripts/verify-case-history.mjs",
+            "scripts/verify-case-history-postgres.mjs",
+            ".github/workflows/ci.yml",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
+          ],
+          "scope": "Optional versioned structured history within existing canonical case capsule and existing case creation event/projector. Explicit present/absent/unknown findings, onset age/time precision, lifetime reported geography/exposure/family/medication/intervention windows, units and zero values/source wording. Scoped synthetic deidentified read verifies exact saved-event/history/projection binding; inspector labels unsupported/not-recorded and hides stale data; fixed fixture creation uses existing case API with stable retries.",
+          "prerequisites": [
+            "Fresh integration08baf5f/main9642, sole draftPR7/reviews0/lease null; exactCI47172255500 all5jobs/every step passed.",
+            "Existing canonical_cases.capsule JSONB, canonicalCaseOpenedCommandSchema, synthetic event/outbox/projector and admin scope checks exist. World/Place public correction bridge lacks a typed cross-ledger evidence binding; no identifier-only publication join is safe. Bounded historical reconciliation and prior public revision preview already verified, not new credit."
+          ],
+          "source_evidence": {
+            "publisher_calls": 0,
+            "public_imports": 0,
+            "real_patient_cases": 0,
+            "operational_checkpoint": null,
+            "source_version": "synthetic case/connector history fixtures only",
+            "health": "Public source unconfigured; no measured operational freshness/lag/coverage",
+            "admission": "Probe flag/admissionJSON/staging URL unset; no real rights/current-schema/service dispatcher evidence. No live feed/ad-hoc importer/new grant.",
+            "entailment": "Reports/sourceRef/originalText are preserved, not clinically verified or automatically mapped to HPO/UCUM/diagnosis/exposure. Historical placeRef does not become patient exposure or exclude rare inherited/imported possibilities."
+          },
+          "rollback": "No physical DDL/backfill; existing capsule JSONB carries optional versioned field. Disable inspector/new field writes, retain decoder and immutable event hashes; absent field is not injected into legacy capsules. Do not deploy an old strict case writer against new history without this compatibility decoder. No production migration or activation.",
+          "next_action": "BASE-01/RARE-01: versioned capsule-history correction events with exact prior pins, replay/CAS and as-of readback; retain source/public-to-World association contract as open work. No automatic source-to-patient fact, geography exclusion or clinical activation."
         }
       }
     },

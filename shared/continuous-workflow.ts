@@ -1,3 +1,4 @@
+import {structuredCaseHistorySchema} from "./case-history.ts";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
@@ -187,7 +188,7 @@ const caseConnectorEventSchema = z.object({
     subjectType: z.enum(["patient", "deidentified_subject"]),
     title: z.string().trim().min(1).max(200),
     unresolvedQuestion: z.string().trim().min(1).max(2_000),
-    capsule: z.record(z.string(), z.unknown()),
+    capsule: z.record(z.string(), z.unknown()).superRefine((v,c)=>{if(v.structuredHistory&&typeof v.structuredHistory==="object"&&!Array.isArray(v.structuredHistory)&&(v.structuredHistory as Record<string,unknown>).version==="case_history_v1"&&!structuredCaseHistorySchema.safeParse(v.structuredHistory).success)c.addIssue({code:"custom",message:"Invalid structured case history"});}),
   }).strict().superRefine((value, ctx) => {
     if (value.subjectType === "patient" && !value.patientId) {
       ctx.addIssue({

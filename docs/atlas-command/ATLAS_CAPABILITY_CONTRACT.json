@@ -119,7 +119,12 @@
     "shared/public-message-lineage.ts",
     "server/sources/public-message-lineage.ts",
     "shared/public-message-revisions.ts",
-    "server/sources/public-message-revisions.ts"
+    "server/sources/public-message-revisions.ts",
+    "shared/case-history.ts",
+    "shared/case-history-fixtures.ts",
+    "server/command/case-history.ts",
+    "client/src/components/command/case-history.tsx",
+    "server/command/contracts.ts"
   ],
   "capabilities": [
     {
@@ -881,6 +886,18 @@
         "revisionPreview",
         "competing_revisions",
         "Reported revision preview"
+      ]
+    },
+    {
+      "id": "structured-case-history-baseline",
+      "description": "Optional versioned reported history in existing canonical case capsule; explicit missingness/time precision/units and scoped synthetic deidentified inspector, no clinical/source admission",
+      "requiredSourceTokens": [
+        "case_history_v1",
+        "structuredHistory",
+        "readCaseHistory",
+        "/api/v1/command/case-history",
+        "Structured case history",
+        "assertStructuredCaseHistory"
       ]
     }
   ]

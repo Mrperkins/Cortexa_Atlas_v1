@@ -1,3 +1,4 @@
+import {assertStructuredCaseHistory} from "../../shared/case-history.ts";
 import crypto from "crypto";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import {
@@ -402,6 +403,7 @@ async function applyCanonicalCase(
   event: CanonicalProjectionEvent,
 ): Promise<void> {
   const payload = event.payload;
+  const capsule=requiredObject(payload,"capsule");assertStructuredCaseHistory(capsule);
   await tx.execute(sql`
     INSERT INTO canonical_cases (
       id, tenant_id, organization_id, data_environment, patient_id,
@@ -419,7 +421,7 @@ async function applyCanonicalCase(
       ${requiredString(payload, "title")},
       'open',
       ${requiredString(payload, "unresolvedQuestion")},
-      ${JSON.stringify(requiredObject(payload, "capsule"))}::jsonb,
+      ${JSON.stringify(capsule)}::jsonb,
       false,
       true,
       ${JSON.stringify(event.provenance)}::jsonb,

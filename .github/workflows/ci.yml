@@ -57,6 +57,7 @@ jobs:
           npm run test:dependency-security
           npm run test:place-claims
           npm run test:place-claim-content
+          node --import tsx scripts/verify-case-history.mjs
           node --import tsx scripts/verify-public-message-revisions.mjs
           node --import tsx scripts/verify-public-message-identity.mjs
           node --import tsx scripts/verify-public-message-lineage.mjs
@@ -222,6 +223,11 @@ jobs:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_SOURCE_MANIFEST_TEST_DATABASE: "true"
 
+      - name: Verify structured case history through existing event and projector
+        run: node --import tsx scripts/verify-case-history-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_CASE_HISTORY_TEST_DATABASE: "true"
       - name: Verify versioned sender-aware public identity and checkpoint recovery
         run: node --import tsx scripts/verify-public-message-identity-postgres.mjs
         env:

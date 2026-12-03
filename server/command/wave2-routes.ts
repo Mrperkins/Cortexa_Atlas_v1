@@ -1,3 +1,4 @@
+import {readCaseHistory} from "./case-history.ts";
 import {readPublicSourceJob,executePublicSourceJob} from "../sources/public-source-jobs.ts";
 import {readRegionBoundaries} from "./region-boundaries.ts";
 import {recordRegionBoundary} from "./workflow.ts";
@@ -339,6 +340,11 @@ export function registerWave2CommandRoutes(app: Express): void {
     try { res.status(202).json(await recordSourceManifestDeclaration(getAtlasContext(req), req.body)); }
     catch (error) { wave2Error(res, error); }
   });
+  app.get("/api/v1/command/case-history", requireAdministration, async (req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{const value=await readCaseHistory(db,getAtlasContext(req),req.query);res.setHeader("Cache-Control","no-store");if(!value){res.status(404).json({code:"ATLAS_CASE_HISTORY_NOT_FOUND"});return;}res.json(value);}catch(error){wave2Error(res,error);}
+  });
+
   app.get("/api/v1/command/world-drafts/references", requireAdministration, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     try { res.json(await readWorldReferenceAudit(db, getAtlasContext(req), worldReferenceQuerySchema.parse(req.query))); }
