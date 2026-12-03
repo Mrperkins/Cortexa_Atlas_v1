@@ -378,7 +378,7 @@
     "lineage fixture after v3 label update",
     "packaged migration checksum/relocation after build"
   ],
-  "database": "Local database tooling/URL absent; new and existing actualSQL fixtures await exact-head CI.",
+  "database": "No local database tool/URL; actual SQL executed in exact-head CI47123184011 wave2-postgis disposable restricted-role fixtures. All wave2 steps passed; broader five-job state recorded separately.",
   "browser": {
     "command": "chromium --headless --no-sandbox --dump-dom about:blank",
     "exit": 127,
@@ -396,7 +396,25 @@
     "source_health": "unconfigured_unknown",
     "source_version": "recorded synthetic fixture only",
     "access_failure": "No actual external source decision/terms/current-schema evidence, approved service/runtime/dispatcher/staging; probe flag/admission/stagingURL absent. No missing NWS API-key assertion.",
-    "new_sql_counts": "Not yet executed; see exact-head CI result after checkpoint."
+    "new_sql_counts": {
+      "run": 47123184011,
+      "job": 144312466874,
+      "command": "node --import tsx scripts/verify-public-message-identity-postgres.mjs",
+      "result": "passed",
+      "fixture_receipts": 3,
+      "including_retained_v2_seed": 1,
+      "controls": 1,
+      "fixture_transport_calls": 2,
+      "real_publisher_calls": 0,
+      "public_imports": 0,
+      "verification": [
+        "v2 immutable hash/history and next deadline preserved through retirement to v3",
+        "sender-distinct batch accepted and ancestry pinned to correct issuer",
+        "same request replay has no second transport",
+        "true conflict preserves unrelated sender and last successful checkpoint",
+        "current policy API metadata and forced tenant/organization/environment RLS"
+      ]
+    }
   },
   "rollback": "Disable probe dispatch/API/UI and retain v1/v2/v3 decoders/manifests, immutable receipt/control history/cadence; no DDL/backfill/checksum rewrite. Old v2-only binary unsafe after v3 records. Requeue transition through guarded retirement, never rewrite past receipt hashes.",
   "readiness": "NO-GO",
@@ -1675,7 +1693,7 @@
     },
     {
       "gate": "Sender-aware ingestion batch identity",
-      "state": "local_repair_pass_exact_head_SQL_pending",
+      "state": "exact_head_code_SQL_pass_pending_independent_review",
       "owner": "application writer",
       "finding": "AUDIT-20261202-CAP-IDENTITY-01"
     },
@@ -1790,5 +1808,515 @@
   "production_authorization": false,
   "clinical_activation": false,
   "automations_stop_condition_met": false,
-  "automations_changed": false
+  "automations_changed": false,
+  "changed_paths": [
+    "shared/public-source-jobs.ts",
+    "server/sources/nws-alerts.ts",
+    "server/sources/public-source-jobs.ts",
+    "server/sources/public-message-lineage.ts",
+    "client/src/components/command/public-source-jobs.tsx",
+    "scripts/verify-public-source-recovery-postgres.mjs",
+    "scripts/verify-public-source-jobs.mjs",
+    "scripts/verify-public-message-lineage.mjs",
+    "scripts/verify-public-message-identity.mjs",
+    "scripts/verify-public-message-identity-postgres.mjs",
+    ".github/workflows/ci.yml",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
+  ],
+  "exact_head_code_commit": "90f9a01edf371b259cb5b1eefa817ba840bc0cf7",
+  "pr": "https://github.com/Mrperkins/Cortexa_Atlas_v1/pull/7",
+  "new_sql_fixture": {
+    "run": 47123184011,
+    "job": 144312466874,
+    "command": "node --import tsx scripts/verify-public-message-identity-postgres.mjs",
+    "result": "passed",
+    "fixture_receipts": 3,
+    "including_retained_v2_seed": 1,
+    "controls": 1,
+    "fixture_transport_calls": 2,
+    "real_publisher_calls": 0,
+    "public_imports": 0,
+    "verification": [
+      "v2 immutable hash/history and next deadline preserved through retirement to v3",
+      "sender-distinct batch accepted and ancestry pinned to correct issuer",
+      "same request replay has no second transport",
+      "true conflict preserves unrelated sender and last successful checkpoint",
+      "current policy API metadata and forced tenant/organization/environment RLS"
+    ]
+  },
+  "local_materialization": {
+    "files": 402,
+    "baseline_sha": "5e0d01646299b70d7c946cb690644ee5d095f140",
+    "initial_hash_matches": 402,
+    "unexpected_changed_files": [],
+    "base_preservation": {
+      "capabilities": 76,
+      "source_files": 116
+    },
+    "AGENTS": "No remote AGENTS or ancestor instructions found"
+  },
+  "exact_head_CI": {
+    "run": 47123184011,
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47123184011",
+    "head_sha": "90f9a01edf371b259cb5b1eefa817ba840bc0cf7",
+    "observed_at": "2026-12-03T14:11:37.901Z",
+    "all_five_jobs_every_step_passed": true,
+    "jobs": [
+      {
+        "id": 144312351148,
+        "name": "proofs",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47123184011,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Offline proofs (no deps/DB/network)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Syntax check edited server modules",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": 144312466720,
+        "name": "embedding-postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47123184011,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Run npm run test:embedding:postgres",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify source import key migration and preserved seed identifiers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 144312466828,
+        "name": "typed-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47123184011,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Validate command contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Dependency advisory gate (complete locked graph)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Full TypeScript check",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Production build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify checked migrations from a relocated CommonJS artifact",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      },
+      {
+        "id": 144312466874,
+        "name": "wave2-postgis",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47123184011,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify checked PostGIS migration and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify generated alert replay and review preservation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify reputation evidence snapshots",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify reviewed outcome contribution provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Verify synthetic clinician actor-link ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Verify persisted synthetic world draft ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Verify immutable unreviewed source declaration ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Verify versioned sender-aware public identity and checkpoint recovery",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Verify current-admission public message lineage",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Verify immutable public admission retirement and recovery",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Verify separate nonclinical public adapter jobs and receipts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 32
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 33
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 34
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 35
+          }
+        ]
+      },
+      {
+        "id": 144312466916,
+        "name": "wave3-postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47123184011,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify Wave 3 migration, gates, and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      }
+    ]
+  },
+  "status": "exact_head_verified_pending_independent_review",
+  "daily_objective_assessment": {
+    "claim": "verified material regression removal",
+    "confirmed": "Versioned batching/result/lineage and preserved legacy decoding with real SQL/API/UI tests plus exact-head all5CI.",
+    "qualification": "No new capability credit; no full clinical/source correction bridge. Actual live-source/browser exercise unavailable and not passed.",
+    "miss": "No live source/staging/current endpoint freshness or real browser page validation. Source/legal and runtime/identity owners supply actual evidence/runtime and browser executable.",
+    "next_ready_engineering": "Review bounded synthetic correction/withdrawal propagation into World/Place under original parent acceptance; actual source/clinical publication remains blocked. Do not repeat historical trust/reputation proofs as product delivery."
+  },
+  "handoff": {
+    "writer_lease_released_at": "2026-12-03T14:11:37.901Z",
+    "cas_parent": "90f9a01edf371b259cb5b1eefa817ba840bc0cf7",
+    "review": "PR7 draft, reviews empty at baseline; no review waiver",
+    "activation": "clinical false; production false",
+    "full_scope": "NO-GO"
+  }
 }

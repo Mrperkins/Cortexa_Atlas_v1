@@ -1277,7 +1277,7 @@
     },
     {
       "gate": "Sender-aware ingestion batch identity",
-      "state": "local_repair_pass_exact_head_SQL_pending",
+      "state": "exact_head_code_SQL_pass_pending_independent_review",
       "owner": "application writer",
       "finding": "AUDIT-20261202-CAP-IDENTITY-01"
     },
@@ -1346,5 +1346,11 @@
   "scope_reduced": false,
   "pilot_shortened": false,
   "validation_weakened": false,
-  "continue_full_plan": true
+  "continue_full_plan": true,
+  "code_readiness": {
+    "commit": "90f9a01edf371b259cb5b1eefa817ba840bc0cf7",
+    "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47123184011",
+    "all_five_jobs_every_step_passed": true,
+    "meaning": "bounded code/tests only, independent/source/clinical/production acceptance separate"
+  }
 }

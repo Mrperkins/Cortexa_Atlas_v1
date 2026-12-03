@@ -1,3 +1,11 @@
+# Current contract — December 3
+
+The active parser is `nws-cap-metadata-v3`, manifest `f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e`. The dated v1/v2 sections below describe retained history. Current dispatch and lineage require explicit `normalizationVersion: nws-cap-metadata-v3`; no version field is injected into old immutable results, including rejected results with null checkpoints. V1 manifest/hash and original v2 manifest/hash (`0552230cda9df7e30ff2cf0525aba996bad95fe8098085ccaf3438e75d7137c2`) remain readable only for historical validation/recovery.
+
+Normalization, result uniqueness and direct ancestry now share the exact sender/identifier/full original sent text identity. Identifier alone does not establish duplication across issuers. Exact full-identity/hash repeats deduplicate; conflicting hashes for the same full identity reject that identity without removing another sender. Partial rejection withholds a new conditional checkpoint. Distinct timestamp text is not silently merged through JavaScript millisecond rounding. Source independence stays unassessed.
+
+This version requires an independently supplied current manifest admission, guarded old-job retirement and due requeue. Retained v1/v2 bytes/hashes and cadence remain unchanged. No DDL, backfill, migration checksum change or historical receipt rewrite is required. Rollback disables dispatch/routes/UI and retains all three version decoders/history; a v2-only binary is unsafe after v3 receipts. Actual current endpoint/schema, source rights/admission, dispatcher/staging, operational health, browser and clinical acceptance remain gates. Synthetic fixture counts are not public imports. See the December3 engineering JSON and full-scope NO-GO.
+
 # Public source metadata probe jobs
 
 This is the BASE-01.public_adapter_job_baseline technical prerequisite under original INGEST-01/02/03/04, not full source or clinical acceptance. Existing fixture connector/worker and clinical event writers remain unchanged.
