@@ -20,7 +20,40 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-03-morning-cap-identity",
+    "role": "single_application_writer",
+    "started_at": "2026-12-03T13:57:42.516Z",
+    "expires_at": "2026-12-03T15:27:42.516Z",
+    "base_sha": "5e0d01646299b70d7c946cb690644ee5d095f140",
+    "objective": {
+      "ids": [
+        "AUDIT-20261202-CAP-IDENTITY-01",
+        "BASE-01.public_message_identity_repair",
+        "INGEST-03",
+        "WORLD-04"
+      ],
+      "prerequisites": [
+        "Fresh5e0d016/main9642, sole draftPR7, lease null, baselineCI47019088446 all5/every step passed; latest audit6086635 reproduced sender-distinct batch rejection.",
+        "Current master/governing docs/full86item12package plan read; no remoteAGENTS. Existing v1/v2 manifest/result retention and recovery permit an explicit new parser contract without rewriting history."
+      ],
+      "behavior": "Repair identifier-only batching with current v3 sender/identifier/full original sent identity across parser/result/history. Preserve exact v1/v2 manifests and DTO hashes, including rejected checkpoint-null results; require explicit v3 result version and renewed external manifest admission. True same-identity hash conflicts reject, exact repeats dedup, distinct issuers/times survive combined/partial batches and link to exact ancestry. No real source or clinical activation.",
+      "surfaces": [
+        "shared versioned identity/result/manifest/checkpoint contracts",
+        "NWS parser duplicate/conflict logic/current dispatch guards",
+        "admin API/UI current identity policy and retained version recovery",
+        "behavioral/audit reproduction/SQL checkpoint/replay/retirement/lineage fixtures and CI",
+        "backlog/originalgap/sanitized evidence and December3full-scope go-no-go"
+      ],
+      "tests": [
+        "Reproduce audit failure before change, pass after; combined vs separate sender-distinct inputs, repeat/conflict/permutation/partial, exact timestamp precision and linkage.",
+        "Legacy v1/v2 manifest hashes and absent v3 version field preserved; unknown/mixed/parser-result version and old grant/checkpoint deny; actualSQL old-v2 retirement to v3/current batch receipt/checkpoint/replay/RLS/API/UI.",
+        "Node22/npm10.9.4 locked install, targeted/type/build/safety/audit/package/current integration and all5exact-headCI/every step. Actual live feed only with real external admission/runtime; record unavailable source/browser gates."
+      ],
+      "rollback": "Disable probe dispatch/API/UI and retain v1/v2/v3 decoders/manifests, immutable receipt/control history/cadence; no DDL/backfill/checksum rewrite. Old v2-only binary unsafe after v3 records. Requeue transition through guarded retirement, never rewrite past receipt hashes.",
+      "done": "Verified material audit-blocker removal with code/API/UI/behavioral/SQL fixtures and exact-headCI; original86tuples/12packages/acceptance retained, dated December3NO-GO plus every release gate, sourcecounts/access truthful, CAS handoff. Repair counts no additional capability; counter30,next35."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
