@@ -1,0 +1,90 @@
+{
+  "as_of": "2026-12-03T02:12:59.646Z",
+  "path": "docs/atlas-command/runs/2026-12-02-thirty-capability-reassessment.md",
+  "capabilities_reviewed": 5,
+  "total_capabilities_since_capacity_control": 30,
+  "accepted_backlog_items": 0,
+  "completed_full_scope_work_packages": 0,
+  "measured_automation_completion_date": null,
+  "rows": [
+    {
+      "id": "BASE-01.source_content_retention_baseline",
+      "sha": "c12fa992271be7f22c1fd68a605dd71f03cc866d",
+      "committed_at": "2026-12-01T22:32:15Z",
+      "verified_at": "2026-12-01 22:34:40 UTC",
+      "recorded_lease_seconds": 2072,
+      "commit_to_observed_verification_seconds": 145,
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46760792967"
+    },
+    {
+      "id": "BASE-01.public_adapter_job_baseline",
+      "sha": "38bea4cf58534130da6187418ad9a74a93ee5848",
+      "committed_at": "2026-12-02T02:24:25Z",
+      "verified_at": "2026-12-02 02:28:43 UTC",
+      "recorded_lease_seconds": 1593,
+      "commit_to_observed_verification_seconds": 258,
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46794800620"
+    },
+    {
+      "id": "BASE-01.public_adapter_admission_recovery",
+      "sha": "7e36d449c451ce6c5fc6ed6bd11a58b8848bc95d",
+      "committed_at": "2026-12-02T18:37:19Z",
+      "verified_at": "2026-12-02T18:47:31.207Z",
+      "recorded_lease_seconds": 2365,
+      "commit_to_observed_verification_seconds": 612.207,
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46942709898"
+    },
+    {
+      "id": "BASE-01.public_parser_manifest_transition",
+      "sha": "e6d37c2d164ff2e3839f020334b7fbd989090e31",
+      "committed_at": "2026-12-02T22:19:59Z",
+      "verified_at": "2026-12-02T22:23:05.073Z",
+      "recorded_lease_seconds": 694,
+      "commit_to_observed_verification_seconds": 186.073,
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46983887283"
+    },
+    {
+      "id": "BASE-01.public_message_lineage_resolution",
+      "sha": "d277706f548f9fa66455c5ca6e4838d88842328e",
+      "committed_at": "2026-12-03T02:10:06Z",
+      "verified_at": "2026-12-03T02:12:59.646Z",
+      "recorded_lease_seconds": 749,
+      "commit_to_observed_verification_seconds": 173.646,
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47017534973"
+    }
+  ],
+  "commit_to_observation_seconds": {
+    "minimum": 145,
+    "median": 186.073,
+    "maximum": 612.207
+  },
+  "calendar_observation_window_seconds": 99644.646,
+  "historical_CI_fresh_checks": [
+    {
+      "runId": 46760792967,
+      "allFiveEveryStep": true
+    },
+    {
+      "runId": 46794800620,
+      "allFiveEveryStep": true
+    },
+    {
+      "runId": 46942709898,
+      "allFiveEveryStep": true
+    },
+    {
+      "runId": 46983887283,
+      "allFiveEveryStep": true
+    }
+  ],
+  "current_CI": {
+    "sha": "d277706f548f9fa66455c5ca6e4838d88842328e",
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47017534973",
+    "all_five_jobs_every_step_passed": true
+  },
+  "assessment": "Five bounded technical capabilities26–30 advance retained structured content, public-probe job, admission recovery, parser transition and direct message reference ancestry. These are not five accepted full-scope items. No accepted-package, real-source/Place-to-patient/rare clinical, pilot or production-authorization velocity is measured. Current evidence cannot support committing approximatelyNovember2027 or any automation-only date.47–85full-time engineer-weeks remains prior subjective conditional scenario, not recomputed from fixture cycles. Four sessions do not establish full-time capacity. No tighter date or scope/validation/pilot reduction.",
+  "gate_delay_evidence": "Source/legal admission, approved service runtime/identity/staging/browser/load/restore, current endpoint schema, clinical/partner/pilot/independent review and production authorization remain absent/unaccepted at this observation. No invented clearance dates or calendar gate duration.27had audit cadence failure; repaired current CI checks pass and repair is not an extra capability.",
+  "interval_limits": "Commit→observed verification includes CI/tool observation and repairs, not active engineer time. Recorded lease intervals include setup and waiting, exclude earlier work/external review. Calendar gaps between sessions are not working hours or full-time capacity.",
+  "next_reassessment": 35,
+  "scope_reduction_authorized": false
+}
