@@ -2,7 +2,9 @@ import {publicMessageLineageSchema,type PublicMessageLineage} from "../../shared
 import {publicProbeResultSchema,type PublicProbeResult} from "../../shared/public-source-jobs.ts";
 import {assertCurrentPublicResult} from "./nws-alerts.ts";
 type Receipt={id:string,result:PublicProbeResult,completedAt:string,transport:"public_network"|"recorded_fixture"};
-const identity=(sender:string,identifier:string,sent:string)=>JSON.stringify([sender,identifier,Date.parse(sent)]);
+const identity=(sender:string,identifier:string,sent:string)=>JSON.stringify([sender,identifier,sent]);
+// Keep source timestamp text exact: Date.parse truncates sub-millisecond digits.
+// Differing timestamp formats remain unresolved, not presumed equivalent.
 // Metadata ancestry only. No graph edge publishes a correction, warning or patient link.
 export function resolvePublicMessageLineage(receipts:Receipt[]):PublicMessageLineage{
  const base={version:"public_message_lineage_v1",state:"available",scope:"current_admission_only",receiptsExamined:Math.min(receipts.length,101),messageVersionsExamined:0,edges:[],clinicalUseAllowed:false,correctionsApplied:false,patientLinkAllowed:false} as const;
