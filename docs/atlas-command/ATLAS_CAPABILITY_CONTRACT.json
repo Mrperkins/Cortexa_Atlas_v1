@@ -117,7 +117,9 @@
     "server/db/public-source-recovery.ts",
     "migrations/0011_public_source_probe_recovery.sql",
     "shared/public-message-lineage.ts",
-    "server/sources/public-message-lineage.ts"
+    "server/sources/public-message-lineage.ts",
+    "shared/public-message-revisions.ts",
+    "server/sources/public-message-revisions.ts"
   ],
   "capabilities": [
     {
@@ -868,6 +870,17 @@
         "source_conflicting",
         "Reported message lineage",
         "correctionsApplied"
+      ]
+    },
+    {
+      "id": "public-message-revision-preview",
+      "description": "Bounded complete metadata revision components with exact pins and conservative unresolved/conflicting/fork suppression; read-only, no applied World/Place/patient correction",
+      "requiredSourceTokens": [
+        "previewPublicMessageRevisions",
+        "public_revision_preview_v1",
+        "revisionPreview",
+        "competing_revisions",
+        "Reported revision preview"
       ]
     }
   ]

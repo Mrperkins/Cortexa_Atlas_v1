@@ -88,3 +88,12 @@ More than100receipts,1000unique message versions or1000edges returns `history_li
 No physical migration/backfill: read-only view over checked0010/0011 immutable receipts, with original v1/v2 decoding and cadence untouched. Rollback disables the view, retaining immutable history and decoders; no destructive down migration. Tests use disposable synthetic receipts only. Live rights/runtime/schema/operational health and browser gates remain separate.
 
 Precision policy: reference identity preserves the original full sent timestamp text. JavaScript millisecond Date parsing must not merge distinct sub-millisecond identities. Different timestamp representations remain unresolved, even when they might denote the same instant. Exact identity resolution remains separate from validation of a full chain/current warning/clinical correction. ENG-20261202-LINEAGE-PRECISION-01 regression verified in unit and realSQL on731485d.
+
+
+## December3 noon: complete metadata revision preview
+
+The current-admission repeatable-read GET snapshot includes optional revisionPreview (public_revision_preview_v1). It complements direct edges with complete connected components and exact immutable root/member/terminal sender/identifier/original-sent/hash/receipt/transport pins. Receipt permutations/repeats keep canonical pins; late original ancestry can resolve incomplete components.
+
+Missing/conflicting/non-earlier ancestry, unsupported references, cycles, post-Cancel revisions and competing terminal branches withhold the affected component. Parent-plus-ancestor references are not a fork when they have one terminal. Independent components remain inspectable. Null means no available admitted job; history overflow returns no partial components. Bounds:100receipts/1000unique versions/1000references. UI shows first50components/members with truncation; busy/error hides cached metadata.
+
+An update_chain/cancel_chain is historical reported metadata, not current warning status, publisher validation, source independence, legal withdrawal or applied World/Place/patient correction. Expiry/omission is not cancellation. No rights granted. No DDL/backfill/parser/manifest/checksum change; derive on read and retain immutable history/decoders/cadence. Rollback disables field/UI. Actual rights/runtime/schema/health and integration/clinical/browser/release gates remain separate.

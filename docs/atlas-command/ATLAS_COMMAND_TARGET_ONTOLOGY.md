@@ -934,3 +934,7 @@ Public metadata message identity now retains sender/identifier/sent references u
 
 ### December2evening: public message reference resolution
 A PublicMessageLineage view links current-admission reported Update/Cancel identities to exact successful v2 immutable receipt/record pins. Direct identity matching is distinct from source independence, validated correction, current warning, exposure and confirmed outcome. Missing/conflicting/non-earlier references remain explicit unknowns; bounded-history overflow withholds the graph. No source-world, Place, patient or case correction is applied by this read-only view.
+
+
+### December3: complete metadata revision preview
+PublicRevisionPreview derives bounded connected reference components from current-admission immutable v3 metadata receipts. Exact sender/identifier/original-sent/hash identities carry root/member/terminal receipt/transport pins. Resolved means complete unambiguous recorded ancestry only; competing terminals, missing/conflicting/non-earlier references, unsupported Alert references, cycles and post-Cancel revisions withhold the affected component. Unrelated components stay separate. Late ancestry can resolve incomplete previews; no receipt is changed. Empty/304/partial snapshots withdraw nothing. Current-warning status, source independence, clinical entailment and applied source-world/Place/case corrections are not inferred. Patient links/clinical use remain false.

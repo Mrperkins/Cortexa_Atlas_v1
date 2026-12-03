@@ -57,6 +57,7 @@ jobs:
           npm run test:dependency-security
           npm run test:place-claims
           npm run test:place-claim-content
+          node --import tsx scripts/verify-public-message-revisions.mjs
           node --import tsx scripts/verify-public-message-identity.mjs
           node --import tsx scripts/verify-public-message-lineage.mjs
           npm run test:public-source-jobs
