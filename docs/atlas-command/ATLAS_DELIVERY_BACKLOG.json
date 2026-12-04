@@ -20,7 +20,44 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-04-morning-case-history-versions",
+    "role": "single_application_writer",
+    "started_at": "2026-12-04T14:09:17.815Z",
+    "expires_at": "2026-12-04T15:39:17.815Z",
+    "base_sha": "6edf0e342e3f3f4dceb814c81f2990ea2e9ac361",
+    "objective": {
+      "ids": [
+        "AUDIT-20261203-HISTORY-REBUILD-SCOPE-01",
+        "BASE-01.case_history_replay_scope_repair",
+        "BASE-01.case_history_recorded_versions",
+        "BASE-03",
+        "TRUST-07",
+        "RARE-01"
+      ],
+      "prerequisites": [
+        "Fresh main9642/integration6edf, sole draft PR7/reviews0/lease null; exact current CI47251993192 all5jobs/every step success.",
+        "Latest audit e00402b reproduced actual reducer foreign-organization correction acceptance; live projector has organization predicate. Existing typed capsule/event/outbox/correction/current-read and synthetic administration interfaces exist.",
+        "Original86status/dependency/acceptance tuples and12packages stay unchanged. Smaller exact recorded-version read is a technical prerequisite under BASE01/RARE01; true as-of availability is not proven by application recorded_at and stays open."
+      ],
+      "expected_behavior": "First reject prior case/event tenant, organization, environment, subject/patient/synthetic mismatch in replay and projector; actual generation rebuild fails without ready/active poisoned rows. Then inspect up to100complete exact case event versions through a scoped read-only API/UI, with original/selected typed history, metadata/reasons and current-head binding; no partial/truncated/future/poisoned/patient history output. Label recording timestamps as recorded metadata, not a commit-availability or information-time snapshot; reject unsupported asOf parameters.",
+      "surfaces": [
+        "shared prior-case scope guard, live projector/rebuild wrapper",
+        "bounded history-version contract/reader/admin GET and noneditable synthetic historical UI",
+        "behavioral/API/UI/recorded-source case fixtures, actual PostgreSQL generation/history/read-only/RLS/rollback tests and CI",
+        "original gap/backlog/contract and dated run evidence"
+      ],
+      "tests": [
+        "reproduce audit before fix; same-scope control and tenant/org/env/synthetic/subject/patient wrong-parent denial, no mutation; actual failed generation/zero new rows and failed activation on poisoned immutable event",
+        "complete opening+correction chain, exact requested version/unknown/zero/original wording; malformed/gap/out-of-order/scope/hash/future/overflow/unprojected mismatch fail closed; strictquery and scope denial",
+        "actual registered HTTP current/history/correction, historical read-only counts, repeatable snapshot/current patient exclusion, outbox privacy, API/UI no stale data or historical correction action",
+        "Node22/npm10.9.4 locked install; full local type/build/safety/preservation/advisory where available, all5exact-head CI; browser/live source attempts only through available admitted runtime"
+      ],
+      "rollback": "No DDL/backfill or immutable event rewrite. Retain stricter replay guard; disable new recorded-history route/UI if needed while preserving decoders and current case APIs. Do not restore vulnerable scope behavior. Keep all production/clinical flags off; true information-time read remains separate.",
+      "definition_of_done": "New audit failure passes with actual generation/SQL evidence and all required exact-head checks, no extra repair credit. At most1new bounded capability34 for complete recorded-version API/UI after behavior/SQL verification; next rollingreview35. Explicitly retain broader as-of, source/clinical/browser/review gates and all original86criteria. Commit on existing PR7 with CAS and release lease after tested checkpoint.",
+      "next_ready": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -1237,7 +1274,7 @@
             "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
           ],
           "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.",
-          "next_action": "BASE-01.place_claim_span_policy_baseline: rights-aware synthetic publisher content/claim-span evidence contract and unavailable/contradictory temporal/geographic support tests under original WORLD-04/PLACE-02/RARE-03/05/06, then integrated PLACE-05 Place-to-case/rare journey. Real INGEST-01\u201306 transports/rights/runtime gates remain; no unimplemented live source call.",
+          "next_action": "BASE-01.place_claim_span_policy_baseline: rights-aware synthetic publisher content/claim-span evidence contract and unavailable/contradictory temporal/geographic support tests under original WORLD-04/PLACE-02/RARE-03/05/06, then integrated PLACE-05 Place-to-case/rare journey. Real INGEST-01–06 transports/rights/runtime gates remain; no unimplemented live source call.",
           "initial_code_commit": "4d507d230070daa65be6c2a0703a06918ce6c307",
           "code_commit": "801e4434292b6b819517ccbdac0b423bc777dd99",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550",
@@ -2009,7 +2046,7 @@
           "advisory": "GHSA-37g9-w4hg-h9qr",
           "from": "8.21.1",
           "to": "8.23.1",
-          "scope": "Fresh full/production audit1high\u21920; actual bounded3ping corked-peer limit before/after and healthy loopback recovery; not whole app exploit/security acceptance. No additional capability credit.",
+          "scope": "Fresh full/production audit1high→0; actual bounded3ping corked-peer limit before/after and healthy loopback recovery; not whole app exploit/security acceptance. No additional capability credit.",
           "report": "docs/atlas-command/runs/2026-12-01-afternoon-engineering-claim-content.md",
           "paths": [
             "package.json",
@@ -3807,7 +3844,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001\u2013012 and new blockers"
+        "existing OWN-001–012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
@@ -4407,12 +4444,12 @@
           "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47018394870",
           "all_five_jobs_every_step_passed": true
         },
-        "assessment": "Five bounded technical capabilities26\u201330 advance retained structured content, public-probe job, admission recovery, parser transition and direct message reference ancestry. These are not five accepted full-scope items. No accepted-package, real-source/Place-to-patient/rare clinical, pilot or production-authorization velocity is measured. Current evidence cannot support committing approximatelyNovember2027 or any automation-only date.47\u201385full-time engineer-weeks remains prior subjective conditional scenario, not recomputed from fixture cycles. Four sessions do not establish full-time capacity. No tighter date or scope/validation/pilot reduction.",
+        "assessment": "Five bounded technical capabilities26–30 advance retained structured content, public-probe job, admission recovery, parser transition and direct message reference ancestry. These are not five accepted full-scope items. No accepted-package, real-source/Place-to-patient/rare clinical, pilot or production-authorization velocity is measured. Current evidence cannot support committing approximatelyNovember2027 or any automation-only date.47–85full-time engineer-weeks remains prior subjective conditional scenario, not recomputed from fixture cycles. Four sessions do not establish full-time capacity. No tighter date or scope/validation/pilot reduction.",
         "gate_delay_evidence": "Source/legal admission, approved service runtime/identity/staging/browser/load/restore, current endpoint schema, clinical/partner/pilot/independent review and production authorization remain absent/unaccepted at this observation. No invented clearance dates or calendar gate duration.27had audit cadence failure; repaired current CI checks pass and repair is not an extra capability.",
-        "interval_limits": "Commit\u2192observed verification includes CI/tool observation and repairs, not active engineer time. Recorded lease intervals include setup and waiting, exclude earlier work/external review. Calendar gaps between sessions are not working hours or full-time capacity.",
+        "interval_limits": "Commit→observed verification includes CI/tool observation and repairs, not active engineer time. Recorded lease intervals include setup and waiting, exclude earlier work/external review. Calendar gaps between sessions are not working hours or full-time capacity.",
         "next_reassessment": 35,
         "scope_reduction_authorized": false,
-        "precision_repair": "ENG-20261202-LINEAGE-PRECISION-01: exact original timestamp text avoids JS sub-millisecond identity collisions. Local/SQL negative regression passed on731485d; initial d277 all green was narrower. No extra capability credit; original objective\u2192final verification includes repair and repeat checks."
+        "precision_repair": "ENG-20261202-LINEAGE-PRECISION-01: exact original timestamp text avoids JS sub-millisecond identity collisions. Local/SQL negative regression passed on731485d; initial d277 all green was narrower. No extra capability credit; original objective→final verification includes repair and repeat checks."
       }
     },
     "daily_delivery_control": "Record ready objective, prerequisite evidence, behavior, paths, tests, done criteria and handoff; nightly audit planned vs delivered. Misses remain explicit; no scope reduction to preserve a date.",
@@ -4534,7 +4571,7 @@
         "code_commit": "35941d39582db9d7f2da75841c40cbe203f9fdbd",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46175101380",
         "recorded_lease_to_verified_seconds": 881,
-        "note": "Fifteenth bounded capability: immutable synthetic normalization success/rejection receipts using actual atomic event/outbox, declaration/parser/raw/result/request/actor hashes, exact same-key concurrent replay, CAS/rollback/post-append expiry, registry/head locks, withdrawal/correction/currentness/history UI and actual auth HTTP/SSR/checked SQL. No real publisher job/checkpoint, rights, clinical or full parent acceptance. Count once including tests/UI; mandatory third11\u201315reassessment recorded."
+        "note": "Fifteenth bounded capability: immutable synthetic normalization success/rejection receipts using actual atomic event/outbox, declaration/parser/raw/result/request/actor hashes, exact same-key concurrent replay, CAS/rollback/post-append expiry, registry/head locks, withdrawal/correction/currentness/history UI and actual auth HTTP/SSR/checked SQL. No real publisher job/checkpoint, rights, clinical or full parent acceptance. Count once including tests/UI; mandatory third11–15reassessment recorded."
       },
       {
         "id": "BASE-01.source_worker_checkpoint_baseline",
@@ -4578,7 +4615,7 @@
         "code_commit": "1e9ee7878f2ceb705ee6f0ec6cc830aee8415ce9",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46315760458",
         "recorded_lease_to_verified_seconds": 435,
-        "note": "Twentieth bounded capability: actual pinned saved-source-world lineage read with minimal synthetic deidentified-case/region metadata, source and post-capture correction invalidation, no patient content/link, exact pin conflicts, actual registered auth HTTP/SSR and checked SQL concurrent snapshot/RLS/session/owner/patient exclusion. Four valid snapshots/three synthetic receipt/inbox batches; source0. Counts once including UI/tests. No full parent acceptance; required16\u201320reassessment recorded, next25."
+        "note": "Twentieth bounded capability: actual pinned saved-source-world lineage read with minimal synthetic deidentified-case/region metadata, source and post-capture correction invalidation, no patient content/link, exact pin conflicts, actual registered auth HTTP/SSR and checked SQL concurrent snapshot/RLS/session/owner/patient exclusion. Four valid snapshots/three synthetic receipt/inbox batches; source0. Counts once including UI/tests. No full parent acceptance; required16–20reassessment recorded, next25."
       },
       {
         "id": "BASE-01.place_evidence_composition_baseline",
@@ -4619,7 +4656,7 @@
         "code_commit": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46711843560",
         "recorded_lease_to_verified_seconds": 955,
-        "note": "Twenty-fifth bounded capability: exact saved-Place/source-version structured observation document/span inspection with support/contradiction/unavailable/ineligible, retention-first redaction, guarded read-only API/UI and actual SQL/HTTP/SSR/callback failure coverage. Server-authored fixtures only, no real publisher content/rights/NLP entailment/geographic containment/patient/rare clinical/full-parent acceptance. Counts once; morning dependency repair no additional credit. Required21\u201325review recorded;next30."
+        "note": "Twenty-fifth bounded capability: exact saved-Place/source-version structured observation document/span inspection with support/contradiction/unavailable/ineligible, retention-first redaction, guarded read-only API/UI and actual SQL/HTTP/SSR/callback failure coverage. Server-authored fixtures only, no real publisher content/rights/NLP entailment/geographic containment/patient/rare clinical/full-parent acceptance. Counts once; morning dependency repair no additional credit. Required21–25review recorded;next30."
       },
       {
         "id": "BASE-01.source_content_retention_baseline",
@@ -4662,7 +4699,7 @@
         "code_commit": "731485d0c3e1c2dbe9e4f0eab193055a8f13b300",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47018394870",
         "recorded_lease_to_verified_seconds": 1094,
-        "note": "Thirtieth bounded capability: current-admission immutable direct CAP reference identity resolution with transport/receipt/hash pins, dedup/conflict/absent/non-earlier and bounded-unavailable diagnostics, existing API/UI and actualSQL RLS/owner/hash/time poison plus41local integration commands/all5CI/every step.103seeded synthetic lineage rows including bound/foreign/poison fixtures; public0. No applied source-world/Place/case correction, rights/runtime/clinical/full parent acceptance. Count once; required26\u201330review recorded,next35. Same credit after precise original timestamp-text identity repair; no extra credit.",
+        "note": "Thirtieth bounded capability: current-admission immutable direct CAP reference identity resolution with transport/receipt/hash pins, dedup/conflict/absent/non-earlier and bounded-unavailable diagnostics, existing API/UI and actualSQL RLS/owner/hash/time poison plus41local integration commands/all5CI/every step.103seeded synthetic lineage rows including bound/foreign/poison fixtures; public0. No applied source-world/Place/case correction, rights/runtime/clinical/full parent acceptance. Count once; required26–30review recorded,next35. Same credit after precise original timestamp-text identity repair; no extra credit.",
         "initial_code_commit": "d277706f548f9fa66455c5ca6e4838d88842328e",
         "lease_windows": [
           {
@@ -4683,7 +4720,7 @@
         "lease_started_at": "2026-12-03T18:06:02.856Z",
         "lease_to_observed_verification_seconds": 723.149,
         "commit_to_observed_verification_seconds": 225.005,
-        "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26\u201330review retained."
+        "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26–30review retained."
       },
       {
         "id": "BASE-01.structured_case_history_baseline",
@@ -4693,7 +4730,7 @@
         "lease_started_at": "2026-12-03T22:09:23.285Z",
         "lease_to_observed_verification_seconds": 1686.895,
         "commit_to_observed_verification_seconds": 283.18,
-        "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26\u201330review retained."
+        "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26–30review retained."
       },
       {
         "id": "BASE-01.case_history_revision_baseline",
@@ -4705,7 +4742,7 @@
         "lease_to_observed_verification_seconds": 1054.249,
         "final_commit_to_observed_verification_seconds": 200.552,
         "qualification": "Includes setup/inspection/implementation, CI observation and repairs; not active engineer-hours or full-time/package throughput.",
-        "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26\u201330review retained."
+        "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26–30review retained."
       }
     ]
   }
