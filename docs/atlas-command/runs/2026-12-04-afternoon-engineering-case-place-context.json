@@ -413,5 +413,19 @@
       "owner": "source/legal and runtime/identity"
     }
   ],
-  "next_action": "Extend source-world case metadata references to validated corrected-history event/sequence/hash with capture-time safeguards; continue trusted information-time availability and evidence-backed historical Place/case joins. Source authority/spatial support remain unaccepted; do not treat metadata overlap as exposure."
+  "next_action": "Extend source-world case metadata references to validated corrected-history event/sequence/hash with capture-time safeguards; continue trusted information-time availability and evidence-backed historical Place/case joins. Source authority/spatial support remain unaccepted; do not treat metadata overlap as exposure.",
+  "initial_exact_head_failure": {
+    "sha": "a317469fcb71307d096c2f775a87052494c2a379",
+    "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47436888187",
+    "job": 145404325749,
+    "failure": "New SQL fixture supplied an incomplete event to actual history projector: recordedAt omitted, producing invalid updated_at= SQL. No production code guard was relaxed.",
+    "repair": "Supply stored recorded_at/occurred_at/provenance/verification/confidence in the canonical event fixture, preserving all assertions.",
+    "reverification": "pending repair-head CI",
+    "additional_credit": 0
+  },
+  "remaining_integration_limitations": {
+    "owner": "application writer",
+    "path": "server/command/source-world-references.ts",
+    "scope": "Current case-bound source reference decoder accepts opening events; fresh recapture bound to corrected histories needs its own exact event/hash/capture-time tests. No temporal/policy gate waived."
+  }
 }
