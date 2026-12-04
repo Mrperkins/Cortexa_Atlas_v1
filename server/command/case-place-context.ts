@@ -1,0 +1,26 @@
+import {sql,type SQL} from "drizzle-orm";
+import type {AtlasRequestContext} from "../../shared/security.ts";
+import {casePlaceContextQuerySchema,casePlaceContextSchema,casePlaceIntervalFit} from "../../shared/case-place-context.ts";
+import {readCaseHistory} from "./case-history.ts";
+import {readPlaceDrafts} from "./place-drafts.ts";
+import {readPlaceEvidence} from "./place-evidence.ts";
+import {assertWorldDraftAccess} from "./world-drafts.ts";
+type Reader={execute(q:SQL):Promise<{rows:unknown[]}>};
+// A present comparison of reported metadata, never retrospective source
+// availability, spatial containment, clinical relevance or patient exposure.
+export async function readCasePlaceContext(tx:Reader,c:AtlasRequestContext,candidate:unknown){
+ assertWorldDraftAccess(c);const query=casePlaceContextQuerySchema.parse(candidate);
+ const clock=(await tx.execute(sql`SELECT current_setting('transaction_isolation') AS isolation,current_setting('transaction_read_only') AS "readOnly",clock_timestamp() AS "now"`)).rows[0] as any;
+ const now=clock?.now instanceof Date?clock.now.getTime():typeof clock?.now==="string"?Date.parse(clock.now):NaN;
+ if(clock?.isolation!=="repeatable read"||clock.readOnly!=="on"||!Number.isFinite(now))throw Error("case_place_context_transaction_not_ready");
+ try{
+  const history=await readCaseHistory(tx,c,{caseId:query.caseId});if(!history)return null;
+  if(history.availability!=="available"||!history.history||history.sourceEventId!==query.caseEventId||history.projectionVersion!==query.caseSequence||history.historyHash!==query.caseHistoryHash)throw Error("case_place_context_history_conflict");
+  const episode=history.history.episodes.find(x=>x.id===query.episodeId);if(!episode)throw Error("case_place_context_episode_conflict");
+  const {regionId,use,eventId,sequence,resultHash}=query,pin={regionId,use,eventId,sequence,resultHash},saved=await readPlaceDrafts(tx,c,{regionId,use},now);
+  if(!saved.latest||saved.latest.eventId!==eventId||saved.latest.sequence!==sequence||saved.latest.resultHash!==resultHash||!saved.currentFixtureFit)throw Error("case_place_context_place_conflict");
+  if(saved.latest.request.caseId&&saved.latest.request.caseId!==query.caseId)throw Error("case_place_context_case_binding_conflict");
+  const evidence=await readPlaceEvidence(tx,c,pin,now);if(!evidence.currentFixtureFit||!evidence.rows.length)throw Error("case_place_context_evidence_not_ready");
+  assertWorldDraftAccess(c);return casePlaceContextSchema.parse({policy:"synthetic_case_place_context_v1",query,evaluatedAt:new Date(now).toISOString(),episode,reportedPlaceFit:episode.placeRef===undefined?"reported_reference_not_recorded":episode.placeRef===regionId?"reported_reference_equal_only":"reported_reference_differs",rows:evidence.rows.map(r=>({...r,intervalFit:casePlaceIntervalFit(episode,r.temporal.eventStart,r.temporal.eventEnd)})),geographicContainmentEstablished:false,exposureEstablished:false,clinicalRelevanceEstablished:false,sourceAuthorityEstablished:false,clinicalUseAllowed:false,patientLinkAllowed:false,publicRecordsImported:0});
+ }catch(error){if(error instanceof Error&&error.message.startsWith("case_place_context_"))throw error;throw Error("case_place_context_not_ready");}
+}

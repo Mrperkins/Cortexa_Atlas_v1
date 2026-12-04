@@ -134,7 +134,10 @@
     "client/src/components/command/case-history-versions.tsx",
     "shared/case-history-observations.ts",
     "server/command/case-history-observations.ts",
-    "client/src/components/command/case-history-observations.tsx"
+    "client/src/components/command/case-history-observations.tsx",
+    "shared/case-place-context.ts",
+    "server/command/case-place-context.ts",
+    "client/src/components/command/case-place-context.tsx"
   ],
   "capabilities": [
     {
@@ -946,6 +949,18 @@
         "observed_repeatable_read_transaction",
         "arbitraryAsOfSupported",
         "Observed history receipt"
+      ]
+    },
+    {
+      "id": "case-place-reported-episode-fit",
+      "description": "Read-only pinned current case episode and Place evidence comparison preserving imprecise/unknown history and source semantics; current correction/scope/patient guards, no metadata agreement becomes exposure/diagnosis",
+      "requiredSourceTokens": [
+        "synthetic_case_place_context_v1",
+        "casePlaceIntervalFit",
+        "readCasePlaceContext",
+        "/api/v1/command/case-place-context",
+        "Compare metadata fit",
+        "geographicContainmentEstablished"
       ]
     }
   ]
