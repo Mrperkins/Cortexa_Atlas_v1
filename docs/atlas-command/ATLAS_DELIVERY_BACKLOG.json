@@ -20,7 +20,41 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-03-evening-case-history-revisions",
+    "role": "single_application_writer",
+    "started_at": "2026-12-04T02:10:25.303Z",
+    "expires_at": "2026-12-04T03:40:25.304Z",
+    "base_sha": "267e99c9ef7b0fcc9b3c6cba515650ad55da7d89",
+    "objective": {
+      "ids": [
+        "BASE-01.case_history_revision_baseline",
+        "RARE-01"
+      ],
+      "prerequisites": [
+        "Fresh integration267e99c/main9642; sole draft PR7/reviews0, lease null; exact-head CI47219332086 all5jobs/every step success.",
+        "Existing typed capsule, case stream/event/outbox/projector, synthetic admin read and immutable history binding. Full RARE01 depends WORLD01/BASE03, preserved; this is narrow technical prerequisite, not parent acceptance."
+      ],
+      "expected_behavior": "Append versioned synthetic deidentified case-history correction on existing case stream with exact prior event/sequence/history hash, actor-bound immutable retry, stale/projection-lag denial, projection rollback/replay and current read binding. Preserve legacy narrative and all immutable original events. Read historical exact versions only if complete bounded chain and information cutoff can be proven; otherwise retain as next explicit subtask, never pretend a current read is as-of.",
+      "surfaces": [
+        "shared revision contract",
+        "transactional prepare/workflow/admin POST",
+        "existing projector/current history read",
+        "synthetic admin revision editor",
+        "behavioral/API/UI and actual PostgreSQL fixtures",
+        "backlog/gap/dated evidence"
+      ],
+      "tests": [
+        "malformed/missing/patient/foreign/expired/write-disabled denial",
+        "exact prior pin/hash, no-op/stale rejection, duplicate retry/changed key body actor conflict, projection lag, rollback/replay preservation",
+        "HTTP202 pending, current read updated only after projector; outbox metadata no history; actual SQL RLS",
+        "typecheck/build/safety/dependency/package checks and all5exact-headCI; browser/live access truthfully recorded"
+      ],
+      "rollback": "No DDL/backfill: new event type in existing immutable stream, decoder/projector retained. Disable correction writes/UI, preserve prior hashes/events; do not run old projector past new event type. No production activation.",
+      "definition_of_done": "One bounded tested correction capability after actual SQL/exact-head passes, pending independent review. Original86 tuples/12 packages unchanged, count at most1capability33, next review35. Historical information-time readback remains explicit if not completed; no patient/source/clinical acceptance.",
+      "next_ready": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
