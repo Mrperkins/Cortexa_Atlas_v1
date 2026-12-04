@@ -115,7 +115,9 @@
       "scripts/verify-case-history-revisions.mjs",
       "shared/case-history-revisions.ts",
       "server/command/case-history-revisions.ts",
-      "client/src/components/command/case-history-revisions.tsx"
+      "client/src/components/command/case-history-revisions.tsx",
+      "server/command/rebuild.ts",
+      "server/command/case-history-reducer.ts"
     ],
     "local_commands": [
       {
@@ -422,7 +424,9 @@
     "additional_local_passes": [
       "Node22.23.5/npm10.9.4 locked npm ci:470packages exit0",
       "post-build packaged migrations regression passed",
-      "targeted history read and SQL fixture syntax after final query minimization"
+      "targeted history read and SQL fixture syntax after final query minimization",
+      "after repair: npm run check and new correction behavioral/UI suite passed",
+      "dependency-free proof block exercised with local node_modules temporarily removed, restored in finally"
     ],
     "runtime": {
       "shell_checkout": "git ls-remote exit128 could not read Username; authenticated connector CAS used",
@@ -537,7 +541,16 @@
         "recovery": "Source/legal supplies actual decision/schema; runtime/identity supplies staging/dispatcher/browser. Continue ready case-history readback."
       }
     ],
-    "next_action": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics."
+    "next_action": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics.",
+    "initial_code_commit": "a1e71bdea95a6f2887f1d44bc140de4d4d67b33e",
+    "recovered_test_failure": {
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47250681987",
+      "head": "a1e71bdea95a6f2887f1d44bc140de4d4d67b33e",
+      "result": "proofs failure; other4jobs skipped, not passed",
+      "cause": "New static reducer import pulled installed-only Drizzle/Zod into dependency-free proof job. Local matrix had installed dependencies, so it did not detect the bootstrap boundary.",
+      "repair": "Restore original dependency-free reducer; installed server rebuild explicitly dispatches through typed case-history reducer wrapper. No proof gate/dependency installation changes or skipped event.",
+      "additional_credit": 0
+    }
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -1744,7 +1757,9 @@
             "scripts/verify-case-history-revisions.mjs",
             "shared/case-history-revisions.ts",
             "server/command/case-history-revisions.ts",
-            "client/src/components/command/case-history-revisions.tsx"
+            "client/src/components/command/case-history-revisions.tsx",
+            "server/command/rebuild.ts",
+            "server/command/case-history-reducer.ts"
           ],
           "source_evidence": {
             "publisher_calls": 0,
@@ -1768,7 +1783,16 @@
             "clinical_semantics": "Reported wording/state/precision retained; no clinical authority, entailment, spatial exposure or source independence inferred."
           },
           "rollback": "No DDL/backfill: new event type in existing immutable stream, decoder/projector retained. Disable correction writes/UI, preserve prior hashes/events; do not run old projector past new event type. No production activation.",
-          "next_action": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics."
+          "next_action": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics.",
+          "initial_code_commit": "a1e71bdea95a6f2887f1d44bc140de4d4d67b33e",
+          "recovered_test_failure": {
+            "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47250681987",
+            "head": "a1e71bdea95a6f2887f1d44bc140de4d4d67b33e",
+            "result": "proofs failure; other4jobs skipped, not passed",
+            "cause": "New static reducer import pulled installed-only Drizzle/Zod into dependency-free proof job. Local matrix had installed dependencies, so it did not detect the bootstrap boundary.",
+            "repair": "Restore original dependency-free reducer; installed server rebuild explicitly dispatches through typed case-history reducer wrapper. No proof gate/dependency installation changes or skipped event.",
+            "additional_credit": 0
+          }
         }
       }
     },

@@ -1,3 +1,4 @@
+import {reduceCanonicalEventWithHistory as reduceCanonicalEvent} from "./case-history-reducer.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import type { AtlasRequestContext } from "../../shared/security.ts";
@@ -16,7 +17,6 @@ import {
 } from "./projector.ts";
 import {
   emptyCanonicalProjectionState,
-  reduceCanonicalEvent,
   type CanonicalProjectionEvent,
   type CanonicalProjectionState,
 } from "./reducer.ts";

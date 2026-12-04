@@ -1,7 +1,8 @@
 import {assertWorldDraftAccess} from '../server/command/world-drafts.ts';
 import {prepareCaseHistoryRevision,validateCaseHistoryRevisionEvent} from '../server/command/case-history-revisions.ts';
 import {manifestFingerprint} from '../server/command/source-manifests.ts';
-import {reduceCanonicalEvent,emptyCanonicalProjectionState} from '../server/command/reducer.ts';
+import {emptyCanonicalProjectionState} from '../server/command/reducer.ts';
+import {reduceCanonicalEventWithHistory as reduceCanonicalEvent} from '../server/command/case-history-reducer.ts';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {readFileSync} from 'node:fs';

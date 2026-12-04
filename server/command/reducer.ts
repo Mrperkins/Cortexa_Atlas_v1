@@ -1,5 +1,3 @@
-import {validateCaseHistoryRevisionEvent} from "./case-history-revisions.ts";
-import {manifestFingerprint} from "./source-manifests.ts";
 import type {
   EventProvenance,
   VerificationState,
@@ -228,12 +226,6 @@ export function reduceCanonicalEvent(
         throw new Error("projection_diagnosis_assertion_already_recorded");
       }
       next.diagnosisAssertions[id] = value;
-      break;
-    }
-    case "atlas.command.case.history_revised.v1": {
-      const p=validateCaseHistoryRevisionEvent(event),r=p.request,current=next.cases[r.caseId],capsule=current?.capsule as Record<string,unknown>|undefined;
-      if(!current||current.subjectType!=="deidentified_subject"||current.patientId||current.sourceEventId!==r.prior.eventId||current.projectionVersion!==r.prior.sequence||manifestFingerprint(capsule?.structuredHistory)!==r.prior.historyHash)throw Error("case_history_revision_projection_conflict");
-      next.cases[r.caseId]={...current,capsule:{...capsule,structuredHistory:r.history},sourceEventId:event.eventId,projectionVersion:event.streamSequence};
       break;
     }
     case "atlas.command.case.opened.v1": {
