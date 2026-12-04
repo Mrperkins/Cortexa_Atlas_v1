@@ -1,4 +1,4 @@
-import {validateCaseHistoryRevisionEvent} from "./case-history-revisions.ts";
+import {validateCaseHistoryRevisionEvent,assertCaseHistoryRevisionCaseScope} from "./case-history-revisions.ts";
 import {manifestFingerprint} from "./source-manifests.ts";
 import {assertStructuredCaseHistory} from "../../shared/case-history.ts";
 import crypto from "crypto";
@@ -448,9 +448,10 @@ async function applyCanonicalCase(
 
 async function applyCaseHistoryRevision(tx:ProjectorTransaction,event:CanonicalProjectionEvent):Promise<void>{
  const p=validateCaseHistoryRevisionEvent(event),r=p.request;
- const result=await tx.execute(sql`SELECT capsule,source_event_id AS "eventId",projection_version AS sequence FROM canonical_cases WHERE tenant_id=${event.tenantId} AND organization_id=${event.organizationId} AND data_environment=${event.dataEnvironment} AND id=${r.caseId} AND synthetic=true AND subject_type='deidentified_subject' AND patient_id IS NULL FOR UPDATE`);
+ const result=await tx.execute(sql`SELECT id AS "caseId",tenant_id AS "tenantId",organization_id AS "organizationId",data_environment AS "dataEnvironment",synthetic,subject_type AS "subjectType",patient_id AS "patientId",capsule,source_event_id AS "eventId",projection_version AS sequence FROM canonical_cases WHERE tenant_id=${event.tenantId} AND organization_id=${event.organizationId} AND data_environment=${event.dataEnvironment} AND id=${r.caseId} AND synthetic=true AND subject_type='deidentified_subject' AND patient_id IS NULL FOR UPDATE`);
  if(result.rows.length!==1)throw Error("case_history_revision_projection_not_ready");
  const current=result.rows[0] as any;
+ assertCaseHistoryRevisionCaseScope(p,current);
  if(Number(current.sequence)===event.streamSequence&&current.eventId===event.eventId&&manifestFingerprint(current.capsule?.structuredHistory)===p.historyHash)return;
  if(Number(current.sequence)!==r.prior.sequence||current.eventId!==r.prior.eventId||manifestFingerprint(current.capsule?.structuredHistory)!==r.prior.historyHash)throw Error("case_history_revision_projection_conflict");
  await tx.execute(sql`UPDATE canonical_cases SET capsule=jsonb_set(capsule,'{structuredHistory}',${JSON.stringify(r.history)}::jsonb),source_event_id=${event.eventId},projection_version=${event.streamSequence},updated_at=${event.recordedAt} WHERE tenant_id=${event.tenantId} AND organization_id=${event.organizationId} AND data_environment=${event.dataEnvironment} AND id=${r.caseId}`);

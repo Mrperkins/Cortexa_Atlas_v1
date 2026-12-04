@@ -65,440 +65,560 @@
   "next_item": "BASE-01",
   "last_completed_run": {
     "schema_version": 1,
-    "run_id": "2026-12-03-evening-case-history-revisions",
+    "run_id": "2026-12-04-morning-case-history-versions",
     "role": "single_application_writer",
-    "local_date": "2026-12-03",
-    "baseline_sha": "267e99c9ef7b0fcc9b3c6cba515650ad55da7d89",
+    "local_date": "2026-12-04",
+    "branch": "agent/atlas-delivery-20261107",
+    "PR": 7,
+    "baseline_sha": "6edf0e342e3f3f4dceb814c81f2990ea2e9ac361",
     "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
     "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
-    "lease_commit": "21756f2e3dae41bfdb3b30c70b12728832e9a3ad",
+    "latest_audit_sha": "e00402b86c1e1217de35f90021e60962658c0979",
+    "lease_commit": "c877fafb9f4fdfa5b6c70e875f14c6936d4abcc3",
     "objective": {
       "ids": [
-        "BASE-01.case_history_revision_baseline",
+        "AUDIT-20261203-HISTORY-REBUILD-SCOPE-01",
+        "BASE-01.case_history_replay_scope_repair",
+        "BASE-01.case_history_recorded_versions",
+        "BASE-03",
+        "TRUST-07",
         "RARE-01"
       ],
       "prerequisites": [
-        "Fresh integration267e99c/main9642; sole draft PR7/reviews0, lease null; exact-head CI47219332086 all5jobs/every step success.",
-        "Existing typed capsule, case stream/event/outbox/projector, synthetic admin read and immutable history binding. Full RARE01 depends WORLD01/BASE03, preserved; this is narrow technical prerequisite, not parent acceptance."
+        "Fresh main9642/integration6edf, sole draft PR7/reviews0/lease null; exact current CI47251993192 all5jobs/every step success.",
+        "Latest audit e00402b reproduced actual reducer foreign-organization correction acceptance; live projector has organization predicate. Existing typed capsule/event/outbox/correction/current-read and synthetic administration interfaces exist.",
+        "Original86status/dependency/acceptance tuples and12packages stay unchanged. Smaller exact recorded-version read is a technical prerequisite under BASE01/RARE01; true as-of availability is not proven by application recorded_at and stays open."
       ],
-      "expected_behavior": "Append versioned synthetic deidentified case-history correction on existing case stream with exact prior event/sequence/history hash, actor-bound immutable retry, stale/projection-lag denial, projection rollback/replay and current read binding. Preserve legacy narrative and all immutable original events. Read historical exact versions only if complete bounded chain and information cutoff can be proven; otherwise retain as next explicit subtask, never pretend a current read is as-of.",
+      "expected_behavior": "First reject prior case/event tenant, organization, environment, subject/patient/synthetic mismatch in replay and projector; actual generation rebuild fails without ready/active poisoned rows. Then inspect up to100complete exact case event versions through a scoped read-only API/UI, with original/selected typed history, metadata/reasons and current-head binding; no partial/truncated/future/poisoned/patient history output. Label recording timestamps as recorded metadata, not a commit-availability or information-time snapshot; reject unsupported asOf parameters.",
       "surfaces": [
-        "shared revision contract",
-        "transactional prepare/workflow/admin POST",
-        "existing projector/current history read",
-        "synthetic admin revision editor",
-        "behavioral/API/UI and actual PostgreSQL fixtures",
-        "backlog/gap/dated evidence"
+        "shared prior-case scope guard, live projector/rebuild wrapper",
+        "bounded history-version contract/reader/admin GET and noneditable synthetic historical UI",
+        "behavioral/API/UI/recorded-source case fixtures, actual PostgreSQL generation/history/read-only/RLS/rollback tests and CI",
+        "original gap/backlog/contract and dated run evidence"
       ],
       "tests": [
-        "malformed/missing/patient/foreign/expired/write-disabled denial",
-        "exact prior pin/hash, no-op/stale rejection, duplicate retry/changed key body actor conflict, projection lag, rollback/replay preservation",
-        "HTTP202 pending, current read updated only after projector; outbox metadata no history; actual SQL RLS",
-        "typecheck/build/safety/dependency/package checks and all5exact-headCI; browser/live access truthfully recorded"
+        "reproduce audit before fix; same-scope control and tenant/org/env/synthetic/subject/patient wrong-parent denial, no mutation; actual failed generation/zero new rows and failed activation on poisoned immutable event",
+        "complete opening+correction chain, exact requested version/unknown/zero/original wording; malformed/gap/out-of-order/scope/hash/future/overflow/unprojected mismatch fail closed; strictquery and scope denial",
+        "actual registered HTTP current/history/correction, historical read-only counts, repeatable snapshot/current patient exclusion, outbox privacy, API/UI no stale data or historical correction action",
+        "Node22/npm10.9.4 locked install; full local type/build/safety/preservation/advisory where available, all5exact-head CI; browser/live source attempts only through available admitted runtime"
       ],
-      "rollback": "No DDL/backfill: new event type in existing immutable stream, decoder/projector retained. Disable correction writes/UI, preserve prior hashes/events; do not run old projector past new event type. No production activation.",
-      "definition_of_done": "One bounded tested correction capability after actual SQL/exact-head passes, pending independent review. Original86 tuples/12 packages unchanged, count at most1capability33, next review35. Historical information-time readback remains explicit if not completed; no patient/source/clinical acceptance.",
-      "next_ready": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics."
+      "rollback": "No DDL/backfill or immutable event rewrite. Retain stricter replay guard; disable new recorded-history route/UI if needed while preserving decoders and current case APIs. Do not restore vulnerable scope behavior. Keep all production/clinical flags off; true information-time read remains separate.",
+      "definition_of_done": "New audit failure passes with actual generation/SQL evidence and all required exact-head checks, no extra repair credit. At most1new bounded capability34 for complete recorded-version API/UI after behavior/SQL verification; next rollingreview35. Explicitly retain broader as-of, source/clinical/browser/review gates and all original86criteria. Commit on existing PR7 with CAS and release lease after tested checkpoint.",
+      "next_ready": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
     },
-    "status": "exact_head_verified_pending_independent_review",
-    "functional_delta": "Versioned actor-bound synthetic history correction in the existing case stream/API/event/outbox/projector. Exact prior event/sequence/history hash and append CAS reject stale/unprojected competing edits; immutable retry survives subsequent corrections. Current read binds corrected event/history; projector and rebuild preserve the remainder of capsule; synthetic JSON/reason editor freezes uncertain retries and labels projection pending.",
+    "status": "implemented_exact_head_CI_pending",
+    "functional_delta": "Repair prior-case scope binding shared by history reducer and live projector. New complete bounded exact recorded-version API/UI on the existing case stream, immutable opening/correction chain validation and current projection binding; unavailable on incomplete/poisoned/future/unprojected/overflow histories. Read-only repeatable-read, source metadata/reasons, preserved original typed history and opaque/missing legacy semantics. Explicitly not an information-time/as-of snapshot.",
     "changed_paths": [
       ".github/workflows/ci.yml",
       "client/src/components/command/case-history.tsx",
       "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
-      "docs/atlas-command/CASE_HISTORY_BASELINE.md",
       "scripts/verify-case-history-postgres.mjs",
       "scripts/verify-case-history.mjs",
-      "server/command/case-history.ts",
+      "server/command/case-history-reducer.ts",
+      "server/command/case-history-revisions.ts",
       "server/command/projector.ts",
       "server/command/wave2-routes.ts",
-      "server/command/workflow.ts",
-      "shared/case-history.ts",
-      "scripts/verify-case-history-revisions.mjs",
-      "shared/case-history-revisions.ts",
-      "server/command/case-history-revisions.ts",
-      "client/src/components/command/case-history-revisions.tsx",
-      "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
-      "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
-      "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
-      "docs/atlas-command/runs/2026-12-03-evening-engineering-case-history-revisions.json",
-      "server/command/rebuild.ts",
-      "server/command/case-history-reducer.ts"
+      "shared/case-history-versions.ts",
+      "server/command/case-history-versions.ts",
+      "client/src/components/command/case-history-versions.tsx",
+      "scripts/verify-case-history-scope.mjs",
+      "scripts/verify-case-history-versions.mjs",
+      "docs/atlas-command/CASE_HISTORY_BASELINE.md",
+      "docs/atlas-command/CASE_HISTORY_RECORDED_VERSIONS.md"
     ],
+    "materialization": {
+      "fresh_remote_text_entries": 415,
+      "cached_after_blob_hash_match": 198,
+      "fresh_fetched_or_remote_docs": 217,
+      "unmodified_blob_matches_before_evidence_edit": 406,
+      "intentionally_modified_existing_at_that_check": 9,
+      "AGENTS": "No remote or ancestor AGENTS found",
+      "qualification": "Text/config materialization; binary assets excluded; no full local database/browser runtime claim."
+    },
+    "runtime": {
+      "node": "22.23.5",
+      "npm": "10.9.4",
+      "locked_install": {
+        "command": "npm ci --ignore-scripts --no-audit --no-fund",
+        "exit": 0,
+        "packages": 470
+      },
+      "shell_checkout": {
+        "command": "GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/Mrperkins/Cortexa_Atlas_v1.git HEAD",
+        "exit": 128,
+        "error": "could not read Username; authenticated connector CAS used"
+      },
+      "database": "psql/postgres/docker and DATABASE_URL absent; new actualSQL/generation test is pending CI, not run locally",
+      "browser": {
+        "command": "chromium --headless --no-sandbox --dump-dom about:blank",
+        "exit": 127,
+        "error": "/usr/lib/chromium/chromium missing; no page/browser pass"
+      }
+    },
     "local_commands": [
       {
         "command": "npm run test:dependency-compatibility",
         "exit": 0,
-        "seconds": 1.13,
-        "log_sha256": "947ff3681c1f4ba9cc0e994c092e16aeff9fed41b364686e919f3540c02b0018"
+        "seconds": 1.33,
+        "log_sha256": "4405ede16be58c8a49a956969504c4ad040a5ca6cbc168e77d79b3ecabff016a"
       },
       {
         "command": "npm run test:dependency-security",
         "exit": 0,
-        "seconds": 1.54,
-        "log_sha256": "7d3701103b8fbdaf46430b4f29c62f0f171da2087dfcfefcdc6c40298b1cc750"
+        "seconds": 1.64,
+        "log_sha256": "9806144e6aa08d115725dd8e6056d25ca5ecfabd57b5130217ba26a63a7c304d"
       },
       {
         "command": "npm run test:place-claims",
         "exit": 0,
-        "seconds": 2.01,
-        "log_sha256": "ea02cf187fa4c76755932a199f86f3f39bd3172a012047654930d654bc1e1c05"
+        "seconds": 2.39,
+        "log_sha256": "da652293a041acce5d510c25e21ec099e0cb1611d1d34b054531209fde4eebfa"
       },
       {
         "command": "npm run test:place-claim-content",
         "exit": 0,
-        "seconds": 1.64,
-        "log_sha256": "553d5b1e437e814aa748bf245dff896b57406c058d133e1ded323c59db501cca"
+        "seconds": 2.16,
+        "log_sha256": "fd55d42587b2e24ae1c78effb26a491999cb26ecdb84736ce33f72cfa2b49244"
       },
       {
         "command": "node --import tsx scripts/verify-case-history.mjs",
         "exit": 0,
-        "seconds": 1.8,
-        "log_sha256": "bb1e95566ab71671a9d5a8ca3e8c5c899bf0103b41f0634b93dd8ff78db00e8c"
+        "seconds": 2.27,
+        "log_sha256": "60c902837b6ad718f9bdc819bdecd5c425bf0bbd3848b4e44affb3fdd6b63650"
       },
       {
         "command": "node --import tsx scripts/verify-case-history-revisions.mjs",
         "exit": 0,
-        "seconds": 1.41,
-        "log_sha256": "f0df40ede7a31fd13e843c392edcf3ee20ff573a8fcc64f612a661d404a5d1b1"
+        "seconds": 1.57,
+        "log_sha256": "a8660dd87c484b897986a8a00d1504112c4d2a987fa874502e18584825aaad9f"
+      },
+      {
+        "command": "node --import tsx scripts/verify-case-history-scope.mjs",
+        "exit": 0,
+        "seconds": 1.66,
+        "log_sha256": "049b9e1693299c4fef68e874c8b0d56416ac43284a5513eab8cb8a67f36cbc3b"
+      },
+      {
+        "command": "node --import tsx scripts/verify-case-history-versions.mjs",
+        "exit": 0,
+        "seconds": 2.05,
+        "log_sha256": "48d1ab2dce4ad4e237bf90be1dd24897db2acab515bfab104bcf10df2346248d"
       },
       {
         "command": "node --import tsx scripts/verify-public-message-revisions.mjs",
         "exit": 0,
-        "seconds": 0.44,
-        "log_sha256": "40ef3edc5f79aec2a3ace00c3ef8646b7683a36ee8041b54547cc693e6e0da36"
+        "seconds": 0.61,
+        "log_sha256": "0a0d22309298859e0b4acc3ebfc042d9261bb39f0cb44edab3bba46977557886"
       },
       {
         "command": "node --import tsx scripts/verify-public-message-identity.mjs",
         "exit": 0,
-        "seconds": 1.03,
-        "log_sha256": "9906cf0bcfe1dba352774c63f0a461c07808cd74df689ea7d710ea1622dee4c3"
+        "seconds": 1.42,
+        "log_sha256": "594394536fb4d3ad0ebe094ecacba6d83590e8be4b7026ed4f1b781eb4e6dcfc"
       },
       {
         "command": "node --import tsx scripts/verify-public-message-lineage.mjs",
         "exit": 0,
-        "seconds": 0.43,
-        "log_sha256": "6196c5286176ce09aac1cdf6c300ae34056987b4a6a5999061dc3ccd87b38e2e"
+        "seconds": 0.61,
+        "log_sha256": "75317bc0b94589e40bee3b25cdf765987b9e355aa468a02510bc70474f4dc632"
       },
       {
         "command": "npm run test:public-source-jobs",
         "exit": 0,
-        "seconds": 11.72,
-        "log_sha256": "3724202c37189c923812d684cf431250ec517ba534a3c09cf275336fe2279351"
+        "seconds": 11.86,
+        "log_sha256": "57f21a7c5466181151074bf91e75a436c475853637536498817561d3363ff87a"
       },
       {
         "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
         "exit": 0,
-        "seconds": 1.45,
-        "log_sha256": "547780ccff63f7b5c56b892afd0689bebf1e9544ab44b430da04390472cbc93b"
+        "seconds": 1.48,
+        "log_sha256": "db3d1228b3730b8212b643b1e2412fff2dbe49564137ad18e74aa3404875938c"
       },
       {
         "command": "npm run test:ddx-embedding-handlers",
         "exit": 0,
-        "seconds": 1.24,
-        "log_sha256": "713e1cbbd2b5952e747fc8f033bda8b5a2f87d328b3f39d464bce78924a462a8"
+        "seconds": 1.11,
+        "log_sha256": "17569c06c1be90a3e1e5eb4b05db0ab6b484e8482b90d085794e462f734988c4"
       },
       {
         "command": "npm run test:retrieval-ui",
         "exit": 0,
-        "seconds": 0.29,
-        "log_sha256": "383c3fdbbbe38b78daea62a83b74dce4d667d2b08d58e37df9700f10e8d81867"
+        "seconds": 0.36,
+        "log_sha256": "bbdd558b7c19bb700cf8ed86d8da2d32ff2fcb48b353f4b39ad41b6020dd4b9a"
       },
       {
         "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
         "exit": 0,
-        "seconds": 0.52,
-        "log_sha256": "6aa538ec36b2c57d295ca7f7234fd44d5fe8199b311444cb25bdb0d7ec3fe7f9"
+        "seconds": 0.74,
+        "log_sha256": "43f6ae67574242003705454da97166a072399ac734888e640ef4d64a53486091"
       },
       {
         "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
         "exit": 0,
-        "seconds": 1.43,
-        "log_sha256": "40c6bfe7496e9d90801361102f1a506d182c38b5bb7fc61a8c0a7ea998d74f5d"
+        "seconds": 1.49,
+        "log_sha256": "ca5e373746aa68d133a77b5b00a081f037be5db7754c43bedde485482a127aa2"
       },
       {
         "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
         "exit": 0,
-        "seconds": 0.98,
-        "log_sha256": "22950df0935582b151379849631bc57789e20efecc5d65316d55ba607362b7ab"
+        "seconds": 0.85,
+        "log_sha256": "2ebe6d017d300d8ce113e96dbc458fef600df9e95a85537115e428be9cd73ea5"
       },
       {
         "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
         "exit": 0,
-        "seconds": 1.83,
-        "log_sha256": "c340fb14c5965333988d384a5a520bdfcea8112acb9c4481e3ed242ff6f659f5"
+        "seconds": 1.5,
+        "log_sha256": "e349c872b37457df7ec7b97dcfc5163e4146c2dbd69e157f9cca98e92054c344"
       },
       {
         "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
         "exit": 0,
-        "seconds": 1.88,
-        "log_sha256": "3d7610348983097a759e8f8c769553318f4f567709abd34f7560d509a827ef90"
+        "seconds": 1.56,
+        "log_sha256": "161b6266c55b3cd5b6896aff80f67723189664144bce8f4382ff7ecf1706e085"
       },
       {
         "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
         "exit": 0,
-        "seconds": 1.68,
-        "log_sha256": "0d40fcb97238a62ef488dc87309cf4b8f718ff7dca5f3fc942a55b8455b5c428"
+        "seconds": 1.48,
+        "log_sha256": "456724918426723a5ff9246bba914bb7310fefc0eaa6cb9a1bc8c999227ee096"
       },
       {
         "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
         "exit": 0,
-        "seconds": 1.61,
-        "log_sha256": "554c885de666261ce7adf8dd8d7d4806e418abdcf0a92435f5899bdb5d65964c"
+        "seconds": 1.41,
+        "log_sha256": "295375779b4207c92fa3a453ef5daa6e065db25f3edc7dee6bedd66504d0dc59"
       },
       {
         "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
         "exit": 0,
-        "seconds": 0.84,
-        "log_sha256": "2dcdb775655ab2c3005c0fb1aafc1a4f4e6cf6fa9a95f7f4ad3b14f7ae998574"
+        "seconds": 0.74,
+        "log_sha256": "eae5adab8c48f86fddfc0dadcac9474768fdf4146dd5d8d29c1f9b759436fbb6"
       },
       {
         "command": "node --import tsx scripts/verify-world-evidence.mjs",
         "exit": 0,
-        "seconds": 1.29,
-        "log_sha256": "fe56a25a85cf2b8489d80e3b2fc437209aee0129d8ef21d6b9254ac1f26e1882"
+        "seconds": 1.04,
+        "log_sha256": "129fd8f02e89088f2aee7e39b2601cbaa94f1badb5ea99c99da06af70379eb0f"
       },
       {
         "command": "node --import tsx scripts/verify-world-drafts.mjs",
         "exit": 0,
-        "seconds": 1.89,
-        "log_sha256": "fe9c2a97ebd11e76ee5bbfcdb4147694f4898308a4f4f365c436bd7446008b85"
+        "seconds": 1.78,
+        "log_sha256": "e7b44d04f035bf59eb7c72da35e494f8a9b2ad86cacea719e5a1fc997acea5ee"
       },
       {
         "command": "node --import tsx scripts/verify-world-references.mjs",
         "exit": 0,
-        "seconds": 1.82,
-        "log_sha256": "10b3d094cafa46ae326250122abc0ab3097164fa0827d2fbadf67fefb7a05aad"
+        "seconds": 1.74,
+        "log_sha256": "478488d40c9f910c1441a096eec0aaf069465450474662308fa11bbc5ab7ac82"
       },
       {
         "command": "node --import tsx scripts/verify-source-manifests.mjs",
         "exit": 0,
-        "seconds": 1.76,
-        "log_sha256": "8618a36319afc2577e2ea37121715cab156b7962c236eaa08ebf0b45d4146874"
+        "seconds": 1.81,
+        "log_sha256": "feec4b27e9600b69286fb8e790ae4d35866cc3d55da7482c859b24017ffaa287"
       },
       {
         "command": "node --import tsx scripts/verify-source-normalization.mjs",
         "exit": 0,
-        "seconds": 1.8,
-        "log_sha256": "8d5c0182350d6b4b2a467c8d8213f4140fbb36af4b6951e2c22a41c0ef396667"
+        "seconds": 1.74,
+        "log_sha256": "9ddd1fe5a3c7715b8f19eaf09299da88539105cf81d6120ac2bcb535abcc2bca"
       },
       {
         "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
         "exit": 0,
-        "seconds": 1.9,
-        "log_sha256": "c45240d401e4c990bd09eec3d9d3b5286b734edc856ed9c96eb75c8999a637f0"
+        "seconds": 1.61,
+        "log_sha256": "94e043b3303636efbbf81dd7e768b2a739da1b033e8ccd2f044ddd8bffc90f9e"
       },
       {
         "command": "node --import tsx scripts/verify-source-worker.mjs",
         "exit": 0,
-        "seconds": 2.14,
-        "log_sha256": "9c3ddf9991d2a09e4974672e3884f8eaa0051a6c7de40a223c8616b0a0bb1cb3"
+        "seconds": 2.0,
+        "log_sha256": "f5b04e6b4ec0d8367e70775d87d262647599539e6b5426faf410ddd7ecf9c872"
       },
       {
         "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
         "exit": 0,
-        "seconds": 2.16,
-        "log_sha256": "c60a90ed400681728ae2f11f1e1dd1bf2acdc06cdab8fa33fc5f98f63a97238b"
+        "seconds": 2.15,
+        "log_sha256": "45ed6e44d563f26f6ae33abe6369e2c3ca57692740a49f49159a7b9102850b05"
       },
       {
         "command": "node --import tsx scripts/verify-place-drafts.mjs",
         "exit": 0,
-        "seconds": 2.43,
-        "log_sha256": "ce0fcd6e515e2d6ad5a174128b9b8d79c8d89b5e447ab0ed713b2a78657cc6cc"
+        "seconds": 2.33,
+        "log_sha256": "67751dd1722f1ab0271b133fd35a4ef8d00482955e8c9573d3332515faf87ba1"
       },
       {
         "command": "node --import tsx scripts/verify-place-evidence.mjs",
         "exit": 0,
-        "seconds": 2.85,
-        "log_sha256": "deadc1ad67525c1d404a88c51a3d0569020a7a4d9cc20f7425c60a0df201fc12"
+        "seconds": 2.53,
+        "log_sha256": "30a2cd4ba06ac68ec63b5d1246e4aa460fc288373bb6281278ddb287cee4bc54"
       },
       {
         "command": "node --import tsx scripts/verify-region-boundaries.mjs",
         "exit": 0,
-        "seconds": 1.92,
-        "log_sha256": "01cc0139d56af0b0ec3203fd57233ab80afb013263241d9d045dfd4a9cc2320f"
+        "seconds": 1.78,
+        "log_sha256": "1244f99f32c86eadb80826879f173bf00c3db016058fa25568d302314d233eae"
       },
       {
         "command": "node --import tsx scripts/verify-place-boundaries.mjs",
         "exit": 0,
-        "seconds": 2.35,
-        "log_sha256": "a1f05bfc7cc2ca229361a30aef90852c16c8ee5c94ec5731e8be0debc5bcb926"
+        "seconds": 2.32,
+        "log_sha256": "c89d68c6c6bf7b29e54a232ad06acf6ae8b2e8e3e3280824d634a90f89296a86"
       },
       {
         "command": "node --import tsx scripts/verify-source-import.mjs",
         "exit": 0,
-        "seconds": 1.23,
-        "log_sha256": "98b0e7c19970605323d5a0534cf64aa2e9850514ddc3130f175ecbcaac958aa0"
+        "seconds": 1.41,
+        "log_sha256": "a541c39237be508e7ee6744abaa39ea1ce0a5d9322c1c51a4f1d134987767f0e"
       },
       {
         "command": "node --import tsx scripts/verify-source-provenance.mjs",
         "exit": 0,
-        "seconds": 1.2,
-        "log_sha256": "346730915e4a40ab6facf10d35dc54a345bff8743e425e7c84773ffc81b66c9c"
+        "seconds": 1.33,
+        "log_sha256": "c3161a6429e73f291727dd7a3545380fce8d047e80ba235f19522225c81e68b0"
       },
       {
         "command": "node --import tsx scripts/verify-model-policy.mjs",
         "exit": 0,
-        "seconds": 1.19,
-        "log_sha256": "eef683debdaa698be07bf959517bd0a44a4df0b142fd3e1a282a1c1353e2560b"
+        "seconds": 1.38,
+        "log_sha256": "3ca82e8c25e433084f25324d1c0384b3c0aadd0c3e15314fc0ec6e9d017608a5"
       },
       {
         "command": "node --import tsx scripts/verify-realtime-policy.mjs",
         "exit": 0,
-        "seconds": 1.22,
-        "log_sha256": "5efd9262a3975ac3e8767f39c2238d5d4167d62d9ba20d78e87db20ab846d8a9"
+        "seconds": 1.34,
+        "log_sha256": "9f4ea115d7540d476ad80a491f69cdad5daf4fafd2ed33575ac4754e1551e227"
       },
       {
         "command": "node --import tsx scripts/verify-realtime-http.mjs",
         "exit": 0,
-        "seconds": 3.14,
-        "log_sha256": "d1105930b2e8e37749b22a5b74c8503d08a20ad4959cdf30436b73f3a67463c1"
+        "seconds": 2.86,
+        "log_sha256": "e86519bb95b097896ccf383daff545ea045ce4720c6fc78bab71d6bdc8660950"
       },
       {
         "command": "node --import tsx scripts/verify-legacy-archive.mjs",
         "exit": 0,
-        "seconds": 2.25,
-        "log_sha256": "266456224e42668753962b930435637d6ebf8ec9051b020ca699e71b4a352d12"
+        "seconds": 2.36,
+        "log_sha256": "d1badc7dbc3cfc3a3a65581f567f439a383199f3500364669cd86fe9ec32bb80"
       },
       {
         "command": "node --import tsx scripts/verify-legacy-derived.mjs",
         "exit": 0,
-        "seconds": 2.11,
-        "log_sha256": "98f50269d1782af51000c70fddea7de189a89909b98b9e3a1b512a4e5dfdd071"
+        "seconds": 2.2,
+        "log_sha256": "8f07cf6d8a5c10a27a3e7599ff2decbfad10e9880fcdcf67ca74e830c6c64900"
       },
       {
         "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
         "exit": 0,
-        "seconds": 0.49,
-        "log_sha256": "896e1c99aa83817572522d91c3d609c79fad25e07dfa14d626705d55e2fc609f"
+        "seconds": 0.5,
+        "log_sha256": "62df80983a2643c204f4d7ba65d443cdc55ae370627b10f2ff89ff8c07f0d94a"
       },
       {
         "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
         "exit": 0,
-        "seconds": 0.53,
-        "log_sha256": "8a234f50bcbdbc3969d89a13dd4afe34ee0c6d7ebc84e38aaf86f2a6b43c7584"
+        "seconds": 0.73,
+        "log_sha256": "f19fc87c1608465341d2ab323ecb0c59df9a22febc667a4aba0d92dd2230064d"
       },
       {
         "command": "npm run test:command:contracts",
         "exit": 0,
-        "seconds": 0.32,
-        "log_sha256": "06c51c9b59545186d34939659b6ad7658d1b9ade513df8e91ef3c291576fee47"
+        "seconds": 0.49,
+        "log_sha256": "b58d3a70e4d7891350d38bc3c501a63bf4847a38331062c96653afe6333c8d75"
       },
       {
         "command": "npm run test:wave2",
         "exit": 0,
-        "seconds": 0.51,
-        "log_sha256": "3a4b1700a1ebc33a5e5a0db588d84f93b7533e09629130d06f30481ccb899583"
+        "seconds": 0.49,
+        "log_sha256": "daa7dad75bea3ba292b1983a7783d9d3025535dc17f010fd8596a5287293618e"
       },
       {
         "command": "npm run test:wave3",
         "exit": 0,
-        "seconds": 0.29,
-        "log_sha256": "e36dd9033ca76c6e0b5482d189ec8072d920cb8a52a9806210b243964b704ec0"
+        "seconds": 0.32,
+        "log_sha256": "5743a38090fb7ccc513a61a7d6459d0019fb6d26d114173ba42d7e3a1fc1fadb"
       },
       {
         "command": "npm run check",
         "exit": 0,
-        "seconds": 14.3,
-        "log_sha256": "b53aca0dee30e67854965ebc1d66f996b3771beaf447401acf59f9e8033c2baa"
+        "seconds": 3.18,
+        "log_sha256": "a88dbbc5e090fde802fe00915ad9955484477fedddc7514a95ae506ba1bc531b"
       },
       {
         "command": "npm run build",
         "exit": 0,
-        "seconds": 6.14,
-        "log_sha256": "a302922f7f60e3a42ac0731f3a852c067f2125ae2c1aead30cda25f4f8fbae73"
+        "seconds": 6.25,
+        "log_sha256": "1e30c3d468263d4331a9f10487b3605154301924d7e8a7233e918d3a016a87de"
       },
       {
         "command": "npm run test:safety",
         "exit": 0,
-        "seconds": 4.37,
-        "log_sha256": "9c20d84f32db69190ae3a117b75e0a0c450166cdb7cfbf3288ad8d7e01b78ee5"
+        "seconds": 3.66,
+        "log_sha256": "4f1564dc3dc63ffbc95b5662968147ac43b14629bbd6840e1a0d8b2ac314320a"
       },
       {
         "command": "node --check scripts/verify-case-history-postgres.mjs",
         "exit": 0,
         "seconds": 0.07,
-        "log_sha256": "6959956f1729e9a5c55822ac64e9a302b2970a4417ba7305c0e256d8c60285d1"
+        "log_sha256": "2d8e57ccca8a26da0c9a7650ba08d280a991bcf0d1d792555ec9fd646ad2b604"
       },
       {
         "command": "node scripts/verify-capability-contract.mjs",
         "exit": 0,
-        "seconds": 0.2,
-        "log_sha256": "aa93b8658b9cfaa8f3dfcc11026a3db599b3ffdfec844ef47d5ce4afd7ab2ad0"
+        "seconds": 0.17,
+        "log_sha256": "ea6e125a794e2f77123b18e4d7bdded573c3464b06d71374b60710d654aa7313"
+      }
+    ],
+    "offline_without_node_modules": [
+      {
+        "command": "node --experimental-strip-types server/verify.embeddings.ts",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types server/db/verify.embedding-schema.ts",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types server/seed/verify.seed.ts",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types server/seed/sources/verify.ddxplusLoader.ts",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types server/seed/sources/verify.demoCases.ts",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types scripts/seed-demo.mjs --dry-run",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types server/safety/verify.truth.ts",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types server/security/verify.security.ts",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types server/security/verify.governance.ts",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types server/uploads/verify.uploads.ts",
+        "exit": 0
+      },
+      {
+        "command": "node --experimental-strip-types server/command/verify.command.ts",
+        "exit": 0
+      },
+      {
+        "command": "node scripts/verify-wave3-ui.mjs",
+        "exit": 0
+      },
+      {
+        "command": "node scripts/verify-capability-contract.mjs",
+        "exit": 0
       }
     ],
     "additional_local_passes": [
-      "Node22.23.5/npm10.9.4 locked npm ci:470packages exit0",
-      "post-build packaged migrations regression passed",
-      "targeted history read and SQL fixture syntax after final query minimization",
-      "after repair: npm run check and new correction behavioral/UI suite passed",
-      "dependency-free proof block exercised with local node_modules temporarily removed, restored in finally",
-      "post-repair build and SQL fixture syntax passed; packaged migrations regression and79capabilities/127files preservation contract passed",
-      "13 dependency-free proof commands passed with node_modules absent then restored"
+      "post-build packaged migrations fixture passed",
+      "targeted version API/UI suite after added JWTrole/purpose denial passed; final SQL fixture syntax passed"
     ],
-    "runtime": {
-      "shell_checkout": "git ls-remote exit128 could not read Username; authenticated connector CAS used",
-      "local_database": "psql/postgres/docker absent; no local database execution claimed",
-      "browser": "chromium headless exit127: /usr/lib/chromium/chromium missing; no browser pass",
-      "advisory_check": "Local audit interrupted by network approval cancellation; no local pass. Exact-head typed CI log reports found0vulnerabilities.",
-      "materialization": "410fresh remote text-source/config entries;199cached only after Git blob match,211fetched. Before evidence edit398unchanged blobs match,12intentionally modified,0missing. No remote/ancestor AGENTS found; binary assets excluded."
+    "audit_resolution": {
+      "finding": "AUDIT-20261203-HISTORY-REBUILD-SCOPE-01",
+      "before": {
+        "command": "node --import tsx docs/atlas-command/runs/2026-12-03-verification-history-scope-repro.mjs (exact e00402b audit artifact copied only for local reproduction)",
+        "exit": 1,
+        "observed": "foreign organization accepted by pure reducer; assertion true!==false"
+      },
+      "after": {
+        "command": "node --import tsx scripts/verify-case-history-scope.mjs",
+        "exit": 0,
+        "observed": "foreign_event_applied:false; case_history_revision_prior_scope_conflict; case/tenant/org/env/synthetic/subject/patient mismatches rejected before replacement or UPDATE"
+      },
+      "status": "local_verified_actual_generation_CI_pending",
+      "qualification": "Audit proved a supplied poisoned-history reducer gap, not a guarded HTTP bypass or real data leak. No extra capability credit for repair."
+    },
+    "database_fixture": {
+      "status": "pending_exact_head_CI_not_local",
+      "command": "node --import tsx scripts/verify-case-history-postgres.mjs",
+      "expected_counts_not_observed_yet": {
+        "events": 7,
+        "outbox": 7,
+        "cases": 4,
+        "deliberately_poisoned_streams": 1,
+        "failed_generations": 1,
+        "generated_rows": 0,
+        "active_aliases": 0
+      },
+      "scope": "Existing creation/correction/API/projector/rollback/RLS tests plus exact versions read-only API/pending/legacy/patient/session checks and actual rebuild failed generation/activation denial. Checked existing0004generation DDL, no new migration. Negative rebuild path fails before success audit/count/checksum; no success-audit test claim."
+    },
+    "migration_sha256": {
+      "0004_atlas_command_continuous_workflow.sql": "fbbd7bd70fc3a2e7b86d9b5eda252ac2a607af0cc6b4a35a87d3957b16ece826",
+      "0006_generated_alert_state.sql": "38f32e17ca6e3f4e1c53df97b89661a1ef1f2e900fdaf11ccf96aac8a8710a8f",
+      "0002_atlas_command_governance.sql": "6bc4669d7d5d543a662222b6e77d83c484e7892b99e9e5483e7c732771b65625",
+      "0001_atlas_command_foundation.sql": "272cbc95930a7126ab58dcda93b9a4a1df5bf2ad9a08152e459c1e041381854a",
+      "0011_public_source_probe_recovery.sql": "2d0f3161374dca6758262c26d8de65194f4c4148f205135e73f4d53b0260293d",
+      "0008_legacy_case_id_capacity.sql": "2cfed9e4d98c6202d1fac93a1a53365aedbfa68078a6427d170db7f573a8e24d",
+      "0010_public_source_probe_jobs.sql": "5648a42c2278b1ce9d4690b3c2ead0dc45b22e94830c1a01f5ed4953b377a713",
+      "0009_manual_source_provenance.sql": "50d3612ef03419b45d1912c041fd2fb70e60e8a06c6322dedad1c502add6ab25",
+      "0007_generated_alert_review_revision.sql": "750f88abc2c0fd1227a87f9d8d29fc80891e0598b5357204aecfbd836e7ce06a",
+      "0003_atlas_command_clinical_core.sql": "c212b6a75087abd6f445a5a232b903737e786dc0348580159cc6f2da055d496d",
+      "0005_atlas_command_longitudinal_enterprise.sql": "8ce4f35a8430cac16ac2db1fd82e750ab054a45ee5f719fb14e37b3a0b3d5a48"
     },
     "source_evidence": {
+      "observed_at": "2026-12-04T14:17:25.913Z",
+      "adapter": "nws-alerts-tx-v1",
+      "parser": "nws-cap-metadata-v3",
+      "manifest_hash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "supported_readiness": "readPublicSourceJob returned disabled/unconfigured; executePublicSourceJob admission check returned public_probe_not_enabled before SQL/transport",
+      "SQL_queries": 0,
       "publisher_calls": 0,
       "public_imports": 0,
       "real_patient_cases": 0,
       "operational_checkpoint": null,
-      "source_version": "synthetic recorded case-history fixtures only",
-      "readiness_observed_at": "2026-12-04T02:15:29.378Z",
-      "readiness": {
-        "admission": "disabled",
-        "dispatchAllowed": false,
-        "sourceHealth": "unconfigured",
-        "state": null,
-        "lineage": null,
-        "revisionPreview": null,
-        "sql_queries": 0,
-        "parser": "nws-cap-metadata-v3",
-        "manifest_hash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e"
-      },
-      "access_failure": "No actual source decision/terms/current endpoint schema evidence or approved service/runtime/dispatcher/staging. No live grant created, no unsupported source called. No missing NWS API-key claim.",
-      "clinical_semantics": "Reported wording/state/precision retained; no clinical authority, entailment, spatial exposure or source independence inferred.",
+      "source_health": "unconfigured_unknown_live_freshness_lag_rejections_coverage",
+      "actual_source_version": null,
+      "publisher_raw_content_retained": false,
       "runtime_presence": {
         "DATABASE_URL": false,
         "ATLAS_PUBLIC_SOURCE_PROBE_ENABLED": false,
         "ATLAS_PUBLIC_SOURCE_ADMISSION_JSON": false,
         "ATLAS_STAGING_URL": false
-      }
+      },
+      "gate": "No actual source decision/terms/current schema/admitted service/staging/dispatcher evidence; no grant manufactured or unimplemented feed called. No missing NWS API-key assertion.",
+      "case_fixture_semantics": "Original and corrected source-report wording/time/units preserved as synthetic reports. SourceRef/placeRef is not authority, entailment, independence or patient exposure; no clinical outcome inferred."
     },
-    "database_tests": {
-      "status": "passed_in_exact_head_CI_not_local",
-      "command": "node --import tsx scripts/verify-case-history-postgres.mjs",
-      "fixture_events": 5,
-      "fixture_outbox_rows": 5,
-      "fixture_cases": 3,
-      "qualification": "Three baseline opening events plus two correction events, all synthetic; no public imports.",
-      "verified": [
-        "actual registered correction POST with immutable append and metadata-only outbox",
-        "exact prior pins/hash/CAS; changed-body/actor conflict, early foreign-deployment denial",
-        "same request replay after later corrections; pending-head competitor rejected",
-        "transactional write/projector rollback, repeat/current and stale/out-of-order projection denial",
-        "current read hash/event binding, pure rebuild wrapper parity, legacy capsule/title/narrative/original bytes retained",
-        "patient exclusion, owner predicates and reused tenant/environment non-bypassRLS",
-        "invalid command400/no-op409 and invalid hash before projector SQL"
-      ]
-    },
-    "rollback": "No DDL/backfill: new event type in existing immutable stream, decoder/projector retained. Disable correction writes/UI, preserve prior hashes/events; do not run old projector past new event type. No production activation.",
     "review_activation": {
-      "PR": 7,
       "draft": true,
       "reviews": 0,
-      "merge": "not_requested",
-      "branch_protection": "403unknown_not_waived",
+      "merged": false,
+      "protection": "403unknown_not_waived",
       "rulesets": [],
       "clinical": false,
       "production": false
     },
-    "blockers": [
+    "scope": {
+      "original_items": 86,
+      "original_tuples_preserved": true,
+      "statuses": {
+        "verified": 13,
+        "in_progress": 7,
+        "not_started": 66,
+        "accepted": 0
+      },
+      "packages": 12,
+      "complete_packages": 0,
+      "full_scope": "December3NO-GO retained; continue full scope",
+      "capabilities_recorded_before": 33,
+      "capabilities_after": 33,
+      "new_credit": 0,
+      "credit_condition": "At most1capability34 only after recorded-version/actualSQL/exact-headCI verifies. Repair0extra. Next rollingreview35; last26\u201330review retained."
+    },
+    "remaining_gates": [
       {
         "owner": "source/legal/runtime/identity",
         "ids": [
@@ -537,150 +657,20 @@
         "required": "Clinical/terminology/retrieval/partner/full-pilot/intended-use evidence and production authority; reviews0/protection403unknown not waived."
       }
     ],
-    "scope": {
-      "original_items": 86,
-      "accepted": 0,
-      "packages": 12,
-      "complete_packages": 0,
-      "statuses": {
-        "verified": 13,
-        "in_progress": 7,
-        "not_started": 66
-      },
-      "full_scope_decision": "NO-GO; existing dated decision retained",
-      "capability_count": 33,
-      "next_five_review": 35,
-      "qualification": "One bounded technical correction capability verified; no additional credit for bootstrap/test repairs. Historical information-time readback not implemented or accepted; original86/12 acceptance unchanged."
-    },
     "misses": [
       {
-        "scope": "historical exact-version/as-of information-time readback",
-        "cause": "Corrections are a bounded first technical subtask; current read does not prove bounded complete history reconstruction. Original broader objective retained.",
-        "recovery": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics."
+        "scope": "true information-time/as-of readback",
+        "cause": "Existing recorded_at does not prove commit/availability cutoff. Implemented narrower exact recorded versions under original parent; asOf query rejected rather than silently misrepresented.",
+        "next": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
       },
       {
-        "scope": "live ingestion/browser",
-        "cause": "No admitted runtime/source evidence; browser executable absent.",
-        "recovery": "Source/legal supplies actual decision/schema; runtime/identity supplies staging/dispatcher/browser. Continue ready case-history readback."
+        "scope": "live/browser exercise",
+        "cause": "No real source admission/staging/dispatcher or browser binary; localDB absent. Supported readiness denied before SQL/transport; no synthetic counts called public imports.",
+        "owner": "source/legal and runtime/identity"
       }
     ],
-    "next_action": "BASE-01.case_history_as_of_readback / RARE-01 technical prerequisite: bounded complete correction chain, exact historical version and information-time cutoff with current scope/patient guards; API/UI and actual SQL replay/negative tests. Preserve all original dependencies; no geography/source identifier becomes clinical exposure.",
-    "initial_code_commit": "a1e71bdea95a6f2887f1d44bc140de4d4d67b33e",
-    "recovered_test_failure": {
-      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47250681987",
-      "head": "a1e71bdea95a6f2887f1d44bc140de4d4d67b33e",
-      "result": "proofs failure; other4jobs skipped, not passed",
-      "cause": "New static reducer import pulled installed-only Drizzle/Zod into dependency-free proof job. Local matrix had installed dependencies, so it did not detect the bootstrap boundary.",
-      "repair": "Restore original dependency-free reducer; installed server rebuild explicitly dispatches through typed case-history reducer wrapper. No proof gate/dependency installation changes or skipped event.",
-      "additional_credit": 0
-    },
-    "recovered_fixture_failure": {
-      "head": "697cf492acb280317a092a8ecd18f2595dec6a73",
-      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47251001626",
-      "failure": "SQL fixture expected idempotency conflict for a foreign deployment organization, but actual production scope guard denied it earlier with world_draft_access_denied.",
-      "repair": "Separate exact same-organization actor mismatch expectation event_idempotency_conflict from foreign deployment-organization expectation world_draft_access_denied; no production guard changed or bypassed.",
-      "result": "passed_in_exact_head_CI",
-      "additional_credit": 0
-    },
-    "code_commit": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-    "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47251371460",
-    "verified_at": "2026-12-04T02:27:59.552Z",
-    "repair_paths": [
-      "server/command/reducer.ts restored exactly to baseline to retain dependency-free proofs"
-    ],
-    "exact_head_CI": {
-      "head": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-      "run": 47251371460,
-      "result": "success",
-      "jobs": [
-        {
-          "id": 144767650822,
-          "name": "proofs",
-          "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-          "status": "completed",
-          "conclusion": "success",
-          "step_summaries_not_claimed_passed": []
-        },
-        {
-          "id": 144767743683,
-          "name": "wave2-postgis",
-          "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-          "status": "completed",
-          "conclusion": "success",
-          "step_summaries_not_claimed_passed": []
-        },
-        {
-          "id": 144767743716,
-          "name": "embedding-postgres",
-          "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-          "status": "completed",
-          "conclusion": "success",
-          "step_summaries_not_claimed_passed": [
-            {
-              "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
-              "status": "in_progress",
-              "conclusion": null
-            },
-            {
-              "name": "Verify source import key migration and preserved seed identifiers",
-              "status": "in_progress",
-              "conclusion": null
-            },
-            {
-              "name": "Post Run actions/setup-node@v4",
-              "status": "pending",
-              "conclusion": null
-            }
-          ]
-        },
-        {
-          "id": 144767743724,
-          "name": "wave3-postgres",
-          "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-          "status": "completed",
-          "conclusion": "success",
-          "step_summaries_not_claimed_passed": []
-        },
-        {
-          "id": 144767743734,
-          "name": "typed-contracts",
-          "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-          "status": "completed",
-          "conclusion": "success",
-          "step_summaries_not_claimed_passed": [
-            {
-              "name": "Use lockfile npm version",
-              "status": "in_progress",
-              "conclusion": null
-            },
-            {
-              "name": "Dependency advisory gate (complete locked graph)",
-              "status": "in_progress",
-              "conclusion": null
-            },
-            {
-              "name": "Production build",
-              "status": "in_progress",
-              "conclusion": null
-            }
-          ]
-        }
-      ],
-      "qualification": "All5official job checks completed/success at exact head. Some step summaries stale/null; these summaries are not claimed passed. Full typed job log confirms advisory0 and completed client/server build; embedding log confirms source-import migration suite passed and cleanup; new SQL log records suite success. No skipped job counted as passed."
-    },
-    "lease_release": {
-      "run_id": "2026-12-03-evening-case-history-revisions",
-      "released_at": "2026-12-04T02:27:59.552Z",
-      "code_head": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-      "reason": "Implementation/targeted and required exact-head official checks passed; final docs-only handoff CI still must run."
-    },
-    "observed_cycle": {
-      "lease_started_at": "2026-12-04T02:10:25.303Z",
-      "lease_to_observed_verification_seconds": 1054.249,
-      "final_commit_to_observed_verification_seconds": 200.552,
-      "qualification": "Includes setup/inspection/implementation, CI observation and repairs; not active engineer-hours or full-time/package throughput."
-    },
-    "final_handoff_CI": "Pending for this docs-only checkpoint; exact final result will be recorded on PR7 after checks, avoiding self-referential commits."
+    "rollback": "No DDL/backfill or immutable event rewrite. Retain stricter replay guard; disable new recorded-history route/UI if needed while preserving decoders and current case APIs. Do not restore vulnerable scope behavior. Keep all production/clinical flags off; true information-time read remains separate.",
+    "next_action": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -733,7 +723,7 @@
         "docs/atlas-command/runs/2026-12-03-morning-engineering-public-identity.json"
       ],
       "blockers": [],
-      "next_action": "BASE-01.case_history_as_of_readback / RARE-01 technical prerequisite: bounded complete correction chain, exact historical version and information-time cutoff with current scope/patient guards; API/UI and actual SQL replay/negative tests. Preserve all original dependencies; no geography/source identifier becomes clinical exposure.",
+      "next_action": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -1274,7 +1264,7 @@
             "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
           ],
           "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.",
-          "next_action": "BASE-01.place_claim_span_policy_baseline: rights-aware synthetic publisher content/claim-span evidence contract and unavailable/contradictory temporal/geographic support tests under original WORLD-04/PLACE-02/RARE-03/05/06, then integrated PLACE-05 Place-to-case/rare journey. Real INGEST-01–06 transports/rights/runtime gates remain; no unimplemented live source call.",
+          "next_action": "BASE-01.place_claim_span_policy_baseline: rights-aware synthetic publisher content/claim-span evidence contract and unavailable/contradictory temporal/geographic support tests under original WORLD-04/PLACE-02/RARE-03/05/06, then integrated PLACE-05 Place-to-case/rare journey. Real INGEST-01\u201306 transports/rights/runtime gates remain; no unimplemented live source call.",
           "initial_code_commit": "4d507d230070daa65be6c2a0703a06918ce6c307",
           "code_commit": "801e4434292b6b819517ccbdac0b423bc777dd99",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550",
@@ -1955,6 +1945,68 @@
             ]
           },
           "additional_bounded_capability_credit": 1
+        },
+        "case_history_replay_scope_repair": {
+          "status": "implemented_exact_head_CI_pending",
+          "finding": "AUDIT-20261203-HISTORY-REBUILD-SCOPE-01",
+          "report": "docs/atlas-command/runs/2026-12-04-morning-engineering-recorded-history.json",
+          "paths": [
+            "server/command/case-history-revisions.ts",
+            "server/command/case-history-reducer.ts",
+            "server/command/projector.ts",
+            "scripts/verify-case-history-scope.mjs",
+            "scripts/verify-case-history-postgres.mjs"
+          ],
+          "additional_capability_credit": 0,
+          "rollback": "Retain prior-scope guard; never restore vulnerable replay behavior."
+        },
+        "case_history_recorded_versions": {
+          "status": "implemented_exact_head_CI_pending",
+          "report": "docs/atlas-command/runs/2026-12-04-morning-engineering-recorded-history.json",
+          "scope": "Repair prior-case scope binding shared by history reducer and live projector. New complete bounded exact recorded-version API/UI on the existing case stream, immutable opening/correction chain validation and current projection binding; unavailable on incomplete/poisoned/future/unprojected/overflow histories. Read-only repeatable-read, source metadata/reasons, preserved original typed history and opaque/missing legacy semantics. Explicitly not an information-time/as-of snapshot.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "client/src/components/command/case-history.tsx",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "scripts/verify-case-history-postgres.mjs",
+            "scripts/verify-case-history.mjs",
+            "server/command/case-history-reducer.ts",
+            "server/command/case-history-revisions.ts",
+            "server/command/projector.ts",
+            "server/command/wave2-routes.ts",
+            "shared/case-history-versions.ts",
+            "server/command/case-history-versions.ts",
+            "client/src/components/command/case-history-versions.tsx",
+            "scripts/verify-case-history-scope.mjs",
+            "scripts/verify-case-history-versions.mjs",
+            "docs/atlas-command/CASE_HISTORY_BASELINE.md",
+            "docs/atlas-command/CASE_HISTORY_RECORDED_VERSIONS.md"
+          ],
+          "source_evidence": {
+            "observed_at": "2026-12-04T14:17:25.913Z",
+            "adapter": "nws-alerts-tx-v1",
+            "parser": "nws-cap-metadata-v3",
+            "manifest_hash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+            "supported_readiness": "readPublicSourceJob returned disabled/unconfigured; executePublicSourceJob admission check returned public_probe_not_enabled before SQL/transport",
+            "SQL_queries": 0,
+            "publisher_calls": 0,
+            "public_imports": 0,
+            "real_patient_cases": 0,
+            "operational_checkpoint": null,
+            "source_health": "unconfigured_unknown_live_freshness_lag_rejections_coverage",
+            "actual_source_version": null,
+            "publisher_raw_content_retained": false,
+            "runtime_presence": {
+              "DATABASE_URL": false,
+              "ATLAS_PUBLIC_SOURCE_PROBE_ENABLED": false,
+              "ATLAS_PUBLIC_SOURCE_ADMISSION_JSON": false,
+              "ATLAS_STAGING_URL": false
+            },
+            "gate": "No actual source decision/terms/current schema/admitted service/staging/dispatcher evidence; no grant manufactured or unimplemented feed called. No missing NWS API-key assertion.",
+            "case_fixture_semantics": "Original and corrected source-report wording/time/units preserved as synthetic reports. SourceRef/placeRef is not authority, entailment, independence or patient exposure; no clinical outcome inferred."
+          },
+          "rollback": "No DDL/backfill or immutable event rewrite. Retain stricter replay guard; disable new recorded-history route/UI if needed while preserving decoders and current case APIs. Do not restore vulnerable scope behavior. Keep all production/clinical flags off; true information-time read remains separate.",
+          "next_action": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
         }
       }
     },
@@ -2046,7 +2098,7 @@
           "advisory": "GHSA-37g9-w4hg-h9qr",
           "from": "8.21.1",
           "to": "8.23.1",
-          "scope": "Fresh full/production audit1high→0; actual bounded3ping corked-peer limit before/after and healthy loopback recovery; not whole app exploit/security acceptance. No additional capability credit.",
+          "scope": "Fresh full/production audit1high\u21920; actual bounded3ping corked-peer limit before/after and healthy loopback recovery; not whole app exploit/security acceptance. No additional capability credit.",
           "report": "docs/atlas-command/runs/2026-12-01-afternoon-engineering-claim-content.md",
           "paths": [
             "package.json",
@@ -3844,7 +3896,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001–012 and new blockers"
+        "existing OWN-001\u2013012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
@@ -4444,12 +4496,12 @@
           "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47018394870",
           "all_five_jobs_every_step_passed": true
         },
-        "assessment": "Five bounded technical capabilities26–30 advance retained structured content, public-probe job, admission recovery, parser transition and direct message reference ancestry. These are not five accepted full-scope items. No accepted-package, real-source/Place-to-patient/rare clinical, pilot or production-authorization velocity is measured. Current evidence cannot support committing approximatelyNovember2027 or any automation-only date.47–85full-time engineer-weeks remains prior subjective conditional scenario, not recomputed from fixture cycles. Four sessions do not establish full-time capacity. No tighter date or scope/validation/pilot reduction.",
+        "assessment": "Five bounded technical capabilities26\u201330 advance retained structured content, public-probe job, admission recovery, parser transition and direct message reference ancestry. These are not five accepted full-scope items. No accepted-package, real-source/Place-to-patient/rare clinical, pilot or production-authorization velocity is measured. Current evidence cannot support committing approximatelyNovember2027 or any automation-only date.47\u201385full-time engineer-weeks remains prior subjective conditional scenario, not recomputed from fixture cycles. Four sessions do not establish full-time capacity. No tighter date or scope/validation/pilot reduction.",
         "gate_delay_evidence": "Source/legal admission, approved service runtime/identity/staging/browser/load/restore, current endpoint schema, clinical/partner/pilot/independent review and production authorization remain absent/unaccepted at this observation. No invented clearance dates or calendar gate duration.27had audit cadence failure; repaired current CI checks pass and repair is not an extra capability.",
-        "interval_limits": "Commit→observed verification includes CI/tool observation and repairs, not active engineer time. Recorded lease intervals include setup and waiting, exclude earlier work/external review. Calendar gaps between sessions are not working hours or full-time capacity.",
+        "interval_limits": "Commit\u2192observed verification includes CI/tool observation and repairs, not active engineer time. Recorded lease intervals include setup and waiting, exclude earlier work/external review. Calendar gaps between sessions are not working hours or full-time capacity.",
         "next_reassessment": 35,
         "scope_reduction_authorized": false,
-        "precision_repair": "ENG-20261202-LINEAGE-PRECISION-01: exact original timestamp text avoids JS sub-millisecond identity collisions. Local/SQL negative regression passed on731485d; initial d277 all green was narrower. No extra capability credit; original objective→final verification includes repair and repeat checks."
+        "precision_repair": "ENG-20261202-LINEAGE-PRECISION-01: exact original timestamp text avoids JS sub-millisecond identity collisions. Local/SQL negative regression passed on731485d; initial d277 all green was narrower. No extra capability credit; original objective\u2192final verification includes repair and repeat checks."
       }
     },
     "daily_delivery_control": "Record ready objective, prerequisite evidence, behavior, paths, tests, done criteria and handoff; nightly audit planned vs delivered. Misses remain explicit; no scope reduction to preserve a date.",
@@ -4571,7 +4623,7 @@
         "code_commit": "35941d39582db9d7f2da75841c40cbe203f9fdbd",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46175101380",
         "recorded_lease_to_verified_seconds": 881,
-        "note": "Fifteenth bounded capability: immutable synthetic normalization success/rejection receipts using actual atomic event/outbox, declaration/parser/raw/result/request/actor hashes, exact same-key concurrent replay, CAS/rollback/post-append expiry, registry/head locks, withdrawal/correction/currentness/history UI and actual auth HTTP/SSR/checked SQL. No real publisher job/checkpoint, rights, clinical or full parent acceptance. Count once including tests/UI; mandatory third11–15reassessment recorded."
+        "note": "Fifteenth bounded capability: immutable synthetic normalization success/rejection receipts using actual atomic event/outbox, declaration/parser/raw/result/request/actor hashes, exact same-key concurrent replay, CAS/rollback/post-append expiry, registry/head locks, withdrawal/correction/currentness/history UI and actual auth HTTP/SSR/checked SQL. No real publisher job/checkpoint, rights, clinical or full parent acceptance. Count once including tests/UI; mandatory third11\u201315reassessment recorded."
       },
       {
         "id": "BASE-01.source_worker_checkpoint_baseline",
@@ -4615,7 +4667,7 @@
         "code_commit": "1e9ee7878f2ceb705ee6f0ec6cc830aee8415ce9",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46315760458",
         "recorded_lease_to_verified_seconds": 435,
-        "note": "Twentieth bounded capability: actual pinned saved-source-world lineage read with minimal synthetic deidentified-case/region metadata, source and post-capture correction invalidation, no patient content/link, exact pin conflicts, actual registered auth HTTP/SSR and checked SQL concurrent snapshot/RLS/session/owner/patient exclusion. Four valid snapshots/three synthetic receipt/inbox batches; source0. Counts once including UI/tests. No full parent acceptance; required16–20reassessment recorded, next25."
+        "note": "Twentieth bounded capability: actual pinned saved-source-world lineage read with minimal synthetic deidentified-case/region metadata, source and post-capture correction invalidation, no patient content/link, exact pin conflicts, actual registered auth HTTP/SSR and checked SQL concurrent snapshot/RLS/session/owner/patient exclusion. Four valid snapshots/three synthetic receipt/inbox batches; source0. Counts once including UI/tests. No full parent acceptance; required16\u201320reassessment recorded, next25."
       },
       {
         "id": "BASE-01.place_evidence_composition_baseline",
@@ -4656,7 +4708,7 @@
         "code_commit": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46711843560",
         "recorded_lease_to_verified_seconds": 955,
-        "note": "Twenty-fifth bounded capability: exact saved-Place/source-version structured observation document/span inspection with support/contradiction/unavailable/ineligible, retention-first redaction, guarded read-only API/UI and actual SQL/HTTP/SSR/callback failure coverage. Server-authored fixtures only, no real publisher content/rights/NLP entailment/geographic containment/patient/rare clinical/full-parent acceptance. Counts once; morning dependency repair no additional credit. Required21–25review recorded;next30."
+        "note": "Twenty-fifth bounded capability: exact saved-Place/source-version structured observation document/span inspection with support/contradiction/unavailable/ineligible, retention-first redaction, guarded read-only API/UI and actual SQL/HTTP/SSR/callback failure coverage. Server-authored fixtures only, no real publisher content/rights/NLP entailment/geographic containment/patient/rare clinical/full-parent acceptance. Counts once; morning dependency repair no additional credit. Required21\u201325review recorded;next30."
       },
       {
         "id": "BASE-01.source_content_retention_baseline",
@@ -4699,7 +4751,7 @@
         "code_commit": "731485d0c3e1c2dbe9e4f0eab193055a8f13b300",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47018394870",
         "recorded_lease_to_verified_seconds": 1094,
-        "note": "Thirtieth bounded capability: current-admission immutable direct CAP reference identity resolution with transport/receipt/hash pins, dedup/conflict/absent/non-earlier and bounded-unavailable diagnostics, existing API/UI and actualSQL RLS/owner/hash/time poison plus41local integration commands/all5CI/every step.103seeded synthetic lineage rows including bound/foreign/poison fixtures; public0. No applied source-world/Place/case correction, rights/runtime/clinical/full parent acceptance. Count once; required26–30review recorded,next35. Same credit after precise original timestamp-text identity repair; no extra credit.",
+        "note": "Thirtieth bounded capability: current-admission immutable direct CAP reference identity resolution with transport/receipt/hash pins, dedup/conflict/absent/non-earlier and bounded-unavailable diagnostics, existing API/UI and actualSQL RLS/owner/hash/time poison plus41local integration commands/all5CI/every step.103seeded synthetic lineage rows including bound/foreign/poison fixtures; public0. No applied source-world/Place/case correction, rights/runtime/clinical/full parent acceptance. Count once; required26\u201330review recorded,next35. Same credit after precise original timestamp-text identity repair; no extra credit.",
         "initial_code_commit": "d277706f548f9fa66455c5ca6e4838d88842328e",
         "lease_windows": [
           {
@@ -4720,7 +4772,7 @@
         "lease_started_at": "2026-12-03T18:06:02.856Z",
         "lease_to_observed_verification_seconds": 723.149,
         "commit_to_observed_verification_seconds": 225.005,
-        "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26–30review retained."
+        "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26\u201330review retained."
       },
       {
         "id": "BASE-01.structured_case_history_baseline",
@@ -4730,7 +4782,7 @@
         "lease_started_at": "2026-12-03T22:09:23.285Z",
         "lease_to_observed_verification_seconds": 1686.895,
         "commit_to_observed_verification_seconds": 283.18,
-        "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26–30review retained."
+        "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26\u201330review retained."
       },
       {
         "id": "BASE-01.case_history_revision_baseline",
@@ -4742,7 +4794,7 @@
         "lease_to_observed_verification_seconds": 1054.249,
         "final_commit_to_observed_verification_seconds": 200.552,
         "qualification": "Includes setup/inspection/implementation, CI observation and repairs; not active engineer-hours or full-time/package throughput.",
-        "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26–30review retained."
+        "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26\u201330review retained."
       }
     ]
   }

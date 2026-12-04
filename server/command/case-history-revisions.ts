@@ -41,3 +41,9 @@ export function validateCaseHistoryRevisionEvent(event:{payload:unknown,actorId:
  if(p.actorId!==event.actorId||p.scope.tenantId!==event.tenantId||p.scope.organizationId!==event.organizationId||p.scope.dataEnvironment!==event.dataEnvironment||event.streamId!=="case:"+p.request.caseId||event.streamSequence!==p.request.prior.sequence+1)throw Error("case_history_revision_event_not_ready");
  return p;
 }
+
+// Event self-consistency cannot authorize a different prior case. Both replay
+// and the live projector enforce this parent binding before any replacement.
+export function assertCaseHistoryRevisionCaseScope(p:ReturnType<typeof validateCaseHistoryRevision>,current:Record<string,unknown>){
+ if(current.caseId!==p.request.caseId||current.tenantId!==p.scope.tenantId||current.organizationId!==p.scope.organizationId||current.dataEnvironment!==p.scope.dataEnvironment||current.synthetic!==true||current.subjectType!=="deidentified_subject"||current.patientId!=null)throw Error("case_history_revision_prior_scope_conflict");
+}

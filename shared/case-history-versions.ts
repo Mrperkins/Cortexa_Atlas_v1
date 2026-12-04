@@ -1,0 +1,10 @@
+import {z} from "zod";
+import {caseHistoryQuerySchema,caseHistoryOverviewSchema} from "./case-history.ts";
+const sequence=z.union([z.number(),z.string().regex(/^[1-9]\d{0,2}$/).transform(Number)]).pipe(z.number().int().min(1).max(100));
+export const caseHistoryVersionsQuerySchema=z.object({caseId:caseHistoryQuerySchema.shape.caseId,sequence:sequence.optional()}).strict();
+export const caseHistoryVersionSchema=z.object({sequence:z.number().int().min(1).max(100),eventId:z.string().min(1).max(200),recordedAt:z.string().datetime(),actorId:z.string().min(1).max(100),reason:z.string().min(1).max(1000).nullable(),availability:z.enum(["available","not_recorded","unsupported"]),historyHash:z.string().regex(/^[a-f0-9]{64}$/).nullable()}).strict();
+export const caseHistoryVersionsSchema=z.object({policy:z.literal("synthetic_case_history_versions_v1"),basis:z.literal("recorded_event_versions"),caseId:caseHistoryQuerySchema.shape.caseId,dataEnvironment:z.enum(["demo","synthetic_validation","development"]),synthetic:z.literal(true),complete:z.literal(true),versions:z.array(caseHistoryVersionSchema).min(1).max(100),selected:caseHistoryOverviewSchema,current:z.object({sequence:z.number().int().positive(),eventId:z.string().min(1).max(200)}).strict(),informationTimeEstablished:z.literal(false),clinicalUseAllowed:z.literal(false),patientLinkAllowed:z.literal(false)}).strict().superRefine((v,c)=>{
+ const selected=v.versions.find(x=>x.sequence===v.selected.projectionVersion),last=v.versions.at(-1)!;
+ if(v.selected.caseId!==v.caseId||v.selected.dataEnvironment!==v.dataEnvironment||v.versions.some((x,i)=>x.sequence!==i+1)||new Set(v.versions.map(x=>x.eventId)).size!==v.versions.length||last.sequence!==v.current.sequence||last.eventId!==v.current.eventId||!selected||selected.eventId!==v.selected.sourceEventId||selected.availability!==v.selected.availability||selected.historyHash!==(v.selected.historyHash??null))c.addIssue({code:"custom",message:"Incomplete or mismatched case-history versions"});
+});
+export type CaseHistoryVersions=z.infer<typeof caseHistoryVersionsSchema>;

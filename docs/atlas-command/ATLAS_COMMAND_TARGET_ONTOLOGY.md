@@ -947,3 +947,6 @@ Existing case.opened.v1/JSONB persistence is reused; no second patient object or
 
 
 December3evening CaseCapsule correction prerequisite: append-only case.history_revised.v1 within existing case stream, exact prior event/sequence/history hash, actor/scope/request binding and current projection read. Replaces only versioned structuredHistory, preserving original event/report and other capsule fields. Reports are not clinical confirmation; historical place context is not exposure. Historical information-time reconstruction remains separate pending work. No new physical DDL/clinical activation; exact execution is in the dated evening JSON.
+
+
+December4 CaseCapsule recorded-history prerequisite: same immutable case opening/revision stream, complete bounded exact versions and current-head binding, shared prior-case tenant/organization/environment/synthetic/deidentified/patient guard. API/UI returns structured reports and version metadata only; recording timestamps are not information-time availability (informationTimeEstablished=false, asOf rejected). No automatic source authority, exposure, diagnosis, DDL/backfill or clinical activation. See CASE_HISTORY_RECORDED_VERSIONS.md and dated morning evidence; all original requirements remain.

@@ -1,3 +1,4 @@
+import {readCaseHistoryVersions} from "./case-history-versions.ts";
 import {recordCaseHistoryRevision} from "./workflow.ts";
 import {readCaseHistory} from "./case-history.ts";
 import {readPublicSourceJob,executePublicSourceJob} from "../sources/public-source-jobs.ts";
@@ -344,6 +345,10 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.post("/api/v1/command/case-history/revisions",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");
     try{res.status(202).json(await recordCaseHistoryRevision(getAtlasContext(req),req.body));}catch(error){wave2Error(res,error);}
+  });
+  app.get("/api/v1/command/case-history/versions",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{const value=await db.transaction(tx=>readCaseHistoryVersions(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"});if(!value){res.status(404).json({code:"ATLAS_CASE_HISTORY_NOT_FOUND"});return;}res.json(value);}catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/case-history", requireAdministration, async (req,res)=>{
     res.setHeader("Cache-Control","no-store");
