@@ -35,7 +35,7 @@
     "definition_of_done": "One bounded tested correction capability after actual SQL/exact-head passes, pending independent review. Original86 tuples/12 packages unchanged, count at most1capability33, next review35. Historical information-time readback remains explicit if not completed; no patient/source/clinical acceptance.",
     "next_ready": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics."
   },
-  "status": "implemented_exact_head_CI_pending",
+  "status": "exact_head_verified_pending_independent_review",
   "functional_delta": "Versioned actor-bound synthetic history correction in the existing case stream/API/event/outbox/projector. Exact prior event/sequence/history hash and append CAS reject stale/unprojected competing edits; immutable retry survives subsequent corrections. Current read binds corrected event/history; projector and rebuild preserve the remainder of capsule; synthetic JSON/reason editor freezes uncertain retries and labels projection pending.",
   "changed_paths": [
     ".github/workflows/ci.yml",
@@ -46,7 +46,6 @@
     "scripts/verify-case-history.mjs",
     "server/command/case-history.ts",
     "server/command/projector.ts",
-    "server/command/reducer.ts",
     "server/command/wave2-routes.ts",
     "server/command/workflow.ts",
     "shared/case-history.ts",
@@ -54,6 +53,10 @@
     "shared/case-history-revisions.ts",
     "server/command/case-history-revisions.ts",
     "client/src/components/command/case-history-revisions.tsx",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/runs/2026-12-03-evening-engineering-case-history-revisions.json",
     "server/command/rebuild.ts",
     "server/command/case-history-reducer.ts"
   ],
@@ -364,13 +367,15 @@
     "post-build packaged migrations regression passed",
     "targeted history read and SQL fixture syntax after final query minimization",
     "after repair: npm run check and new correction behavioral/UI suite passed",
-    "dependency-free proof block exercised with local node_modules temporarily removed, restored in finally"
+    "dependency-free proof block exercised with local node_modules temporarily removed, restored in finally",
+    "post-repair build and SQL fixture syntax passed; packaged migrations regression and79capabilities/127files preservation contract passed",
+    "13 dependency-free proof commands passed with node_modules absent then restored"
   ],
   "runtime": {
     "shell_checkout": "git ls-remote exit128 could not read Username; authenticated connector CAS used",
     "local_database": "psql/postgres/docker absent; no local database execution claimed",
     "browser": "chromium headless exit127: /usr/lib/chromium/chromium missing; no browser pass",
-    "advisory_check": "Initial local matrix interrupted by network approval cancellation; no local npm audit pass claimed. Exact-head CI remains required.",
+    "advisory_check": "Local audit interrupted by network approval cancellation; no local pass. Exact-head typed CI log reports found0vulnerabilities.",
     "materialization": "410fresh remote text-source/config entries;199cached only after Git blob match,211fetched. Before evidence edit398unchanged blobs match,12intentionally modified,0missing. No remote/ancestor AGENTS found; binary assets excluded."
   },
   "source_evidence": {
@@ -392,15 +397,30 @@
       "manifest_hash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e"
     },
     "access_failure": "No actual source decision/terms/current endpoint schema evidence or approved service/runtime/dispatcher/staging. No live grant created, no unsupported source called. No missing NWS API-key claim.",
-    "clinical_semantics": "Reported wording/state/precision retained; no clinical authority, entailment, spatial exposure or source independence inferred."
+    "clinical_semantics": "Reported wording/state/precision retained; no clinical authority, entailment, spatial exposure or source independence inferred.",
+    "runtime_presence": {
+      "DATABASE_URL": false,
+      "ATLAS_PUBLIC_SOURCE_PROBE_ENABLED": false,
+      "ATLAS_PUBLIC_SOURCE_ADMISSION_JSON": false,
+      "ATLAS_STAGING_URL": false
+    }
   },
   "database_tests": {
-    "status": "pending_exact_head_CI",
+    "status": "passed_in_exact_head_CI_not_local",
     "command": "node --import tsx scripts/verify-case-history-postgres.mjs",
-    "expected_fixture_events": 5,
-    "expected_fixture_outbox_rows": 5,
-    "expected_fixture_cases": 3,
-    "qualification": "Expected suite counts are not observed pass/import counts until CI completes."
+    "fixture_events": 5,
+    "fixture_outbox_rows": 5,
+    "fixture_cases": 3,
+    "qualification": "Three baseline opening events plus two correction events, all synthetic; no public imports.",
+    "verified": [
+      "actual registered correction POST with immutable append and metadata-only outbox",
+      "exact prior pins/hash/CAS; changed-body/actor conflict, early foreign-deployment denial",
+      "same request replay after later corrections; pending-head competitor rejected",
+      "transactional write/projector rollback, repeat/current and stale/out-of-order projection denial",
+      "current read hash/event binding, pure rebuild wrapper parity, legacy capsule/title/narrative/original bytes retained",
+      "patient exclusion, owner predicates and reused tenant/environment non-bypassRLS",
+      "invalid command400/no-op409 and invalid hash before projector SQL"
+    ]
   },
   "rollback": "No DDL/backfill: new event type in existing immutable stream, decoder/projector retained. Disable correction writes/UI, preserve prior hashes/events; do not run old projector past new event type. No production activation.",
   "review_activation": {
@@ -463,9 +483,9 @@
       "not_started": 66
     },
     "full_scope_decision": "NO-GO; existing dated decision retained",
-    "capability_count": 32,
+    "capability_count": 33,
     "next_five_review": 35,
-    "qualification": "Correction capability pending actual SQL/exact-head CI; no credit yet. Historical as-of readback explicitly split, not implemented or accepted."
+    "qualification": "One bounded technical correction capability verified; no additional credit for bootstrap/test repairs. Historical information-time readback not implemented or accepted; original86/12 acceptance unchanged."
   },
   "misses": [
     {
@@ -479,7 +499,7 @@
       "recovery": "Source/legal supplies actual decision/schema; runtime/identity supplies staging/dispatcher/browser. Continue ready case-history readback."
     }
   ],
-  "next_action": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics.",
+  "next_action": "BASE-01.case_history_as_of_readback / RARE-01 technical prerequisite: bounded complete correction chain, exact historical version and information-time cutoff with current scope/patient guards; API/UI and actual SQL replay/negative tests. Preserve all original dependencies; no geography/source identifier becomes clinical exposure.",
   "initial_code_commit": "a1e71bdea95a6f2887f1d44bc140de4d4d67b33e",
   "recovered_test_failure": {
     "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47250681987",
@@ -494,7 +514,106 @@
     "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47251001626",
     "failure": "SQL fixture expected idempotency conflict for a foreign deployment organization, but actual production scope guard denied it earlier with world_draft_access_denied.",
     "repair": "Separate exact same-organization actor mismatch expectation event_idempotency_conflict from foreign deployment-organization expectation world_draft_access_denied; no production guard changed or bypassed.",
-    "result": "pending new exact-head SQL rerun",
+    "result": "passed_in_exact_head_CI",
     "additional_credit": 0
-  }
+  },
+  "code_commit": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+  "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47251371460",
+  "verified_at": "2026-12-04T02:27:59.552Z",
+  "repair_paths": [
+    "server/command/reducer.ts restored exactly to baseline to retain dependency-free proofs"
+  ],
+  "exact_head_CI": {
+    "head": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+    "run": 47251371460,
+    "result": "success",
+    "jobs": [
+      {
+        "id": 144767650822,
+        "name": "proofs",
+        "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+        "status": "completed",
+        "conclusion": "success",
+        "step_summaries_not_claimed_passed": []
+      },
+      {
+        "id": 144767743683,
+        "name": "wave2-postgis",
+        "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+        "status": "completed",
+        "conclusion": "success",
+        "step_summaries_not_claimed_passed": []
+      },
+      {
+        "id": 144767743716,
+        "name": "embedding-postgres",
+        "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+        "status": "completed",
+        "conclusion": "success",
+        "step_summaries_not_claimed_passed": [
+          {
+            "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "Verify source import key migration and preserved seed identifiers",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "pending",
+            "conclusion": null
+          }
+        ]
+      },
+      {
+        "id": 144767743724,
+        "name": "wave3-postgres",
+        "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+        "status": "completed",
+        "conclusion": "success",
+        "step_summaries_not_claimed_passed": []
+      },
+      {
+        "id": 144767743734,
+        "name": "typed-contracts",
+        "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+        "status": "completed",
+        "conclusion": "success",
+        "step_summaries_not_claimed_passed": [
+          {
+            "name": "Use lockfile npm version",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "Dependency advisory gate (complete locked graph)",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "Production build",
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ]
+      }
+    ],
+    "qualification": "All5official job checks completed/success at exact head. Some step summaries stale/null; these summaries are not claimed passed. Full typed job log confirms advisory0 and completed client/server build; embedding log confirms source-import migration suite passed and cleanup; new SQL log records suite success. No skipped job counted as passed."
+  },
+  "lease_release": {
+    "run_id": "2026-12-03-evening-case-history-revisions",
+    "released_at": "2026-12-04T02:27:59.552Z",
+    "code_head": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+    "reason": "Implementation/targeted and required exact-head official checks passed; final docs-only handoff CI still must run."
+  },
+  "observed_cycle": {
+    "lease_started_at": "2026-12-04T02:10:25.303Z",
+    "lease_to_observed_verification_seconds": 1054.249,
+    "final_commit_to_observed_verification_seconds": 200.552,
+    "qualification": "Includes setup/inspection/implementation, CI observation and repairs; not active engineer-hours or full-time/package throughput."
+  },
+  "final_handoff_CI": "Pending for this docs-only checkpoint; exact final result will be recorded on PR7 after checks, avoiding self-referential commits."
 }

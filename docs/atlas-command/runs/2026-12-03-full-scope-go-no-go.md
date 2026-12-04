@@ -13,3 +13,6 @@ Capacity remains30 narrowly verified capability credits, next review35; this rep
 Continue the complete plan after December3. No feature removal, shortened pilot, weaker validation, new paid resources or activation is authorized. Keep both existing automations running because their full-completion/production-authorization stop condition is unmet.
 
 Verified code checkpoint: `90f9a01edf371b259cb5b1eefa817ba840bc0cf7`; [exact-head CI47123184011](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47123184011), all five jobs and every step passed, including the new actual PostgreSQL v2-to-v3 recovery/identity fixture. This closes the bounded code regression pending independent review. It does not close the external, clinical or production gates above.
+
+
+Evening checkpoint: cef5f11c32e08a19c83c4052a5debb1cdc1a1880 / CI47251371460 adds bounded case-history corrections verified by actual PostgreSQL event/outbox/projector/rebuild and API/UI tests; all5 official CI checks passed. Total33bounded capability credits, next review35; original86statuses and12packages unchanged,0accepted/complete. Historical as-of readback, actual source/staging/browser/clinical/pilot/review/production gates remain open. NO-GO and the full scope are unchanged. Detailed stale step-summary qualification, repairs and source evidence are in the evening engineering JSON.
