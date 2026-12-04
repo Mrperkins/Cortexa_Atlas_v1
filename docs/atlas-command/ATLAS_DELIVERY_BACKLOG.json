@@ -20,41 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "2026-12-04-corrected-reference-integration",
-    "role": "single_application_writer",
-    "started_at": "2026-12-04T22:35:40Z",
-    "expires_at": "2026-12-05T00:05:40.000Z",
-    "base_sha": "7978aa3a0ff299592b05856842b23bf1c16a7606",
-    "objective": {
-      "ids": [
-        "BASE-01.corrected_case_place_reference",
-        "WORLD-01",
-        "RARE-01",
-        "PLACE-05"
-      ],
-      "prerequisites": [
-        "Current7978aa3a has all5exactCI47438169918 jobs/every step success; main9642 unchanged; sole draftPR7/reviews0/writer lease null; no AGENTS found.",
-        "Current structured case correction/read/projector and case/Place fit are tested. Existing source-world reference SQL only accepts openings, blocking fresh case-bound Place recapture after a correction. Existing immutable snapshots/Place v1/v2 contracts and current temporal/source/scope checks must be preserved."
-      ],
-      "expected_behavior": "Extend current case metadata references to corrected-history events only after existing current-history validator confirms exact event/sequence/hash and synthetic deidentified scope. Add optional revision history hash compatibly; opening/legacy outputs and old immutable payload hashes remain unchanged. A source capture made before a case correction remains withheld; fresh post-correction source-world and case-bound Place captures recover exact revised history context. Current patient/org/tenant/environment/source revocation/retraction or malformed revision blocks references. UI displays pins and suppresses stale/mismatched responses; no actual exposure/clinical/true-asOf admission.",
-      "surfaces": [
-        "existing shared source-world reference DTO and server reader",
-        "existing reference API and view/panel; Place captures/episode comparator compose revised metadata without new routes",
-        "behavior/API/UI/legacy compatibility tests and actual source\u2192inbox\u2192world\u2192case correction\u2192new source/Place capture\u2192episode comparison\u2192retraction SQL fixture",
-        "backlog/original gap/ontology/capability/dated evidence"
-      ],
-      "tests": [
-        "valid corrected metadata hashes and exact head pins; malformed hashes/actor/source/case drift denied; old pre-correction capture still ineligible",
-        "opening compatibility output/hash, strict revised optional field, source/Place/case correction/withdrawal/retraction, patient/org/reused non-BYPASSRLS denial and read-only count checks",
-        "actual registered reference API auth/no-store/transaction, UI hash display and stale/revoked/mismatched response hiding",
-        "Node22/npm10.9.4 locked install, targeted old/new tests, type/build/safety/advisory/preservation/packaged migrations, all5exactheadCI; supported source readiness/browser evidence separately"
-      ],
-      "rollback": "No DDL/backfill/event rewrite. Disable new corrected-reference branch/new capture UI if needed while retaining optional-field decoder and existing opening/current history/source/Place guards. Retain recorded revised snapshots; never reinterpret them as opening events. No production/clinical activation.",
-      "definition_of_done": "At most1new integrated corrected-reference capability37 after targeted/actualSQL/all5exactheadCI, no extra repair/docs/repeated-proof credit. Preserve86originaltuples/12packages; last31\u201335review retained/next40. Existing branch/PR viaCAS; release durable lease in tested evidence checkpoint.",
-      "next_ready": "Trusted information-time/source-availability semantics and governed evidence-backed historical Place/case joins; operational source rights/runtime and reviewed authority/spatial/clinical evidence remain separate gates."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -98,7 +64,7 @@
       "definition_of_done": "At most1new integrated corrected-reference capability37 after targeted/actualSQL/all5exactheadCI, no extra repair/docs/repeated-proof credit. Preserve86originaltuples/12packages; last31\u201335review retained/next40. Existing branch/PR viaCAS; release durable lease in tested evidence checkpoint.",
       "next_ready": "Trusted information-time/source-availability semantics and governed evidence-backed historical Place/case joins; operational source rights/runtime and reviewed authority/spatial/clinical evidence remain separate gates."
     },
-    "status": "implemented_exact_head_CI_pending",
+    "status": "verified_bounded_capability_pending_independent_review",
     "functional_delta": "Current corrected case metadata reference validated through exact current-history event/sequence/hash and synthetic deidentified scope. Old source captures/equal-time revision captures remain withheld; a new source-world and case-bound Place capture can recover corrected episode context. Optional revision hash preserves opening DTOs/old immutable payloads; UI displays corrected pins and hides stale/mismatched responses. No clinical/exposure/source rights/asOf admission.",
     "changed_paths": [
       ".github/workflows/ci.yml",
@@ -138,7 +104,7 @@
         "exit": 128,
         "error": "could not read Username; authenticated connector CAS used"
       },
-      "database": "No local psql/postgres/docker/DATABASE_URL; actualSQL pending exact CI, not run locally",
+      "database": "Actual disposable PostgreSQL/PostGIS tests passed in exact-head CI; no local psql/postgres/docker/DATABASE_URL; not run locally.",
       "browser": {
         "command": "chromium --headless --no-sandbox --dump-dom about:blank",
         "exit": 127,
@@ -346,16 +312,40 @@
       "preservation": "83capabilities/136source files"
     },
     "database_fixture": {
-      "status": "pending_exact_head_CI_not_local",
+      "status": "passed_exact_head_CI",
       "command": "node --import tsx scripts/verify-place-evidence-postgres.mjs",
-      "expected_behavior_not_observed_yet": [
+      "counts": {
+        "suite": "corrected_case_reference_postgres",
+        "fixture_events": 38,
+        "fixture_outbox_rows": 38,
+        "fixture_cases": 1,
+        "typed_case_corrections": 1,
+        "source_world_captures": 5,
+        "place_captures": 4,
+        "pre_correction_capture_withheld": true,
+        "fresh_corrected_history_reference": true,
+        "corrected_history_hash": "9a7fba1b4ac6f8347dffe59ea3409f4f117f9b417899f620e5c8f8b200e3e62a",
+        "recovered_comparison_value": 1,
+        "read_added_events": 0,
+        "verified": [
+          "old captures withheld after real case correction; fresh post-correction source/Place captures recover",
+          "actual current revised event/sequence/history hash validated; body drift rejected",
+          "existing opening history/output hashes retained",
+          "case/Place comparison uses corrected pins; retraction withholds",
+          "patient/owner organization and existing reused non-BYPASSRLS boundaries; no read writes"
+        ],
+        "publisher_calls": 0,
+        "public_imports": 0,
+        "clinical_activation": false
+      },
+      "fixture_change": "Move existing actual case correction before source withdrawal; add two immutable metadata captures, retain all original source/content/replay/negative tests. Capture totals grow by the two recovery captures; no publisher fetch added.",
+      "observed_behavior": [
         "actual case correction invalidates old source/Place capture; new post-correction source-world and case-bound Place capture recover",
         "exact revised history hash and current body-drift denial; old opening history/hash retained",
         "current patient/owner organization and existing non-BYPASSRLS/reused-session exclusions; no read-created events",
         "corrected episode comparison and subsequent source retraction withhold stale views"
       ],
-      "counts": "pending dynamic CI output; no counts fabricated",
-      "fixture_change": "Move existing actual case correction before source withdrawal; add two immutable metadata captures, retain all original source/content/replay/negative tests. Capture totals grow by the two recovery captures; no publisher fetch added."
+      "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804791"
     },
     "source_evidence": {
       "observed_at": "2026-12-04T22:44:06.373Z",
@@ -427,9 +417,9 @@
       "complete_packages": 0,
       "full_scope": "December3NO-GO retained",
       "capabilities_before": 36,
-      "capabilities_after": 36,
-      "new_credit": 0,
-      "credit_condition": "At most1corrected-reference recovery capability37 after actualSQL/all5exactheadCI. Last31\u201335review retained/next40; no repair/docs/repeated-proof extra credit or parent acceptance."
+      "capabilities_after": 37,
+      "new_credit": 1,
+      "credit_condition": "One bounded integrated corrected-reference recovery capability37. Repair/docs/repeated tests add0. Original86tuples/12packages unchanged; last31\u201335review retained; next40; no parent acceptance or measured full-time/calendar forecast."
     },
     "remaining_gates": [
       {
@@ -489,8 +479,70 @@
       "job": 145420179550,
       "failure": "source_world_reference_record_conflict: recovery fixture carried original recordId into corrected source snapshot pins. Real guard correctly refused cross-version record identity.",
       "repair": "Read recordId from the corrected/post-correction snapshot alongside its event, sequence and result hash. No application guard or assertion weakened.",
-      "reverification": "pending new exact-head CI",
+      "reverification": "All5jobs/every step completed/success at repaired d64049d1c43295100fac25be0bfac7e8d91b5776 CI47441967646; corrected SQL recovery observed.",
       "additional_credit": 0
+    },
+    "code_commit": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+    "initial_code_commit": "e10a3b722951154f965c467317934c7871692aa1",
+    "verified_at": "2026-12-04T22:55:34Z",
+    "exact_head_CI": {
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646",
+      "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+      "all_jobs_and_steps_pass": true,
+      "jobs": [
+        {
+          "id": 145421726133,
+          "name": "proofs",
+          "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421726133",
+          "all_steps_success": true
+        },
+        {
+          "id": 145421804783,
+          "name": "embedding-postgres",
+          "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804783",
+          "all_steps_success": true
+        },
+        {
+          "id": 145421804791,
+          "name": "wave2-postgis",
+          "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804791",
+          "all_steps_success": true
+        },
+        {
+          "id": 145421804820,
+          "name": "wave3-postgres",
+          "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804820",
+          "all_steps_success": true
+        },
+        {
+          "id": 145421804924,
+          "name": "typed-contracts",
+          "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804924",
+          "all_steps_success": true
+        }
+      ],
+      "dependency_advisory_vulnerabilities": 0
+    },
+    "handoff": {
+      "writer_lease_released": true,
+      "evidence_checkpoint": "This report, backlog and original gap ledger updated together; exact docs-head CI to be recorded in PR7 metadata after commit to avoid recursive evidence commits.",
+      "clinical_activation": false,
+      "production_activation": false
     }
   },
   "production_activation": "not_authorized_by_this_plan",
@@ -541,10 +593,11 @@
         "docs/atlas-command/runs/2026-12-02-noon-engineering-admission-recovery.md",
         "docs/atlas-command/runs/2026-12-02-afternoon-engineering-parser-transition.md",
         "docs/atlas-command/runs/2026-12-02-evening-engineering-message-lineage.md",
-        "docs/atlas-command/runs/2026-12-03-morning-engineering-public-identity.json"
+        "docs/atlas-command/runs/2026-12-03-morning-engineering-public-identity.json",
+        "docs/atlas-command/runs/2026-12-04-engineering-corrected-history-reference.json"
       ],
       "blockers": [],
-      "next_action": "Extend source-world case metadata references to validated corrected-history event/sequence/hash with capture-time safeguards; continue trusted information-time availability and evidence-backed historical Place/case joins. Source authority/spatial support remain unaccepted; do not treat metadata overlap as exposure.",
+      "next_action": "Trusted information-time/source-availability semantics and governed evidence-backed historical Place/case joins; operational source rights/runtime and reviewed authority/spatial/clinical evidence remain separate gates.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -2118,7 +2171,7 @@
           "additional_bounded_capability_credit": 1
         },
         "corrected_case_place_reference": {
-          "status": "implemented_exact_head_CI_pending",
+          "status": "verified_bounded_capability_pending_independent_review",
           "report": "docs/atlas-command/runs/2026-12-04-engineering-corrected-history-reference.json",
           "scope": "Current corrected case metadata reference validated through exact current-history event/sequence/hash and synthetic deidentified scope. Old source captures/equal-time revision captures remain withheld; a new source-world and case-bound Place capture can recover corrected episode context. Optional revision hash preserves opening DTOs/old immutable payloads; UI displays corrected pins and hides stale/mismatched responses. No clinical/exposure/source rights/asOf admission.",
           "paths": [
@@ -2190,8 +2243,99 @@
             "job": 145420179550,
             "failure": "source_world_reference_record_conflict: recovery fixture carried original recordId into corrected source snapshot pins. Real guard correctly refused cross-version record identity.",
             "repair": "Read recordId from the corrected/post-correction snapshot alongside its event, sequence and result hash. No application guard or assertion weakened.",
-            "reverification": "pending new exact-head CI",
+            "reverification": "All5jobs/every step completed/success at repaired d64049d1c43295100fac25be0bfac7e8d91b5776 CI47441967646; corrected SQL recovery observed.",
             "additional_credit": 0
+          },
+          "code_commit": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+          "verified_at": "2026-12-04T22:55:34Z",
+          "CI": {
+            "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646",
+            "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+            "all_jobs_and_steps_pass": true,
+            "jobs": [
+              {
+                "id": 145421726133,
+                "name": "proofs",
+                "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421726133",
+                "all_steps_success": true
+              },
+              {
+                "id": 145421804783,
+                "name": "embedding-postgres",
+                "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804783",
+                "all_steps_success": true
+              },
+              {
+                "id": 145421804791,
+                "name": "wave2-postgis",
+                "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804791",
+                "all_steps_success": true
+              },
+              {
+                "id": 145421804820,
+                "name": "wave3-postgres",
+                "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804820",
+                "all_steps_success": true
+              },
+              {
+                "id": 145421804924,
+                "name": "typed-contracts",
+                "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804924",
+                "all_steps_success": true
+              }
+            ],
+            "dependency_advisory_vulnerabilities": 0
+          },
+          "database_fixture": {
+            "status": "passed_exact_head_CI",
+            "command": "node --import tsx scripts/verify-place-evidence-postgres.mjs",
+            "counts": {
+              "suite": "corrected_case_reference_postgres",
+              "fixture_events": 38,
+              "fixture_outbox_rows": 38,
+              "fixture_cases": 1,
+              "typed_case_corrections": 1,
+              "source_world_captures": 5,
+              "place_captures": 4,
+              "pre_correction_capture_withheld": true,
+              "fresh_corrected_history_reference": true,
+              "corrected_history_hash": "9a7fba1b4ac6f8347dffe59ea3409f4f117f9b417899f620e5c8f8b200e3e62a",
+              "recovered_comparison_value": 1,
+              "read_added_events": 0,
+              "verified": [
+                "old captures withheld after real case correction; fresh post-correction source/Place captures recover",
+                "actual current revised event/sequence/history hash validated; body drift rejected",
+                "existing opening history/output hashes retained",
+                "case/Place comparison uses corrected pins; retraction withholds",
+                "patient/owner organization and existing reused non-BYPASSRLS boundaries; no read writes"
+              ],
+              "publisher_calls": 0,
+              "public_imports": 0,
+              "clinical_activation": false
+            },
+            "fixture_change": "Move existing actual case correction before source withdrawal; add two immutable metadata captures, retain all original source/content/replay/negative tests. Capture totals grow by the two recovery captures; no publisher fetch added.",
+            "observed_behavior": [
+              "actual case correction invalidates old source/Place capture; new post-correction source-world and case-bound Place capture recover",
+              "exact revised history hash and current body-drift denial; old opening history/hash retained",
+              "current patient/owner organization and existing non-BYPASSRLS/reused-session exclusions; no read-created events",
+              "corrected episode comparison and subsequent source retraction withhold stale views"
+            ],
+            "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646/job/145421804791"
           }
         }
       }
@@ -5035,6 +5179,18 @@
         "final_commit_to_observed_verification_seconds": 187.0,
         "qualification": "Observed session/CI interval includes source inspection, implementation and fixture repair, not active engineer-hours or full-time/package throughput.",
         "note": "One current case-episode/Place metadata comparison capability36; real source/clinical/asOf/spatial/parent acceptance remains open. Correction/retraction and exact pins verified in actualSQL. No repair/docs/repeated-proof extra credit. Last31\u201335review retained; next40 or earlier on material gate evidence."
+      },
+      {
+        "id": "BASE-01.corrected_case_place_reference",
+        "code_commit": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+        "initial_code_commit": "e10a3b722951154f965c467317934c7871692aa1",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646",
+        "verified_at": "2026-12-04T22:55:34Z",
+        "lease_started_at": "2026-12-04T22:35:40Z",
+        "lease_to_observed_verification_seconds": 1194.0,
+        "final_commit_to_observed_verification_seconds": 204.0,
+        "qualification": "Observed session/CI interval includes implementation, fixture repair and observation; not active engineer-hours or full-time/package throughput.",
+        "note": "One bounded current corrected-history source-reference\u2192fresh Place capture\u2192episode comparison recovery capability37; old capture/body drift/scope/retraction refusals verified in real SQL. Repair/docs/repeated tests0extra. No true information-time/source authority/spatial/clinical or parent acceptance. Latest31\u201335review retained/next40; no automation-only date."
       }
     ]
   }
