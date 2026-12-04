@@ -61,6 +61,7 @@ jobs:
           node --import tsx scripts/verify-case-history-revisions.mjs
           node --import tsx scripts/verify-case-history-scope.mjs
           node --import tsx scripts/verify-case-history-versions.mjs
+          node --import tsx scripts/verify-case-history-observations.mjs
           node --import tsx scripts/verify-public-message-revisions.mjs
           node --import tsx scripts/verify-public-message-identity.mjs
           node --import tsx scripts/verify-public-message-lineage.mjs

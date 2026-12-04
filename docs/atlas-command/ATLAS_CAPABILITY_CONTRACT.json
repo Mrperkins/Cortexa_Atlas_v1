@@ -131,7 +131,10 @@
     "server/command/case-history-reducer.ts",
     "shared/case-history-versions.ts",
     "server/command/case-history-versions.ts",
-    "client/src/components/command/case-history-versions.tsx"
+    "client/src/components/command/case-history-versions.tsx",
+    "shared/case-history-observations.ts",
+    "server/command/case-history-observations.ts",
+    "client/src/components/command/case-history-observations.tsx"
   ],
   "capabilities": [
     {
@@ -930,6 +933,19 @@
         "informationTimeEstablished",
         "Recorded history versions",
         "LIMIT 101"
+      ]
+    },
+    {
+      "id": "case-history-observation-receipts",
+      "description": "Actor/scope-bound immutable receipt of a complete case-history transaction view with exact retry, prefix/current eligibility checks and read-only reopen after correction; observed transaction semantics only, no arbitrary asOf or clinical acceptance",
+      "requiredSourceTokens": [
+        "atlas.history.case_observation.captured.v1",
+        "captureCaseHistoryObservation",
+        "readCaseHistoryObservation",
+        "/api/v1/command/case-history/observations",
+        "observed_repeatable_read_transaction",
+        "arbitraryAsOfSupported",
+        "Observed history receipt"
       ]
     }
   ]

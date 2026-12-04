@@ -950,3 +950,6 @@ December3evening CaseCapsule correction prerequisite: append-only case.history_r
 
 
 December4 CaseCapsule recorded-history prerequisite: same immutable case opening/revision stream, complete bounded exact versions and current-head binding, shared prior-case tenant/organization/environment/synthetic/deidentified/patient guard. API/UI returns structured reports and version metadata only; recording timestamps are not information-time availability (informationTimeEstablished=false, asOf rejected). No automatic source authority, exposure, diagnosis, DDL/backfill or clinical activation. See CASE_HISTORY_RECORDED_VERSIONS.md and dated morning evidence; all original requirements remain.
+
+
+December4noon case-history observation receipt: a separate immutable non-command event records the complete bounded chain visible to one repeatable-read database observer, actor/scope/request pins and database observation time. Reopening validates immutable prefix plus current case eligibility and patient exclusion. It preserves typed report wording/unknowns without copying unrelated narrative. Observed-transaction time is not a global commit/source-availability cutoff; arbitrary asOf and original information-time/Place/rare clinical acceptance remain open. No new DDL/production activation; see CASE_HISTORY_OBSERVATION_RECEIPTS.md.
