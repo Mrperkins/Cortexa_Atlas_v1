@@ -550,6 +550,14 @@
       "cause": "New static reducer import pulled installed-only Drizzle/Zod into dependency-free proof job. Local matrix had installed dependencies, so it did not detect the bootstrap boundary.",
       "repair": "Restore original dependency-free reducer; installed server rebuild explicitly dispatches through typed case-history reducer wrapper. No proof gate/dependency installation changes or skipped event.",
       "additional_credit": 0
+    },
+    "recovered_fixture_failure": {
+      "head": "697cf492acb280317a092a8ecd18f2595dec6a73",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47251001626",
+      "failure": "SQL fixture expected idempotency conflict for a foreign deployment organization, but actual production scope guard denied it earlier with world_draft_access_denied.",
+      "repair": "Separate exact same-organization actor mismatch expectation event_idempotency_conflict from foreign deployment-organization expectation world_draft_access_denied; no production guard changed or bypassed.",
+      "result": "pending new exact-head SQL rerun",
+      "additional_credit": 0
     }
   },
   "production_activation": "not_authorized_by_this_plan",
@@ -1791,6 +1799,14 @@
             "result": "proofs failure; other4jobs skipped, not passed",
             "cause": "New static reducer import pulled installed-only Drizzle/Zod into dependency-free proof job. Local matrix had installed dependencies, so it did not detect the bootstrap boundary.",
             "repair": "Restore original dependency-free reducer; installed server rebuild explicitly dispatches through typed case-history reducer wrapper. No proof gate/dependency installation changes or skipped event.",
+            "additional_credit": 0
+          },
+          "recovered_fixture_failure": {
+            "head": "697cf492acb280317a092a8ecd18f2595dec6a73",
+            "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47251001626",
+            "failure": "SQL fixture expected idempotency conflict for a foreign deployment organization, but actual production scope guard denied it earlier with world_draft_access_denied.",
+            "repair": "Separate exact same-organization actor mismatch expectation event_idempotency_conflict from foreign deployment-organization expectation world_draft_access_denied; no production guard changed or bypassed.",
+            "result": "pending new exact-head SQL rerun",
             "additional_credit": 0
           }
         }

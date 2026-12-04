@@ -70,7 +70,8 @@ try{
  assert.equal((await sendRevision(correction)).status,202);assert.equal((await (await sendRevision(correction)).json()).event.replayed,true);
  assert.equal((await sendRevision({...correction,reason:'SYN changed body'})).status,409);
  assert.equal((await sendRevision({...correction,idempotencyKey:'SYN-HISTORY-COMPETING'})).status,409,'pending unprojected head rejects competing stale correction');
- for(const c of [{...ctx,principal:{...ctx.principal,actorId:'SYN-OTHER'}},{...ctx,principal:{...ctx.principal,organizationId:'OTHER'}}])await assert.rejects(database.transaction(tx=>prepareCaseHistoryRevision(tx,c,correction)),/conflict/);
+ await assert.rejects(database.transaction(tx=>prepareCaseHistoryRevision(tx,{...ctx,principal:{...ctx.principal,actorId:'SYN-OTHER'}},correction)),/event_idempotency_conflict/);
+ await assert.rejects(database.transaction(tx=>prepareCaseHistoryRevision(tx,{...ctx,principal:{...ctx.principal,organizationId:'OTHER'}},correction)),/world_draft_access_denied/,'foreign deployment organization is denied before replay lookup');
  const loadEvent=async id=>{const r=(await client.query('SELECT * FROM domain_events WHERE event_id=$1',[id])).rows[0];return{...event,eventId:r.event_id,eventType:r.event_type,streamId:r.stream_id,streamSequence:Number(r.stream_sequence),actorId:r.actor_id,occurredAt:r.occurred_at,recordedAt:r.recorded_at,payload:r.payload,provenance:r.provenance}};
  const revision=await loadEvent(revisionAccepted.event.eventId);
  await assert.rejects(database.transaction(async tx=>{await project(tx,revision);throw Error('SYN-REVISION-PROJECT-ROLLBACK')}),/PROJECT-ROLLBACK/);assert.equal((await read()).projectionVersion,1);
