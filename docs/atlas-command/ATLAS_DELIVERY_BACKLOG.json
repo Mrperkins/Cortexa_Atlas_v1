@@ -482,7 +482,16 @@
       }
     ],
     "next_action": "Trusted information-time/source-availability semantics and governed evidence-backed historical Place/case joins; operational source rights/runtime and reviewed authority/spatial/clinical evidence remain separate gates.",
-    "lease_commit": "234bd8cad88c547ac72594983c45d5820dd34c89"
+    "lease_commit": "234bd8cad88c547ac72594983c45d5820dd34c89",
+    "initial_exact_head_failure": {
+      "sha": "e10a3b722951154f965c467317934c7871692aa1",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441490618",
+      "job": 145420179550,
+      "failure": "source_world_reference_record_conflict: recovery fixture carried original recordId into corrected source snapshot pins. Real guard correctly refused cross-version record identity.",
+      "repair": "Read recordId from the corrected/post-correction snapshot alongside its event, sequence and result hash. No application guard or assertion weakened.",
+      "reverification": "pending new exact-head CI",
+      "additional_credit": 0
+    }
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -2174,7 +2183,16 @@
             "live_freshness_lag_rejections_deadletters": "unknown; no admitted operational runtime"
           },
           "rollback": "No DDL/backfill/event rewrite. Disable new corrected-reference branch/new capture UI if needed while retaining optional-field decoder and existing opening/current history/source/Place guards. Retain recorded revised snapshots; never reinterpret them as opening events. No production/clinical activation.",
-          "next_action": "Trusted information-time/source-availability semantics and governed evidence-backed historical Place/case joins; operational source rights/runtime and reviewed authority/spatial/clinical evidence remain separate gates."
+          "next_action": "Trusted information-time/source-availability semantics and governed evidence-backed historical Place/case joins; operational source rights/runtime and reviewed authority/spatial/clinical evidence remain separate gates.",
+          "initial_exact_head_failure": {
+            "sha": "e10a3b722951154f965c467317934c7871692aa1",
+            "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441490618",
+            "job": 145420179550,
+            "failure": "source_world_reference_record_conflict: recovery fixture carried original recordId into corrected source snapshot pins. Real guard correctly refused cross-version record identity.",
+            "repair": "Read recordId from the corrected/post-correction snapshot alongside its event, sequence and result hash. No application guard or assertion weakened.",
+            "reverification": "pending new exact-head CI",
+            "additional_credit": 0
+          }
         }
       }
     },
