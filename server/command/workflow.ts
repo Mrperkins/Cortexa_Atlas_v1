@@ -1,3 +1,4 @@
+import {prepareCaseHistoryRevision} from "./case-history-revisions.ts";
 import {prepareRegionBoundary} from "./region-boundaries.ts";
 import {preparePlaceClaimContent} from "./place-claim-content.ts";
 import {preparePlaceDraft} from "./place-drafts.ts";
@@ -1022,4 +1023,9 @@ export async function recordRegionBoundary(context:AtlasRequestContext,input:unk
 export async function recordPlaceClaimContent(context:AtlasRequestContext,input:unknown){
  assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
  return db.transaction(async tx=>{const command=await preparePlaceClaimContent(tx,context,input);const event=await appendSyntheticCommandInTransaction(tx,context,command);assertWorldDraftAccess(context);return{eventId:event.eventId,streamSequence:event.streamSequence,replayed:event.replayed,contentPersisted:true,publisherContentRetained:false,clinicalUseAllowed:false,sourceAdmissionAllowed:false,patientLinkAllowed:false,publicRecordsImported:0};});
+}
+
+export async function recordCaseHistoryRevision(context:AtlasRequestContext,input:unknown){
+ assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
+ return db.transaction(async tx=>{const command=await prepareCaseHistoryRevision(tx,context,input);const event=await appendSyntheticCommandInTransaction(tx,context,command);assertWorldDraftAccess(context);return{event,projectionStatus:"pending",clinicalUseAllowed:false,patientLinkAllowed:false};});
 }

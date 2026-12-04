@@ -58,6 +58,7 @@ jobs:
           npm run test:place-claims
           npm run test:place-claim-content
           node --import tsx scripts/verify-case-history.mjs
+          node --import tsx scripts/verify-case-history-revisions.mjs
           node --import tsx scripts/verify-public-message-revisions.mjs
           node --import tsx scripts/verify-public-message-identity.mjs
           node --import tsx scripts/verify-public-message-lineage.mjs

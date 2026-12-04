@@ -1,3 +1,4 @@
+import {recordCaseHistoryRevision} from "./workflow.ts";
 import {readCaseHistory} from "./case-history.ts";
 import {readPublicSourceJob,executePublicSourceJob} from "../sources/public-source-jobs.ts";
 import {readRegionBoundaries} from "./region-boundaries.ts";
@@ -339,6 +340,10 @@ export function registerWave2CommandRoutes(app: Express): void {
     res.setHeader("Cache-Control", "no-store");
     try { res.status(202).json(await recordSourceManifestDeclaration(getAtlasContext(req), req.body)); }
     catch (error) { wave2Error(res, error); }
+  });
+  app.post("/api/v1/command/case-history/revisions",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{res.status(202).json(await recordCaseHistoryRevision(getAtlasContext(req),req.body));}catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/case-history", requireAdministration, async (req,res)=>{
     res.setHeader("Cache-Control","no-store");

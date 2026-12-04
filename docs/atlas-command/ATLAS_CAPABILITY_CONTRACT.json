@@ -124,7 +124,10 @@
     "shared/case-history-fixtures.ts",
     "server/command/case-history.ts",
     "client/src/components/command/case-history.tsx",
-    "server/command/contracts.ts"
+    "server/command/contracts.ts",
+    "shared/case-history-revisions.ts",
+    "server/command/case-history-revisions.ts",
+    "client/src/components/command/case-history-revisions.tsx"
   ],
   "capabilities": [
     {
@@ -898,6 +901,18 @@
         "/api/v1/command/case-history",
         "Structured case history",
         "assertStructuredCaseHistory"
+      ]
+    },
+    {
+      "id": "case-history-revision-baseline",
+      "description": "Actor-bound immutable corrections in existing synthetic deidentified case stream with exact prior history pins/CAS, pending projection, replay and preservation; no as-of/clinical/source admission",
+      "requiredSourceTokens": [
+        "atlas.command.case.history_revised.v1",
+        "prepareCaseHistoryRevision",
+        "applyCaseHistoryRevision",
+        "case_history_prior_conflict",
+        "/api/v1/command/case-history/revisions",
+        "Retry identical correction"
       ]
     }
   ]

@@ -1,3 +1,5 @@
+import {validateCaseHistoryRevisionEvent} from "./case-history-revisions.ts";
+import {manifestFingerprint} from "./source-manifests.ts";
 import {assertStructuredCaseHistory} from "../../shared/case-history.ts";
 import crypto from "crypto";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
@@ -442,6 +444,16 @@ async function applyCanonicalCase(
       updated_at = EXCLUDED.updated_at
     WHERE canonical_cases.projection_version < EXCLUDED.projection_version
   `);
+}
+
+async function applyCaseHistoryRevision(tx:ProjectorTransaction,event:CanonicalProjectionEvent):Promise<void>{
+ const p=validateCaseHistoryRevisionEvent(event),r=p.request;
+ const result=await tx.execute(sql`SELECT capsule,source_event_id AS "eventId",projection_version AS sequence FROM canonical_cases WHERE tenant_id=${event.tenantId} AND organization_id=${event.organizationId} AND data_environment=${event.dataEnvironment} AND id=${r.caseId} AND synthetic=true AND subject_type='deidentified_subject' AND patient_id IS NULL FOR UPDATE`);
+ if(result.rows.length!==1)throw Error("case_history_revision_projection_not_ready");
+ const current=result.rows[0] as any;
+ if(Number(current.sequence)===event.streamSequence&&current.eventId===event.eventId&&manifestFingerprint(current.capsule?.structuredHistory)===p.historyHash)return;
+ if(Number(current.sequence)!==r.prior.sequence||current.eventId!==r.prior.eventId||manifestFingerprint(current.capsule?.structuredHistory)!==r.prior.historyHash)throw Error("case_history_revision_projection_conflict");
+ await tx.execute(sql`UPDATE canonical_cases SET capsule=jsonb_set(capsule,'{structuredHistory}',${JSON.stringify(r.history)}::jsonb),source_event_id=${event.eventId},projection_version=${event.streamSequence},updated_at=${event.recordedAt} WHERE tenant_id=${event.tenantId} AND organization_id=${event.organizationId} AND data_environment=${event.dataEnvironment} AND id=${r.caseId}`);
 }
 
 async function applySignal(
@@ -1208,6 +1220,8 @@ async function applyProjectionEvent(
     case "atlas.command.diagnosis.asserted.v1":
       assertCreateEvent(event, "diagnosis-assertion", "assertionId");
       return applyDiagnosisAssertion(tx, event);
+    case "atlas.command.case.history_revised.v1":
+      return applyCaseHistoryRevision(tx,event);
     case "atlas.command.case.opened.v1":
       assertCreateEvent(event, "case", "caseId");
       return applyCanonicalCase(tx, event);

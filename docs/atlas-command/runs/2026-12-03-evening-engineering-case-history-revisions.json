@@ -1,0 +1,479 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-evening-case-history-revisions",
+  "role": "single_application_writer",
+  "local_date": "2026-12-03",
+  "baseline_sha": "267e99c9ef7b0fcc9b3c6cba515650ad55da7d89",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "21756f2e3dae41bfdb3b30c70b12728832e9a3ad",
+  "objective": {
+    "ids": [
+      "BASE-01.case_history_revision_baseline",
+      "RARE-01"
+    ],
+    "prerequisites": [
+      "Fresh integration267e99c/main9642; sole draft PR7/reviews0, lease null; exact-head CI47219332086 all5jobs/every step success.",
+      "Existing typed capsule, case stream/event/outbox/projector, synthetic admin read and immutable history binding. Full RARE01 depends WORLD01/BASE03, preserved; this is narrow technical prerequisite, not parent acceptance."
+    ],
+    "expected_behavior": "Append versioned synthetic deidentified case-history correction on existing case stream with exact prior event/sequence/history hash, actor-bound immutable retry, stale/projection-lag denial, projection rollback/replay and current read binding. Preserve legacy narrative and all immutable original events. Read historical exact versions only if complete bounded chain and information cutoff can be proven; otherwise retain as next explicit subtask, never pretend a current read is as-of.",
+    "surfaces": [
+      "shared revision contract",
+      "transactional prepare/workflow/admin POST",
+      "existing projector/current history read",
+      "synthetic admin revision editor",
+      "behavioral/API/UI and actual PostgreSQL fixtures",
+      "backlog/gap/dated evidence"
+    ],
+    "tests": [
+      "malformed/missing/patient/foreign/expired/write-disabled denial",
+      "exact prior pin/hash, no-op/stale rejection, duplicate retry/changed key body actor conflict, projection lag, rollback/replay preservation",
+      "HTTP202 pending, current read updated only after projector; outbox metadata no history; actual SQL RLS",
+      "typecheck/build/safety/dependency/package checks and all5exact-headCI; browser/live access truthfully recorded"
+    ],
+    "rollback": "No DDL/backfill: new event type in existing immutable stream, decoder/projector retained. Disable correction writes/UI, preserve prior hashes/events; do not run old projector past new event type. No production activation.",
+    "definition_of_done": "One bounded tested correction capability after actual SQL/exact-head passes, pending independent review. Original86 tuples/12 packages unchanged, count at most1capability33, next review35. Historical information-time readback remains explicit if not completed; no patient/source/clinical acceptance.",
+    "next_ready": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics."
+  },
+  "status": "implemented_exact_head_CI_pending",
+  "functional_delta": "Versioned actor-bound synthetic history correction in the existing case stream/API/event/outbox/projector. Exact prior event/sequence/history hash and append CAS reject stale/unprojected competing edits; immutable retry survives subsequent corrections. Current read binds corrected event/history; projector and rebuild preserve the remainder of capsule; synthetic JSON/reason editor freezes uncertain retries and labels projection pending.",
+  "changed_paths": [
+    ".github/workflows/ci.yml",
+    "client/src/components/command/case-history.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/CASE_HISTORY_BASELINE.md",
+    "scripts/verify-case-history-postgres.mjs",
+    "scripts/verify-case-history.mjs",
+    "server/command/case-history.ts",
+    "server/command/projector.ts",
+    "server/command/reducer.ts",
+    "server/command/wave2-routes.ts",
+    "server/command/workflow.ts",
+    "shared/case-history.ts",
+    "scripts/verify-case-history-revisions.mjs",
+    "shared/case-history-revisions.ts",
+    "server/command/case-history-revisions.ts",
+    "client/src/components/command/case-history-revisions.tsx"
+  ],
+  "local_commands": [
+    {
+      "command": "npm run test:dependency-compatibility",
+      "exit": 0,
+      "seconds": 1.13,
+      "log_sha256": "947ff3681c1f4ba9cc0e994c092e16aeff9fed41b364686e919f3540c02b0018"
+    },
+    {
+      "command": "npm run test:dependency-security",
+      "exit": 0,
+      "seconds": 1.54,
+      "log_sha256": "7d3701103b8fbdaf46430b4f29c62f0f171da2087dfcfefcdc6c40298b1cc750"
+    },
+    {
+      "command": "npm run test:place-claims",
+      "exit": 0,
+      "seconds": 2.01,
+      "log_sha256": "ea02cf187fa4c76755932a199f86f3f39bd3172a012047654930d654bc1e1c05"
+    },
+    {
+      "command": "npm run test:place-claim-content",
+      "exit": 0,
+      "seconds": 1.64,
+      "log_sha256": "553d5b1e437e814aa748bf245dff896b57406c058d133e1ded323c59db501cca"
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history.mjs",
+      "exit": 0,
+      "seconds": 1.8,
+      "log_sha256": "bb1e95566ab71671a9d5a8ca3e8c5c899bf0103b41f0634b93dd8ff78db00e8c"
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history-revisions.mjs",
+      "exit": 0,
+      "seconds": 1.41,
+      "log_sha256": "f0df40ede7a31fd13e843c392edcf3ee20ff573a8fcc64f612a661d404a5d1b1"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-message-revisions.mjs",
+      "exit": 0,
+      "seconds": 0.44,
+      "log_sha256": "40ef3edc5f79aec2a3ace00c3ef8646b7683a36ee8041b54547cc693e6e0da36"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-message-identity.mjs",
+      "exit": 0,
+      "seconds": 1.03,
+      "log_sha256": "9906cf0bcfe1dba352774c63f0a461c07808cd74df689ea7d710ea1622dee4c3"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-message-lineage.mjs",
+      "exit": 0,
+      "seconds": 0.43,
+      "log_sha256": "6196c5286176ce09aac1cdf6c300ae34056987b4a6a5999061dc3ccd87b38e2e"
+    },
+    {
+      "command": "npm run test:public-source-jobs",
+      "exit": 0,
+      "seconds": 11.72,
+      "log_sha256": "3724202c37189c923812d684cf431250ec517ba534a3c09cf275336fe2279351"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-cadence.mjs",
+      "exit": 0,
+      "seconds": 1.45,
+      "log_sha256": "547780ccff63f7b5c56b892afd0689bebf1e9544ab44b430da04390472cbc93b"
+    },
+    {
+      "command": "npm run test:ddx-embedding-handlers",
+      "exit": 0,
+      "seconds": 1.24,
+      "log_sha256": "713e1cbbd2b5952e747fc8f033bda8b5a2f87d328b3f39d464bce78924a462a8"
+    },
+    {
+      "command": "npm run test:retrieval-ui",
+      "exit": 0,
+      "seconds": 0.29,
+      "log_sha256": "383c3fdbbbe38b78daea62a83b74dce4d667d2b08d58e37df9700f10e8d81867"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
+      "exit": 0,
+      "seconds": 0.52,
+      "log_sha256": "6aa538ec36b2c57d295ca7f7234fd44d5fe8199b311444cb25bdb0d7ec3fe7f9"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
+      "exit": 0,
+      "seconds": 1.43,
+      "log_sha256": "40c6bfe7496e9d90801361102f1a506d182c38b5bb7fc61a8c0a7ea998d74f5d"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
+      "exit": 0,
+      "seconds": 0.98,
+      "log_sha256": "22950df0935582b151379849631bc57789e20efecc5d65316d55ba607362b7ab"
+    },
+    {
+      "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
+      "exit": 0,
+      "seconds": 1.83,
+      "log_sha256": "c340fb14c5965333988d384a5a520bdfcea8112acb9c4481e3ed242ff6f659f5"
+    },
+    {
+      "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
+      "exit": 0,
+      "seconds": 1.88,
+      "log_sha256": "3d7610348983097a759e8f8c769553318f4f567709abd34f7560d509a827ef90"
+    },
+    {
+      "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
+      "exit": 0,
+      "seconds": 1.68,
+      "log_sha256": "0d40fcb97238a62ef488dc87309cf4b8f718ff7dca5f3fc942a55b8455b5c428"
+    },
+    {
+      "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
+      "exit": 0,
+      "seconds": 1.61,
+      "log_sha256": "554c885de666261ce7adf8dd8d7d4806e418abdcf0a92435f5899bdb5d65964c"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
+      "exit": 0,
+      "seconds": 0.84,
+      "log_sha256": "2dcdb775655ab2c3005c0fb1aafc1a4f4e6cf6fa9a95f7f4ad3b14f7ae998574"
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-evidence.mjs",
+      "exit": 0,
+      "seconds": 1.29,
+      "log_sha256": "fe56a25a85cf2b8489d80e3b2fc437209aee0129d8ef21d6b9254ac1f26e1882"
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-drafts.mjs",
+      "exit": 0,
+      "seconds": 1.89,
+      "log_sha256": "fe9c2a97ebd11e76ee5bbfcdb4147694f4898308a4f4f365c436bd7446008b85"
+    },
+    {
+      "command": "node --import tsx scripts/verify-world-references.mjs",
+      "exit": 0,
+      "seconds": 1.82,
+      "log_sha256": "10b3d094cafa46ae326250122abc0ab3097164fa0827d2fbadf67fefb7a05aad"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-manifests.mjs",
+      "exit": 0,
+      "seconds": 1.76,
+      "log_sha256": "8618a36319afc2577e2ea37121715cab156b7962c236eaa08ebf0b45d4146874"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-normalization.mjs",
+      "exit": 0,
+      "seconds": 1.8,
+      "log_sha256": "8d5c0182350d6b4b2a467c8d8213f4140fbb36af4b6951e2c22a41c0ef396667"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
+      "exit": 0,
+      "seconds": 1.9,
+      "log_sha256": "c45240d401e4c990bd09eec3d9d3b5286b734edc856ed9c96eb75c8999a637f0"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-worker.mjs",
+      "exit": 0,
+      "seconds": 2.14,
+      "log_sha256": "9c3ddf9991d2a09e4974672e3884f8eaa0051a6c7de40a223c8616b0a0bb1cb3"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
+      "exit": 0,
+      "seconds": 2.16,
+      "log_sha256": "c60a90ed400681728ae2f11f1e1dd1bf2acdc06cdab8fa33fc5f98f63a97238b"
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-drafts.mjs",
+      "exit": 0,
+      "seconds": 2.43,
+      "log_sha256": "ce0fcd6e515e2d6ad5a174128b9b8d79c8d89b5e447ab0ed713b2a78657cc6cc"
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-evidence.mjs",
+      "exit": 0,
+      "seconds": 2.85,
+      "log_sha256": "deadc1ad67525c1d404a88c51a3d0569020a7a4d9cc20f7425c60a0df201fc12"
+    },
+    {
+      "command": "node --import tsx scripts/verify-region-boundaries.mjs",
+      "exit": 0,
+      "seconds": 1.92,
+      "log_sha256": "01cc0139d56af0b0ec3203fd57233ab80afb013263241d9d045dfd4a9cc2320f"
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-boundaries.mjs",
+      "exit": 0,
+      "seconds": 2.35,
+      "log_sha256": "a1f05bfc7cc2ca229361a30aef90852c16c8ee5c94ec5731e8be0debc5bcb926"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-import.mjs",
+      "exit": 0,
+      "seconds": 1.23,
+      "log_sha256": "98b0e7c19970605323d5a0534cf64aa2e9850514ddc3130f175ecbcaac958aa0"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-provenance.mjs",
+      "exit": 0,
+      "seconds": 1.2,
+      "log_sha256": "346730915e4a40ab6facf10d35dc54a345bff8743e425e7c84773ffc81b66c9c"
+    },
+    {
+      "command": "node --import tsx scripts/verify-model-policy.mjs",
+      "exit": 0,
+      "seconds": 1.19,
+      "log_sha256": "eef683debdaa698be07bf959517bd0a44a4df0b142fd3e1a282a1c1353e2560b"
+    },
+    {
+      "command": "node --import tsx scripts/verify-realtime-policy.mjs",
+      "exit": 0,
+      "seconds": 1.22,
+      "log_sha256": "5efd9262a3975ac3e8767f39c2238d5d4167d62d9ba20d78e87db20ab846d8a9"
+    },
+    {
+      "command": "node --import tsx scripts/verify-realtime-http.mjs",
+      "exit": 0,
+      "seconds": 3.14,
+      "log_sha256": "d1105930b2e8e37749b22a5b74c8503d08a20ad4959cdf30436b73f3a67463c1"
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-archive.mjs",
+      "exit": 0,
+      "seconds": 2.25,
+      "log_sha256": "266456224e42668753962b930435637d6ebf8ec9051b020ca699e71b4a352d12"
+    },
+    {
+      "command": "node --import tsx scripts/verify-legacy-derived.mjs",
+      "exit": 0,
+      "seconds": 2.11,
+      "log_sha256": "98f50269d1782af51000c70fddea7de189a89909b98b9e3a1b512a4e5dfdd071"
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+      "exit": 0,
+      "seconds": 0.49,
+      "log_sha256": "896e1c99aa83817572522d91c3d609c79fad25e07dfa14d626705d55e2fc609f"
+    },
+    {
+      "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
+      "exit": 0,
+      "seconds": 0.53,
+      "log_sha256": "8a234f50bcbdbc3969d89a13dd4afe34ee0c6d7ebc84e38aaf86f2a6b43c7584"
+    },
+    {
+      "command": "npm run test:command:contracts",
+      "exit": 0,
+      "seconds": 0.32,
+      "log_sha256": "06c51c9b59545186d34939659b6ad7658d1b9ade513df8e91ef3c291576fee47"
+    },
+    {
+      "command": "npm run test:wave2",
+      "exit": 0,
+      "seconds": 0.51,
+      "log_sha256": "3a4b1700a1ebc33a5e5a0db588d84f93b7533e09629130d06f30481ccb899583"
+    },
+    {
+      "command": "npm run test:wave3",
+      "exit": 0,
+      "seconds": 0.29,
+      "log_sha256": "e36dd9033ca76c6e0b5482d189ec8072d920cb8a52a9806210b243964b704ec0"
+    },
+    {
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 14.3,
+      "log_sha256": "b53aca0dee30e67854965ebc1d66f996b3771beaf447401acf59f9e8033c2baa"
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "seconds": 6.14,
+      "log_sha256": "a302922f7f60e3a42ac0731f3a852c067f2125ae2c1aead30cda25f4f8fbae73"
+    },
+    {
+      "command": "npm run test:safety",
+      "exit": 0,
+      "seconds": 4.37,
+      "log_sha256": "9c20d84f32db69190ae3a117b75e0a0c450166cdb7cfbf3288ad8d7e01b78ee5"
+    },
+    {
+      "command": "node --check scripts/verify-case-history-postgres.mjs",
+      "exit": 0,
+      "seconds": 0.07,
+      "log_sha256": "6959956f1729e9a5c55822ac64e9a302b2970a4417ba7305c0e256d8c60285d1"
+    },
+    {
+      "command": "node scripts/verify-capability-contract.mjs",
+      "exit": 0,
+      "seconds": 0.2,
+      "log_sha256": "aa93b8658b9cfaa8f3dfcc11026a3db599b3ffdfec844ef47d5ce4afd7ab2ad0"
+    }
+  ],
+  "additional_local_passes": [
+    "Node22.23.5/npm10.9.4 locked npm ci:470packages exit0",
+    "post-build packaged migrations regression passed",
+    "targeted history read and SQL fixture syntax after final query minimization"
+  ],
+  "runtime": {
+    "shell_checkout": "git ls-remote exit128 could not read Username; authenticated connector CAS used",
+    "local_database": "psql/postgres/docker absent; no local database execution claimed",
+    "browser": "chromium headless exit127: /usr/lib/chromium/chromium missing; no browser pass",
+    "advisory_check": "Initial local matrix interrupted by network approval cancellation; no local npm audit pass claimed. Exact-head CI remains required.",
+    "materialization": "410fresh remote text-source/config entries;199cached only after Git blob match,211fetched. Before evidence edit398unchanged blobs match,12intentionally modified,0missing. No remote/ancestor AGENTS found; binary assets excluded."
+  },
+  "source_evidence": {
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "real_patient_cases": 0,
+    "operational_checkpoint": null,
+    "source_version": "synthetic recorded case-history fixtures only",
+    "readiness_observed_at": "2026-12-04T02:15:29.378Z",
+    "readiness": {
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "sourceHealth": "unconfigured",
+      "state": null,
+      "lineage": null,
+      "revisionPreview": null,
+      "sql_queries": 0,
+      "parser": "nws-cap-metadata-v3",
+      "manifest_hash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e"
+    },
+    "access_failure": "No actual source decision/terms/current endpoint schema evidence or approved service/runtime/dispatcher/staging. No live grant created, no unsupported source called. No missing NWS API-key claim.",
+    "clinical_semantics": "Reported wording/state/precision retained; no clinical authority, entailment, spatial exposure or source independence inferred."
+  },
+  "database_tests": {
+    "status": "pending_exact_head_CI",
+    "command": "node --import tsx scripts/verify-case-history-postgres.mjs",
+    "expected_fixture_events": 5,
+    "expected_fixture_outbox_rows": 5,
+    "expected_fixture_cases": 3,
+    "qualification": "Expected suite counts are not observed pass/import counts until CI completes."
+  },
+  "rollback": "No DDL/backfill: new event type in existing immutable stream, decoder/projector retained. Disable correction writes/UI, preserve prior hashes/events; do not run old projector past new event type. No production activation.",
+  "review_activation": {
+    "PR": 7,
+    "draft": true,
+    "reviews": 0,
+    "merge": "not_requested",
+    "branch_protection": "403unknown_not_waived",
+    "rulesets": [],
+    "clinical": false,
+    "production": false
+  },
+  "blockers": [
+    {
+      "owner": "source/legal/runtime/identity",
+      "ids": [
+        "INGEST-01",
+        "INGEST-03",
+        "INGEST-04",
+        "REL-01"
+      ],
+      "required": "Actual rights/terms/current endpoint schema/source independence/coverage and approved dispatcher/staging/service identity."
+    },
+    {
+      "owner": "runtime/security and owner",
+      "ids": [
+        "BASE-02",
+        "REL-02",
+        "REL-03",
+        "REL-04"
+      ],
+      "required": "Browser executable/authorized runtime, identity/privacy/security/accessibility/load/restore."
+    },
+    {
+      "owner": "independent clinical/partner/repository reviewers and owner",
+      "ids": [
+        "RARE-01",
+        "RARE-02",
+        "RARE-03",
+        "RARE-04",
+        "RARE-05",
+        "PLACE-05",
+        "REL-05",
+        "REL-06",
+        "REL-07",
+        "REL-08",
+        "PT-05"
+      ],
+      "required": "Clinical/terminology/retrieval/partner/full-pilot/intended-use evidence and production authority; reviews0/protection403unknown not waived."
+    }
+  ],
+  "scope": {
+    "original_items": 86,
+    "accepted": 0,
+    "packages": 12,
+    "complete_packages": 0,
+    "statuses": {
+      "verified": 13,
+      "in_progress": 7,
+      "not_started": 66
+    },
+    "full_scope_decision": "NO-GO; existing dated decision retained",
+    "capability_count": 32,
+    "next_five_review": 35,
+    "qualification": "Correction capability pending actual SQL/exact-head CI; no credit yet. Historical as-of readback explicitly split, not implemented or accepted."
+  },
+  "misses": [
+    {
+      "scope": "historical exact-version/as-of information-time readback",
+      "cause": "Corrections are a bounded first technical subtask; current read does not prove bounded complete history reconstruction. Original broader objective retained.",
+      "recovery": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics."
+    },
+    {
+      "scope": "live ingestion/browser",
+      "cause": "No admitted runtime/source evidence; browser executable absent.",
+      "recovery": "Source/legal supplies actual decision/schema; runtime/identity supplies staging/dispatcher/browser. Continue ready case-history readback."
+    }
+  ],
+  "next_action": "Exact historical version/as-of read with bounded complete correction chain and information-time semantics."
+}
