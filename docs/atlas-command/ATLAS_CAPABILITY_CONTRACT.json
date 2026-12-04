@@ -962,6 +962,17 @@
         "Compare metadata fit",
         "geographicContainmentEstablished"
       ]
+    },
+    {
+      "id": "corrected-history-case-reference-recovery",
+      "description": "Existing source-world reference API admits corrected case metadata only after exact validated current history hash; old source captures remain withheld, fresh source/Place captures recover while legacy opening outputs/hash inputs are preserved",
+      "requiredSourceTokens": [
+        "source_world_reference_case_history_not_ready",
+        "historyHash:hash.optional()",
+        "Validated corrected-history pin",
+        "Opening/legacy metadata",
+        "readCaseHistory(tx,context"
+      ]
     }
   ]
 }

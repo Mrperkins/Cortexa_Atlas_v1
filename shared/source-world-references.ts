@@ -12,7 +12,7 @@ export const sourceWorldReferenceAuditSchema=z.object({
  snapshot:z.object({eventId:z.string(),sequence:z.number().int().positive(),resultHash:hash,recordId:sourceManifestIdSchema}).strict(),
  sourcePin:sourceWorldPinSchema,sourceCurrent:z.boolean(),
  regionReference:z.object({id:z.string(),updatedAt:stamp,state:z.literal("registry_match_unversioned")}).strict().nullable(),
- caseReference:z.object({id:z.string(),projectionVersion:z.number().int().positive(),sourceEventId:z.string(),sourceRecordedAt:stamp,updatedAt:stamp,state:z.literal("current_metadata_only")}).strict().nullable(),
+ caseReference:z.object({id:z.string(),projectionVersion:z.number().int().positive(),sourceEventId:z.string(),sourceRecordedAt:stamp,updatedAt:stamp,historyHash:hash.optional(),state:z.literal("current_metadata_only")}).strict().nullable(),
  reasons:z.array(z.string()).min(1),clinicalUseAllowed:z.literal(false),sourceAdmissionAllowed:z.literal(false),
  patientLinkAllowed:z.literal(false),referencesFullyResolved:z.literal(false),publicRecordsImported:z.literal(0),
 }).strict();
