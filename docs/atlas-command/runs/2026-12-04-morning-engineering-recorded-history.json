@@ -59,7 +59,8 @@
     "scripts/verify-case-history-scope.mjs",
     "scripts/verify-case-history-versions.mjs",
     "docs/atlas-command/CASE_HISTORY_BASELINE.md",
-    "docs/atlas-command/CASE_HISTORY_RECORDED_VERSIONS.md"
+    "docs/atlas-command/CASE_HISTORY_RECORDED_VERSIONS.md",
+    "server/command/rebuild.ts"
   ],
   "materialization": {
     "fresh_remote_text_entries": 415,
@@ -605,5 +606,17 @@
     }
   ],
   "rollback": "No DDL/backfill or immutable event rewrite. Retain stricter replay guard; disable new recorded-history route/UI if needed while preserving decoders and current case APIs. Do not restore vulnerable scope behavior. Keep all production/clinical flags off; true information-time read remains separate.",
-  "next_action": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
+  "next_action": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority.",
+  "initial_exact_head_failure": {
+    "sha": "debee5d1ee5a95ee162e93c24e31474700ae2d35",
+    "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47354381929",
+    "job": 145115004517,
+    "failure": "Actual PostgreSQL rebuild passed bigint stream_sequence strings to numeric reducer; failed opening event before reaching poisoned-scope assertion.",
+    "repair": "Normalize raw SQL sequence to a positive safe integer before canonical reduction. Guard and expected poisoned-scope assertion remain unchanged.",
+    "reverification": "pending exact repair-head CI"
+  },
+  "repair_local_checks": {
+    "npm run check": "exit 0",
+    "node --import tsx scripts/verify-case-history-scope.mjs": "exit 0; actual rebuild string bigint reaches scope conflict; 0/-1/unsafe/fractional/NaN denied"
+  }
 }

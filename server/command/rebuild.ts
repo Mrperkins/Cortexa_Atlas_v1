@@ -28,7 +28,7 @@ interface StoredDomainEvent {
   organization_id: string;
   data_environment: CanonicalProjectionEvent["dataEnvironment"];
   stream_id: string;
-  stream_sequence: number;
+  stream_sequence: string | number;
   event_type: string;
   actor_id: string;
   occurred_at: string | Date;
@@ -130,6 +130,12 @@ export async function rebuildSyntheticProjection(
     const storedEvents = result.rows as unknown as StoredDomainEvent[];
     const positionByEventId = new Map<string, number>();
     const state = storedEvents.reduce((current, event) => {
+      // PostgreSQL bigint columns arrive as strings through raw SQL. Keep the
+      // canonical reducer numeric without accepting lossy or invalid sequences.
+      const sequence = Number(event.stream_sequence);
+      if (!Number.isSafeInteger(sequence) || sequence < 1) {
+        throw new Error("projection_stream_sequence_invalid");
+      }
       positionByEventId.set(event.event_id, Number(event.event_position));
       return reduceCanonicalEvent(current, {
         eventId: event.event_id,
@@ -137,7 +143,7 @@ export async function rebuildSyntheticProjection(
         organizationId: event.organization_id,
         dataEnvironment: event.data_environment,
         streamId: event.stream_id,
-        streamSequence: event.stream_sequence,
+        streamSequence: sequence,
         eventType: event.event_type,
         actorId: event.actor_id,
         occurredAt: new Date(event.occurred_at),

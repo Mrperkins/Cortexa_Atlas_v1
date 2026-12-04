@@ -27,3 +27,16 @@ for(const [key,value] of [['caseId','SYN-WRONG'],['tenantId','OTHER'],['organiza
  let updates=0;await assert.rejects(project({execute:async q=>{updates++;return{rows:[{...prior.cases[opening.payload.caseId],eventId:opening.eventId,sequence:1}]}}},valid),/prior_scope_conflict/);assert.equal(updates,1,'scope rejection precedes UPDATE');
 }
 console.log('History prior-scope repair passed audit reproduction and case/tenant/org/environment/synthetic/subject/patient parent mismatch denial in both reducer and projector functions.');
+
+// Raw pg bigint sequences are strings. Exercise the actual rebuild function,
+// so invalid sequences cannot be mistaken for the later scope rejection.
+const raw=e=>({event_id:e.eventId,event_position:'1',tenant_id:e.tenantId,organization_id:e.organizationId,data_environment:e.dataEnvironment,stream_id:e.streamId,stream_sequence:String(e.streamSequence),event_type:e.eventType,actor_id:e.actorId,occurred_at:e.occurredAt,recorded_at:e.recordedAt,provenance:e.provenance,verification:e.verification,confidence:e.confidence,payload:e.payload});
+let rebuildRows=[];
+const rebuild=bind(functions('server/command/rebuild.ts',['rebuildSyntheticProjection']),{db:{execute:async q=>{const text=new PgDialect().sqlToQuery(q).sql;return{rows:text.includes('FROM domain_events')?rebuildRows:[]};}},sql,randomUUID:()=> 'SYN-SEQUENCE-FIXTURE',COMMAND_PROJECTOR_NAME:'SYN-FIXTURE',emptyCanonicalProjectionState,reduceCanonicalEvent:reduceCanonicalEventWithHistory},'rebuildSyntheticProjection');
+const previousFlag=process.env.ATLAS_WAVE2_PROJECTION_REBUILD;process.env.ATLAS_WAVE2_PROJECTION_REBUILD='true';
+try{
+ const c={principal:{tenantId:opening.tenantId,synthetic:true},dataEnvironment:opening.dataEnvironment};
+ rebuildRows=[raw(opening),raw(foreign)];await assert.rejects(rebuild(c),/case_history_revision_prior_scope_conflict/,'raw bigint opening reaches the intended poisoned-scope rejection');
+ for(const value of ['0','-1','9007199254740993','1.5','NaN']){rebuildRows=[{...raw(opening),stream_sequence:value}];await assert.rejects(rebuild(c),/projection_stream_sequence_invalid/);}
+}finally{if(previousFlag===undefined)delete process.env.ATLAS_WAVE2_PROJECTION_REBUILD;else process.env.ATLAS_WAVE2_PROJECTION_REBUILD=previousFlag;}
+console.log('Actual rebuild normalizes PostgreSQL bigint sequences and rejects nonpositive, fractional, nonfinite and unsafe sequences.');
