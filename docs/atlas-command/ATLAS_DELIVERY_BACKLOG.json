@@ -20,44 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "2026-12-04-morning-case-history-versions",
-    "role": "single_application_writer",
-    "started_at": "2026-12-04T14:09:17.815Z",
-    "expires_at": "2026-12-04T15:39:17.815Z",
-    "base_sha": "6edf0e342e3f3f4dceb814c81f2990ea2e9ac361",
-    "objective": {
-      "ids": [
-        "AUDIT-20261203-HISTORY-REBUILD-SCOPE-01",
-        "BASE-01.case_history_replay_scope_repair",
-        "BASE-01.case_history_recorded_versions",
-        "BASE-03",
-        "TRUST-07",
-        "RARE-01"
-      ],
-      "prerequisites": [
-        "Fresh main9642/integration6edf, sole draft PR7/reviews0/lease null; exact current CI47251993192 all5jobs/every step success.",
-        "Latest audit e00402b reproduced actual reducer foreign-organization correction acceptance; live projector has organization predicate. Existing typed capsule/event/outbox/correction/current-read and synthetic administration interfaces exist.",
-        "Original86status/dependency/acceptance tuples and12packages stay unchanged. Smaller exact recorded-version read is a technical prerequisite under BASE01/RARE01; true as-of availability is not proven by application recorded_at and stays open."
-      ],
-      "expected_behavior": "First reject prior case/event tenant, organization, environment, subject/patient/synthetic mismatch in replay and projector; actual generation rebuild fails without ready/active poisoned rows. Then inspect up to100complete exact case event versions through a scoped read-only API/UI, with original/selected typed history, metadata/reasons and current-head binding; no partial/truncated/future/poisoned/patient history output. Label recording timestamps as recorded metadata, not a commit-availability or information-time snapshot; reject unsupported asOf parameters.",
-      "surfaces": [
-        "shared prior-case scope guard, live projector/rebuild wrapper",
-        "bounded history-version contract/reader/admin GET and noneditable synthetic historical UI",
-        "behavioral/API/UI/recorded-source case fixtures, actual PostgreSQL generation/history/read-only/RLS/rollback tests and CI",
-        "original gap/backlog/contract and dated run evidence"
-      ],
-      "tests": [
-        "reproduce audit before fix; same-scope control and tenant/org/env/synthetic/subject/patient wrong-parent denial, no mutation; actual failed generation/zero new rows and failed activation on poisoned immutable event",
-        "complete opening+correction chain, exact requested version/unknown/zero/original wording; malformed/gap/out-of-order/scope/hash/future/overflow/unprojected mismatch fail closed; strictquery and scope denial",
-        "actual registered HTTP current/history/correction, historical read-only counts, repeatable snapshot/current patient exclusion, outbox privacy, API/UI no stale data or historical correction action",
-        "Node22/npm10.9.4 locked install; full local type/build/safety/preservation/advisory where available, all5exact-head CI; browser/live source attempts only through available admitted runtime"
-      ],
-      "rollback": "No DDL/backfill or immutable event rewrite. Retain stricter replay guard; disable new recorded-history route/UI if needed while preserving decoders and current case APIs. Do not restore vulnerable scope behavior. Keep all production/clinical flags off; true information-time read remains separate.",
-      "definition_of_done": "New audit failure passes with actual generation/SQL evidence and all required exact-head checks, no extra repair credit. At most1new bounded capability34 for complete recorded-version API/UI after behavior/SQL verification; next rollingreview35. Explicitly retain broader as-of, source/clinical/browser/review gates and all original86criteria. Commit on existing PR7 with CAS and release lease after tested checkpoint.",
-      "next_ready": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -106,7 +69,7 @@
       "definition_of_done": "New audit failure passes with actual generation/SQL evidence and all required exact-head checks, no extra repair credit. At most1new bounded capability34 for complete recorded-version API/UI after behavior/SQL verification; next rollingreview35. Explicitly retain broader as-of, source/clinical/browser/review gates and all original86criteria. Commit on existing PR7 with CAS and release lease after tested checkpoint.",
       "next_ready": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
     },
-    "status": "implemented_exact_head_CI_pending",
+    "status": "verified_bounded_synthetic_capability_pending_independent_review",
     "functional_delta": "Repair prior-case scope binding shared by history reducer and live projector. New complete bounded exact recorded-version API/UI on the existing case stream, immutable opening/correction chain validation and current projection binding; unavailable on incomplete/poisoned/future/unprojected/overflow histories. Read-only repeatable-read, source metadata/reasons, preserved original typed history and opaque/missing legacy semantics. Explicitly not an information-time/as-of snapshot.",
     "changed_paths": [
       ".github/workflows/ci.yml",
@@ -124,7 +87,12 @@
       "scripts/verify-case-history-scope.mjs",
       "scripts/verify-case-history-versions.mjs",
       "docs/atlas-command/CASE_HISTORY_BASELINE.md",
-      "docs/atlas-command/CASE_HISTORY_RECORDED_VERSIONS.md"
+      "docs/atlas-command/CASE_HISTORY_RECORDED_VERSIONS.md",
+      "server/command/rebuild.ts",
+      "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+      "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+      "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+      "docs/atlas-command/runs/2026-12-04-morning-engineering-recorded-history.json"
     ],
     "materialization": {
       "fresh_remote_text_entries": 415,
@@ -148,7 +116,7 @@
         "exit": 128,
         "error": "could not read Username; authenticated connector CAS used"
       },
-      "database": "psql/postgres/docker and DATABASE_URL absent; new actualSQL/generation test is pending CI, not run locally",
+      "database": "No local psql/postgres/docker/DATABASE_URL; actual disposable PostgreSQL fixture ran and passed in exact-head CI.",
       "browser": {
         "command": "chromium --headless --no-sandbox --dump-dom about:blank",
         "exit": 127,
@@ -539,22 +507,38 @@
         "exit": 0,
         "observed": "foreign_event_applied:false; case_history_revision_prior_scope_conflict; case/tenant/org/env/synthetic/subject/patient mismatches rejected before replacement or UPDATE"
       },
-      "status": "local_verified_actual_generation_CI_pending",
+      "status": "repair_verified_actual_SQL_generation_pending_independent_review",
       "qualification": "Audit proved a supplied poisoned-history reducer gap, not a guarded HTTP bypass or real data leak. No extra capability credit for repair."
     },
     "database_fixture": {
-      "status": "pending_exact_head_CI_not_local",
+      "status": "passed_in_exact_head_CI_not_local",
       "command": "node --import tsx scripts/verify-case-history-postgres.mjs",
-      "expected_counts_not_observed_yet": {
-        "events": 7,
-        "outbox": 7,
-        "cases": 4,
-        "deliberately_poisoned_streams": 1,
+      "scope": "Existing creation/correction/API/projector/rollback/RLS tests plus exact versions read-only API/pending/legacy/patient/session checks and actual rebuild failed generation/activation denial. Checked existing0004generation DDL, no new migration. Negative rebuild path fails before success audit/count/checksum; no success-audit test claim.",
+      "observed": {
+        "suite": "case_history_postgres",
+        "fixture_events": 7,
+        "fixture_outbox_rows": 7,
+        "fixture_cases": 4,
+        "including_deliberately_poisoned_stream": 1,
         "failed_generations": 1,
         "generated_rows": 0,
-        "active_aliases": 0
-      },
-      "scope": "Existing creation/correction/API/projector/rollback/RLS tests plus exact versions read-only API/pending/legacy/patient/session checks and actual rebuild failed generation/activation denial. Checked existing0004generation DDL, no new migration. Negative rebuild path fails before success audit/count/checksum; no success-audit test claim."
+        "active_aliases": 0,
+        "verified": [
+          "recorded exact-version API/read-only history, current-head/patient guard, original/selected legacy preservation",
+          "actual poisoned mixed-organization rebuild generation failed with zero rows/aliases and activation denied",
+          "correction API/event/outbox exact prior CAS pending head replay actor conflict rollback/out-of-order projection reducer parity legacy preservation",
+          "actual existing case POST event/outbox and pending-before-projection GET",
+          "actual projector rollback/replay and exact typed history readback",
+          "zero/unknown/time precision/source text preserved",
+          "registered scoped GET no-store and no narrative leak",
+          "legacy absent field and opaque unsupported history preserved without reinterpreting or rewriting event bytes",
+          "forced tenant/environment RLS/reused session and explicit organization/owner/patient denial",
+          "invalid command400 and malformed projector pre-SQL rejection"
+        ],
+        "publisher_calls": 0,
+        "public_imports": 0,
+        "clinical_activation": false
+      }
     },
     "migration_sha256": {
       "0004_atlas_command_continuous_workflow.sql": "fbbd7bd70fc3a2e7b86d9b5eda252ac2a607af0cc6b4a35a87d3957b16ece826",
@@ -614,9 +598,9 @@
       "complete_packages": 0,
       "full_scope": "December3NO-GO retained; continue full scope",
       "capabilities_recorded_before": 33,
-      "capabilities_after": 33,
-      "new_credit": 0,
-      "credit_condition": "At most1capability34 only after recorded-version/actualSQL/exact-headCI verifies. Repair0extra. Next rollingreview35; last26\u201330review retained."
+      "capabilities_after": 34,
+      "new_credit": 1,
+      "credit_condition": "One bounded recorded-version capability34 verified; scope/sequence repair0 extra. Next rolling review35; prior26\u201330review retained. No original parent accepted."
     },
     "remaining_gates": [
       {
@@ -670,7 +654,474 @@
       }
     ],
     "rollback": "No DDL/backfill or immutable event rewrite. Retain stricter replay guard; disable new recorded-history route/UI if needed while preserving decoders and current case APIs. Do not restore vulnerable scope behavior. Keep all production/clinical flags off; true information-time read remains separate.",
-    "next_action": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
+    "next_action": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority.",
+    "initial_exact_head_failure": {
+      "sha": "debee5d1ee5a95ee162e93c24e31474700ae2d35",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47354381929",
+      "job": 145115004517,
+      "failure": "Actual PostgreSQL rebuild passed bigint stream_sequence strings to numeric reducer; failed opening event before reaching poisoned-scope assertion.",
+      "repair": "Normalize raw SQL sequence to a positive safe integer before canonical reduction. Guard and expected poisoned-scope assertion remain unchanged.",
+      "reverification": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47355383567 all5jobs/every step success at 422c0838a6797309f18b6b3822b365e14405a17e"
+    },
+    "repair_local_checks": {
+      "npm run check": "exit 0",
+      "node --import tsx scripts/verify-case-history-scope.mjs": "exit 0; actual rebuild string bigint reaches scope conflict; 0/-1/unsafe/fractional/NaN denied",
+      "npm run build": "exit 0",
+      "node --import tsx scripts/verify-case-history-versions.mjs": "exit 0",
+      "npm run test:capabilities": "exit 0; 80 capabilities/130 files"
+    },
+    "repair_build_log_sha256": "a1edf4876598ad83e1c2fa1fd8886806f30b5cecb78fce99e94afbf27ebffebb",
+    "code_commit": "422c0838a6797309f18b6b3822b365e14405a17e",
+    "initial_code_commit": "debee5d1ee5a95ee162e93c24e31474700ae2d35",
+    "verified_at": "2026-12-04T14:37:28Z",
+    "exact_head_CI": {
+      "sha": "422c0838a6797309f18b6b3822b365e14405a17e",
+      "run_id": 47355383567,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47355383567",
+      "observed_at": "2026-12-04T14:37:28Z",
+      "jobs": [
+        {
+          "id": 145118389241,
+          "name": "proofs",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Offline proofs (no deps/DB/network)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Syntax check edited server modules",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            }
+          ]
+        },
+        {
+          "id": 145118512795,
+          "name": "typed-contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Validate command contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Dependency advisory gate (complete locked graph)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Full TypeScript check",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Production build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Verify checked migrations from a relocated CommonJS artifact",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            }
+          ]
+        },
+        {
+          "id": 145118512963,
+          "name": "embedding-postgres",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Run npm run test:embedding:postgres",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Verify source import key migration and preserved seed identifiers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 145118513038,
+          "name": "wave2-postgis",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Verify checked PostGIS migration and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Verify generated alert replay and review preservation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Verify reputation evidence snapshots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Verify reviewed outcome contribution provenance",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Verify synthetic clinician actor-link ledger",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Verify persisted synthetic world draft ledger",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Verify immutable unreviewed source declaration ledger",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Verify structured case history through existing event and projector",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Verify versioned sender-aware public identity and checkpoint recovery",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Verify current-admission public message lineage",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Verify immutable public admission retirement and recovery",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Verify separate nonclinical public adapter jobs and receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 36
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 37
+            }
+          ]
+        },
+        {
+          "id": 145118513108,
+          "name": "wave3-postgres",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Use lockfile npm version",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Install locked dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Verify Wave 3 migration, gates, and tenant isolation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            }
+          ]
+        }
+      ],
+      "result": "all 5 jobs and every reported step completed/success; no skipped/pending counted"
+    },
+    "dependency_advisories": "Exact-head typed-contracts npm audit: found 0 vulnerabilities",
+    "lease_release": "writer_lease null in same CAS evidence handoff; head checked before publish; final docs-head CI recorded in PR7 metadata",
+    "handoff_policy": "Draft/unmerged; no review, clinical, source or production authorization inferred from green CI."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -1947,7 +2398,7 @@
           "additional_bounded_capability_credit": 1
         },
         "case_history_replay_scope_repair": {
-          "status": "implemented_exact_head_CI_pending",
+          "status": "verified_bounded_synthetic_pending_independent_review",
           "finding": "AUDIT-20261203-HISTORY-REBUILD-SCOPE-01",
           "report": "docs/atlas-command/runs/2026-12-04-morning-engineering-recorded-history.json",
           "paths": [
@@ -1955,13 +2406,55 @@
             "server/command/case-history-reducer.ts",
             "server/command/projector.ts",
             "scripts/verify-case-history-scope.mjs",
-            "scripts/verify-case-history-postgres.mjs"
+            "scripts/verify-case-history-postgres.mjs",
+            "server/command/rebuild.ts"
           ],
           "additional_capability_credit": 0,
-          "rollback": "Retain prior-scope guard; never restore vulnerable replay behavior."
+          "rollback": "Retain prior-scope guard; never restore vulnerable replay behavior.",
+          "code_commit": "422c0838a6797309f18b6b3822b365e14405a17e",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47355383567",
+          "verified_at": "2026-12-04T14:37:28Z",
+          "actual_SQL": {
+            "status": "passed_in_exact_head_CI_not_local",
+            "command": "node --import tsx scripts/verify-case-history-postgres.mjs",
+            "scope": "Existing creation/correction/API/projector/rollback/RLS tests plus exact versions read-only API/pending/legacy/patient/session checks and actual rebuild failed generation/activation denial. Checked existing0004generation DDL, no new migration. Negative rebuild path fails before success audit/count/checksum; no success-audit test claim.",
+            "observed": {
+              "suite": "case_history_postgres",
+              "fixture_events": 7,
+              "fixture_outbox_rows": 7,
+              "fixture_cases": 4,
+              "including_deliberately_poisoned_stream": 1,
+              "failed_generations": 1,
+              "generated_rows": 0,
+              "active_aliases": 0,
+              "verified": [
+                "recorded exact-version API/read-only history, current-head/patient guard, original/selected legacy preservation",
+                "actual poisoned mixed-organization rebuild generation failed with zero rows/aliases and activation denied",
+                "correction API/event/outbox exact prior CAS pending head replay actor conflict rollback/out-of-order projection reducer parity legacy preservation",
+                "actual existing case POST event/outbox and pending-before-projection GET",
+                "actual projector rollback/replay and exact typed history readback",
+                "zero/unknown/time precision/source text preserved",
+                "registered scoped GET no-store and no narrative leak",
+                "legacy absent field and opaque unsupported history preserved without reinterpreting or rewriting event bytes",
+                "forced tenant/environment RLS/reused session and explicit organization/owner/patient denial",
+                "invalid command400 and malformed projector pre-SQL rejection"
+              ],
+              "publisher_calls": 0,
+              "public_imports": 0,
+              "clinical_activation": false
+            }
+          },
+          "recovered_exact_head_failure": {
+            "sha": "debee5d1ee5a95ee162e93c24e31474700ae2d35",
+            "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47354381929",
+            "job": 145115004517,
+            "failure": "Actual PostgreSQL rebuild passed bigint stream_sequence strings to numeric reducer; failed opening event before reaching poisoned-scope assertion.",
+            "repair": "Normalize raw SQL sequence to a positive safe integer before canonical reduction. Guard and expected poisoned-scope assertion remain unchanged.",
+            "reverification": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47355383567 all5jobs/every step success at 422c0838a6797309f18b6b3822b365e14405a17e"
+          }
         },
         "case_history_recorded_versions": {
-          "status": "implemented_exact_head_CI_pending",
+          "status": "verified_bounded_synthetic_pending_independent_review",
           "report": "docs/atlas-command/runs/2026-12-04-morning-engineering-recorded-history.json",
           "scope": "Repair prior-case scope binding shared by history reducer and live projector. New complete bounded exact recorded-version API/UI on the existing case stream, immutable opening/correction chain validation and current projection binding; unavailable on incomplete/poisoned/future/unprojected/overflow histories. Read-only repeatable-read, source metadata/reasons, preserved original typed history and opaque/missing legacy semantics. Explicitly not an information-time/as-of snapshot.",
           "paths": [
@@ -1980,7 +2473,12 @@
             "scripts/verify-case-history-scope.mjs",
             "scripts/verify-case-history-versions.mjs",
             "docs/atlas-command/CASE_HISTORY_BASELINE.md",
-            "docs/atlas-command/CASE_HISTORY_RECORDED_VERSIONS.md"
+            "docs/atlas-command/CASE_HISTORY_RECORDED_VERSIONS.md",
+            "server/command/rebuild.ts",
+            "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+            "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+            "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+            "docs/atlas-command/runs/2026-12-04-morning-engineering-recorded-history.json"
           ],
           "source_evidence": {
             "observed_at": "2026-12-04T14:17:25.913Z",
@@ -2006,7 +2504,41 @@
             "case_fixture_semantics": "Original and corrected source-report wording/time/units preserved as synthetic reports. SourceRef/placeRef is not authority, entailment, independence or patient exposure; no clinical outcome inferred."
           },
           "rollback": "No DDL/backfill or immutable event rewrite. Retain stricter replay guard; disable new recorded-history route/UI if needed while preserving decoders and current case APIs. Do not restore vulnerable scope behavior. Keep all production/clinical flags off; true information-time read remains separate.",
-          "next_action": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority."
+          "next_action": "Trusted information-time/as-of cutoff semantics and historical evidence/Place integration after scope repair and exact-version foundation; no automatic geography exposure or source authority.",
+          "code_commit": "422c0838a6797309f18b6b3822b365e14405a17e",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47355383567",
+          "verified_at": "2026-12-04T14:37:28Z",
+          "actual_SQL": {
+            "status": "passed_in_exact_head_CI_not_local",
+            "command": "node --import tsx scripts/verify-case-history-postgres.mjs",
+            "scope": "Existing creation/correction/API/projector/rollback/RLS tests plus exact versions read-only API/pending/legacy/patient/session checks and actual rebuild failed generation/activation denial. Checked existing0004generation DDL, no new migration. Negative rebuild path fails before success audit/count/checksum; no success-audit test claim.",
+            "observed": {
+              "suite": "case_history_postgres",
+              "fixture_events": 7,
+              "fixture_outbox_rows": 7,
+              "fixture_cases": 4,
+              "including_deliberately_poisoned_stream": 1,
+              "failed_generations": 1,
+              "generated_rows": 0,
+              "active_aliases": 0,
+              "verified": [
+                "recorded exact-version API/read-only history, current-head/patient guard, original/selected legacy preservation",
+                "actual poisoned mixed-organization rebuild generation failed with zero rows/aliases and activation denied",
+                "correction API/event/outbox exact prior CAS pending head replay actor conflict rollback/out-of-order projection reducer parity legacy preservation",
+                "actual existing case POST event/outbox and pending-before-projection GET",
+                "actual projector rollback/replay and exact typed history readback",
+                "zero/unknown/time precision/source text preserved",
+                "registered scoped GET no-store and no narrative leak",
+                "legacy absent field and opaque unsupported history preserved without reinterpreting or rewriting event bytes",
+                "forced tenant/environment RLS/reused session and explicit organization/owner/patient denial",
+                "invalid command400 and malformed projector pre-SQL rejection"
+              ],
+              "publisher_calls": 0,
+              "public_imports": 0,
+              "clinical_activation": false
+            }
+          },
+          "additional_capability_credit": 1
         }
       }
     },
@@ -4795,6 +5327,18 @@
         "final_commit_to_observed_verification_seconds": 200.552,
         "qualification": "Includes setup/inspection/implementation, CI observation and repairs; not active engineer-hours or full-time/package throughput.",
         "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26\u201330review retained."
+      },
+      {
+        "id": "BASE-01.case_history_recorded_versions",
+        "code_commit": "422c0838a6797309f18b6b3822b365e14405a17e",
+        "initial_code_commit": "debee5d1ee5a95ee162e93c24e31474700ae2d35",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47355383567",
+        "verified_at": "2026-12-04T14:37:28Z",
+        "lease_started_at": "2026-12-04T14:09:17.815Z",
+        "lease_to_observed_verification_seconds": 1690.185,
+        "final_commit_to_observed_verification_seconds": 188.0,
+        "qualification": "Observed session/CI interval includes inspection, implementation and repair; not active engineer-hours or package throughput.",
+        "note": "One complete bounded exact recorded-version API/UI capability34. Audit parent-scope and raw bigint rebuild fixes add0extra. No true information-time/asOf, real-source/browser/clinical acceptance, original86tuple or12package completion. Next rollingreview35; prior26\u201330review retained; no automation-only date."
       }
     ]
   }
