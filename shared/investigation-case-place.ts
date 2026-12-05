@@ -3,7 +3,7 @@ import {casePlaceObservationQuerySchema,casePlaceObservationSchema} from "./case
 const identifier=z.string().min(1).max(100).regex(/^[A-Za-z0-9:._-]+$/);
 const sequence=z.union([z.number(),z.string().regex(/^[1-9]\d{0,15}$/).transform(Number)]).pipe(z.number().int().positive().max(Number.MAX_SAFE_INTEGER));
 export const investigationCasePlaceQuerySchema=casePlaceObservationQuerySchema.extend({
- investigationId:identifier.regex(/^SYN-INV-/),investigationEventId:identifier,investigationSequence:sequence,
+ investigationId:identifier.regex(/^SYN-/),investigationEventId:identifier,investigationSequence:sequence,
 }).strict();
 export const investigationCasePlaceSchema=z.object({
  policy:z.literal("synthetic_investigation_case_place_inspection_v1"),query:investigationCasePlaceQuerySchema,

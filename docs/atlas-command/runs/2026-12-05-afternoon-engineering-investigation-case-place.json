@@ -91,6 +91,14 @@
       "kind": "local test syntax",
       "cause": "New SQL fixture callback used await without async",
       "repair": "Corrected callback to async; Node22 syntax check passed before publishing"
+    },
+    {
+      "kind": "CI fixture DDL completeness",
+      "head": "d10771ff26bfd6e450bd8eac3c43a08c27a5699d",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47575177948",
+      "step": "Verify immutable unreviewed source declaration ledger",
+      "cause": "Added checked Investigation/link tables but omitted the separately declared unique link index; canonical projector ON CONFLICT could not find its arbiter. Later skipped checks were not passed.",
+      "repair": "Load checked Investigation/link indexes alongside existing event indexes; retain canonical writer/projector constraints and all assertions. Replacement exact-head CI required."
     }
   ],
   "database_fixture": {
@@ -174,5 +182,9 @@
     "scripts/verify-investigation-case-place.mjs",
     "docs/atlas-command/INVESTIGATION_CASE_PLACE_INSPECTION.md",
     "docs/atlas-command/runs/2026-12-05-afternoon-engineering-investigation-case-place.json"
+  ],
+  "precision_refinements": [
+    "Canonical opening state must be open and current event kind must match opening vs transitioned sequence.",
+    "Accept all existing SYN- investigation identifiers, rather than unnecessarily requiring SYN-INV- prefix."
   ]
 }
