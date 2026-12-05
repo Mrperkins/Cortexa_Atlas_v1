@@ -20,41 +20,7 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
-    "run_id": "2026-12-04-evening-observed-history-place",
-    "role": "single_application_writer",
-    "started_at": "2026-12-05T02:03:40Z",
-    "expires_at": "2026-12-05T03:33:40.000Z",
-    "base_sha": "027001ddcba849130f4481b486fafada075c11bb",
-    "objective": {
-      "ids": [
-        "BASE-01.observed_history_place_context",
-        "RARE-01",
-        "PLACE-05",
-        "WORLD-01"
-      ],
-      "prerequisites": [
-        "Exact027001dd CI47442581259 all5jobs/every step success; main9642 unchanged, sole draftPR7/reviews0, lease null, no remote AGENTS.",
-        "Existing validated immutable observed-transaction case-history receipts, corrected-history reference/Place recapture and current case/Place comparison verified. Current comparator only permits current case pins; explicit observed-history comparison can reuse these prerequisites without claiming arbitrary asOf."
-      ],
-      "expected_behavior": "Explicitly pinned saved observed-history receipt may select its witnessed case version for a read-only comparison with current pinned Place evidence, even after a later valid case correction. Verify receipt ID/hash/event and selected case pins, recheck current case/source/patient/scope eligibility, expose receipt observed time and current-evidence basis. Existing current comparison unchanged. No retrospective source availability/exposure/clinical authority/asOf admission.",
-      "surfaces": [
-        "shared optional flat receipt pins and optional response basis (legacy output unchanged)",
-        "existing comparison reader/API and Place UI receipt reopen mode",
-        "behavior/API/UI and actual immutable receipt\u2192real correction\u2192current Place comparison\u2192retraction SQL fixture",
-        "capability/ontology/contract and backlog/gap/dated evidence"
-      ],
-      "tests": [
-        "exact receipt/event/hash/sequence, unsupported/absent/poisoned or wrong actor/case pins and current scope denial",
-        "observed old case version compared only with current valid Place; no fallback when receipt invalid; source correction/retraction invalidates",
-        "GET/auth/no-store/read-only repeatable-read; UI labels mixed temporal basis, rejects mismatches/late stale responses",
-        "targeted old/new behavior, type/build/safety/advisory/preservation/package and all5exactheadCI including actualSQL; supported source/browser readiness separately"
-      ],
-      "rollback": "No DDL/backfill/event rewrite. Reuse existing immutable observed receipt/outbox storage. Disable receipt-mode UI/reader while retaining additive decoder and all legacy/current paths. No activation.",
-      "definition_of_done": "One bounded observation-to-Place integration capability38 only after actualSQL and all5exacthead checks. Preserve86original tuples/12packages; retain31\u201335review/next40; no repair/docs/repeated-proof extra credit. CAS existing branch, lease release in tested handoff.",
-      "next_ready": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct."
-    }
-  },
+  "writer_lease": null,
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
@@ -86,7 +52,7 @@
       "surfaces": [
         "shared optional flat receipt pins and optional response basis (legacy output unchanged)",
         "existing comparison reader/API and Place UI receipt reopen mode",
-        "behavior/API/UI and actual immutable receipt\u2192real correction\u2192current Place comparison\u2192retraction SQL fixture",
+        "behavior/API/UI and actual immutable receipt→real correction→current Place comparison→retraction SQL fixture",
         "capability/ontology/contract and backlog/gap/dated evidence"
       ],
       "tests": [
@@ -96,10 +62,10 @@
         "targeted old/new behavior, type/build/safety/advisory/preservation/package and all5exactheadCI including actualSQL; supported source/browser readiness separately"
       ],
       "rollback": "No DDL/backfill/event rewrite. Reuse existing immutable observed receipt/outbox storage. Disable receipt-mode UI/reader while retaining additive decoder and all legacy/current paths. No activation.",
-      "definition_of_done": "One bounded observation-to-Place integration capability38 only after actualSQL and all5exacthead checks. Preserve86original tuples/12packages; retain31\u201335review/next40; no repair/docs/repeated-proof extra credit. CAS existing branch, lease release in tested handoff.",
+      "definition_of_done": "One bounded observation-to-Place integration capability38 only after actualSQL and all5exacthead checks. Preserve86original tuples/12packages; retain31–35review/next40; no repair/docs/repeated-proof extra credit. CAS existing branch, lease release in tested handoff.",
       "next_ready": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct."
     },
-    "status": "implemented_actual_SQL_and_exact_head_CI_pending",
+    "status": "verified_bounded_capability_pending_independent_review",
     "functional_delta": "Existing comparison API/UI can explicitly reopen an immutable observed-history receipt and compare its exact witnessed episode with current pinned Place/source evidence after a later valid case correction. Legacy current-only output unchanged. Exact receipt/case/Place pins, current actor/scope/patient/body/source/retraction guards and read-only transaction remain. Mixed temporal basis is explicit; no retrospective source availability/asOf/exposure/clinical admission.",
     "changed_paths": [
       "client/src/components/command/case-place-context.tsx",
@@ -128,12 +94,13 @@
         "exit": 128,
         "error": "Username unavailable; authenticated connector CAS used"
       },
-      "local_database": "No psql/postgres/docker or DATABASE_URL; actualSQL only via exact CI, pending",
+      "local_database": "No local psql/postgres/docker or DATABASE_URL; actual disposable SQL executed and passed only in exact-head CI.",
       "browser": {
         "command": "chromium --headless --no-sandbox --dump-dom about:blank",
         "exit": 127,
         "error": "/usr/lib/chromium/chromium not found; no browser pass"
-      }
+      },
+      "after_tests_transport_failure": "After all19local checks and application push, workspace reconnect interrupted a final source inspection: exec-server transport disconnected/recovery timed out after45s. No further local check claimed. Remote source, connectorCAS and exact-head CI remained available; final evidence updated through connector."
     },
     "local_commands": [
       {
@@ -256,15 +223,37 @@
       "preservation": "84capabilities/136sourcefiles"
     },
     "database_fixture": {
-      "status": "pending_not_passed",
+      "status": "passed_exact_head_CI",
       "command": "node --import tsx scripts/verify-place-evidence-postgres.mjs",
-      "expected_not_observed_yet": [
+      "actual_counts": {
+        "suite": "observed_history_place_postgres",
+        "fixture_events": 39,
+        "fixture_outbox_rows": 39,
+        "fixture_cases": 1,
+        "durable_observation_receipts": 1,
+        "observed_case_sequence": 1,
+        "current_case_sequence": 2,
+        "compared_current_source_value": 1,
+        "original_episode_preserved": true,
+        "read_added_events": 0,
+        "source_availability_at_observation_established": false,
+        "verified": [
+          "actual immutable receipt before appended/projected case correction",
+          "old witnessed episode against fresh current Place evidence; current-only old pins refused",
+          "exact receipt hash/event/selected version, wrong actor, patient/owner and reused RLS refusals",
+          "source retraction withholds; read-only comparisons add no events"
+        ],
+        "publisher_calls": 0,
+        "public_imports": 0,
+        "clinical_activation": false
+      },
+      "observed_behavior": [
         "real immutable case receipt before actual appended/projected correction",
         "original witnessed episode vs distinct corrected episode/current Place value1; current-only old pins refuse",
         "receipt/hash/event/actor and current patient/owner/RLS reused-session refusal",
         "source retraction withholds; no comparison event/outbox writes"
       ],
-      "actual_counts": null
+      "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449365"
     },
     "source_evidence": {
       "observed_at": "2026-12-05T02:07:42.725Z",
@@ -333,9 +322,9 @@
       "completed_packages": 0,
       "full_scope": "NO-GO retained",
       "capabilities_before": 37,
-      "capabilities_after": 37,
-      "new_credit": 0,
-      "qualification": "At most1new bounded capability38 after actualSQL/all5exacthead checks; no repair/docs/repeatedproof credit. Latest31\u201335review retained/next40; no automation-only date."
+      "capabilities_after": 38,
+      "new_credit": 1,
+      "qualification": "One bounded observed-history/current-Place integration capability38; original86tuples/12packages unchanged,0accepted/complete. Repair/docs/repeatedproof0extra. Latest31–35review retained/next40. No active engineer-hours or full-scope/calendar velocity inferred."
     },
     "remaining_gates": [
       {
@@ -388,7 +377,68 @@
         "owner": "source/legal/runtime/identity/clinical/partner/repository reviewers and owner"
       }
     ],
-    "next_action": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct."
+    "next_action": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct.",
+    "code_commit": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+    "verified_at": "2026-12-05T02:12:40Z",
+    "exact_head_CI": {
+      "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706",
+      "all_jobs_and_steps_pass": true,
+      "jobs": [
+        {
+          "id": 145502382690,
+          "name": "proofs",
+          "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502382690",
+          "all_steps_success": true
+        },
+        {
+          "id": 145502449287,
+          "name": "typed-contracts",
+          "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449287",
+          "all_steps_success": true
+        },
+        {
+          "id": 145502449318,
+          "name": "wave3-postgres",
+          "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449318",
+          "all_steps_success": true
+        },
+        {
+          "id": 145502449365,
+          "name": "wave2-postgis",
+          "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449365",
+          "all_steps_success": true
+        },
+        {
+          "id": 145502449371,
+          "name": "embedding-postgres",
+          "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449371",
+          "all_steps_success": true
+        }
+      ],
+      "dependency_advisory_vulnerabilities": 0
+    },
+    "handoff": {
+      "writer_lease_released": true,
+      "evidence_checkpoint": "Backlog/original gap/dated run updated in one docs-only checkpoint; exact handoff SHA/CI recorded in PR7 metadata after commit to avoid recursive evidence commits.",
+      "production_activation": false,
+      "clinical_activation": false
+    }
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -439,10 +489,11 @@
         "docs/atlas-command/runs/2026-12-02-afternoon-engineering-parser-transition.md",
         "docs/atlas-command/runs/2026-12-02-evening-engineering-message-lineage.md",
         "docs/atlas-command/runs/2026-12-03-morning-engineering-public-identity.json",
-        "docs/atlas-command/runs/2026-12-04-engineering-corrected-history-reference.json"
+        "docs/atlas-command/runs/2026-12-04-engineering-corrected-history-reference.json",
+        "docs/atlas-command/runs/2026-12-04-evening-engineering-observed-place.json"
       ],
       "blockers": [],
-      "next_action": "Trusted information-time/source-availability semantics and governed evidence-backed historical Place/case joins; operational source rights/runtime and reviewed authority/spatial/clinical evidence remain separate gates.",
+      "next_action": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -983,7 +1034,7 @@
             "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json"
           ],
           "rollback": "Disable v2 write/UI path if needed while retaining v2-compatible history decoder, validation/currentness and replay plus v1 compatibility. Existing immutable event/outbox DDL reused; no physical migration/backfill/event deletion. Reverting to a v1-only reader after v2 events would deny history and is not a supported rollback.",
-          "next_action": "BASE-01.place_claim_span_policy_baseline: rights-aware synthetic publisher content/claim-span evidence contract and unavailable/contradictory temporal/geographic support tests under original WORLD-04/PLACE-02/RARE-03/05/06, then integrated PLACE-05 Place-to-case/rare journey. Real INGEST-01\u201306 transports/rights/runtime gates remain; no unimplemented live source call.",
+          "next_action": "BASE-01.place_claim_span_policy_baseline: rights-aware synthetic publisher content/claim-span evidence contract and unavailable/contradictory temporal/geographic support tests under original WORLD-04/PLACE-02/RARE-03/05/06, then integrated PLACE-05 Place-to-case/rare journey. Real INGEST-01–06 transports/rights/runtime gates remain; no unimplemented live source call.",
           "initial_code_commit": "4d507d230070daa65be6c2a0703a06918ce6c307",
           "code_commit": "801e4434292b6b819517ccbdac0b423bc777dd99",
           "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46560182550",
@@ -1911,7 +1962,7 @@
         "case_place_episode_fit": {
           "status": "verified_bounded_synthetic_pending_independent_review",
           "report": "docs/atlas-command/runs/2026-12-04-afternoon-engineering-case-place-context.json",
-          "scope": "Integrated current typed case episode\u2192pinned Place/source evidence read-only comparison. Conservative precision-aware certain/possible/disjoint/unknown interval fit and reported-reference equality/difference/missing; exact current case/Place pins and case binding required. No metadata agreement becomes spatial containment, exposure, source authority, diagnosis or geographic disease exclusion.",
+          "scope": "Integrated current typed case episode→pinned Place/source evidence read-only comparison. Conservative precision-aware certain/possible/disjoint/unknown interval fit and reported-reference equality/difference/missing; exact current case/Place pins and case binding required. No metadata agreement becomes spatial containment, exposure, source authority, diagnosis or geographic disease exclusion.",
           "paths": [
             ".github/workflows/ci.yml",
             "client/src/components/command/place-evidence.tsx",
@@ -1989,7 +2040,7 @@
           "actual_SQL": {
             "status": "passed_in_exact_head_CI_not_local",
             "command": "node --import tsx scripts/verify-place-evidence-postgres.mjs",
-            "fixture_change": "Former metadata-only seed case opening now includes valid typed history/capsule at actual sequence1 instead of artificial projection4. Original stale/concurrency controls retained as1\u21922; no application guard weakened.",
+            "fixture_change": "Former metadata-only seed case opening now includes valid typed history/capsule at actual sequence1 instead of artificial projection4. Original stale/concurrency controls retained as1→2; no application guard weakened.",
             "observed": {
               "suite": "case_place_context_postgres",
               "fixture_events": 36,
@@ -2000,7 +2051,7 @@
               "comparison_corrected_source_value": 1,
               "read_added_events": 0,
               "verified": [
-                "actual source fixture\u2192inbox\u2192world\u2192Place\u2192typed reported lifetime episode comparison",
+                "actual source fixture→inbox→world→Place→typed reported lifetime episode comparison",
                 "read-only repeatable-read exact case/Place pins and no writes",
                 "preserved year precision, possible overlap, zero, source refs and no narrative/exposure elevation",
                 "source correction invalidates; fresh pins recover corrected1; retraction withholds",
@@ -2184,7 +2235,7 @@
           }
         },
         "observed_history_place_context": {
-          "status": "implemented_actual_SQL_and_exact_head_CI_pending",
+          "status": "verified_bounded_capability_pending_independent_review",
           "scope": "Existing comparison API/UI can explicitly reopen an immutable observed-history receipt and compare its exact witnessed episode with current pinned Place/source evidence after a later valid case correction. Legacy current-only output unchanged. Exact receipt/case/Place pins, current actor/scope/patient/body/source/retraction guards and read-only transaction remain. Mixed temporal basis is explicit; no retrospective source availability/asOf/exposure/clinical admission.",
           "report": "docs/atlas-command/runs/2026-12-04-evening-engineering-observed-place.json",
           "paths": [
@@ -2240,7 +2291,95 @@
             "freshness_lag_rejections_deadletters": "unknown; admission/runtime unavailable"
           },
           "rollback": "No DDL/backfill/event rewrite. Reuse existing immutable observed receipt/outbox storage. Disable receipt-mode UI/reader while retaining additive decoder and all legacy/current paths. No activation.",
-          "next_action": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct."
+          "next_action": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct.",
+          "code_commit": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+          "verified_at": "2026-12-05T02:12:40Z",
+          "CI": {
+            "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+            "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706",
+            "all_jobs_and_steps_pass": true,
+            "jobs": [
+              {
+                "id": 145502382690,
+                "name": "proofs",
+                "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502382690",
+                "all_steps_success": true
+              },
+              {
+                "id": 145502449287,
+                "name": "typed-contracts",
+                "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449287",
+                "all_steps_success": true
+              },
+              {
+                "id": 145502449318,
+                "name": "wave3-postgres",
+                "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449318",
+                "all_steps_success": true
+              },
+              {
+                "id": 145502449365,
+                "name": "wave2-postgis",
+                "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449365",
+                "all_steps_success": true
+              },
+              {
+                "id": 145502449371,
+                "name": "embedding-postgres",
+                "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449371",
+                "all_steps_success": true
+              }
+            ],
+            "dependency_advisory_vulnerabilities": 0
+          },
+          "database_fixture": {
+            "status": "passed_exact_head_CI",
+            "command": "node --import tsx scripts/verify-place-evidence-postgres.mjs",
+            "actual_counts": {
+              "suite": "observed_history_place_postgres",
+              "fixture_events": 39,
+              "fixture_outbox_rows": 39,
+              "fixture_cases": 1,
+              "durable_observation_receipts": 1,
+              "observed_case_sequence": 1,
+              "current_case_sequence": 2,
+              "compared_current_source_value": 1,
+              "original_episode_preserved": true,
+              "read_added_events": 0,
+              "source_availability_at_observation_established": false,
+              "verified": [
+                "actual immutable receipt before appended/projected case correction",
+                "old witnessed episode against fresh current Place evidence; current-only old pins refused",
+                "exact receipt hash/event/selected version, wrong actor, patient/owner and reused RLS refusals",
+                "source retraction withholds; read-only comparisons add no events"
+              ],
+              "publisher_calls": 0,
+              "public_imports": 0,
+              "clinical_activation": false
+            },
+            "observed_behavior": [
+              "real immutable case receipt before actual appended/projected correction",
+              "original witnessed episode vs distinct corrected episode/current Place value1; current-only old pins refuse",
+              "receipt/hash/event/actor and current patient/owner/RLS reused-session refusal",
+              "source retraction withholds; no comparison event/outbox writes"
+            ],
+            "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706/job/145502449365"
+          }
         }
       }
     },
@@ -2332,7 +2471,7 @@
           "advisory": "GHSA-37g9-w4hg-h9qr",
           "from": "8.21.1",
           "to": "8.23.1",
-          "scope": "Fresh full/production audit1high\u21920; actual bounded3ping corked-peer limit before/after and healthy loopback recovery; not whole app exploit/security acceptance. No additional capability credit.",
+          "scope": "Fresh full/production audit1high→0; actual bounded3ping corked-peer limit before/after and healthy loopback recovery; not whole app exploit/security acceptance. No additional capability credit.",
           "report": "docs/atlas-command/runs/2026-12-01-afternoon-engineering-claim-content.md",
           "paths": [
             "package.json",
@@ -4130,7 +4269,7 @@
         "BASE-01"
       ],
       "paths": [
-        "existing OWN-001\u2013012 and new blockers"
+        "existing OWN-001–012 and new blockers"
       ],
       "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
       "evidence": [],
@@ -4655,7 +4794,7 @@
             "lease_started_at": "2026-12-03T18:06:02.856Z",
             "lease_to_observed_verification_seconds": 723.149,
             "commit_to_observed_verification_seconds": 225.005,
-            "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26\u201330review retained.",
+            "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26–30review retained.",
             "commit_time": "2026-12-03T18:14:21Z",
             "fresh_check": {
               "head_sha": "9226571ec70607baaea74424f61d844ddb229c8c",
@@ -4672,7 +4811,7 @@
             "lease_started_at": "2026-12-03T22:09:23.285Z",
             "lease_to_observed_verification_seconds": 1686.895,
             "commit_to_observed_verification_seconds": 283.18,
-            "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26\u201330review retained.",
+            "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26–30review retained.",
             "commit_time": "2026-12-03T22:32:47Z",
             "fresh_check": {
               "head_sha": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
@@ -4691,7 +4830,7 @@
             "lease_to_observed_verification_seconds": 1054.249,
             "final_commit_to_observed_verification_seconds": 200.552,
             "qualification": "Includes setup/inspection/implementation, CI observation and repairs; not active engineer-hours or full-time/package throughput.",
-            "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26\u201330review retained.",
+            "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26–30review retained.",
             "commit_time": "2026-12-04T02:24:39Z",
             "fresh_check": {
               "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
@@ -4710,7 +4849,7 @@
             "lease_to_observed_verification_seconds": 1690.185,
             "final_commit_to_observed_verification_seconds": 188,
             "qualification": "Observed session/CI interval includes inspection, implementation and repair; not active engineer-hours or package throughput.",
-            "note": "One complete bounded exact recorded-version API/UI capability34. Audit parent-scope and raw bigint rebuild fixes add0extra. No true information-time/asOf, real-source/browser/clinical acceptance, original86tuple or12package completion. Next rollingreview35; prior26\u201330review retained; no automation-only date.",
+            "note": "One complete bounded exact recorded-version API/UI capability34. Audit parent-scope and raw bigint rebuild fixes add0extra. No true information-time/asOf, real-source/browser/clinical acceptance, original86tuple or12package completion. Next rollingreview35; prior26–30review retained; no automation-only date.",
             "commit_time": "2026-12-04T14:34:20Z",
             "fresh_check": {
               "head_sha": "422c0838a6797309f18b6b3822b365e14405a17e",
@@ -4725,10 +4864,10 @@
             "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47396232823",
             "verified_at": "2026-12-04T18:20:47Z",
             "lease_started_at": "2026-12-04T18:09:04Z",
-            "lease_to_observed_verification_seconds": 703.0,
-            "final_commit_to_observed_verification_seconds": 173.0,
+            "lease_to_observed_verification_seconds": 703,
+            "final_commit_to_observed_verification_seconds": 173,
             "qualification": "Session/CI observation interval includes inspection, implementation and fixture repair; no active engineer-hours or full-time/package velocity measured.",
-            "note": "One durable observed-transaction history receipt capability35, no arbitrary historical/global availability cutoff, real-source/browser/clinical or parent acceptance. No extra test/docs/repair credit. Rolling31\u201335review recorded; next40 or earlier on material gate evidence.",
+            "note": "One durable observed-transaction history receipt capability35, no arbitrary historical/global availability cutoff, real-source/browser/clinical or parent acceptance. No extra test/docs/repair credit. Rolling31–35review recorded; next40 or earlier on material gate evidence.",
             "commit_time": "2026-12-04T18:17:54Z",
             "fresh_check": {
               "head_sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
@@ -4739,18 +4878,18 @@
           }
         ],
         "commit_to_observation_seconds": {
-          "minimum": 173.0,
+          "minimum": 173,
           "median": 200.552,
           "maximum": 283.18
         },
         "calendar_observation_window_seconds": 87284.144,
-        "historical_CI_fresh_checks": "Own-head historical runs freshly re-read for31\u201334; all5jobs/every step success, used only for their own rows, not current-head acceptance.",
+        "historical_CI_fresh_checks": "Own-head historical runs freshly re-read for31–34; all5jobs/every step success, used only for their own rows, not current-head acceptance.",
         "current_CI": {
           "head_sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
           "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47396232823",
           "all_jobs_and_steps_pass": true
         },
-        "assessment": "Five bounded technical capabilities31\u201335 provide public revision preview, structured case history, corrections, exact recorded versions and durable observed-transaction receipts. They are not five accepted full-scope items. No accepted-package, real-source/Place-to-patient/rare clinical, full-pilot or production-authorization throughput supports committing approximatelyNovember2027 or any automation-only date.47\u201385full-time engineer-weeks remains the previous subjective scenario conditional on a full-time experienced engineer with AI, working staging and timely decisions. Do not derive a calendar from these fixture/CI intervals or shorten validation/pilot/scope.",
+        "assessment": "Five bounded technical capabilities31–35 provide public revision preview, structured case history, corrections, exact recorded versions and durable observed-transaction receipts. They are not five accepted full-scope items. No accepted-package, real-source/Place-to-patient/rare clinical, full-pilot or production-authorization throughput supports committing approximatelyNovember2027 or any automation-only date.47–85full-time engineer-weeks remains the previous subjective scenario conditional on a full-time experienced engineer with AI, working staging and timely decisions. Do not derive a calendar from these fixture/CI intervals or shorten validation/pilot/scope.",
         "gate_delay_evidence": "Source admission/service/staging/operational synchronization unavailable; browser executable absent; reviews0/protection403unknown; clinical/partner/full-pilot/authorization gates unaccepted. No external gate-wait durations or active human engineer-hours measured.",
         "interval_limits": "Commit-to-recorded-observation and lease-to-observation include CI/poll/repairs; bounded synthetic technical slices are not package, clinical or production throughput.",
         "next_reassessment": 40,
@@ -4876,7 +5015,7 @@
         "code_commit": "35941d39582db9d7f2da75841c40cbe203f9fdbd",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46175101380",
         "recorded_lease_to_verified_seconds": 881,
-        "note": "Fifteenth bounded capability: immutable synthetic normalization success/rejection receipts using actual atomic event/outbox, declaration/parser/raw/result/request/actor hashes, exact same-key concurrent replay, CAS/rollback/post-append expiry, registry/head locks, withdrawal/correction/currentness/history UI and actual auth HTTP/SSR/checked SQL. No real publisher job/checkpoint, rights, clinical or full parent acceptance. Count once including tests/UI; mandatory third11\u201315reassessment recorded."
+        "note": "Fifteenth bounded capability: immutable synthetic normalization success/rejection receipts using actual atomic event/outbox, declaration/parser/raw/result/request/actor hashes, exact same-key concurrent replay, CAS/rollback/post-append expiry, registry/head locks, withdrawal/correction/currentness/history UI and actual auth HTTP/SSR/checked SQL. No real publisher job/checkpoint, rights, clinical or full parent acceptance. Count once including tests/UI; mandatory third11–15reassessment recorded."
       },
       {
         "id": "BASE-01.source_worker_checkpoint_baseline",
@@ -4920,7 +5059,7 @@
         "code_commit": "1e9ee7878f2ceb705ee6f0ec6cc830aee8415ce9",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46315760458",
         "recorded_lease_to_verified_seconds": 435,
-        "note": "Twentieth bounded capability: actual pinned saved-source-world lineage read with minimal synthetic deidentified-case/region metadata, source and post-capture correction invalidation, no patient content/link, exact pin conflicts, actual registered auth HTTP/SSR and checked SQL concurrent snapshot/RLS/session/owner/patient exclusion. Four valid snapshots/three synthetic receipt/inbox batches; source0. Counts once including UI/tests. No full parent acceptance; required16\u201320reassessment recorded, next25."
+        "note": "Twentieth bounded capability: actual pinned saved-source-world lineage read with minimal synthetic deidentified-case/region metadata, source and post-capture correction invalidation, no patient content/link, exact pin conflicts, actual registered auth HTTP/SSR and checked SQL concurrent snapshot/RLS/session/owner/patient exclusion. Four valid snapshots/three synthetic receipt/inbox batches; source0. Counts once including UI/tests. No full parent acceptance; required16–20reassessment recorded, next25."
       },
       {
         "id": "BASE-01.place_evidence_composition_baseline",
@@ -4961,7 +5100,7 @@
         "code_commit": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46711843560",
         "recorded_lease_to_verified_seconds": 955,
-        "note": "Twenty-fifth bounded capability: exact saved-Place/source-version structured observation document/span inspection with support/contradiction/unavailable/ineligible, retention-first redaction, guarded read-only API/UI and actual SQL/HTTP/SSR/callback failure coverage. Server-authored fixtures only, no real publisher content/rights/NLP entailment/geographic containment/patient/rare clinical/full-parent acceptance. Counts once; morning dependency repair no additional credit. Required21\u201325review recorded;next30."
+        "note": "Twenty-fifth bounded capability: exact saved-Place/source-version structured observation document/span inspection with support/contradiction/unavailable/ineligible, retention-first redaction, guarded read-only API/UI and actual SQL/HTTP/SSR/callback failure coverage. Server-authored fixtures only, no real publisher content/rights/NLP entailment/geographic containment/patient/rare clinical/full-parent acceptance. Counts once; morning dependency repair no additional credit. Required21–25review recorded;next30."
       },
       {
         "id": "BASE-01.source_content_retention_baseline",
@@ -5004,7 +5143,7 @@
         "code_commit": "731485d0c3e1c2dbe9e4f0eab193055a8f13b300",
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47018394870",
         "recorded_lease_to_verified_seconds": 1094,
-        "note": "Thirtieth bounded capability: current-admission immutable direct CAP reference identity resolution with transport/receipt/hash pins, dedup/conflict/absent/non-earlier and bounded-unavailable diagnostics, existing API/UI and actualSQL RLS/owner/hash/time poison plus41local integration commands/all5CI/every step.103seeded synthetic lineage rows including bound/foreign/poison fixtures; public0. No applied source-world/Place/case correction, rights/runtime/clinical/full parent acceptance. Count once; required26\u201330review recorded,next35. Same credit after precise original timestamp-text identity repair; no extra credit.",
+        "note": "Thirtieth bounded capability: current-admission immutable direct CAP reference identity resolution with transport/receipt/hash pins, dedup/conflict/absent/non-earlier and bounded-unavailable diagnostics, existing API/UI and actualSQL RLS/owner/hash/time poison plus41local integration commands/all5CI/every step.103seeded synthetic lineage rows including bound/foreign/poison fixtures; public0. No applied source-world/Place/case correction, rights/runtime/clinical/full parent acceptance. Count once; required26–30review recorded,next35. Same credit after precise original timestamp-text identity repair; no extra credit.",
         "initial_code_commit": "d277706f548f9fa66455c5ca6e4838d88842328e",
         "lease_windows": [
           {
@@ -5025,7 +5164,7 @@
         "lease_started_at": "2026-12-03T18:06:02.856Z",
         "lease_to_observed_verification_seconds": 723.149,
         "commit_to_observed_verification_seconds": 225.005,
-        "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26\u201330review retained."
+        "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26–30review retained."
       },
       {
         "id": "BASE-01.structured_case_history_baseline",
@@ -5035,7 +5174,7 @@
         "lease_started_at": "2026-12-03T22:09:23.285Z",
         "lease_to_observed_verification_seconds": 1686.895,
         "commit_to_observed_verification_seconds": 283.18,
-        "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26\u201330review retained."
+        "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26–30review retained."
       },
       {
         "id": "BASE-01.case_history_revision_baseline",
@@ -5047,7 +5186,7 @@
         "lease_to_observed_verification_seconds": 1054.249,
         "final_commit_to_observed_verification_seconds": 200.552,
         "qualification": "Includes setup/inspection/implementation, CI observation and repairs; not active engineer-hours or full-time/package throughput.",
-        "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26\u201330review retained."
+        "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26–30review retained."
       },
       {
         "id": "BASE-01.case_history_recorded_versions",
@@ -5057,9 +5196,9 @@
         "verified_at": "2026-12-04T14:37:28Z",
         "lease_started_at": "2026-12-04T14:09:17.815Z",
         "lease_to_observed_verification_seconds": 1690.185,
-        "final_commit_to_observed_verification_seconds": 188.0,
+        "final_commit_to_observed_verification_seconds": 188,
         "qualification": "Observed session/CI interval includes inspection, implementation and repair; not active engineer-hours or package throughput.",
-        "note": "One complete bounded exact recorded-version API/UI capability34. Audit parent-scope and raw bigint rebuild fixes add0extra. No true information-time/asOf, real-source/browser/clinical acceptance, original86tuple or12package completion. Next rollingreview35; prior26\u201330review retained; no automation-only date."
+        "note": "One complete bounded exact recorded-version API/UI capability34. Audit parent-scope and raw bigint rebuild fixes add0extra. No true information-time/asOf, real-source/browser/clinical acceptance, original86tuple or12package completion. Next rollingreview35; prior26–30review retained; no automation-only date."
       },
       {
         "id": "BASE-01.case_history_observation_receipts",
@@ -5067,10 +5206,10 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47396232823",
         "verified_at": "2026-12-04T18:20:47Z",
         "lease_started_at": "2026-12-04T18:09:04Z",
-        "lease_to_observed_verification_seconds": 703.0,
-        "final_commit_to_observed_verification_seconds": 173.0,
+        "lease_to_observed_verification_seconds": 703,
+        "final_commit_to_observed_verification_seconds": 173,
         "qualification": "Session/CI observation interval includes inspection, implementation and fixture repair; no active engineer-hours or full-time/package velocity measured.",
-        "note": "One durable observed-transaction history receipt capability35, no arbitrary historical/global availability cutoff, real-source/browser/clinical or parent acceptance. No extra test/docs/repair credit. Rolling31\u201335review recorded; next40 or earlier on material gate evidence."
+        "note": "One durable observed-transaction history receipt capability35, no arbitrary historical/global availability cutoff, real-source/browser/clinical or parent acceptance. No extra test/docs/repair credit. Rolling31–35review recorded; next40 or earlier on material gate evidence."
       },
       {
         "id": "BASE-01.case_place_episode_fit",
@@ -5079,10 +5218,10 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47437412524",
         "verified_at": "2026-12-04T22:24:40Z",
         "lease_started_at": "2026-12-04T22:04:34Z",
-        "lease_to_observed_verification_seconds": 1206.0,
-        "final_commit_to_observed_verification_seconds": 187.0,
+        "lease_to_observed_verification_seconds": 1206,
+        "final_commit_to_observed_verification_seconds": 187,
         "qualification": "Observed session/CI interval includes source inspection, implementation and fixture repair, not active engineer-hours or full-time/package throughput.",
-        "note": "One current case-episode/Place metadata comparison capability36; real source/clinical/asOf/spatial/parent acceptance remains open. Correction/retraction and exact pins verified in actualSQL. No repair/docs/repeated-proof extra credit. Last31\u201335review retained; next40 or earlier on material gate evidence."
+        "note": "One current case-episode/Place metadata comparison capability36; real source/clinical/asOf/spatial/parent acceptance remains open. Correction/retraction and exact pins verified in actualSQL. No repair/docs/repeated-proof extra credit. Last31–35review retained; next40 or earlier on material gate evidence."
       },
       {
         "id": "BASE-01.corrected_case_place_reference",
@@ -5091,10 +5230,21 @@
         "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646",
         "verified_at": "2026-12-04T22:55:34Z",
         "lease_started_at": "2026-12-04T22:35:40Z",
-        "lease_to_observed_verification_seconds": 1194.0,
-        "final_commit_to_observed_verification_seconds": 204.0,
+        "lease_to_observed_verification_seconds": 1194,
+        "final_commit_to_observed_verification_seconds": 204,
         "qualification": "Observed session/CI interval includes implementation, fixture repair and observation; not active engineer-hours or full-time/package throughput.",
-        "note": "One bounded current corrected-history source-reference\u2192fresh Place capture\u2192episode comparison recovery capability37; old capture/body drift/scope/retraction refusals verified in real SQL. Repair/docs/repeated tests0extra. No true information-time/source authority/spatial/clinical or parent acceptance. Latest31\u201335review retained/next40; no automation-only date."
+        "note": "One bounded current corrected-history source-reference→fresh Place capture→episode comparison recovery capability37; old capture/body drift/scope/retraction refusals verified in real SQL. Repair/docs/repeated tests0extra. No true information-time/source authority/spatial/clinical or parent acceptance. Latest31–35review retained/next40; no automation-only date."
+      },
+      {
+        "id": "BASE-01.observed_history_place_context",
+        "code_commit": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706",
+        "verified_at": "2026-12-05T02:12:40Z",
+        "lease_started_at": "2026-12-05T02:03:40Z",
+        "lease_to_observed_verification_seconds": 540,
+        "commit_to_observed_verification_seconds": 169,
+        "qualification": "Session observation includes fresh remote restoration/inspection, implementation, local execution, reconnect interruption and CI; not active engineer-hours or full-time/package throughput.",
+        "note": "One bounded immutable witnessed-history receipt→current Place metadata integration capability38. No joint source/case historical visibility, arbitrary asOf, clinical/source-rights/spatial or parent acceptance. No repair/docs/repeated-proof extra credit; latest31–35review retained/next40; no automation-only date."
       }
     ]
   }
