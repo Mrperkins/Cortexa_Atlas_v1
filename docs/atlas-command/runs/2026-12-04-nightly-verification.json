@@ -1,0 +1,2114 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-nightly-verification",
+  "role": "independent_verification_ingestion_audit",
+  "local_date": "2026-12-04",
+  "observed_at": "2026-12-05T04:37:53Z",
+  "tested_sha": "cf26315f4d3c36dd08b959c97afd69a734686b5c",
+  "application_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "writer_lease_observed": null,
+  "governing_sources": {
+    "master_plan_library_file_id": "libfile_57e61d1d40d881918007e20e22d1b619",
+    "current_governing_documents": [
+      "ATLAS_DAILY_ENGINEERING_RUNBOOK.md",
+      "ATLAS_DELIVERY_BACKLOG.json",
+      "ATLAS_COMMAND_MASTER_DIRECTIVE.md",
+      "ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+      "ATLAS_COMMAND_IMPLEMENTATION_PLAN.md",
+      "ATLAS_COMMAND_GAP_LEDGER.md",
+      "ATLAS_CAPABILITY_CONTRACT.json",
+      "ATLAS_FULL_SCOPE_EXECUTION_PLAN_2026-11-24.md"
+    ],
+    "latest_writer_report": "docs/atlas-command/runs/2026-12-04-evening-engineering-observed-place.json",
+    "previous_audit": "docs/atlas-command/runs/2026-11-13-verification-and-ingestion-audit.md",
+    "december3_decision": "docs/atlas-command/runs/2026-12-03-full-scope-go-no-go.md",
+    "AGENTS": "No tracked or workspace ancestor AGENTS found",
+    "materialization": "526 text/config blobs copied only after fresh current-tree Git hash matches. Three evidence files held from current connector reads; visual/attached assets omitted."
+  },
+  "exact_head_CI": {
+    "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47466222099",
+    "head_sha": "cf26315f4d3c36dd08b959c97afd69a734686b5c",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 145503582992,
+        "name": "proofs",
+        "head_sha": "cf26315f4d3c36dd08b959c97afd69a734686b5c",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47466222099/job/145503582992",
+        "all_steps_completed_success": true
+      },
+      {
+        "id": 145503647625,
+        "name": "typed-contracts",
+        "head_sha": "cf26315f4d3c36dd08b959c97afd69a734686b5c",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47466222099/job/145503647625",
+        "all_steps_completed_success": true
+      },
+      {
+        "id": 145503647645,
+        "name": "wave2-postgis",
+        "head_sha": "cf26315f4d3c36dd08b959c97afd69a734686b5c",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47466222099/job/145503647645",
+        "all_steps_completed_success": true
+      },
+      {
+        "id": 145503647700,
+        "name": "wave3-postgres",
+        "head_sha": "cf26315f4d3c36dd08b959c97afd69a734686b5c",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47466222099/job/145503647700",
+        "all_steps_completed_success": true
+      },
+      {
+        "id": 145503647702,
+        "name": "embedding-postgres",
+        "head_sha": "cf26315f4d3c36dd08b959c97afd69a734686b5c",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47466222099/job/145503647702",
+        "all_steps_completed_success": true
+      }
+    ],
+    "SQL_execution": "Inspected fresh completed exact-head CI SQL logs; not run locally and no new SQL run invented.",
+    "SQL_proofs": [
+      {
+        "suite": "observed_history_place_postgres",
+        "fixture_events": 39,
+        "fixture_outbox_rows": 39,
+        "fixture_cases": 1,
+        "durable_observation_receipts": 1,
+        "observed_case_sequence": 1,
+        "current_case_sequence": 2,
+        "compared_current_source_value": 1,
+        "original_episode_preserved": true,
+        "read_added_events": 0,
+        "source_availability_at_observation_established": false,
+        "verified": [
+          "actual immutable receipt before appended/projected case correction",
+          "old witnessed episode against fresh current Place evidence; current-only old pins refused",
+          "exact receipt hash/event/selected version, wrong actor, patient/owner and reused RLS refusals",
+          "source retraction withholds; read-only comparisons add no events"
+        ],
+        "publisher_calls": 0,
+        "public_imports": 0,
+        "clinical_activation": false
+      },
+      {
+        "suite": "case_history_observation_postgres",
+        "fixture_events": 9,
+        "fixture_outbox_rows": 9,
+        "fixture_cases": 4,
+        "durable_observation_receipts": 1,
+        "concurrent_correction_recorded_before_observation_but_invisible": true,
+        "captured_sequence": 3,
+        "later_current_sequence": 4,
+        "replay_new_events": 0,
+        "rollback_new_events": 0,
+        "verified": [
+          "real repeatable-read snapshot excludes concurrent late commit despite earlier recorded_at",
+          "registered capture/reopen API and exact retry after later correction",
+          "immutable receipt current patient/actor/owner/session RLS guards",
+          "transaction rollback and metadata-only outbox"
+        ],
+        "publisher_calls": 0,
+        "public_imports": 0,
+        "clinical_activation": false
+      }
+    ],
+    "dependency_advisory_vulnerabilities": 0
+  },
+  "independent_local_checks": {
+    "node": "22.23.5",
+    "npm": "10.9.4",
+    "locked_install": {
+      "command": "npm ci --ignore-scripts --no-audit --no-fund",
+      "exit": 0,
+      "packages": 470
+    },
+    "commands": [
+      {
+        "command": "node --import tsx scripts/verify-case-place-context.mjs",
+        "exit": 0,
+        "seconds": 2.125,
+        "log_sha256": "996e5b9fffa345dfb9c332baa9bedd97513164bddeb74db0b8f169752c2a9cfb"
+      },
+      {
+        "command": "node --import tsx scripts/verify-case-history-observations.mjs",
+        "exit": 0,
+        "seconds": 1.947,
+        "log_sha256": "9f71c18ecccc2bf10af29fada6329a136d688fdf7a0e05e77ccbf43387b6026c"
+      },
+      {
+        "command": "node --import tsx scripts/verify-case-history-versions.mjs",
+        "exit": 0,
+        "seconds": 1.909,
+        "log_sha256": "0054a2384c8020755f9fa530c7b09ebbc872311407948a9d2f3d5db747a141bd"
+      },
+      {
+        "command": "node --import tsx scripts/verify-case-history.mjs",
+        "exit": 0,
+        "seconds": 1.785,
+        "log_sha256": "710b38154ca734ae415b49f78ed1993e6fb10f2062f1b183517b5eca5d0a14f1"
+      },
+      {
+        "command": "node --import tsx scripts/verify-case-history-revisions.mjs",
+        "exit": 0,
+        "seconds": 1.347,
+        "log_sha256": "bbd64a1969fd245f27cba492adb7ff528b8ecaeef726a865836b1dcdfff9b790"
+      },
+      {
+        "command": "node --import tsx scripts/verify-case-history-scope.mjs",
+        "exit": 0,
+        "seconds": 1.291,
+        "log_sha256": "4e8e7b8b8b50da8bdd5d5bd21f65bdf97c8dbbd657886a288e47634f7f8dba35"
+      },
+      {
+        "command": "node --import tsx scripts/verify-corrected-case-references.mjs",
+        "exit": 0,
+        "seconds": 1.55,
+        "log_sha256": "a893cbf90d73b9f3320f95c1354fee085abf21c654abe31324fdecf61b3bfa96"
+      },
+      {
+        "command": "node --import tsx scripts/verify-place-evidence.mjs",
+        "exit": 0,
+        "seconds": 2.608,
+        "log_sha256": "ddca16af0c1d839f906d87b192e7785b0da24dbdb9e246a39e74ede1951301b1"
+      },
+      {
+        "command": "node --import tsx scripts/verify-place-drafts.mjs",
+        "exit": 0,
+        "seconds": 1.923,
+        "log_sha256": "8f84d687628a48d27cef26919ae44c73500ed0280988b5098a83f65d82651ad9"
+      },
+      {
+        "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
+        "exit": 0,
+        "seconds": 1.995,
+        "log_sha256": "f4474e6ebec21891d985b8f20faef592094be2782e3db1fd46225a3b7e9201cb"
+      },
+      {
+        "command": "npm run test:place-claims",
+        "exit": 0,
+        "seconds": 1.542,
+        "log_sha256": "180397110df3f01363a5128f61a76ad66d1b2b232c66016621f770a507368fd8"
+      },
+      {
+        "command": "npm run test:place-claim-content",
+        "exit": 0,
+        "seconds": 1.454,
+        "log_sha256": "82b3b2297c40c47dd627959a8edbaa6fb7d333c5ef2c2a5886432b8e82c4fd99"
+      },
+      {
+        "command": "npm run test:public-source-jobs",
+        "exit": 0,
+        "seconds": 11.738,
+        "log_sha256": "fe5380a615df0b24202cdd98de305fe5dca805e6f1e3a69aa61214798335f143"
+      },
+      {
+        "command": "node --import tsx scripts/verify-audited-trust.mjs",
+        "exit": 0,
+        "seconds": 1.919,
+        "log_sha256": "cad7b71b203164f7122d114f069433171553abc52185664c0cc51780dc55150c"
+      },
+      {
+        "command": "npm run test:retrieval-ui",
+        "exit": 0,
+        "seconds": 0.351,
+        "log_sha256": "0358ecac9542d7a52ee9bb418fbb9de0b8ca9a7452a78432a97c2870a0e86ba5"
+      },
+      {
+        "command": "npm run test:ddx-embedding-handlers",
+        "exit": 0,
+        "seconds": 0.966,
+        "log_sha256": "50464756a571c3cbdea3dc43c95d989bc58ed69add20f5b697b36dd20176fc15"
+      },
+      {
+        "command": "npm run test:dependency-compatibility",
+        "exit": 0,
+        "seconds": 0.777,
+        "log_sha256": "6ffc9d26a41c71198577d73f9f222fe52e88222fecd6b5159925530b26d8aac1"
+      },
+      {
+        "command": "npm run test:dependency-security",
+        "exit": 0,
+        "seconds": 0.996,
+        "log_sha256": "1f1f089b81c9a06c6e5760d20862204b9c9896b4e74687b4104ce9dad4c46a53"
+      },
+      {
+        "command": "npm run check",
+        "exit": 0,
+        "seconds": 12.755,
+        "log_sha256": "5015e0b5974c227c653115a6f6c9f27f943ef2f972f32a16bbc6621711e3b343"
+      },
+      {
+        "command": "npm run test:safety",
+        "exit": 0,
+        "seconds": 2.836,
+        "log_sha256": "8fd3704133115ff330e15cc06108da76b83ae7ef6de3136e096e28bb416b1b90"
+      },
+      {
+        "command": "npm run build",
+        "exit": 0,
+        "seconds": 4.587,
+        "log_sha256": "319465a5e2b09d778e5301f936536ef87731362fad4a3808d7c3767fc398c14e"
+      },
+      {
+        "command": "node --import tsx scripts/verify-packaged-migrations.mjs",
+        "exit": 0,
+        "seconds": 0.219,
+        "log_sha256": "50bdc680bd081201bd85b30d6ab22cec4d386bdaa2fd82595bad8cd226071ec2"
+      }
+    ],
+    "passed": 22,
+    "new_test_failures": 0,
+    "preservation": "84 capability contracts/136 source files; source-token count alone is not clinical acceptance.",
+    "browser": {
+      "command": "chromium --headless --no-sandbox --dump-dom about:blank",
+      "exit": 127,
+      "error": "/usr/lib/chromium/chromium not found; wrapper is installed but binary missing",
+      "result": "unavailable_not_passed"
+    },
+    "local_database": {
+      "available": false,
+      "tools_absent": [
+        "psql",
+        "postgres",
+        "docker",
+        "podman"
+      ],
+      "DATABASE_URL": false,
+      "staging_URL": false,
+      "full_packaged_smoke": "not_run_no_disposable_authenticated_app_endpoint"
+    },
+    "shell_git": {
+      "command": "GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/Mrperkins/Cortexa_Atlas_v1.git HEAD",
+      "exit": 128,
+      "error": "Username unavailable; authenticated connector used"
+    }
+  },
+  "writer_claim_assessment": {
+    "objective": {
+      "ids": [
+        "BASE-01.observed_history_place_context",
+        "RARE-01",
+        "PLACE-05",
+        "WORLD-01"
+      ],
+      "prerequisites": [
+        "Exact027001dd CI47442581259 all5jobs/every step success; main9642 unchanged, sole draftPR7/reviews0, lease null, no remote AGENTS.",
+        "Existing validated immutable observed-transaction case-history receipts, corrected-history reference/Place recapture and current case/Place comparison verified. Current comparator only permits current case pins; explicit observed-history comparison can reuse these prerequisites without claiming arbitrary asOf."
+      ],
+      "expected_behavior": "Explicitly pinned saved observed-history receipt may select its witnessed case version for a read-only comparison with current pinned Place evidence, even after a later valid case correction. Verify receipt ID/hash/event and selected case pins, recheck current case/source/patient/scope eligibility, expose receipt observed time and current-evidence basis. Existing current comparison unchanged. No retrospective source availability/exposure/clinical authority/asOf admission.",
+      "surfaces": [
+        "shared optional flat receipt pins and optional response basis (legacy output unchanged)",
+        "existing comparison reader/API and Place UI receipt reopen mode",
+        "behavior/API/UI and actual immutable receipt→real correction→current Place comparison→retraction SQL fixture",
+        "capability/ontology/contract and backlog/gap/dated evidence"
+      ],
+      "tests": [
+        "exact receipt/event/hash/sequence, unsupported/absent/poisoned or wrong actor/case pins and current scope denial",
+        "observed old case version compared only with current valid Place; no fallback when receipt invalid; source correction/retraction invalidates",
+        "GET/auth/no-store/read-only repeatable-read; UI labels mixed temporal basis, rejects mismatches/late stale responses",
+        "targeted old/new behavior, type/build/safety/advisory/preservation/package and all5exactheadCI including actualSQL; supported source/browser readiness separately"
+      ],
+      "rollback": "No DDL/backfill/event rewrite. Reuse existing immutable observed receipt/outbox storage. Disable receipt-mode UI/reader while retaining additive decoder and all legacy/current paths. No activation.",
+      "definition_of_done": "One bounded observation-to-Place integration capability38 only after actualSQL and all5exacthead checks. Preserve86original tuples/12packages; retain31–35review/next40; no repair/docs/repeated-proof extra credit. CAS existing branch, lease release in tested handoff.",
+      "next_ready": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct."
+    },
+    "verdict": "CONFIRMED bounded witnessed-history/current-Place behavior; QUALIFIED against full source/clinical/production scope",
+    "confirmed": [
+      "Explicit exact receipt selects witnessed old case episode after current correction; current-only old pins still refused.",
+      "Legacy current-only DTO unchanged, observed mode names mixed temporal basis and false sourceAvailabilityAtObservationEstablished.",
+      "Current actor/patient/owner/RLS/source/retraction checks and read-only/no-store/auth/UI stale/late handling pass.",
+      "Code-to-tested-head changes only backlog/gap/run evidence; no hidden application change in handoff."
+    ],
+    "scope_not_accepted": [
+      "Joint source/case historical visibility or arbitrary information-time/asOf entitlement",
+      "Publisher entailment, actual geographic containment/exposure and clinical relevance",
+      "Complete real Place-to-patient/rare investigation/cross-case/outcome integration and real source operations",
+      "Runtime/browser/security/load/restore/pilot/independent intended-use/repository and production authorization"
+    ],
+    "new_application_capabilities_this_audit": 0,
+    "writer_total_bounded_technical_capabilities": 38,
+    "code_to_tested_head_docs_only": [
+      "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+      "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+      "docs/atlas-command/runs/2026-12-04-evening-engineering-observed-place.json"
+    ],
+    "misses": [
+      {
+        "scope": "joint historical source/case availability",
+        "cause": "A witnessed case receipt compared with current evidence does not establish evidence availability at receipt time or arbitrary historical entitlement. Original broad acceptance preserved.",
+        "owner": "engineering and evidence-policy reviewers"
+      },
+      {
+        "scope": "live ingestion/browser/clinical release",
+        "cause": "Actual source/legal admission, operational runtime/staging, browser executable and independent clinical/partner/full-pilot/repository review/production authorization unavailable.",
+        "owner": "source/legal/runtime/identity/clinical/partner/repository reviewers and owner"
+      }
+    ]
+  },
+  "source_audit": {
+    "observed_at": "2026-12-05T04:36:25.748Z",
+    "ambient_presence": {
+      "DATABASE_URL": false,
+      "ATLAS_PUBLIC_SOURCE_PROBE_ENABLED": false,
+      "ATLAS_PUBLIC_SOURCE_ADMISSION_JSON": false,
+      "ATLAS_STAGING_URL": false
+    },
+    "synthetic_context_only": true,
+    "adapter": {
+      "id": "nws-alerts-tx-v1",
+      "parserVersion": "nws-cap-metadata-v3",
+      "endpoint": "https://api.weather.gov/alerts/active?area=TX",
+      "publisher": "National Weather Service",
+      "auth": "none",
+      "evidenceKind": "reported",
+      "coverage": "Texas alert service area; no patient exposure or county containment inferred",
+      "terms": [
+        "https://www.weather.gov/documentation/services-web-api",
+        "https://www.weather.gov/documentation/services-web-alerts",
+        "https://www.weather.gov/disclaimer"
+      ],
+      "minimumIntervalSeconds": 300,
+      "timeoutMs": 10000,
+      "maximumBytes": 1048576,
+      "maximumFeatures": 250,
+      "rawRetention": "hash_and_metadata_only",
+      "clinicalUseAllowed": false,
+      "lineagePolicy": "cap_sender_identifier_sent",
+      "normalizationIdentity": "sender_identifier_sent_text"
+    },
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-05T04:36:25.745Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "dispatch": {
+      "error": "public_probe_not_enabled"
+    },
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "actual_freshness_lag_rejections_deadletters_schema_drift": "unknown; no admitted operational runtime",
+    "actual_source_independence_coverage_terms_snapshot": "unverified; manifest links are candidates, not actual approval evidence",
+    "raw_snapshot": "none; configured retention is hash_and_metadata_only"
+  },
+  "source_semantic_assessment": {
+    "supported_service": "readPublicSourceJob and executePublicSourceJob; no ad-hoc importer or live unimplemented source invoked",
+    "fixture_verification": "Public job/restart/conditional/schema/lease/recovery/lineage and source-world/Place correction/retraction fixtures pass. Exact CI uses disposable synthetic records; counts from distinct suites are not additive or public imports.",
+    "cadence": "Implemented NWS manifest minimum interval300seconds; rate/cadence gates exercised in fixtures. Not a measurement of publisher cadence, lag or operational refresh. Durable app workers own refresh.",
+    "card_entailment": "Structured fixture support, hash/span/version/value/unit/date/geographic mismatch and retention/retraction refusals pass. Actual publisherSpan=null/publisherEntailment=unavailable; object IDs and fixture spans are not publisher/clinical entailment.",
+    "time_geography": "Witnessed case transaction vs current Place evidence is explicit. Reported reference equality and possible metadata overlap establish neither containment nor exposure; unknown/year/month precision retained.",
+    "rare_case": "Current structured history, negative/unknown findings and retrieval-failure semantics pass; inherited/imported alternatives cannot be excluded by region. Rights-eligible terminology/literature spans/first-presentation clinical benchmarks and actual patient linkage remain unaccepted.",
+    "raw_corrections": "Synthetic correction/retraction invalidates current source/Place comparisons; real-source raw-snapshot/correction propagation remains unobserved. Metadata-only probe is separate from clinical World/Place ingestion.",
+    "unimplemented_or_unadmitted_sources": "ECMWF/CDC respiratory/NWSS/FluSight/Texas/WHO-BEACON, PubMed/PMC/terminology, air/water/vector/wildlife, industrial/power/data-center/trauma sources not called live; map to INGEST05/06, RARE02/03, ENV01–05, IND01–03, FORE01–06."
+  },
+  "findings": [
+    {
+      "id": "AUDIT-20261204-QUEUE-01",
+      "severity": "execution_hygiene_low_no_runtime_regression",
+      "backlog_ids": [
+        "BASE-01",
+        "WORLD-01",
+        "INGEST-01",
+        "INGEST-02",
+        "INGEST-03"
+      ],
+      "cause": "Parent next_action fields for WORLD-01 and INGEST-01/02/03 still prescribe BASE-01.source_world_persistence_policy_baseline as new work, although the same backlog records that component verified at0499862f/CI46294242191 and subsequent source-reference/Place integration through capability38. BASE-01's current next_action is already current.",
+      "reproduction": "Read the four parent items' next_action; compare BASE-01.components.source_world_persistence_policy_baseline and latest components. Source/Place snapshot behavioral tests and current exact-head SQL pass. Broad parent statuses/dependencies/acceptance remain intentionally unaccepted.",
+      "next_action": "Writer should reconcile only stale derived queue pointers with the current dependency-ready joint observed-availability/historical-evidence subtask. Preserve original parents/dependencies/acceptance and external gates; no new capability credit for this housekeeping. Auditor did not modify backlog/application."
+    }
+  ],
+  "capacity_review": {
+    "path": "docs/atlas-command/runs/2026-12-04-thirty-five-capability-reassessment.md",
+    "capabilities": [
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "fresh_historical_CI_checks": [
+      {
+        "row": {
+          "id": "BASE-01.public_message_revision_preview",
+          "verified_at": "2026-12-03T18:18:06.005Z",
+          "code_commit": "9226571ec70607baaea74424f61d844ddb229c8c",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47171533495",
+          "lease_started_at": "2026-12-03T18:06:02.856Z",
+          "lease_to_observed_verification_seconds": 723.149,
+          "commit_to_observed_verification_seconds": 225.005,
+          "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26–30review retained.",
+          "commit_time": "2026-12-03T18:14:21Z",
+          "fresh_check": {
+            "head_sha": "9226571ec70607baaea74424f61d844ddb229c8c",
+            "status": "completed",
+            "conclusion": "success",
+            "all_jobs_and_steps_pass": true
+          }
+        },
+        "all_jobs_and_steps_pass": true,
+        "jobs": [
+          {
+            "id": 144485910298,
+            "name": "proofs",
+            "sha": "9226571ec70607baaea74424f61d844ddb229c8c",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144486082702,
+            "name": "typed-contracts",
+            "sha": "9226571ec70607baaea74424f61d844ddb229c8c",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144486082759,
+            "name": "wave3-postgres",
+            "sha": "9226571ec70607baaea74424f61d844ddb229c8c",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144486082798,
+            "name": "wave2-postgis",
+            "sha": "9226571ec70607baaea74424f61d844ddb229c8c",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144486082956,
+            "name": "embedding-postgres",
+            "sha": "9226571ec70607baaea74424f61d844ddb229c8c",
+            "result": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "row": {
+          "id": "BASE-01.structured_case_history_baseline",
+          "code_commit": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47218507390",
+          "verified_at": "2026-12-03T22:37:30.180Z",
+          "lease_started_at": "2026-12-03T22:09:23.285Z",
+          "lease_to_observed_verification_seconds": 1686.895,
+          "commit_to_observed_verification_seconds": 283.18,
+          "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26–30review retained.",
+          "commit_time": "2026-12-03T22:32:47Z",
+          "fresh_check": {
+            "head_sha": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
+            "status": "completed",
+            "conclusion": "success",
+            "all_jobs_and_steps_pass": true
+          }
+        },
+        "all_jobs_and_steps_pass": true,
+        "jobs": [
+          {
+            "id": 144654225874,
+            "name": "proofs",
+            "sha": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144654340316,
+            "name": "wave3-postgres",
+            "sha": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144654340334,
+            "name": "typed-contracts",
+            "sha": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144654340347,
+            "name": "wave2-postgis",
+            "sha": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144654340349,
+            "name": "embedding-postgres",
+            "sha": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
+            "result": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "row": {
+          "id": "BASE-01.case_history_revision_baseline",
+          "code_commit": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+          "initial_code_commit": "a1e71bdea95a6f2887f1d44bc140de4d4d67b33e",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47251371460",
+          "verified_at": "2026-12-04T02:27:59.552Z",
+          "lease_started_at": "2026-12-04T02:10:25.303Z",
+          "lease_to_observed_verification_seconds": 1054.249,
+          "final_commit_to_observed_verification_seconds": 200.552,
+          "qualification": "Includes setup/inspection/implementation, CI observation and repairs; not active engineer-hours or full-time/package throughput.",
+          "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26–30review retained.",
+          "commit_time": "2026-12-04T02:24:39Z",
+          "fresh_check": {
+            "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+            "status": "completed",
+            "conclusion": "success",
+            "all_jobs_and_steps_pass": true
+          }
+        },
+        "all_jobs_and_steps_pass": true,
+        "jobs": [
+          {
+            "id": 144767650822,
+            "name": "proofs",
+            "sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144767743683,
+            "name": "wave2-postgis",
+            "sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144767743716,
+            "name": "embedding-postgres",
+            "sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144767743724,
+            "name": "wave3-postgres",
+            "sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 144767743734,
+            "name": "typed-contracts",
+            "sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
+            "result": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "row": {
+          "id": "BASE-01.case_history_recorded_versions",
+          "code_commit": "422c0838a6797309f18b6b3822b365e14405a17e",
+          "initial_code_commit": "debee5d1ee5a95ee162e93c24e31474700ae2d35",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47355383567",
+          "verified_at": "2026-12-04T14:37:28Z",
+          "lease_started_at": "2026-12-04T14:09:17.815Z",
+          "lease_to_observed_verification_seconds": 1690.185,
+          "final_commit_to_observed_verification_seconds": 188,
+          "qualification": "Observed session/CI interval includes inspection, implementation and repair; not active engineer-hours or package throughput.",
+          "note": "One complete bounded exact recorded-version API/UI capability34. Audit parent-scope and raw bigint rebuild fixes add0extra. No true information-time/asOf, real-source/browser/clinical acceptance, original86tuple or12package completion. Next rollingreview35; prior26–30review retained; no automation-only date.",
+          "commit_time": "2026-12-04T14:34:20Z",
+          "fresh_check": {
+            "head_sha": "422c0838a6797309f18b6b3822b365e14405a17e",
+            "status": "completed",
+            "conclusion": "success",
+            "all_jobs_and_steps_pass": true
+          }
+        },
+        "all_jobs_and_steps_pass": true,
+        "jobs": [
+          {
+            "id": 145118389241,
+            "name": "proofs",
+            "sha": "422c0838a6797309f18b6b3822b365e14405a17e",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 145118512795,
+            "name": "typed-contracts",
+            "sha": "422c0838a6797309f18b6b3822b365e14405a17e",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 145118512963,
+            "name": "embedding-postgres",
+            "sha": "422c0838a6797309f18b6b3822b365e14405a17e",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 145118513038,
+            "name": "wave2-postgis",
+            "sha": "422c0838a6797309f18b6b3822b365e14405a17e",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 145118513108,
+            "name": "wave3-postgres",
+            "sha": "422c0838a6797309f18b6b3822b365e14405a17e",
+            "result": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "row": {
+          "id": "BASE-01.case_history_observation_receipts",
+          "code_commit": "d3a451b87d128be5ef73333d461bfce98ee41725",
+          "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47396232823",
+          "verified_at": "2026-12-04T18:20:47Z",
+          "lease_started_at": "2026-12-04T18:09:04Z",
+          "lease_to_observed_verification_seconds": 703,
+          "final_commit_to_observed_verification_seconds": 173,
+          "qualification": "Session/CI observation interval includes inspection, implementation and fixture repair; no active engineer-hours or full-time/package velocity measured.",
+          "note": "One durable observed-transaction history receipt capability35, no arbitrary historical/global availability cutoff, real-source/browser/clinical or parent acceptance. No extra test/docs/repair credit. Rolling31–35review recorded; next40 or earlier on material gate evidence.",
+          "commit_time": "2026-12-04T18:17:54Z",
+          "fresh_check": {
+            "head_sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
+            "status": "completed",
+            "conclusion": "success",
+            "all_jobs_and_steps_pass": true
+          }
+        },
+        "all_jobs_and_steps_pass": true,
+        "jobs": [
+          {
+            "id": 145262360946,
+            "name": "proofs",
+            "sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 145262469917,
+            "name": "typed-contracts",
+            "sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 145262469926,
+            "name": "embedding-postgres",
+            "sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 145262469936,
+            "name": "wave2-postgis",
+            "sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
+            "result": "success",
+            "status": "completed"
+          },
+          {
+            "id": 145262470060,
+            "name": "wave3-postgres",
+            "sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
+            "result": "success",
+            "status": "completed"
+          }
+        ]
+      }
+    ],
+    "arithmetic": {
+      "minimum_seconds": 173,
+      "median_seconds": 200.552,
+      "maximum_seconds": 283.18
+    },
+    "next_reassessment": 40,
+    "total_now": 38,
+    "verdict": "31–35 reassessment arithmetic and own-head5jobs/every step freshly verified. Three later bounded capabilities do not trigger40 yet. No accepted-package/real-source/clinical/full-pilot/production throughput supports a November2027 or automation-only promise;47–85full-time engineer-weeks remains previous subjective conditional scenario. Active engineer-hours/external gate durations unmeasured.",
+    "additional_audit_credit": 0
+  },
+  "readiness": {
+    "decision": "NO-GO",
+    "original_items": 86,
+    "original_tuples_unchanged_since_prior_checkpoint": true,
+    "statuses": {
+      "verified": 13,
+      "in_progress": 7,
+      "not_started": 66,
+      "accepted": 0
+    },
+    "work_packages": [
+      {
+        "id": "P01",
+        "title": "Execution foundation and preserved-capability baseline",
+        "ids": [
+          "BASE-01",
+          "BASE-02",
+          "BASE-03",
+          "BASE-04",
+          "BASE-05",
+          "BASE-06",
+          "REL-09"
+        ],
+        "owner": "runtime/security and repository reviewers",
+        "state": "partial technical proof; acceptance unavailable",
+        "gate": "Full authenticated browser/session runtime, combined packaged startup with PostGIS/pgvector, complete original preservation/policy acceptance and independent review.",
+        "statuses": {
+          "in_progress": 4,
+          "verified": 3
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P02",
+        "title": "Remaining trust, retrieval and governed legacy admission",
+        "ids": [
+          "TRUST-01",
+          "TRUST-02",
+          "TRUST-03",
+          "TRUST-04",
+          "TRUST-05",
+          "TRUST-06",
+          "TRUST-07",
+          "TRUST-08",
+          "TRUST-09",
+          "TRUST-10",
+          "TRUST-11",
+          "TRUST-12",
+          "TRUST-13",
+          "TRUST-14"
+        ],
+        "owner": "engineering, identity/model/source and clinical reviewers",
+        "state": "partial; broad trust acceptance open",
+        "gate": "Provider-specific tokenizer/limits/span-aware chunks and versioned retrieval/index evaluation; real identity/credential/confirming-evidence admission; remaining policy/RLS/cache/SSE/model deployment review. Historical reconciliation dry-run already verified; do not rebuild it.",
+        "statuses": {
+          "verified": 10,
+          "in_progress": 2,
+          "not_started": 2
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P03",
+        "title": "Physical-world ontology, migrations and source corrections",
+        "ids": [
+          "WORLD-01",
+          "WORLD-02",
+          "WORLD-03",
+          "WORLD-04",
+          "WORLD-05"
+        ],
+        "owner": "engineering, source/geospatial and policy reviewers",
+        "state": "partial synthetic prerequisites",
+        "gate": "Full controlled world taxonomy/geometry/spatial joins and cross-domain replay/correction acceptance; trustworthy joint source/case historical availability. Current metadata timestamps and observed case receipts are not global commit/asOf proof.",
+        "statuses": {
+          "in_progress": 1,
+          "not_started": 4
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P04",
+        "title": "Durable rights-aware ingestion and first live sources",
+        "ids": [
+          "INGEST-01",
+          "INGEST-02",
+          "INGEST-03",
+          "INGEST-04",
+          "INGEST-05",
+          "INGEST-06"
+        ],
+        "owner": "source/legal and runtime/identity",
+        "state": "operational admission unavailable",
+        "gate": "Actual source-specific terms/decision/current-schema/coverage/independence and authorized service/staging/dispatcher; operational leases/checkpoints, live rejection/dead-letter/freshness evidence. NWS is a separate metadata-only implemented probe; first real briefing/health sources remain unaccepted.",
+        "statuses": {
+          "not_started": 6
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P05",
+        "title": "Clinician Place briefing and complete navigation",
+        "ids": [
+          "PLACE-01",
+          "PLACE-02",
+          "PLACE-03",
+          "PLACE-04",
+          "PLACE-05"
+        ],
+        "owner": "engineering, source/geospatial, accessibility and clinical reviewers",
+        "state": "synthetic metadata path only",
+        "gate": "Reviewed versioned service areas, publisher-entailing current cards, complete mobile/desktop/offline/revocation briefing→case→investigation→outcome journey and source/clinical acceptance.",
+        "statuses": {
+          "not_started": 5
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P06",
+        "title": "Rare/difficult-case evidence integrated with place and lifetime history",
+        "ids": [
+          "RARE-01",
+          "RARE-02",
+          "RARE-03",
+          "RARE-04",
+          "RARE-05",
+          "RARE-06",
+          "RARE-07",
+          "RARE-08",
+          "RARE-09"
+        ],
+        "owner": "terminology/literature/retrieval/clinical/partner reviewers",
+        "state": "synthetic history/comparison prerequisites only",
+        "gate": "Rights/versioned terminology and phenopackets; sufficient licensed source spans/retractions/independence; first-presentation benchmark and common/rare/inherited/imported/contradiction ablations; governed actual lifetime-place evidence, outcome and federation/MME consent. No place-to-real-patient entitlement.",
+        "statuses": {
+          "not_started": 9
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P07",
+        "title": "Governed AI tools, cross-case patterns, collaboration and outcomes",
+        "ids": [
+          "AI-01",
+          "AI-02",
+          "NET-01",
+          "NET-02",
+          "NET-03",
+          "NET-04"
+        ],
+        "owner": "engineering and clinical/security/network reviewers",
+        "state": "full work package unaccepted",
+        "gate": "Typed tool authorization/evidence-entailing narration/injection resistance; denominator/source-independent cross-case patterns, independent opinions/contradictions, reviewed outcomes and approved external actions.",
+        "statuses": {
+          "not_started": 6
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P08",
+        "title": "Population/environment forecasts and Earth/vector models",
+        "ids": [
+          "FORE-01",
+          "FORE-02",
+          "FORE-03",
+          "FORE-04",
+          "FORE-05",
+          "FORE-06"
+        ],
+        "owner": "forecast/model/source and clinical reviewers",
+        "state": "unvalidated full scope",
+        "gate": "Environment/population/patient target separation; exact source/model rights and archived availability; matched baselines/rolling origins/WIS/CRPS/calibration/geographic validation; no activation from research fixtures.",
+        "statuses": {
+          "not_started": 6
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P09",
+        "title": "Environmental, vector, envenomation, industrial and trauma intelligence",
+        "ids": [
+          "ENV-01",
+          "ENV-02",
+          "ENV-03",
+          "ENV-04",
+          "ENV-05",
+          "IND-01",
+          "IND-02",
+          "IND-03"
+        ],
+        "owner": "environmental/vector/toxicology/industrial/source reviewers",
+        "state": "feeds/content/validation unavailable",
+        "gate": "Rights-approved air/water/flood/HAB/vector/wildlife/envenomation, power/data-center/chemical/transport/trauma sources with sampling effort, denominators, source-specific cadence/coverage and exposure-pathway review; no proximity-to-exposure inference.",
+        "statuses": {
+          "not_started": 8
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P10",
+        "title": "Preserved enterprise, longitudinal and operational breadth",
+        "ids": [
+          "ENTER-01",
+          "ENTER-02",
+          "ENTER-03",
+          "ENTER-04",
+          "ENTER-05",
+          "ENTER-06",
+          "ENTER-07"
+        ],
+        "owner": "enterprise/partner/legal/identity/clinical reviewers",
+        "state": "preserved roadmap; full acceptance unavailable",
+        "gate": "Authorized EHR/ePCR/lab/claims/imaging/operations sandboxes, personal baseline/disease module validation, real credentials/expertise, consent/federation/research/export agreements and governed communications/write-back/denial evidence.",
+        "statuses": {
+          "not_started": 7
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P11",
+        "title": "Trajectory research and independent Copilot boundary",
+        "ids": [
+          "PT-01",
+          "PT-02",
+          "PT-03",
+          "PT-04",
+          "PT-05"
+        ],
+        "owner": "research/intended-use/clinical/regulatory and Copilot owners",
+        "state": "research only; production gate closed",
+        "gate": "PT targets/adult-pediatric horizons, cut-point replays/baselines/errors/uncertainty/intervention confounding and intended-use/hazard/regulatory/clinical authorization. Copilot remains independent; no measured-vital replacement or device control.",
+        "statuses": {
+          "not_started": 5
+        },
+        "accepted_items": 0,
+        "completed": false
+      },
+      {
+        "id": "P12",
+        "title": "Production assurance, pilot, release and full-scope acceptance",
+        "ids": [
+          "REL-01",
+          "REL-02",
+          "REL-03",
+          "REL-04",
+          "REL-05",
+          "REL-06",
+          "REL-07",
+          "REL-08"
+        ],
+        "owner": "owner, runtime/security, clinical/pilot/partner/repository reviewers",
+        "state": "NO-GO",
+        "gate": "Approved hosting/IdP/non-owner DB/object storage/scanning/secrets, real browser/privacy/accessibility/security/load/restore/rollback drills, full ten-user/two-week pilot and named OWN decisions/agreements, capability release scope, full original acceptance and recorded production authorization. Reviews0/protection403unknown, not waived.",
+        "statuses": {
+          "not_started": 8
+        },
+        "accepted_items": 0,
+        "completed": false
+      }
+    ],
+    "completed_work_packages": 0,
+    "production_authorization": "not_authorized_by_this_plan",
+    "review": {
+      "reviews": 0,
+      "draft": true,
+      "merged": false,
+      "protection": "403unknown_not_waived",
+      "rulesets": []
+    },
+    "all_original_item_acceptances": [
+      {
+        "id": "BASE-01",
+        "package": "P01",
+        "status": "in_progress",
+        "depends_on": [],
+        "acceptance": "Every original ID has source/test evidence and implemented/verified/activation status; stale historical failures corrected.",
+        "blockers": [],
+        "next_action": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct."
+      },
+      {
+        "id": "BASE-02",
+        "package": "P01",
+        "status": "in_progress",
+        "depends_on": [],
+        "acceptance": "Node 22/npm 10.9.4 locked install; PostGIS+pgvector DB uses restricted role; exact commands/results recorded without secrets.",
+        "blockers": [
+          "November27 morning: shell Git authentication exit128 username unavailable; local Node24.22.3/npm11.19.1, no disposable DB/staging URLs/flags, psql/Docker/Chromium absent. Local normal tsx launcher IPC EPERM; loader build/package and real signed loopback HTTP pass. Authenticated GitHub CAS and exact-head Node22/npm10.9.4 database/normal-build CI work. Full combined startup/browser/IdP/runtime remains unavailable."
+        ],
+        "next_action": "Use exact-head Node 22/npm 10.9.4 and database CI; establish authenticated shell/DB/browser staging when available."
+      },
+      {
+        "id": "BASE-03",
+        "package": "P01",
+        "status": "in_progress",
+        "depends_on": [
+          "BASE-01"
+        ],
+        "acceptance": "Every preserved capability has characterization coverage or an explicit test gap.",
+        "blockers": [],
+        "next_action": "BASE-01.world_storage_policy_baseline: reconcile remaining original AUTH/PRES policy/preservation surfaces and prove the narrow existing canonical/synthetic world-persistence prerequisites. Retain WORLD-02/TRUST-07/BASE original dependencies and full acceptance. Select a documented dependency-ready implementation split toward persistent world/corrections and rights-admitted Place-to-case ingestion; do not repeat completed derivative/source/realtime/reputation repairs for credits."
+      },
+      {
+        "id": "BASE-04",
+        "package": "P01",
+        "status": "in_progress",
+        "depends_on": [
+          "BASE-02",
+          "BASE-03"
+        ],
+        "acceptance": "Required CI outcomes linked to exact SHA; pending/skipped/blocked never labeled passed.",
+        "blockers": [],
+        "next_action": "Implementation 1068b1bcbb6a76fd1662465f55703a9d2e412cd7: five jobs/every step success in https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46014116380, matching implementation/merge tree. Retain full real browser/session/runtime/release and every future exact-head gate."
+      },
+      {
+        "id": "BASE-05",
+        "package": "P01",
+        "status": "verified",
+        "depends_on": [],
+        "acceptance": "Enumerate all embedding callers and execute actual DDx callbacks with fake services; document-mode query mutation must fail tests. This narrower prerequisite does not close BASE-03.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "BASE-06",
+        "package": "P01",
+        "status": "verified",
+        "depends_on": [],
+        "acceptance": "Real pgvector metadata is checked; correct vectors/index persist across repeat startup; absent column preserves rows; incompatible types/dimensions are rejected without replacement. This narrower prerequisite does not close BASE-02.",
+        "blockers": [],
+        "next_action": "Exact code-head CI verified; retain review/activation gates. Broader integration and production readiness remain separate."
+      },
+      {
+        "id": "TRUST-01",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [
+          "BASE-05"
+        ],
+        "acceptance": "DDx generate/stream/similar calls tested through fake provider transport; document ingestion remains document mode.",
+        "blockers": [],
+        "next_action": "Code and exact-head CI verified; await applicable wave review. Token-aware chunking, model availability and calibrated retrieval remain separate."
+      },
+      {
+        "id": "TRUST-02",
+        "package": "P02",
+        "status": "in_progress",
+        "depends_on": [
+          "TRUST-01"
+        ],
+        "acceptance": "Oversized/multilingual/negated/timeline cases preserve source spans and respect verified provider limits.",
+        "blockers": [
+          "Configured voyage-medical-2 model-specific tokenizer, context/batch token limits and live availability not yet verified. Source-offset chunk persistence, retrieval span merging, parallel-index migration/evaluation and legacy prefix-vector repair remain open. No paid call, new model/index or clinical admission authorized by this slice."
+        ],
+        "next_action": "Admit exact tokenizer and provider limits under TRUST-08/RARE-04; implement section-aware source-span chunks and explicit index-version migration/rollback with multilingual/negation/timeline tests. Bounded full-input transport fix is not full TRUST-02 acceptance."
+      },
+      {
+        "id": "TRUST-03",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [
+          "BASE-03"
+        ],
+        "acceptance": "Both +15 paths removed; DTO/UI identify similarity; urgency is separate; legacy response migration tested.",
+        "blockers": [],
+        "next_action": "Retain the disposable PostgreSQL regression and exercise the authenticated API and browser during release assurance."
+      },
+      {
+        "id": "TRUST-04",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [
+          "BASE-03"
+        ],
+        "acceptance": "Known event times retained; unverifiable dates unknown; retries/restarts do not refresh old events or duplicate alerts.",
+        "blockers": [],
+        "next_action": "Keep the PostgreSQL revision/replay check. Verify authenticated stale-revision API and notifications browser behavior with TRUST-07."
+      },
+      {
+        "id": "TRUST-05",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [
+          "BASE-03"
+        ],
+        "acceptance": "No boot/interval writes simulated availability/response metrics to real clinicians; real unknowns stay unknown.",
+        "blockers": [],
+        "next_action": "Retain browser and authenticated API acceptance for staging."
+      },
+      {
+        "id": "TRUST-06",
+        "package": "P02",
+        "status": "in_progress",
+        "depends_on": [
+          "TRUST-05"
+        ],
+        "acceptance": "Repeated refresh/replay of the same reviewed contribution does not increase score; unique contribution/outcome evidence retained.",
+        "blockers": [],
+        "next_action": "Bounded historical dry-run report verified on 26a96909f3806277f021e1cb2ae98f2814d3db34 (run 45531465045). Missing historical identity/source mappings and real identity/credential/confirming-evidence admission remain unresolved. Do not rebuild synthetic score/report; next ready implementation is TRUST-02."
+      },
+      {
+        "id": "TRUST-07",
+        "package": "P02",
+        "status": "not_started",
+        "depends_on": [
+          "BASE-04"
+        ],
+        "acceptance": "Cross-tenant/environment/purpose tests cover storage, RLS, pooled reuse, vectors/cache/SSE; zero-row review not success; synthetic cannot become production fact.",
+        "blockers": [],
+        "next_action": "BASE-01.world_storage_policy_baseline: reconcile remaining original AUTH/PRES policy/preservation surfaces and prove the narrow existing canonical/synthetic world-persistence prerequisites. Retain WORLD-02/TRUST-07/BASE original dependencies and full acceptance. Select a documented dependency-ready implementation split toward persistent world/corrections and rights-admitted Place-to-case ingestion; do not repeat completed derivative/source/realtime/reputation repairs for credits."
+      },
+      {
+        "id": "TRUST-08",
+        "package": "P02",
+        "status": "not_started",
+        "depends_on": [
+          "BASE-01"
+        ],
+        "acceptance": "Pinned model/workflow identity, eligibility, fake-transport fallback, expiry and production-denied research models tested.",
+        "blockers": [],
+        "next_action": "Complete BASE-01 and full per-workflow model/tokenizer/rights/prompt/preprocessing/evaluation/expiry binding, source independence and clinical gates. This bounded denial diagnostic does not admit any model or accept TRUST-08."
+      },
+      {
+        "id": "WORLD-01",
+        "package": "P03",
+        "status": "in_progress",
+        "depends_on": [
+          "BASE-01"
+        ],
+        "acceptance": "ServiceArea, hazards/assets/observations/exposures/series/forecasts/briefings use existing envelope and distinct evidence vs verification semantics.",
+        "blockers": [
+          "Full BASE-01 ledger acceptance remains open; bounded contract preview does not depend on completed runtime/browser/clinical gates and does not waive them. WORLD-02 persistence requires unchanged WORLD-01/TRUST-07 dependencies. No real source rights, linkage entitlement or clinical/geospatial validation established by fixture metadata."
+        ],
+        "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+      },
+      {
+        "id": "WORLD-02",
+        "package": "P03",
+        "status": "not_started",
+        "depends_on": [
+          "WORLD-01",
+          "TRUST-07"
+        ],
+        "acceptance": "Correct next migration number; restricted-role tenant/environment policies, spatial precision, source uniqueness, upgrade/rollback tests.",
+        "blockers": [],
+        "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+      },
+      {
+        "id": "WORLD-03",
+        "package": "P03",
+        "status": "not_started",
+        "depends_on": [
+          "WORLD-02"
+        ],
+        "acceptance": "Replay and out-of-order source corrections invalidate dependent cards/forecasts; immutable originals remain.",
+        "blockers": [],
+        "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+      },
+      {
+        "id": "WORLD-04",
+        "package": "P03",
+        "status": "not_started",
+        "depends_on": [
+          "WORLD-03"
+        ],
+        "acceptance": "UI/API/map/export share typed filters; source geography cannot be silently downscaled; residence/workplace/watershed/transport scopes distinct.",
+        "blockers": [],
+        "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+      },
+      {
+        "id": "WORLD-05",
+        "package": "P03",
+        "status": "not_started",
+        "depends_on": [
+          "WORLD-04"
+        ],
+        "acceptance": "One exposure/rare-case/asset/vector/forecast fixture passes isolation, query, correction and reconstruction tests.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "INGEST-01",
+        "package": "P04",
+        "status": "not_started",
+        "depends_on": [
+          "WORLD-01",
+          "TRUST-08"
+        ],
+        "acceptance": "Existing synthetic-production denial preserved; real manifests require endpoint/rights/coverage/evidence classification.",
+        "blockers": [
+          "Legacy manual import now has a mandatory minimum declared-license guard; this is not real public-adapter admission. Verified per-source/per-record rights, endpoint, coverage, versions, checkpointing and permits/use enforcement remain under unchanged WORLD-01/TRUST-08 dependencies."
+        ],
+        "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+      },
+      {
+        "id": "INGEST-02",
+        "package": "P04",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-01",
+          "WORLD-02"
+        ],
+        "acceptance": "Duplicate/restart/timeout/partial fetch resumes once; leases expire safely; no in-process timer as sole scheduler.",
+        "blockers": [],
+        "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+      },
+      {
+        "id": "INGEST-03",
+        "package": "P04",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-02"
+        ],
+        "acceptance": "Permitted raw hash/version/parser retained; source corrections and duplicate upstream reports do not create independent events.",
+        "blockers": [],
+        "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+      },
+      {
+        "id": "INGEST-04",
+        "package": "P04",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-03"
+        ],
+        "acceptance": "Configured/degraded/healthy reflect actual runs; empty vs missing coverage distinguished; rejected rows quarantined.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "INGEST-05",
+        "package": "P04",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-04",
+          "WORLD-05"
+        ],
+        "acceptance": "Recorded fixtures and permitted live fetch; archived issue/lead times; attribution, spatial support, expiry and upstream retention honored.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "INGEST-06",
+        "package": "P04",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-04"
+        ],
+        "acceptance": "Target/geography/provider terms verified; case definitions/revisions recorded; WHO/BEACON duplicate upstream events linked, API claims tested.",
+        "blockers": [],
+        "next_action": "BASE-01.source_world_correction_policy_baseline: bind saved world fixture evidence to exact durable inbox record/version/receipt/declaration pins and propagate supersession, quarantine, retraction, stale/withdrawn source and time/geographic/use mismatch into unavailable dependent views. Preserve original WORLD/INGEST/Place/rare acceptance; no ID-only clinical admission or repeat worker/inbox credits. Continue rights-reviewed real-adapter readiness and integrated Place-to-case work, with external rights/runtime gates recorded separately."
+      },
+      {
+        "id": "PLACE-01",
+        "package": "P05",
+        "status": "not_started",
+        "depends_on": [
+          "WORLD-04"
+        ],
+        "acceptance": "Versioned service polygons and jurisdiction boundaries with no invented agency/county equivalence.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "PLACE-02",
+        "package": "P05",
+        "status": "not_started",
+        "depends_on": [
+          "PLACE-01",
+          "INGEST-05",
+          "INGEST-06"
+        ],
+        "acceptance": "Common/distinctive/changing/forecast sections; source versions/times/units/expiry and no-data states; no invented local case mix.",
+        "blockers": [],
+        "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+      },
+      {
+        "id": "PLACE-03",
+        "package": "P05",
+        "status": "not_started",
+        "depends_on": [
+          "PLACE-02"
+        ],
+        "acceptance": "Touch/keyboard/browser flows show card evidence, source and differences between rotations; no jargon-only empty states.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "PLACE-04",
+        "package": "P05",
+        "status": "not_started",
+        "depends_on": [
+          "PLACE-03"
+        ],
+        "acceptance": "Last authorized briefing has age banner; sign-out/revocation clears private state; generic cache never stores PHI.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "PLACE-05",
+        "package": "P05",
+        "status": "not_started",
+        "depends_on": [
+          "PLACE-04",
+          "RARE-04"
+        ],
+        "acceptance": "Empty/stale/conflicting/offline/denied scenarios pass; place context does not become a patient fact.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "RARE-01",
+        "package": "P06",
+        "status": "not_started",
+        "depends_on": [
+          "WORLD-01",
+          "BASE-03"
+        ],
+        "acceptance": "Present/absent/unknown distinct; age/onset precision, units, family history, travel/occupation/exposure windows and source authority preserved.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "RARE-02",
+        "package": "P06",
+        "status": "not_started",
+        "depends_on": [
+          "RARE-01"
+        ],
+        "acceptance": "HPO/MONDO/ORDO rights/mappings/releases audited; round-trip exchange preserves negation/time and original values.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "RARE-03",
+        "package": "P06",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-03",
+          "RARE-02"
+        ],
+        "acceptance": "Metadata-only titles excluded from patient matching/evaluation; full evidence spans, license, extraction review and invalidation tested.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "RARE-04",
+        "package": "P06",
+        "status": "not_started",
+        "depends_on": [
+          "TRUST-01",
+          "TRUST-02",
+          "TRUST-03",
+          "RARE-03"
+        ],
+        "acceptance": "Frozen-query recall/nDCG and isolation; consistent model/dimension/chunk fingerprint; rollback index and no mixed embeddings.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "RARE-05",
+        "package": "P06",
+        "status": "not_started",
+        "depends_on": [
+          "RARE-04",
+          "PLACE-02"
+        ],
+        "acceptance": "Common/local/rare alternatives shown with evidence and limitations; location-neutral ablation retains inherited/imported possibilities.",
+        "blockers": [],
+        "next_action": "BASE-01.source_world_persistence_policy_baseline: persist immutable source-derived world observation snapshots with exact inbox/receipt/declaration/record pins, currentness invalidation and replay/rollback, then connect shared world references and Place/case evidence under unchanged original dependencies. Keep real rights-admitted adapters/runtime/clinical gates separate and do not count repeated repair/view proofs."
+      },
+      {
+        "id": "RARE-06",
+        "package": "P06",
+        "status": "not_started",
+        "depends_on": [
+          "RARE-05",
+          "AI-01"
+        ],
+        "acceptance": "No invented findings/tests; evidence and differentiating questions reviewed; no automatic diagnosis or orders.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "RARE-07",
+        "package": "P06",
+        "status": "not_started",
+        "depends_on": [
+          "RARE-04",
+          "TRUST-08"
+        ],
+        "acceptance": "Approved dataset split by patient/publication/duplicates; diagnosis removed at first presentation; limitations and abstention recorded; rights confirmed.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "RARE-08",
+        "package": "P06",
+        "status": "not_started",
+        "depends_on": [
+          "RARE-06",
+          "NET-02"
+        ],
+        "acceptance": "Independent initial opinions/minority view retained; reviewed evidence or confirmed outcome triggers deduplicated reanalysis; no model-authored truth.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "RARE-09",
+        "package": "P06",
+        "status": "not_started",
+        "depends_on": [
+          "RARE-02",
+          "ENTER-04"
+        ],
+        "acceptance": "Protocol sandbox passes; separate membership, partner auth and consent required; no live patient query until approved.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "AI-01",
+        "package": "P07",
+        "status": "not_started",
+        "depends_on": [
+          "TRUST-08",
+          "WORLD-03",
+          "INGEST-03"
+        ],
+        "acceptance": "No arbitrary SQL/URLs/writes; model calls carry tool/prompt/version/budget/eligibility; fake transport and timeout tests.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "AI-02",
+        "package": "P07",
+        "status": "not_started",
+        "depends_on": [
+          "AI-01",
+          "PLACE-02"
+        ],
+        "acceptance": "Clinical/numerical/causal claims reference applicable evidence; malicious source cannot authorize tools; failed narration falls back to cards.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "NET-01",
+        "package": "P07",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-06",
+          "WORLD-03"
+        ],
+        "acceptance": "Case definitions/denominators/ascertainment/seasons recorded; archive counts not incidence; duplicate sources not independent evidence.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "NET-02",
+        "package": "P07",
+        "status": "not_started",
+        "depends_on": [
+          "NET-01",
+          "TRUST-07"
+        ],
+        "acceptance": "Signal or case to evidence board, owner, tasks, decisions, outcomes and closure; transition/permission/audit tests.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "NET-03",
+        "package": "P07",
+        "status": "not_started",
+        "depends_on": [
+          "NET-02",
+          "RARE-05"
+        ],
+        "acceptance": "Similarity cannot confirm outbreak; approved verified recipients, cooldown/idempotency and restricted patient drill-through.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "NET-04",
+        "package": "P07",
+        "status": "not_started",
+        "depends_on": [
+          "NET-02",
+          "RARE-07"
+        ],
+        "acceptance": "Outcome-confirmed labels, consent/license/lineage, circularity/leakage and subgroup checks; re-ranking distinct from training.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "FORE-01",
+        "package": "P08",
+        "status": "not_started",
+        "depends_on": [
+          "WORLD-03",
+          "TRUST-08"
+        ],
+        "acceptance": "Environment/population/patient targets distinct; issue/cutoff/horizon/quantiles/input/version/expiry/use class immutable.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "FORE-02",
+        "package": "P08",
+        "status": "not_started",
+        "depends_on": [
+          "FORE-01",
+          "INGEST-05",
+          "INGEST-06",
+          "PLACE-03"
+        ],
+        "acceptance": "IFS/AIFS/NWS/FluSight preserve exact geography/horizon; admissions and ED percentage separate; no model value shown as observed.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "FORE-03",
+        "package": "P08",
+        "status": "not_started",
+        "depends_on": [
+          "FORE-01",
+          "INGEST-03"
+        ],
+        "acceptance": "Available-at data, geographic/time holdouts, seasonal/persistence/count baseline, WIS/CRPS/coverage/alert burden; target-matched comparison.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "FORE-04",
+        "package": "P08",
+        "status": "not_started",
+        "depends_on": [
+          "FORE-03"
+        ],
+        "acceptance": "License/maintenance checked per checkpoint; performance and subgroup gate preregistered; reject no-benefit candidates.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "FORE-05",
+        "package": "P08",
+        "status": "not_started",
+        "depends_on": [
+          "FORE-03",
+          "ENV-01",
+          "ENV-02"
+        ],
+        "acceptance": "WeatherNext/Earth-2/Aurora/Prithvi/TerraMind/AlphaEarth access and terms verified; generated features labeled; no satellite pathogen claim.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "FORE-06",
+        "package": "P08",
+        "status": "not_started",
+        "depends_on": [
+          "FORE-03",
+          "ENV-03",
+          "ENV-05"
+        ],
+        "acceptance": "Presence/establishment/abundance/transport/infection/transmission distinct; flight/host biology and arrival validation; no generic HYSPLIT disease probability.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENV-01",
+        "package": "P09",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-04"
+        ],
+        "acceptance": "AirNow/AQS/CAMS/FIRMS exact rights/coverage; provisional vs validated vs forecast; hotspot not dose; local thresholds reviewed.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENV-02",
+        "package": "P09",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-04"
+        ],
+        "acceptance": "USGS/GPM/GloFAS/coastal/HAB/C3S product semantics and lag; no organism contamination inferred from temperature alone.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENV-03",
+        "package": "P09",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-04",
+          "WORLD-05"
+        ],
+        "acceptance": "Local/ArboNET/GBIF then covered regional sources; sample effort, taxon uncertainty and no-record vs absence preserved.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENV-04",
+        "package": "P09",
+        "status": "not_started",
+        "depends_on": [
+          "RARE-03",
+          "WORLD-05"
+        ],
+        "acceptance": "Authoritative local ranges plus toxicology review; photo classifier research-only; poison resources and stock never invented.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENV-05",
+        "package": "P09",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-04"
+        ],
+        "acceptance": "WOAH/FAO/eBird/BirdCast/Movebank/WorldPop/Census/IOM rights and coverage; migration not infection; directories not capacity.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "IND-01",
+        "package": "P09",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-04",
+          "WORLD-05"
+        ],
+        "acceptance": "EIA/EPA/TCEQ equipment vs facility/source IDs distinct; operation/as-of and unknown equipment explicit.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "IND-02",
+        "package": "P09",
+        "status": "not_started",
+        "depends_on": [
+          "IND-01",
+          "ENV-01",
+          "ENV-02"
+        ],
+        "acceptance": "Permits/proximity not dose; data-center generator/cooling types verified; CAMEO references tied to documented substances.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "IND-03",
+        "package": "P09",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-04",
+          "PLACE-01"
+        ],
+        "acceptance": "FARS/OSHA/BLS/NEMSIS/local source coverage labels; no national sample as ZIP incidence; outage inference distinct from reports.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENTER-01",
+        "package": "P10",
+        "status": "not_started",
+        "depends_on": [
+          "NET-02",
+          "NET-04"
+        ],
+        "acceptance": "Personal baselines/drift/repeated episodes/cross-marker/trajectory methods; heart/stroke/neuroimmune/cognition separate reviewed evaluations and flags.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENTER-02",
+        "package": "P10",
+        "status": "not_started",
+        "depends_on": [
+          "NET-02",
+          "TRUST-06"
+        ],
+        "acceptance": "Identity/license and evidence-backed matching; independent opinions; availability unknown without verified updates.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENTER-03",
+        "package": "P10",
+        "status": "not_started",
+        "depends_on": [
+          "INGEST-04",
+          "TRUST-07"
+        ],
+        "acceptance": "FHIR/SMART/HL7/NEMSIS/lab/pharmacy/imaging/claims/CAD/wearables prioritized; capacity/transfer/shortage fields from real authorized sources.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENTER-04",
+        "package": "P10",
+        "status": "not_started",
+        "depends_on": [
+          "ENTER-03",
+          "NET-04"
+        ],
+        "acceptance": "Consent/purpose/license/small-cell/privacy/revocation tests; reproducible query/projection versions; real activation requires agreement.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENTER-05",
+        "package": "P10",
+        "status": "not_started",
+        "depends_on": [
+          "ENTER-03",
+          "NET-03"
+        ],
+        "acceptance": "Preview/approval/send/acknowledge/reconcile; duplicate/partial/conflict rollback; no autonomous clinical writes.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENTER-06",
+        "package": "P10",
+        "status": "not_started",
+        "depends_on": [
+          "ENTER-03"
+        ],
+        "acceptance": "Data agreement and approved aggregate ingest; local case mix has service population/window/coverage and confirmed outcome authority.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "ENTER-07",
+        "package": "P10",
+        "status": "not_started",
+        "depends_on": [
+          "BASE-03",
+          "ENTER-03"
+        ],
+        "acceptance": "Pure engine/API parity, governed persistence/UI, licensed payer dictionaries and outcome loop; no illustrative seeds as reimbursement advice.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "PT-01",
+        "package": "P11",
+        "status": "not_started",
+        "depends_on": [
+          "FORE-01"
+        ],
+        "acceptance": "PT-0 contract and +5/+10/+20 research horizons; adult/pediatric separation; research production denial.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "PT-02",
+        "package": "P11",
+        "status": "not_started",
+        "depends_on": [
+          "PT-01"
+        ],
+        "acceptance": "Freeze inputs at cut points, replay HR/MAP/EtCO2 and interventions; actual vs predicted bands; synthetic performance labeled.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "PT-03",
+        "package": "P11",
+        "status": "not_started",
+        "depends_on": [
+          "PT-02",
+          "FORE-03"
+        ],
+        "acceptance": "Per-horizon error/coverage/confounding; model/version fingerprints; no unsupported superiority or clinical efficacy.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "PT-04",
+        "package": "P11",
+        "status": "not_started",
+        "depends_on": [
+          "PT-03",
+          "TRUST-07"
+        ],
+        "acceptance": "Late/out-of-order/skew/revised ledger invalidates outputs; timeout/unset/offline never blocks care or writes measured state.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "PT-05",
+        "package": "P11",
+        "status": "not_started",
+        "depends_on": [
+          "PT-04",
+          "REL-06"
+        ],
+        "acceptance": "Intended-use/hazard/human-factors/regulatory/clinical evidence reviewed; no activation on synthetic success alone.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "REL-01",
+        "package": "P12",
+        "status": "not_started",
+        "depends_on": [
+          "BASE-04",
+          "TRUST-07"
+        ],
+        "acceptance": "Approved hosting/IdP/DB/object storage/scanning/extraction/secret policies; no real PHI until prerequisites; fail-closed missing secret tests.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "REL-02",
+        "package": "P12",
+        "status": "not_started",
+        "depends_on": [
+          "WORLD-05",
+          "PLACE-05",
+          "RARE-06"
+        ],
+        "acceptance": "Real API/browser/PostGIS/pgvector/replay/privacy checks complement source proofs; exact-head required checks.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "REL-03",
+        "package": "P12",
+        "status": "not_started",
+        "depends_on": [
+          "REL-02",
+          "AI-02",
+          "PLACE-04"
+        ],
+        "acceptance": "Tenant/purpose/consent/cache/upload/OCR/DICOM/log leak/SSRF/injection coverage; mobile/keyboard/screen reader failures fixed.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "REL-04",
+        "package": "P12",
+        "status": "not_started",
+        "depends_on": [
+          "REL-01",
+          "REL-02",
+          "INGEST-04"
+        ],
+        "acceptance": "Measured SLOs and test load; restore drill and source/model revocation; no destructive production migration; rollback rehearsed.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "REL-05",
+        "package": "P12",
+        "status": "not_started",
+        "depends_on": [
+          "REL-03",
+          "REL-04",
+          "ENV-04",
+          "IND-02",
+          "RARE-08"
+        ],
+        "acceptance": "Proposed ten users/two weeks, source comprehension/tasks/alert burden and defects recorded; no efficacy claim from usage.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "REL-06",
+        "package": "P12",
+        "status": "not_started",
+        "depends_on": [
+          "BASE-01"
+        ],
+        "acceptance": "Named decisions and actual agreements/reviewer evidence; implement independently while waiting; no fabricated sign-offs.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "REL-07",
+        "package": "P12",
+        "status": "not_started",
+        "depends_on": [
+          "REL-05",
+          "REL-06",
+          "FORE-02"
+        ],
+        "acceptance": "Public briefing then governed cases/forecasts/enterprise separately; exact authorized feature scope and rollback evidence.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "REL-08",
+        "package": "P12",
+        "status": "not_started",
+        "depends_on": [
+          "REL-07",
+          "RARE-09",
+          "FORE-04",
+          "FORE-05",
+          "FORE-06",
+          "ENTER-01",
+          "ENTER-02",
+          "ENTER-04",
+          "ENTER-05",
+          "ENTER-06",
+          "ENTER-07",
+          "PT-05"
+        ],
+        "acceptance": "All promised scope accepted or honest external-blocked state; full completion never inferred from a public pilot; pause build tasks only after authorized full completion.",
+        "blockers": [],
+        "next_action": null
+      },
+      {
+        "id": "TRUST-09",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [
+          "BASE-06"
+        ],
+        "acceptance": "Do not drop an existing embedding column/index on startup mismatch; verify pgvector type metadata semantics, fail with actionable migration state, and prove additive migration/rollback on disposable data.",
+        "blockers": [],
+        "next_action": "Exact code-head CI verified; retain review/activation gates. Broader integration and production readiness remain separate."
+      },
+      {
+        "id": "TRUST-10",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [
+          "BASE-05",
+          "TRUST-01"
+        ],
+        "acceptance": "Both JSON and SSE paths attempt independent text lookup after provider/vector failure; failures/no matches/available case grounding are distinct and displayed accessibly; existing successful/trajectory behavior preserved; HTTP/auth/browser coverage remains a separate gate.",
+        "blockers": [],
+        "next_action": "Maintain regression coverage at the storage boundary and verify authenticated browser/API and scoped clinical evidence eligibility under TRUST-07 and RARE-04/06."
+      },
+      {
+        "id": "REL-09",
+        "package": "P01",
+        "status": "verified",
+        "depends_on": [],
+        "acceptance": "Relocated CommonJS loader finds checked packaged SQL for Waves 2 and 3, fails before queries for missing or altered SQL, preserves history and rolls back failed SQL transactions. The regression runs after the production build.",
+        "blockers": [
+          "Independent review and a disposable full packaged startup with PostGIS and pgvector are still release gates."
+        ],
+        "next_action": "Retain the packaged migration regression and include a full startup/rollback drill in REL-01/04."
+      },
+      {
+        "id": "TRUST-11",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [
+          "TRUST-10"
+        ],
+        "acceptance": "The production callback commits a parsed differential only after boolean completion, clears incomplete previews and releases the stream. Regressions cover complete, error, missing and malformed terminals, split UTF-8 and transport failure.",
+        "blockers": [
+          "Authenticated browser and clinical workflow validation remain open."
+        ],
+        "next_action": "Retain stream lifecycle coverage in CI and exercise the real browser/HTTP path in REL-02."
+      },
+      {
+        "id": "TRUST-12",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [],
+        "acceptance": "Provider failure, partial results or invalid payload show unavailable with no current cache entry. Known-good empty results remain cacheable and old false negatives are bypassed. Recovery is exercised with a fake provider.",
+        "blockers": [
+          "Provider rights, live source health and validated mappings remain open under RARE-02/06 and INGEST-01/04."
+        ],
+        "next_action": "Retain the outage/recovery fixture and verify release provenance and terminology semantics in the governed rare workflow."
+      },
+      {
+        "id": "TRUST-13",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [],
+        "acceptance": "Only one newly confirmed scoped row returns success and dispatches an event. Absent, out-of-scope and repeat results fail uniformly. Alert card refreshes and shows failure.",
+        "blockers": [
+          "Authenticated API, synthetic isolation and typed review evidence remain open under TRUST-07."
+        ],
+        "next_action": "Add full authenticated RLS and review migration coverage under TRUST-07."
+      },
+      {
+        "id": "TRUST-14",
+        "package": "P02",
+        "status": "verified",
+        "depends_on": [
+          "TRUST-11"
+        ],
+        "acceptance": "Quick DDx and refinement validate structure before display. Missing or invalid scores stay unknown, zero is retained and supplied values are labeled uncalibrated. Synthetic stream and SSR fixtures pass.",
+        "blockers": [
+          "Authenticated browser and clinical evidence acceptance remain open under REL-02 and RARE-06."
+        ],
+        "next_action": "Keep typed result and renderer fixtures in CI, and test the governed investigation display once available."
+      }
+    ],
+    "scope_reduction": false,
+    "pilot_shortened": false,
+    "Copilot": "unchanged/independent",
+    "trajectories": "research_only"
+  },
+  "next_engineering_priorities": [
+    {
+      "priority": 1,
+      "ids": [
+        "BASE-01",
+        "WORLD-01",
+        "PLACE-05",
+        "RARE-01"
+      ],
+      "action": "Trusted joint source/case observed availability and governed historical evidence joins; retain explicit current-evidence vs witnessed-history semantics, current scope/revocation and original acceptance."
+    },
+    {
+      "priority": 2,
+      "ids": [
+        "INGEST-01",
+        "INGEST-03",
+        "INGEST-04",
+        "REL-01"
+      ],
+      "owner": "source/legal/runtime/identity",
+      "action": "Supply actual source decision/terms snapshot/current endpoint schema/coverage and authorized staging/service dispatcher before operational ingestion; record actual versions/checkpoints/health without manufacturing rights."
+    },
+    {
+      "priority": 3,
+      "ids": [
+        "BASE-02",
+        "REL-02",
+        "REL-03",
+        "REL-04",
+        "REL-05",
+        "REL-06"
+      ],
+      "owner": "runtime/security/clinical/partner/repository reviewers and owner",
+      "action": "Restore real browser/authenticated disposable full app, run remaining privacy/accessibility/load/restore and complete intended-use/pilot/release reviews. Preserve rollout and authorization boundaries."
+    }
+  ],
+  "automation_stop_condition": {
+    "met": false,
+    "reason": "Full scope incomplete and production authorization absent; independent engineering and verification remain useful. Neither task paused."
+  },
+  "audit_mutation_boundary": "Add only new dated audit JSON/Markdown via safe docs-only CAS if branch head and null lease unchanged. No application, backlog, original ledger or feature-flag mutation."
+}
