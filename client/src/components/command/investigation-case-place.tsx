@@ -1,3 +1,4 @@
+import {InvestigationContextReferences,type ContextReferenceOperation} from "./investigation-context-references";
 import React,{useEffect,useRef,useState} from "react";
 import {apiRequest} from "@/lib/queryClient";
 import {investigationCasePlaceSchema,type InvestigationCasePlace} from "../../../../shared/investigation-case-place.ts";
@@ -13,7 +14,7 @@ export function InvestigationCasePlaceView({data,busy,failed}:{data?:Investigati
   </>:<p>No linked context inspected.</p>}
  </section>;
 }
-export function InvestigationCasePlacePanel({enabled,investigationId,investigationEventId,investigationSequence,caseIds}:{enabled:boolean,investigationId:string,investigationEventId?:string,investigationSequence?:number,caseIds:string[]}){
+export function InvestigationCasePlacePanel({enabled,investigationId,investigationEventId,investigationSequence,caseIds,referenceOperation,onReferenceOperation}:{enabled:boolean,investigationId:string,investigationEventId?:string,investigationSequence?:number,caseIds:string[],referenceOperation?:ContextReferenceOperation,onReferenceOperation?:(v:ContextReferenceOperation)=>void}){
  const [caseId,setCaseId]=useState(caseIds[0]??""),[receiptId,setReceiptId]=useState(""),[data,setData]=useState<InvestigationCasePlace>(),[busy,setBusy]=useState(false),[failed,setFailed]=useState(false),[loadedKey,setLoadedKey]=useState("");
  const generation=useRef(0),pins=JSON.stringify({investigationId,investigationEventId,investigationSequence,caseIds}),key=JSON.stringify({pins,caseId,receiptId});
  useEffect(()=>{generation.current++;setCaseId(caseIds[0]??"");setReceiptId("");setData(undefined);setFailed(false);setBusy(false);setLoadedKey("");return()=>{generation.current++;};},[pins,enabled]);
@@ -35,5 +36,5 @@ export function InvestigationCasePlacePanel({enabled,investigationId,investigati
   <label>Your joint observation receipt ID<input value={receiptId} onChange={e=>change(()=>setReceiptId(e.target.value))}/></label>
   <button type="button" disabled={!ready} onClick={inspect}>Inspect case and Place observation</button>
   {!caseIds.length&&<p>No explicitly linked case is available in this investigation.</p>}
- </fieldset><InvestigationCasePlaceView data={loadedKey===key?data:undefined} busy={busy} failed={failed}/></div>;
+ </fieldset><InvestigationCasePlaceView data={loadedKey===key?data:undefined} busy={busy} failed={failed}/>{referenceOperation&&onReferenceOperation&&<InvestigationContextReferences enabled={enabled} investigationId={investigationId} investigationEventId={investigationEventId} investigationSequence={investigationSequence} caseIds={caseIds} current={!busy&&!failed&&loadedKey===key?data:undefined} operation={referenceOperation} onOperation={onReferenceOperation}/>}</div>;
 }

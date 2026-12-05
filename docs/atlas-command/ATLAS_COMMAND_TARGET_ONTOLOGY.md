@@ -970,3 +970,8 @@ December5 joint observed context: an immutable actor/scope-bound CasePlaceObserv
 ### Investigation case and Place context inspection — December5
 
 Existing Investigation and in_scope case links support read-only inspection of the requesting actor's immutable joint case/Place observation. Parent event/version/stream head, canonical opening scope/link and current case/source policy remain mandatory. The result is context_only_unreviewed and cannot attach evidence, support a hypothesis, award outcome credit or grant patient/clinical access. This is a query over existing entities, not a parallel Investigation or new evidence-confirmation type. See INVESTIGATION_CASE_PLACE_INSPECTION.md.
+
+
+### Saved unreviewed investigation context references — December5
+
+An actor-owned metadata reference binds existing Investigation, its canonical in_scope case link and an immutable joint case/Place receipt. Existing event-log save/withdraw events retain IDs/hashes/original observation time without source/case content. Current parent/case/source eligibility is resolved on read; withdrawal cannot be replayed into active content. It is not a parallel Investigation, medical projection, EvidenceClaim confirmation, hypothesis support or outcome credit. See INVESTIGATION_CONTEXT_REFERENCES.md.

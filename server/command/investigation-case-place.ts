@@ -3,20 +3,20 @@ import {z} from "zod";
 import type {AtlasRequestContext} from "../../shared/security.ts";
 import {INVESTIGATION_STATES} from "../../shared/command.ts";
 import {investigationCasePlaceQuerySchema,investigationCasePlaceSchema} from "../../shared/investigation-case-place.ts";
-import {readCasePlaceObservation} from "./case-place-observations.ts";
+import {readCasePlaceObservation,readCasePlaceObservationForReference} from "./case-place-observations.ts";
 import {assertWorldDraftAccess} from "./world-drafts.ts";
 import {manifestFingerprint} from "./source-manifests.ts";
 type Reader={execute(q:SQL):Promise<{rows:unknown[]}>};
 const ids=z.array(z.string().min(1).max(200)).max(100);
 const scopeSchema=z.object({patientIds:ids,caseIds:ids,signalIds:ids,facilityIds:ids,regionIds:ids}).strict();
 const unavailable=()=>Error("investigation_case_place_not_ready");
-async function inspectionClock(tx:Reader){
+async function inspectionClock(tx:Reader,readOnly:"on"|"off"){
  const r=(await tx.execute(sql`SELECT current_setting('transaction_isolation') AS isolation,current_setting('transaction_read_only') AS "readOnly",clock_timestamp() AS "now"`)).rows[0] as any;
  const stamp=r?.now instanceof Date?r.now.toISOString():r?.now;
- if(r?.isolation!=="repeatable read"||r.readOnly!=="on"||typeof stamp!=="string"||!Number.isFinite(Date.parse(stamp)))throw unavailable();return new Date(stamp).toISOString();
+ if(r?.isolation!=="repeatable read"||r.readOnly!==readOnly||typeof stamp!=="string"||!Number.isFinite(Date.parse(stamp)))throw unavailable();return new Date(stamp).toISOString();
 }
-export async function readInvestigationCasePlace(tx:Reader,c:AtlasRequestContext,candidate:unknown){
- assertWorldDraftAccess(c);const q=investigationCasePlaceQuerySchema.parse(candidate),now=await inspectionClock(tx);assertWorldDraftAccess(c,Date.parse(now));
+async function evaluateInvestigationCasePlace(tx:Reader,c:AtlasRequestContext,candidate:unknown,readOnly:"on"|"off"){
+ assertWorldDraftAccess(c);const q=investigationCasePlaceQuerySchema.parse(candidate),now=await inspectionClock(tx,readOnly);assertWorldDraftAccess(c,Date.parse(now));
  // Case membership comes from the canonical opening event AND existing in_scope
  // projection, never from an arbitrary receipt/case ID or UI selection alone.
  const rows=(await tx.execute(sql`
@@ -45,6 +45,9 @@ export async function readInvestigationCasePlace(tx:Reader,c:AtlasRequestContext
  }catch{throw unavailable();}
  // Keep the original actor binding: an investigator cannot borrow the receipt
  // author's identity. Reopen independently enforces current case/source policy.
- const observation=await readCasePlaceObservation(tx,c,{caseId:q.caseId,snapshotId:q.snapshotId});if(!observation)return null;
- const evaluatedAt=await inspectionClock(tx);assertWorldDraftAccess(c,Date.parse(evaluatedAt));return investigationCasePlaceSchema.parse({policy:"synthetic_investigation_case_place_inspection_v1",query:q,evaluatedAt,openingEventId:r.openingEventId,caseLinkId:r.caseLinkId,relationship:"context_only_unreviewed",observation,evidenceAttached:false,hypothesisSupportEstablished:false,outcomeCreditAllowed:false,clinicalUseAllowed:false,patientLinkAllowed:false});
+ const observation=await (readOnly==="on"?readCasePlaceObservation:readCasePlaceObservationForReference)(tx,c,{caseId:q.caseId,snapshotId:q.snapshotId});if(!observation)return null;
+ const evaluatedAt=await inspectionClock(tx,readOnly);assertWorldDraftAccess(c,Date.parse(evaluatedAt));return investigationCasePlaceSchema.parse({policy:"synthetic_investigation_case_place_inspection_v1",query:q,evaluatedAt,openingEventId:r.openingEventId,caseLinkId:r.caseLinkId,relationship:"context_only_unreviewed",observation,evidenceAttached:false,hypothesisSupportEstablished:false,outcomeCreditAllowed:false,clinicalUseAllowed:false,patientLinkAllowed:false});
 }
+
+export async function readInvestigationCasePlace(tx:Reader,c:AtlasRequestContext,candidate:unknown){return evaluateInvestigationCasePlace(tx,c,candidate,"on");}
+export async function readInvestigationCasePlaceForReference(tx:Reader,c:AtlasRequestContext,candidate:unknown){assertWorldDraftAccess(c);if(process.env.ATLAS_CANONICAL_WRITE!=="true")throw Error("investigation_case_place_write_not_enabled");return evaluateInvestigationCasePlace(tx,c,candidate,"off");}

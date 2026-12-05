@@ -142,7 +142,10 @@
     "server/command/case-place-observations.ts",
     "shared/investigation-case-place.ts",
     "server/command/investigation-case-place.ts",
-    "client/src/components/command/investigation-case-place.tsx"
+    "client/src/components/command/investigation-case-place.tsx",
+    "shared/investigation-context-references.ts",
+    "server/command/investigation-context-references.ts",
+    "client/src/components/command/investigation-context-references.tsx"
   ],
   "capabilities": [
     {
@@ -1014,6 +1017,17 @@
         "hypothesisSupportEstablished",
         "InvestigationCasePlacePanel",
         "Investigation context unavailable. Prior content hidden."
+      ]
+    },
+    {
+      "id": "investigation-context-references",
+      "description": "Actor-owned metadata-only saved context references with immutable withdrawal/current-eligibility reopening and frozen retry across workspace refresh",
+      "requiredSourceTokens": [
+        "writeInvestigationContextReference",
+        "readInvestigationContextReference",
+        "context_only_unreviewed",
+        "Retry identical reference operation",
+        "Saved unreviewed context reference"
       ]
     }
   ]

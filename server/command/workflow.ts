@@ -1,3 +1,4 @@
+import {writeInvestigationContextReference} from "./investigation-context-references.ts";
 import {captureCasePlaceObservation} from "./case-place-observations.ts";
 import {captureCaseHistoryObservation} from "./case-history-observations.ts";
 import {prepareCaseHistoryRevision} from "./case-history-revisions.ts";
@@ -1108,4 +1109,9 @@ export async function recordCaseHistoryObservation(context:AtlasRequestContext,i
 export async function recordCasePlaceObservation(context:AtlasRequestContext,input:unknown){
  assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
  return db.transaction(tx=>captureCasePlaceObservation(tx,context,input,(_tx,c,command)=>appendSyntheticCommandInTransaction(tx,c,command)),{isolationLevel:"repeatable read",accessMode:"read write"});
+}
+
+export async function recordInvestigationContextReference(context:AtlasRequestContext,input:unknown){
+ assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
+ return db.transaction(tx=>writeInvestigationContextReference(tx,context,input,(_tx,c,command)=>appendSyntheticCommandInTransaction(tx,c,command)),{isolationLevel:"repeatable read",accessMode:"read write"});
 }
