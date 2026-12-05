@@ -38,7 +38,7 @@
     "next_ready": "Governed durable investigation context referencing/review and source/rare evidence eligibility, preserving explicit context-only vs hypothesis support/outcome semantics; actual rights/runtime/clinical/pilot/review gates remain external."
   },
   "status": "implemented_local_checks_passed_exact_head_CI_pending",
-  "functional_delta": "Existing investigation evidence board can inspect an actor-owned joint Place/case receipt for an explicit canonical in_scope case link. Strict pinned parent event/version, canonical opening scope/link/current head and current case/source policy; stale, patient, actor and scope denial. Read-only repeatable snapshot; unreviewed context never attaches evidence, supports a hypothesis or awards outcome credit. Offline/mismatch/stale/late UI responses hidden.",
+  "functional_delta": "Existing investigation evidence board can inspect an actor-owned joint Place/case receipt for an explicit canonical in_scope case link. Strict pinned parent event/version, canonical opening scope/link/current head and current case/source policy; stale, patient, actor and scope denial. Read-only repeatable snapshot; unreviewed context never attaches evidence, supports a hypothesis or awards outcome credit. Offline/mismatch/stale/late UI responses hidden. Integrated SQL also exposed/repaired the preserved investigation transition timestamp CASE type; terminal/reopen branches are exercised without separate capability credit.",
   "capability_credit": 0,
   "verified_capabilities": 39,
   "capability_candidate": 40,
@@ -106,6 +106,14 @@
       "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47575439246",
       "cause": "Fixture compared complete repeated read responses, including freshly evaluated eligibility timestamps; immutable receipt time/content were correctly preserved.",
       "repair": "Assert immutable parent/receipt pins, original observation time/hash/content equality and separate nondecreasing current eligibility times. Production timestamps remain fresh; replacement all5exactheadCI required."
+    },
+    {
+      "kind": "preserved application regression",
+      "id": "BASE-01.investigation_transition_timestamp",
+      "head": "4767ce90e03a74438067cb375af7106f275d8779",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47575791833",
+      "cause": "Existing applyInvestigationTransition SQL CASE with Date parameter and NULL inferred text; PostgreSQL rejected assignment to closed_at timestamptz even for nonterminal triage.",
+      "repair": "Explicit ::timestamptz cast of authoritative transitionedAt branch; new real SQL asserts triage NULL, terminal inconclusive exact time and reopened active NULL. No dropped assertions, new state transition or clinical permission. Replacement all5exactheadCI required."
     }
   ],
   "database_fixture": {
@@ -188,7 +196,8 @@
     "client/src/components/command/investigation-case-place.tsx",
     "scripts/verify-investigation-case-place.mjs",
     "docs/atlas-command/INVESTIGATION_CASE_PLACE_INSPECTION.md",
-    "docs/atlas-command/runs/2026-12-05-afternoon-engineering-investigation-case-place.json"
+    "docs/atlas-command/runs/2026-12-05-afternoon-engineering-investigation-case-place.json",
+    "server/command/projector.ts"
   ],
   "precision_refinements": [
     "Canonical opening state must be open and current event kind must match opening vs transitioned sequence.",

@@ -995,7 +995,7 @@ async function applyInvestigationTransition(
         ${outcome ? JSON.stringify(outcome) : null}::jsonb,
         investigations.outcome
       ),
-      closed_at = CASE WHEN ${closed} THEN ${transitionedAt} ELSE NULL END,
+      closed_at = CASE WHEN ${closed} THEN ${transitionedAt}::timestamptz ELSE NULL END,
       source_event_id = ${event.eventId},
       projection_version = ${event.streamSequence},
       updated_at = ${event.recordedAt}
