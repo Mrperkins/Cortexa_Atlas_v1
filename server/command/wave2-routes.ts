@@ -837,6 +837,7 @@ export function registerWave2CommandRoutes(app: Express): void {
     "/api/v1/command/workspaces/investigations/:id",
     requireInvestigationRead,
     async (req, res) => {
+      res.set("Cache-Control", "no-store");
       try {
         res.json({
           ...responseEnvelope(),

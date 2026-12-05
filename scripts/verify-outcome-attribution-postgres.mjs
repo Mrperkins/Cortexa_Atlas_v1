@@ -19,15 +19,15 @@ try {
   await client.query("SET search_path TO " + schema);
   await client.query(`
     CREATE TABLE investigation_contributions (
-      id text, tenant_id text, data_environment text, investigation_id text,
+      id text, tenant_id text, organization_id text DEFAULT 'fixture-org', data_environment text, investigation_id text,
       author_id text, source_event_id text, synthetic boolean DEFAULT true,
       independent_initial_opinion boolean DEFAULT false, reveal_group_id text, revealed_at timestamptz);
     CREATE TABLE domain_events (
-      event_id text, tenant_id text, data_environment text, actor_id text,
+      event_id text, tenant_id text, organization_id text DEFAULT 'fixture-org', data_environment text, actor_id text,
       event_type text, source_system text DEFAULT 'atlas.synthetic.command',
       occurred_at timestamptz DEFAULT '2026-01-01', recorded_at timestamptz DEFAULT '2026-01-01', payload jsonb);
     CREATE TABLE investigation_outcomes (
-      id text, tenant_id text, data_environment text, investigation_id text, source_event_id text, explanation text);
+      id text, tenant_id text, organization_id text DEFAULT 'fixture-org', data_environment text, investigation_id text, source_event_id text, explanation text, synthetic boolean DEFAULT true);
     INSERT INTO investigation_contributions
       (id,tenant_id,data_environment,investigation_id,author_id,source_event_id)
       VALUES ('SYN-C','fixture','synthetic_validation','SYN-INV','SYN-AUTHOR','SYN-EVENT');
@@ -37,7 +37,7 @@ try {
       '{"contributionId":"SYN-C","investigationId":"SYN-INV","authorId":"SYN-AUTHOR","synthetic":true,"independentInitialOpinion":false}');
   `);
   const database = drizzle(client);
-  const context = { principal: { tenantId: "fixture", actorId: "SYN-REVIEWER" }, dataEnvironment: "synthetic_validation" };
+  const context = { principal: { tenantId: "fixture", organizationId: "fixture-org", actorId: "SYN-REVIEWER" }, dataEnvironment: "synthetic_validation" };
   const input = { investigationId: "SYN-INV", decisiveContributionIds: ["SYN-C"], confirmedAt: "2026-02-01T00:00:00Z" };
   const read = (overrides = {}, ctx = context) => resolveOutcomeContributionReview(database, ctx, { ...input, ...overrides });
   const rejected = (...args) => assert.rejects(read(...args), /outcome_contribution_reference_not_ready/);
@@ -84,7 +84,7 @@ try {
     VALUES ('SYN-OUTCOME-EVENT','fixture','synthetic_validation','SYN-REVIEWER',
     'atlas.command.investigation.outcome.confirmed.v1',$1)`,
     [JSON.stringify({ outcomeId: "SYN-OUTCOME", investigationId: "SYN-INV", decisiveContributionReview: expected })]);
-  await client.query(`INSERT INTO investigation_outcomes VALUES
+  await client.query(`INSERT INTO investigation_outcomes(id,tenant_id,data_environment,investigation_id,source_event_id,explanation) VALUES
     ('SYN-OUTCOME','fixture','synthetic_validation','SYN-INV','SYN-OUTCOME-EVENT','Synthetic reviewed outcome')`);
   // Execute the actual workspace outcome query through Drizzle. Other workspace
   // tables are stubbed; full HTTP/auth and projector integration remain separate.
@@ -102,7 +102,7 @@ try {
   assert.equal((await workspace(context,"SYN-OTHER")).outcome, null);
   assert.equal((await workspace({ ...context, dataEnvironment: "demo" },"SYN-INV")).outcome, null);
   await client.query("UPDATE domain_events SET event_type='wrong' WHERE event_id='SYN-OUTCOME-EVENT'");
-  assert.equal((await workspace(context,"SYN-INV")).outcome.decisiveContributionReview, null);
+  assert.equal((await workspace(context,"SYN-INV")).outcome, null);
   console.log("Outcome attribution PostgreSQL passed source/author lineage, scope, duplicates, replay, time, controlled reveal and workspace readback through actual Drizzle.");
 } finally {
   await client.query("DROP SCHEMA IF EXISTS " + schema + " CASCADE");

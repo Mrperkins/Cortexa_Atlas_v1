@@ -418,8 +418,8 @@ export function InvestigationWorkspace({
     },
   });
 
-  const workspace = workspaceQuery.data;
-  const matches = clinicianQuery.data?.matches ?? [];
+  const workspace = workspaceQuery.isError || workspaceQuery.isFetching || workspaceQuery.data?.investigation.id !== selectedId ? undefined : workspaceQuery.data;
+  const matches = workspace && !clinicianQuery.isError && !clinicianQuery.isFetching ? clinicianQuery.data?.matches ?? [] : [];
   const revealReady = (workspace?.contributions ?? []).some(
     value =>
       value.reveal_group_id === revealGroupId &&
@@ -475,6 +475,17 @@ export function InvestigationWorkspace({
         </div>
       </div>
     );
+  }
+
+  if (!workspace) {
+    return <section aria-live="polite">
+      <label>Investigation <select value={selectedId ?? ""} onChange={event => setSelectedId(event.target.value)}>
+        {investigations.map(value => <option key={value.id} value={value.id}>{value.id}</option>)}
+      </select></label>
+      <p>{workspaceQuery.isError ? "Investigation unavailable. Access or evidence could not be verified." : "Checking investigation access and evidence…"}</p>
+      <p>Evidence, collaboration and outcome controls remain hidden until the current workspace loads.</p>
+      <button type="button" onClick={() => workspaceQuery.refetch()}>Retry workspace</button>
+    </section>;
   }
 
   return (

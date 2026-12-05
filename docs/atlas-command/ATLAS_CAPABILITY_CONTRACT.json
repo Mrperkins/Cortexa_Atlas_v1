@@ -445,7 +445,9 @@
       "requiredSourceTokens": [
         "investigationContributionSchema",
         "hidden_until_reveal",
-        "investigation_decisions"
+        "investigation_decisions",
+        "Investigation unavailable. Access or evidence could not be verified.",
+        "source.organization_id = ${context.principal.organizationId}"
       ]
     },
     {

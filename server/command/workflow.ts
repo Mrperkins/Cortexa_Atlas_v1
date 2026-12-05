@@ -101,7 +101,8 @@ async function investigationProjection(
   const result = await db.execute(sql`
     SELECT id, state, projection_version, owner_id
     FROM investigations
-    WHERE tenant_id = ${context.principal.tenantId}
+    WHERE organization_id = ${context.principal.organizationId}
+      AND tenant_id = ${context.principal.tenantId}
       AND data_environment = ${context.dataEnvironment}
       AND id = ${investigationId}
       AND synthetic = true
@@ -139,7 +140,8 @@ export async function openInvestigationForSignal(
       projection_version,
       investigation_id
     FROM clinical_signals
-    WHERE tenant_id = ${context.principal.tenantId}
+    WHERE organization_id = ${context.principal.organizationId}
+      AND tenant_id = ${context.principal.tenantId}
       AND data_environment = ${context.dataEnvironment}
       AND id = ${input.signalId}
       AND synthetic = true
@@ -331,7 +333,8 @@ export async function revealHuddleOpinions(
   const pending = await db.execute(sql`
     SELECT COUNT(*)::integer AS count
     FROM investigation_contributions
-    WHERE tenant_id = ${context.principal.tenantId}
+    WHERE organization_id = ${context.principal.organizationId}
+      AND tenant_id = ${context.principal.tenantId}
       AND data_environment = ${context.dataEnvironment}
       AND investigation_id = ${input.investigationId}
       AND reveal_group_id = ${input.revealGroupId}
@@ -425,13 +428,16 @@ async function coldCaseCandidates(
       ON diagnosis.tenant_id = canonical_case.tenant_id
       AND diagnosis.data_environment = canonical_case.data_environment
       AND diagnosis.patient_id = canonical_case.patient_id
+      AND diagnosis.organization_id = canonical_case.organization_id
       AND diagnosis.assertion_state NOT IN ('excluded', 'entered_in_error')
     LEFT JOIN observations AS observation
       ON observation.tenant_id = canonical_case.tenant_id
       AND observation.data_environment = canonical_case.data_environment
       AND observation.patient_id = canonical_case.patient_id
+      AND observation.organization_id = canonical_case.organization_id
       AND observation.status <> 'entered_in_error'
-    WHERE canonical_case.tenant_id = ${context.principal.tenantId}
+    WHERE canonical_case.organization_id = ${context.principal.organizationId}
+      AND canonical_case.tenant_id = ${context.principal.tenantId}
       AND canonical_case.data_environment = ${context.dataEnvironment}
       AND canonical_case.synthetic = true
       AND canonical_case.status = 'open'
@@ -508,6 +514,12 @@ export async function confirmInvestigationOutcome(
       AND link.investigation_id = ${input.investigationId}
       AND link.target_type = 'signal'
       AND signal.synthetic = true
+      AND signal.organization_id = ${context.principal.organizationId}
+      AND EXISTS (SELECT 1 FROM domain_events AS source
+        WHERE source.event_id = link.source_event_id
+          AND source.tenant_id = link.tenant_id
+          AND source.data_environment = link.data_environment
+          AND source.organization_id = ${context.principal.organizationId})
     ORDER BY signal.id
   `);
   const linkedSignals =
@@ -651,7 +663,9 @@ export async function getInvestigationWorkspace(
     db.execute(sql`
       SELECT *
       FROM investigations
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE organization_id = ${context.principal.organizationId}
+        AND synthetic = true
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND id = ${investigationId}
       LIMIT 1
@@ -660,7 +674,14 @@ export async function getInvestigationWorkspace(
       SELECT id, target_type AS "targetType", target_id AS "targetId",
         relationship, created_at AS "createdAt"
       FROM investigation_links
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE EXISTS (
+        SELECT 1 FROM domain_events AS source
+        WHERE source.event_id = investigation_links.source_event_id
+          AND source.tenant_id = investigation_links.tenant_id
+          AND source.data_environment = investigation_links.data_environment
+          AND source.organization_id = ${context.principal.organizationId}
+      )
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND investigation_id = ${investigationId}
       ORDER BY created_at
@@ -668,7 +689,14 @@ export async function getInvestigationWorkspace(
     db.execute(sql`
       SELECT *
       FROM investigation_hypotheses
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE EXISTS (
+        SELECT 1 FROM domain_events AS source
+        WHERE source.event_id = investigation_hypotheses.source_event_id
+          AND source.tenant_id = investigation_hypotheses.tenant_id
+          AND source.data_environment = investigation_hypotheses.data_environment
+          AND source.organization_id = ${context.principal.organizationId}
+      )
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND investigation_id = ${investigationId}
       ORDER BY created_at
@@ -676,7 +704,16 @@ export async function getInvestigationWorkspace(
     db.execute(sql`
       SELECT *
       FROM investigation_contributions
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE investigation_contributions.organization_id = ${context.principal.organizationId}
+        AND investigation_contributions.synthetic = true
+        AND EXISTS (
+        SELECT 1 FROM domain_events AS source
+        WHERE source.event_id = investigation_contributions.source_event_id
+          AND source.tenant_id = investigation_contributions.tenant_id
+          AND source.data_environment = investigation_contributions.data_environment
+          AND source.organization_id = ${context.principal.organizationId}
+      )
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND investigation_id = ${investigationId}
       ORDER BY created_at
@@ -684,7 +721,16 @@ export async function getInvestigationWorkspace(
     db.execute(sql`
       SELECT *
       FROM investigation_decisions
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE investigation_decisions.organization_id = ${context.principal.organizationId}
+        AND investigation_decisions.synthetic = true
+        AND EXISTS (
+        SELECT 1 FROM domain_events AS source
+        WHERE source.event_id = investigation_decisions.source_event_id
+          AND source.tenant_id = investigation_decisions.tenant_id
+          AND source.data_environment = investigation_decisions.data_environment
+          AND source.organization_id = ${context.principal.organizationId}
+      )
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND investigation_id = ${investigationId}
       ORDER BY decided_at
@@ -692,7 +738,16 @@ export async function getInvestigationWorkspace(
     db.execute(sql`
       SELECT *
       FROM command_actions
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE command_actions.organization_id = ${context.principal.organizationId}
+        AND command_actions.synthetic = true
+        AND EXISTS (
+        SELECT 1 FROM domain_events AS source
+        WHERE source.event_id = command_actions.source_event_id
+          AND source.tenant_id = command_actions.tenant_id
+          AND source.data_environment = command_actions.data_environment
+          AND source.organization_id = ${context.principal.organizationId}
+      )
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND investigation_id = ${investigationId}
       ORDER BY updated_at DESC
@@ -703,11 +758,15 @@ export async function getInvestigationWorkspace(
       LEFT JOIN domain_events AS event
         ON event.event_id = outcome.source_event_id
         AND event.tenant_id = outcome.tenant_id
+        AND event.organization_id = ${context.principal.organizationId}
         AND event.data_environment = outcome.data_environment
         AND event.event_type = 'atlas.command.investigation.outcome.confirmed.v1'
         AND event.payload->>'outcomeId' = outcome.id
         AND event.payload->>'investigationId' = outcome.investigation_id
-      WHERE outcome.tenant_id = ${context.principal.tenantId}
+      WHERE outcome.organization_id = ${context.principal.organizationId}
+        AND outcome.synthetic = true
+        AND event.organization_id = ${context.principal.organizationId}
+        AND outcome.tenant_id = ${context.principal.tenantId}
         AND outcome.data_environment = ${context.dataEnvironment}
         AND outcome.investigation_id = ${investigationId}
       LIMIT 1
@@ -721,7 +780,8 @@ export async function getInvestigationWorkspace(
         recorded_at AS "recordedAt",
         verification
       FROM domain_events
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE organization_id = ${context.principal.organizationId}
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND (
           stream_id = ${`investigation:${investigationId}`}
@@ -913,7 +973,9 @@ export async function commandQueue(
           'confidence', confidence
         ) AS detail
       FROM clinical_signals
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE organization_id = ${context.principal.organizationId}
+        AND synthetic = true
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND lifecycle_state NOT IN ('closed', 'false_signal')
 
@@ -933,7 +995,9 @@ export async function commandQueue(
         updated_at,
         jsonb_build_object('ownerId', owner_id, 'priority', priority)
       FROM investigations
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE organization_id = ${context.principal.organizationId}
+        AND synthetic = true
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND state NOT IN ('closed', 'resolved')
 
@@ -952,7 +1016,9 @@ export async function commandQueue(
           'actionType', action_type
         )
       FROM command_actions
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE organization_id = ${context.principal.organizationId}
+        AND synthetic = true
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND status NOT IN ('completed', 'cancelled')
         AND (
@@ -974,7 +1040,8 @@ export async function commandQueue(
           'lastSuccessfulSyncAt', last_successful_sync_at
         )
       FROM connector_instances
-      WHERE tenant_id = ${context.principal.tenantId}
+      WHERE organization_id = ${context.principal.organizationId}
+        AND tenant_id = ${context.principal.tenantId}
         AND data_environment = ${context.dataEnvironment}
         AND state IN ('degraded', 'error', 'revoked')
     ) AS queue
@@ -1003,7 +1070,8 @@ export async function commandEventTimeline(
       recorded_at AS "recordedAt",
       verification
     FROM domain_events
-    WHERE tenant_id = ${context.principal.tenantId}
+    WHERE organization_id = ${context.principal.organizationId}
+      AND tenant_id = ${context.principal.tenantId}
       AND data_environment = ${context.dataEnvironment}
       AND event_type LIKE 'atlas.command.%'
     ORDER BY event_position DESC
