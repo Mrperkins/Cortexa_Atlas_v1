@@ -59,7 +59,7 @@ try {
   await client.query(`
     CREATE TABLE clinicians (id text, tenant_id text, data_environment text, display_name text,
       synthetic boolean, identity_verification text, credential_verification text);
-    CREATE TABLE investigation_contributions (id text, tenant_id text, data_environment text,
+    CREATE TABLE investigation_contributions (id text, tenant_id text, organization_id text DEFAULT 'fixture-org', data_environment text,
       investigation_id text, author_id text, source_event_id text, synthetic boolean,
       independent_initial_opinion boolean DEFAULT false, reveal_group_id text, revealed_at timestamptz);
     CREATE TABLE investigation_outcomes (id text, tenant_id text, data_environment text,
