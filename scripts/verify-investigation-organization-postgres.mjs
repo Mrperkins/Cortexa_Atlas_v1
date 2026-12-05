@@ -27,9 +27,13 @@ try{
   await event('SYN-E-'+suffix,eventOrg,'atlas.command.investigation.outcome.confirmed.v1',{outcomeId:'SYN-'+suffix,decisiveContributionReview:{marker:suffix}});
   for(const table of ['investigation_links','investigation_hypotheses','investigation_contributions','investigation_decisions','command_actions','investigation_outcomes'])await client.query('INSERT INTO '+table+'(id,tenant_id,data_environment,investigation_id,source_event_id,author_id) VALUES($1,$2,$3,$4,$5,$6)',['SYN-'+suffix,tenant,env,'SYN-INV','SYN-E-'+suffix,c.principal.actorId]);
  }
- let view=await workspace(c,'SYN-INV');
+ const eventCount=async()=>Number((await client.query('SELECT count(*) AS n FROM domain_events')).rows[0].n);const eventsBeforeRead=await eventCount();
+ let view=await workspace(c,'SYN-INV');assert.equal(await eventCount(),eventsBeforeRead,'workspace read adds no canonical events');
  for(const key of ['links','evidenceBoard','contributions','decisions','actions'])assert.deepEqual(view[key].map(x=>x.id),['SYN-OK'],key);
  assert.equal(view.outcome.id,'SYN-OK');assert.deepEqual(view.outcome.decisiveContributionReview,{marker:'OK'});assert.deepEqual(view.timeline.map(x=>x.eventId),['SYN-E-OK']);
+ for(const [table,key] of [['investigation_contributions','contributions'],['investigation_decisions','decisions'],['command_actions','actions'],['investigation_outcomes','outcome']]){
+  await client.query('UPDATE '+table+" SET organization_id='SYN-OTHER-ORG' WHERE id='SYN-OK'");const hidden=await workspace(c,'SYN-INV');assert.ok(key==='outcome'?hidden.outcome===null:hidden[key].length===0,'projection organization independently enforced');await client.query('UPDATE '+table+" SET organization_id=$1 WHERE id='SYN-OK'",[org]);
+ }
  await client.query("UPDATE investigations SET organization_id='SYN-OTHER-ORG'");
  // Exact old omission reproduces the defect against the same fixture.
  assert.equal((await client.query('SELECT id FROM investigations WHERE tenant_id=$1 AND data_environment=$2 AND id=$3 AND synthetic=true',[tenant,env,'SYN-INV'])).rowCount,1);
@@ -43,6 +47,6 @@ try{
  await event('SYN-REVEAL','SYN-OTHER-ORG','atlas.command.investigation.huddle.revealed.v1',{synthetic:true,revealGroupId:'SYN-GROUP'});
  const input={investigationId:'SYN-INV',decisiveContributionIds:['SYN-C'],confirmedAt:'2026-02-01T00:00:00Z'},review=()=>resolveOutcomeContributionReview(db,c,input);
  await assert.rejects(review(),/not_ready/);await client.query('UPDATE domain_events SET organization_id=$1 WHERE event_id=\'SYN-REVEAL\'',[org]);assert.equal((await review()).contributions.length,1);
- await client.query("UPDATE domain_events SET organization_id='SYN-OTHER-ORG' WHERE event_id='SYN-CONTRIB'");await assert.rejects(review(),/not_ready/);
- console.log(JSON.stringify({suite:'investigation_organization_postgres',old_foreign_parent_reproduced:true,foreign_parent_denied:true,scope_variations_denied:3,workspace_child_kinds_filtered:5,foreign_outcome_and_timeline_excluded:true,foreign_contribution_and_reveal_denied:true,valid_same_org_preserved:true,new_events_or_outbox_from_reads:0,publisher_calls:0,public_imports:0,clinical_activation:false}));
+ await client.query("UPDATE domain_events SET organization_id='SYN-OTHER-ORG' WHERE event_id='SYN-CONTRIB'");await assert.rejects(review(),/not_ready/);await client.query('UPDATE domain_events SET organization_id=$1 WHERE event_id=\'SYN-CONTRIB\'',[org]);await client.query("UPDATE investigation_contributions SET organization_id='SYN-OTHER-ORG'");await assert.rejects(review(),/not_ready/);
+ console.log(JSON.stringify({suite:'investigation_organization_postgres',old_foreign_parent_reproduced:true,foreign_parent_denied:true,scope_variations_denied:3,workspace_child_kinds_filtered:5,foreign_outcome_and_timeline_excluded:true,foreign_contribution_and_reveal_denied:true,valid_same_org_preserved:true,fixture_events:await eventCount(),workspace_read_added_events:(eventsBeforeRead===2?0:null),outbox_writes:'not exercised; SQL reader fixture has no outbox',publisher_calls:0,public_imports:0,clinical_activation:false}));
 }finally{await client.query('DROP SCHEMA IF EXISTS '+schema+' CASCADE');await client.end();}
