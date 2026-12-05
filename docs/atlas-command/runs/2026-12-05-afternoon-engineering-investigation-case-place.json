@@ -99,6 +99,13 @@
       "step": "Verify immutable unreviewed source declaration ledger",
       "cause": "Added checked Investigation/link tables but omitted the separately declared unique link index; canonical projector ON CONFLICT could not find its arbiter. Later skipped checks were not passed.",
       "repair": "Load checked Investigation/link indexes alongside existing event indexes; retain canonical writer/projector constraints and all assertions. Replacement exact-head CI required."
+    },
+    {
+      "kind": "CI timestamp expectation",
+      "head": "269c795b87f95e1bde44872f4abc3a11445e5837",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47575439246",
+      "cause": "Fixture compared complete repeated read responses, including freshly evaluated eligibility timestamps; immutable receipt time/content were correctly preserved.",
+      "repair": "Assert immutable parent/receipt pins, original observation time/hash/content equality and separate nondecreasing current eligibility times. Production timestamps remain fresh; replacement all5exactheadCI required."
     }
   ],
   "database_fixture": {

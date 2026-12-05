@@ -7,7 +7,7 @@ import {readCasePlaceObservation} from "./case-place-observations.ts";
 import {assertWorldDraftAccess} from "./world-drafts.ts";
 import {manifestFingerprint} from "./source-manifests.ts";
 type Reader={execute(q:SQL):Promise<{rows:unknown[]}>};
-const ids=z.array(z.string().min(1).max(200)).max(100).refine(a=>new Set(a).size===a.length);
+const ids=z.array(z.string().min(1).max(200)).max(100);
 const scopeSchema=z.object({patientIds:ids,caseIds:ids,signalIds:ids,facilityIds:ids,regionIds:ids}).strict();
 const unavailable=()=>Error("investigation_case_place_not_ready");
 async function inspectionClock(tx:Reader){
