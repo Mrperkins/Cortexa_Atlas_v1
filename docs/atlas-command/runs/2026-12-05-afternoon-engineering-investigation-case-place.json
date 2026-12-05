@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-afternoon-investigation-case-place",
+  "role": "single_application_writer",
+  "local_date": "2026-12-05",
+  "started_at": "2026-12-05T21:59:31.630Z",
+  "baseline_sha": "31fa0746e6b841c398257182147b6590d348562b",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "lease_commit": "418c8d51508eb8736d0f4e5860ebd3b535ecb56d",
+  "objective": {
+    "ids": [
+      "BASE-01.investigation_case_place_context",
+      "PLACE-05",
+      "RARE-01",
+      "NET-02"
+    ],
+    "prerequisites": [
+      "Exact31fa0746 all5CI/every step pass; lease null/sole draftPR7; current organization-isolation repair verified; no tracked/ancestor AGENTS.",
+      "Existing canonical Investigation/in_scope case links, structured case history and immutable actor-bound joint observation readers are implemented; current source\u2192Place\u2192case SQL fixture has41events/outbox and2joint receipts. Full parent acceptance remains open."
+    ],
+    "expected_behavior": "Existing investigation evidence workspace inspects one explicit in-scope synthetic deidentified case's actor-owned joint Place/source observation. Server verifies pinned current investigation projection/event/stream head, canonical opening scope and case link in a read-only repeatable snapshot before reopening existing receipt/current case/source eligibility. Wrong parent/case/link/actor/scope/patient or stale pins fail closed; current source/case changes withhold receipt content. No evidence attachment, support vote, diagnosis, outcome credit, sharing grant or clinical admission is created.",
+    "surfaces": [
+      "strict shared query/result contract and read-only investigation context service",
+      "administration-only existing workspace GET subresource with no-store and repeatable read",
+      "existing evidence board panel selecting linked case/receipt and hiding failed/stale/late/mismatched responses",
+      "behavior/API/UI and actual checked source\u2192Place\u2192case\u2192canonical Investigation projector integration, replay/isolation/correction/retraction fixture"
+    ],
+    "tests": [
+      "Strict pins/no arbitrary asOf; canonical scope/link/current event/head/patient/organization validation; transaction/access/expiry denial before receipt lookup",
+      "Existing shared receipt actor/current case/source eligibility; corrected and retracted dependencies withhold; no new read events/outbox/projections",
+      "Registered auth/permission/no-store/not-found API; actual UI callbacks selector/reset/late response/mismatch denial",
+      "Existing source fixtures, current/observed history, immutable capture, rollback and non-BYPASSRLS/reused owner checks; Node22 type/build/safety/preservation/all5exactheadCI"
+    ],
+    "rollback": "No physical DDL/backfill/new event namespace. Disable/remove new read route and panel while preserving existing canonical investigation/case links, receipt events/decoders, current/history/Place APIs. Clinical and production gates remain off.",
+    "definition_of_done": "One bounded investigation evidence inspection capability40 only after integrated actualSQL and all5exactheadCI; original86tuples/12packages unchanged. Required36\u201340rolling reassessment uses actual commit/CI/session intervals and unchanged external gates; no calendar or full-time throughput claim. Record failures, source readiness/access failures, exact tested SHA and safe lease release.",
+    "next_ready": "Governed durable investigation context referencing/review and source/rare evidence eligibility, preserving explicit context-only vs hypothesis support/outcome semantics; actual rights/runtime/clinical/pilot/review gates remain external."
+  },
+  "status": "implemented_local_checks_passed_exact_head_CI_pending",
+  "functional_delta": "Existing investigation evidence board can inspect an actor-owned joint Place/case receipt for an explicit canonical in_scope case link. Strict pinned parent event/version, canonical opening scope/link/current head and current case/source policy; stale, patient, actor and scope denial. Read-only repeatable snapshot; unreviewed context never attaches evidence, supports a hypothesis or awards outcome credit. Offline/mismatch/stale/late UI responses hidden.",
+  "capability_credit": 0,
+  "verified_capabilities": 39,
+  "capability_candidate": 40,
+  "capacity_reassessment": "36\u201340 review required only after candidate passes actualSQL/all5exactheadCI. Latest31\u201335review retained meanwhile. No automation-only date or full-time/package velocity inferred.",
+  "runtime": {
+    "materialization": "441 existing local tracked files matched freshly fetched exact31fa remote Git blob SHA; no mismatches; current governing docs/master/latest audit read remotely, no AGENTS found.",
+    "node": "22.23.5 through npx pinned runtime; default host24.22.3",
+    "npm": "10.9.4 pinned;470locked packages installed",
+    "shell_git": "git ls-remote failed: could not read Username; authenticated connector/CAS mutations used",
+    "database": "psql/postgres/docker absent; DATABASE_URL absent",
+    "browser": "chromium --version failed127: /usr/lib/chromium/chromium missing",
+    "staging": "ATLAS_STAGING_URL absent"
+  },
+  "local_tests": [
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm ci --ignore-scripts --no-audit --no-fund",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run check",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run build",
+      "exit_code": 0,
+      "result": "Client/server built; existing large bundle/dependency annotation warnings"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run test:safety",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node scripts/verify-capability-contract.mjs",
+      "exit_code": 0,
+      "result": "86 preservation capabilities/141source files; distinct from40candidate engineering throughput"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-investigation-case-place.mjs",
+      "exit_code": 0,
+      "result": "Strict schema/parent/scope/link/time/transaction/access, no receipt lookup on parent refusal; withheld state; registered auth/API/no-store, actual UI callbacks offline/mismatch/stale/late suppression"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-case-place-observations.mjs",
+      "exit_code": 0,
+      "result": "Existing immutable current capture/replay/actor/hash/current dependency guards and API/UI preserved"
+    }
+  ],
+  "failures_and_repairs": [
+    {
+      "kind": "local test syntax",
+      "cause": "New SQL fixture callback used await without async",
+      "repair": "Corrected callback to async; Node22 syntax check passed before publishing"
+    }
+  ],
+  "database_fixture": {
+    "status": "unavailable_locally_pending_exact_head_CI",
+    "command": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE=true DATABASE_URL=<disposable atlas_wave2> node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs",
+    "expected_behavior": "Existing checked source\u2192inbox\u2192world\u2192Place\u2192case fixture now appends/projects canonical Investigation opening/transition with in_scope case link; read-only context inspection, parent lag/current pins/replay, patient/actor/owner/RLS denials and source retraction withholding. Counts are not claimed before actual execution."
+  },
+  "source_evidence": {
+    "observed_at": "2026-12-05T22:06:17.385Z",
+    "adapter": "nws-alerts-tx-v1",
+    "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+    "parserVersion": "nws-cap-metadata-v3",
+    "admission": "disabled",
+    "dispatchAllowed": false,
+    "sourceHealth": "unconfigured",
+    "dispatch_error": "public_probe_not_enabled",
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "freshness_lag_rejections_deadletters_schema_drift": "unknown; actual source admission/runtime unavailable",
+    "clinicalUseAllowed": false,
+    "interface": "Existing readPublicSourceJob/executePublicSourceJob, synthetic operations development context, no grant fabricated; guard denied before database/transport."
+  },
+  "rollback": "No physical DDL/backfill/new event namespace. Disable/remove new read route and panel while preserving existing canonical investigation/case links, receipt events/decoders, current/history/Place APIs. Clinical and production gates remain off.",
+  "review_activation": {
+    "draft_PR": true,
+    "reviews": 0,
+    "protection": "403 unknown/not waived",
+    "merge": false,
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "full_scope": {
+    "items": 86,
+    "accepted": 0,
+    "packages": 12,
+    "completed_packages": 0,
+    "readiness": "NO-GO",
+    "scope_reduction": false
+  },
+  "blockers": [
+    {
+      "owner": "Runtime owner",
+      "required": "Approved staging/DB and working browser for full authenticated browser/load/restore/accessibility evidence"
+    },
+    {
+      "owner": "Source/legal stewards",
+      "required": "Actual rights/admission/endpoint-version/coverage evidence and operational leases/checkpoints before real ingestion"
+    },
+    {
+      "owner": "Clinical/partner owner",
+      "required": "Real identity/credentials, clinical source entailment, intended-use and full reviewed pilot/partner decisions"
+    },
+    {
+      "owner": "Repository reviewer/owner",
+      "required": "Independent review, policy visibility and production activation authorization"
+    }
+  ],
+  "limitations": [
+    "Bounded synthetic administration-only inspection, no new patient entitlement, sharing grant or evidence attachment.",
+    "Current pinned parent/event and explicit canonical opening case link are validated; broader full investigation event-chain/review/clinical acceptance remains open.",
+    "Object/source IDs and metadata fit do not establish publisher entailment, geographic containment, exposure, causation or clinical relevance.",
+    "Local API tests execute registered handlers with controlled services; integrated real SQL and RLS are separate CI fixtures; live browser/staging unavailable."
+  ],
+  "next_action": "Governed durable investigation context referencing/review and source/rare evidence eligibility, preserving explicit context-only vs hypothesis support/outcome semantics; actual rights/runtime/clinical/pilot/review gates remain external.",
+  "changed_paths": [
+    ".github/workflows/ci.yml",
+    "client/src/command/types.ts",
+    "client/src/components/command/investigation-workspace.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "scripts/verify-place-evidence-postgres.mjs",
+    "server/command/wave2-routes.ts",
+    "shared/investigation-case-place.ts",
+    "server/command/investigation-case-place.ts",
+    "client/src/components/command/investigation-case-place.tsx",
+    "scripts/verify-investigation-case-place.mjs",
+    "docs/atlas-command/INVESTIGATION_CASE_PLACE_INSPECTION.md",
+    "docs/atlas-command/runs/2026-12-05-afternoon-engineering-investigation-case-place.json"
+  ]
+}

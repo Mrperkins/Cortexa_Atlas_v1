@@ -1,3 +1,4 @@
+import {InvestigationCasePlacePanel} from "./investigation-case-place";
 import { ContributionUsefulnessPanel } from "./contribution-usefulness";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -594,6 +595,7 @@ export function InvestigationWorkspace({
           <>
             <Section title="Hypothesis evidence board" eyebrow="SUPPORT · CONTRADICTION · MISSING">
               <EvidenceBoard hypotheses={workspace?.evidenceBoard ?? []} />
+              <InvestigationCasePlacePanel enabled={canReviewUsefulness && workspace.synthetic && ["demo","synthetic_validation","development"].includes(workspace.dataEnvironment)} investigationId={workspace.investigation.id} investigationEventId={workspace.investigation.source_event_id} investigationSequence={workspace.investigation.projection_version} caseIds={workspace.links.filter(link=>link.targetType==="case"&&link.relationship==="in_scope"&&typeof link.targetId==="string").map(link=>String(link.targetId)).sort()}/>
               {workspace?.investigation.state !== "resolved" && (
                 <form
                   onSubmit={(event: FormEvent) => {

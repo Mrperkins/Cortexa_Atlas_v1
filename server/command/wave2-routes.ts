@@ -1,3 +1,4 @@
+import {readInvestigationCasePlace} from "./investigation-case-place.ts";
 import {readCasePlaceObservation} from "./case-place-observations.ts";
 import {recordCasePlaceObservation} from "./workflow.ts";
 import {readCasePlaceContext} from "./case-place-context.ts";
@@ -251,6 +252,10 @@ export function registerWave2CommandRoutes(app: Express): void {
     res.setHeader("Cache-Control", "no-store");
     try { res.json(await readSourceNormalization(db, getAtlasContext(req), req.body)); }
     catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/workspaces/investigations/:id/case-place-context",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{const result=await db.transaction(tx=>readInvestigationCasePlace(tx,getAtlasContext(req),{...req.query,investigationId:param(req.params.id)}),{isolationLevel:"repeatable read",accessMode:"read only"});if(!result){res.status(404).json({code:"ATLAS_INVESTIGATION_CONTEXT_NOT_FOUND"});return;}res.json(result);}catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/place-drafts/evidence",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");

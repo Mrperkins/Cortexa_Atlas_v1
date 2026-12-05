@@ -965,3 +965,8 @@ December4 witnessed history / current Place comparison: an optional observed-his
 
 
 December5 joint observed context: an immutable actor/scope-bound CasePlaceObservation seals the exact current case episode and source/Place comparison visible in one repeatable-read snapshot, with database observedAt, request/context/observation hashes and metadata-only outbox. Existing current comparison GET stays read-only; canonical capture has a separate internal write transaction path. Reopen checks current case chain/eligibility and source/Place dependencies, withholds content on change while preserving receipt identity/time. This is not arbitrary global asOf, publisher/source authority, historical patient entitlement, exposure or clinical relevance. No DDL or activation; see JOINT_CASE_PLACE_OBSERVATIONS.md.
+
+
+### Investigation case and Place context inspection — December5
+
+Existing Investigation and in_scope case links support read-only inspection of the requesting actor's immutable joint case/Place observation. Parent event/version/stream head, canonical opening scope/link and current case/source policy remain mandatory. The result is context_only_unreviewed and cannot attach evidence, support a hypothesis, award outcome credit or grant patient/clinical access. This is a query over existing entities, not a parallel Investigation or new evidence-confirmation type. See INVESTIGATION_CASE_PLACE_INSPECTION.md.

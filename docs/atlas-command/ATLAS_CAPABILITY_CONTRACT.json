@@ -139,7 +139,10 @@
     "server/command/case-place-context.ts",
     "client/src/components/command/case-place-context.tsx",
     "shared/case-place-observations.ts",
-    "server/command/case-place-observations.ts"
+    "server/command/case-place-observations.ts",
+    "shared/investigation-case-place.ts",
+    "server/command/investigation-case-place.ts",
+    "client/src/components/command/investigation-case-place.tsx"
   ],
   "capabilities": [
     {
@@ -1000,6 +1003,17 @@
         "withheld_current_dependencies_unavailable",
         "Capture joint case and Place context",
         "/api/v1/command/case-place-context/observations"
+      ]
+    },
+    {
+      "id": "investigation-case-place-inspection",
+      "description": "Inspect actor-owned joint Place/case context only through the canonical in-scope case link and current investigation event/version, without hypothesis or outcome elevation",
+      "requiredSourceTokens": [
+        "readInvestigationCasePlace",
+        "context_only_unreviewed",
+        "hypothesisSupportEstablished",
+        "InvestigationCasePlacePanel",
+        "Investigation context unavailable. Prior content hidden."
       ]
     }
   ]
