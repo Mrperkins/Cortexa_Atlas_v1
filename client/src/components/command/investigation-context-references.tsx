@@ -34,5 +34,7 @@ export function InvestigationContextReferences({enabled,investigationId,investig
   <button type="button" disabled={!operation.id||!!operation.pending} onClick={()=>perform({operation:"withdraw",referenceId:operation.id,investigationId,reason:"operator_withdrawal"})}>Withdraw reference</button>
   {operation.pending&&<button type="button" onClick={()=>perform(operation.pending)}>Retry identical reference operation</button>}
   {operation.id&&<p>Keep reference ID {operation.id} to reopen it later. Withdrawal preserves the audit history.</p>}
- </fieldset><ContextReferenceView data={loadedKey===key?data:undefined} busy={busy} failed={failed}/></div>;
+ </fieldset>{operation.pending&&<button type="button" onClick={()=>{generation.current++;onOperation({id:operation.id});setData(undefined);setLoadedKey("");setBusy(false);setFailed(false);}}>Stop retrying; keep reference ID</button>}
+  <p>Stopping a retry does not remove a saved reference. Reopen its ID to check the recorded state.</p>
+  <ContextReferenceView data={loadedKey===key?data:undefined} busy={busy} failed={failed}/></div>;
 }

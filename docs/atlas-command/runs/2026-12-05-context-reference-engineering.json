@@ -41,7 +41,7 @@
     "next_ready": "Governed reference discovery/review and rights-eligible rare/source evidence evaluation, keeping unreviewed context separate from hypothesis support, confirmed outcomes and clinical authorization."
   },
   "status": "implemented_local_checks_passed_exact_head_CI_pending",
-  "functional_delta": "Durable actor-owned unreviewed investigation context references: deterministic metadata-only save/ack, exact retry/conflict, append-only withdrawal/no resurrection and read-only reopen using current parent/case/source eligibility with original saved pins retained. Existing receipt and investigation inspection read-only entry points preserved; internal canonical-write evaluation reuses the same guards. UI operation ID/frozen pending request survives workspace refresh; failed/stale/mismatched/unknown responses hide content. References never create clinical evidence support, outcome credit or medical projections.",
+  "functional_delta": "Durable actor-owned unreviewed investigation context references: deterministic metadata-only save/ack, exact retry/conflict, append-only withdrawal/no resurrection and read-only reopen using current parent/case/source eligibility with original saved pins retained. Existing receipt and investigation inspection read-only entry points preserved; internal canonical-write evaluation reuses the same guards. UI operation ID/frozen pending request survives workspace refresh; failed/stale/mismatched/unknown responses hide content. References never create clinical evidence support, outcome credit or medical projections. Local retry cancellation keeps the reference ID and cannot claim to undo an unknown server write.",
   "capability_credit": 0,
   "verified_capabilities": 40,
   "capability_candidate": 41,
@@ -207,5 +207,8 @@
     "scripts/verify-investigation-context-references.mjs",
     "docs/atlas-command/INVESTIGATION_CONTEXT_REFERENCES.md",
     "docs/atlas-command/runs/2026-12-05-context-reference-engineering.json"
+  ],
+  "precision_refinements": [
+    "Added explicit retry cancellation that retains the operation ID, so stale refused/unknown saves can be reopened without trapping the UI in a frozen retry."
   ]
 }
