@@ -37,11 +37,11 @@
     "definition_of_done": "Verified material trust blocker removal, not new capability credit. Remain39; rolling reassessment due40. Preserve86original tuples/12packages.",
     "next_ready": "Governed Place/case to investigation integration after isolation; actual source/runtime/clinical/review/authorization gates remain."
   },
-  "status": "implemented_local_checks_passed_exact_head_CI_pending",
+  "status": "verified_material_trust_blocker_removed_pending_independent_review",
   "functional_delta": "Investigation parent/signal organization isolation; scoped canonical source events for workspace evidence/timeline/outcomes, contribution/reveal attribution and linked signals; explicit organization filters for cold-case normalized joins and queue. UI hides cached workspace and controls during load/error/mismatched identity. Existing API no-store on success/not-found.",
   "capability_credit": 0,
   "verified_capabilities": 39,
-  "capacity_reassessment": "No new capability credited for this trust repair. Five-capability review remains due40; prior31–35 review retained. No measured full-time capacity or automation-only date.",
+  "capacity_reassessment": "No new capability credited for this trust repair. Five-capability review remains due40; prior31\u201335 review retained. No measured full-time capacity or automation-only date.",
   "local_tests": [
     {
       "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm ci --ignore-scripts --no-audit --no-fund",
@@ -78,12 +78,34 @@
     {
       "command": "PATH=<Node22.23.5/npm10.9.4> node --import tsx scripts/verify-outcome-attribution.mjs",
       "exit_code": 0
+    },
+    {
+      "command": "PATH=<Node22.23.5/npm10.9.4> node --import tsx scripts/verify-public-source-jobs.mjs",
+      "exit_code": 0,
+      "result": "Recorded-fixture Alert/Update/Cancel/reference/duplicates/conflicts/schema drift/rejections/expiry/rate limits/default-off/API/SSR passed; live calls/imports0"
     }
   ],
   "database_fixture": {
-    "status": "not_run_locally_pending_exact_head_CI",
+    "status": "passed_exact_head_CI",
     "command": "ATLAS_OUTCOME_TEST_DATABASE=true DATABASE_URL=<disposable atlas_wave2> node --experimental-strip-types scripts/verify-investigation-organization-postgres.mjs",
-    "limitation": "No local postgres/psql/docker/database URL. Disposable owner-level SQL fixture exercises actual extracted workflow queries; does not replace checked full migration/RLS/replay suites."
+    "actual_counts": {
+      "suite": "investigation_organization_postgres",
+      "old_foreign_parent_reproduced": true,
+      "foreign_parent_denied": true,
+      "scope_variations_denied": 3,
+      "workspace_child_kinds_filtered": 5,
+      "foreign_outcome_and_timeline_excluded": true,
+      "foreign_contribution_and_reveal_denied": true,
+      "valid_same_org_preserved": true,
+      "fixture_events": 4,
+      "workspace_read_added_events": 0,
+      "outbox_writes": "not exercised; SQL reader fixture has no outbox",
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "clinical_activation": false
+    },
+    "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005956",
+    "limitation": "Disposable owner-level minimal SQL query fixture with no RLS; unchanged checked migration/RLS/replay suites separately passed in the same all5 exact-head CI. No local Postgres claimed."
   },
   "runtime": {
     "restored_files": 438,
@@ -113,7 +135,8 @@
     "actual_source_version": null,
     "operational_checkpoint": null,
     "freshness_lag_rejections_deadletters_schema_drift": "unknown; source admission/runtime unavailable",
-    "clinicalUseAllowed": false
+    "clinicalUseAllowed": false,
+    "supported_interface": "readPublicSourceJob and executePublicSourceJob in server/sources/public-source-jobs.ts; development synthetic operations context, ambient admission unchanged; deny transport and unavailable DB guards. No ad-hoc importer or live source dispatch."
   },
   "rollback": "No DDL/backfill/event rewrite; disable canonical writes/restrict workspace before reverting any isolation repair.",
   "review_activation": {
@@ -130,7 +153,63 @@
     "work_packages": 12,
     "completed_work_packages": 0,
     "readiness": "NO-GO",
-    "original_acceptance_dependencies_preserved": true
+    "original_acceptance_dependencies_preserved": true,
+    "release_gates": [
+      {
+        "id": "REL-01",
+        "title": "Configure reproducible staging and security services",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-02",
+        "title": "Expand CI to behavioral integration/browser/privacy suites",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-03",
+        "title": "Complete security/privacy/accessibility and adversarial validation",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-04",
+        "title": "Prove load, queues, backup/restore/replay and rollback",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-05",
+        "title": "Run reviewed crew pilot and address usability failures",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-06",
+        "title": "Close applicable clinical/legal/source/data prerequisites",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-07",
+        "title": "Activate capabilities by explicit reviewed canary/rollback gates",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-08",
+        "title": "Audit full scope, original roadmap and production definition",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-09",
+        "title": "Verify checked Wave 2/3 SQL loads from the production CommonJS package",
+        "status": "verified",
+        "accepted": false
+      }
+    ]
   },
   "blockers": [
     {
@@ -150,5 +229,98 @@
       "gate": "Independent review, protection policy visibility and production authorization not accepted"
     }
   ],
-  "next_action": "Governed Place/case to investigation integration after isolation; actual source/runtime/clinical/review/authorization gates remain."
+  "next_action": "Governed Place/case to investigation integration after isolation; actual source/runtime/clinical/review/authorization gates remain.",
+  "code_commit": "06e23d3222a878c0677ee040c34708ccefabce7f",
+  "initial_code_commit": "b159f9902d782d8ca379a8d73391cf581f91580c",
+  "test_refinement_commit": "da6f793972fef939a6418d5e14009b7843d885a8",
+  "changed_paths": [
+    ".github/workflows/ci.yml",
+    "client/src/components/command/investigation-workspace.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "scripts/verify-outcome-attribution-postgres.mjs",
+    "scripts/verify-clinician-actor-links-postgres.mjs",
+    "server/command/outcome-attribution.ts",
+    "server/command/wave2-routes.ts",
+    "server/command/workflow.ts",
+    "scripts/verify-investigation-organization.mjs",
+    "scripts/verify-investigation-organization-postgres.mjs",
+    "docs/atlas-command/runs/2026-12-05-noon-engineering-investigation-organization.json"
+  ],
+  "failures_and_repairs": [
+    {
+      "kind": "CI fixture regression",
+      "head": "b159f9902d782d8ca379a8d73391cf581f91580c",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553107309",
+      "step": "Verify synthetic clinician actor-link ledger",
+      "cause": "Existing miniature investigation_contributions fixture omitted organization_id, present in authoritative migration0004; stricter shared outcome resolver exposed omission. Subsequent skipped steps were not passed.",
+      "repair": "Add fixture organization_id default fixture-org; keep all strict production query guards and original assertions. Replacement exact-head CI required."
+    },
+    {
+      "kind": "local test harness/config",
+      "cause": "Initial TSX extraction parsed as TS and initial auth permission name used plural; corrected to TSX transform and actual investigation:read permission. New contract token initially pointed outside preservation source-file inventory; replaced with equivalent scoped workflow token.",
+      "result": "Corrected behavioral/API/SSR and preservation checks pass; no application guard relaxed."
+    }
+  ],
+  "limitations": [
+    "Bounded existing synthetic investigation workflow repair; no new entitlement or clinical evidence validation. Parent organization reads and command preflight are tested; not a full atomic policy-revocation/session/browser gate.",
+    "ActualSQL regression uses disposable minimal query fixture with owner access/no RLS; separate unchanged checked migration/PostGIS/RLS/replay gates required.",
+    "Canonical source-event organization agreement does not establish clinical entailment, source rights, temporal/geographic fit or patient exposure.",
+    "Five investigation mutation functions and signal opening are covered. Generic action authorization, recipient credential verification, full collaboration/cold-case clinical acceptance remain broader open gates."
+  ],
+  "CI": {
+    "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
+    "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394",
+    "all_jobs_and_steps_pass": true,
+    "jobs": [
+      {
+        "id": 145777947528,
+        "name": "proofs",
+        "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145777947528",
+        "all_steps_success": true
+      },
+      {
+        "id": 145778005907,
+        "name": "wave3-postgres",
+        "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005907",
+        "all_steps_success": true
+      },
+      {
+        "id": 145778005936,
+        "name": "typed-contracts",
+        "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005936",
+        "all_steps_success": true
+      },
+      {
+        "id": 145778005956,
+        "name": "wave2-postgis",
+        "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005956",
+        "all_steps_success": true
+      },
+      {
+        "id": 145778005967,
+        "name": "embedding-postgres",
+        "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005967",
+        "all_steps_success": true
+      }
+    ]
+  },
+  "verified_at": "2026-12-05T18:26:19.479Z",
+  "handoff_evidence_location": "PR7 description records final docs-only head and exact-head CI after completion; source code tested at CI.head_sha. No self-referential commit hash embedded in this artifact."
 }
