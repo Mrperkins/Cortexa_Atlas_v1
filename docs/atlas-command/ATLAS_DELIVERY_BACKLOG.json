@@ -20,7 +20,43 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-05-morning-joint-case-place-observation",
+    "role": "single_application_writer",
+    "started_at": "2026-12-05T14:08:56Z",
+    "expires_at": "2026-12-05T15:38:56.000Z",
+    "base_sha": "f0e9b8268e6285ea30337e4e30396e5c1197e451",
+    "objective": {
+      "ids": [
+        "BASE-01.joint_case_place_observation",
+        "WORLD-01",
+        "PLACE-05",
+        "RARE-01",
+        "AUDIT-20261204-QUEUE-01"
+      ],
+      "prerequisites": [
+        "Exact f0e9b826 / CI47479899585 all5jobs/every step success; main9642 unchanged; sole draftPR7/reviews0/protection403unknown; lease null; no AGENTS.",
+        "Latest independent audit confirmed observed-history/current-Place capability38, identified stale parent queue pointers. Existing current comparison, immutable event/outbox, checked migrations0011, history versions and source/Place currentness/isolation are tested."
+      ],
+      "expected_behavior": "Capture an immutable actor/scope-bound joint current-case episode and pinned current Place/source comparison in one repeatable-read write transaction; strict current-only input, database observation time and sealed request/result. Exact retry never recaptures. Read-only reopen revalidates immutable case chain/current eligibility and source/Place dependencies; valid changed dependencies withhold content while preserving receipt metadata. Invalid receipt/pins/actor/scope fail closed. UI capture/reopen with pending retry and stale/late/mismatch hiding; preserve existing current and witnessed-history comparisons. No arbitrary asOf/global cutoff, actual source rights/spatial/exposure/clinical admission.",
+      "surfaces": [
+        "new joint receipt contract/service using existing event/outbox storage; no DDL",
+        "separate write-capture evaluator and existing strict read-only comparison preserved; workflow/API",
+        "Place comparison UI receipt capture/reopen, explicit joint-transaction basis and withholding",
+        "behavior/API/UI plus actualSQL concurrent earlier-recorded/later-committed correction, retry/rollback/retraction/RLS; backlog/gap/ontology/capability/evidence"
+      ],
+      "tests": [
+        "strict current-only input/no client observation time; sealed receipt/query/body hashes, exact same-key retry/conflict, missing/poison/wrong actor/scope/expiration",
+        "real concurrent correction invisible to captured repeatable snapshot despite earlier recorded_at; fresh reopen withholds changed context; fresh current receipt and later source retraction withheld",
+        "no event writes on read/replay; append failure rollback; current patient/owner/tenant/environment and read-only/read-write transaction enforcement",
+        "registered API/auth/no-store and UI capture exact pending retry/reopen/mismatch/late suppression; existing current and observed-history compatibility",
+        "Node22/npm10.9.4 locked targeted/type/build/safety/advisory/migration/preservation, all5exactheadCI, supported source/browser readiness separately"
+      ],
+      "rollback": "No new DDL/backfill/event/hash rewrite; reuse append-only event/outbox. Disable new joint receipt API/UI/canonical capture writes while retaining decoder/immutable receipts and existing strict read-only comparison and history flows. Clinical/production flags remain off.",
+      "definition_of_done": "One integrated joint observed-context technical capability39 only after actualSQL/all5exactheadCI; no queue/docs/repair/repeated-proof extra credit. Preserve86original tuples/12packages; latest31–35review retained,next40. Fix stale derived parent queue pointers without changing dependencies/acceptance; CAS existing branch/PR and release lease in tested handoff.",
+      "next_ready": "Governed historical evidence eligibility/source availability beyond witnessed joint receipts, plus dependency-ready source/Place/case integration. Real source rights/runtime/browser/clinical/pilot/review/authorization gates remain distinct."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
