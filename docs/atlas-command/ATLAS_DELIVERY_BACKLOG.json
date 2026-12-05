@@ -20,12 +20,23 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
+  "writer_lease": null,
+  "automation_ids": {
+    "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
+    "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
+  },
+  "next_item": "BASE-01",
+  "last_completed_run": {
+    "schema_version": 1,
     "run_id": "2026-12-05-afternoon-investigation-case-place",
+    "role": "single_application_writer",
+    "local_date": "2026-12-05",
     "started_at": "2026-12-05T21:59:31.630Z",
-    "expires_at": "2026-12-05T23:29:31.634Z",
-    "base_sha": "31fa0746e6b841c398257182147b6590d348562b",
-    "next_item": "BASE-01.investigation_case_place_context",
+    "baseline_sha": "31fa0746e6b841c398257182147b6590d348562b",
+    "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+    "branch": "agent/atlas-delivery-20261107",
+    "PR": 7,
+    "lease_commit": "418c8d51508eb8736d0f4e5860ebd3b535ecb56d",
     "objective": {
       "ids": [
         "BASE-01.investigation_case_place_context",
@@ -53,137 +64,124 @@
       "rollback": "No physical DDL/backfill/new event namespace. Disable/remove new read route and panel while preserving existing canonical investigation/case links, receipt events/decoders, current/history/Place APIs. Clinical and production gates remain off.",
       "definition_of_done": "One bounded investigation evidence inspection capability40 only after integrated actualSQL and all5exactheadCI; original86tuples/12packages unchanged. Required36\u201340rolling reassessment uses actual commit/CI/session intervals and unchanged external gates; no calendar or full-time throughput claim. Record failures, source readiness/access failures, exact tested SHA and safe lease release.",
       "next_ready": "Governed durable investigation context referencing/review and source/rare evidence eligibility, preserving explicit context-only vs hypothesis support/outcome semantics; actual rights/runtime/clinical/pilot/review gates remain external."
-    }
-  },
-  "automation_ids": {
-    "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
-    "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
-  },
-  "next_item": "BASE-01",
-  "last_completed_run": {
-    "schema_version": 1,
-    "run_id": "2026-12-05-noon-investigation-organization",
-    "role": "single_application_writer",
-    "local_date": "2026-12-05",
-    "started_at": "2026-12-05T18:13:45.999Z",
-    "baseline_sha": "61a6978d480489280d145de5b25c2cbde1785350",
-    "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
-    "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
-    "branch": "agent/atlas-delivery-20261107",
-    "PR": 7,
-    "lease_commit": "4ecf0a223f74b037db02f624c6aee906fafab350",
-    "objective": {
-      "ids": [
-        "BASE-01.investigation_organization_isolation",
-        "TRUST-07",
-        "NET-02"
-      ],
-      "prerequisites": [
-        "Exact61a6978d all5CI jobs/every step pass; sole draftPR7/lease null.",
-        "Parent investigation and signal lookups omit organization; child tables inherit parent/event scope."
-      ],
-      "expected_behavior": "Existing synthetic investigation reads/writes reject foreign-organization parent; workspace children/timeline/outcome attribution only include same-organization canonical source events, even with owner/BYPASSRLS. Preserve controlled reveal and valid same-organization behavior.",
-      "surfaces": [
-        "workflow parent/signal/workspace SQL",
-        "outcome contribution/reveal lineage",
-        "behavior/API/UI and PostgreSQL regression",
-        "backlog/original gap/run evidence"
-      ],
-      "tests": [
-        "Old foreign-organization parent reproduction; new workspace/all mutation denial before append",
-        "ActualSQL foreign event children/timeline/outcome/reveal exclusions and valid same-org preservation",
-        "Registered API auth/no-store and UI failed-workspace hiding",
-        "Node22 type/build/safety/preservation/all5exactheadCI; source/browser/runtime actual probes"
-      ],
-      "rollback": "No DDL/backfill/event rewrite; disable canonical writes/restrict workspace before reverting any isolation repair.",
-      "definition_of_done": "Verified material trust blocker removal, not new capability credit. Remain39; rolling reassessment due40. Preserve86original tuples/12packages.",
-      "next_ready": "Governed Place/case to investigation integration after isolation; actual source/runtime/clinical/review/authorization gates remain."
     },
-    "status": "verified_material_trust_blocker_removed_pending_independent_review",
-    "functional_delta": "Investigation parent/signal organization isolation; scoped canonical source events for workspace evidence/timeline/outcomes, contribution/reveal attribution and linked signals; explicit organization filters for cold-case normalized joins and queue. UI hides cached workspace and controls during load/error/mismatched identity. Existing API no-store on success/not-found.",
-    "capability_credit": 0,
-    "verified_capabilities": 39,
-    "capacity_reassessment": "No new capability credited for this trust repair. Five-capability review remains due40; prior31\u201335 review retained. No measured full-time capacity or automation-only date.",
+    "status": "verified_bounded_capability_pending_independent_review",
+    "functional_delta": "Existing investigation evidence board can inspect an actor-owned joint Place/case receipt for an explicit canonical in_scope case link. Strict pinned parent event/version, canonical opening scope/link/current head and current case/source policy; stale, patient, actor and scope denial. Read-only repeatable snapshot; unreviewed context never attaches evidence, supports a hypothesis or awards outcome credit. Offline/mismatch/stale/late UI responses hidden. Integrated SQL also exposed/repaired the preserved investigation transition timestamp CASE type; terminal/reopen branches are exercised without separate capability credit.",
+    "capability_credit": 1,
+    "verified_capabilities": 40,
+    "capability_candidate": 40,
+    "capacity_reassessment": "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md",
+    "runtime": {
+      "materialization": "441 existing local tracked files matched freshly fetched exact31fa remote Git blob SHA; no mismatches; current governing docs/master/latest audit read remotely, no AGENTS found.",
+      "node": "22.23.5 through npx pinned runtime; default host24.22.3",
+      "npm": "10.9.4 pinned;470locked packages installed",
+      "shell_git": "git ls-remote failed: could not read Username; authenticated connector/CAS mutations used",
+      "database": "psql/postgres/docker absent; DATABASE_URL absent",
+      "browser": "chromium --version failed127: /usr/lib/chromium/chromium missing",
+      "staging": "ATLAS_STAGING_URL absent"
+    },
     "local_tests": [
       {
         "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm ci --ignore-scripts --no-audit --no-fund",
-        "exit_code": 0,
-        "result": "470 locked packages installed"
-      },
-      {
-        "command": "PATH=<Node22.23.5/npm10.9.4> npm run check",
         "exit_code": 0
       },
       {
-        "command": "PATH=<Node22.23.5/npm10.9.4> npm run build",
-        "exit_code": 0,
-        "result": "Client/server built; existing large bundle and dependency annotation warnings"
-      },
-      {
-        "command": "PATH=<Node22.23.5/npm10.9.4> npm run test:safety",
-        "exit_code": 0,
-        "result": "All chain checks passed; preservation85 capabilities/138sourcefiles"
-      },
-      {
-        "command": "PATH=<Node22.23.5/npm10.9.4> node --import tsx scripts/verify-investigation-organization.mjs",
-        "exit_code": 0,
-        "result": {
-          "parent_denied_mutations": 5,
-          "signal_open_denied": true,
-          "appends": 0,
-          "UI_cached_states_hidden": 3,
-          "API_not_found": 404,
-          "API_unauthenticated": 401,
-          "no_store": true
-        }
-      },
-      {
-        "command": "PATH=<Node22.23.5/npm10.9.4> node --import tsx scripts/verify-outcome-attribution.mjs",
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run check",
         "exit_code": 0
       },
       {
-        "command": "PATH=<Node22.23.5/npm10.9.4> node --import tsx scripts/verify-public-source-jobs.mjs",
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run build",
         "exit_code": 0,
-        "result": "Recorded-fixture Alert/Update/Cancel/reference/duplicates/conflicts/schema drift/rejections/expiry/rate limits/default-off/API/SSR passed; live calls/imports0"
+        "result": "Client/server built; existing large bundle/dependency annotation warnings"
+      },
+      {
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run test:safety",
+        "exit_code": 0
+      },
+      {
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node scripts/verify-capability-contract.mjs",
+        "exit_code": 0,
+        "result": "86 preservation capabilities/141source files; distinct from40candidate engineering throughput"
+      },
+      {
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-investigation-case-place.mjs",
+        "exit_code": 0,
+        "result": "Strict schema/parent/scope/link/time/transaction/access, no receipt lookup on parent refusal; withheld state; registered auth/API/no-store, actual UI callbacks offline/mismatch/stale/late suppression"
+      },
+      {
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-case-place-observations.mjs",
+        "exit_code": 0,
+        "result": "Existing immutable current capture/replay/actor/hash/current dependency guards and API/UI preserved"
+      },
+      {
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-source-jobs.mjs",
+        "exit_code": 0,
+        "result": "Recorded-fixture NWS Alert/Update/Cancel/ref/schema drift/rejections/rate limits/default-off/HTTP/UI checks passed; live0"
+      },
+      {
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --check scripts/verify-place-evidence-postgres.mjs",
+        "exit_code": 0
+      }
+    ],
+    "failures_and_repairs": [
+      {
+        "kind": "local test syntax",
+        "cause": "New SQL fixture callback used await without async",
+        "repair": "Corrected callback to async; Node22 syntax check passed before publishing"
+      },
+      {
+        "kind": "CI fixture DDL completeness",
+        "head": "d10771ff26bfd6e450bd8eac3c43a08c27a5699d",
+        "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47575177948",
+        "step": "Verify immutable unreviewed source declaration ledger",
+        "cause": "Added checked Investigation/link tables but omitted the separately declared unique link index; canonical projector ON CONFLICT could not find its arbiter. Later skipped checks were not passed.",
+        "repair": "Load checked Investigation/link indexes alongside existing event indexes; retain canonical writer/projector constraints and all assertions. Replacement exact-head CI required."
+      },
+      {
+        "kind": "CI timestamp expectation",
+        "head": "269c795b87f95e1bde44872f4abc3a11445e5837",
+        "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47575439246",
+        "cause": "Fixture compared complete repeated read responses, including freshly evaluated eligibility timestamps; immutable receipt time/content were correctly preserved.",
+        "repair": "Assert immutable parent/receipt pins, original observation time/hash/content equality and separate nondecreasing current eligibility times. Production timestamps remain fresh; replacement all5exactheadCI required."
+      },
+      {
+        "kind": "preserved application regression",
+        "id": "BASE-01.investigation_transition_timestamp",
+        "head": "4767ce90e03a74438067cb375af7106f275d8779",
+        "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47575791833",
+        "cause": "Existing applyInvestigationTransition SQL CASE with Date parameter and NULL inferred text; PostgreSQL rejected assignment to closed_at timestamptz even for nonterminal triage.",
+        "repair": "Explicit ::timestamptz cast of authoritative transitionedAt branch; new real SQL asserts triage NULL, terminal inconclusive exact time and reopened active NULL. No dropped assertions, new state transition or clinical permission. Replacement all5exactheadCI required."
       }
     ],
     "database_fixture": {
       "status": "passed_exact_head_CI",
-      "command": "ATLAS_OUTCOME_TEST_DATABASE=true DATABASE_URL=<disposable atlas_wave2> node --experimental-strip-types scripts/verify-investigation-organization-postgres.mjs",
+      "command": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE=true DATABASE_URL=<disposable atlas_wave2> node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs",
       "actual_counts": {
-        "suite": "investigation_organization_postgres",
-        "old_foreign_parent_reproduced": true,
-        "foreign_parent_denied": true,
-        "scope_variations_denied": 3,
-        "workspace_child_kinds_filtered": 5,
-        "foreign_outcome_and_timeline_excluded": true,
-        "foreign_contribution_and_reveal_denied": true,
-        "valid_same_org_preserved": true,
-        "fixture_events": 4,
-        "workspace_read_added_events": 0,
-        "outbox_writes": "not exercised; SQL reader fixture has no outbox",
+        "suite": "investigation_case_place_postgres",
+        "fixture_events": 45,
+        "fixture_outbox_rows": 45,
+        "fixture_investigations": 1,
+        "case_links": 1,
+        "canonical_investigation_events": 4,
+        "current_parent_sequence": 4,
+        "terminal_and_reopen_timestamp_branches": true,
+        "inspected_source_value": 1,
+        "current_source_retraction_withheld": true,
+        "old_case_receipt_withheld": true,
+        "stale_unprojected_and_projected_parent_denied": true,
+        "owner_and_reused_RLS_denied": true,
+        "read_added_events": 0,
+        "read_added_outbox": 0,
+        "evidence_attached": false,
+        "clinical_activation": false,
         "publisher_calls": 0,
-        "public_imports": 0,
-        "clinical_activation": false
+        "public_imports": 0
       },
-      "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005956",
-      "limitation": "Disposable owner-level minimal SQL query fixture with no RLS; unchanged checked migration/RLS/replay suites separately passed in the same all5 exact-head CI. No local Postgres claimed."
-    },
-    "runtime": {
-      "restored_files": 438,
-      "source": "fresh exact61a remote text/config with Git blob verification; no old scratch trusted",
-      "shell_git": "GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/Mrperkins/Cortexa_Atlas_v1.git refs/heads/agent/atlas-delivery-20261107 failed128: could not read Username; authenticated connector CAS used",
-      "browser": "chromium --version exit127: /usr/lib/chromium/chromium not found; live browser unavailable",
-      "local_database": "psql/docker absent; DATABASE_URL absent"
+      "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764541",
+      "limitations": "No local SQL claimed; actual private checked-DDL/writer/projector/RLS fixture in CI. Full app/browser/staging and clinical acceptance remain unavailable."
     },
     "source_evidence": {
-      "observed_at": "2026-12-05T18:18:44.764Z",
-      "ambient_presence": {
-        "DATABASE_URL": false,
-        "ATLAS_PUBLIC_SOURCE_PROBE_ENABLED": false,
-        "ATLAS_PUBLIC_SOURCE_ADMISSION_JSON": false,
-        "ATLAS_STAGING_URL": false
-      },
+      "observed_at": "2026-12-05T22:06:17.385Z",
       "adapter": "nws-alerts-tx-v1",
       "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
       "parserVersion": "nws-cap-metadata-v3",
@@ -196,26 +194,27 @@
       "public_imports": 0,
       "actual_source_version": null,
       "operational_checkpoint": null,
-      "freshness_lag_rejections_deadletters_schema_drift": "unknown; source admission/runtime unavailable",
+      "freshness_lag_rejections_deadletters_schema_drift": "unknown; actual source admission/runtime unavailable",
       "clinicalUseAllowed": false,
-      "supported_interface": "readPublicSourceJob and executePublicSourceJob in server/sources/public-source-jobs.ts; development synthetic operations context, ambient admission unchanged; deny transport and unavailable DB guards. No ad-hoc importer or live source dispatch."
+      "interface": "Existing readPublicSourceJob/executePublicSourceJob, synthetic operations development context, no grant fabricated; guard denied before database/transport."
     },
-    "rollback": "No DDL/backfill/event rewrite; disable canonical writes/restrict workspace before reverting any isolation repair.",
+    "rollback": "No physical DDL/backfill/new event namespace. Disable/remove new read route and panel while preserving existing canonical investigation/case links, receipt events/decoders, current/history/Place APIs. Clinical and production gates remain off.",
     "review_activation": {
-      "PR_draft": true,
+      "draft_PR": true,
       "reviews": 0,
-      "branch_protection": "403 unknown; not waived",
+      "protection": "403 unknown/not waived",
       "merge": false,
       "clinical_activation": false,
       "production_authorization": false
     },
     "full_scope": {
-      "original_items": 86,
+      "items": 86,
       "accepted": 0,
-      "work_packages": 12,
-      "completed_work_packages": 0,
+      "packages": 12,
+      "completed_packages": 0,
       "readiness": "NO-GO",
-      "original_acceptance_dependencies_preserved": true,
+      "scope_reduction": false,
+      "original_tuple_preservation": "86 original status/dependency/acceptance tuples unchanged;12packages/0accepted/complete",
       "release_gates": [
         {
           "id": "REL-01",
@@ -276,115 +275,116 @@
     "blockers": [
       {
         "owner": "Runtime owner",
-        "gate": "Approved staging/database and working browser unavailable"
+        "required": "Approved staging/DB and working browser for full authenticated browser/load/restore/accessibility evidence"
       },
       {
-        "owner": "Source/legal steward",
-        "gate": "Actual source rights/admission, coverage/license evidence and operational source checkpoint unavailable"
+        "owner": "Source/legal stewards",
+        "required": "Actual rights/admission/endpoint-version/coverage evidence and operational leases/checkpoints before real ingestion"
       },
       {
         "owner": "Clinical/partner owner",
-        "gate": "Real credential/clinical evidence, pilot and partner decisions not accepted"
+        "required": "Real identity/credentials, clinical source entailment, intended-use and full reviewed pilot/partner decisions"
       },
       {
         "owner": "Repository reviewer/owner",
-        "gate": "Independent review, protection policy visibility and production authorization not accepted"
-      }
-    ],
-    "next_action": "Governed Place/case to investigation integration after isolation; actual source/runtime/clinical/review/authorization gates remain.",
-    "code_commit": "06e23d3222a878c0677ee040c34708ccefabce7f",
-    "initial_code_commit": "b159f9902d782d8ca379a8d73391cf581f91580c",
-    "test_refinement_commit": "da6f793972fef939a6418d5e14009b7843d885a8",
-    "changed_paths": [
-      ".github/workflows/ci.yml",
-      "client/src/components/command/investigation-workspace.tsx",
-      "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
-      "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
-      "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
-      "scripts/verify-outcome-attribution-postgres.mjs",
-      "scripts/verify-clinician-actor-links-postgres.mjs",
-      "server/command/outcome-attribution.ts",
-      "server/command/wave2-routes.ts",
-      "server/command/workflow.ts",
-      "scripts/verify-investigation-organization.mjs",
-      "scripts/verify-investigation-organization-postgres.mjs",
-      "docs/atlas-command/runs/2026-12-05-noon-engineering-investigation-organization.json"
-    ],
-    "failures_and_repairs": [
-      {
-        "kind": "CI fixture regression",
-        "head": "b159f9902d782d8ca379a8d73391cf581f91580c",
-        "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553107309",
-        "step": "Verify synthetic clinician actor-link ledger",
-        "cause": "Existing miniature investigation_contributions fixture omitted organization_id, present in authoritative migration0004; stricter shared outcome resolver exposed omission. Subsequent skipped steps were not passed.",
-        "repair": "Add fixture organization_id default fixture-org; keep all strict production query guards and original assertions. Replacement exact-head CI required."
-      },
-      {
-        "kind": "local test harness/config",
-        "cause": "Initial TSX extraction parsed as TS and initial auth permission name used plural; corrected to TSX transform and actual investigation:read permission. New contract token initially pointed outside preservation source-file inventory; replaced with equivalent scoped workflow token.",
-        "result": "Corrected behavioral/API/SSR and preservation checks pass; no application guard relaxed."
+        "required": "Independent review, policy visibility and production activation authorization"
       }
     ],
     "limitations": [
-      "Bounded existing synthetic investigation workflow repair; no new entitlement or clinical evidence validation. Parent organization reads and command preflight are tested; not a full atomic policy-revocation/session/browser gate.",
-      "ActualSQL regression uses disposable minimal query fixture with owner access/no RLS; separate unchanged checked migration/PostGIS/RLS/replay gates required.",
-      "Canonical source-event organization agreement does not establish clinical entailment, source rights, temporal/geographic fit or patient exposure.",
-      "Five investigation mutation functions and signal opening are covered. Generic action authorization, recipient credential verification, full collaboration/cold-case clinical acceptance remain broader open gates."
+      "Bounded synthetic administration-only inspection, no new patient entitlement, sharing grant or evidence attachment.",
+      "Current pinned parent/event and explicit canonical opening case link are validated; broader full investigation event-chain/review/clinical acceptance remains open.",
+      "Object/source IDs and metadata fit do not establish publisher entailment, geographic containment, exposure, causation or clinical relevance.",
+      "Local API tests execute registered handlers with controlled services; integrated real SQL and RLS are separate CI fixtures; live browser/staging unavailable."
     ],
+    "next_action": "Governed durable investigation context referencing/review and source/rare evidence eligibility, preserving explicit context-only vs hypothesis support/outcome semantics; actual rights/runtime/clinical/pilot/review gates remain external.",
+    "changed_paths": [
+      ".github/workflows/ci.yml",
+      "client/src/command/types.ts",
+      "client/src/components/command/investigation-workspace.tsx",
+      "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+      "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+      "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+      "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+      "scripts/verify-place-evidence-postgres.mjs",
+      "server/command/wave2-routes.ts",
+      "shared/investigation-case-place.ts",
+      "server/command/investigation-case-place.ts",
+      "client/src/components/command/investigation-case-place.tsx",
+      "scripts/verify-investigation-case-place.mjs",
+      "docs/atlas-command/INVESTIGATION_CASE_PLACE_INSPECTION.md",
+      "docs/atlas-command/runs/2026-12-05-afternoon-engineering-investigation-case-place.json",
+      "server/command/projector.ts",
+      "docs/atlas-command/ATLAS_FULL_SCOPE_EXECUTION_PLAN_2026-11-24.md",
+      "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md"
+    ],
+    "precision_refinements": [
+      "Canonical opening state must be open and current event kind must match opening vs transitioned sequence.",
+      "Accept all existing SYN- investigation identifiers, rather than unnecessarily requiring SYN-INV- prefix."
+    ],
+    "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+    "copilot": "unchanged/independent",
+    "trajectories": "research_only",
+    "preserved_foundations": {
+      "historical_reputation": "Prior bounded reconciliation retained; missing historical identity/real credential/clinical/source approvals remain separate, no repeat credit.",
+      "world_ingestion": "Existing worker/inbox/snapshot/lineage/correction paths retained; no new public calls/imports or operational scheduler claim.",
+      "Place_case": "Existing current/recorded/observed history and joint case/source/Place receipt contracts retained; now inspected from canonical linked Investigation."
+    },
+    "code_commit": "814b143c4ac2620813568adaf987b515b824a88c",
+    "initial_code_commit": "d10771ff26bfd6e450bd8eac3c43a08c27a5699d",
     "CI": {
-      "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
-      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394",
+      "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475",
       "all_jobs_and_steps_pass": true,
       "jobs": [
         {
-          "id": 145777947528,
+          "id": 145849705411,
           "name": "proofs",
-          "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
+          "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
           "status": "completed",
           "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145777947528",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849705411",
           "all_steps_success": true
         },
         {
-          "id": 145778005907,
-          "name": "wave3-postgres",
-          "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005907",
-          "all_steps_success": true
-        },
-        {
-          "id": 145778005936,
-          "name": "typed-contracts",
-          "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005936",
-          "all_steps_success": true
-        },
-        {
-          "id": 145778005956,
-          "name": "wave2-postgis",
-          "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005956",
-          "all_steps_success": true
-        },
-        {
-          "id": 145778005967,
+          "id": 145849764471,
           "name": "embedding-postgres",
-          "head_sha": "06e23d3222a878c0677ee040c34708ccefabce7f",
+          "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
           "status": "completed",
           "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47553396394/job/145778005967",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764471",
+          "all_steps_success": true
+        },
+        {
+          "id": 145849764482,
+          "name": "wave3-postgres",
+          "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764482",
+          "all_steps_success": true
+        },
+        {
+          "id": 145849764541,
+          "name": "wave2-postgis",
+          "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764541",
+          "all_steps_success": true
+        },
+        {
+          "id": 145849764547,
+          "name": "typed-contracts",
+          "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764547",
           "all_steps_success": true
         }
       ]
     },
-    "verified_at": "2026-12-05T18:26:19.479Z",
-    "handoff_evidence_location": "PR7 description records final docs-only head and exact-head CI after completion; source code tested at CI.head_sha. No self-referential commit hash embedded in this artifact."
+    "verified_at": "2026-12-05T22:22:16.438Z",
+    "handoff_evidence_location": "PR7 description records the final docs-only head and exact-head CI after completion; this artifact pins the application/tested head without a self-referential commit hash."
   },
   "production_activation": "not_authorized_by_this_plan",
   "items": [
@@ -442,7 +442,7 @@
         "docs/atlas-command/runs/2026-12-05-afternoon-engineering-investigation-case-place.json"
       ],
       "blockers": [],
-      "next_action": "Governed Place/case to investigation integration after isolation; actual source/runtime/clinical/review/authorization gates remain.",
+      "next_action": "Governed durable investigation context referencing/review and source/rare evidence eligibility, preserving explicit context-only vs hypothesis support/outcome semantics; actual rights/runtime/clinical/pilot/review gates remain external.",
       "components": {
         "world_contract_baseline": {
           "status": "verified_pending_independent_review",
@@ -2571,12 +2571,113 @@
           "verified_at": "2026-12-05T18:26:19.479Z"
         },
         "investigation_case_place_context": {
-          "status": "implemented_exact_head_CI_pending",
-          "scope": "Existing investigation evidence board can inspect an actor-owned joint Place/case receipt for an explicit canonical in_scope case link. Strict pinned parent event/version, canonical opening scope/link/current head and current case/source policy; stale, patient, actor and scope denial. Read-only repeatable snapshot; unreviewed context never attaches evidence, supports a hypothesis or awards outcome credit. Offline/mismatch/stale/late UI responses hidden.",
+          "status": "verified_bounded_capability_pending_independent_review",
+          "scope": "Existing investigation evidence board can inspect an actor-owned joint Place/case receipt for an explicit canonical in_scope case link. Strict pinned parent event/version, canonical opening scope/link/current head and current case/source policy; stale, patient, actor and scope denial. Read-only repeatable snapshot; unreviewed context never attaches evidence, supports a hypothesis or awards outcome credit. Offline/mismatch/stale/late UI responses hidden. Integrated SQL also exposed/repaired the preserved investigation transition timestamp CASE type; terminal/reopen branches are exercised without separate capability credit.",
           "report": "docs/atlas-command/runs/2026-12-05-afternoon-engineering-investigation-case-place.json",
-          "capability_credit": 0,
+          "capability_credit": 1,
           "rollback": "No physical DDL/backfill/new event namespace. Disable/remove new read route and panel while preserving existing canonical investigation/case links, receipt events/decoders, current/history/Place APIs. Clinical and production gates remain off.",
-          "next_action": "Governed durable investigation context referencing/review and source/rare evidence eligibility, preserving explicit context-only vs hypothesis support/outcome semantics; actual rights/runtime/clinical/pilot/review gates remain external."
+          "next_action": "Governed durable investigation context referencing/review and source/rare evidence eligibility, preserving explicit context-only vs hypothesis support/outcome semantics; actual rights/runtime/clinical/pilot/review gates remain external.",
+          "code_commit": "814b143c4ac2620813568adaf987b515b824a88c",
+          "CI": {
+            "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+            "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475",
+            "all_jobs_and_steps_pass": true,
+            "jobs": [
+              {
+                "id": 145849705411,
+                "name": "proofs",
+                "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849705411",
+                "all_steps_success": true
+              },
+              {
+                "id": 145849764471,
+                "name": "embedding-postgres",
+                "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764471",
+                "all_steps_success": true
+              },
+              {
+                "id": 145849764482,
+                "name": "wave3-postgres",
+                "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764482",
+                "all_steps_success": true
+              },
+              {
+                "id": 145849764541,
+                "name": "wave2-postgis",
+                "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764541",
+                "all_steps_success": true
+              },
+              {
+                "id": 145849764547,
+                "name": "typed-contracts",
+                "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764547",
+                "all_steps_success": true
+              }
+            ]
+          },
+          "database_fixture": {
+            "status": "passed_exact_head_CI",
+            "command": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE=true DATABASE_URL=<disposable atlas_wave2> node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs",
+            "actual_counts": {
+              "suite": "investigation_case_place_postgres",
+              "fixture_events": 45,
+              "fixture_outbox_rows": 45,
+              "fixture_investigations": 1,
+              "case_links": 1,
+              "canonical_investigation_events": 4,
+              "current_parent_sequence": 4,
+              "terminal_and_reopen_timestamp_branches": true,
+              "inspected_source_value": 1,
+              "current_source_retraction_withheld": true,
+              "old_case_receipt_withheld": true,
+              "stale_unprojected_and_projected_parent_denied": true,
+              "owner_and_reused_RLS_denied": true,
+              "read_added_events": 0,
+              "read_added_outbox": 0,
+              "evidence_attached": false,
+              "clinical_activation": false,
+              "publisher_calls": 0,
+              "public_imports": 0
+            },
+            "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764541",
+            "limitations": "No local SQL claimed; actual private checked-DDL/writer/projector/RLS fixture in CI. Full app/browser/staging and clinical acceptance remain unavailable."
+          },
+          "verified_at": "2026-12-05T22:22:16.438Z",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "client/src/command/types.ts",
+            "client/src/components/command/investigation-workspace.tsx",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+            "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+            "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+            "scripts/verify-place-evidence-postgres.mjs",
+            "server/command/wave2-routes.ts",
+            "shared/investigation-case-place.ts",
+            "server/command/investigation-case-place.ts",
+            "client/src/components/command/investigation-case-place.tsx",
+            "scripts/verify-investigation-case-place.mjs",
+            "docs/atlas-command/INVESTIGATION_CASE_PLACE_INSPECTION.md",
+            "docs/atlas-command/runs/2026-12-05-afternoon-engineering-investigation-case-place.json",
+            "server/command/projector.ts",
+            "docs/atlas-command/ATLAS_FULL_SCOPE_EXECUTION_PLAN_2026-11-24.md",
+            "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md"
+          ]
         }
       }
     },
@@ -4969,127 +5070,268 @@
       ],
       "recalibrate_after_additional_verified_capabilities": 5,
       "latest_reassessment": {
-        "as_of": "2026-12-04T18:20:47Z",
-        "path": "docs/atlas-command/runs/2026-12-04-thirty-five-capability-reassessment.md",
+        "as_of": "2026-12-05T22:22:16.438Z",
+        "path": "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md",
         "capabilities_reviewed": [
-          31,
-          32,
-          33,
-          34,
-          35
+          36,
+          37,
+          38,
+          39,
+          40
         ],
-        "total_capabilities_since_capacity_control": 35,
+        "total_capabilities_since_capacity_control": 40,
         "accepted_backlog_items": 0,
         "completed_full_scope_work_packages": 0,
         "measured_automation_completion_date": null,
         "rows": [
           {
-            "id": "BASE-01.public_message_revision_preview",
-            "verified_at": "2026-12-03T18:18:06.005Z",
-            "code_commit": "9226571ec70607baaea74424f61d844ddb229c8c",
-            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47171533495",
-            "lease_started_at": "2026-12-03T18:06:02.856Z",
-            "lease_to_observed_verification_seconds": 723.149,
-            "commit_to_observed_verification_seconds": 225.005,
-            "note": "Bounded complete metadata component preview through admin API/UI with actualSQL late ancestry/conflict/read-only/RLS and registered HTTP contract. One technical capability31; no World/Place/patient correction, source approval, full parent/clinical acceptance or repeated-test credit. Rolling review35; latest26\u201330review retained.",
-            "commit_time": "2026-12-03T18:14:21Z",
+            "id": "BASE-01.case_place_episode_fit",
+            "code_commit": "b23ade8a2f93deb2ab468168e66e8397657d179f",
+            "initial_code_commit": "a317469fcb71307d096c2f775a87052494c2a379",
+            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47437412524",
+            "verified_at": "2026-12-04T22:24:40Z",
+            "lease_started_at": "2026-12-04T22:04:34Z",
+            "lease_to_observed_verification_seconds": 1206,
+            "final_commit_to_observed_verification_seconds": 187,
+            "qualification": "Observed session/CI interval includes source inspection, implementation and fixture repair, not active engineer-hours or full-time/package throughput.",
+            "note": "One current case-episode/Place metadata comparison capability36; real source/clinical/asOf/spatial/parent acceptance remains open. Correction/retraction and exact pins verified in actualSQL. No repair/docs/repeated-proof extra credit. Last31\u201335review retained; next40 or earlier on material gate evidence.",
+            "commit_time": "2026-12-04T22:21:33Z",
             "fresh_check": {
-              "head_sha": "9226571ec70607baaea74424f61d844ddb229c8c",
-              "status": "completed",
-              "conclusion": "success",
+              "head_sha": "b23ade8a2f93deb2ab468168e66e8397657d179f",
+              "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47437412524",
               "all_jobs_and_steps_pass": true
             }
           },
           {
-            "id": "BASE-01.structured_case_history_baseline",
-            "code_commit": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
-            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47218507390",
-            "verified_at": "2026-12-03T22:37:30.180Z",
-            "lease_started_at": "2026-12-03T22:09:23.285Z",
-            "lease_to_observed_verification_seconds": 1686.895,
-            "commit_to_observed_verification_seconds": 283.18,
-            "note": "Existing canonical capsule optional history contract/API/UI plus actual case POST/event/outbox/dispatcher/projector/replay/rollback/RLS and original-event binding. Three synthetic fixture events/outbox/cases, no real patient or public import. Count1bounded capability32, not full RARE01/World/Place/clinical acceptance. Next rollingreview35; prior26\u201330review retained.",
-            "commit_time": "2026-12-03T22:32:47Z",
+            "id": "BASE-01.corrected_case_place_reference",
+            "code_commit": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+            "initial_code_commit": "e10a3b722951154f965c467317934c7871692aa1",
+            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646",
+            "verified_at": "2026-12-04T22:55:34Z",
+            "lease_started_at": "2026-12-04T22:35:40Z",
+            "lease_to_observed_verification_seconds": 1194,
+            "final_commit_to_observed_verification_seconds": 204,
+            "qualification": "Observed session/CI interval includes implementation, fixture repair and observation; not active engineer-hours or full-time/package throughput.",
+            "note": "One bounded current corrected-history source-reference\u2192fresh Place capture\u2192episode comparison recovery capability37; old capture/body drift/scope/retraction refusals verified in real SQL. Repair/docs/repeated tests0extra. No true information-time/source authority/spatial/clinical or parent acceptance. Latest31\u201335review retained/next40; no automation-only date.",
+            "commit_time": "2026-12-04T22:52:10Z",
             "fresh_check": {
-              "head_sha": "706f0fe1e793065f6844ad38add4e58e6cf575cb",
-              "status": "completed",
-              "conclusion": "success",
+              "head_sha": "d64049d1c43295100fac25be0bfac7e8d91b5776",
+              "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47441967646",
               "all_jobs_and_steps_pass": true
             }
           },
           {
-            "id": "BASE-01.case_history_revision_baseline",
-            "code_commit": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-            "initial_code_commit": "a1e71bdea95a6f2887f1d44bc140de4d4d67b33e",
-            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47251371460",
-            "verified_at": "2026-12-04T02:27:59.552Z",
-            "lease_started_at": "2026-12-04T02:10:25.303Z",
-            "lease_to_observed_verification_seconds": 1054.249,
-            "final_commit_to_observed_verification_seconds": 200.552,
-            "qualification": "Includes setup/inspection/implementation, CI observation and repairs; not active engineer-hours or full-time/package throughput.",
-            "note": "One bounded correction capability33; no bootstrap/test-repair/repeated-test credit. Original86tuples/12packages/clinical/source acceptance unchanged. Historical as-of readback remains next; rollingreview35, latest26\u201330review retained.",
-            "commit_time": "2026-12-04T02:24:39Z",
+            "id": "BASE-01.observed_history_place_context",
+            "code_commit": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706",
+            "verified_at": "2026-12-05T02:12:40Z",
+            "lease_started_at": "2026-12-05T02:03:40Z",
+            "lease_to_observed_verification_seconds": 540,
+            "commit_to_observed_verification_seconds": 169,
+            "qualification": "Session observation includes fresh remote restoration/inspection, implementation, local execution, reconnect interruption and CI; not active engineer-hours or full-time/package throughput.",
+            "note": "One bounded immutable witnessed-history receipt\u2192current Place metadata integration capability38. No joint source/case historical visibility, arbitrary asOf, clinical/source-rights/spatial or parent acceptance. No repair/docs/repeated-proof extra credit; latest31\u201335review retained/next40; no automation-only date.",
+            "commit_time": "2026-12-05T02:09:51Z",
             "fresh_check": {
-              "head_sha": "cef5f11c32e08a19c83c4052a5debb1cdc1a1880",
-              "status": "completed",
-              "conclusion": "success",
+              "head_sha": "f0672e37f9ee43b84d9097ddbc41679287d9d9b3",
+              "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47465863706",
               "all_jobs_and_steps_pass": true
             }
           },
           {
-            "id": "BASE-01.case_history_recorded_versions",
-            "code_commit": "422c0838a6797309f18b6b3822b365e14405a17e",
-            "initial_code_commit": "debee5d1ee5a95ee162e93c24e31474700ae2d35",
-            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47355383567",
-            "verified_at": "2026-12-04T14:37:28Z",
-            "lease_started_at": "2026-12-04T14:09:17.815Z",
-            "lease_to_observed_verification_seconds": 1690.185,
-            "final_commit_to_observed_verification_seconds": 188,
-            "qualification": "Observed session/CI interval includes inspection, implementation and repair; not active engineer-hours or package throughput.",
-            "note": "One complete bounded exact recorded-version API/UI capability34. Audit parent-scope and raw bigint rebuild fixes add0extra. No true information-time/asOf, real-source/browser/clinical acceptance, original86tuple or12package completion. Next rollingreview35; prior26\u201330review retained; no automation-only date.",
-            "commit_time": "2026-12-04T14:34:20Z",
+            "id": "BASE-01.joint_case_place_observation",
+            "code_commit": "e93c457f6d5963272f106f1f5156011d427fd9ab",
+            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47529839314",
+            "verified_at": "2026-12-05T14:22:09Z",
+            "lease_started_at": "2026-12-05T14:08:56Z",
+            "lease_to_observed_verification_seconds": 793,
+            "commit_to_observed_verification_seconds": 187,
+            "qualification": "Observed session interval includes fresh remote restoration/inspection, implementation, local tests and CI; not active engineer-hours or full-time/package throughput.",
+            "note": "One joint witnessed case/source/Place receipt capability39; exact immutable retry, content withholding, real concurrent visibility/rollback/RLS/source retraction passed. Queue/docs/repeated tests add0. No arbitrary global asOf, real-source/clinical/spatial/parent acceptance. Latest31\u201335review retained; next40; no automation-only date.",
+            "commit_time": "2026-12-05T14:19:02Z",
             "fresh_check": {
-              "head_sha": "422c0838a6797309f18b6b3822b365e14405a17e",
-              "status": "completed",
-              "conclusion": "success",
+              "head_sha": "e93c457f6d5963272f106f1f5156011d427fd9ab",
+              "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47529839314",
               "all_jobs_and_steps_pass": true
             }
           },
           {
-            "id": "BASE-01.case_history_observation_receipts",
-            "code_commit": "d3a451b87d128be5ef73333d461bfce98ee41725",
-            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47396232823",
-            "verified_at": "2026-12-04T18:20:47Z",
-            "lease_started_at": "2026-12-04T18:09:04Z",
-            "lease_to_observed_verification_seconds": 703,
-            "final_commit_to_observed_verification_seconds": 173,
-            "qualification": "Session/CI observation interval includes inspection, implementation and fixture repair; no active engineer-hours or full-time/package velocity measured.",
-            "note": "One durable observed-transaction history receipt capability35, no arbitrary historical/global availability cutoff, real-source/browser/clinical or parent acceptance. No extra test/docs/repair credit. Rolling31\u201335review recorded; next40 or earlier on material gate evidence.",
-            "commit_time": "2026-12-04T18:17:54Z",
+            "id": "BASE-01.investigation_case_place_context",
+            "code_commit": "814b143c4ac2620813568adaf987b515b824a88c",
+            "initial_code_commit": "d10771ff26bfd6e450bd8eac3c43a08c27a5699d",
+            "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475",
+            "verified_at": "2026-12-05T22:22:16.438Z",
+            "lease_started_at": "2026-12-05T21:59:31.630Z",
+            "lease_to_observed_verification_seconds": 1364.808,
+            "commit_to_observed_verification_seconds": 239.438,
+            "qualification": "Observed interval includes setup/inspection, integration, three failed CI attempts/repairs and polling; not active engineer-hours or full-time/package throughput.",
+            "note": "One bounded linked Investigation\u2192actor-owned joint Place/case context inspection capability40. Current parent/link/source/case/actor and RLS/SQL/UI failure paths verified; preserved transition timestamp regression fixed without extra credit. No attachment/hypothesis support/outcome/clinical/full-parent acceptance. Required36\u201340review recorded; next45.",
+            "commit_time": "2026-12-05T22:18:17Z",
             "fresh_check": {
-              "head_sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
-              "status": "completed",
-              "conclusion": "success",
+              "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+              "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475",
               "all_jobs_and_steps_pass": true
             }
           }
         ],
         "commit_to_observation_seconds": {
-          "minimum": 173,
-          "median": 200.552,
-          "maximum": 283.18
+          "minimum": 169,
+          "median": 187,
+          "maximum": 239.438
         },
-        "calendar_observation_window_seconds": 87284.144,
-        "historical_CI_fresh_checks": "Own-head historical runs freshly re-read for31\u201334; all5jobs/every step success, used only for their own rows, not current-head acceptance.",
+        "lease_to_observation_seconds": {
+          "minimum": 540,
+          "median": 1194,
+          "maximum": 1364.808
+        },
+        "calendar_observation_window_seconds": 87462.438,
+        "historical_CI_fresh_checks": "Own-head historical36\u201339jobs freshly read; all5/every step success. They support only their own rows; current code814b uses its own all5exactheadCI.",
         "current_CI": {
-          "head_sha": "d3a451b87d128be5ef73333d461bfce98ee41725",
-          "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47396232823",
-          "all_jobs_and_steps_pass": true
+          "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+          "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475",
+          "all_jobs_and_steps_pass": true,
+          "jobs": [
+            {
+              "id": 145849705411,
+              "name": "proofs",
+              "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849705411",
+              "all_steps_success": true
+            },
+            {
+              "id": 145849764471,
+              "name": "embedding-postgres",
+              "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764471",
+              "all_steps_success": true
+            },
+            {
+              "id": 145849764482,
+              "name": "wave3-postgres",
+              "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764482",
+              "all_steps_success": true
+            },
+            {
+              "id": 145849764541,
+              "name": "wave2-postgis",
+              "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764541",
+              "all_steps_success": true
+            },
+            {
+              "id": 145849764547,
+              "name": "typed-contracts",
+              "head_sha": "814b143c4ac2620813568adaf987b515b824a88c",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475/job/145849764547",
+              "all_steps_success": true
+            }
+          ]
         },
-        "assessment": "Five bounded technical capabilities31\u201335 provide public revision preview, structured case history, corrections, exact recorded versions and durable observed-transaction receipts. They are not five accepted full-scope items. No accepted-package, real-source/Place-to-patient/rare clinical, full-pilot or production-authorization throughput supports committing approximatelyNovember2027 or any automation-only date.47\u201385full-time engineer-weeks remains the previous subjective scenario conditional on a full-time experienced engineer with AI, working staging and timely decisions. Do not derive a calendar from these fixture/CI intervals or shorten validation/pilot/scope.",
-        "gate_delay_evidence": "Source admission/service/staging/operational synchronization unavailable; browser executable absent; reviews0/protection403unknown; clinical/partner/full-pilot/authorization gates unaccepted. No external gate-wait durations or active human engineer-hours measured.",
-        "interval_limits": "Commit-to-recorded-observation and lease-to-observation include CI/poll/repairs; bounded synthetic technical slices are not package, clinical or production throughput.",
-        "next_reassessment": 40,
+        "assessment": "Five bounded technical capabilities36\u201340 connect current/recorded/witnessed case episodes, source/Place references and canonical linked Investigation inspection. They are not five accepted full-scope items. Zero accepted items/complete packages and no accepted real-source, clinical/pilot or authorization gate throughput establish the experienced full-time capacity needed for approximately November2027. Current demonstrated pace/gates cannot support committing that scenario or an automation-only date. The prior47\u201385full-time-engineer-week range remains subjective and conditional; active engineer-hours, scope-weighted remaining package effort and external wait durations are unmeasured, so no new calibrated package/calendar estimate is defensible. Preserve all scope/validation/pilot and continue independent ready engineering.",
+        "gate_delay_evidence": "Source admission/runtime/staging/operational checkpoint unavailable; browser binary absent; reviews0/protection403unknown; real identity/clinical/partner/full pilot/production authorization remain unaccepted. No actual external wait duration or full-time active work measured.",
+        "previous_rough_remaining_engineer_weeks": [
+          47,
+          85
+        ],
+        "package_ranges": [
+          {
+            "id": "P01",
+            "weeks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "P02",
+            "weeks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "P03",
+            "weeks": [
+              3,
+              5
+            ]
+          },
+          {
+            "id": "P04",
+            "weeks": [
+              4,
+              7
+            ]
+          },
+          {
+            "id": "P05",
+            "weeks": [
+              3,
+              5
+            ]
+          },
+          {
+            "id": "P06",
+            "weeks": [
+              6,
+              10
+            ]
+          },
+          {
+            "id": "P07",
+            "weeks": [
+              4,
+              7
+            ]
+          },
+          {
+            "id": "P08",
+            "weeks": [
+              4,
+              8
+            ]
+          },
+          {
+            "id": "P09",
+            "weeks": [
+              5,
+              9
+            ]
+          },
+          {
+            "id": "P10",
+            "weeks": [
+              6,
+              12
+            ]
+          },
+          {
+            "id": "P11",
+            "weeks": [
+              3,
+              6
+            ]
+          },
+          {
+            "id": "P12",
+            "weeks": [
+              5,
+              8
+            ]
+          }
+        ],
+        "package_range_qualification": "Retained prior subjective full-time scenario, not recomputed from synthetic fixture or CI minutes.",
+        "interval_limits": "Session/commit-to-observed verification includes CI, repairs and observation. Four spaced sessions and five bounded technical slices do not measure sustained engineer-hours or accepted-package/release throughput.",
+        "next_reassessment": 45,
         "scope_reduction_authorized": false
       }
     },
@@ -5453,6 +5695,18 @@
         "commit_to_observed_verification_seconds": 187,
         "qualification": "Observed session interval includes fresh remote restoration/inspection, implementation, local tests and CI; not active engineer-hours or full-time/package throughput.",
         "note": "One joint witnessed case/source/Place receipt capability39; exact immutable retry, content withholding, real concurrent visibility/rollback/RLS/source retraction passed. Queue/docs/repeated tests add0. No arbitrary global asOf, real-source/clinical/spatial/parent acceptance. Latest31\u201335review retained; next40; no automation-only date."
+      },
+      {
+        "id": "BASE-01.investigation_case_place_context",
+        "code_commit": "814b143c4ac2620813568adaf987b515b824a88c",
+        "initial_code_commit": "d10771ff26bfd6e450bd8eac3c43a08c27a5699d",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47576118475",
+        "verified_at": "2026-12-05T22:22:16.438Z",
+        "lease_started_at": "2026-12-05T21:59:31.630Z",
+        "lease_to_observed_verification_seconds": 1364.808,
+        "commit_to_observed_verification_seconds": 239.438,
+        "qualification": "Observed interval includes setup/inspection, integration, three failed CI attempts/repairs and polling; not active engineer-hours or full-time/package throughput.",
+        "note": "One bounded linked Investigation\u2192actor-owned joint Place/case context inspection capability40. Current parent/link/source/case/actor and RLS/SQL/UI failure paths verified; preserved transition timestamp regression fixed without extra credit. No attachment/hypothesis support/outcome/clinical/full-parent acceptance. Required36\u201340review recorded; next45."
       }
     ]
   }
