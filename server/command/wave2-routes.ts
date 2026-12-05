@@ -1,3 +1,5 @@
+import {readCasePlaceObservation} from "./case-place-observations.ts";
+import {recordCasePlaceObservation} from "./workflow.ts";
 import {readCasePlaceContext} from "./case-place-context.ts";
 import {readCaseHistoryObservation} from "./case-history-observations.ts";
 import {recordCaseHistoryObservation} from "./workflow.ts";
@@ -356,6 +358,14 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.get("/api/v1/command/case-history/observations",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");
     try{const value=await db.transaction(tx=>readCaseHistoryObservation(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"});if(!value){res.status(404).json({code:"ATLAS_CASE_HISTORY_NOT_FOUND"});return;}res.json(value);}catch(error){wave2Error(res,error);}
+  });
+  app.post("/api/v1/command/case-place-context/observations",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{const value=await recordCasePlaceObservation(getAtlasContext(req),req.body);if(!value){res.status(404).json({code:"ATLAS_CASE_HISTORY_NOT_FOUND"});return;}res.status(201).json(value);}catch(error){wave2Error(res,error);}
+  });
+  app.get("/api/v1/command/case-place-context/observations",requireAdministration,async(req,res)=>{
+    res.setHeader("Cache-Control","no-store");
+    try{const value=await db.transaction(tx=>readCasePlaceObservation(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"});if(!value){res.status(404).json({code:"ATLAS_CASE_HISTORY_NOT_FOUND"});return;}res.json(value);}catch(error){wave2Error(res,error);}
   });
   app.get("/api/v1/command/case-place-context",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");

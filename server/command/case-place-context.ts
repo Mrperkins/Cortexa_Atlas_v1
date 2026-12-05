@@ -9,11 +9,11 @@ import {assertWorldDraftAccess} from "./world-drafts.ts";
 type Reader={execute(q:SQL):Promise<{rows:unknown[]}>};
 // A present comparison of reported metadata, never retrospective source
 // availability, spatial containment, clinical relevance or patient exposure.
-export async function readCasePlaceContext(tx:Reader,c:AtlasRequestContext,candidate:unknown){
+async function evaluateCasePlaceContextTransaction(tx:Reader,c:AtlasRequestContext,candidate:unknown,readOnly:"on"|"off"){
  assertWorldDraftAccess(c);const query=casePlaceContextQuerySchema.parse(candidate);
  const clock=(await tx.execute(sql`SELECT current_setting('transaction_isolation') AS isolation,current_setting('transaction_read_only') AS "readOnly",clock_timestamp() AS "now"`)).rows[0] as any;
  const now=clock?.now instanceof Date?clock.now.getTime():typeof clock?.now==="string"?Date.parse(clock.now):NaN;
- if(clock?.isolation!=="repeatable read"||clock.readOnly!=="on"||!Number.isFinite(now))throw Error("case_place_context_transaction_not_ready");
+ if(clock?.isolation!=="repeatable read"||clock.readOnly!==readOnly||!Number.isFinite(now))throw Error("case_place_context_transaction_not_ready");
  try{
   // A saved receipt selects only the witnessed case version. Place evidence is
   // still evaluated now; receipt time cannot establish past source availability.
@@ -33,4 +33,13 @@ export async function readCasePlaceContext(tx:Reader,c:AtlasRequestContext,candi
   const evidence=await readPlaceEvidence(tx,c,pin,now);if(!evidence.currentFixtureFit||!evidence.rows.length)throw Error("case_place_context_evidence_not_ready");
   assertWorldDraftAccess(c);return casePlaceContextSchema.parse({policy:"synthetic_case_place_context_v1",query,evaluatedAt:new Date(now).toISOString(),...(caseObservation?{caseObservation}:{}),episode,reportedPlaceFit:episode.placeRef===undefined?"reported_reference_not_recorded":episode.placeRef===regionId?"reported_reference_equal_only":"reported_reference_differs",rows:evidence.rows.map(r=>({...r,intervalFit:casePlaceIntervalFit(episode,r.temporal.eventStart,r.temporal.eventEnd)})),geographicContainmentEstablished:false,exposureEstablished:false,clinicalRelevanceEstablished:false,sourceAuthorityEstablished:false,clinicalUseAllowed:false,patientLinkAllowed:false,publicRecordsImported:0});
  }catch(error){if(error instanceof Error&&error.message.startsWith("case_place_context_"))throw error;throw Error("case_place_context_not_ready");}
+}
+
+export async function readCasePlaceContext(tx:Reader,c:AtlasRequestContext,candidate:unknown){return evaluateCasePlaceContextTransaction(tx,c,candidate,"on");}
+// Internal capture entry point: callers cannot select it through the GET API.
+// Only canonical synthetic writers inside a read-write repeatable transaction.
+export async function readCasePlaceContextForObservation(tx:Reader,c:AtlasRequestContext,candidate:unknown){
+ assertWorldDraftAccess(c);if(process.env.ATLAS_CANONICAL_WRITE!=="true")throw Error("case_place_context_capture_write_not_enabled");
+ const query=casePlaceContextQuerySchema.parse(candidate);if(query.caseObservationSnapshotId)throw Error("case_place_context_capture_requires_current");
+ return evaluateCasePlaceContextTransaction(tx,c,query,"off");
 }

@@ -1,3 +1,4 @@
+import {captureCasePlaceObservation} from "./case-place-observations.ts";
 import {captureCaseHistoryObservation} from "./case-history-observations.ts";
 import {prepareCaseHistoryRevision} from "./case-history-revisions.ts";
 import {prepareRegionBoundary} from "./region-boundaries.ts";
@@ -1034,4 +1035,9 @@ export async function recordCaseHistoryRevision(context:AtlasRequestContext,inpu
 export async function recordCaseHistoryObservation(context:AtlasRequestContext,input:unknown){
  assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
  return db.transaction(tx=>captureCaseHistoryObservation(tx,context,input,(_tx,c,command)=>appendSyntheticCommandInTransaction(tx,c,command)),{isolationLevel:"repeatable read",accessMode:"read write"});
+}
+
+export async function recordCasePlaceObservation(context:AtlasRequestContext,input:unknown){
+ assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
+ return db.transaction(tx=>captureCasePlaceObservation(tx,context,input,(_tx,c,command)=>appendSyntheticCommandInTransaction(tx,c,command)),{isolationLevel:"repeatable read",accessMode:"read write"});
 }

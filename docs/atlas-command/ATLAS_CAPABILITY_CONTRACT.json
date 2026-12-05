@@ -137,7 +137,9 @@
     "client/src/components/command/case-history-observations.tsx",
     "shared/case-place-context.ts",
     "server/command/case-place-context.ts",
-    "client/src/components/command/case-place-context.tsx"
+    "client/src/components/command/case-place-context.tsx",
+    "shared/case-place-observations.ts",
+    "server/command/case-place-observations.ts"
   ],
   "capabilities": [
     {
@@ -983,6 +985,19 @@
         "case_place_context_observation_conflict",
         "sourceAvailabilityAtObservationEstablished",
         "Load observed history receipt"
+      ]
+    },
+    {
+      "id": "joint-case-place-observed-context",
+      "description": "Immutable actor/scope-bound joint case and Place/source context witnessed in one repeatable-read transaction, exact retry and current eligibility withholding; no arbitrary asOf or clinical admission",
+      "requiredSourceTokens": [
+        "atlas.history.case_place_observation.captured.v1",
+        "captureCasePlaceObservation",
+        "readCasePlaceObservation",
+        "joint_case_place_repeatable_read",
+        "withheld_current_dependencies_unavailable",
+        "Capture joint case and Place context",
+        "/api/v1/command/case-place-context/observations"
       ]
     }
   ]
