@@ -959,3 +959,6 @@ December4afternoon reported-history/Place fit: read-only present comparison bind
 
 
 December4 corrected-history reference recovery: current_metadata_only caseReference may carry an optional historyHash only for a validated current corrected-history event. Exact event/sequence/body hash and synthetic deidentified/nonpatient scope are checked; recorded/update metadata must strictly predate a new source capture. Older opening DTOs/immutable hash inputs remain unchanged. New source-world/Place captures can bind corrected history; prior captures never gain retrospective eligibility. No source authority, exposure, clinical relevance or global asOf guarantee is established. No DDL or clinical activation; see CASE_HISTORY_REFERENCE_RECOVERY.md.
+
+
+December4 witnessed history / current Place comparison: an optional observed-history receipt pin selects the exact witnessed case episode while Place/source eligibility is evaluated currently. Response retains receipt hash, observation/capture times and explicit observed_history_compared_with_current_place basis. sourceAvailabilityAtObservationEstablished=false. This is not a joint historical evidence snapshot or arbitrary global information-time cutoff. Existing current-case outputs, source/patient/scope guards and clinical flags remain unchanged. See OBSERVED_HISTORY_PLACE_CONTEXT.md.

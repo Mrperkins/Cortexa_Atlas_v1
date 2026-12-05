@@ -973,6 +973,17 @@
         "Opening/legacy metadata",
         "readCaseHistory(tx,context"
       ]
+    },
+    {
+      "id": "observed-history-current-place-context",
+      "description": "Explicit witnessed case-history receipt pins compared with current Place evidence, current actor/scope/patient/source eligibility, exact old selected history and mixed temporal basis; no historical source-availability or clinical admission",
+      "requiredSourceTokens": [
+        "observed_history_compared_with_current_place",
+        "caseObservationSnapshotId",
+        "case_place_context_observation_conflict",
+        "sourceAvailabilityAtObservationEstablished",
+        "Load observed history receipt"
+      ]
     }
   ]
 }

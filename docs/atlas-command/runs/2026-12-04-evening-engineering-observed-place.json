@@ -1,0 +1,330 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-evening-observed-history-place",
+  "role": "single_application_writer",
+  "local_date": "2026-12-04",
+  "baseline_sha": "027001ddcba849130f4481b486fafada075c11bb",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "lease_commit": "9bad7c9caa2e87a45837121b4942b593021a3065",
+  "objective": {
+    "ids": [
+      "BASE-01.observed_history_place_context",
+      "RARE-01",
+      "PLACE-05",
+      "WORLD-01"
+    ],
+    "prerequisites": [
+      "Exact027001dd CI47442581259 all5jobs/every step success; main9642 unchanged, sole draftPR7/reviews0, lease null, no remote AGENTS.",
+      "Existing validated immutable observed-transaction case-history receipts, corrected-history reference/Place recapture and current case/Place comparison verified. Current comparator only permits current case pins; explicit observed-history comparison can reuse these prerequisites without claiming arbitrary asOf."
+    ],
+    "expected_behavior": "Explicitly pinned saved observed-history receipt may select its witnessed case version for a read-only comparison with current pinned Place evidence, even after a later valid case correction. Verify receipt ID/hash/event and selected case pins, recheck current case/source/patient/scope eligibility, expose receipt observed time and current-evidence basis. Existing current comparison unchanged. No retrospective source availability/exposure/clinical authority/asOf admission.",
+    "surfaces": [
+      "shared optional flat receipt pins and optional response basis (legacy output unchanged)",
+      "existing comparison reader/API and Place UI receipt reopen mode",
+      "behavior/API/UI and actual immutable receipt\u2192real correction\u2192current Place comparison\u2192retraction SQL fixture",
+      "capability/ontology/contract and backlog/gap/dated evidence"
+    ],
+    "tests": [
+      "exact receipt/event/hash/sequence, unsupported/absent/poisoned or wrong actor/case pins and current scope denial",
+      "observed old case version compared only with current valid Place; no fallback when receipt invalid; source correction/retraction invalidates",
+      "GET/auth/no-store/read-only repeatable-read; UI labels mixed temporal basis, rejects mismatches/late stale responses",
+      "targeted old/new behavior, type/build/safety/advisory/preservation/package and all5exactheadCI including actualSQL; supported source/browser readiness separately"
+    ],
+    "rollback": "No DDL/backfill/event rewrite. Reuse existing immutable observed receipt/outbox storage. Disable receipt-mode UI/reader while retaining additive decoder and all legacy/current paths. No activation.",
+    "definition_of_done": "One bounded observation-to-Place integration capability38 only after actualSQL and all5exacthead checks. Preserve86original tuples/12packages; retain31\u201335review/next40; no repair/docs/repeated-proof extra credit. CAS existing branch, lease release in tested handoff.",
+    "next_ready": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct."
+  },
+  "status": "implemented_actual_SQL_and_exact_head_CI_pending",
+  "functional_delta": "Existing comparison API/UI can explicitly reopen an immutable observed-history receipt and compare its exact witnessed episode with current pinned Place/source evidence after a later valid case correction. Legacy current-only output unchanged. Exact receipt/case/Place pins, current actor/scope/patient/body/source/retraction guards and read-only transaction remain. Mixed temporal basis is explicit; no retrospective source availability/asOf/exposure/clinical admission.",
+  "changed_paths": [
+    "client/src/components/command/case-place-context.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "scripts/verify-case-place-context.mjs",
+    "scripts/verify-place-evidence-postgres.mjs",
+    "server/command/case-place-context.ts",
+    "shared/case-place-context.ts",
+    "docs/atlas-command/OBSERVED_HISTORY_PLACE_CONTEXT.md",
+    "docs/atlas-command/runs/2026-12-04-evening-engineering-observed-place.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md"
+  ],
+  "environment": {
+    "materialization": "527 text/config files restored from exact current remote; every Git blob SHA verified. No remote/ancestor AGENTS. Fresh master/current governing docs/backlog/latest available independent audit Nov13 read; subsequent writer evidence distinguished.",
+    "node": "22.23.5",
+    "npm": "10.9.4",
+    "locked_install": {
+      "command": "npm ci --ignore-scripts --no-audit --no-fund",
+      "exit": 0,
+      "packages": 470
+    },
+    "shell_git": {
+      "command": "GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/Mrperkins/Cortexa_Atlas_v1.git HEAD",
+      "exit": 128,
+      "error": "Username unavailable; authenticated connector CAS used"
+    },
+    "local_database": "No psql/postgres/docker or DATABASE_URL; actualSQL only via exact CI, pending",
+    "browser": {
+      "command": "chromium --headless --no-sandbox --dump-dom about:blank",
+      "exit": 127,
+      "error": "/usr/lib/chromium/chromium not found; no browser pass"
+    }
+  },
+  "local_commands": [
+    {
+      "command": "node --import tsx scripts/verify-case-place-context.mjs",
+      "exit": 0,
+      "seconds": 2.093,
+      "log_sha256": "1b766399bcbdd63916cbb0a393c0886285d7e81df98b6c022646dbcf2c4e68b5"
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history-observations.mjs",
+      "exit": 0,
+      "seconds": 1.871,
+      "log_sha256": "8f979ffa86fb2f9c343e7a441005fd5c4ecba526237bffc81bc4b500b35d557d"
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history-versions.mjs",
+      "exit": 0,
+      "seconds": 1.57,
+      "log_sha256": "915f23a488336b79ce7b6c0e1f1a69837b1096bad09f88e50f0c3b19ecaf16ee"
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history.mjs",
+      "exit": 0,
+      "seconds": 1.602,
+      "log_sha256": "40bee3c33bb316006fa58698d488c7deeccec1d3cf9a6431cacbf47ce82817ee"
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history-revisions.mjs",
+      "exit": 0,
+      "seconds": 1.152,
+      "log_sha256": "13c34a816ee717a744f03be23b9f36be13cd41fece0eceff2d71c14027f881bc"
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history-scope.mjs",
+      "exit": 0,
+      "seconds": 1.5,
+      "log_sha256": "f7e718ceda4b363017084b725f65787d7453d8d43e58fb78f72f50fbf7fad30d"
+    },
+    {
+      "command": "node --import tsx scripts/verify-corrected-case-references.mjs",
+      "exit": 0,
+      "seconds": 1.573,
+      "log_sha256": "d55415fc449946c36bb0571916e37c90e0d0f3bc4417c6323b1a568c960a881f"
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-evidence.mjs",
+      "exit": 0,
+      "seconds": 2.165,
+      "log_sha256": "88ff2f320a54471c12baa01160e6cbfb90320764491f4bb764cd26356413ffb4"
+    },
+    {
+      "command": "node --import tsx scripts/verify-place-drafts.mjs",
+      "exit": 0,
+      "seconds": 1.989,
+      "log_sha256": "2543fbdb3259d95ca9a9014d0ae4ffcda8d80637063aadbef6aa3d77b53cc5ab"
+    },
+    {
+      "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
+      "exit": 0,
+      "seconds": 1.778,
+      "log_sha256": "2f54f9c9a0a38a4697fa470a1f3182f489180602d9e5c20b7ea89f8806676dec"
+    },
+    {
+      "command": "npm run test:place-claims",
+      "exit": 0,
+      "seconds": 1.456,
+      "log_sha256": "5fa30d82fd2473a22f1ab7de5d5d5bca75ad3c80b5c36a890504c267ae699f19"
+    },
+    {
+      "command": "npm run test:place-claim-content",
+      "exit": 0,
+      "seconds": 1.318,
+      "log_sha256": "fa2846d2ccabd60627884218836585a59fc54bd2b5d50f4d535765d2a757dde2"
+    },
+    {
+      "command": "npm run test:public-source-jobs",
+      "exit": 0,
+      "seconds": 11.707,
+      "log_sha256": "2dc3779346f34aebdd5ae1ffda9c2c02147ed01e2d813e0b815c01e9f18a6775"
+    },
+    {
+      "command": "npm run test:dependency-compatibility",
+      "exit": 0,
+      "seconds": 0.846,
+      "log_sha256": "3872ca28569ca6ca1efe26c5a8e0dc84dd3b1c3871892d1efcb1fffd96e67305"
+    },
+    {
+      "command": "npm run test:dependency-security",
+      "exit": 0,
+      "seconds": 1.104,
+      "log_sha256": "81e6a92a656f60d07c6f8330bce25e0a36b9e843452c950f2666c3a62267ade1"
+    },
+    {
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 2.655,
+      "log_sha256": "3ee6d350875a085e833760051bbfac7be93a59a4c179890eab86e730e663234c"
+    },
+    {
+      "command": "npm run test:safety",
+      "exit": 0,
+      "seconds": 2.864,
+      "log_sha256": "d32927d725a484864585527d4d6e5bdce733f7b8c58b8f078de73ad6147853e7"
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "seconds": 4.54,
+      "log_sha256": "95668a5c58bed8b38af3480eb26e756090bcc40269b3a5a6dfb59cad139a8ef1"
+    },
+    {
+      "command": "node --import tsx scripts/verify-packaged-migrations.mjs",
+      "exit": 0,
+      "seconds": 0.21,
+      "log_sha256": "dbb32476cc57c04b47fd11feb138e18bf68636f7d239dbb87582c19faca5c907"
+    }
+  ],
+  "local_summary": {
+    "commands_passed": 19,
+    "preservation": "84capabilities/136sourcefiles"
+  },
+  "database_fixture": {
+    "status": "pending_not_passed",
+    "command": "node --import tsx scripts/verify-place-evidence-postgres.mjs",
+    "expected_not_observed_yet": [
+      "real immutable case receipt before actual appended/projected correction",
+      "original witnessed episode vs distinct corrected episode/current Place value1; current-only old pins refuse",
+      "receipt/hash/event/actor and current patient/owner/RLS reused-session refusal",
+      "source retraction withholds; no comparison event/outbox writes"
+    ],
+    "actual_counts": null
+  },
+  "source_evidence": {
+    "observed_at": "2026-12-05T02:07:42.725Z",
+    "ambient_presence": {
+      "DATABASE_URL": false,
+      "ATLAS_PUBLIC_SOURCE_PROBE_ENABLED": false,
+      "ATLAS_PUBLIC_SOURCE_ADMISSION_JSON": false,
+      "ATLAS_STAGING_URL": false
+    },
+    "synthetic_context_only": true,
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-05T02:07:42.722Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "dispatch": {
+      "error": "public_probe_not_enabled"
+    },
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "freshness_lag_rejections_deadletters": "unknown; admission/runtime unavailable"
+  },
+  "migration": {
+    "new_DDL": false,
+    "checked_head": "0011_public_source_probe_recovery",
+    "reason": "Reuse immutable observed-history event/outbox storage; additive optional comparison DTO only; no backfill/event/hash rewrite. Packaged migration regression passed.",
+    "rollback": "No DDL/backfill/event rewrite. Reuse existing immutable observed receipt/outbox storage. Disable receipt-mode UI/reader while retaining additive decoder and all legacy/current paths. No activation."
+  },
+  "review_activation": {
+    "draft": true,
+    "reviews": 0,
+    "merged": false,
+    "protection": "403unknown_not_waived",
+    "rulesets": [],
+    "clinical": false,
+    "production": false
+  },
+  "scope": {
+    "original_items": 86,
+    "original_tuples_preserved": true,
+    "statuses": {
+      "verified": 13,
+      "in_progress": 7,
+      "not_started": 66,
+      "accepted": 0
+    },
+    "packages": 12,
+    "completed_packages": 0,
+    "full_scope": "NO-GO retained",
+    "capabilities_before": 37,
+    "capabilities_after": 37,
+    "new_credit": 0,
+    "qualification": "At most1new bounded capability38 after actualSQL/all5exacthead checks; no repair/docs/repeatedproof credit. Latest31\u201335review retained/next40; no automation-only date."
+  },
+  "remaining_gates": [
+    {
+      "owner": "source/legal/runtime/identity",
+      "ids": [
+        "INGEST-01",
+        "INGEST-03",
+        "INGEST-04",
+        "REL-01"
+      ],
+      "required": "Actual rights/terms/current endpoint schema/source independence/coverage and approved dispatcher/staging/service identity."
+    },
+    {
+      "owner": "runtime/security and owner",
+      "ids": [
+        "BASE-02",
+        "REL-02",
+        "REL-03",
+        "REL-04"
+      ],
+      "required": "Browser executable/authorized runtime, identity/privacy/security/accessibility/load/restore."
+    },
+    {
+      "owner": "independent clinical/partner/repository reviewers and owner",
+      "ids": [
+        "RARE-01",
+        "RARE-02",
+        "RARE-03",
+        "RARE-04",
+        "RARE-05",
+        "PLACE-05",
+        "REL-05",
+        "REL-06",
+        "REL-07",
+        "REL-08",
+        "PT-05"
+      ],
+      "required": "Clinical/terminology/retrieval/partner/full-pilot/intended-use evidence and production authority; reviews0/protection403unknown not waived."
+    }
+  ],
+  "misses": [
+    {
+      "scope": "joint historical source/case availability",
+      "cause": "A witnessed case receipt compared with current evidence does not establish evidence availability at receipt time or arbitrary historical entitlement. Original broad acceptance preserved.",
+      "owner": "engineering and evidence-policy reviewers"
+    },
+    {
+      "scope": "live ingestion/browser/clinical release",
+      "cause": "Actual source/legal admission, operational runtime/staging, browser executable and independent clinical/partner/full-pilot/repository review/production authorization unavailable.",
+      "owner": "source/legal/runtime/identity/clinical/partner/repository reviewers and owner"
+    }
+  ],
+  "next_action": "Trusted joint source/case observed availability and governed historical evidence joins; receipt-to-current-Place comparison does not prove evidence was available at receipt time. Source rights/runtime/browser/clinical acceptance remain distinct."
+}
