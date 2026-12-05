@@ -20,7 +20,40 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-05-noon-investigation-organization",
+    "started_at": "2026-12-05T18:13:45.999Z",
+    "expires_at": "2026-12-05T19:28:45.999Z",
+    "base_sha": "61a6978d480489280d145de5b25c2cbde1785350",
+    "next_item": "BASE-01.investigation_organization_isolation",
+    "objective": {
+      "ids": [
+        "BASE-01.investigation_organization_isolation",
+        "TRUST-07",
+        "NET-02"
+      ],
+      "prerequisites": [
+        "Exact61a6978d all5CI jobs/every step pass; sole draftPR7/lease null.",
+        "Parent investigation and signal lookups omit organization; child tables inherit parent/event scope."
+      ],
+      "expected_behavior": "Existing synthetic investigation reads/writes reject foreign-organization parent; workspace children/timeline/outcome attribution only include same-organization canonical source events, even with owner/BYPASSRLS. Preserve controlled reveal and valid same-organization behavior.",
+      "surfaces": [
+        "workflow parent/signal/workspace SQL",
+        "outcome contribution/reveal lineage",
+        "behavior/API/UI and PostgreSQL regression",
+        "backlog/original gap/run evidence"
+      ],
+      "tests": [
+        "Old foreign-organization parent reproduction; new workspace/all mutation denial before append",
+        "ActualSQL foreign event children/timeline/outcome/reveal exclusions and valid same-org preservation",
+        "Registered API auth/no-store and UI failed-workspace hiding",
+        "Node22 type/build/safety/preservation/all5exactheadCI; source/browser/runtime actual probes"
+      ],
+      "rollback": "No DDL/backfill/event rewrite; disable canonical writes/restrict workspace before reverting any isolation repair.",
+      "definition_of_done": "Verified material trust blocker removal, not new capability credit. Remain39; rolling reassessment due40. Preserve86original tuples/12packages.",
+      "next_ready": "Governed Place/case to investigation integration after isolation; actual source/runtime/clinical/review/authorization gates remain."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
