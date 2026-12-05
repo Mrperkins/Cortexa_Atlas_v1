@@ -36,10 +36,10 @@
       "Node22/npm10.9.4 locked targeted/type/build/safety/advisory/migration/preservation, all5exactheadCI, supported source/browser readiness separately"
     ],
     "rollback": "No new DDL/backfill/event/hash rewrite; reuse append-only event/outbox. Disable new joint receipt API/UI/canonical capture writes while retaining decoder/immutable receipts and existing strict read-only comparison and history flows. Clinical/production flags remain off.",
-    "definition_of_done": "One integrated joint observed-context technical capability39 only after actualSQL/all5exactheadCI; no queue/docs/repair/repeated-proof extra credit. Preserve86original tuples/12packages; latest31\u201335review retained,next40. Fix stale derived parent queue pointers without changing dependencies/acceptance; CAS existing branch/PR and release lease in tested handoff.",
+    "definition_of_done": "One integrated joint observed-context technical capability39 only after actualSQL/all5exactheadCI; no queue/docs/repair/repeated-proof extra credit. Preserve86original tuples/12packages; latest31–35review retained,next40. Fix stale derived parent queue pointers without changing dependencies/acceptance; CAS existing branch/PR and release lease in tested handoff.",
     "next_ready": "Governed historical evidence eligibility/source availability beyond witnessed joint receipts, plus dependency-ready source/Place/case integration. Real source rights/runtime/browser/clinical/pilot/review/authorization gates remain distinct."
   },
-  "status": "implemented_actual_SQL_and_exact_head_CI_pending",
+  "status": "verified_bounded_capability_pending_independent_review",
   "functional_delta": "Durable joint current case-episode and pinned source/Place observation, captured in one repeatable-read write transaction; exact immutable retry and read-only reopen validate sealed hashes/current case chain and source/Place eligibility. Changed dependencies withhold content while retaining receipt identity/original time; patient/scope/poison denial, explicit current eligibility evaluatedAt, API/UI pending/mismatch/stale guards. Old current and witnessed-history/current-evidence comparisons preserved. No arbitrary asOf/global cutoff/source rights/spatial/exposure/clinical admission.",
   "changed_paths": [
     ".github/workflows/ci.yml",
@@ -72,7 +72,7 @@
       "exit": 128,
       "error": "Username unavailable; authenticated connector CAS used"
     },
-    "database": "No local psql/postgres/docker/podman or DATABASE_URL; actual disposable SQL pending exact-head CI, not run locally.",
+    "database": "Actual disposable PostgreSQL/PostGIS tests executed and passed in exact-head CI; no local psql/postgres/docker/podman or DATABASE_URL, not run locally.",
     "browser": {
       "command": "chromium --headless --no-sandbox --dump-dom about:blank",
       "exit": 127,
@@ -257,15 +257,41 @@
     "preservation": "85capabilities/138sourcefiles"
   },
   "database_fixture": {
-    "status": "pending_not_passed",
+    "status": "passed_exact_head_CI",
     "command": "node --import tsx scripts/verify-place-evidence-postgres.mjs",
-    "expected_not_observed_yet": [
+    "actual_counts": {
+      "suite": "joint_case_place_observation_postgres",
+      "fixture_events": 41,
+      "fixture_outbox_rows": 41,
+      "fixture_cases": 1,
+      "joint_receipts": 2,
+      "captured_case_sequence": 1,
+      "later_current_sequence": 2,
+      "captured_source_value": 1,
+      "concurrent_correction_recorded_before_observation_but_invisible": true,
+      "reopen_after_case_correction": "withheld",
+      "fresh_current_receipt": true,
+      "reopen_after_source_retraction": "withheld",
+      "replay_new_events": 0,
+      "read_added_events": 0,
+      "rollback_new_events": 0,
+      "verified": [
+        "same actual repeatable-read snapshot witnesses case and source/Place before concurrent later commit",
+        "original joint hash/time and exact replay preserved; no recapture after correction",
+        "fresh joint receipt/source retraction; patient/owner/actor/reused-RLS refusals",
+        "append rollback, metadata-only outbox, no projection mutation or publisher call"
+      ],
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "clinical_activation": false
+    },
+    "observed_behavior": [
       "actual joint case/source/Place snapshot excludes an earlier-recorded separately committed correction",
       "exact same receipt replay after correction preserves time/hash but withholds changed content; fresh current receipt then source retraction withholds",
       "actual event/outbox append failure rollback, metadata-only outbox, patient/owner/actor/reused non-BYPASSRLS tenant/environment denials",
       "old comparison/history/reference flows remain, no read-created events or publisher fetch"
     ],
-    "actual_counts": null
+    "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47529839314/job/145704390737"
   },
   "source_evidence": {
     "observed_at": "2026-12-05T14:16:07.298Z",
@@ -314,7 +340,7 @@
   },
   "audit_findings": {
     "AUDIT-20261204-QUEUE-01": {
-      "state": "derived_queue_pointers_reconciled_no_product_credit",
+      "state": "resolved_derived_next_action_pointers_original_acceptance_retained",
       "changed_ids": [
         "WORLD-01",
         "INGEST-01",
@@ -347,9 +373,9 @@
     "completed_packages": 0,
     "full_scope": "NO-GO retained",
     "capabilities_before": 38,
-    "capabilities_after": 38,
-    "new_credit": 0,
-    "qualification": "At most1integrated joint observed-context capability39 after actualSQL/all5exactheadCI. Queue/docs/repair/repeated tests0extra; last31\u201335review retained/next40. No full-time/calendar throughput inferred."
+    "capabilities_after": 39,
+    "new_credit": 1,
+    "qualification": "One integrated joint observed-context capability39, not full parent acceptance. Queue/docs/repair/repeated tests0extra; original86tuples/12packages unchanged/0accepted/complete. Latest31–35review retained/next40. No measured active engineer-hours/accepted-package/full-time calendar forecast."
   },
   "remaining_gates": [
     {
@@ -402,5 +428,66 @@
       "owner": "source/legal/runtime/identity/clinical/partner/repository reviewers and owner"
     }
   ],
-  "next_action": "Governed historical evidence eligibility/source availability beyond witnessed joint receipts, plus dependency-ready source/Place/case integration. Real source rights/runtime/browser/clinical/pilot/review/authorization gates remain distinct."
+  "next_action": "Governed historical evidence eligibility/source availability beyond witnessed joint receipts, plus dependency-ready source/Place/case integration. Real source rights/runtime/browser/clinical/pilot/review/authorization gates remain distinct.",
+  "code_commit": "e93c457f6d5963272f106f1f5156011d427fd9ab",
+  "verified_at": "2026-12-05T14:22:09Z",
+  "exact_head_CI": {
+    "head_sha": "e93c457f6d5963272f106f1f5156011d427fd9ab",
+    "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47529839314",
+    "all_jobs_and_steps_pass": true,
+    "jobs": [
+      {
+        "id": 145704335572,
+        "name": "proofs",
+        "head_sha": "e93c457f6d5963272f106f1f5156011d427fd9ab",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47529839314/job/145704335572",
+        "all_steps_success": true
+      },
+      {
+        "id": 145704390697,
+        "name": "embedding-postgres",
+        "head_sha": "e93c457f6d5963272f106f1f5156011d427fd9ab",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47529839314/job/145704390697",
+        "all_steps_success": true
+      },
+      {
+        "id": 145704390723,
+        "name": "typed-contracts",
+        "head_sha": "e93c457f6d5963272f106f1f5156011d427fd9ab",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47529839314/job/145704390723",
+        "all_steps_success": true
+      },
+      {
+        "id": 145704390737,
+        "name": "wave2-postgis",
+        "head_sha": "e93c457f6d5963272f106f1f5156011d427fd9ab",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47529839314/job/145704390737",
+        "all_steps_success": true
+      },
+      {
+        "id": 145704390742,
+        "name": "wave3-postgres",
+        "head_sha": "e93c457f6d5963272f106f1f5156011d427fd9ab",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47529839314/job/145704390742",
+        "all_steps_success": true
+      }
+    ],
+    "dependency_advisory_vulnerabilities": 0
+  },
+  "handoff": {
+    "writer_lease_released": true,
+    "evidence_checkpoint": "Backlog, original gap and dated report updated together in a docs-only handoff; exact handoff SHA/CI will be recorded in PR7 metadata after commit to avoid recursive evidence commits.",
+    "clinical_activation": false,
+    "production_activation": false
+  }
 }
