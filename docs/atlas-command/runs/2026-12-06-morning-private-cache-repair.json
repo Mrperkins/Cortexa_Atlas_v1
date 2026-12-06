@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-06-morning-private-cache-repair",
+  "role": "single_application_writer",
+  "local_date": "2026-12-06",
+  "started_at": "2026-12-06T13:56:11.959Z",
+  "baseline_sha": "a75202be1d765901e0ab7c2493f8089a3baa3d63",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "lease_commit": "df9a0ef20166336cd491970af043e0b4f77b3ed5",
+  "objective": {
+    "ids": [
+      "TRUST-07.private_service_worker_cache",
+      "PLACE-04",
+      "REL-03",
+      "AUDIT-20261205-CACHE-01"
+    ],
+    "prerequisites": [
+      "Current a75202be all5jobs/every step success; sole draftPR7/reviews0/protection unknown; durable lease null; current master/docs/latest audit read; no AGENTS.",
+      "Audit reproduces generic worker caching private/no-store API data then replaying after authorization change; worker identical on main. Repair material security blocker before more context features."
+    ],
+    "expected_behavior": "No API response can be read from or written to generic CacheStorage; network errors return truthful unavailable. Upgrade purges prior syndex/Atlas-owned private cache entries, including late legacy cache recreation; only explicit same-origin anonymous public static shell/assets may cache. Reject private/no-store/credential-vary/redirect/opaque content and validate cached responses before reuse. Keep online API and anonymous static offline support; show device-offline limit without claiming service/source health.",
+    "surfaces": [
+      "service-worker cache policy/upgrade cleanup/network-only API and safe static fallback",
+      "device offline status UI and registration update freshness",
+      "executable VM policy/migration/race/negative and real headless Chrome fixture tests",
+      "preservation contract/CI/backlog/original gap/run evidence"
+    ],
+    "tests": [
+      "Reproduce exact audit failure before edits; repair same scope-change/offline invariant and private Cache-Control refusal",
+      "Legacy upgrade/current-cache poisoning/late recreation; unrelated cache retained, cleanup failure no cache fallback, no old private read, only anonymous safe static caching",
+      "Online API401/denied/data forwarded unchanged; offline API503 no body replay; cross-origin/query/auth/dynamic URL exclusions; anonymous shell/static offline retained and error states truthful",
+      "Node22/npm10 locked type/build/safety, existing reference/case/source regression fixtures; new real browser test if available plus all5 exact-head CI/database/build/advisory gates"
+    ],
+    "rollback": "No database DDL/backfill. Keep network-only API/cache purge guard even if disabling optional static cache/banner; never roll back to vulnerable syndex-v1 worker. Static cache-version migration is destructive only to disposable application-owned browser cache, not database/clinical history. Production rollout/old-client coverage remains unauthorized/unverified.",
+    "definition_of_done": "Verified material blocker removal after failing-before/passing-after policy tests, actual available browser check and all5 exact-head CI, safe CAS checkpoint/lease release. No new capability credit: count42 retained/next45. Preserve all86original tuples/12packages and source/clinical/review/production gates. Record unavailable runtime/browser/deployment proofs precisely.",
+    "next_ready": "Governed contextual review and rights-eligible rare/source evidence after cache repair; real authenticated browser/staging/source/clinical/partner/review rollout remains externally gated."
+  },
+  "status": "implemented_local_policy_checks_passed_exact_head_browser_CI_pending",
+  "functional_delta": "Repair audited generic worker private API caching: API is always network-only/HTTP-cache bypass with truthful503 on outage; old syndex/Atlas cache cleanup on upgrade and subsequent API reads, poisoned current-cache sanitation, explicit anonymous same-origin public static shell/asset policy and safe offline fallback. Deny private/no-store/credential-vary/redirect/opaque/type/query/origin/auth cases. Device-offline banner names app-file-only limit without asserting service/source freshness. Registration bypasses worker update HTTP cache; existing API and static offline flow preserved.",
+  "capability_credit": 0,
+  "verified_capabilities": 42,
+  "material_blocker": "AUDIT-20261205-CACHE-01",
+  "runtime": {
+    "materialization": "457 existing local tracked blobs matched current remote;1 audit JSON formatting mismatch omitted in new workspace (fresh authoritative audit read remotely);144 historical/binary files absent. Source files/required docs matched current head; no applicable tracked/ancestor AGENTS.",
+    "node": "22.23.5 pinned npx",
+    "npm": "10.9.4;470locked packages installed fresh",
+    "shell_git": "No authenticated shell checkout established; authenticated connector CAS used",
+    "database": "No local PostgreSQL/Docker/DATABASE_URL; exact-head CI retained for real database checks",
+    "browser": "Local Chrome/Chromium executable unavailable; new browser test failed explicitly before launch, not skipped/passed",
+    "staging": "No approved ATLAS_STAGING_URL"
+  },
+  "before_reproduction": {
+    "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node .audit-cache-repro.mjs",
+    "exit_code": 1,
+    "result": "Original audit reproducer: private_no_store_response_cached:true, offline_other_authorization_received_prior_scope:true;1cache entry/2fake network attempts/0external calls/0PHI."
+  },
+  "local_tests": [
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node scripts/verify-service-worker.mjs",
+      "exit_code": 0,
+      "result": "Full lifecycle/Cache API VM model: same leak invariant fixed; migration/late recreation/private/credential/source/query/type/storage failures, anonymous static/navigation fallback"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-device-offline-notice.mjs",
+      "exit_code": 0,
+      "result": "Accessible SSR, online-hidden and actual subscription/unsubscription callbacks"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run check",
+      "exit_code": 0,
+      "result": "TypeScript passed"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run build",
+      "exit_code": 0,
+      "result": "Client/server built; existing chunk/annotation warnings"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run test:safety",
+      "exit_code": 0,
+      "result": "Safety chain passed before preservation-contract augmentation; separate current preservation check passed"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node scripts/verify-capability-contract.mjs",
+      "exit_code": 0,
+      "result": "88preservation capabilities/147source files; not42delivery capabilities"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-investigation-context-references.mjs",
+      "exit_code": 0,
+      "result": "Existing reference/discovery auth/API/UI replay/withdraw/stale/late/pending cases passed"
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-source-jobs.mjs",
+      "exit_code": 0,
+      "result": "Recorded NWS identity/revisions/partial/drift/rate limits/default-off/API/UI fixtures passed; live0"
+    }
+  ],
+  "browser_check": {
+    "local": {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node scripts/verify-service-worker-browser.mjs",
+      "exit_code": 1,
+      "error": "ATLAS_BROWSER_UNAVAILABLE; browser check not passed"
+    },
+    "CI": {
+      "status": "pending_exact_head",
+      "command": "node scripts/verify-service-worker-browser.mjs",
+      "expected": "Existing runner Chrome/Chromium, packaged worker parity, real CacheStorage upgrade/poison/late recreation/public static+navigation/cookie omission/API401/changed-auth offline503, disposable localhost/profile only; missing browser fails rather than skips."
+    }
+  },
+  "source_evidence": {
+    "observed_at": "2026-12-06T14:05:46.029Z",
+    "ambient": {
+      "DATABASE_URL": false,
+      "ATLAS_PUBLIC_SOURCE_PROBE_ENABLED": false,
+      "ATLAS_PUBLIC_SOURCE_ADMISSION_JSON": false,
+      "ATLAS_STAGING_URL": false
+    },
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-06T14:05:46.011Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "dispatch_error": "public_probe_not_enabled",
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "freshness_lag_rejections_deadletters_schema_drift": "unknown; source admission/runtime absent"
+  },
+  "rollback": "No database DDL/backfill. Keep network-only API/cache purge guard even if disabling optional static cache/banner; never roll back to vulnerable syndex-v1 worker. Static cache-version migration is destructive only to disposable application-owned browser cache, not database/clinical history. Production rollout/old-client coverage remains unauthorized/unverified.",
+  "review_activation": {
+    "draft_PR": true,
+    "reviews": 0,
+    "protection": "403 unknown/not waived",
+    "rulesets": [],
+    "merge": false,
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "full_scope": {
+    "items": 86,
+    "accepted": 0,
+    "packages": 12,
+    "completed_packages": 0,
+    "readiness": "NO-GO",
+    "original_tuples_preserved": true
+  },
+  "blockers": [
+    {
+      "owner": "Runtime/security owner",
+      "required": "Approved staging/full authenticated browser/session/old-client upgrade rollout, DB/IdP/privacy/accessibility/load/restore evidence; storage-denied and remaining old-controller deployments cannot be assumed purged."
+    },
+    {
+      "owner": "Source/legal stewards",
+      "required": "Actual rights/admission/coverage/version/checkpoints and permitted raw retention before live ingestion"
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Identity/credentials/intended-use/source entailment/agreements/full reviewed pilot"
+    },
+    {
+      "owner": "Repository reviewer/owner",
+      "required": "Independent review/policy visibility and production/canary authorization"
+    }
+  ],
+  "limitations": [
+    "Cache migration purges application-owned browser caches only when repaired worker runs. Already deployed old clients, storage-denied browsers and rollout evidence remain unverified; no production deployment/PHI exposure claim.",
+    "New VM model supplies lifecycle/cache APIs absent in the minimal original reproducer; same safety invariant passes, not a claim that unchanged minimal harness works against new lifecycle code.",
+    "Anonymous public app-file cache is not an authorized clinical/Place snapshot. Broader PLACE-04/TRUST-07/REL-03 criteria remain open.",
+    "Device navigator.onLine indicator is not proof of API/source availability, freshness or clinical readiness.",
+    "No new database migration/backfill/clinical ontology/API payload or ingestion adapter; cache-name migration is tested separately from database history."
+  ],
+  "changed_paths": [
+    "client/public/sw.js",
+    "client/src/main.tsx",
+    "client/src/components/device-offline-notice.tsx",
+    "scripts/verify-service-worker.mjs",
+    "scripts/verify-service-worker-browser.mjs",
+    "scripts/verify-device-offline-notice.mjs",
+    ".github/workflows/ci.yml",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/BROWSER_CACHE_PRIVACY.md",
+    "docs/atlas-command/runs/2026-12-06-morning-private-cache-repair.json"
+  ],
+  "capacity": {
+    "capability_credit": 0,
+    "total": 42,
+    "next_reassessment": 45,
+    "latest_reassessment": "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md",
+    "forecast": "No automation-only date; prior approximatelyNovember2027/47\u201385engineer-weeks remains subjective conditional planning, not calibrated from repair/tests."
+  },
+  "next_action": "Governed contextual review and rights-eligible rare/source evidence after cache repair; real authenticated browser/staging/source/clinical/partner/review rollout remains externally gated.",
+  "copilot": "independent/unchanged",
+  "trajectories": "research_only"
+}

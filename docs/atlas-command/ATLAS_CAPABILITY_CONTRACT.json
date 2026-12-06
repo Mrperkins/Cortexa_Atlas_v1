@@ -145,7 +145,10 @@
     "client/src/components/command/investigation-case-place.tsx",
     "shared/investigation-context-references.ts",
     "server/command/investigation-context-references.ts",
-    "client/src/components/command/investigation-context-references.tsx"
+    "client/src/components/command/investigation-context-references.tsx",
+    "client/public/sw.js",
+    "client/src/main.tsx",
+    "client/src/components/device-offline-notice.tsx"
   ],
   "capabilities": [
     {
@@ -1031,6 +1034,18 @@
         "discoverInvestigationContextReferences",
         "Find my saved context references",
         "contextReferenceDiscoverySchema"
+      ]
+    },
+    {
+      "id": "private-browser-cache",
+      "description": "Generic worker never persists/replays API data; owned browser-cache migration and anonymous static offline fallback, truthful device-offline notice",
+      "requiredSourceTokens": [
+        "atlas-static-v2",
+        "purgeLegacyCaches",
+        "safePublicResponse",
+        "ATLAS_OFFLINE_API_UNAVAILABLE",
+        "DeviceOfflineNotice",
+        "updateViaCache"
       ]
     }
   ]
