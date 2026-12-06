@@ -48,7 +48,7 @@ export function ContextReferenceDiscoveryPanel({enabled,investigationId,investig
   try{const query={investigationId,investigationEventId:investigationEventId??"",investigationSequence:investigationSequence??0,caseId:selected,limit:10,...(after?{after}:{})};
    const params=new URLSearchParams(Object.entries(query).filter(([k])=>k!=="investigationId").map(([k,v])=>[k,String(v)]));
    const value=contextReferenceDiscoverySchema.parse(await(await apiRequest("GET","/api/v1/command/workspaces/investigations/"+encodeURIComponent(investigationId)+"/context-reference-discovery?"+params)).json());
-   for(const k of Object.keys(query) as (keyof typeof query)[])if(value.query[k]!==query[k])throw Error("reference_discovery_response_mismatch");
+   for(const k of ["investigationId","investigationEventId","investigationSequence","caseId","limit","after"] as const)if(value.query[k]!==query[k])throw Error("reference_discovery_response_mismatch");
    if(token===generation.current){setData(value);setLoadedKey(pins);}
   }catch{if(token===generation.current){setData(undefined);setFailed(true);}}finally{if(token===generation.current)setBusy(false);}
  };

@@ -18,7 +18,7 @@ export const contextReferenceAckSchema=z.object({referenceId:contextReferenceIdS
 
 export const contextReferenceDiscoveryQuerySchema=investigationCasePlaceQuerySchema.omit({snapshotId:true}).extend({
  after:contextReferenceIdSchema.optional(),
- limit:z.coerce.number().int().min(1).max(10).default(10),
+ limit:z.union([z.number(),z.string().regex(/^(?:[1-9]|10)$/).transform(Number)]).pipe(z.number().int().min(1).max(10)).default(10),
 }).strict();
 export const contextReferenceDiscoverySchema=z.object({
  policy:z.literal("synthetic_investigation_context_reference_discovery_v1"),query:contextReferenceDiscoveryQuerySchema,
