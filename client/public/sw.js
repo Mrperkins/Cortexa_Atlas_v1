@@ -40,6 +40,8 @@ async function sanitizeStaticCache() {
   const cache = await caches.open(CACHE_NAME);
   for (const request of await cache.keys()) {
     const url = new URL(request.url);
+    // Nonstatic/API keys are removed without opening their cached responses.
+    if (!staticPath(url)) { await cache.delete(request); continue; }
     if (!safePublicResponse(url, await cache.match(request))) await cache.delete(request);
   }
 }

@@ -7,7 +7,7 @@ function harness({failDelete=false}={}) {
  const key=v=>new URL(typeof v==="string"?v:v.url,origin).href;
  const bucket=name=>{if(!stores.has(name))stores.set(name,new Map());const entries=stores.get(name);return {
   keys:async()=>[...entries.keys()].map(u=>new Request(u)),
-  match:async req=>entries.get(key(req))?.clone(),
+  match:async req=>{assert.ok(!new URL(key(req)).pathname.startsWith("/api/"),"worker must not open cached API responses even during cleanup");return entries.get(key(req))?.clone()},
   put:async(req,res)=>{entries.set(key(req),res.clone())},
   delete:async req=>entries.delete(key(req))
  };};
