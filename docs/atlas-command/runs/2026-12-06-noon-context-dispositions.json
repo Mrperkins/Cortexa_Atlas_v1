@@ -1,0 +1,126 @@
+{
+  "run_id": "2026-12-06-noon-context-dispositions",
+  "local_date": "2026-12-06",
+  "started_at": "2026-12-06T18:05:13.656Z",
+  "baseline_sha": "44f5ef3094ceb99047733a0b3a0ffe6aba8f4025",
+  "lease_commit": "4078a7883d18f5f36888848f3738d21f5ec85f89",
+  "objective": {
+    "ids": [
+      "BASE-01.investigation_context_dispositions",
+      "NET-02",
+      "PLACE-05",
+      "RARE-06"
+    ],
+    "prerequisites": [
+      "Current44f5ef30 all5exact-head CI/every step success including real Chrome cache repair; sole draftPR7/reviews0/null lease; current master/docs/latest audit read;463local tracked blobs match fresh remote, no AGENTS.",
+      "Existing actor-owned saved-reference/discovery/current-case/source guards and canonical event/outbox available; reference metadata never clinical support. Broader parent acceptance/dependencies remain unchanged."
+    ],
+    "expected_behavior": "Record, revise or clear a structured actor-owned unreviewed context disposition for an existing saved reference, with bounded immutable event history, exact replay/conflict/CAS and atomic outbox. Current parent/reference/source/case policy is required for new dispositions; withdrawn/withheld/stale parent invalidates current disposition. Read-only GET exposes metadata/status only with no old disposition on invalidation. UI freezes unknown operations across workspace refresh and blocks competing reference changes. No free text, patient facts, clinical source approval, hypothesis support or outcome credit.",
+    "surfaces": [
+      "strict set/clear/query/payload/ack/read contracts over existing reference identities",
+      "nonprojecting canonical event-log disposition ledger and reusable write-context reference evaluator",
+      "administration GET/POST/no-store/workflow transactions",
+      "existing investigation reference workspace disposition/revision/reset UI with preserved pending retry state",
+      "behavior/API/UI and real source\u2192Place\u2192case\u2192Investigation SQL replay/rollback/CAS/withdraw/retraction/RLS fixtures"
+    ],
+    "tests": [
+      "Actor/scope/parent/reference hash, contiguous stream/operation sequence/hash/source/time, strict no-text/clinical input, exact retry/conflict/stale CAS and atomic rollback",
+      "Parent advance needs reassessment; withdrawal/source retraction suppress current disposition; patient/actor/owner/reused-RLS denial and read0events/outbox",
+      "Registered authenticated API/no-store/status/path binding; actual UI pending retry/reset/stale/late/mismatch/offline controls and old reference/discovery preservation",
+      "Node22/npm10.9.4 locked type/build/safety/preservation; real browser cache guard preserved; all5 exact-head CI and supported source readiness"
+    ],
+    "rollback": "No new physical DDL/backfill/projection. Disable disposition GET/POST/panel while preserving immutable disposition decoders/events and reference save/withdraw/discovery/read. Never change clinical/source/production gates or remove browser cache repair.",
+    "definition_of_done": "One bounded disposition capability43 only after real integrated SQL/behavior/API/UI and all5exact-head CI. Original86tuples/12packages unchanged; counter42 until verified, latest36\u201340review retained/next45. Same branch/PR CAS checkpoint with backlog/original gap/dated evidence and safe lease release.",
+    "next_ready": "Rights-eligible source/rare evidence assessment and independent contextual review without elevating administrative disposition into clinical truth; real credentials/source rights/runtime/clinical/pilot/review/production gates stay separate."
+  },
+  "local_tests": {
+    "type": {
+      "exit_code": 0
+    },
+    "build": {
+      "exit_code": 0
+    },
+    "safety": {
+      "exit_code": 0
+    },
+    "preserve": {
+      "exit_code": 0
+    },
+    "inspection": {
+      "exit_code": 0
+    },
+    "disposition": {
+      "exit_code": 0
+    },
+    "references": {
+      "exit_code": 0
+    }
+  },
+  "schema_version": 1,
+  "role": "single_application_code_writer",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "status": "implemented_pending_exact_head_SQL_CI",
+  "functional_delta": "Actor-owned versioned administrative retain/exclude/clear dispositions with current-parent/source/case policy, durable exact retry/CAS, metadata-only API and pending-safe UI. No clinical support.",
+  "capability_credit": 0,
+  "verified_capabilities": 42,
+  "rollback": "No new physical DDL/backfill/projection. Disable disposition GET/POST/panel while preserving immutable disposition decoders/events and reference save/withdraw/discovery/read. Never change clinical/source/production gates or remove browser cache repair.",
+  "source_evidence": {
+    "observed_at": "2026-12-06T18:19:32.286Z",
+    "adapter": "nws-alerts-tx-v1",
+    "parser": "nws-cap-metadata-v3",
+    "manifest_hash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+    "admission": "disabled",
+    "dispatch_error": "public_probe_not_enabled",
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "checkpoint": null,
+    "actual_source_version": null,
+    "health_freshness_lag_rejections_deadletters_schema_drift": "unknown; no admitted runtime"
+  },
+  "review_activation": {
+    "reviews": 0,
+    "protection": "403 unknown/not waived",
+    "merge": false,
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "full_scope": {
+    "items": 86,
+    "accepted": 0,
+    "packages": 12,
+    "completed_packages": 0,
+    "readiness": "NO-GO",
+    "original_tuples_preserved": true
+  },
+  "capacity": {
+    "counter": 42,
+    "credit": 0,
+    "next_reassessment": 45,
+    "latest_reassessment": "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md",
+    "forecast": "No automation-only date; conditional subjective 47\u201385 engineer-weeks/approximately November2027 scenario remains uncalibrated by full-time measured throughput."
+  },
+  "blockers": [
+    {
+      "owner": "Runtime/security owner",
+      "required": "Approved staging, real IdP/credentials, full signed-in browser, deployment/old-client rollout and operations evidence"
+    },
+    {
+      "owner": "Source/legal stewards",
+      "required": "Real rights/admission, source versions/checkpoints, coverage/entailment and permitted retention"
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Independent clinical/context review and complete pilot/agreements"
+    },
+    {
+      "owner": "Repository reviewer/owner",
+      "required": "Review/policy visibility and explicit production/canary authorization"
+    }
+  ],
+  "next_action": "Rights-eligible source/rare evidence assessment and independent contextual review without elevating administrative disposition into clinical truth; real credentials/source rights/runtime/clinical/pilot/review/production gates stay separate.",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "copilot": "independent/unchanged",
+  "trajectories": "research_only"
+}

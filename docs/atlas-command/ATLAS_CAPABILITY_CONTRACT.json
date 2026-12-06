@@ -148,7 +148,10 @@
     "client/src/components/command/investigation-context-references.tsx",
     "client/public/sw.js",
     "client/src/main.tsx",
-    "client/src/components/device-offline-notice.tsx"
+    "client/src/components/device-offline-notice.tsx",
+    "shared/investigation-context-dispositions.ts",
+    "server/command/investigation-context-dispositions.ts",
+    "client/src/components/command/context-dispositions.tsx"
   ],
   "capabilities": [
     {
@@ -1046,6 +1049,17 @@
         "ATLAS_OFFLINE_API_UNAVAILABLE",
         "DeviceOfflineNotice",
         "updateViaCache"
+      ]
+    },
+    {
+      "id": "investigation-context-dispositions",
+      "description": "Immutable actor-owned administrative disposition/revision/reset without clinical support; parent/source/withdrawal invalidates current claim",
+      "requiredSourceTokens": [
+        "readContextDisposition",
+        "writeContextDisposition",
+        "needs_reassessment",
+        "Retry identical disposition operation",
+        "Record unreviewed context selection"
       ]
     }
   ]

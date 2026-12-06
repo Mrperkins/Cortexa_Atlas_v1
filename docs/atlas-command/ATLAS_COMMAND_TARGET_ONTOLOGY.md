@@ -979,3 +979,7 @@ An actor-owned metadata reference binds existing Investigation, its canonical in
 ### Saved context reference discovery — December5 evening
 
 Discovery is a bounded actor-owned current-policy query over existing metadata reference streams for a canonical linked case. It creates no new entity, source/case copy, clinical review, hypothesis support or outcome credit. Current canonical parent and complete case-history eligibility precede scanning; each reference reopens through current receipt/source policy. Keyset pages are not a historical snapshot; withdrawal retains metadata with content hidden.
+
+
+## Additive logical metadata — December 6 context disposition
+Versioned actor-owned unreviewed ContextDisposition links one existing saved context-reference/hash/save-event to current Investigation revision and a structured retain/exclude/clear decision. It is a nonprojecting immutable event-log stream, not clinical Evidence, confirmed Outcome or hypothesis support. Current parent/source/case policy controls visibility; reassessment/withdrawal/retraction suppress old decisions. No physical DDL/backfill; retain decoders/history on rollback. See CONTEXT_DISPOSITIONS.md.

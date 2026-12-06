@@ -1,9 +1,10 @@
+import {ContextDispositionPanel} from "./context-dispositions";
 import React,{useEffect,useRef,useState} from "react";
 import {apiRequest} from "@/lib/queryClient";
 import type {InvestigationCasePlace} from "../../../../shared/investigation-case-place.ts";
 import {contextReferenceAckSchema,contextReferenceViewSchema,contextReferenceDiscoverySchema,type ContextReferenceDiscovery,type ContextReferenceView} from "../../../../shared/investigation-context-references.ts";
 import {InvestigationCasePlaceView} from "./investigation-case-place";
-export type ContextReferenceOperation={id:string,pending?:any};
+export type ContextReferenceOperation={id:string,pending?:any,dispositionPending?:any};
 export function ContextReferenceView({data,busy,failed}:{data?:ContextReferenceView,busy:boolean,failed:boolean}){
  const v=!busy&&!failed?data:undefined;
  return <section aria-label="Saved investigation context reference"><h4>Saved unreviewed context reference</h4>
@@ -27,7 +28,7 @@ export function InvestigationContextReferences({enabled,investigationId,investig
  };
  if(!enabled)return null;
  const canSave=!!current?.observation.context&&current.query.investigationId===investigationId&&current.query.investigationEventId===investigationEventId&&current.query.investigationSequence===investigationSequence&&!operation.pending;
- return <div><ContextReferenceDiscoveryPanel enabled={enabled} investigationId={investigationId} investigationEventId={investigationEventId} investigationSequence={investigationSequence} caseIds={caseIds} blocked={busy||!!operation.pending} onSelect={id=>{generation.current++;setData(undefined);setLoadedKey("");setFailed(false);onOperation({id});}}/><fieldset disabled={busy}><legend>Save or reopen context reference</legend>
+ return <div><ContextReferenceDiscoveryPanel enabled={enabled} investigationId={investigationId} investigationEventId={investigationEventId} investigationSequence={investigationSequence} caseIds={caseIds} blocked={busy||!!operation.pending||!!operation.dispositionPending} onSelect={id=>{generation.current++;setData(undefined);setLoadedKey("");setFailed(false);onOperation({id});}}/><fieldset disabled={busy||!!operation.dispositionPending}><legend>Save or reopen context reference</legend>
   <label>Reference ID<input value={operation.id} disabled={!!operation.pending} onChange={e=>{generation.current++;onOperation({id:e.target.value});setData(undefined);setLoadedKey("");setFailed(false);}}/></label>
   <button type="button" disabled={!canSave} onClick={()=>{if(current)void perform({operation:"save",referenceId:"SYN-CONTEXT-REF-"+crypto.randomUUID(),investigationId,query:current.query,observationHash:current.observation.observationHash});}}>Save inspected context reference</button>
   <button type="button" disabled={!operation.id||!!operation.pending} onClick={()=>perform()}>Reopen saved reference</button>
@@ -36,6 +37,7 @@ export function InvestigationContextReferences({enabled,investigationId,investig
   {operation.id&&<p>Keep reference ID {operation.id} to reopen it later. Withdrawal preserves the audit history.</p>}
  </fieldset>{operation.pending&&<button type="button" onClick={()=>{generation.current++;onOperation({id:operation.id});setData(undefined);setLoadedKey("");setBusy(false);setFailed(false);}}>Stop retrying; keep reference ID</button>}
   <p>Stopping a retry does not remove a saved reference. Reopen its ID to check the recorded state.</p>
+  <ContextDispositionPanel enabled={enabled&&!!operation.id&&!!investigationEventId&&!!investigationSequence} blocked={busy||!!operation.pending} query={{referenceId:operation.id,investigationId,investigationEventId:investigationEventId??"",investigationSequence:investigationSequence??0}} reference={loadedKey===key?data:undefined} pending={operation.dispositionPending} onPending={value=>onOperation({...operation,dispositionPending:value})}/>
   <ContextReferenceView data={loadedKey===key?data:undefined} busy={busy} failed={failed}/></div>;
 }
 

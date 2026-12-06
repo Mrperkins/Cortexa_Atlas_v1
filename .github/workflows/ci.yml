@@ -81,6 +81,7 @@ jobs:
           node --import tsx scripts/verify-investigation-organization.mjs
           node --import tsx scripts/verify-investigation-case-place.mjs
           node --import tsx scripts/verify-investigation-context-references.mjs
+          node --import tsx scripts/verify-context-dispositions.mjs
           node --import tsx scripts/verify-clinician-actor-links.mjs
           node --import tsx scripts/verify-contribution-usefulness.mjs
           node --import tsx scripts/verify-reputation-reconciliation.mjs
