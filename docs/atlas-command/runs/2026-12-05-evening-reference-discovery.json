@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-evening-reference-discovery",
+  "role": "single_application_writer",
+  "local_date": "2026-12-05",
+  "started_at": "2026-12-06T01:57:54.516Z",
+  "baseline_sha": "c3c0a9b4eb9f0dc93c176b63b785dae979d9e2c2",
+  "lease_commit": "8d0d28d825fd0cc394a9a74273f528b0f7633492",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "objective": {
+    "ids": [
+      "BASE-01.investigation_context_reference_discovery",
+      "NET-02",
+      "PLACE-05",
+      "RARE-01"
+    ],
+    "prerequisites": [
+      "Current c3c0a9b all5 exact-head CI/every step success; single draftPR7/reviews0, null durable lease, no AGENTS. Master/current docs/latest audit read remotely.",
+      "Capability41 provides actor-owned immutable metadata references and current-policy reopens; canonical case-link/parent eligibility is implemented. Discovery is a smaller technical prerequisite under unchanged original acceptance."
+    ],
+    "expected_behavior": "Find an actor's saved unreviewed references for an explicit current canonical in_scope investigation/case. Bounded keyset pages recheck current parent/case/source eligibility and withdrawal, return metadata/status only, no copied source/case body or clinical grant. UI selects linked case, safely pages and selects an ID for existing reopen; failed/stale/late/mismatched results hide old rows and cannot overwrite an uncertain pending write.",
+    "surfaces": [
+      "factor existing current-parent validation without weakening receipt inspection",
+      "strict discovery query/result and scoped read-only service",
+      "administration GET/no-store and existing workspace discovery UI",
+      "behavior/API/UI and actual source\u2192Place\u2192case\u2192investigation PostgreSQL/RLS/replay fixtures"
+    ],
+    "tests": [
+      "Parent refusal before candidate discovery; actor/tenant/org/env/case scoping, strict bounded cursor/limit/order, poisoned stream fail-closed",
+      "Pagination/withdrawal/source retraction/current parent advance; no read events/outbox, patient/actor/owner/reused RLS exclusion",
+      "Registered auth/API/no-store, UI page/case changes, stale/failed/late/mismatch withholding and pending operation protection",
+      "Node22/npm10.9.4 typecheck/build/safety/preservation, targeted tests and all5 exact-head CI; supported source readiness/probe only"
+    ],
+    "rollback": "No new DDL/backfill. Disable discovery GET/panel, retaining existing reference save/withdraw/read, parent guards, immutable events and decoders. No clinical activation.",
+    "definition_of_done": "Credit one bounded discovery capability42 only after actualSQL and all5 exact-head CI. Original86 status/dependency/acceptance tuples/12packages unchanged; latest36\u201340review retained/next45. Update backlog/original gap/dated evidence, CAS active branch/PR, release lease and exact-head acceptance.",
+    "next_ready": "Governed contextual review and rights-eligible rare/source evidence evaluation with independent clinical/source approval; saved context is not hypothesis support."
+  },
+  "status": "implemented_local_checks_passed_exact_head_CI_pending",
+  "functional_delta": "Discover own saved Investigation/case/Place context references for a linked case without retaining the ID externally. Bounded keyset pages return metadata and withdrawn/current/withheld state; current canonical parent and complete case history are checked before scanning, then each immutable reference/current source receipt. UI selects case, pages, chooses an ID for existing reopen; stale/late/failed/mismatched or pending-write states hide prior rows. No clinical evidence, outcome credit or source content returned by discovery.",
+  "capability_credit": 0,
+  "capability_candidate": 42,
+  "verified_capabilities": 41,
+  "changed_paths": [
+    "shared/investigation-context-references.ts",
+    "server/command/investigation-context-references.ts",
+    "server/command/investigation-case-place.ts",
+    "server/command/wave2-routes.ts",
+    "client/src/components/command/investigation-context-references.tsx",
+    "scripts/verify-investigation-context-references.mjs",
+    "scripts/verify-place-evidence-postgres.mjs",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/INVESTIGATION_CONTEXT_REFERENCES.md",
+    "docs/atlas-command/runs/2026-12-05-evening-reference-discovery.json"
+  ],
+  "rollback": "No new DDL/backfill. Disable discovery GET/panel, retaining existing reference save/withdraw/read, parent guards, immutable events and decoders. No clinical activation.",
+  "next_action": "Governed contextual review and rights-eligible rare/source evidence evaluation with independent clinical/source approval; saved context is not hypothesis support.",
+  "runtime": {
+    "materialization": "454 existing local tracked files matched fresh c3c0a9b remote Git blobs,0mismatches;145 historical/asset files absent, not needed for runnable build. Governing docs/master/latest audit read remotely; no tracked/ancestor AGENTS.",
+    "node": "22.23.5 pinned npx; default host24.22.3",
+    "npm": "10.9.4; locked dependencies reused from prior verified install",
+    "shell_git": "ls-remote failed could not read Username; connector CAS used",
+    "database": "psql/postgres/docker and DATABASE_URL unavailable",
+    "browser": "chromium --version127: /usr/lib/chromium/chromium absent",
+    "staging": "ATLAS_STAGING_URL absent"
+  },
+  "local_tests": [
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run check",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run test:safety",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-investigation-context-references.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-investigation-case-place.mjs",
+      "exit_code": 0
+    }
+  ],
+  "failures_and_repairs": [
+    {
+      "kind": "local extracted UI fixture dependency",
+      "cause": "Parent component acquired discovery child; fixture did not inject the child dependency",
+      "repair": "Inject child boundary into preserved parent tests and separately execute real discovery callbacks; no application guard relaxed."
+    }
+  ],
+  "database_fixture": {
+    "status": "pending_exact_head_CI",
+    "command": "ATLAS_SOURCE_MANIFEST_TEST_DATABASE=true DATABASE_URL=<disposable atlas_wave2> node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs",
+    "planned": "Real limit-one pages across two saved references, withdrawal/retraction states, old-parent/patient/owner/reused-RLS denial, no read events/outbox. No counts claimed before execution."
+  },
+  "source_evidence": {
+    "observed_at": "2026-12-06T02:02:26.172Z",
+    "ambient": {
+      "DATABASE_URL": false,
+      "ATLAS_PUBLIC_SOURCE_PROBE_ENABLED": false,
+      "ATLAS_PUBLIC_SOURCE_ADMISSION_JSON": false,
+      "ATLAS_STAGING_URL": false
+    },
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-06T02:02:26.168Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "dispatch_error": "public_probe_not_enabled",
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "freshness_lag_rejections_deadletters_schema_drift": "unknown; actual admission/runtime unavailable"
+  },
+  "review_activation": {
+    "draft_PR": true,
+    "reviews": 0,
+    "protection": "403 unknown/not waived",
+    "rulesets": [],
+    "merge": false,
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "full_scope": {
+    "items": 86,
+    "accepted": 0,
+    "packages": 12,
+    "completed_packages": 0,
+    "readiness": "NO-GO",
+    "original_tuples_preserved": true
+  },
+  "blockers": [
+    {
+      "owner": "Runtime owner",
+      "required": "Approved staging/DB/working browser and full authenticated application/privacy/accessibility/load/restore evidence"
+    },
+    {
+      "owner": "Source/legal stewards",
+      "required": "Actual rights/admission/coverage/source versions/checkpoints and permitted raw retention"
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Identity/credentials/intended-use/entailment/agreements/full reviewed pilot"
+    },
+    {
+      "owner": "Repository reviewer/owner",
+      "required": "Independent review, policy visibility and production authorization"
+    }
+  ],
+  "limitations": [
+    "Synthetic administration-only unreviewed context; no clinical review or complete parent acceptance.",
+    "Keyset pages use current-policy state per transaction, not frozen historical snapshots or total counts.",
+    "Candidate results bounded to limit+1; existing indexes reused; no load/performance SLO established.",
+    "Current source/case eligibility does not establish clinical entailment, temporal/geographic fit, causation or rare-disease relevance.",
+    "Local registered HTTP/SSR/callback tests use controlled services; real SQL runs separately in CI. Full browser/staging unavailable."
+  ],
+  "capacity": {
+    "latest_reassessment": "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md",
+    "next_reassessment": 45,
+    "automation_only_date": null,
+    "qualification": "No calendar/FTE recalibration from bounded technical slices;47\u201385weeks/approximatelyNovember2027 scenario remains subjective conditional planning, unsupported as commitment."
+  },
+  "copilot": "independent/unchanged",
+  "trajectories": "research_only"
+}

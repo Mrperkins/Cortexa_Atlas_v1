@@ -15,8 +15,8 @@ async function inspectionClock(tx:Reader,readOnly:"on"|"off"){
  const stamp=r?.now instanceof Date?r.now.toISOString():r?.now;
  if(r?.isolation!=="repeatable read"||r.readOnly!==readOnly||typeof stamp!=="string"||!Number.isFinite(Date.parse(stamp)))throw unavailable();return new Date(stamp).toISOString();
 }
-async function evaluateInvestigationCasePlace(tx:Reader,c:AtlasRequestContext,candidate:unknown,readOnly:"on"|"off"){
- assertWorldDraftAccess(c);const q=investigationCasePlaceQuerySchema.parse(candidate),now=await inspectionClock(tx,readOnly);assertWorldDraftAccess(c,Date.parse(now));
+async function inspectParent(tx:Reader,c:AtlasRequestContext,candidate:unknown,readOnly:"on"|"off"){
+ assertWorldDraftAccess(c);const q=investigationCasePlaceQuerySchema.omit({snapshotId:true}).parse(candidate),now=await inspectionClock(tx,readOnly);assertWorldDraftAccess(c,Date.parse(now));
  // Case membership comes from the canonical opening event AND existing in_scope
  // projection, never from an arbitrary receipt/case ID or UI selection alone.
  const rows=(await tx.execute(sql`
@@ -43,10 +43,16 @@ async function evaluateInvestigationCasePlace(tx:Reader,c:AtlasRequestContext,ca
   if(scope.patientIds.length||!scope.caseIds.includes(q.caseId)||manifestFingerprint(scope)!==manifestFingerprint(original)||opening.investigationId!==q.investigationId||current.investigationId!==q.investigationId||opening.synthetic!==true||opening.state!=="open"||current.synthetic!==true||current.state!==r.state||!INVESTIGATION_STATES.includes(r.state)||!["atlas.command.investigation.opened.v1","atlas.command.investigation.transitioned.v1"].includes(r.currentType)||r.currentType!==(q.investigationSequence===1?"atlas.command.investigation.opened.v1":"atlas.command.investigation.transitioned.v1")||r.currentEventId!==q.investigationEventId||Number(r.sequence)!==q.investigationSequence)throw unavailable();
   for(const prefix of ["opening","current"]){const occurred=r[prefix+"OccurredAt"] instanceof Date?r[prefix+"OccurredAt"].getTime():Date.parse(r[prefix+"OccurredAt"]);if(!Number.isFinite(occurred)||occurred>Date.parse(now))throw unavailable();const stamp=r[prefix+"RecordedAt"] instanceof Date?r[prefix+"RecordedAt"].getTime():Date.parse(r[prefix+"RecordedAt"]);if(r[prefix+"Schema"]!==1||r[prefix+"ActorType"]!=="synthetic"||r[prefix+"Source"]!=="atlas.synthetic.command"||!Number.isFinite(stamp)||stamp>Date.parse(now))throw unavailable();}
  }catch{throw unavailable();}
+ return {openingEventId:r.openingEventId,caseLinkId:r.caseLinkId};
+}
+export async function readInvestigationCasePlaceParent(tx:Reader,c:AtlasRequestContext,candidate:unknown){return inspectParent(tx,c,candidate,"on");}
+async function evaluateInvestigationCasePlace(tx:Reader,c:AtlasRequestContext,candidate:unknown,readOnly:"on"|"off"){
+ const q=investigationCasePlaceQuerySchema.parse(candidate),{snapshotId,...parentQuery}=q;
+ const parent=await inspectParent(tx,c,parentQuery,readOnly);if(!parent)return null;
  // Keep the original actor binding: an investigator cannot borrow the receipt
  // author's identity. Reopen independently enforces current case/source policy.
  const observation=await (readOnly==="on"?readCasePlaceObservation:readCasePlaceObservationForReference)(tx,c,{caseId:q.caseId,snapshotId:q.snapshotId});if(!observation)return null;
- const evaluatedAt=await inspectionClock(tx,readOnly);assertWorldDraftAccess(c,Date.parse(evaluatedAt));return investigationCasePlaceSchema.parse({policy:"synthetic_investigation_case_place_inspection_v1",query:q,evaluatedAt,openingEventId:r.openingEventId,caseLinkId:r.caseLinkId,relationship:"context_only_unreviewed",observation,evidenceAttached:false,hypothesisSupportEstablished:false,outcomeCreditAllowed:false,clinicalUseAllowed:false,patientLinkAllowed:false});
+ const evaluatedAt=await inspectionClock(tx,readOnly);assertWorldDraftAccess(c,Date.parse(evaluatedAt));return investigationCasePlaceSchema.parse({policy:"synthetic_investigation_case_place_inspection_v1",query:q,evaluatedAt,openingEventId:parent.openingEventId,caseLinkId:parent.caseLinkId,relationship:"context_only_unreviewed",observation,evidenceAttached:false,hypothesisSupportEstablished:false,outcomeCreditAllowed:false,clinicalUseAllowed:false,patientLinkAllowed:false});
 }
 
 export async function readInvestigationCasePlace(tx:Reader,c:AtlasRequestContext,candidate:unknown){return evaluateInvestigationCasePlace(tx,c,candidate,"on");}

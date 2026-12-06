@@ -1,8 +1,9 @@
+import {readCaseHistoryVersions} from "./case-history-versions.ts";
 import {sql,type SQL} from "drizzle-orm";
 import type {AtlasRequestContext} from "../../shared/security.ts";
 import type {SyntheticCommandInput} from "./commands.ts";
-import {CONTEXT_REFERENCE_SAVED,CONTEXT_REFERENCE_WITHDRAWN,contextReferenceWriteSchema,contextReferenceQuerySchema,contextReferencePayloadSchema,contextReferenceWithdrawalSchema,contextReferenceViewSchema,contextReferenceAckSchema} from "../../shared/investigation-context-references.ts";
-import {readInvestigationCasePlace,readInvestigationCasePlaceForReference} from "./investigation-case-place.ts";
+import {CONTEXT_REFERENCE_SAVED,CONTEXT_REFERENCE_WITHDRAWN,contextReferenceWriteSchema,contextReferenceQuerySchema,contextReferencePayloadSchema,contextReferenceWithdrawalSchema,contextReferenceViewSchema,contextReferenceAckSchema,contextReferenceIdSchema,contextReferenceDiscoveryQuerySchema,contextReferenceDiscoverySchema} from "../../shared/investigation-context-references.ts";
+import {readInvestigationCasePlace,readInvestigationCasePlaceForReference,readInvestigationCasePlaceParent} from "./investigation-case-place.ts";
 import {assertWorldDraftAccess} from "./world-drafts.ts";
 import {manifestFingerprint} from "./source-manifests.ts";
 type Tx={execute(q:SQL):Promise<{rows:unknown[]}>};
@@ -47,4 +48,26 @@ export async function writeInvestigationContextReference(tx:Tx,c:AtlasRequestCon
   if(!save)throw failure();if(events.length===1){const payload=contextReferenceWithdrawalSchema.parse({policy:"synthetic_investigation_context_withdrawal_v1",synthetic:true,actorId:c.principal.actorId,scope:scope(c),request:input,savedEventId:events[0].eventId,referenceHash:save.referenceHash});assertWorldDraftAccess(c,Date.parse(await clock(tx,"off")));await append(tx,c,{aggregateType:"investigation_context_reference",aggregateId:input.referenceId,eventType:CONTEXT_REFERENCE_WITHDRAWN,expectedStreamSequence:1,idempotencyKey:"investigation-context-withdraw:"+input.referenceId,payload});replayed=false;}
  }
  const saved=await rows(tx,c,input.referenceId);save=decode(saved,c,input.referenceId,await clock(tx,"off"));assertWorldDraftAccess(c);return contextReferenceAckSchema.parse({referenceId:input.referenceId,investigationId:input.investigationId,operation:input.operation,eventId:input.operation==="save"?saved[0].eventId:saved[1].eventId,replayed,withdrawn:saved.length===2,evidenceAttached:false,hypothesisSupportEstablished:false,outcomeCreditAllowed:false,clinicalUseAllowed:false});
+}
+
+export async function discoverInvestigationContextReferences(tx:Tx,c:AtlasRequestContext,candidate:unknown){
+ assertWorldDraftAccess(c);const q=contextReferenceDiscoveryQuerySchema.parse(candidate);await clock(tx,"on");
+ const {after,limit,...parent}=q;if(!await readInvestigationCasePlaceParent(tx,c,parent))return null;
+ if(!await readCaseHistoryVersions(tx,c,{caseId:q.caseId}))return null;
+ // The cursor bounds scanned own streams, not returned eligible rows. No total
+ // or other-actor identifiers are exposed; every candidate is reopened below.
+ const candidates=(await tx.execute(sql`SELECT stream_id AS "streamId" FROM domain_events
+ WHERE tenant_id=${c.principal.tenantId} AND organization_id=${c.principal.organizationId} AND data_environment=${c.dataEnvironment}
+ AND actor_id=${c.principal.actorId} AND event_type=${CONTEXT_REFERENCE_SAVED} AND stream_sequence=1
+ AND payload->'request'->>'investigationId'=${q.investigationId} AND payload->'request'->'query'->>'caseId'=${q.caseId}
+ AND stream_id COLLATE "C">${"investigation_context_reference:"+(after??"")}
+ ORDER BY stream_id COLLATE "C" LIMIT ${limit+1}`)).rows as {streamId:string}[];
+ const ids=candidates.map(r=>{if(!r.streamId.startsWith("investigation_context_reference:"))throw failure();return contextReferenceIdSchema.parse(r.streamId.slice("investigation_context_reference:".length));});
+ if(ids.length>limit+1||new Set(ids).size!==ids.length||ids.some((id,i)=>id<=(i?ids[i-1]:after??"")))throw failure();
+ const result=[];for(const referenceId of ids.slice(0,limit)){
+  const v=await readInvestigationContextReference(tx,c,{referenceId,investigationId:q.investigationId,investigationEventId:q.investigationEventId,investigationSequence:q.investigationSequence});
+  if(v){if(v.caseId!==q.caseId)throw failure();result.push({referenceId:v.referenceId,savedEventId:v.savedEventId,savedAt:v.savedAt,observedAt:v.observedAt,state:v.state});}
+ }
+ const evaluatedAt=await clock(tx,"on");assertWorldDraftAccess(c,Date.parse(evaluatedAt));
+ return contextReferenceDiscoverySchema.parse({policy:"synthetic_investigation_context_reference_discovery_v1",query:q,evaluatedAt,rows:result,nextCursor:ids.length>limit?ids[limit-1]:null,evidenceAttached:false,hypothesisSupportEstablished:false,outcomeCreditAllowed:false,clinicalUseAllowed:false});
 }

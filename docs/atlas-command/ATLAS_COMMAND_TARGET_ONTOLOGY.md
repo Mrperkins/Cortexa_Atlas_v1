@@ -975,3 +975,7 @@ Existing Investigation and in_scope case links support read-only inspection of t
 ### Saved unreviewed investigation context references — December5
 
 An actor-owned metadata reference binds existing Investigation, its canonical in_scope case link and an immutable joint case/Place receipt. Existing event-log save/withdraw events retain IDs/hashes/original observation time without source/case content. Current parent/case/source eligibility is resolved on read; withdrawal cannot be replayed into active content. It is not a parallel Investigation, medical projection, EvidenceClaim confirmation, hypothesis support or outcome credit. See INVESTIGATION_CONTEXT_REFERENCES.md.
+
+### Saved context reference discovery — December5 evening
+
+Discovery is a bounded actor-owned current-policy query over existing metadata reference streams for a canonical linked case. It creates no new entity, source/case copy, clinical review, hypothesis support or outcome credit. Current canonical parent and complete case-history eligibility precede scanning; each reference reopens through current receipt/source policy. Keyset pages are not a historical snapshot; withdrawal retains metadata with content hidden.
