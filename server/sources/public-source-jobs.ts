@@ -49,14 +49,13 @@ export async function readPublicSourceJob(db:Database,c:AtlasRequestContext):Pro
  if(j&&j.admission_hash!==g.hash)return publicJobOverviewSchema.parse({...base,evaluatedAt:new Date(now).toISOString(),admission:"expired_or_scope_mismatch",dispatchAllowed:false,checkpointCompatibility:j.checkpoint?(j.checkpoint.parserVersion===PUBLIC_ADAPTER.parserVersion?"current":"retained"):"none",state:null,recovery:recovery(j,g),lastControl:null,lastReceipt:null,sourceHealth:"unconfigured"});
  const control=j?.control_receipt_id?await controlReceipt(tx,c,sql`id=${j.control_receipt_id}::uuid`):null;if(control&&Date.parse(control.completedAt)>now)throw Error("public_probe_history_not_ready");
  // Bounded current-grant history in the same read snapshot. No cross-admission ancestry.
- // Read the scoped journal even if a mutable job is missing: zero attempts
- // must be observed, not inferred from an absent job pointer. Orphan history
- // fails health evaluation rather than becoming a fabricated empty history.
- const rows=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} ORDER BY completed_at DESC,id DESC LIMIT 101`);
+ // Missing/out-of-scope mutable job means unavailable health, not an
+ // observed zero journal. Preserve the existing parent/scope denial before scan.
+ const rows=j?await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} ORDER BY completed_at DESC,id DESC LIMIT 101`):{rows:[]};
  const history=rows.rows.map(row=>{const r=decodeProbeReceipt(row);if(r.admissionHash!==g.hash||Date.parse(r.completedAt)>now||r.result.records.some(v=>Date.parse(v.publishedAt)>Date.parse(r.result.checkpoint?.fetchedAt??r.completedAt))||r.result.checkpoint&&Date.parse(r.result.checkpoint.fetchedAt)>Date.parse(r.completedAt))throw Error("public_probe_history_not_ready");return r;});
  let lineage,revisionPreview;try{lineage=j?resolvePublicMessageLineage(history):null;revisionPreview=j?previewPublicMessageRevisions(history):null;}catch{throw Error("public_probe_history_not_ready");}
  const state=j?{version:j.version,status:j.status,attempt:j.attempt,nextAttemptAt:iso(j.next_attempt_at),leaseExpiresAt:j.lease_expires_at?iso(j.lease_expires_at):null,lastOutcome:last?.result.outcome??null}:null;
- const health=assessPublicProbeHealth(history,state,new Date(now).toISOString(),last?.id??null);
+ const health=j?assessPublicProbeHealth(history,state,new Date(now).toISOString(),last?.id??null):null;
  const finalRead=await clock(tx);if(admitted(c,finalRead).hash!==g.hash)throw Error("public_probe_admission_conflict");
  return publicJobOverviewSchema.parse({...base,lineage,revisionPreview,health,evaluatedAt:new Date(now).toISOString(),checkpointCompatibility:j?.checkpoint?"current":"none",state,recovery:recovery(j,g),lastControl:control?{id:control.id,result:control.result,completedAt:control.completedAt}:null,lastReceipt:last?{id:last.id,transport:last.transport,result:last.result,completedAt:last.completedAt}:null,sourceHealth:!j?"never_attempted":j.status==="leased"&&Date.parse(iso(j.lease_expires_at))>now?"lease_active":["leased","retry_wait","dead_letter","retired"].includes(j.status)?"degraded":last&&["data","empty","not_modified"].includes(last.result.outcome)?"last_attempt_succeeded":j.attempt?"degraded":"never_attempted"});},{isolationLevel:"repeatable read",accessMode:"read only"});
 }
