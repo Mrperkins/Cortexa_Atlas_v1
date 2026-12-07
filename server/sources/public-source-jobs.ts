@@ -49,7 +49,10 @@ export async function readPublicSourceJob(db:Database,c:AtlasRequestContext):Pro
  if(j&&j.admission_hash!==g.hash)return publicJobOverviewSchema.parse({...base,evaluatedAt:new Date(now).toISOString(),admission:"expired_or_scope_mismatch",dispatchAllowed:false,checkpointCompatibility:j.checkpoint?(j.checkpoint.parserVersion===PUBLIC_ADAPTER.parserVersion?"current":"retained"):"none",state:null,recovery:recovery(j,g),lastControl:null,lastReceipt:null,sourceHealth:"unconfigured"});
  const control=j?.control_receipt_id?await controlReceipt(tx,c,sql`id=${j.control_receipt_id}::uuid`):null;if(control&&Date.parse(control.completedAt)>now)throw Error("public_probe_history_not_ready");
  // Bounded current-grant history in the same read snapshot. No cross-admission ancestry.
- const rows=j?await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} ORDER BY completed_at DESC,id DESC LIMIT 101`):{rows:[]};
+ // Read the scoped journal even if a mutable job is missing: zero attempts
+ // must be observed, not inferred from an absent job pointer. Orphan history
+ // fails health evaluation rather than becoming a fabricated empty history.
+ const rows=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} ORDER BY completed_at DESC,id DESC LIMIT 101`);
  const history=rows.rows.map(row=>{const r=decodeProbeReceipt(row);if(r.admissionHash!==g.hash||Date.parse(r.completedAt)>now||r.result.records.some(v=>Date.parse(v.publishedAt)>Date.parse(r.result.checkpoint?.fetchedAt??r.completedAt))||r.result.checkpoint&&Date.parse(r.result.checkpoint.fetchedAt)>Date.parse(r.completedAt))throw Error("public_probe_history_not_ready");return r;});
  let lineage,revisionPreview;try{lineage=j?resolvePublicMessageLineage(history):null;revisionPreview=j?previewPublicMessageRevisions(history):null;}catch{throw Error("public_probe_history_not_ready");}
  const finalRead=await clock(tx);if(admitted(c,finalRead).hash!==g.hash)throw Error("public_probe_admission_conflict");
