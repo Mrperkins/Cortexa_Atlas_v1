@@ -1,0 +1,13 @@
+// Audit-only regression reproducer. Run from repository root in a disposable synthetic checkout.
+// Expected exit1 on4ceca88a; tests actual component callbacks via existing fixture harness.
+// Confirms prop-only invalidation gap; blocked-refresh control passes. No full-app/PHI claim.
+import {readFileSync,writeFileSync,rmSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+let source=readFileSync("scripts/verify-context-dispositions.mjs","utf8");
+source=source.replace('const generation={current:{token:0,key:""}},V=()=>null;','let uiReference=available;const generation={current:{token:0,key:""}},V=()=>null;').replace('reference:available,pending,onPending:v=>pending=v','reference:uiReference,pending,onPending:v=>pending=v');
+const marker=' console.log("Context disposition UI passed frozen exact retry';
+if(!source.includes(marker))throw Error("Audit fixture harness changed; inspect before adapting");
+const added=" uiQuery={...get};blocked=false;pending=undefined;await button(\"Inspect context disposition\").props.onClick();assert.equal(find(render(),V)[0].props.value.state,\"current\");\n await new Promise(r=>setTimeout(r,5));uiReference=contextReferenceViewSchema.parse({...available,state:\"withheld_current_dependencies_unavailable\",current:{...inspection,evaluatedAt:new Date().toISOString(),observation:{...inspection.observation,state:\"withheld_current_dependencies_unavailable\",context:null}}});\n const afterWithheld=find(render(),V)[0].props.value;\n blocked=true;render();effect()();blocked=false;const blockedCycleHides=find(render(),V)[0].props.value===undefined;\n console.log(JSON.stringify({fresh_reference_evaluated_at:uiReference.current.evaluatedAt,cached_disposition_evaluated_at:afterWithheld?.evaluatedAt,blocked_refresh_cycle_hides:blockedCycleHides,suite:\"independent_disposition_reference_invalidation\",same_parent_query:true,refreshed_reference_state:uiReference.state,displayed_disposition_state:afterWithheld?.state??null,displayed_disposition:afterWithheld?.disposition??null,clinical_permission:afterWithheld?.clinicalUseAllowed??false,fixture_only:true,publisher_calls:0,public_imports:0}));\n assert.equal(afterWithheld,undefined,\"Fresh source-withheld reference must suppress the cached current disposition without another manual inspection\");\n";
+source=source.replace(marker,added+marker);
+const temporary="scripts/.atlas-audit-context-disposition-"+process.pid+".mjs";
+try{writeFileSync(temporary,source,{flag:"wx"});const r=spawnSync(process.execPath,["--import","tsx",temporary],{stdio:"inherit"});process.exitCode=r.status??1;}finally{rmSync(temporary,{force:true});}
