@@ -36,10 +36,10 @@
   },
   "branch": "agent/atlas-delivery-20261107",
   "PR": 7,
-  "status": "implemented_pending_exact_head_SQL_CI",
+  "status": "bounded_operational_health_verified_review_pending",
   "functional_delta": "Current-admission operational ingestion-health snapshot and UI: canonical attempt age, due budget, deadletter/failure/rejection/schema-drift/transport totals; bounded history with no partial counts. Conditional reference-eligibility UI invalidation repaired.",
-  "capability_credit": 0,
-  "bounded_capabilities": 43,
+  "capability_credit": 1,
+  "bounded_capabilities": 44,
   "audit_repair": {
     "id": "AUDIT-20261206-DISPOSITION-01",
     "credit": 0,
@@ -78,7 +78,10 @@
         "public_imports": 0
       }
     },
-    "qualification": "Conditional component behavior; no integrated/deployed PHI/clinical impact claimed"
+    "qualification": "Conditional component behavior; no integrated/deployed PHI/clinical impact claimed",
+    "status": "fixed_original_baseline_reproduced_and_current_regression_suite_passed",
+    "code_commit": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+    "ci": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343"
   },
   "runtime": {
     "snapshot": "473tracked blobs match fresh current remote;0mismatches;144historical/assets absent; no tracked AGENTS",
@@ -131,10 +134,11 @@
   "review_activation": {
     "draft_PR": true,
     "reviews": 0,
-    "protection": "403 unknown/not waived; fresh final recheck required",
+    "protection": "Fresh403: unknown/not waived",
     "merge": false,
     "production_authorization": false,
-    "clinical_activation": false
+    "clinical_activation": false,
+    "rulesets": []
   },
   "full_scope": {
     "items": 86,
@@ -142,11 +146,67 @@
     "packages": 12,
     "completed": 0,
     "readiness": "NO-GO",
-    "original_tuples_preserved": true
+    "original_tuples_preserved": true,
+    "release_gates": [
+      {
+        "id": "REL-01",
+        "title": "Configure reproducible staging and security services",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-02",
+        "title": "Expand CI to behavioral integration/browser/privacy suites",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-03",
+        "title": "Complete security/privacy/accessibility and adversarial validation",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-04",
+        "title": "Prove load, queues, backup/restore/replay and rollback",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-05",
+        "title": "Run reviewed crew pilot and address usability failures",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-06",
+        "title": "Close applicable clinical/legal/source/data prerequisites",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-07",
+        "title": "Activate capabilities by explicit reviewed canary/rollback gates",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-08",
+        "title": "Audit full scope, original roadmap and production definition",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-09",
+        "title": "Verify checked Wave 2/3 SQL loads from the production CommonJS package",
+        "status": "verified",
+        "accepted": false
+      }
+    ]
   },
   "capacity": {
-    "count": 43,
-    "credit": 0,
+    "count": 44,
+    "credit": 1,
     "next_reassessment": 45,
     "latest": "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md",
     "forecast": "Approximately November2027/47\u201385engineer-weeks is retained subjective conditional planning, not measured automation/full-time capacity or promised date."
@@ -230,5 +290,214 @@
     "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
     "docs/atlas-command/PUBLIC_PROBE_OPERATIONAL_HEALTH.md",
     "docs/atlas-command/runs/2026-12-07-morning-probe-health.json"
-  ]
+  ],
+  "initial_code_commit": "b36e0110db95fb69948d439caea39ae40054937c",
+  "initial_ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840185022",
+  "implementation_refinement": "Missing/out-of-scope job now reports health:null and skips journal; zero attempts are never inferred. Original no-job/owner/RLS behavior preserved; recheck admission after health evaluation.",
+  "code_refinements": [
+    {
+      "commit": "5d7b228560f14315db878d5e9e61e464bfd68152",
+      "behavior": "Always query scoped journal before claiming an empty attempt history; orphan history fails closed."
+    },
+    {
+      "commit": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+      "behavior": "Recheck admission/session after bounded health evaluation before returning snapshot."
+    },
+    {
+      "commit": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+      "behavior": "Restore original job-scope denial and withhold unknown health rather than false zero or error."
+    }
+  ],
+  "failed_CI_evidence": [
+    {
+      "head": "5d7b228560f14315db878d5e9e61e464bfd68152",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840420611",
+      "job": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840420611/job/146702420564",
+      "status": "failure",
+      "failure": "New health assessment rejected remaining own receipts when the original SQL owner-bypass fixture moved the mutable job to another tenant. Existing state:null denial behavior regressed.",
+      "recovery": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd withholds health and skips journal when job unavailable; original owner-predicate assertion remains unchanged. No zero totals or current-source claim."
+    },
+    {
+      "head": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178",
+      "failure": "Same no-job/remaining receipt health refusal until ac4cc616; exact observed jobs recorded in previous_guard_CI. No failed/skipped/pending status counted as pass."
+    }
+  ],
+  "local_tests_note": "Actual commands passed during implementation; current exact-head CI independently reruns full type/build/safety/SQL/browser gates. Local worker browser explicitly unavailable, not passed.",
+  "verified_at": "2026-12-07T14:27:34.999Z",
+  "code_commit": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+  "ci": {
+    "run_id": 47841191343,
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343",
+    "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+    "all_five_jobs_and_every_reported_step_success": true,
+    "jobs": [
+      {
+        "id": 146704982006,
+        "name": "proofs",
+        "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146704982006",
+        "all_steps_success": true
+      },
+      {
+        "id": 146705130837,
+        "name": "typed-contracts",
+        "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130837",
+        "all_steps_success": true
+      },
+      {
+        "id": 146705130848,
+        "name": "wave2-postgis",
+        "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130848",
+        "all_steps_success": true
+      },
+      {
+        "id": 146705130952,
+        "name": "wave3-postgres",
+        "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130952",
+        "all_steps_success": true
+      },
+      {
+        "id": 146705130973,
+        "name": "embedding-postgres",
+        "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130973",
+        "all_steps_success": true
+      }
+    ]
+  },
+  "database_checks": {
+    "command": "node --import tsx scripts/verify-public-source-jobs-postgres.mjs; node --import tsx scripts/verify-public-message-lineage-postgres.mjs",
+    "environment": "Actual disposable PostGIS16/checked0010/0011/RLS; recorded fixture transport only",
+    "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130848",
+    "actual_health_evidence": {
+      "suite": "public_probe_health_postgres",
+      "current_admission_only": true,
+      "first_success_attempts": 1,
+      "deadletter_attempts": 7,
+      "deadletter_failed": 3,
+      "deadletter_rejected": 3,
+      "actual_overdue_detected": true,
+      "read_receipt_writes": 0,
+      "reused_RLS_scope_hidden": true,
+      "revoked_admission_hidden": true,
+      "canonical_last_receipt": true,
+      "fixture_only": true,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "clinical": false
+    },
+    "immutable_fixture_receipts_total": 9,
+    "actual_registered_API": {
+      "scoped_health_attempts_after_API": 8,
+      "no_store": true,
+      "auth_and_scope_denials_preserved": true
+    },
+    "history101_real_SQL_withholds_health_totals_and_age": true,
+    "context_chain_preserved": "Existing55events/55outbox including6context dispositions passed; no new clinical/source objects"
+  },
+  "browser_check": {
+    "local": {
+      "exit_code": 1,
+      "result": "ATLAS_BROWSER_UNAVAILABLE; not passed locally"
+    },
+    "CI": {
+      "command": "node scripts/verify-service-worker-browser.mjs",
+      "actual": {
+        "suite": "private_service_worker_browser",
+        "legacy_upgrade_cleanup": true,
+        "current_cache_poison_removed": true,
+        "late_legacy_recreation_purged": true,
+        "unrelated_cache_preserved": true,
+        "online_API_and401_preserved": true,
+        "offline_changed_authorization_503": true,
+        "private_no_store_persisted": false,
+        "public_static_and_navigation_offline_preserved": true,
+        "real_CacheStorage_and_service_worker": true,
+        "fixture_only": true,
+        "clinical_activation": false,
+        "browser_version": "Google Chrome 158.0.8127.88",
+        "anonymous_shell_cookie_requests": [
+          null
+        ],
+        "api_requests": 4,
+        "publisher_imports": 0
+      },
+      "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130837",
+      "limits": "Isolated localhost worker/CacheStorage fixture; not full signed-in Atlas/staging/clinical browser acceptance"
+    }
+  },
+  "daily_delivery_result": {
+    "objective_met": true,
+    "new_bounded_capabilities": 1,
+    "audit_or_refinement_extra_credit": 0,
+    "bounded_total": 44,
+    "next_reassessment": 45
+  },
+  "previous_guard_CI": [
+    {
+      "id": 146703648598,
+      "name": "proofs",
+      "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703648598"
+    },
+    {
+      "id": 146703805292,
+      "name": "wave2-postgis",
+      "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703805292"
+    },
+    {
+      "id": 146703805366,
+      "name": "embedding-postgres",
+      "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703805366"
+    },
+    {
+      "id": 146703805444,
+      "name": "wave3-postgres",
+      "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703805444"
+    },
+    {
+      "id": 146703805476,
+      "name": "typed-contracts",
+      "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703805476"
+    }
+  ],
+  "observed_intervals": {
+    "lease_to_observed_verification_seconds": 1318.328,
+    "commit_to_observed_verification_seconds": 290.999,
+    "qualification": "Observed setup/inspection/implementation/failed SQL repair/local tests/CI/poll interval; not measured active engineer-hours/full-time or accepted package throughput."
+  },
+  "handoff": {
+    "kind": "docs-only child of verified code; own commit/CI discoverable through PR7 current head",
+    "writer_lease": "released by this checkpoint",
+    "application_source_changes_after_tested_code": false,
+    "merge": false
+  }
 }

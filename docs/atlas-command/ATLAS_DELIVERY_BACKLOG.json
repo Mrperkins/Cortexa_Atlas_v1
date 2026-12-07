@@ -20,12 +20,22 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": {
+  "writer_lease": null,
+  "automation_ids": {
+    "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
+    "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
+  },
+  "next_item": "Rights-eligible rare/source evidence and independent contextual-review prerequisites; approved runtime/source rights/real credentials/clinical/pilot/review/production gates remain external.",
+  "last_completed_run": {
+    "schema_version": 1,
     "run_id": "2026-12-07-morning-probe-health",
+    "role": "single_application_code_writer",
+    "local_date": "2026-12-07",
     "started_at": "2026-12-07T14:05:36.671Z",
-    "expires_at": "2026-12-07T15:38:08.157Z",
-    "base_sha": "ac1b0829c921ccfa8a423d44ffa43f0da15b4be1",
-    "next_item": "BASE-01.public_source_probe_health",
+    "baseline_sha": "ac1b0829c921ccfa8a423d44ffa43f0da15b4be1",
+    "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+    "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+    "lease_commit": "5a0be63510b9b537b2e8ce70189ed3612385f5d0",
     "objective": {
       "ids": [
         "AUDIT-20261206-DISPOSITION-01",
@@ -51,47 +61,68 @@
       "rollback": "No physical DDL/backfill/checksum change. Derive additive health over existing checked0010/0011 immutable receipts; disable health field/panel while retaining journal/version decoders/cadence/recovery and disposition invalidation guard. No clinical/production activation.",
       "definition_of_done": "0extra credit for audit repair; health capability44 only after behavior/API/UI/actualSQL and all5exact-head CI. Original86status/dependency/acceptance tuples and12packages preserved. Backlog/original gap/dated report in same CAS checkpoint; current branchPR7/lease safe; latest40review retained, next45.",
       "next_ready": "Rights-eligible rare/source evidence and independent contextual-review prerequisites; approved runtime/source rights/real credentials/clinical/pilot/review/production gates remain external."
-    }
-  },
-  "automation_ids": {
-    "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
-    "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
-  },
-  "next_item": "Rights-eligible source/rare evidence assessment and independent contextual review without elevating administrative disposition into clinical truth; real credentials/source rights/runtime/clinical/pilot/review/production gates stay separate.",
-  "last_completed_run": {
-    "run_id": "2026-12-06-noon-context-dispositions",
-    "local_date": "2026-12-06",
-    "started_at": "2026-12-06T18:05:13.656Z",
-    "baseline_sha": "44f5ef3094ceb99047733a0b3a0ffe6aba8f4025",
-    "lease_commit": "4078a7883d18f5f36888848f3738d21f5ec85f89",
-    "objective": {
-      "ids": [
-        "BASE-01.investigation_context_dispositions",
-        "NET-02",
-        "PLACE-05",
-        "RARE-06"
-      ],
-      "prerequisites": [
-        "Current44f5ef30 all5exact-head CI/every step success including real Chrome cache repair; sole draftPR7/reviews0/null lease; current master/docs/latest audit read;463local tracked blobs match fresh remote, no AGENTS.",
-        "Existing actor-owned saved-reference/discovery/current-case/source guards and canonical event/outbox available; reference metadata never clinical support. Broader parent acceptance/dependencies remain unchanged."
-      ],
-      "expected_behavior": "Record, revise or clear a structured actor-owned unreviewed context disposition for an existing saved reference, with bounded immutable event history, exact replay/conflict/CAS and atomic outbox. Current parent/reference/source/case policy is required for new dispositions; withdrawn/withheld/stale parent invalidates current disposition. Read-only GET exposes metadata/status only with no old disposition on invalidation. UI freezes unknown operations across workspace refresh and blocks competing reference changes. No free text, patient facts, clinical source approval, hypothesis support or outcome credit.",
-      "surfaces": [
-        "strict set/clear/query/payload/ack/read contracts over existing reference identities",
-        "nonprojecting canonical event-log disposition ledger and reusable write-context reference evaluator",
-        "administration GET/POST/no-store/workflow transactions",
-        "existing investigation reference workspace disposition/revision/reset UI with preserved pending retry state",
-        "behavior/API/UI and real source\u2192Place\u2192case\u2192Investigation SQL replay/rollback/CAS/withdraw/retraction/RLS fixtures"
-      ],
-      "tests": [
-        "Actor/scope/parent/reference hash, contiguous stream/operation sequence/hash/source/time, strict no-text/clinical input, exact retry/conflict/stale CAS and atomic rollback",
-        "Parent advance needs reassessment; withdrawal/source retraction suppress current disposition; patient/actor/owner/reused-RLS denial and read0events/outbox",
-        "Registered authenticated API/no-store/status/path binding; actual UI pending retry/reset/stale/late/mismatch/offline controls and old reference/discovery preservation",
-        "Node22/npm10.9.4 locked type/build/safety/preservation; real browser cache guard preserved; all5 exact-head CI and supported source readiness"
-      ],
-      "rollback": "No new physical DDL/backfill/projection. Disable disposition GET/POST/panel while preserving immutable disposition decoders/events and reference save/withdraw/discovery/read. Never change clinical/source/production gates or remove browser cache repair.",
-      "definition_of_done": "One bounded disposition capability43 only after real integrated SQL/behavior/API/UI and all5exact-head CI. Original86tuples/12packages unchanged; counter42 until verified, latest36\u201340review retained/next45. Same branch/PR CAS checkpoint with backlog/original gap/dated evidence and safe lease release.",
-      "next_ready": "Rights-eligible source/rare evidence assessment and independent contextual review without elevating administrative disposition into clinical truth; real credentials/source rights/runtime/clinical/pilot/review/production gates stay separate."
+    },
+    "branch": "agent/atlas-delivery-20261107",
+    "PR": 7,
+    "status": "bounded_operational_health_verified_review_pending",
+    "functional_delta": "Current-admission operational ingestion-health snapshot and UI: canonical attempt age, due budget, deadletter/failure/rejection/schema-drift/transport totals; bounded history with no partial counts. Conditional reference-eligibility UI invalidation repaired.",
+    "capability_credit": 1,
+    "bounded_capabilities": 44,
+    "audit_repair": {
+      "id": "AUDIT-20261206-DISPOSITION-01",
+      "credit": 0,
+      "before": {
+        "source": "Untouched ac1b0829 snapshot in isolated previous audit workspace",
+        "exit_code": 1,
+        "actual": {
+          "fresh_reference_evaluated_at": "2026-12-07T14:11:17.422Z",
+          "cached_disposition_evaluated_at": "2026-12-07T14:11:17.415Z",
+          "blocked_refresh_cycle_hides": true,
+          "suite": "independent_disposition_reference_invalidation",
+          "same_parent_query": true,
+          "refreshed_reference_state": "withheld_current_dependencies_unavailable",
+          "displayed_disposition_state": "current",
+          "displayed_disposition": "retain_as_unreviewed_context",
+          "clinical_permission": false,
+          "fixture_only": true,
+          "publisher_calls": 0,
+          "public_imports": 0
+        }
+      },
+      "after_original_harness": {
+        "exit_code": 0,
+        "result": "Changed withheld reference yields no displayed current disposition; normal blocked-refresh control and exact retry remain preserved",
+        "actual": {
+          "fresh_reference_evaluated_at": "2026-12-07T14:15:05.472Z",
+          "blocked_refresh_cycle_hides": true,
+          "suite": "independent_disposition_reference_invalidation",
+          "same_parent_query": true,
+          "refreshed_reference_state": "withheld_current_dependencies_unavailable",
+          "displayed_disposition_state": null,
+          "displayed_disposition": null,
+          "clinical_permission": false,
+          "fixture_only": true,
+          "publisher_calls": 0,
+          "public_imports": 0
+        }
+      },
+      "qualification": "Conditional component behavior; no integrated/deployed PHI/clinical impact claimed",
+      "status": "fixed_original_baseline_reproduced_and_current_regression_suite_passed",
+      "code_commit": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+      "ci": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343"
+    },
+    "runtime": {
+      "snapshot": "473tracked blobs match fresh current remote;0mismatches;144historical/assets absent; no tracked AGENTS",
+      "node": "22.23.5",
+      "npm": "10.9.4;470locked packages installed fresh",
+      "database": "No local psql/Docker/DATABASE_URL; real exact-head CI required",
+      "browser": "Local required worker browser check exits1 ATLAS_BROWSER_UNAVAILABLE; CI real Chrome mandatory",
+      "staging": "Approved ATLAS_STAGING_URL absent",
+      "shell_git": {
+        "exit_code": 128,
+        "result": "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+        "fallback": "Authenticated GitHub expected-head CAS"
+      }
     },
     "local_tests": [
       {
@@ -107,15 +138,15 @@
         "exit_code": 0
       },
       {
-        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node scripts/verify-capability-contract.mjs",
-        "exit_code": 0
-      },
-      {
-        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-investigation-case-place.mjs",
-        "exit_code": 0
-      },
-      {
         "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-context-dispositions.mjs",
+        "exit_code": 0
+      },
+      {
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-probe-health.mjs",
+        "exit_code": 0
+      },
+      {
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-source-jobs.mjs",
         "exit_code": 0
       },
       {
@@ -123,47 +154,25 @@
         "exit_code": 0
       },
       {
-        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-source-jobs.mjs",
+        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-source-cadence.mjs",
         "exit_code": 0
       }
     ],
-    "schema_version": 1,
-    "role": "single_application_code_writer",
-    "branch": "agent/atlas-delivery-20261107",
-    "PR": 7,
-    "status": "bounded_capability_verified_review_pending",
-    "functional_delta": "Actor-owned versioned administrative retain/exclude/clear dispositions with current-parent/source/case policy, durable exact retry/CAS, metadata-only API and pending-safe UI. No clinical support.",
-    "capability_credit": 1,
-    "verified_capabilities": 43,
-    "rollback": "No new physical DDL/backfill/projection. Disable disposition GET/POST/panel while preserving immutable disposition decoders/events and reference save/withdraw/discovery/read. Never change clinical/source/production gates or remove browser cache repair.",
-    "source_evidence": {
-      "observed_at": "2026-12-06T18:19:32.286Z",
-      "adapter": "nws-alerts-tx-v1",
-      "parser": "nws-cap-metadata-v3",
-      "manifest_hash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
-      "admission": "disabled",
-      "dispatch_error": "public_probe_not_enabled",
-      "SQL_queries": 0,
-      "publisher_calls": 0,
-      "public_imports": 0,
-      "checkpoint": null,
-      "actual_source_version": null,
-      "health_freshness_lag_rejections_deadletters_schema_drift": "unknown; no admitted runtime",
-      "recorded_fixtures": "Existing recorded source-ingestion/identity/correction/retraction fixtures and new integrated SQL passed; synthetic55event/outbox fixture includes6disposition rows, not55public imports."
-    },
+    "rollback": "No physical DDL/backfill/checksum change. Derive additive health over existing checked0010/0011 immutable receipts; disable health field/panel while retaining journal/version decoders/cadence/recovery and disposition invalidation guard. No clinical/production activation.",
     "review_activation": {
+      "draft_PR": true,
       "reviews": 0,
-      "protection": "403 unknown/not waived",
+      "protection": "Fresh403: unknown/not waived",
       "merge": false,
-      "clinical_activation": false,
       "production_authorization": false,
+      "clinical_activation": false,
       "rulesets": []
     },
     "full_scope": {
       "items": 86,
       "accepted": 0,
       "packages": 12,
-      "completed_packages": 0,
+      "completed": 0,
       "readiness": "NO-GO",
       "original_tuples_preserved": true,
       "release_gates": [
@@ -221,86 +230,221 @@
           "status": "verified",
           "accepted": false
         }
-      ],
-      "status_counts": {
-        "in_progress": 7,
-        "not_started": 66,
-        "verified": 13
-      }
+      ]
     },
     "capacity": {
-      "counter": 43,
+      "count": 44,
       "credit": 1,
       "next_reassessment": 45,
-      "latest_reassessment": "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md",
-      "forecast": "No automation-only date; conditional subjective 47\u201385 engineer-weeks/approximately November2027 scenario remains uncalibrated by full-time measured throughput."
+      "latest": "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md",
+      "forecast": "Approximately November2027/47\u201385engineer-weeks is retained subjective conditional planning, not measured automation/full-time capacity or promised date."
     },
     "blockers": [
       {
         "owner": "Runtime/security owner",
-        "required": "Approved staging, real IdP/credentials, full signed-in browser, deployment/old-client rollout and operations evidence"
+        "required": "Approved staging/DB/IdP, full authenticated browser/privacy/accessibility/load/backup/restore/old-client rollout evidence"
       },
       {
         "owner": "Source/legal stewards",
-        "required": "Real rights/admission, source versions/checkpoints, coverage/entailment and permitted retention"
+        "required": "Real rights/admission/version/coverage/checkpoints/permitted retention and observed source health"
       },
       {
         "owner": "Clinical/partner owners",
-        "required": "Independent clinical/context review and complete pilot/agreements"
+        "required": "Actual credentials/intended-use/entailment/agreements/complete pilot"
       },
       {
-        "owner": "Repository reviewer/owner",
-        "required": "Review/policy visibility and explicit production/canary authorization"
+        "owner": "Repository owner/reviewer",
+        "required": "Independent review, policy visibility and explicit canary/production authorization"
       }
     ],
-    "next_action": "Rights-eligible source/rare evidence assessment and independent contextual review without elevating administrative disposition into clinical truth; real credentials/source rights/runtime/clinical/pilot/review/production gates stay separate.",
-    "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+    "next_action": "Rights-eligible rare/source evidence and independent contextual-review prerequisites; approved runtime/source rights/real credentials/clinical/pilot/review/production gates remain external.",
     "copilot": "independent/unchanged",
     "trajectories": "research_only",
+    "source_evidence": {
+      "observed_at": "2026-12-07T14:15:46.819Z",
+      "readiness": {
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "evaluatedAt": "2026-12-07T14:15:46.816Z",
+        "messageIdentityPolicy": "sender_identifier_sent_text",
+        "lineage": null,
+        "revisionPreview": null,
+        "health": null,
+        "checkpointCompatibility": "none",
+        "admission": "disabled",
+        "dispatchAllowed": false,
+        "state": null,
+        "recovery": null,
+        "lastControl": null,
+        "lastReceipt": null,
+        "sourceHealth": "unconfigured",
+        "clinicalUseAllowed": false,
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false
+      },
+      "dispatch_error": "public_probe_not_enabled",
+      "SQL_queries": 0,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "actual_source_version": null,
+      "operational_checkpoint": null,
+      "observed_health_lag_rejections_deadletters_schema_drift": "unknown; no admitted runtime",
+      "persisted_health": "Unknown; no admitted runtime/DB queried. health:null, not empty/healthy. This run0publisher calls/0imports; fixture counts not live imports."
+    },
+    "limitations": [
+      "At most100 current-admission receipts;101returns no partial totals or age. Full production pagination/operational SLO acceptance remains open.",
+      "Attempt journal/transport counts are not unique source observations, imports, source freshness or evidence independence.",
+      "Read-model only over existing checked storage; no DDL/backfill or publisher parser/manifest/hash changes.",
+      "UI callback/SSR and worker Chrome tests are not full authenticated staging/clinical/browser validation.",
+      "No source/runtime/legal/clinical/pilot/review/production gate self-approved."
+    ],
     "changed_paths": [
-      "shared/investigation-context-dispositions.ts",
-      "server/command/investigation-context-dispositions.ts",
-      "server/command/investigation-context-references.ts",
-      "server/command/workflow.ts",
-      "server/command/wave2-routes.ts",
+      "shared/public-probe-health.ts",
+      "server/sources/public-probe-health.ts",
+      "shared/public-source-jobs.ts",
+      "server/sources/public-source-jobs.ts",
+      "client/src/components/command/public-source-jobs.tsx",
       "client/src/components/command/context-dispositions.tsx",
-      "client/src/components/command/investigation-context-references.tsx",
       "scripts/verify-context-dispositions.mjs",
-      "scripts/verify-investigation-context-references.mjs",
-      "scripts/verify-place-evidence-postgres.mjs",
+      "scripts/verify-public-probe-health.mjs",
+      "scripts/verify-public-source-jobs-postgres.mjs",
+      "scripts/verify-public-message-lineage-postgres.mjs",
+      "scripts/verify-public-source-jobs.mjs",
       ".github/workflows/ci.yml",
       "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
       "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
       "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
       "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
-      "docs/atlas-command/CONTEXT_DISPOSITIONS.md",
-      "docs/atlas-command/runs/2026-12-06-noon-context-dispositions.json"
+      "docs/atlas-command/PUBLIC_PROBE_OPERATIONAL_HEALTH.md",
+      "docs/atlas-command/runs/2026-12-07-morning-probe-health.json"
     ],
-    "runtime": {
-      "materialization": "463 tracked blobs matched fresh current remote;145 historical/binary assets absent; no applicable AGENTS. Not full signed-in browser/staging checkout evidence.",
-      "node": "22.23.5",
-      "npm": "10.9.4;470 locked packages fresh",
-      "shell_git": "ls-remote exit128; terminal authentication unavailable; authenticated connector CAS used",
-      "database": "No local psql/Docker/DATABASE_URL; exact-head real PostgreSQL/PostGIS CI required",
-      "browser": "/usr/bin/chromium launcher exists but --version exits127: /usr/lib/chromium/chromium not found. Existing browser test exits1 ATLAS_BROWSER_UNAVAILABLE. Not passed locally. Exact-head CI real Chrome required.",
-      "staging": "ATLAS_STAGING_URL absent",
-      "local_readiness_commands": [
-        "command -v psql/docker/google-chrome/chromium: only Chromium launcher found",
-        "/usr/bin/chromium --version exit127, underlying binary missing",
-        "GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/Mrperkins/Cortexa_Atlas_v1.git HEAD: exit128"
+    "initial_code_commit": "b36e0110db95fb69948d439caea39ae40054937c",
+    "initial_ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840185022",
+    "implementation_refinement": "Missing/out-of-scope job now reports health:null and skips journal; zero attempts are never inferred. Original no-job/owner/RLS behavior preserved; recheck admission after health evaluation.",
+    "code_refinements": [
+      {
+        "commit": "5d7b228560f14315db878d5e9e61e464bfd68152",
+        "behavior": "Always query scoped journal before claiming an empty attempt history; orphan history fails closed."
+      },
+      {
+        "commit": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+        "behavior": "Recheck admission/session after bounded health evaluation before returning snapshot."
+      },
+      {
+        "commit": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+        "behavior": "Restore original job-scope denial and withhold unknown health rather than false zero or error."
+      }
+    ],
+    "failed_CI_evidence": [
+      {
+        "head": "5d7b228560f14315db878d5e9e61e464bfd68152",
+        "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840420611",
+        "job": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840420611/job/146702420564",
+        "status": "failure",
+        "failure": "New health assessment rejected remaining own receipts when the original SQL owner-bypass fixture moved the mutable job to another tenant. Existing state:null denial behavior regressed.",
+        "recovery": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd withholds health and skips journal when job unavailable; original owner-predicate assertion remains unchanged. No zero totals or current-source claim."
+      },
+      {
+        "head": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+        "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178",
+        "failure": "Same no-job/remaining receipt health refusal until ac4cc616; exact observed jobs recorded in previous_guard_CI. No failed/skipped/pending status counted as pass."
+      }
+    ],
+    "local_tests_note": "Actual commands passed during implementation; current exact-head CI independently reruns full type/build/safety/SQL/browser gates. Local worker browser explicitly unavailable, not passed.",
+    "verified_at": "2026-12-07T14:27:34.999Z",
+    "code_commit": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+    "ci": {
+      "run_id": 47841191343,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343",
+      "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+      "all_five_jobs_and_every_reported_step_success": true,
+      "jobs": [
+        {
+          "id": 146704982006,
+          "name": "proofs",
+          "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146704982006",
+          "all_steps_success": true
+        },
+        {
+          "id": 146705130837,
+          "name": "typed-contracts",
+          "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130837",
+          "all_steps_success": true
+        },
+        {
+          "id": 146705130848,
+          "name": "wave2-postgis",
+          "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130848",
+          "all_steps_success": true
+        },
+        {
+          "id": 146705130952,
+          "name": "wave3-postgres",
+          "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130952",
+          "all_steps_success": true
+        },
+        {
+          "id": 146705130973,
+          "name": "embedding-postgres",
+          "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130973",
+          "all_steps_success": true
+        }
       ]
+    },
+    "database_checks": {
+      "command": "node --import tsx scripts/verify-public-source-jobs-postgres.mjs; node --import tsx scripts/verify-public-message-lineage-postgres.mjs",
+      "environment": "Actual disposable PostGIS16/checked0010/0011/RLS; recorded fixture transport only",
+      "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130848",
+      "actual_health_evidence": {
+        "suite": "public_probe_health_postgres",
+        "current_admission_only": true,
+        "first_success_attempts": 1,
+        "deadletter_attempts": 7,
+        "deadletter_failed": 3,
+        "deadletter_rejected": 3,
+        "actual_overdue_detected": true,
+        "read_receipt_writes": 0,
+        "reused_RLS_scope_hidden": true,
+        "revoked_admission_hidden": true,
+        "canonical_last_receipt": true,
+        "fixture_only": true,
+        "publisher_calls": 0,
+        "public_imports": 0,
+        "clinical": false
+      },
+      "immutable_fixture_receipts_total": 9,
+      "actual_registered_API": {
+        "scoped_health_attempts_after_API": 8,
+        "no_store": true,
+        "auth_and_scope_denials_preserved": true
+      },
+      "history101_real_SQL_withholds_health_totals_and_age": true,
+      "context_chain_preserved": "Existing55events/55outbox including6context dispositions passed; no new clinical/source objects"
     },
     "browser_check": {
       "local": {
-        "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node scripts/verify-service-worker-browser.mjs",
         "exit_code": 1,
-        "result": "ATLAS_BROWSER_UNAVAILABLE; launcher exists but actual Chromium binary missing"
+        "result": "ATLAS_BROWSER_UNAVAILABLE; not passed locally"
       },
       "CI": {
-        "status": "passed_real_Chrome_at_exact_head",
         "command": "node scripts/verify-service-worker-browser.mjs",
-        "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47684728027/job/146193679334",
-        "actual_evidence": {
+        "actual": {
           "suite": "private_service_worker_browser",
           "legacy_upgrade_cleanup": true,
           "current_cache_poison_removed": true,
@@ -320,117 +464,69 @@
           "api_requests": 4,
           "publisher_imports": 0
         },
-        "limits": "Preserved worker privacy test on isolated localhost/real Chrome; not signed-in full Atlas/staging/clinical-browser acceptance. No new cache capability credit."
-      }
-    },
-    "initial_code_commit": "e5e44932dbcf1d7b0ac2260988a19fa8cf6fe36d",
-    "initial_ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47684728027",
-    "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
-    "limitations": [
-      "At most50 operations per reference; overflow fails closed; full production paging/review scope remains open.",
-      "UI callback/SSR tests are not full signed-in clinical/browser acceptance.",
-      "Retain/exclude are administrative metadata only; no entailment, source independence, temporal/geographic support, medical projection or outcome credit established.",
-      "No physical DDL/backfill required; additive immutable event schema and rollback documented.",
-      "Service-worker repair was verified earlier and receives no new capability credit; local real browser unavailable this run."
-    ],
-    "verified_at": "2026-12-06T18:25:11.538Z",
-    "code_commit": "e5e44932dbcf1d7b0ac2260988a19fa8cf6fe36d",
-    "ci": {
-      "run_id": 47684728027,
-      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47684728027",
-      "head_sha": "e5e44932dbcf1d7b0ac2260988a19fa8cf6fe36d",
-      "all_five_jobs_and_every_reported_step_success": true,
-      "jobs": [
-        {
-          "id": 146193582585,
-          "name": "proofs",
-          "head_sha": "e5e44932dbcf1d7b0ac2260988a19fa8cf6fe36d",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47684728027/job/146193582585",
-          "all_steps_success": true
-        },
-        {
-          "id": 146193679279,
-          "name": "embedding-postgres",
-          "head_sha": "e5e44932dbcf1d7b0ac2260988a19fa8cf6fe36d",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47684728027/job/146193679279",
-          "all_steps_success": true
-        },
-        {
-          "id": 146193679301,
-          "name": "wave2-postgis",
-          "head_sha": "e5e44932dbcf1d7b0ac2260988a19fa8cf6fe36d",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47684728027/job/146193679301",
-          "all_steps_success": true
-        },
-        {
-          "id": 146193679308,
-          "name": "wave3-postgres",
-          "head_sha": "e5e44932dbcf1d7b0ac2260988a19fa8cf6fe36d",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47684728027/job/146193679308",
-          "all_steps_success": true
-        },
-        {
-          "id": 146193679334,
-          "name": "typed-contracts",
-          "head_sha": "e5e44932dbcf1d7b0ac2260988a19fa8cf6fe36d",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47684728027/job/146193679334",
-          "all_steps_success": true
-        }
-      ]
-    },
-    "database_checks": {
-      "command": "node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs",
-      "environment": "Disposable CI PostGIS16/checked migrations/source\u2192inbox\u2192World\u2192Place\u2192typed case\u2192linked Investigation fixtures; no localDB claim",
-      "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47684728027/job/146193679301",
-      "actual_evidence": {
-        "suite": "context_dispositions_postgres",
-        "fixture_events": 55,
-        "fixture_outbox_rows": 55,
-        "disposition_events": 6,
-        "disposition_outbox_rows": 6,
-        "exact_retry_once": true,
-        "concurrent_same_key_single_revision": true,
-        "rollback_new_events": 0,
-        "stale_CAS_denied": true,
-        "parent_advance_needs_reassessment": true,
-        "clear_and_revision": true,
-        "withdrawal_and_retraction_hide_disposition": true,
-        "actor_patient_owner_reused_RLS_denied": true,
-        "read_added_events": 0,
-        "read_added_outbox": 0,
-        "clinical_support": false,
-        "publisher_calls": 0,
-        "public_imports": 0
+        "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130837",
+        "limits": "Isolated localhost worker/CacheStorage fixture; not full signed-in Atlas/staging/clinical browser acceptance"
       }
     },
     "daily_delivery_result": {
       "objective_met": true,
-      "kind": "new_bounded_tested_capability",
-      "credit": 1,
-      "total": 43,
+      "new_bounded_capabilities": 1,
+      "audit_or_refinement_extra_credit": 0,
+      "bounded_total": 44,
       "next_reassessment": 45
     },
+    "previous_guard_CI": [
+      {
+        "id": 146703648598,
+        "name": "proofs",
+        "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703648598"
+      },
+      {
+        "id": 146703805292,
+        "name": "wave2-postgis",
+        "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703805292"
+      },
+      {
+        "id": 146703805366,
+        "name": "embedding-postgres",
+        "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703805366"
+      },
+      {
+        "id": 146703805444,
+        "name": "wave3-postgres",
+        "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703805444"
+      },
+      {
+        "id": 146703805476,
+        "name": "typed-contracts",
+        "head_sha": "55bd0e73a9604da9611849f67d4f9dd7d7add449",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47840809178/job/146703805476"
+      }
+    ],
     "observed_intervals": {
-      "lease_to_observed_verification_seconds": 1197.882,
-      "commit_to_observed_verification_seconds": 240.538,
-      "qualification": "Wall-clock inspection/setup/implementation/tests/CI/poll interval, not active engineer-hours or accepted/full-time package throughput."
+      "lease_to_observed_verification_seconds": 1318.328,
+      "commit_to_observed_verification_seconds": 290.999,
+      "qualification": "Observed setup/inspection/implementation/failed SQL repair/local tests/CI/poll interval; not measured active engineer-hours/full-time or accepted package throughput."
     },
     "handoff": {
-      "kind": "docs-only child of verified code commit on same branch/PR; current SHA/own-head CI discoverable from PR7",
-      "application_source_changes_after_tested_commit": false,
+      "kind": "docs-only child of verified code; own commit/CI discoverable through PR7 current head",
       "writer_lease": "released by this checkpoint",
-      "merge": false,
-      "next_action": "Rights-eligible source/rare evidence assessment and independent contextual review without elevating administrative disposition into clinical truth; real credentials/source rights/runtime/clinical/pilot/review/production gates stay separate."
+      "application_source_changes_after_tested_code": false,
+      "merge": false
     }
   },
   "production_activation": "not_authorized_by_this_plan",
@@ -3041,39 +3137,127 @@
             "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
             "docs/atlas-command/CONTEXT_DISPOSITIONS.md",
             "docs/atlas-command/runs/2026-12-06-noon-context-dispositions.json"
-          ]
+          ],
+          "audit_repair": {
+            "id": "AUDIT-20261206-DISPOSITION-01",
+            "report": "docs/atlas-command/runs/2026-12-07-morning-probe-health.json",
+            "code_commit": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+            "status": "conditional_UI_gap_repaired_behavior_verified",
+            "extra_capability_credit": 0
+          }
         },
         "public_source_probe_health": {
-          "status": "implemented_pending_exact_head_SQL_CI",
-          "objective": {
-            "ids": [
-              "AUDIT-20261206-DISPOSITION-01",
-              "BASE-01.public_source_probe_health",
-              "INGEST-04"
-            ],
-            "prerequisites": [
-              "ac1b0829 exact-head all5jobs/every step success; sole draftPR7/reviews0/null lease; current master/required remote docs/latest audit read; existing scoped current-admission immutable receipt journal and GET/API/UI/SQL fixtures.",
-              "Bounded historical reconciliation and world/ingestion foundation preserved; no new clinical/source authority."
-            ],
-            "expected_behavior": "Hide cached disposition on changed reference eligibility/pins without losing frozen retry. Add current-admission, bounded100receipt operational health snapshot to existing public-source GET: explicit unobserved/retired/leased/deadletter/failed/overdue/recent/limited states, immutable attempt/rejection/schema-drift/transport counts and receipt age. Job dispatch budget and publisher/source freshness remain distinct; no partial totals on overflow, no clinical/current-warning or source-independence claim.",
-            "surfaces": [
-              "Additive versioned health contract/read-model, existing repeatable-read public-source GET/current admission and UI observability",
-              "Disposition panel identity/known-ineligible result suppression with actual parent/blocked/retry behavior regression",
-              "Behavior/API/UI/recorded ingestion fixtures and actual PostgreSQL receipt/RLS/admission/clock/history-bound tests"
-            ],
-            "tests": [
-              "Audit failing reproducer first; normal blocked refresh and pending identical retry preserved",
-              "Health age/due/lease/retire/deadletter/failure/empty/304/rejection/drift/100vs101/poison/duplicate/order/old admission/source-vs-attempt tests",
-              "Current GET/no-store/auth/UI stale/error suppression, real SQL counts/current admission/reused tenant/org/environment and no read writes",
-              "Node22/npm10.9.4 locked check/build/safety/preservation + mandatory real Chrome and all5exact-head CI; supported source readiness/default-off"
-            ],
-            "rollback": "No physical DDL/backfill/checksum change. Derive additive health over existing checked0010/0011 immutable receipts; disable health field/panel while retaining journal/version decoders/cadence/recovery and disposition invalidation guard. No clinical/production activation.",
-            "definition_of_done": "0extra credit for audit repair; health capability44 only after behavior/API/UI/actualSQL and all5exact-head CI. Original86status/dependency/acceptance tuples and12packages preserved. Backlog/original gap/dated report in same CAS checkpoint; current branchPR7/lease safe; latest40review retained, next45.",
-            "next_ready": "Rights-eligible rare/source evidence and independent contextual-review prerequisites; approved runtime/source rights/real credentials/clinical/pilot/review/production gates remain external."
-          },
+          "status": "verified_bounded_technical_prerequisite_not_parent_acceptance",
+          "scope": "Current-admission operational ingestion-health snapshot and UI: canonical attempt age, due budget, deadletter/failure/rejection/schema-drift/transport totals; bounded history with no partial counts. Conditional reference-eligibility UI invalidation repaired.",
           "report": "docs/atlas-command/runs/2026-12-07-morning-probe-health.json",
-          "capability_credit": 0,
-          "parent_acceptance": "Unchanged INGEST-04 and original86criteria; not accepted"
+          "capability_credit": 1,
+          "rollback": "No physical DDL/backfill/checksum change. Derive additive health over existing checked0010/0011 immutable receipts; disable health field/panel while retaining journal/version decoders/cadence/recovery and disposition invalidation guard. No clinical/production activation.",
+          "next_action": "Rights-eligible rare/source evidence and independent contextual-review prerequisites; approved runtime/source rights/real credentials/clinical/pilot/review/production gates remain external.",
+          "code_commit": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+          "ci": {
+            "run_id": 47841191343,
+            "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343",
+            "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+            "all_five_jobs_and_every_reported_step_success": true,
+            "jobs": [
+              {
+                "id": 146704982006,
+                "name": "proofs",
+                "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146704982006",
+                "all_steps_success": true
+              },
+              {
+                "id": 146705130837,
+                "name": "typed-contracts",
+                "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130837",
+                "all_steps_success": true
+              },
+              {
+                "id": 146705130848,
+                "name": "wave2-postgis",
+                "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130848",
+                "all_steps_success": true
+              },
+              {
+                "id": 146705130952,
+                "name": "wave3-postgres",
+                "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130952",
+                "all_steps_success": true
+              },
+              {
+                "id": 146705130973,
+                "name": "embedding-postgres",
+                "head_sha": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+                "status": "completed",
+                "conclusion": "success",
+                "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130973",
+                "all_steps_success": true
+              }
+            ]
+          },
+          "database_fixture": {
+            "command": "node --import tsx scripts/verify-public-source-jobs-postgres.mjs; node --import tsx scripts/verify-public-message-lineage-postgres.mjs",
+            "environment": "Actual disposable PostGIS16/checked0010/0011/RLS; recorded fixture transport only",
+            "job_url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343/job/146705130848",
+            "actual_health_evidence": {
+              "suite": "public_probe_health_postgres",
+              "current_admission_only": true,
+              "first_success_attempts": 1,
+              "deadletter_attempts": 7,
+              "deadletter_failed": 3,
+              "deadletter_rejected": 3,
+              "actual_overdue_detected": true,
+              "read_receipt_writes": 0,
+              "reused_RLS_scope_hidden": true,
+              "revoked_admission_hidden": true,
+              "canonical_last_receipt": true,
+              "fixture_only": true,
+              "publisher_calls": 0,
+              "public_imports": 0,
+              "clinical": false
+            },
+            "immutable_fixture_receipts_total": 9,
+            "actual_registered_API": {
+              "scoped_health_attempts_after_API": 8,
+              "no_store": true,
+              "auth_and_scope_denials_preserved": true
+            },
+            "history101_real_SQL_withholds_health_totals_and_age": true,
+            "context_chain_preserved": "Existing55events/55outbox including6context dispositions passed; no new clinical/source objects"
+          },
+          "verified_at": "2026-12-07T14:27:34.999Z",
+          "paths": [
+            "shared/public-probe-health.ts",
+            "server/sources/public-probe-health.ts",
+            "shared/public-source-jobs.ts",
+            "server/sources/public-source-jobs.ts",
+            "client/src/components/command/public-source-jobs.tsx",
+            "client/src/components/command/context-dispositions.tsx",
+            "scripts/verify-context-dispositions.mjs",
+            "scripts/verify-public-probe-health.mjs",
+            "scripts/verify-public-source-jobs-postgres.mjs",
+            "scripts/verify-public-message-lineage-postgres.mjs",
+            "scripts/verify-public-source-jobs.mjs",
+            ".github/workflows/ci.yml",
+            "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+            "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+            "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+            "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+            "docs/atlas-command/PUBLIC_PROBE_OPERATIONAL_HEALTH.md",
+            "docs/atlas-command/runs/2026-12-07-morning-probe-health.json"
+          ]
         }
       }
     },
@@ -4014,7 +4198,12 @@
       "acceptance": "Configured/degraded/healthy reflect actual runs; empty vs missing coverage distinguished; rejected rows quarantined.",
       "evidence": [],
       "blockers": [],
-      "next_action": null
+      "next_action": null,
+      "technical_prerequisite_evidence": {
+        "component": "BASE-01.public_source_probe_health",
+        "report": "docs/atlas-command/runs/2026-12-07-morning-probe-health.json",
+        "parent_acceptance": "Unchanged; real source/runtime/coverage/long-history/SLO/intended-use/review gates remain open."
+      }
     },
     {
       "id": "INGEST-05",
@@ -6249,6 +6438,18 @@
         "commit_to_observed_verification_seconds": 240.538,
         "qualification": "Wall-clock inspection/setup/implementation/tests/CI/poll interval, not active engineer-hours or accepted/full-time package throughput.",
         "note": "One bounded actor-owned unreviewed disposition capability43; API/UI/realSQL retry/CAS/rollback/source withdrawal/retraction/current parent reassessment verified. Not independent clinical review/support or original parent acceptance. Next five-capability reassessment45; latest36\u201340review retained."
+      },
+      {
+        "id": "BASE-01.public_source_probe_health",
+        "code_commit": "ac4cc616aeee7fdb9bc4d2625fd053e68dcdd0cd",
+        "initial_code_commit": "b36e0110db95fb69948d439caea39ae40054937c",
+        "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47841191343",
+        "verified_at": "2026-12-07T14:27:34.999Z",
+        "lease_started_at": "2026-12-07T14:05:36.671Z",
+        "lease_to_observed_verification_seconds": 1318.328,
+        "commit_to_observed_verification_seconds": 290.999,
+        "qualification": "Observed setup/inspection/implementation/failed SQL repair/local tests/CI/poll interval; not measured active engineer-hours/full-time or accepted package throughput.",
+        "note": "One bounded current-admission operational health capability44.9immutable recorded fixture receipts/actual API/RLS/canonical head/overdue/deadletter/rejections/history101 tests passed. No source freshness/coverage/clinical/import claim. Audit/refinement repairs0extra credit. Latest36\u201340review retained; next45; all original parent acceptance unchanged."
       }
     ]
   }
