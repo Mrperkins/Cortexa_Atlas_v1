@@ -82,7 +82,12 @@
     "npm": "10.9.4;470locked packages installed fresh",
     "database": "No local psql/Docker/DATABASE_URL; real exact-head CI required",
     "browser": "Local browser unavailable; mandatory real CI Chrome required",
-    "staging": "No approved ATLAS_STAGING_URL"
+    "staging": "No approved ATLAS_STAGING_URL",
+    "shell_git": {
+      "exit_code": 128,
+      "result": "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+      "fallback": "Authenticated GitHub expected-head CAS"
+    }
   },
   "rollback": "No physical DDL/backfill or case-history/event/hash changes. Additive logical readonly view/route/panel; disable those while preserving existing structured histories/current-version decoders/Place/source guards. No clinical or production activation.",
   "capacity": {
@@ -106,7 +111,63 @@
     "packages": 12,
     "completed": 0,
     "readiness": "NO-GO",
-    "original_tuples_preserved": true
+    "original_tuples_preserved": true,
+    "release_gates": [
+      {
+        "id": "REL-01",
+        "title": "Configure reproducible staging and security services",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-02",
+        "title": "Expand CI to behavioral integration/browser/privacy suites",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-03",
+        "title": "Complete security/privacy/accessibility and adversarial validation",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-04",
+        "title": "Prove load, queues, backup/restore/replay and rollback",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-05",
+        "title": "Run reviewed crew pilot and address usability failures",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-06",
+        "title": "Close applicable clinical/legal/source/data prerequisites",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-07",
+        "title": "Activate capabilities by explicit reviewed canary/rollback gates",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-08",
+        "title": "Audit full scope, original roadmap and production definition",
+        "status": "not_started",
+        "accepted": false
+      },
+      {
+        "id": "REL-09",
+        "title": "Verify checked Wave 2/3 SQL loads from the production CommonJS package",
+        "status": "verified",
+        "accepted": false
+      }
+    ]
   },
   "blockers": [
     {
@@ -184,5 +245,26 @@
     "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
     "docs/atlas-command/INVESTIGATION_CASE_PRESENTATION.md",
     "docs/atlas-command/runs/2026-12-07-noon-case-presentation.json"
+  ],
+  "browser_check": {
+    "local": {
+      "command": "node scripts/verify-service-worker-browser.mjs",
+      "exit_code": 1,
+      "result": "ATLAS_BROWSER_UNAVAILABLE; not passed locally"
+    },
+    "CI": "pending exact-head real Chrome; worker/privacy check preserved"
+  },
+  "local_test_qualification": "Checks passed during implementation, including fixed final typecheck and new service/API/UI tests after reuse of full case-version guard; exact-head CI independently reruns final source checks/SQL/build/browser. No local DB/browser pass claimed.",
+  "initial_code_commit": "fb85e0151b2e8061950a76832af61d6d35ff2289",
+  "initial_ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47888604162",
+  "failed_CI_evidence": [
+    {
+      "head": "fb85e0151b2e8061950a76832af61d6d35ff2289",
+      "run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47888604162",
+      "job": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47888604162/job/146872549482",
+      "status": "failure",
+      "cause": "New fixture expected opening history unknown-count1, but the existing case correction changes first finding to unknown; actual current reported inventory correctly returned2.",
+      "fix": "Assert original opening count1 vs current count2/current present0/first finding unknown, retaining current version2/history-hash/no-read-writes checks. Product guard unchanged."
+    }
   ]
 }
