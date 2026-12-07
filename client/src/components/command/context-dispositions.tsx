@@ -8,7 +8,7 @@ export function ContextDispositionView({value,busy,failed}:{value?:ContextDispos
 }
 export function ContextDispositionPanel({enabled,blocked,query,reference,pending,onPending}:{enabled:boolean,blocked:boolean,query:{referenceId:string,investigationId:string,investigationEventId:string,investigationSequence:number},reference?:ContextReferenceView,pending?:any,onPending:(v:any)=>void}){
  const[value,setValue]=useState<ContextDispositionView>(),[busy,setBusy]=useState(false),[failed,setFailed]=useState(false),[loaded,setLoaded]=useState(""),[choice,setChoice]=useState("retain_as_unreviewed_context"),[reason,setReason]=useState("unreviewed_context_only");
- const identity=JSON.stringify({query,enabled,blocked}),generation=useRef({token:0,key:identity});generation.current.key=identity;
+ const identity=JSON.stringify({query,enabled,blocked,reference:reference?{id:reference.referenceId,hash:reference.referenceHash,savedEventId:reference.savedEventId,state:reference.state,evaluatedAt:reference.current?.evaluatedAt}:null}),generation=useRef({token:0,key:identity});generation.current.key=identity;
  useEffect(()=>{generation.current.token++;setValue(undefined);setBusy(false);setFailed(false);setLoaded("");return()=>{generation.current.token++;};},[identity]);
  const run=async(candidate?:any)=>{
   if(!enabled||blocked)return;const token=++generation.current.token,key=identity;setValue(undefined);setLoaded("");setFailed(false);setBusy(true);if(candidate)onPending(candidate);

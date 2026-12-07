@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-07-morning-probe-health",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-07",
+  "started_at": "2026-12-07T14:05:36.671Z",
+  "baseline_sha": "ac1b0829c921ccfa8a423d44ffa43f0da15b4be1",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "5a0be63510b9b537b2e8ce70189ed3612385f5d0",
+  "objective": {
+    "ids": [
+      "AUDIT-20261206-DISPOSITION-01",
+      "BASE-01.public_source_probe_health",
+      "INGEST-04"
+    ],
+    "prerequisites": [
+      "ac1b0829 exact-head all5jobs/every step success; sole draftPR7/reviews0/null lease; current master/required remote docs/latest audit read; existing scoped current-admission immutable receipt journal and GET/API/UI/SQL fixtures.",
+      "Bounded historical reconciliation and world/ingestion foundation preserved; no new clinical/source authority."
+    ],
+    "expected_behavior": "Hide cached disposition on changed reference eligibility/pins without losing frozen retry. Add current-admission, bounded100receipt operational health snapshot to existing public-source GET: explicit unobserved/retired/leased/deadletter/failed/overdue/recent/limited states, immutable attempt/rejection/schema-drift/transport counts and receipt age. Job dispatch budget and publisher/source freshness remain distinct; no partial totals on overflow, no clinical/current-warning or source-independence claim.",
+    "surfaces": [
+      "Additive versioned health contract/read-model, existing repeatable-read public-source GET/current admission and UI observability",
+      "Disposition panel identity/known-ineligible result suppression with actual parent/blocked/retry behavior regression",
+      "Behavior/API/UI/recorded ingestion fixtures and actual PostgreSQL receipt/RLS/admission/clock/history-bound tests"
+    ],
+    "tests": [
+      "Audit failing reproducer first; normal blocked refresh and pending identical retry preserved",
+      "Health age/due/lease/retire/deadletter/failure/empty/304/rejection/drift/100vs101/poison/duplicate/order/old admission/source-vs-attempt tests",
+      "Current GET/no-store/auth/UI stale/error suppression, real SQL counts/current admission/reused tenant/org/environment and no read writes",
+      "Node22/npm10.9.4 locked check/build/safety/preservation + mandatory real Chrome and all5exact-head CI; supported source readiness/default-off"
+    ],
+    "rollback": "No physical DDL/backfill/checksum change. Derive additive health over existing checked0010/0011 immutable receipts; disable health field/panel while retaining journal/version decoders/cadence/recovery and disposition invalidation guard. No clinical/production activation.",
+    "definition_of_done": "0extra credit for audit repair; health capability44 only after behavior/API/UI/actualSQL and all5exact-head CI. Original86status/dependency/acceptance tuples and12packages preserved. Backlog/original gap/dated report in same CAS checkpoint; current branchPR7/lease safe; latest40review retained, next45.",
+    "next_ready": "Rights-eligible rare/source evidence and independent contextual-review prerequisites; approved runtime/source rights/real credentials/clinical/pilot/review/production gates remain external."
+  },
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "status": "implemented_pending_exact_head_SQL_CI",
+  "functional_delta": "Current-admission operational ingestion-health snapshot and UI: canonical attempt age, due budget, deadletter/failure/rejection/schema-drift/transport totals; bounded history with no partial counts. Conditional reference-eligibility UI invalidation repaired.",
+  "capability_credit": 0,
+  "bounded_capabilities": 43,
+  "audit_repair": {
+    "id": "AUDIT-20261206-DISPOSITION-01",
+    "credit": 0,
+    "before": {
+      "source": "Untouched ac1b0829 snapshot in isolated previous audit workspace",
+      "exit_code": 1,
+      "actual": {
+        "fresh_reference_evaluated_at": "2026-12-07T14:11:17.422Z",
+        "cached_disposition_evaluated_at": "2026-12-07T14:11:17.415Z",
+        "blocked_refresh_cycle_hides": true,
+        "suite": "independent_disposition_reference_invalidation",
+        "same_parent_query": true,
+        "refreshed_reference_state": "withheld_current_dependencies_unavailable",
+        "displayed_disposition_state": "current",
+        "displayed_disposition": "retain_as_unreviewed_context",
+        "clinical_permission": false,
+        "fixture_only": true,
+        "publisher_calls": 0,
+        "public_imports": 0
+      }
+    },
+    "after_original_harness": {
+      "exit_code": 0,
+      "result": "Changed withheld reference yields no displayed current disposition; normal blocked-refresh control and exact retry remain preserved",
+      "actual": {
+        "fresh_reference_evaluated_at": "2026-12-07T14:15:05.472Z",
+        "blocked_refresh_cycle_hides": true,
+        "suite": "independent_disposition_reference_invalidation",
+        "same_parent_query": true,
+        "refreshed_reference_state": "withheld_current_dependencies_unavailable",
+        "displayed_disposition_state": null,
+        "displayed_disposition": null,
+        "clinical_permission": false,
+        "fixture_only": true,
+        "publisher_calls": 0,
+        "public_imports": 0
+      }
+    },
+    "qualification": "Conditional component behavior; no integrated/deployed PHI/clinical impact claimed"
+  },
+  "runtime": {
+    "snapshot": "473tracked blobs match fresh current remote;0mismatches;144historical/assets absent; no tracked AGENTS",
+    "node": "22.23.5",
+    "npm": "10.9.4;470locked packages installed fresh",
+    "database": "No local psql/Docker/DATABASE_URL; real exact-head CI required",
+    "browser": "Local required worker browser check exits1 ATLAS_BROWSER_UNAVAILABLE; CI real Chrome mandatory",
+    "staging": "Approved ATLAS_STAGING_URL absent",
+    "shell_git": {
+      "exit_code": 128,
+      "result": "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+      "fallback": "Authenticated GitHub expected-head CAS"
+    }
+  },
+  "local_tests": [
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run check",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run test:safety",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-context-dispositions.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-probe-health.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-source-jobs.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-investigation-context-references.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-source-cadence.mjs",
+      "exit_code": 0
+    }
+  ],
+  "rollback": "No physical DDL/backfill/checksum change. Derive additive health over existing checked0010/0011 immutable receipts; disable health field/panel while retaining journal/version decoders/cadence/recovery and disposition invalidation guard. No clinical/production activation.",
+  "review_activation": {
+    "draft_PR": true,
+    "reviews": 0,
+    "protection": "403 unknown/not waived; fresh final recheck required",
+    "merge": false,
+    "production_authorization": false,
+    "clinical_activation": false
+  },
+  "full_scope": {
+    "items": 86,
+    "accepted": 0,
+    "packages": 12,
+    "completed": 0,
+    "readiness": "NO-GO",
+    "original_tuples_preserved": true
+  },
+  "capacity": {
+    "count": 43,
+    "credit": 0,
+    "next_reassessment": 45,
+    "latest": "docs/atlas-command/runs/2026-12-05-forty-capability-reassessment.md",
+    "forecast": "Approximately November2027/47\u201385engineer-weeks is retained subjective conditional planning, not measured automation/full-time capacity or promised date."
+  },
+  "blockers": [
+    {
+      "owner": "Runtime/security owner",
+      "required": "Approved staging/DB/IdP, full authenticated browser/privacy/accessibility/load/backup/restore/old-client rollout evidence"
+    },
+    {
+      "owner": "Source/legal stewards",
+      "required": "Real rights/admission/version/coverage/checkpoints/permitted retention and observed source health"
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Actual credentials/intended-use/entailment/agreements/complete pilot"
+    },
+    {
+      "owner": "Repository owner/reviewer",
+      "required": "Independent review, policy visibility and explicit canary/production authorization"
+    }
+  ],
+  "next_action": "Rights-eligible rare/source evidence and independent contextual-review prerequisites; approved runtime/source rights/real credentials/clinical/pilot/review/production gates remain external.",
+  "copilot": "independent/unchanged",
+  "trajectories": "research_only",
+  "source_evidence": {
+    "observed_at": "2026-12-07T14:15:46.819Z",
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-07T14:15:46.816Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "health": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "dispatch_error": "public_probe_not_enabled",
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "observed_health_lag_rejections_deadletters_schema_drift": "unknown; no admitted runtime",
+    "persisted_health": "Unknown; no admitted runtime/DB queried. health:null, not empty/healthy. This run0publisher calls/0imports; fixture counts not live imports."
+  },
+  "limitations": [
+    "At most100 current-admission receipts;101returns no partial totals or age. Full production pagination/operational SLO acceptance remains open.",
+    "Attempt journal/transport counts are not unique source observations, imports, source freshness or evidence independence.",
+    "Read-model only over existing checked storage; no DDL/backfill or publisher parser/manifest/hash changes.",
+    "UI callback/SSR and worker Chrome tests are not full authenticated staging/clinical/browser validation.",
+    "No source/runtime/legal/clinical/pilot/review/production gate self-approved."
+  ],
+  "changed_paths": [
+    "shared/public-probe-health.ts",
+    "server/sources/public-probe-health.ts",
+    "shared/public-source-jobs.ts",
+    "server/sources/public-source-jobs.ts",
+    "client/src/components/command/public-source-jobs.tsx",
+    "client/src/components/command/context-dispositions.tsx",
+    "scripts/verify-context-dispositions.mjs",
+    "scripts/verify-public-probe-health.mjs",
+    "scripts/verify-public-source-jobs-postgres.mjs",
+    "scripts/verify-public-message-lineage-postgres.mjs",
+    "scripts/verify-public-source-jobs.mjs",
+    ".github/workflows/ci.yml",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/PUBLIC_PROBE_OPERATIONAL_HEALTH.md",
+    "docs/atlas-command/runs/2026-12-07-morning-probe-health.json"
+  ]
+}

@@ -151,7 +151,9 @@
     "client/src/components/device-offline-notice.tsx",
     "shared/investigation-context-dispositions.ts",
     "server/command/investigation-context-dispositions.ts",
-    "client/src/components/command/context-dispositions.tsx"
+    "client/src/components/command/context-dispositions.tsx",
+    "shared/public-probe-health.ts",
+    "server/sources/public-probe-health.ts"
   ],
   "capabilities": [
     {
@@ -1060,6 +1062,17 @@
         "needs_reassessment",
         "Retry identical disposition operation",
         "Record unreviewed context selection"
+      ]
+    },
+    {
+      "id": "public-probe-operational-health",
+      "description": "Bounded current-admission operational journal health; canonical receipt age, dispatch budget, failed/rejected/drift and transport totals without source freshness/import claims",
+      "requiredSourceTokens": [
+        "assessPublicProbeHealth",
+        "public_probe_health_v1",
+        "historyComplete",
+        "sourceFreshness",
+        "Operational probe health"
       ]
     }
   ]

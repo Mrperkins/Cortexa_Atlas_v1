@@ -983,3 +983,7 @@ Discovery is a bounded actor-owned current-policy query over existing metadata r
 
 ## Additive logical metadata — December 6 context disposition
 Versioned actor-owned unreviewed ContextDisposition links one existing saved context-reference/hash/save-event to current Investigation revision and a structured retain/exclude/clear decision. It is a nonprojecting immutable event-log stream, not clinical Evidence, confirmed Outcome or hypothesis support. Current parent/source/case policy controls visibility; reassessment/withdrawal/retraction suppress old decisions. No physical DDL/backfill; retain decoders/history on rollback. See CONTEXT_DISPOSITIONS.md.
+
+
+## Additive operator read-model — December7
+PublicProbeHealth v1 is current-admission operational journal metadata, not EnvironmentalObservation, clinical Evidence, actual source coverage or source-freshness certification. It binds overview clock/current job/canonical receipt and reports attempt age, immutable journal outcome/transport totals and dispatch budget separately. History overflow withholds partial counts. Derive from checked0010/0011; no new physical DDL/backfill/hash rewrite. See PUBLIC_PROBE_OPERATIONAL_HEALTH.md.
