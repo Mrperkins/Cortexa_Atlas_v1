@@ -987,3 +987,7 @@ Versioned actor-owned unreviewed ContextDisposition links one existing saved con
 
 ## Additive operator read-model — December7
 PublicProbeHealth v1 is current-admission operational journal metadata, not EnvironmentalObservation, clinical Evidence, actual source coverage or source-freshness certification. It binds overview clock/current job/canonical receipt and reports attempt age, immutable journal outcome/transport totals and dispatch budget separately. History overflow withholds partial counts. Derive from checked0010/0011; no new physical DDL/backfill/hash rewrite. See PUBLIC_PROBE_OPERATIONAL_HEALTH.md.
+
+
+## Additive reported-presentation read-model — December7
+InvestigationCasePresentation v1 links current canonical Investigation/in_scope Case to its current recorded structured-history version. ReportedInventory preserves original source/time, known negatives/unknown/zero, recorded lifetime categories and raw-label state variation. It creates no ClinicalClaim, confirmed contradiction/diagnosis, independent evidence or outcome credit; missing is not absent. Read-only over existing checked history; no physical DDL/backfill/hash rewrite. See INVESTIGATION_CASE_PRESENTATION.md.

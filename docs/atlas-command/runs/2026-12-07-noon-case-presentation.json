@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-07-noon-case-presentation",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-07",
+  "started_at": "2026-12-07T18:04:48.548Z",
+  "baseline_sha": "add84b2306abbf47ac96bd28dfc78e75f29eb9b3",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "6f58f15c19fe323664f2296b87793b13cd11cb3b",
+  "objective": {
+    "ids": [
+      "BASE-01.investigation_case_presentation",
+      "RARE-01",
+      "RARE-06",
+      "NET-02"
+    ],
+    "prerequisites": [
+      "add84b23 all5exact-head jobs/every step success; sole draftPR7/reviews0/null lease; current master/required docs/latest audit read;478tracked local blobs match fresh remote, no tracked AGENTS.",
+      "Existing canonical Investigation opening/in_scope link/current-parent guard and structured case-history read enforce synthetic/deidentified/owner/RLS policies. No source/legal/clinical admission supplied."
+    ],
+    "expected_behavior": "Investigators can inspect the current structured reported presentation of an explicitly linked deidentified synthetic case without needing a Place capture. Preserve present/absent/unknown, original source refs/text, onset precision, zero/unknown/not-performed measurements and lifetime categories. Derive exact-label mixed-state groups and explicit not-recorded/unknown inventory markers without synonym mapping, disease ranking, clinical confirmation, causal/exposure inference or changing case data. Current parent/case policy and readonly snapshot required; stale/late/mismatched/offline UI hides prior content. Environmental retraction withholds Place context but does not erase independent reported case history.",
+    "surfaces": [
+      "Versioned query/presentation/inventory contract over existing case_history_v1",
+      "Current-parent/link+case-policy readonly service and authenticated no-store Investigation GET",
+      "Existing Investigation case selector/presentation panel without Place-receipt prerequisite",
+      "Behavior/API/UI and actual source\u2192Place\u2192case\u2192Investigation SQL preservation/revision/patient/scope/read-only fixtures"
+    ],
+    "tests": [
+      "Strict query/state/count/ID/mixed-label consistency and no absent-from-missing, no synonym/time-causality inference; zero/unknown/raw report preservation",
+      "Parent rejection before case read; case unavailable/unsupported, malformed/hash/current version, foreign owner/patient/role/env/transaction guards",
+      "Registered GET/no-store/auth/400/404/path binding; actual UI inspect/select/mismatch/offline/stale/late hiding and preserved Place/reference controls",
+      "Real SQL current case revision/ref/source retraction independence, unprojected parent/patient/actor/owner/reused RLS denial,0read events/outbox",
+      "Locked Node22/npm10.9.4 check/build/safety/preservation and all5exact-head SQL/Chrome; supported source readiness"
+    ],
+    "rollback": "No physical DDL/backfill or case-history/event/hash changes. Additive logical readonly view/route/panel; disable those while preserving existing structured histories/current-version decoders/Place/source guards. No clinical or production activation.",
+    "definition_of_done": "Capability45 only after behavioral/API/UI/realSQL and all5exact-head CI, original86tuples/12packages unchanged, same checkpoint backlog/original gap/dated evidence. Perform required41\u201345throughput reassessment with actual own-head CI/observed intervals and real external gate evidence; no invented date/capacity. CAS branch/PR7 and release writer lease.",
+    "next_ready": "Rights-eligible rare literature/terminology/source evidence and independent contextual-review prerequisites; real identity/source/clinical/pilot/review/production gates separate."
+  },
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "status": "implemented_pending_exact_head_SQL_CI",
+  "functional_delta": "Linked current reported-case presentation, inventory of explicit findings/unknowns/negatives/zero and exact-label state variations, with original source/time preservation and no Place-receipt prerequisite. Current parent/link/full case-history guard, readonly authenticated GET and stale/late-safe UI.",
+  "capability_credit": 0,
+  "bounded_capabilities": 44,
+  "local_tests": [
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run check",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 npm run test:safety",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-investigation-case-presentation.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-investigation-case-place.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "npx --yes --package=node@22.23.5 --package=npm@10.9.4 node --import tsx scripts/verify-public-source-jobs.mjs",
+      "exit_code": 0
+    }
+  ],
+  "local_failures_repaired": [
+    {
+      "command": "npm run check",
+      "initial_exit_code": 2,
+      "cause": "New route initially used the existing error helper with wrong arity; corrected to wave2Error(res,error). Final local typecheck and actual API error tests pass."
+    }
+  ],
+  "runtime": {
+    "snapshot": "478tracked blobs match fresh add84b23 remote;0mismatches/144historical-assets absent; no tracked AGENTS",
+    "node": "22.23.5",
+    "npm": "10.9.4;470locked packages installed fresh",
+    "database": "No local psql/Docker/DATABASE_URL; real exact-head CI required",
+    "browser": "Local browser unavailable; mandatory real CI Chrome required",
+    "staging": "No approved ATLAS_STAGING_URL"
+  },
+  "rollback": "No physical DDL/backfill or case-history/event/hash changes. Additive logical readonly view/route/panel; disable those while preserving existing structured histories/current-version decoders/Place/source guards. No clinical or production activation.",
+  "capacity": {
+    "count": 44,
+    "credit": 0,
+    "required_reassessment": "41\u201345 after this capability is verified; actual historical own-head checks/commit times freshly fetched, not current-head substitutes",
+    "next_reassessment_before_verification": 45,
+    "forecast": "No automation-only or committed launch date;47\u201385engineer-weeks/approximatelyNovember2027 remain subjective conditional planning."
+  },
+  "review_activation": {
+    "draft_PR": true,
+    "reviews": 0,
+    "protection": "403 unknown/not waived; final fresh check required",
+    "merge": false,
+    "production_authorization": false,
+    "clinical_activation": false
+  },
+  "full_scope": {
+    "items": 86,
+    "accepted": 0,
+    "packages": 12,
+    "completed": 0,
+    "readiness": "NO-GO",
+    "original_tuples_preserved": true
+  },
+  "blockers": [
+    {
+      "owner": "Runtime/security owner",
+      "required": "Approved staging/DB/IdP and full signed-in browser/privacy/accessibility/load/restore evidence"
+    },
+    {
+      "owner": "Source/legal stewards",
+      "required": "Actual rights/admission/coverage/version/checkpoints/literature/terminology and permitted retention"
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Credentials/intended-use/clinical entailment/independent review/agreements/full pilot"
+    },
+    {
+      "owner": "Repository owner/reviewer",
+      "required": "Independent review, policy visibility and explicit canary/production authorization"
+    }
+  ],
+  "next_action": "Rights-eligible rare literature/terminology/source evidence and independent contextual-review prerequisites; real identity/source/clinical/pilot/review/production gates separate.",
+  "limitations": [
+    "Exact raw labels only; no synonym/HPO mapping, true clinical contradiction or source independence established.",
+    "Current reported history, not diagnosis-removed first-presentation benchmark or arbitrary historical information-time/asOf reconstruction.",
+    "Existing100case-event version bound fails closed; full production long-history pagination/clinical acceptance remains open.",
+    "Null inventory for absent/unsupported history; known recorded negatives are never manufactured from missing data.",
+    "No physical DDL/backfill, source rights/clinical approval or production activation."
+  ],
+  "copilot": "independent/unchanged",
+  "trajectories": "research_only",
+  "source_evidence": {
+    "observed_at": "2026-12-07T18:14:01.172Z",
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-07T18:14:01.168Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "health": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "dispatch_error": "public_probe_not_enabled",
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "observed_health_lag_rejections_deadletters_schema_drift": "unknown; no admitted runtime",
+    "scope_note": "Supported existing NWS readiness/dispatch denied before SQL/network; no new feed or ad-hoc importer. Publisher version/checkpoint/operational health unknown, fixture counts not imports."
+  },
+  "changed_paths": [
+    "shared/investigation-case-presentation.ts",
+    "server/command/investigation-case-presentation.ts",
+    "client/src/components/command/investigation-case-presentation.tsx",
+    "client/src/components/command/investigation-case-place.tsx",
+    "server/command/wave2-routes.ts",
+    "scripts/verify-investigation-case-presentation.mjs",
+    "scripts/verify-investigation-case-place.mjs",
+    "scripts/verify-place-evidence-postgres.mjs",
+    ".github/workflows/ci.yml",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/INVESTIGATION_CASE_PRESENTATION.md",
+    "docs/atlas-command/runs/2026-12-07-noon-case-presentation.json"
+  ]
+}

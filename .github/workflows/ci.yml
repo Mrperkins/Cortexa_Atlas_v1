@@ -80,6 +80,7 @@ jobs:
           node --import tsx scripts/verify-outcome-attribution.mjs
           node --import tsx scripts/verify-investigation-organization.mjs
           node --import tsx scripts/verify-investigation-case-place.mjs
+          node --import tsx scripts/verify-investigation-case-presentation.mjs
           node --import tsx scripts/verify-investigation-context-references.mjs
           node --import tsx scripts/verify-context-dispositions.mjs
           node --import tsx scripts/verify-public-probe-health.mjs

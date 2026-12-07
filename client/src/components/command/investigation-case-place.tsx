@@ -1,3 +1,4 @@
+import {CasePresentationPanel} from "./investigation-case-presentation";
 import {InvestigationContextReferences,type ContextReferenceOperation} from "./investigation-context-references";
 import React,{useEffect,useRef,useState} from "react";
 import {apiRequest} from "@/lib/queryClient";
@@ -36,5 +37,5 @@ export function InvestigationCasePlacePanel({enabled,investigationId,investigati
   <label>Your joint observation receipt ID<input value={receiptId} onChange={e=>change(()=>setReceiptId(e.target.value))}/></label>
   <button type="button" disabled={!ready} onClick={inspect}>Inspect case and Place observation</button>
   {!caseIds.length&&<p>No explicitly linked case is available in this investigation.</p>}
- </fieldset><InvestigationCasePlaceView data={loadedKey===key?data:undefined} busy={busy} failed={failed}/>{referenceOperation&&onReferenceOperation&&<InvestigationContextReferences enabled={enabled} investigationId={investigationId} investigationEventId={investigationEventId} investigationSequence={investigationSequence} caseIds={caseIds} current={!busy&&!failed&&loadedKey===key?data:undefined} operation={referenceOperation} onOperation={onReferenceOperation}/>}</div>;
+ </fieldset><CasePresentationPanel enabled={enabled&&caseIds.includes(caseId)} query={{investigationId,investigationEventId:investigationEventId??"",investigationSequence:investigationSequence??0,caseId}}/><InvestigationCasePlaceView data={loadedKey===key?data:undefined} busy={busy} failed={failed}/>{referenceOperation&&onReferenceOperation&&<InvestigationContextReferences enabled={enabled} investigationId={investigationId} investigationEventId={investigationEventId} investigationSequence={investigationSequence} caseIds={caseIds} current={!busy&&!failed&&loadedKey===key?data:undefined} operation={referenceOperation} onOperation={onReferenceOperation}/>}</div>;
 }

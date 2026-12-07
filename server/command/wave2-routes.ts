@@ -1,3 +1,4 @@
+import {readInvestigationCasePresentation} from "./investigation-case-presentation.ts";
 import {readContextDisposition} from "./investigation-context-dispositions.ts";
 import {recordContextDisposition} from "./workflow.ts";
 import {readInvestigationContextReference,discoverInvestigationContextReferences} from "./investigation-context-references.ts";
@@ -272,6 +273,7 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.post("/api/v1/command/workspaces/investigations/:id/context-references",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");try{res.status(202).json(await recordInvestigationContextReference(getAtlasContext(req),{...req.body,investigationId:param(req.params.id)}));}catch(error){wave2Error(res,error);}
   });
+  app.get("/api/v1/command/workspaces/investigations/:id/case-presentation", requireAdministration, async (req,res)=>{res.setHeader("Cache-Control","no-store");try{const result=await db.transaction(tx=>readInvestigationCasePresentation(tx,getAtlasContext(req),{...req.query,investigationId:param(req.params.id)}),{isolationLevel:"repeatable read",accessMode:"read only"});if(!result){res.status(404).json({error:"case_presentation_not_found"});return;}res.json(result);}catch(error){wave2Error(res,error);}});
   app.get("/api/v1/command/workspaces/investigations/:id/case-place-context",requireAdministration,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");
     try{const result=await db.transaction(tx=>readInvestigationCasePlace(tx,getAtlasContext(req),{...req.query,investigationId:param(req.params.id)}),{isolationLevel:"repeatable read",accessMode:"read only"});if(!result){res.status(404).json({code:"ATLAS_INVESTIGATION_CONTEXT_NOT_FOUND"});return;}res.json(result);}catch(error){wave2Error(res,error);}
