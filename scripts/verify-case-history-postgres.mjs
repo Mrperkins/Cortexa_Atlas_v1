@@ -65,9 +65,13 @@ try{
  // capsule narrative survive. 202 is not a completed projection.
  const originalBytes=(await client.query('SELECT payload::text AS bytes FROM domain_events WHERE event_id=$1',[event.eventId])).rows[0].bytes;
  const openingView=await read(),changed=structuredClone(openingView.history);changed.findings[0].state='unknown';changed.findings[0].report.originalText='SYN correction: earlier report unassessed';
+ changed.onsetAge={precision:'exact',value:0,unit:'days'};
+ for(const kind of ['residence','travel','occupation','exposure','family_history','medication','intervention'])changed.episodes.push({id:'SYN-FORM-'+kind,kind,label:'SYN reported '+kind,start:{precision:'month',value:'2020-02'},end:{precision:'year',value:'2020'},report:{kind:'caregiver_report',sourceRef:'SYN-FORM-ORIGINAL',originalText:'SYN original statement retained, not independently verified.'}});
  const correction={caseId:request.caseId,prior:{sequence:openingView.projectionVersion,eventId:openingView.sourceEventId,historyHash:openingView.historyHash},history:changed,reason:'SYN fixture source correction',idempotencyKey:'SYN-HISTORY-CORRECTION-1'};
  const sendRevision=v=>fetch(base+'/api/v1/command/case-history/revisions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(v)});
  assert.equal((await sendRevision({...correction,reason:' '})).status,400);
+ const invalidMeasurement=structuredClone(changed);invalidMeasurement.investigations[0].state='not_performed';assert.equal((await sendRevision({...correction,history:invalidMeasurement})).status,400,'form state change cannot silently erase a supplied zero');
+ const blankSource=structuredClone(changed);blankSource.findings[0].report.sourceRef='';assert.equal((await sendRevision({...correction,history:blankSource})).status,400,'blank new form report cannot be persisted');
  assert.equal((await sendRevision({...correction,history:openingView.history})).status,409);
  assert.equal((await sendRevision({...correction,prior:{...correction.prior,eventId:'SYN-WRONG'}})).status,409);
  assert.equal((await sendRevision({...correction,caseId:'SYN-MISSING'})).status,404);
@@ -86,6 +90,8 @@ try{
  await assert.rejects(database.transaction(async tx=>{await project(tx,revision);throw Error('SYN-REVISION-PROJECT-ROLLBACK')}),/PROJECT-ROLLBACK/);assert.equal((await read()).projectionVersion,1);
  await assert.rejects(database.transaction(tx=>project(tx,{...revision,streamSequence:3})),/not_ready/);
  await database.transaction(tx=>project(tx,revision));await database.transaction(tx=>project(tx,revision));view=await read();assert.deepEqual(view.history,changed);assert.equal(view.projectionVersion,2);assert.equal(view.historyHash,manifestFingerprint(changed));
+ assert.deepEqual(view.history.onsetAge,{precision:'exact',value:0,unit:'days'});assert.equal(view.history.investigations[0].value,0);for(const e of changed.episodes.slice(-7))assert.deepEqual(view.history.episodes.find(x=>x.id===e.id),e);
+ console.log(JSON.stringify({suite:'case_history_form_revision_postgres',case_revision:2,seven_lifetime_categories_roundtrip:true,zero_age_and_measurement_preserved:true,original_source_text_and_month_year_precision_preserved:true,invalid_state_with_zero_and_blank_source_API400:true,existing_event_outbox_counts_unchanged:true,publisher_calls:0,public_imports:0,clinical_activation:false}));
  const savedCapsule=(await client.query('SELECT capsule,title FROM canonical_cases WHERE id=$1',[request.caseId])).rows[0];assert.equal(savedCapsule.capsule.patientStory,'SYN-PRIVATE-NARRATIVE');assert.equal(savedCapsule.title,'SYN-PRIVATE-TITLE');
  const secondHistory=structuredClone(changed);secondHistory.episodes[0].report.originalText='SYN second correction retains imprecise time';const second={...correction,prior:{sequence:2,eventId:view.sourceEventId,historyHash:view.historyHash},history:secondHistory,idempotencyKey:'SYN-HISTORY-CORRECTION-2'};
  response=await sendRevision(second);assert.equal(response.status,202);const secondEvent=await loadEvent((await response.json()).event.eventId);

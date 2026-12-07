@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-07-afternoon-history-form",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-07",
+  "started_at": "2026-12-07 22:05:56 UTC",
+  "baseline_sha": "979ad5d8faa58163d84d09ff61320ab30502bf48",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "lease_commit": "bf9dd69c071b67f38ee76baed09b7431b7c9554d",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "objective": {
+    "ids": [
+      "BASE-01.case_history_form_corrections",
+      "RARE-01"
+    ],
+    "prerequisite_evidence": "979ad5d all five exact-head jobs/every step success, current structured v1/history revision API/UI and realSQL fixtures; source/runtime/clinical gates separately blocked, no current writer.",
+    "expected_behavior": "Structured forms edit reported findings/negatives/unknowns, onset age/time precision, seven lifetime episode categories, original report refs/text and investigation measured/unknown/not-performed values including zero. Strict existing v1 schema and canonical version-pinned immutable revision API remain save authority; frozen identical retry preserved; no real patient or clinical activation.",
+    "surfaces": [
+      "shared history draft helpers",
+      "structured correction form in existing history editor",
+      "behavior/UI/API and existing realSQL revision/Place preservation fixtures"
+    ],
+    "tests": [
+      "form add/edit/remove per category, raw text/ref/time precision/zero/unknown preservation and strict invalid-save refusal",
+      "actual component callbacks/SSR and existing revision save/retry/API SQL tests",
+      "Node22/npm10.9.4 check/build/safety and all-five exact-head SQL/realChrome"
+    ],
+    "rollback": "Additive UI/helper, no physical DDL/backfill/event/hash changes. Disable form mode and retain prior validated JSON editor/current-history APIs and immutable decoders.",
+    "definition_of_done": "Behavior/UI/API and existing actualSQL/exact-head checks passed; original86tuples unchanged; backlog/gap/dated evidence same checkpoint; CAS samebranch/draftPR7, lease released. One capability only after verified.",
+    "external_blocked_next": "Rights-eligible rare/source evidence remains source/legal admission prerequisite; independently ready structured-case form advances RARE-01 technical intake without waiving original WORLD-01/BASE-03."
+  },
+  "status": "implemented_exact_head_CI_pending",
+  "functional_delta": "Form-based structured reported-history corrections using existing version-pinned canonical revision API, with raw source/ID/time/negative/unknown/zero preservation and editable invalid drafts; previous JSON mode preserved.",
+  "capability_credit": 0,
+  "bounded_total_before": 45,
+  "changed_paths": [
+    "client/src/components/command/case-history-form.tsx",
+    "client/src/components/command/case-history-revisions.tsx",
+    "scripts/verify-case-history-form.mjs",
+    "scripts/verify-case-history-revisions.mjs",
+    "scripts/verify-case-history-postgres.mjs",
+    ".github/workflows/ci.yml",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/CASE_HISTORY_FORM_CORRECTIONS.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/runs/2026-12-07-afternoon-history-form.json",
+    "scripts/verify-case-history-form-browser.mjs"
+  ],
+  "migration_rollback": "Additive UI/helper, no physical DDL/backfill/event/hash changes. Disable form mode and retain prior validated JSON editor/current-history APIs and immutable decoders.",
+  "runtime": {
+    "snapshot": "485tracked blobs matched fresh remote,0mismatches;144 historical/assets absent; no full checkout/browser claim",
+    "node": "22.23.5",
+    "npm": "10.9.4; current locked existing modules reused after matched package/lock",
+    "shell_git": "ls-remote exit128 noUsername; authenticated connector CAS used",
+    "local_database": "psql/Docker/DATABASE_URL unavailable; actualSQL required in exact-head CI",
+    "local_browser": "exit1 ATLAS_BROWSER_UNAVAILABLE; real isolated Chrome required in CI",
+    "staging": "No approved runtime/IdP/full signed-in staging available"
+  },
+  "local_tests": [
+    {
+      "command": "npm run check",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run test:safety",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history-form.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history-revisions.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node scripts/verify-capability-contract.mjs",
+      "exit_code": 0,
+      "result": "92preservation capabilities/156source files, separate from45bounded delivery count"
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history-scope.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-investigation-case-presentation.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-jobs.mjs",
+      "exit_code": 0
+    }
+  ],
+  "test_failures_repaired": [
+    {
+      "command": "node --import tsx scripts/verify-case-history-form.mjs",
+      "initial_exit_code": 1,
+      "cause": "New harness text helper omitted numeric React text nodes, failing to find Remove finding4; helper now preserves numeric labels. Product behavior unchanged."
+    }
+  ],
+  "source_ingestion": {
+    "observed_at": "2026-12-07T22:10:34.544Z",
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-07T22:10:34.541Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "health": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "dispatch_error": "public_probe_not_enabled",
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "observed_health_lag_rejections_deadletters_schema_drift": "unknown; no admitted runtime"
+  },
+  "review": {
+    "draft": true,
+    "reviews": 0,
+    "branch_protection": "fresh403 inaccessible; unknown/notwaived",
+    "rulesets": [],
+    "merge": false,
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "external_gates": [
+    {
+      "owner": "Source/legal stewards",
+      "required": "Actual rights/admission/source versions/coverage/checkpoints/retention/literature/terminology evidence"
+    },
+    {
+      "owner": "Runtime/security owner",
+      "required": "Approved staging/DB/IdP/full signed-in browser/privacy/accessibility/load/restore evidence"
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Credentials/intended use/entailment/independent review/agreements/full pilot"
+    },
+    {
+      "owner": "Repository owner/reviewers",
+      "required": "Policy visibility/independent review/explicit canary and production authorization"
+    }
+  ],
+  "next_action": "Rights-eligible rare/source evidence and independent contextual-review prerequisites; continue ready integrated case authoring under preserved original dependencies.",
+  "capacity": {
+    "credit": 0,
+    "count_before": 45,
+    "latest_reassessment": "docs/atlas-command/runs/2026-12-07-forty-five-capability-reassessment.md",
+    "next_reassessment": 50,
+    "forecast": "47\u201385full-time engineer-weeks/approximatelyNovember2027 remain subjective conditional planning; observed bounded capabilities do not establish full-time/package/gate throughput or any automation-only date."
+  },
+  "browser_new_form": "New real React DOM/Chrome fixture registered in CI; not passed locally (no executable); controlled localhost revision transport, not authenticated/full-app staging"
+}

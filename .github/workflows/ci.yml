@@ -61,6 +61,7 @@ jobs:
           npm run test:place-claim-content
           node --import tsx scripts/verify-case-history.mjs
           node --import tsx scripts/verify-case-history-revisions.mjs
+          node --import tsx scripts/verify-case-history-form.mjs
           node --import tsx scripts/verify-case-history-scope.mjs
           node --import tsx scripts/verify-case-history-versions.mjs
           node --import tsx scripts/verify-case-history-observations.mjs
@@ -120,6 +121,8 @@ jobs:
         run: npm run build
       - name: Verify private browser cache upgrade and offline boundaries
         run: node scripts/verify-service-worker-browser.mjs
+      - name: Verify structured history form in a real browser
+        run: node --import tsx scripts/verify-case-history-form-browser.mjs
       - name: Verify checked migrations from a relocated CommonJS artifact
         run: node --experimental-strip-types scripts/verify-packaged-migrations.mjs
 

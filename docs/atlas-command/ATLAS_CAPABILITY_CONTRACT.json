@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "purpose": "Machine-readable preservation contract for Atlas routes and application capabilities during the canonical migration.",
   "sourceFiles": [
+    "client/src/components/command/case-history-form.tsx",
     "shared/source-license.ts",
     "shared/model-policy.ts",
     "shared/model-readiness.ts",
@@ -1087,6 +1088,17 @@
         "reported_case_presentation_only",
         "Inspect reported presentation",
         "Different reported states"
+      ]
+    },
+    {
+      "id": "structured-history-correction-form",
+      "description": "Structured synthetic history correction authoring preserves original reports/unknowns/time precision and strict immutable revision API retry",
+      "requiredSourceTokens": [
+        "CaseHistoryForm",
+        "HistoryTimeFields",
+        "draftNumber",
+        "Blank source, statement or label cannot be saved",
+        "Use structured form"
       ]
     }
   ]
