@@ -1,3 +1,5 @@
+import {casePairRequestSchema,casePairAckSchema} from "../../shared/case-pair-investigation.ts";
+import {prepareCasePairInvestigation} from "./case-pair-investigation.ts";
 import {prepareCaseInvestigation,caseInvestigationClock} from "./case-investigation-start.ts";
 import {caseInvestigationStartSchema,caseInvestigationAckSchema} from "../../shared/case-investigation-start.ts";
 import {writeContextDisposition} from "./investigation-context-dispositions.ts";
@@ -1127,4 +1129,9 @@ export async function recordContextDisposition(context:AtlasRequestContext,input
 export async function recordCaseInvestigation(context:AtlasRequestContext,input:unknown){
  assertWorldDraftAccess(context);assertCommandWriteEnabled(context);const request=caseInvestigationStartSchema.parse(input);
  return db.transaction(async tx=>{const command=await prepareCaseInvestigation(tx,context,request),event=await appendSyntheticCommandInTransaction(tx,context,command);await caseInvestigationClock(tx,context);return caseInvestigationAckSchema.parse({dataEnvironment:context.dataEnvironment,synthetic:true,accepted:true,sourceOfTruth:"domain_event",projectionStatus:"pending",caseLinkProjectionConfirmed:false,caseId:request.caseId,investigationId:request.investigationId,caseHistory:request.prior,event,clinicalUseAllowed:false,patientLinkAllowed:false});},{isolationLevel:"read committed",accessMode:"read write"});
+}
+
+export async function recordCasePairInvestigation(context:AtlasRequestContext,input:unknown){
+ assertWorldDraftAccess(context);assertCommandWriteEnabled(context);const request=casePairRequestSchema.parse(input);
+ return db.transaction(async tx=>{const command=await prepareCasePairInvestigation(tx,context,request),event=await appendSyntheticCommandInTransaction(tx,context,command);await caseInvestigationClock(tx,context);return casePairAckSchema.parse({dataEnvironment:context.dataEnvironment,synthetic:true,accepted:true,sourceOfTruth:"domain_event",projectionStatus:"pending",caseLinkProjectionConfirmed:false,anchor:request.anchor,candidate:request.candidate,investigationId:request.investigationId,event,sourceIndependence:"unassessed",clusterEstablished:false,clinicalUseAllowed:false,patientLinkAllowed:false});},{isolationLevel:"read committed",accessMode:"read write"});
 }

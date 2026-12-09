@@ -1,3 +1,4 @@
+import {recordCasePairInvestigation} from "./workflow.ts";
 import {recordCaseInvestigation} from "./workflow.ts";
 import {readInvestigationCasePresentation} from "./investigation-case-presentation.ts";
 import {readContextDisposition} from "./investigation-context-dispositions.ts";
@@ -403,6 +404,7 @@ export function registerWave2CommandRoutes(app: Express): void {
     res.setHeader("Cache-Control","no-store");
     try{const value=await db.transaction(tx=>readCaseHistoryVersions(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"});if(!value){res.status(404).json({code:"ATLAS_CASE_HISTORY_NOT_FOUND"});return;}res.json(value);}catch(error){wave2Error(res,error);}
   });
+  app.post("/api/v1/command/case-history/comparison-investigations",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{res.status(202).json(await recordCasePairInvestigation(getAtlasContext(req),req.body));}catch(error){wave2Error(res,error);}});
   app.get("/api/v1/command/case-history/comparisons",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{const value=await db.transaction(tx=>readReportedCaseComparison(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"});if(!value){res.status(404).json({code:"ATLAS_CASE_HISTORY_NOT_FOUND"});return;}res.json(value);}catch(error){wave2Error(res,error);}});
   app.post("/api/v1/command/case-history/investigations", requireAdministration, async(req,res)=>{res.setHeader("Cache-Control","no-store");try{res.status(202).json(await recordCaseInvestigation(getAtlasContext(req),req.body));}catch(error){wave2Error(res,error);}});
 

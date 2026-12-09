@@ -165,7 +165,10 @@
     "client/src/components/command/case-investigation-start.tsx",
     "shared/reported-case-comparison.ts",
     "server/command/reported-case-comparison.ts",
-    "client/src/components/command/reported-case-comparison.tsx"
+    "client/src/components/command/reported-case-comparison.tsx",
+    "shared/case-pair-investigation.ts",
+    "server/command/case-pair-investigation.ts",
+    "client/src/components/command/case-pair-investigation.tsx"
   ],
   "capabilities": [
     {
@@ -1145,6 +1148,20 @@
         "case_id_window_not_global_ranking",
         "Inspect next case window",
         "Source independence unassessed"
+      ]
+    },
+    {
+      "id": "paired-case-investigation-opening",
+      "description": "Explicit pinned comparison pair to canonical Investigation/two case links with recorded original basis, actor/clock/scope, exact retry, ordered row locks and projection-unconfirmed UI",
+      "requiredSourceTokens": [
+        "prepareCasePairInvestigation",
+        "casePairRequestSchema",
+        "casePairAckSchema",
+        "caseComparisonOrigin",
+        "recordCasePairInvestigation",
+        "Open paired Investigation",
+        "Retry identical paired opening",
+        "both case-link projections remain unconfirmed"
       ]
     }
   ]
