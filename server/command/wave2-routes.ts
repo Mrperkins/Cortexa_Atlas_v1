@@ -13,6 +13,7 @@ import {recordCaseHistoryObservation} from "./workflow.ts";
 import {readCaseHistoryVersions} from "./case-history-versions.ts";
 import {recordCaseHistoryRevision} from "./workflow.ts";
 import {readCaseHistory} from "./case-history.ts";
+import {readReportedCaseComparison} from "./reported-case-comparison.ts";
 import {readPublicSourceJob,executePublicSourceJob} from "../sources/public-source-jobs.ts";
 import {readRegionBoundaries} from "./region-boundaries.ts";
 import {recordRegionBoundary} from "./workflow.ts";
@@ -402,6 +403,7 @@ export function registerWave2CommandRoutes(app: Express): void {
     res.setHeader("Cache-Control","no-store");
     try{const value=await db.transaction(tx=>readCaseHistoryVersions(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"});if(!value){res.status(404).json({code:"ATLAS_CASE_HISTORY_NOT_FOUND"});return;}res.json(value);}catch(error){wave2Error(res,error);}
   });
+  app.get("/api/v1/command/case-history/comparisons",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{const value=await db.transaction(tx=>readReportedCaseComparison(tx,getAtlasContext(req),req.query),{isolationLevel:"repeatable read",accessMode:"read only"});if(!value){res.status(404).json({code:"ATLAS_CASE_HISTORY_NOT_FOUND"});return;}res.json(value);}catch(error){wave2Error(res,error);}});
   app.post("/api/v1/command/case-history/investigations", requireAdministration, async(req,res)=>{res.setHeader("Cache-Control","no-store");try{res.status(202).json(await recordCaseInvestigation(getAtlasContext(req),req.body));}catch(error){wave2Error(res,error);}});
 
   app.get("/api/v1/command/case-history", requireAdministration, async (req,res)=>{

@@ -995,3 +995,7 @@ InvestigationCasePresentation v1 links current canonical Investigation/in_scope 
 
 ## Additive case-history origin metadata — December9
 CaseHistoryOrigin v1 binds the current recorded case version/hash, actor/scope and request hash to an ordinary canonical Investigation opening. It is an audit reference, not a new Investigation entity, ClinicalClaim, source verification or patient link. The normal projector creates the sole in_scope deidentified case relationship; current case/source policy remains authoritative. Existing opening event types/decoders/history are retained without DDL/backfill/hash rewrite. See CASE_INVESTIGATION_START.md.
+
+
+### Reported case comparison view — December9 technical prerequisite
+`synthetic_reported_finding_comparison_v1` is a read-only current snapshot view, not a persisted Case/Cluster/MatchExplanation or clinical assertion. Anchor/candidate event/sequence/history hashes bind full reported-history replay. Literal NFKC/lowercase/whitespace labels only; source report/state/time preserved, duplicate labels ambiguous, absent/unknown/missing distinct.25case-ID window with continuation, within-window ordering only; no global ranking/denominator/source independence/disease or cluster support. Source/Place context and clinical evidence review remain separate. No geography-based rare-disease exclusion or new source/PHI/clinical admission. Original NET-01/RARE-05 dependencies/acceptance unchanged.

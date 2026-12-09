@@ -64,6 +64,7 @@ jobs:
           node --import tsx scripts/verify-case-history-form.mjs
           node --import tsx scripts/verify-case-history-authoring.mjs
           node --import tsx scripts/verify-case-investigation-start.mjs
+          node --import tsx scripts/verify-reported-case-comparison.mjs
           node --import tsx scripts/verify-case-history-scope.mjs
           node --import tsx scripts/verify-case-history-versions.mjs
           node --import tsx scripts/verify-case-history-observations.mjs
@@ -129,6 +130,8 @@ jobs:
         run: node --import tsx scripts/verify-case-history-authoring-browser.mjs
       - name: Verify case Investigation start in a real browser
         run: node --import tsx scripts/verify-case-investigation-browser.mjs
+      - name: Verify bounded reported case comparison in a real browser
+        run: node --import tsx scripts/verify-reported-case-comparison-browser.mjs
       - name: Verify checked migrations from a relocated CommonJS artifact
         run: node --experimental-strip-types scripts/verify-packaged-migrations.mjs
 
@@ -261,6 +264,11 @@ jobs:
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_CASE_INVESTIGATION_TEST_DATABASE: "true"
+      - name: Verify reported case comparison snapshot, currentness and isolation
+        env:
+          DATABASE_URL: postgres://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_REPORTED_COMPARISON_TEST_DATABASE: 'true'
+        run: node --import tsx scripts/verify-reported-case-comparison-postgres.mjs
       - name: Verify versioned sender-aware public identity and checkpoint recovery
         run: node --import tsx scripts/verify-public-message-identity-postgres.mjs
         env:

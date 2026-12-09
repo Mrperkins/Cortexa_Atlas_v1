@@ -162,7 +162,10 @@
     "client/src/components/command/case-history-composer.tsx",
     "shared/case-investigation-start.ts",
     "server/command/case-investigation-start.ts",
-    "client/src/components/command/case-investigation-start.tsx"
+    "client/src/components/command/case-investigation-start.tsx",
+    "shared/reported-case-comparison.ts",
+    "server/command/reported-case-comparison.ts",
+    "client/src/components/command/reported-case-comparison.tsx"
   ],
   "capabilities": [
     {
@@ -1129,6 +1132,19 @@
         "caseLinkProjectionConfirmed",
         "Retry identical Investigation opening",
         "Open Investigation workspace"
+      ]
+    },
+    {
+      "id": "bounded-reported-case-comparison",
+      "description": "Pinned current synthetic case literal finding comparison with full replay, bounded ID windows, explicit opposition/unknown/ambiguous labels, source/time preservation, isolation and stale UI suppression",
+      "requiredSourceTokens": [
+        "readReportedCaseComparison",
+        "compareReportedFindings",
+        "literalFindingKey",
+        "reportedComparisonSchema",
+        "case_id_window_not_global_ranking",
+        "Inspect next case window",
+        "Source independence unassessed"
       ]
     }
   ]

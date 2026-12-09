@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-09-noon-reported-case-comparison",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-09",
+  "started_at": "2026-12-09T18:04:19.416Z",
+  "baseline_sha": "ff1b12dcb3f2501643ff5163e659dfa18e167619",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "9245fdb140f94d6a4300811fb8296061f4f82c05",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "objective": {
+    "ids": [
+      "BASE-01.reported_case_comparison",
+      "NET-01",
+      "RARE-05"
+    ],
+    "prerequisite_evidence": "ff1b12d exact-head CI48324417488 all5jobs/every step success; full recorded case-history replay, current head/patient/scope guard, custom authoring and Investigation opening exist.504local tracked blobs freshly match remote,0mismatch/144absent. Newest durable auditDec6 finding already repaired in later code. No active writer; actual source/model/clinical/authorization gates remain separate.",
+    "expected_behavior": "Current pinned synthetic deidentified case can inspect a bounded paginated window of other current eligible synthetic cases. Compare literal NFKC/lowercase/whitespace-normalized reported finding labels only, with matching/conflicting/unknown states, original labels/reports/onset precision and both event/sequence/history-hash pins. Duplicate normalized labels are ambiguous and excluded. No synonyms/ontology/diagnosis/incidence/probability/source independence/cluster assertion. Patient/foreign/unprojected/stale/poisoned cases withheld; no arbitrary narrative/title/diagnosis/Place inference. Read-only snapshot and no writes/provider calls. UI hides changed/late/failed responses; no result is not absence, ranking only within scanned window.",
+    "surfaces": [
+      "shared strict pinned query/response and versioned literal finding comparison",
+      "scoped read-only repeatable-read server service and administration GET",
+      "case history comparison panel/pagination/reload",
+      "behavior/registeredAPI/realSQL replay/RLS/head/currentness/no-writes and realChrome tests"
+    ],
+    "tests": [
+      "present/absent/unknown versus missing; negation not dropped; ambiguous labels withheld; Unicode/source/time/zero preserved; no geography filtering",
+      "anchor pins/complete full-history/current stream head, bounded stable cursor/window; malformed inputs/timeouts/refusals; patient/tenant/environment/org/purpose flags before SQL",
+      "actual registered GET/no-store; non-BYPASSRLS snapshot correction/projection/head/patient/owner/reused-session/rollback and read0events/outbox",
+      "real ReactDOM invalid/late/mismatch/current-prop suppression/pagination; Node22/npm10.9.4 type/build/safety/existing ingestion and all5exacthead CI"
+    ],
+    "rollback": "Additive read-only contract/service/GET/panel over existing event/history/projection tables; no DDL/backfill/event rewrite/index or corpus activation. Remove route/panel and retain all events, prior authoring/Investigation/Place/history workflows.",
+    "definition_of_done": "One bounded comparison capability only after actualAPI/SQL/Chrome plus all5exacthead/every step. Original86status/dependency/acceptance tuples/12packages unchanged/0accepted; samebranchCAS/backlog/originalgap/dated evidence/draftPR7/releasedlease. No source/clinical/export/message/production activation.",
+    "next_action": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; move toward integrated case/Place/Investigation and evidence-reviewed cross-case patterns without accepting broader parents. Latest41\u201345review retained; next50."
+  },
+  "status": "implemented_exact_head_CI_pending",
+  "functional_delta": "Pinned synthetic case\u2192bounded current cross-case reported finding comparison. Literal label/state pairs preserve original source/time, ambiguity and unknowns; no geographic exclusion, diagnosis, independence or cluster claim; existing case-inspector selection with current/late/failed hiding.",
+  "changed_paths": [
+    "shared/case-history.ts",
+    "shared/reported-case-comparison.ts",
+    "server/command/reported-case-comparison.ts",
+    "server/command/wave2-routes.ts",
+    "client/src/components/command/reported-case-comparison.tsx",
+    "client/src/components/command/case-history.tsx",
+    "scripts/verify-reported-case-comparison.mjs",
+    "scripts/verify-reported-case-comparison-postgres.mjs",
+    "scripts/verify-reported-case-comparison-browser.mjs",
+    "scripts/verify-case-history.mjs",
+    ".github/workflows/ci.yml",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/REPORTED_CASE_COMPARISON.md",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/runs/2026-12-09-noon-reported-case-comparison.json"
+  ],
+  "migration_rollback": "Additive read-only contract/service/GET/panel over existing event/history/projection tables; no DDL/backfill/event rewrite/index or corpus activation. Remove route/panel and retain all events, prior authoring/Investigation/Place/history workflows.",
+  "capability_credit": 0,
+  "bounded_total_before": 48,
+  "runtime": {
+    "snapshot": "504 tracked blobs match fresh remote/0mismatch;144historical/assets absent; no tracked/ancestorAGENTS found. Full current master/required repo docs/newest durable auditDec6 and morning evidence read.",
+    "host": "Node24.22.3/npm11.21.3",
+    "tests": "Invoked cached Node22.23.5/npm10.9.4 with locked current package/lock modules",
+    "shell_git": "Fresh ls-remote exit128 noUsername; authenticated connector CAS used",
+    "database": "No local psql/Docker/disposable URL or approved staging; realSQL pending CI",
+    "browser": "New local browser exit1 ATLAS_BROWSER_UNAVAILABLE; not passed",
+    "staging": "Full signed-in approved runtime unavailable"
+  },
+  "local_tests": [
+    {
+      "command": "npm run check",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run test:safety",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-reported-case-comparison.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-jobs.mjs",
+      "exit_code": 0
+    }
+  ],
+  "database_checks": "New actual PostgreSQL registered API/snapshot/RLS/pagination/history/current-head/no-writes fixture added, not executed locally; CI pending",
+  "browser_check": "New actual ReactDOM/Chrome fixture added; CI pending; local unavailable is not pass",
+  "source_ingestion": {
+    "observed_at": "2026-12-09T18:11:23.358Z",
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-09T18:11:23.354Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "health": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "dispatch_error": "public_probe_not_enabled",
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "observed_health_lag_rejections_deadletters_schema_drift": "unknown; no admitted runtime"
+  },
+  "review": {
+    "draft": true,
+    "reviews": 0,
+    "branch_protection": "Fresh403 inaccessible unknown/notwaived",
+    "rulesets": [],
+    "merge": false,
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "external_gates": [
+    {
+      "owner": "Source/legal stewards",
+      "required": "Actual source/record rights, admission, versions, coverage, checkpoints, retention and terminology/literature evidence"
+    },
+    {
+      "owner": "Runtime/security owner",
+      "required": "Approved staging/DB/IdP/full signed-in browser/privacy/accessibility/load/restore evidence"
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Credentials/intended use/entailment/independent clinical review/agreements/full pilot"
+    },
+    {
+      "owner": "Repository owner/reviewers",
+      "required": "Review/policy visibility and explicit canary/production authorization"
+    }
+  ],
+  "next_action": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; move toward integrated case/Place/Investigation and evidence-reviewed cross-case patterns without accepting broader parents. Latest41\u201345review retained; next50.",
+  "capacity": {
+    "credit": 0,
+    "count_before": 48,
+    "latest_reassessment": "docs/atlas-command/runs/2026-12-07-forty-five-capability-reassessment.md",
+    "next_reassessment": 50,
+    "forecast": "47\u201385full-time engineer-weeks/approximatelyNovember2027 is subjective conditional planning, not supported automation-only or committed date. Active effort/package/source/clinical-gate throughput unmeasured."
+  }
+}
