@@ -21,16 +21,26 @@
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
   "writer_lease": {
-    "run_id": "2026-12-07-evening-custom-case",
-    "started_at": "2026-12-08T02:06:29.009Z",
-    "expires_at": "2026-12-08T03:06:29.009Z",
-    "base_sha": "46c2749c90756651c7248f7da36c1e2f0443277e",
+    "run_id": "2026-12-08-evening-custom-case",
+    "started_at": "2026-12-09T01:58:31.969Z",
+    "expires_at": "2026-12-09T02:58:31.969Z",
+    "base_sha": "6f83359bcd0288d9d5adb7f43374ee8bfc0570c7",
+    "recovered_lease": {
+      "prior_run_id": "2026-12-07-evening-custom-case",
+      "prior_lease_commit": "6f83359bcd0288d9d5adb7f43374ee8bfc0570c7",
+      "prior_started_at": "2026-12-08T02:06:29.009Z",
+      "expired_at": "2026-12-08T03:06:29.009Z",
+      "recovery_at": "2026-12-09T01:58:31.969Z",
+      "cause": "Prior session interrupted after lease and local draft, before application commit/tests/durable handoff; no prior capability completion claimed.",
+      "daily_miss": true,
+      "next_recovery_action": "Finish and test same custom authoring slice; no duplicate/rebuilt verified capability or extra credit."
+    },
     "objective": {
       "ids": [
         "BASE-01.case_history_custom_authoring",
         "RARE-01"
       ],
-      "prerequisite_evidence": "46c2749 all5exact-head jobs/every step success; existing structured form/revision and canonical case POST→event/outbox/projector/history reads realSQL verified; null writer lease; current master/required docs/latest audit read;490tracked blobs match fresh remote/no tracked AGENTS. Real source/runtime/clinical gates distinct.",
+      "prerequisite_evidence": "Current 6f83359 exact-head CI47968122196 all5jobs/every step passed; previous own expired lease6f83359 left only an unverified local authoring draft.487tracked blobs match remote; only known draft panel/test edits and stale local backlog differ. Current required docs/master/latest audit read; original46capabilities preserved. Canonical case API/form/history/SQL/browser prerequisites exist; real source/runtime/clinical gates distinct.",
       "expected_behavior": "Author a new invented synthetic deidentified case from blank reported history using existing forms and canonical POST; no fixture clinical facts or patient IDs injected. Preserve title/question/narrative plus findings/negative/unknown/original report/time/zero/lifetime fields. Invalid inputs never dispatch. Freeze identical caseID/requestKey/body on uncertain retry. Validate response matches case stream/opening event/sequence and pending status; acceptance is not projection. Select accepted case in existing history panel; disabled/context-change late responses cannot select it.",
       "surfaces": [
         "shared strict synthetic-authoring subset/empty history helper",
