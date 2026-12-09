@@ -34,9 +34,9 @@
     "definition_of_done": "One bounded capability only after behavioral/API/SQL/concurrency/rollback/RLS and realChrome/all5exacthead checks. Preserve original86status/dependency/acceptance tuples/12packages. Same backlog/originalgap/dated evidence checkpoint and CAS samebranch/draftPR7; release lease. No source/clinical/production activation.",
     "next_action": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; continue integrated case/Place/Investigation work under full unchanged original dependencies and external gates."
   },
-  "status": "implemented_exact_head_CI_pending",
+  "status": "bounded_case_investigation_start_verified_review_pending",
   "functional_delta": "Explicit version-pinned reported-case to canonical Investigation opening/in_scope link. Server actor owner/DB clock/routine priority/no patient scope; guarded current full case history, global+row locking, original replay and no-store receipt; current-context/frozen-retry form links existing workspace without confirming projection.",
-  "capability_credit": 0,
+  "capability_credit": 1,
   "bounded_total_before": 47,
   "changed_paths": [
     "shared/case-investigation-start.ts",
@@ -91,10 +91,48 @@
     {
       "command": "node --import tsx scripts/verify-public-source-jobs.mjs",
       "exit_code": 0
+    },
+    {
+      "command": "node scripts/verify-capability-contract.mjs",
+      "exit_code": 0,
+      "capabilities": 94,
+      "source_files": 161
     }
   ],
-  "database_checks": "New actual PostgreSQL API/projector/concurrency/rollback/RLS fixture added; not executed locally, exact-head CI pending",
-  "browser_check": "New actual React DOM/Chrome fixture added; not executed locally, exact-head CI pending",
+  "database_checks": {
+    "suite": "case_investigation_start_postgres",
+    "authored_case_to_registered_API_to_canonical_event_link_presentation": true,
+    "events": 3,
+    "outbox": 3,
+    "investigations": 1,
+    "links": 1,
+    "initial_unprojected404_and_invalid400_stale409": true,
+    "current_corrected_history_preserves_zero_original_reports": true,
+    "concurrent_waiting_start_sees_committed_correction_and_refuses_stale_pins": true,
+    "case_row_share_lock_blocks_patient_relink": true,
+    "identical_concurrent_replay_and_after_correction_original_event": true,
+    "append_projection_expiry_rollback": true,
+    "patient_owner_reused_tenant_environment_head_denials": true,
+    "metadata_only_outbox": true,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false
+  },
+  "browser_check": {
+    "suite": "case_investigation_start_browser",
+    "real_React_DOM": true,
+    "invalid_input_zero_POST": true,
+    "uncertain_opening_freezes_same_ID_body_key": true,
+    "mismatched_case_pin_withholds_workspace": true,
+    "matched_canonical_opening_links_existing_workspace": true,
+    "projection_not_confirmed_label": true,
+    "fixture_only": true,
+    "clinical_activation": false,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "browser_version": "Google Chrome 158.0.8127.88",
+    "synthetic_POST_attempts": 3
+  },
   "source_ingestion": {
     "observed_at": "2026-12-09T14:15:41.831Z",
     "readiness": {
@@ -155,11 +193,17 @@
   ],
   "next_action": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; continue integrated case/Place/Investigation work under full unchanged original dependencies and external gates.",
   "capacity": {
-    "credit": 0,
+    "credit": 1,
     "count_before": 47,
     "latest_reassessment": "docs/atlas-command/runs/2026-12-07-forty-five-capability-reassessment.md",
     "next_reassessment": 50,
-    "forecast": "47\u201385full-time engineer-weeks/approximatelyNovember2027 remain subjective conditional planning; no committed automation-only date or measured full-time/package/gate capacity."
+    "forecast": "47\u201385full-time engineer-weeks/approximatelyNovember2027 remain subjective conditional planning; no committed automation-only date or measured full-time/package/gate capacity.",
+    "count_after": 48,
+    "package_acceptance": 0,
+    "accepted_original_items": 0,
+    "observed_lease_to_verification_seconds": 1631.251,
+    "observed_final_commit_to_verification_seconds": 203.85,
+    "qualification": "Observed inspection/implementation/local checks/one failed fixture identity repair/CI/poll interval; not active engineer-hours, full-time capacity or accepted package throughput. No extra credit for repair/docs/repeated proof. Latest41\u201345review retained; next50. Measured evidence does not establish capacity for November2027; no automation-only date."
   },
   "failed_attempts": [
     {
@@ -168,5 +212,95 @@
       "failure": "New SQL fixture expected SYN-ADMIN but actual authenticated synthetic principal is synthetic-user. Server correctly derived authenticated owner; align direct-service test context with actual API actor. Later skipped steps not passed; full rerun required.",
       "credit": 0
     }
-  ]
+  ],
+  "code_commit": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+  "initial_code_commit": "de1ecd920630adbae3c899e582de9ef5a8ec523f",
+  "verified_at": "2026-12-09T14:28:03.850Z",
+  "bounded_total_after": 48,
+  "ci": {
+    "run_id": 48323518269,
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269",
+    "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+    "all_five_jobs_and_every_reported_step_success": true,
+    "jobs": [
+      {
+        "id": 148372227263,
+        "name": "proofs",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372227263"
+      },
+      {
+        "id": 148372370160,
+        "name": "wave3-postgres",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372370160"
+      },
+      {
+        "id": 148372370241,
+        "name": "typed-contracts",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372370241"
+      },
+      {
+        "id": 148372370311,
+        "name": "embedding-postgres",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372370311"
+      },
+      {
+        "id": 148372370423,
+        "name": "wave2-postgis",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372370423"
+      }
+    ]
+  },
+  "database_commands": [
+    "ATLAS_CASE_INVESTIGATION_TEST_DATABASE=true DATABASE_URL=<disposable127.0.0.1/atlas_wave2> node --import tsx scripts/verify-case-investigation-postgres.mjs"
+  ],
+  "browser_command": "node --import tsx scripts/verify-case-investigation-browser.mjs (CI real Chrome158; local missing browser exit1)",
+  "preserved_fixtures": {
+    "case_history_postgres": {
+      "events": 9,
+      "outbox": 9
+    },
+    "integrated_source_Place_case_Investigation": {
+      "events": 55,
+      "outbox": 55
+    },
+    "public_imports": 0,
+    "not_new_capability_credit": true
+  },
+  "readiness": {
+    "full_scope": "NO_GO",
+    "original_items": 86,
+    "work_packages": 12,
+    "accepted_items": 0,
+    "accepted_packages": 0,
+    "reason": "Bounded synthetic workflow verified; full source rights/coverage, real clinical entailment, complete rare/Place/cross-case/outcomes/Command/enterprise/forecast/trajectory scope and release gates remain unaccepted. Green CI is code evidence only.",
+    "launch_authorization": false
+  },
+  "handoff": {
+    "type": "same_branch_docs_only_child_of_verified_code",
+    "exact_head_resolution": "Resolve PR7 current head and own-head all5jobs/every step; pending/skipped/old-head are not passes. This file cannot contain its own child commit SHA.",
+    "writer_lease_released": true,
+    "merge": false,
+    "production_activation": false,
+    "next_engineering": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; continue integrated case/Place/Investigation work under full unchanged original dependencies and external gates."
+  }
 }
