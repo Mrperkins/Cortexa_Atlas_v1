@@ -34,7 +34,7 @@
     "definition_of_done": "One bounded comparison capability only after actualAPI/SQL/Chrome plus all5exacthead/every step. Original86status/dependency/acceptance tuples/12packages unchanged/0accepted; samebranchCAS/backlog/originalgap/dated evidence/draftPR7/releasedlease. No source/clinical/export/message/production activation.",
     "next_action": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; move toward integrated case/Place/Investigation and evidence-reviewed cross-case patterns without accepting broader parents. Latest41\u201345review retained; next50."
   },
-  "status": "implemented_exact_head_CI_pending",
+  "status": "bounded_reported_case_comparison_verified_review_pending",
   "functional_delta": "Pinned synthetic case\u2192bounded current cross-case reported finding comparison. Literal label/state pairs preserve original source/time, ambiguity and unknowns; no geographic exclusion, diagnosis, independence or cluster claim; existing case-inspector selection with current/late/failed hiding.",
   "changed_paths": [
     "shared/case-history.ts",
@@ -56,7 +56,7 @@
     "docs/atlas-command/runs/2026-12-09-noon-reported-case-comparison.json"
   ],
   "migration_rollback": "Additive read-only contract/service/GET/panel over existing event/history/projection tables; no DDL/backfill/event rewrite/index or corpus activation. Remove route/panel and retain all events, prior authoring/Investigation/Place/history workflows.",
-  "capability_credit": 0,
+  "capability_credit": 1,
   "bounded_total_before": 48,
   "runtime": {
     "snapshot": "504 tracked blobs match fresh remote/0mismatch;144historical/assets absent; no tracked/ancestorAGENTS found. Full current master/required repo docs/newest durable auditDec6 and morning evidence read.",
@@ -91,10 +91,49 @@
     {
       "command": "node --import tsx scripts/verify-public-source-jobs.mjs",
       "exit_code": 0
+    },
+    {
+      "command": "node scripts/verify-capability-contract.mjs",
+      "exit_code": 0,
+      "capabilities": 95,
+      "source_files": 164
     }
   ],
-  "database_checks": "New actual PostgreSQL registered API/snapshot/RLS/pagination/history/current-head/no-writes fixture added, not executed locally; CI pending",
-  "browser_check": "New actual ReactDOM/Chrome fixture added; CI pending; local unavailable is not pass",
+  "database_checks": {
+    "suite": "reported_case_comparison_postgres",
+    "registered_GET_no_store_and_auth": true,
+    "authored_cases": 28,
+    "fixture_events": 30,
+    "fixture_outbox": 30,
+    "read_added_events": 0,
+    "read_added_outbox": 0,
+    "first_window": 25,
+    "second_window": 2,
+    "full_history_current_head_and_pins": true,
+    "real_second_connection_correction_snapshot_and_fresh_read": true,
+    "pending_projection_poisoned_history_patient_owner_reused_RLS_withheld": true,
+    "ambiguity_negation_unknown_original_report_precision": true,
+    "no_title_narrative_diagnosis_or_location_filter": true,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false
+  },
+  "browser_check": {
+    "suite": "reported_case_comparison_browser",
+    "real_React_DOM": true,
+    "mismatched_anchor_withheld": true,
+    "opposed_unknown_original_report_preserved": true,
+    "bounded_next_window_replaces_rows": true,
+    "existing_case_selection_callback": true,
+    "failed_refresh_hides_rows": true,
+    "fixture_only": true,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false,
+    "browser_version": "Google Chrome 158.0.8127.88",
+    "synthetic_GET_attempts": 4,
+    "case_write_requests": 0
+  },
   "source_ingestion": {
     "observed_at": "2026-12-09T18:11:23.358Z",
     "readiness": {
@@ -155,11 +194,17 @@
   ],
   "next_action": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; move toward integrated case/Place/Investigation and evidence-reviewed cross-case patterns without accepting broader parents. Latest41\u201345review retained; next50.",
   "capacity": {
-    "credit": 0,
+    "credit": 1,
     "count_before": 48,
     "latest_reassessment": "docs/atlas-command/runs/2026-12-07-forty-five-capability-reassessment.md",
     "next_reassessment": 50,
-    "forecast": "47\u201385full-time engineer-weeks/approximatelyNovember2027 is subjective conditional planning, not supported automation-only or committed date. Active effort/package/source/clinical-gate throughput unmeasured."
+    "forecast": "47\u201385full-time engineer-weeks/approximatelyNovember2027 is subjective conditional planning, not supported automation-only or committed date. Active effort/package/source/clinical-gate throughput unmeasured.",
+    "count_after": 49,
+    "accepted_original_items": 0,
+    "accepted_full_scope_packages": 0,
+    "observed_lease_to_verification_seconds": 978.223,
+    "observed_final_commit_to_verification_seconds": 272.639,
+    "qualification": "Observed inspection/implementation/local tests/in-run eligibility hardening/CI/poll interval, not active engineer-hours, sustained full-time capacity or accepted-package throughput. No extra credit for hardening/docs/repeated proofs.49bounded capabilities; last41\u201345reassessment retained,next50. Current pace/gates do not support committing approximatelyNovember2027 or an automation-only date."
   },
   "superseded_candidates": [
     {
@@ -167,5 +212,100 @@
       "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48371312683",
       "reason": "Same slice extended eligibility-prop and request-generation guards plus direct flip-back callback tests before acceptance. Prior-head pending/passed jobs are not final-head acceptance;0extra credit."
     }
-  ]
+  ],
+  "code_commit": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+  "initial_code_commit": "8d8050acaea482ecab79fea29f4f978267a48f8c",
+  "verified_at": "2026-12-09T18:20:37.639Z",
+  "bounded_total_after": 49,
+  "ci": {
+    "run_id": 48371756392,
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48371756392",
+    "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+    "all_five_jobs_and_every_reported_step_success": true,
+    "jobs": [
+      {
+        "id": 148545566576,
+        "name": "proofs",
+        "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48371756392/job/148545566576"
+      },
+      {
+        "id": 148545720842,
+        "name": "wave3-postgres",
+        "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48371756392/job/148545720842"
+      },
+      {
+        "id": 148545720866,
+        "name": "embedding-postgres",
+        "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48371756392/job/148545720866"
+      },
+      {
+        "id": 148545720932,
+        "name": "wave2-postgis",
+        "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48371756392/job/148545720932"
+      },
+      {
+        "id": 148545721063,
+        "name": "typed-contracts",
+        "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48371756392/job/148545721063"
+      }
+    ]
+  },
+  "database_command": "ATLAS_REPORTED_COMPARISON_TEST_DATABASE=true DATABASE_URL=<disposable127.0.0.1/atlas_wave2> node --import tsx scripts/verify-reported-case-comparison-postgres.mjs",
+  "browser_command": "node --import tsx scripts/verify-reported-case-comparison-browser.mjs (actual isolated Chrome158 in CI; local exit1missingbrowser is not passed)",
+  "local_execution_qualification": "Local commands ran during implementation; final UI eligibility/generation hardening had direct callback tests and final own-head CI independently re-executed final type/build/security/SQL/browser/source suites.",
+  "preserved_fixtures": {
+    "case_history_postgres": {
+      "events": 9,
+      "outbox": 9
+    },
+    "case_investigation_start_postgres": {
+      "events": 3,
+      "outbox": 3,
+      "investigations": 1,
+      "links": 1
+    },
+    "integrated_source_Place_case_Investigation": {
+      "events": 55,
+      "outbox": 55
+    },
+    "public_imports": 0,
+    "credit": 0
+  },
+  "readiness": {
+    "full_scope": "NO_GO",
+    "original_items": 86,
+    "full_scope_work_packages": 12,
+    "accepted_original_items": 0,
+    "accepted_packages": 0,
+    "production_authorization": false,
+    "reason": "Bounded synthetic literal comparison only. Complete terminology/literature rights, source independence/clinical entailment/denominators, actual source/runtime/clinical/partner/review/full pilot and regional/rare/pattern/enterprise/forecast/trajectory release gates remain unaccepted."
+  },
+  "handoff": {
+    "type": "same_branch_docs_only_child_of_verified_code",
+    "writer_lease_released": true,
+    "exact_head_resolution": "Resolve PR7 current head and own-head all5jobs/every reported step; pending/skipped/old-head are not passes. No circular self-SHA in this child.",
+    "next_engineering": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; move toward integrated case/Place/Investigation and evidence-reviewed cross-case patterns without accepting broader parents. Latest41\u201345review retained; next50.",
+    "merge": false,
+    "activation": false
+  }
 }
