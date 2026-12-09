@@ -62,6 +62,7 @@ jobs:
           node --import tsx scripts/verify-case-history.mjs
           node --import tsx scripts/verify-case-history-revisions.mjs
           node --import tsx scripts/verify-case-history-form.mjs
+          node --import tsx scripts/verify-case-history-authoring.mjs
           node --import tsx scripts/verify-case-history-scope.mjs
           node --import tsx scripts/verify-case-history-versions.mjs
           node --import tsx scripts/verify-case-history-observations.mjs
@@ -123,6 +124,8 @@ jobs:
         run: node scripts/verify-service-worker-browser.mjs
       - name: Verify structured history form in a real browser
         run: node --import tsx scripts/verify-case-history-form-browser.mjs
+      - name: Verify custom synthetic case authoring in a real browser
+        run: node --import tsx scripts/verify-case-history-authoring-browser.mjs
       - name: Verify checked migrations from a relocated CommonJS artifact
         run: node --experimental-strip-types scripts/verify-packaged-migrations.mjs
 

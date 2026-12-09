@@ -157,7 +157,9 @@
     "server/sources/public-probe-health.ts",
     "shared/investigation-case-presentation.ts",
     "server/command/investigation-case-presentation.ts",
-    "client/src/components/command/investigation-case-presentation.tsx"
+    "client/src/components/command/investigation-case-presentation.tsx",
+    "shared/case-history-authoring.ts",
+    "client/src/components/command/case-history-composer.tsx"
   ],
   "capabilities": [
     {
@@ -1099,6 +1101,18 @@
         "draftNumber",
         "Blank source, statement or label cannot be saved",
         "Use structured form"
+      ]
+    },
+    {
+      "id": "custom-reported-case-authoring",
+      "description": "Blank invented synthetic case authoring via canonical case API with original reported history, strict acceptance, frozen retry and accepted-case selection",
+      "requiredSourceTokens": [
+        "syntheticCaseAuthoringSchema",
+        "emptyReportedHistory",
+        "assertCaseAuthoringAccepted",
+        "CaseHistoryComposer",
+        "Retry identical case creation",
+        "Append synthetic case"
       ]
     }
   ]
