@@ -1,3 +1,5 @@
+import {prepareCaseInvestigation,caseInvestigationClock} from "./case-investigation-start.ts";
+import {caseInvestigationStartSchema,caseInvestigationAckSchema} from "../../shared/case-investigation-start.ts";
 import {writeContextDisposition} from "./investigation-context-dispositions.ts";
 import {writeInvestigationContextReference} from "./investigation-context-references.ts";
 import {captureCasePlaceObservation} from "./case-place-observations.ts";
@@ -1120,4 +1122,9 @@ export async function recordInvestigationContextReference(context:AtlasRequestCo
 export async function recordContextDisposition(context:AtlasRequestContext,input:unknown){
  assertWorldDraftAccess(context);assertCommandWriteEnabled(context);
  return db.transaction(tx=>writeContextDisposition(tx,context,input,(_tx,c,command)=>appendSyntheticCommandInTransaction(tx,c,command)),{isolationLevel:"repeatable read",accessMode:"read write"});
+}
+
+export async function recordCaseInvestigation(context:AtlasRequestContext,input:unknown){
+ assertWorldDraftAccess(context);assertCommandWriteEnabled(context);const request=caseInvestigationStartSchema.parse(input);
+ return db.transaction(async tx=>{const command=await prepareCaseInvestigation(tx,context,request),event=await appendSyntheticCommandInTransaction(tx,context,command);await caseInvestigationClock(tx,context);return caseInvestigationAckSchema.parse({dataEnvironment:context.dataEnvironment,synthetic:true,accepted:true,sourceOfTruth:"domain_event",projectionStatus:"pending",caseLinkProjectionConfirmed:false,caseId:request.caseId,investigationId:request.investigationId,caseHistory:request.prior,event,clinicalUseAllowed:false,patientLinkAllowed:false});},{isolationLevel:"read committed",accessMode:"read write"});
 }

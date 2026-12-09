@@ -1,0 +1,34 @@
+import {sql,type SQL} from "drizzle-orm";
+import type {AtlasRequestContext} from "../../shared/security.ts";
+import {evaluatePolicy} from "../../shared/security.ts";
+import {caseInvestigationStartSchema,caseInvestigationOriginSchema,type CaseInvestigationStart} from "../../shared/case-investigation-start.ts";
+import {investigationOpenedCommandSchema} from "./contracts.ts";
+import {readCaseHistoryVersions} from "./case-history-versions.ts";
+import {manifestFingerprint} from "./source-manifests.ts";
+import {assertWorldDraftAccess} from "./world-drafts.ts";
+import type {SyntheticCommandInput} from "./commands.ts";
+type Reader={execute(q:SQL):Promise<{rows:unknown[]}>};
+export async function caseInvestigationClock(tx:Reader,c:AtlasRequestContext){const row=(await tx.execute(sql`SELECT current_setting('transaction_isolation') AS isolation,current_setting('transaction_read_only') AS "readOnly",clock_timestamp() AS "now"`)).rows[0] as any;const stamp=row?.now instanceof Date?row.now.toISOString():row?.now;if(row?.isolation!=="read committed"||row?.readOnly!=="off"||typeof stamp!=="string"||!Number.isFinite(Date.parse(stamp)))throw Error("case_investigation_not_ready");assertWorldDraftAccess(c,Date.parse(stamp));return new Date(stamp).toISOString();}
+function openingPayload(request:CaseInvestigationStart,actorId:string,scope:any,openedAt:string){
+ const parsed=investigationOpenedCommandSchema.parse({idempotencyKey:request.idempotencyKey,investigationId:request.investigationId,investigationType:"mystery_patient",title:request.title,state:"open",ownerId:actorId,priority:"routine",detectionSummary:request.question,scope:{patientIds:[],caseIds:[request.caseId],signalIds:[],facilityIds:[],regionIds:[]},openedAt,verification:"unverified"});
+ const{idempotencyKey,verification,...body}=parsed;const caseHistoryOrigin=caseInvestigationOriginSchema.parse({policy:"synthetic_case_investigation_origin_v1",actorId,scope,request,requestHash:manifestFingerprint({actorId,scope,request})});return{...body,caseHistoryOrigin,synthetic:true};
+}
+export function validateCaseInvestigationPayload(value:any){const o=caseInvestigationOriginSchema.parse(value?.caseHistoryOrigin),expected=openingPayload(o.request,o.actorId,o.scope,value.openedAt);if(manifestFingerprint(value)!==manifestFingerprint(expected))throw Error("case_investigation_not_ready");return expected;}
+export async function prepareCaseInvestigation(tx:Reader,c:AtlasRequestContext,candidate:unknown):Promise<SyntheticCommandInput>{
+ assertWorldDraftAccess(c);if(process.env.ATLAS_CANONICAL_WRITE!=="true")throw Error("case_investigation_write_not_enabled");for(const permission of ["case:read","investigation:write"] as const)if(!evaluatePolicy(c.principal,{permission,allowedPurposes:["healthcare_operations","system_operations"],resource:{tenantId:c.principal.tenantId,dataEnvironment:c.dataEnvironment}}).allowed)throw Error("case_investigation_access_denied");
+ const request=caseInvestigationStartSchema.parse(candidate),scope={tenantId:c.principal.tenantId,organizationId:c.principal.organizationId,dataEnvironment:c.dataEnvironment};await caseInvestigationClock(tx,c);
+ // READ COMMITTED is intentional: a repeatable-read snapshot established before
+ // waiting on the global appender lock could miss a newly committed correction.
+ await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended('atlas-domain-event-global-position-v1',0))`);
+ // Hold current case eligibility through commit, including projector updates.
+ const locked=(await tx.execute(sql`SELECT id FROM canonical_cases WHERE id=${request.caseId} AND tenant_id=${scope.tenantId} AND organization_id=${scope.organizationId} AND data_environment=${scope.dataEnvironment} AND synthetic=true AND subject_type='deidentified_subject' AND patient_id IS NULL FOR SHARE`)).rows;
+ if(!locked.length)throw Error("case_investigation_not_registered");if(locked.length!==1||(locked[0] as any).id!==request.caseId)throw Error("case_investigation_not_ready");
+ const view=(await readCaseHistoryVersions(tx,c,{caseId:request.caseId}))?.selected;if(!view||view.availability!=="available"||!view.historyHash)throw Error("case_investigation_not_registered");
+ if(view.caseId!==request.caseId||view.dataEnvironment!==c.dataEnvironment||view.synthetic!==true||view.patientLinkAllowed!==false||view.clinicalUseAllowed!==false||!view.history||manifestFingerprint(view.history)!==view.historyHash)throw Error("case_investigation_not_ready");
+ const heads=(await tx.execute(sql`SELECT last_sequence AS sequence FROM event_stream_heads WHERE tenant_id=${scope.tenantId} AND data_environment=${scope.dataEnvironment} AND stream_id=${"case:"+request.caseId}`)).rows as any[];if(heads.length!==1||Number(heads[0].sequence)!==view.projectionVersion)throw Error("case_investigation_not_ready");
+ const prior=(await tx.execute(sql`SELECT event_id AS "eventId",stream_id AS "streamId",stream_sequence AS sequence,event_type AS "eventType",schema_version AS "schemaVersion",source_system AS "sourceSystem",actor_type AS "actorType",actor_id AS "actorId",organization_id AS "organizationId",recorded_at AS "recordedAt",occurred_at AS "occurredAt",verification,payload FROM domain_events WHERE tenant_id=${scope.tenantId} AND data_environment=${scope.dataEnvironment} AND idempotency_key=${request.idempotencyKey} LIMIT 2`)).rows as any[];
+ const now=await caseInvestigationClock(tx,c);let payload;
+ if(prior.length){const r=prior[0];if(prior.length!==1||r.streamId!=="investigation:"+request.investigationId||Number(r.sequence)!==1||r.eventType!=="atlas.command.investigation.opened.v1"||r.schemaVersion!==1||r.sourceSystem!=="atlas.synthetic.command"||r.actorType!=="synthetic"||r.actorId!==c.principal.actorId||r.organizationId!==scope.organizationId||r.verification!=="unverified")throw Error("event_idempotency_conflict");try{payload=validateCaseInvestigationPayload(r.payload);}catch{throw Error("event_idempotency_conflict");}const origin=payload.caseHistoryOrigin;const recorded=r.recordedAt instanceof Date?r.recordedAt.getTime():Date.parse(r.recordedAt),occurred=r.occurredAt instanceof Date?r.occurredAt.getTime():Date.parse(r.occurredAt);if(origin.requestHash!==manifestFingerprint({actorId:c.principal.actorId,scope,request})||!Number.isFinite(recorded)||!Number.isFinite(occurred)||recorded>Date.parse(now)||occurred!==Date.parse(payload.openedAt)||Date.parse(payload.openedAt)>recorded)throw Error("event_idempotency_conflict");}
+ else{if(view.projectionVersion!==request.prior.sequence||view.sourceEventId!==request.prior.eventId||view.historyHash!==request.prior.historyHash)throw Error("case_investigation_prior_conflict");payload=openingPayload(request,c.principal.actorId,scope,now);}
+ return{aggregateType:"investigation",aggregateId:request.investigationId,eventType:"atlas.command.investigation.opened.v1",idempotencyKey:request.idempotencyKey,expectedStreamSequence:0,occurredAt:payload.openedAt,payload};
+}

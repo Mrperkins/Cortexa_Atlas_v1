@@ -991,3 +991,7 @@ PublicProbeHealth v1 is current-admission operational journal metadata, not Envi
 
 ## Additive reported-presentation read-model — December7
 InvestigationCasePresentation v1 links current canonical Investigation/in_scope Case to its current recorded structured-history version. ReportedInventory preserves original source/time, known negatives/unknown/zero, recorded lifetime categories and raw-label state variation. It creates no ClinicalClaim, confirmed contradiction/diagnosis, independent evidence or outcome credit; missing is not absent. Read-only over existing checked history; no physical DDL/backfill/hash rewrite. See INVESTIGATION_CASE_PRESENTATION.md.
+
+
+## Additive case-history origin metadata — December9
+CaseHistoryOrigin v1 binds the current recorded case version/hash, actor/scope and request hash to an ordinary canonical Investigation opening. It is an audit reference, not a new Investigation entity, ClinicalClaim, source verification or patient link. The normal projector creates the sole in_scope deidentified case relationship; current case/source policy remains authoritative. Existing opening event types/decoders/history are retained without DDL/backfill/hash rewrite. See CASE_INVESTIGATION_START.md.

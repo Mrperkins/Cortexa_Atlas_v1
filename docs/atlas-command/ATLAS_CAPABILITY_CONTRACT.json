@@ -159,7 +159,10 @@
     "server/command/investigation-case-presentation.ts",
     "client/src/components/command/investigation-case-presentation.tsx",
     "shared/case-history-authoring.ts",
-    "client/src/components/command/case-history-composer.tsx"
+    "client/src/components/command/case-history-composer.tsx",
+    "shared/case-investigation-start.ts",
+    "server/command/case-investigation-start.ts",
+    "client/src/components/command/case-investigation-start.tsx"
   ],
   "capabilities": [
     {
@@ -1113,6 +1116,19 @@
         "CaseHistoryComposer",
         "Retry identical case creation",
         "Append synthetic case"
+      ]
+    },
+    {
+      "id": "pinned-case-investigation-start",
+      "description": "Explicit current reported-case Investigation opening with canonical event/link projection, source pins/global+row locks, exact replay and projection-unconfirmed UI",
+      "requiredSourceTokens": [
+        "prepareCaseInvestigation",
+        "caseInvestigationClock",
+        "recordCaseInvestigation",
+        "caseInvestigationStartSchema",
+        "caseLinkProjectionConfirmed",
+        "Retry identical Investigation opening",
+        "Open Investigation workspace"
       ]
     }
   ]
