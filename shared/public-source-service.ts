@@ -1,0 +1,3 @@
+import {z} from 'zod';
+// Deployment-owned identity admission, distinct from source rights and supplied bearer credentials.
+export const publicServiceDecisionSchema=z.object({version:z.literal(1),environment:z.literal('development'),tenantId:z.string().min(1).max(80),organizationId:z.string().min(1).max(80),actorId:z.string().min(1).max(100),subject:z.string().min(1).max(200),decisionId:z.string().min(1).max(200),reviewerId:z.string().min(1).max(200),approvedAt:z.string().datetime({offset:true}),expiresAt:z.string().datetime({offset:true})}).strict().superRefine((v,c)=>{const span=Date.parse(v.expiresAt)-Date.parse(v.approvedAt);if(span<=0||span>86400000)c.addIssue({code:'custom',message:'Service decision lifetime must be positive and at most24hours'});});

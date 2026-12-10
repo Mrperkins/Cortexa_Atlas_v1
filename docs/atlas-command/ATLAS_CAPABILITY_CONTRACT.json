@@ -171,7 +171,9 @@
     "client/src/components/command/case-pair-investigation.tsx",
     "shared/public-source-dispatch.ts",
     "server/sources/public-source-dispatch.ts",
-    "client/src/components/command/public-source-dispatch.tsx"
+    "client/src/components/command/public-source-dispatch.tsx",
+    "shared/public-source-service.ts",
+    "server/sources/public-source-service.ts"
   ],
   "capabilities": [
     {
@@ -1176,7 +1178,9 @@
         "publicDispatchResultSchema",
         "recovery_required",
         "Dispatch due admitted job",
-        "Network effect is not confirmed"
+        "Network effect is not confirmed",
+        "publicSourceServiceDecision",
+        "publicServiceDecisionSchema"
       ]
     }
   ]

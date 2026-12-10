@@ -6,21 +6,21 @@ import {sql,type SQL} from "drizzle-orm";
 import {z} from "zod";
 import type {AtlasRequestContext} from "../../shared/security.ts";
 import {PUBLIC_ADAPTER,publicControlResultSchema,publicAdmissionSchema,publicJobInputSchema,publicCheckpointSchema,publicProbeResultSchema,publicJobOverviewSchema,publicJobStateSchema,type PublicJobOverview,type PublicProbeResult} from "../../shared/public-source-jobs.ts";
-import {assertWorldDraftAccess} from "../command/world-drafts.ts";
+import {publicSourceServiceDecision} from "./public-source-service.ts";
 import {PUBLIC_MANIFEST_HASH,supportedPublicCheckpoint,assertCurrentPublicCheckpoint,assertCurrentPublicResult,publicFingerprint,fetchNwsAlerts} from "./nws-alerts.ts";
 type Reader={execute(q:SQL):Promise<{rows:unknown[]}>};
 type Database=Reader&{transaction<T>(f:(tx:Reader)=>Promise<T>,config?:{isolationLevel:"repeatable read",accessMode:"read only"}):Promise<T>};
 function stored<T>(schema:z.ZodType<T>,value:unknown):T{const p=schema.safeParse(value);if(!p.success)throw Error("public_probe_history_not_ready");return p.data;}
 const iso=(value:unknown)=>{const n=value instanceof Date?value.getTime():typeof value==="string"?Date.parse(value):NaN;if(!Number.isFinite(n))throw Error("public_probe_history_not_ready");return new Date(n).toISOString();};
 export function publicAdmission(context:AtlasRequestContext,now=Date.now()){
- assertWorldDraftAccess(context,now);
+ const serviceDecision=publicSourceServiceDecision(context,now);
  if(process.env.ATLAS_PUBLIC_SOURCE_PROBE_ENABLED!=="true")return{state:"disabled",grant:null} as const;
  let raw;try{raw=JSON.parse(process.env.ATLAS_PUBLIC_SOURCE_ADMISSION_JSON??"null");}catch{return{state:"missing_or_invalid",grant:null} as const;}
  const parsed=publicAdmissionSchema.safeParse(raw);if(!parsed.success)return{state:"missing_or_invalid",grant:null} as const;const g=parsed.data;
  if(context.dataEnvironment!=="development"||g.tenantId!==context.principal.tenantId||g.organizationId!==context.principal.organizationId||g.manifestHash!==PUBLIC_MANIFEST_HASH||Date.parse(g.approvedAt)>now||Date.parse(g.expiresAt)<=now||Date.parse(g.expiresAt)<=Date.parse(g.approvedAt))return{state:"expired_or_scope_mismatch",grant:null} as const;
- return{state:"configured_external_evidence",grant:g} as const;
+ return{state:"configured_external_evidence",grant:g,serviceDecision} as const;
 }
-function admitted(context:AtlasRequestContext,now:number){const a=publicAdmission(context,now);if(!a.grant)throw Error("public_probe_not_enabled");return{...a.grant,hash:publicFingerprint(a.grant)};}
+function admitted(context:AtlasRequestContext,now:number){const a=publicAdmission(context,now);if(!a.grant)throw Error("public_probe_not_enabled");return{...a.grant,hash:publicFingerprint(a.serviceDecision?{sourceGrant:a.grant,serviceDecision:a.serviceDecision}:a.grant)};}
 async function clock(tx:Reader){const r=await tx.execute(sql`SELECT clock_timestamp() AS "now"`);if(r.rows.length!==1)throw Error("public_probe_clock_not_ready");return Date.parse(iso((r.rows[0] as any).now));}
 function scope(c:AtlasRequestContext){return sql`tenant_id=${c.principal.tenantId} AND organization_id=${c.principal.organizationId} AND data_environment=${c.dataEnvironment} AND adapter_id=${PUBLIC_ADAPTER.id}`;}
 async function job(tx:Reader,c:AtlasRequestContext,lock=false){const r=await tx.execute(sql`SELECT * FROM public_source_probe_jobs WHERE ${scope(c)} ${lock?sql`FOR UPDATE`:sql``}`);if(r.rows.length>1)throw Error("public_probe_history_not_ready");const j=r.rows[0] as any;if(!j)return null;
