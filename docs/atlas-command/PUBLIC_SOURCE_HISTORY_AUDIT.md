@@ -1,5 +1,7 @@
 # Complete admitted public-source history audit
 
+Verified code239ee887b9b8f2e3d99ad5dc7fe8fdee6eceeb50 / exactCI48659509917 all5jobs/every reported step.
+
 Admin GET /api/v1/command/public-source-jobs/history-audit is additive and read-only. No query overrides are accepted. It rechecks source/service/deployment/identity admission, canonical checkpoint/control/head and25row fence-descending pages in one repeatable-read snapshot. Every examined full receipt must pass checksum/current-parser/scope/time/identity/order checks. Final admission is rechecked. No source/network call or write occurs. Concurrent DB head movement cannot mix page snapshots; the result carries its original head and evaluated time. It is an as-of audit, not a real-time dispatch authority.
 
 Only exhaustion within1000receipts and25000record occurrences allows v2 health totals and lineage/revision previews.1001receipt, record budget or1000unique-message/reference-edge graph overflow returns history_limit with all health/counts/graph withheld. No partial totals or truncated evidence becomes an available result. Oldest cross-page ancestors are retained; issuer/identifier/original sent precision, partial/rejected envelopes, conflicts/cycles and cancellation previews use existing semantics. A complete attempt history is not complete source coverage, freshness, independence or clinical evidence.

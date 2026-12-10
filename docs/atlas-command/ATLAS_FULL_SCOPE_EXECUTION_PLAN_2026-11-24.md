@@ -949,3 +949,8 @@ AUDIT-20261209-WORKER-DEADLINE-01 repaired at25b559347ea2fd0315a99f0c3c369769ff7
 ### December10 noon receipt-inspection checkpoint
 
 Code3e9a89f / CI48613785926 all5jobs/every step passed. One bounded current-admission read-only receipt inspector is capability52: actualSQL101immutable fixture attempts/25rowpages/0readwrites, stalehead409/poison/current-admission/RLS/API and actualChrome verified. It does not relax the100receipt health/lineage/no-dispatch boundary or complete original INGEST02/04. Full history/lineage remains next. No original86status/dependency/acceptance changes;12packages/0accepted unchanged; latest46–50review retained,next55. No new date forecast, full-time capacity or live rights/clinical/production authorization inferred. See runs/2026-12-10-noon-public-receipt-journal.json/.md.
+
+
+### December10 afternoon complete-history audit checkpoint
+
+Code239ee88 / exactCI48659509917 all5jobs/every reported step passed. One bounded complete admitted-history audit is capability53:101actualSQL immutable recorded attempts/5pagedqueries, crosspage Update/Cancel ancestry,0readwrites/currentadmission/RLS/API/concurrent snapshot and actualChrome. Local1000/1001receipt/25000record/1000graph budgets explicitly validated; partial totals/graphs withheld. Legacyv1/worker100receipt recovery_required stop remains, so full operational history/lineage/worker integration is still next. No original86status/dependency/acceptance changes,12packages/0accepted unchanged; latest46–50review retained,next55. No live source/clinical/production activation or full-time completion forecast. See runs/2026-12-10-afternoon-public-history-audit.json/.md.

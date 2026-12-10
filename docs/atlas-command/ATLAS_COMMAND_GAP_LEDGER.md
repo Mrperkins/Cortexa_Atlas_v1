@@ -1,14 +1,14 @@
 # Atlas Command Gap Ledger
 
 **Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
-**Current source rebaseline (December10 noon journal):** main@9642dbbeb7831a04f685e253a9df99e001485f42; integration code@3e9a89f520ba4c2dd3d7e8e52dd23eab277aa0ff / exactCI48613785926 all5jobs/every reported step success. Read-only pinned receipt inspector verified with101actualSQL fixture receipts/25rowpages/0readwrites/concurrenthead409/RLS/API/actualChrome. Capability52 once; morning deadline repair0extra. Original86tuples/12packages/0accepted unchanged;46–50reassessment retained,next55. Full operational history/health/lineage beyond100 and source/runtime/clinical/review/production gates remain.
+**Current source rebaseline (December10 afternoon history audit):** main@9642dbbeb7831a04f685e253a9df99e001485f42; integration code@239ee887b9b8f2e3d99ad5dc7fe8fdee6eceeb50 / exactCI48659509917 all5jobs/every reported step success. Complete admitted-history v2audit101actualSQL fixture receipts/5queries/crosspage Update-Cancel ancestry/0readwrites/currentadmission/RLS/API/actualChrome verified; bounded1000receipts/25000records/1000graph and no partial totals. Capability53 once; oldworker100stop remains. Original86tuples/12packages/0accepted unchanged;46–50reassessment retained,next55. Full operational incremental history/lineage/worker and source/runtime/clinical/review/production gates remain.
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
 
-## December10 afternoon complete-history audit candidate
+## December10 verified complete-history audit
 
-BASE-01.public_source_history_audit / INGEST-02/04: additive read-only full admitted history audit validates25row pages under one canonical snapshot before exposing v2 health/lineage/revision metadata. Hard1000receipts/25000record occurrences/1000unique message or edge budgets; overflow withholds all totals/graph. Legacyv1 and worker100limit stop preserved. Localbehavior/type/build/safety passed; actualSQL/Chrome/exacthead pending,0credit. Original86tuples/12packages/0accepted unchanged. NoDDL/backfill/live source activation. See PUBLIC_SOURCE_HISTORY_AUDIT.md and runs/2026-12-10-afternoon-public-history-audit.json.
+BASE-01.public_source_history_audit / original INGEST-02/04: read-only fully validated25row paged canonical snapshot now gives complete v2health/lineage/revision metadata at101receipts.239ee88 / exactCI48659509917 all5/every step;101actualengine fixture attempts/5queries/crosspage ancestry/0readwrites/oldestpoison/refused/authAPI/concurrent snapshot/reusedRLS and actualChrome passed. Local1000complete/1001receipt/record/graph limits withheld; all totals/graphs absent on budget failure. Legacyv1 and worker100limit stop preserved, dispatchAuthorizedfalse; not full operational or parent acceptance. Sourceprobe defaultoff0SQL/calls/imports; actuallive versions/checkpoint/health/rights remainunknown. NoDDL/backfill/activation; rollback removes audit surfaces/v2wrappers retaining all data/controls. See PUBLIC_SOURCE_HISTORY_AUDIT.md and runs/2026-12-10-afternoon-public-history-audit.json/.md.
 
 ## December 10 verified receipt journal
 
