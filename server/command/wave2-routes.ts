@@ -1,3 +1,4 @@
+import {readPublicSourceJournal} from "../sources/public-source-jobs.ts";
 import {dispatchDuePublicSourceJob} from "../sources/public-source-dispatch.ts";
 import {publicDispatchInputSchema} from "../../shared/public-source-dispatch.ts";
 import {recordCasePairInvestigation} from "./workflow.ts";
@@ -340,6 +341,7 @@ export function registerWave2CommandRoutes(app: Express): void {
     try { res.json(await db.transaction(tx => readSourceInbox(tx, getAtlasContext(req), req.query), { isolationLevel: "repeatable read", accessMode: "read only" })); }
     catch (error) { wave2Error(res, error); }
   });
+  app.get("/api/v1/command/public-source-jobs/journal",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{res.json(await readPublicSourceJournal(db,getAtlasContext(req),req.query));}catch(error){wave2Error(res,error);}});
   app.post("/api/v1/command/public-source-jobs/dispatch",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{publicDispatchInputSchema.parse(req.body);res.json(await dispatchDuePublicSourceJob(db,getAtlasContext(req)));}catch(error){wave2Error(res,error);}});
   app.get("/api/v1/command/public-source-jobs", requireAdministration, async(req,res)=>{
     res.setHeader("Cache-Control","no-store");

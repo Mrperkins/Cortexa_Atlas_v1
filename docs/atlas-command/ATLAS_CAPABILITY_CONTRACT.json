@@ -174,7 +174,9 @@
     "client/src/components/command/public-source-dispatch.tsx",
     "shared/public-source-service.ts",
     "server/sources/public-source-service.ts",
-    "scripts/run-public-source-dispatch.mjs"
+    "scripts/run-public-source-dispatch.mjs",
+    "shared/public-source-journal.ts",
+    "client/src/components/command/public-source-journal.tsx"
   ],
   "capabilities": [
     {
@@ -1184,6 +1186,18 @@
         "publicServiceDecisionSchema",
         "public_source_worker_deadline_exceeded",
         "Promise.race"
+      ]
+    },
+    {
+      "id": "public-source-receipt-journal",
+      "description": "Current-admission pinned read-only25row receipt metadata pages beyond bounded health view; immutable journal inspection never certifies complete lineage or relaxes dispatch",
+      "requiredSourceTokens": [
+        "readPublicSourceJournal",
+        "publicJournalViewSchema",
+        "public_source_receipt_journal_v1",
+        "Inspect attempt journal",
+        "Next older attempts",
+        "public_journal_head_conflict"
       ]
     }
   ]

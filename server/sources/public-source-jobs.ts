@@ -1,3 +1,4 @@
+import {publicJournalQuerySchema,publicJournalCursorSchema,publicJournalReceiptSchema,publicJournalViewSchema,type PublicJournalView,type PublicJournalPin} from "../../shared/public-source-journal.ts";
 import {assessPublicProbeHealth} from "./public-probe-health.ts";
 import {previewPublicMessageRevisions} from "./public-message-revisions.ts";
 import {resolvePublicMessageLineage} from "./public-message-lineage.ts";
@@ -58,6 +59,38 @@ export async function readPublicSourceJob(db:Database,c:AtlasRequestContext):Pro
  const health=j?assessPublicProbeHealth(history,state,new Date(now).toISOString(),last?.id??null):null;
  const finalRead=await clock(tx);if(admitted(c,finalRead).hash!==g.hash)throw Error("public_probe_admission_conflict");
  return publicJobOverviewSchema.parse({...base,lineage,revisionPreview,health,evaluatedAt:new Date(now).toISOString(),checkpointCompatibility:j?.checkpoint?"current":"none",state,recovery:recovery(j,g),lastControl:control?{id:control.id,result:control.result,completedAt:control.completedAt}:null,lastReceipt:last?{id:last.id,transport:last.transport,result:last.result,completedAt:last.completedAt}:null,sourceHealth:!j?"never_attempted":j.status==="leased"&&Date.parse(iso(j.lease_expires_at))>now?"lease_active":["leased","retry_wait","dead_letter","retired"].includes(j.status)?"degraded":last&&["data","empty","not_modified"].includes(last.result.outcome)?"last_attempt_succeeded":j.attempt?"degraded":"never_attempted"});},{isolationLevel:"repeatable read",accessMode:"read only"});
+}
+// Read-only receipt inspection is independent of the bounded health/lineage view.
+// Pagination never certifies complete history or relaxes the dispatcher stop.
+export async function readPublicSourceJournal(db:Database,c:AtlasRequestContext,query:unknown):Promise<PublicJournalView>{
+ const a=publicAdmission(c),input=publicJournalQuerySchema.parse(query);let cursor:z.infer<typeof publicJournalCursorSchema>|undefined;
+ if(input.cursor){try{cursor=publicJournalCursorSchema.parse(JSON.parse(Buffer.from(input.cursor,'base64url').toString('utf8')));}catch{throw Error("public_journal_cursor_conflict");}}
+ const base={policy:"public_source_receipt_journal_v1",adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,dataEnvironment:c.dataEnvironment,evaluatedAt:new Date().toISOString(),admission:a.state,pageSize:25,sourceFreshness:"unassessed",sourceIndependence:"unassessed",publicRecordsImported:0,publisherContentRetained:false,clinicalUseAllowed:false} as const;
+ const empty=(state:"no_job"|"admission_unavailable",extra:Record<string,unknown>={})=>publicJournalViewSchema.parse({...base,state,pin:null,rows:[],hasMore:false,nextCursor:null,...extra});
+ if(!a.grant)return empty("admission_unavailable");
+ return db.transaction(async tx=>{
+  const now=await clock(tx),g=admitted(c,now),j=await job(tx,c),evaluatedAt=new Date(now).toISOString();
+  const recheck=async()=>{if(admitted(c,await clock(tx)).hash!==g.hash)throw Error("public_probe_admission_conflict");};
+  if(!j){await recheck();return empty("no_job",{evaluatedAt});}
+  if(j.admission_hash!==g.hash){await recheck();return empty("admission_unavailable",{evaluatedAt,admission:"expired_or_scope_mismatch"});}
+  const pin:PublicJournalPin={admissionHash:g.hash,jobVersion:j.version,headFence:j.fence,headReceiptId:j.last_receipt_id?String(j.last_receipt_id):null};
+  if(cursor&&publicFingerprint(cursor.pin)!==publicFingerprint(pin))throw Error("public_journal_head_conflict");
+  const summarize=(row:any)=>{
+   if(row.tenant_id!==c.principal.tenantId||row.organization_id!==c.principal.organizationId||row.data_environment!==c.dataEnvironment||row.adapter_id!==PUBLIC_ADAPTER.id||row.admission_hash!==g.hash)throw Error("public_probe_history_not_ready");
+   const r=decodeProbeReceipt(row);assertCurrentPublicResult(r.result);
+   if(Date.parse(r.completedAt)>now||r.result.checkpoint&&Date.parse(r.result.checkpoint.fetchedAt)>Date.parse(r.completedAt)||r.result.records.some(v=>Date.parse(v.publishedAt)>Date.parse(r.result.checkpoint?.fetchedAt??r.completedAt)))throw Error("public_probe_history_not_ready");
+   return stored(publicJournalReceiptSchema,{id:r.id,fence:row.fence,actorId:r.actorId,requestVersion:r.requestVersion,completedAt:r.completedAt,transport:r.transport,outcome:r.result.outcome,received:r.result.received,accepted:r.result.accepted,rejected:r.result.rejected,duplicates:r.result.duplicates,rawSnapshotHash:r.result.rawSnapshotHash,checkpoint:r.result.checkpoint,recordedNextAttemptAt:r.result.nextAttemptAt});
+  };
+  // Validate the canonical receipt pointer independently of the selected page.
+  const latest=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} ORDER BY fence DESC LIMIT 1`);
+  if(latest.rows.length>1)throw Error("public_probe_history_not_ready");const head=latest.rows.length?summarize(latest.rows[0]):null;
+  if(head&&head.fence>pin.headFence||j.status!=="retired"&&(head?.id??null)!==pin.headReceiptId||pin.headReceiptId&&(!head||["completed","retry_wait","dead_letter"].includes(j.status)&&head.fence!==pin.headFence))throw Error("public_probe_history_not_ready");
+  const found=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} AND fence<=${pin.headFence} AND ${cursor?sql`fence<${cursor.afterFence}`:sql`true`} ORDER BY fence DESC LIMIT 26`);
+  if(found.rows.length>26)throw Error("public_probe_history_not_ready");const scanned=found.rows.map(summarize);
+  if(scanned.some((r,i)=>r.fence>pin.headFence||cursor&&r.fence>=cursor.afterFence||i>0&&r.fence>=scanned[i-1].fence))throw Error("public_probe_history_not_ready");
+  const rows=scanned.slice(0,25),hasMore=scanned.length>25,nextCursor=hasMore?Buffer.from(JSON.stringify({pin,afterFence:rows.at(-1)!.fence})).toString('base64url'):null;
+  await recheck();return publicJournalViewSchema.parse({...base,evaluatedAt,state:"available",pin,rows,hasMore,nextCursor});
+ },{isolationLevel:"repeatable read",accessMode:"read only"});
 }
 // Network dispatch stays outside database transactions; durable claim/fence is checked
 // again before the atomic immutable receipt + conditional checkpoint commit.

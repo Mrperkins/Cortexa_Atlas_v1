@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-10-noon-public-receipt-journal",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-10",
+  "started_at": "2026-12-10T17:59:38Z",
+  "baseline_sha": "994659eb2b093cd90b1367512c144051b743b050",
+  "lease_commit": "a0c2afd3a2ab35dd8839184e440d2b3a894acb31",
+  "objective": {
+    "ids": [
+      "BASE-01.public_source_receipt_journal",
+      "INGEST-02",
+      "INGEST-04"
+    ],
+    "prerequisite_evidence": "994659e exactCI48565946964 all5jobs/every step success; morning deadline repair/nativeCLI/actualSQL lost-response budget persistence verified, not repeated as new work. Existing0010/0011 immutable receipts, fences, current source/service admission and forcedRLS exist. Current master/repo docs and Dec9 nightly audit/morning run freshly read;543local blobs match remote0mismatch/144historical-assets absent; noAGENTS/activewriter.",
+    "expected_behavior": "Authenticated read-only operator receipt journal over current admitted public-source metadata, fixed25row fence-descending keyset pages. Each cursor pins current admission hash and canonical job version/fence/last receipt. Source/admission/head changes or malformed/poisoned/out-of-scope/future/noncurrent receipt data refuse the page; no silently partial counts. Expose bounded receipt outcome/count/raw hash/conditional checkpoint metadata only, no publisher bodies, global totals, clinical claims or raw grants. Operators can inspect pages beyond100 while health/lineage/automatic dispatch still withhold on incomplete history. No source/network call or write on journal reads. UI replaces pages and hides stale/late/mismatched/failed data.",
+    "surfaces": [
+      "strict journal/query/pin/receipt-summary DTO and cursor invariants",
+      "current-admission readonly repeatable-read journal service/registered admin GET",
+      "operator journal pagination beside existing public-source jobs/health/controls",
+      "unit/API/UI/realSQL101receipts/keyset/head/admission/RLS/corruption/read0writes and actualChrome pagination"
+    ],
+    "tests": [
+      "disabled0SQL; nojob/current-admission changed no content; malformed/extra cursor rejected; canonical head/version/admission/receipt pin change409; checkpoint/hash/future/scope/order poisoning refused",
+      "actual durable engine recorded fixtures101receipts then pages25/25/25/25/1 with unique descending fences; health remains incomplete and dispatcher recovery_required0extra transports; readonly0writes; stale cursor afterhead change; retained/revoked/foreign/reusedRLS denied",
+      "registered admin GET/auth/no-store/strict query; actualUI page replacement, wrong pin, next cursor, failed next and current/late/disabled withholding; actualChrome",
+      "Node22/npm10.9.4 type/build/safety/deadline/source/Place/case preservation and all5exacthead/every step. No real approved runtime/source access fabricated."
+    ],
+    "rollback": "Additive read-only DTO/service/route/UI over existing storage; noDDL/backfill/event/parser/hash/claim/lease/cadence/retention change. Disable/remove journal surfaces, retain all immutable receipts and existing health/lineage/no-dispatch/manual controls.",
+    "definition_of_done": "One bounded receipt-inspection capability only after actual behavior/API/SQL/Chrome/all5exacthead checks, samebranchCAS/backlog/originalgap/dated evidence/releasedlease/draftPR7. Original86status/dependency/acceptance tuples/12packages/0accepted and46–50review/next55 preserved. Full ingestion-history/health/lineage/source/clinical/runtime/review acceptance is not granted by a paginated inspector.",
+    "next_action": "Full immutable history/health/lineage operational acceptance beyond100 remains next; external runtime/IdP/rights/source/service decisions/runner and clinical/review/production gates separate. Continue rights-eligible terminology/literature/source-independence/Place-to-case work under original parents."
+  },
+  "status": "candidate_pending_exact_head_SQL_Chrome_CI",
+  "capability_credit": 0,
+  "recorded_capability_counter": 51,
+  "source_evidence": "Supported readiness probe admission disabled; SQL0/workerHTTP0/publishercalls0/imports0; actualsourceversion/checkpoint/freshness/lag/rejections/deadletters/drift/rights/coverage unknown.",
+  "rollback": "Additive read-only DTO/service/route/UI over existing storage; noDDL/backfill/event/parser/hash/claim/lease/cadence/retention change. Disable/remove journal surfaces, retain all immutable receipts and existing health/lineage/no-dispatch/manual controls.",
+  "review": "Draft PR7/reviews0/protection403 unknown/notwaived; no merge/activation",
+  "tests": "Local Node22 unit/actualcomponent/type/build/full safety completed; localChrome unavailable. Real SQL/browser/exacthead gates pending; not passed."
+}

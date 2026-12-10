@@ -1,3 +1,4 @@
+import {PublicSourceJournalPanel} from "./public-source-journal.tsx";
 import {PublicSourceDuePanel} from "./public-source-dispatch.tsx";
 import React,{useState} from "react";
 import {useQuery} from "@tanstack/react-query";
@@ -33,6 +34,7 @@ export function PublicSourceJobsPanel({enabled}:{enabled:boolean}){
  const state=current?.state,controls=publicJobControls(current),disabled=busy||error||!!pending;
  const request=(operation:"enqueue"|"run")=>({operation,expectedVersion:state?.version??0,requestKey:"public-probe-"+crypto.randomUUID()});
  return <section><PublicSourceJobsView data={query.data} busy={busy} failed={error}/>
+ <PublicSourceJournalPanel enabled={enabled} blocked={busy||error||!!pending} current={query.data}/>
  <PublicSourceDuePanel enabled={enabled} current={query.data} blocked={busy||error||!!pending} onObserved={()=>{void query.refetch();}}/>
  <button disabled={disabled||!controls.enqueue} onClick={()=>send(request("enqueue"))}>Queue admitted metadata probe</button>
  <button disabled={disabled||!controls.run} onClick={()=>send(request("run"))}>Run or reclaim due probe</button>

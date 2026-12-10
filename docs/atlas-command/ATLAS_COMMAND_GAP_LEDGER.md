@@ -6,6 +6,10 @@
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
 
+## December 10 receipt journal candidate
+
+BASE-01.public_source_receipt_journal / INGEST-02/04: additive read-only pinned25row metadata journal and operator panel implemented; realSQL/Chrome/exact-head CI pending, no capability credit yet. Original86 status/dependency/acceptance tuples and all12packages preserved. Complete operational history/health/lineage beyond100 remains open; existing no-dispatch stop preserved. No DDL/backfill or source activation. See PUBLIC_SOURCE_RECEIPT_JOURNAL.md and runs/2026-12-10-noon-public-receipt-journal.json.
+
 ## November 24 derived synthetic outcome expertise
 
 **TRUST-06, BASE-03/04, EXP-002/003, OUT-001 and PRES-009/012.** Reviewed synthetic contributions now support a read-only, investigation-scoped expertise calculation in the administration panel. The existing six-point outcome-case weight is counted once per clinician/outcome, with immutable review/contribution/outcome/link references. Replays and multiple contributions to the same outcome cannot increase it. Correction, withdrawal, source change and revoked link remove eligibility; malformed latest ledgers make the calculation unavailable. This does not write expertise rows/counters or alter real reputation/routing. Current trust characterization and 54-capability preservation proofs are rechecked; original roadmap rows are not mass-promoted. Exact commands, database CI, limitations and rollback are recorded in the [November 24 checkpoint](runs/2026-11-24-engineering-synthetic-expertise.md). Historical reconciliation, real identity/credentials, confirming-evidence entitlement, source/Place/rare integration and review/release gates remain open.
