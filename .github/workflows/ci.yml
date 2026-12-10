@@ -78,6 +78,7 @@ jobs:
           npm run test:public-source-jobs
           node --import tsx scripts/verify-public-source-dispatch.mjs
           node --import tsx scripts/verify-public-source-service.mjs
+          node --import tsx scripts/verify-public-source-worker-deadline.mjs
           node --import tsx scripts/verify-public-source-cadence.mjs
           npm run test:ddx-embedding-handlers
           npm run test:retrieval-ui

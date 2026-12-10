@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-10-morning-worker-deadline",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-10",
+  "started_at": "2026-12-10T14:03:55Z",
+  "baseline_sha": "be386594d97d827f88301cb673aac0668911c9cc",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "49b0b45f0ceeb12d907efa7d14ad08ca424b5fb4",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "objective": {
+    "ids": [
+      "BASE-01.public_source_due_dispatch",
+      "INGEST-02",
+      "INGEST-04",
+      "REL-02",
+      "REL-03",
+      "AUDIT-20261209-WORKER-DEADLINE-01"
+    ],
+    "prerequisite_evidence": "Current integrationbe38659 exact CI48477547839 all5jobs/every step success; current master/repo docs and Dec9 nightly audit read. Audit shows native stalled POST body remains pending despite15s abort; real source service/rights remain defaultoff. Existing lease/cadence/checkpoint engine and UI withholding verified, no active writer.",
+    "expected_behavior": "One fixed15second worker deadline covers fetch, all response-body reads, parsing and bounded cleanup even if fetch/reader/cancel ignores abort. Deadline failure has a stable sanitized code, never completed_pass or receipt success. Dispose late responses without reading/accepting them, abort transport, handle late rejections and avoid unbounded cleanup waits. No remote claim/budget/receipt rollback due to client response loss; canonical next dispatch remains governed by existing engine. Preserve all source/service/loopback/redirect/size/strict DTO/defaultoff guards.",
+    "surfaces": [
+      "scripts/run-public-source-dispatch.mjs deadline/error/resource lifecycle",
+      "native and uncooperative fetch/header/body/trickle/cancel/late-response plus CLI behavior in CI",
+      "realSQL registered signed-service worker loses response after receipt commit; canonical reload/not_due and no duplicate transport",
+      "backlog/original gap/dated evidence/PR7"
+    ],
+    "tests": [
+      "reproduce audit35s watchdog before fix",
+      "native POST stalled headers/body/slow trickle and redirect refusal, actual15s wallclock; ignored signal and hung cancellation; late valid response disposal/no success/no token logging; child CLI exit1 sanitized deadline code",
+      "existing source/service/identity/cadence/health/lineage and Place/case/replay preservation; actual signed JWT SQL receipt persists after worker deadline and immediate rerun not_due",
+      "Node22/npm10.9.4 type/build/full safety/exact-head all5every step and local browser/DB availability recorded"
+    ],
+    "rollback": "No DDL/data/backfill/contract/admission/parser/hash/remote engine changes. Disable worker if rollback required; keep all persisted receipts/checkpoints/claim leases/fences/cadence and manual controls. Reverting deadline hardening reopens audit gate, not operational eligibility.",
+    "definition_of_done": "Audited failure reproduced before, existing audit native test plus new negative-path matrix and actualCLI/SQL integration pass after; all5exacthead every step; samebranchCAS/backlog/gap/dated evidence/releasedlease/draftPR7. Repair0extra capability credit; restore bounded worker claim51 only, original86tuples/12packages and46–50review/next55 preserved. No live/runtime/clinical activation.",
+    "next_action": "Then continue dependency-ready ingestion journal/history beyond100 bound and rights-eligible source/terminology/literature/Place-to-case work; actual runtime/IdP/approved source/service decisions/runner and clinical/review/production gates remain separate."
+  },
+  "status": "implemented_pending_exact_head_CI",
+  "audit_finding": "AUDIT-20261209-WORKER-DEADLINE-01",
+  "capability_credit": 0,
+  "recorded_capability_counter": 51,
+  "material_blocker_removed_pending_verification": true,
+  "environment": {
+    "matched_current_remote_blobs": 540,
+    "mismatches": 0,
+    "missing_historical_assets": 144,
+    "remote_tree_truncated": false,
+    "AGENTS": "No tracked or applicable ancestor AGENTS found",
+    "runtime": "Node22.23.5/npm10.9.4",
+    "local_SQL": "Unavailable; realSQL through exact-head CI required",
+    "local_Chrome": "Unavailable; actualChrome through exact-head CI required",
+    "checkout": "Hash-verified selected current tree, not a complete deployment environment; authenticated GitHub connector/CAS used."
+  },
+  "tests": [
+    {
+      "command": "node --import tsx docs/atlas-command/runs/2026-12-09-audit-worker-transport.mjs (before repair)",
+      "exit_code": 2,
+      "result": "35second audit watchdog; stalled POST body"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-worker-deadline.mjs",
+      "exit_code": 0,
+      "result": "Native headers/body/trickle, ignored fetch/reader/cancel, late dispose, CLI exit1;15.003–15.229seconds;0redirect targets/unhandled rejections/public calls/imports"
+    },
+    {
+      "command": "node --import tsx docs/atlas-command/runs/2026-12-09-audit-worker-transport.mjs (after repair)",
+      "exit_code": 0,
+      "result": "Stalled POST body settled15006ms; redirect refused0targets"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-dispatch.mjs && node --import tsx scripts/verify-public-source-service.mjs && node --import tsx scripts/verify-public-source-jobs.mjs && npm run check && npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run test:safety",
+      "exit_code": 0,
+      "result": "97preservation capabilities/173sourcefiles; not delivery-counter credit"
+    }
+  ],
+  "ingestion": {
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "health_freshness_lag_rejections_deadletters_drift": "unknown; source admission/approved runtime unavailable",
+    "no_new_runner_or_service_source_approval": true
+  },
+  "review": {
+    "PR": 7,
+    "draft": true,
+    "reviews": 0,
+    "protection": "403 inaccessible/unknown/not waived",
+    "merged": false,
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "rollback": "No DDL/data/backfill/contract/admission/parser/hash/remote engine changes. Disable worker if rollback required; keep all persisted receipts/checkpoints/claim leases/fences/cadence and manual controls. Reverting deadline hardening reopens audit gate, not operational eligibility.",
+  "next_action": "Then continue dependency-ready ingestion journal/history beyond100 bound and rights-eligible source/terminology/literature/Place-to-case work; actual runtime/IdP/approved source/service decisions/runner and clinical/review/production gates remain separate.",
+  "capacity": "Repair of51 and native test coverage add0capability credit. Latest46–50reassessment retained,next55. No full-time/accepted-package/gate velocity or automation-only date measured; prior47–85engineer-weeks/approximatelyNovember2027 scenario remains subjective and conditional."
+}

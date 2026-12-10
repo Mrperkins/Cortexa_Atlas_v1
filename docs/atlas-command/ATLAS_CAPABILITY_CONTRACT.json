@@ -173,7 +173,8 @@
     "server/sources/public-source-dispatch.ts",
     "client/src/components/command/public-source-dispatch.tsx",
     "shared/public-source-service.ts",
-    "server/sources/public-source-service.ts"
+    "server/sources/public-source-service.ts",
+    "scripts/run-public-source-dispatch.mjs"
   ],
   "capabilities": [
     {
@@ -1180,7 +1181,9 @@
         "Dispatch due admitted job",
         "Network effect is not confirmed",
         "publicSourceServiceDecision",
-        "publicServiceDecisionSchema"
+        "publicServiceDecisionSchema",
+        "public_source_worker_deadline_exceeded",
+        "Promise.race"
       ]
     }
   ]
