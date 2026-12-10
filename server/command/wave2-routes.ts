@@ -1,3 +1,4 @@
+import {readPublicSourceHistoryAudit} from "../sources/public-source-jobs.ts";
 import {readPublicSourceJournal} from "../sources/public-source-jobs.ts";
 import {dispatchDuePublicSourceJob} from "../sources/public-source-dispatch.ts";
 import {publicDispatchInputSchema} from "../../shared/public-source-dispatch.ts";
@@ -339,6 +340,11 @@ export function registerWave2CommandRoutes(app: Express): void {
   app.get("/api/v1/command/source-inbox", requireAdministration, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     try { res.json(await db.transaction(tx => readSourceInbox(tx, getAtlasContext(req), req.query), { isolationLevel: "repeatable read", accessMode: "read only" })); }
+    catch (error) { wave2Error(res, error); }
+  });
+  app.get("/api/v1/command/public-source-jobs/history-audit", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.json(await readPublicSourceHistoryAudit(db, getAtlasContext(req), req.query)); }
     catch (error) { wave2Error(res, error); }
   });
   app.get("/api/v1/command/public-source-jobs/journal",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{res.json(await readPublicSourceJournal(db,getAtlasContext(req),req.query));}catch(error){wave2Error(res,error);}});

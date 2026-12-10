@@ -1,3 +1,7 @@
+import {publicHistoryAuditSchema,publicHistoryAuditQuerySchema,type PublicHistoryAudit} from "../../shared/public-source-history-audit.ts";
+import {auditPublicProbeHealth} from "./public-probe-health.ts";
+import {auditPublicMessageLineage} from "./public-message-lineage.ts";
+import {auditPublicMessageRevisions} from "./public-message-revisions.ts";
 import {publicJournalQuerySchema,publicJournalCursorSchema,publicJournalReceiptSchema,publicJournalViewSchema,type PublicJournalView,type PublicJournalPin} from "../../shared/public-source-journal.ts";
 import {assessPublicProbeHealth} from "./public-probe-health.ts";
 import {previewPublicMessageRevisions} from "./public-message-revisions.ts";
@@ -90,6 +94,45 @@ export async function readPublicSourceJournal(db:Database,c:AtlasRequestContext,
   if(scanned.some((r,i)=>r.fence>pin.headFence||cursor&&r.fence>=cursor.afterFence||i>0&&r.fence>=scanned[i-1].fence))throw Error("public_probe_history_not_ready");
   const rows=scanned.slice(0,25),hasMore=scanned.length>25,nextCursor=hasMore?Buffer.from(JSON.stringify({pin,afterFence:rows.at(-1)!.fence})).toString('base64url'):null;
   await recheck();return publicJournalViewSchema.parse({...base,evaluatedAt,state:"available",pin,rows,hasMore,nextCursor});
+ },{isolationLevel:"repeatable read",accessMode:"read only"});
+}
+// Complete current-admission metadata audit, independently bounded from the legacy overview.
+// Exhaustion, not a page count, establishes completeness. It does not authorize dispatch.
+export async function readPublicSourceHistoryAudit(db:Database,c:AtlasRequestContext,query:unknown):Promise<PublicHistoryAudit>{
+ const a=publicAdmission(c);publicHistoryAuditQuerySchema.parse(query);
+ const base={policy:"public_source_history_audit_v2",adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,dataEnvironment:c.dataEnvironment,evaluatedAt:new Date().toISOString(),admission:a.state,pageSize:25,receiptBudget:1000,recordBudget:25000,sourceFreshness:"unassessed",sourceIndependence:"unassessed",publicRecordsImported:0,publisherContentRetained:false,clinicalUseAllowed:false,dispatchAuthorized:false} as const;
+ const empty=(state:"no_job"|"admission_unavailable",extra:Record<string,unknown>={})=>publicHistoryAuditSchema.parse({...base,state,pin:null,job:null,receiptsScanned:0,recordsScanned:0,pagesRead:0,complete:false,limitReason:null,health:null,lineage:null,revisionPreview:null,...extra});
+ if(!a.grant)return empty("admission_unavailable");
+ return db.transaction(async tx=>{
+  const now=await clock(tx),g=admitted(c,now),j=await job(tx,c),evaluatedAt=new Date(now).toISOString();
+  const recheck=async()=>{if(admitted(c,await clock(tx)).hash!==g.hash)throw Error("public_probe_admission_conflict");};
+  if(!j){await recheck();return empty("no_job",{evaluatedAt});}
+  if(j.admission_hash!==g.hash){await recheck();return empty("admission_unavailable",{evaluatedAt,admission:"expired_or_scope_mismatch"});}
+  const pin={admissionHash:g.hash,jobVersion:j.version,headFence:j.fence,headReceiptId:j.last_receipt_id?String(j.last_receipt_id):null},state={version:j.version,status:j.status,attempt:j.attempt,nextAttemptAt:iso(j.next_attempt_at),leaseExpiresAt:j.lease_expires_at?iso(j.lease_expires_at):null,lastOutcome:null as PublicProbeResult["outcome"]|null};
+  const newest=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} ORDER BY fence DESC LIMIT 1`);
+  const head=newest.rows[0] as any;
+  if(newest.rows.length>1||head&&(!Number.isSafeInteger(head.fence)||head.fence<=0||head.fence>pin.headFence)||j.status!=="retired"&&(head?.id??null)!==pin.headReceiptId||pin.headReceiptId&&["completed","retry_wait","dead_letter"].includes(j.status)&&head?.fence!==pin.headFence)throw Error("public_probe_history_not_ready");
+  const history:ReturnType<typeof decodeProbeReceipt>[]=[],ids=new Set<string>();let after:number|null=null,pagesRead=0,recordsScanned=0,priorTime=Infinity,limitReason:"receipt_limit"|"record_limit"|"graph_limit"|null=null;
+  while(true){
+   const rows=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} AND fence<=${pin.headFence} AND ${after===null?sql`true`:sql`fence<${after}`} ORDER BY fence DESC LIMIT 25`);pagesRead++;
+   if(rows.rows.length>25)throw Error("public_probe_history_not_ready");
+   for(const raw of rows.rows){const row=raw as any;
+    if(row.tenant_id!==c.principal.tenantId||row.organization_id!==c.principal.organizationId||row.data_environment!==c.dataEnvironment||row.adapter_id!==PUBLIC_ADAPTER.id||row.admission_hash!==g.hash||!Number.isSafeInteger(row.fence)||row.fence<=0||row.fence>pin.headFence||after!==null&&row.fence>=after)throw Error("public_probe_history_not_ready");
+    const r=decodeProbeReceipt(row);assertCurrentPublicResult(r.result);const at=Date.parse(r.completedAt);
+    if(!z.string().uuid().safeParse(r.id).success||ids.has(r.id)||!["recorded_fixture","public_network"].includes(r.transport)||at>now||at>priorTime||r.result.checkpoint&&Date.parse(r.result.checkpoint.fetchedAt)>at||r.result.records.some(v=>Date.parse(v.publishedAt)>Date.parse(r.result.checkpoint?.fetchedAt??r.completedAt)))throw Error("public_probe_history_not_ready");
+    ids.add(r.id);history.push(r);recordsScanned+=r.result.records.length;after=row.fence;priorTime=at;
+    if(recordsScanned>25000){limitReason="record_limit";break;}
+    if(history.length===1001){limitReason="receipt_limit";break;}
+   }
+   if(limitReason||rows.rows.length<25)break;
+  }
+  // The first receipt must be the canonical head even when inspecting older pages.
+  // Retirement clears its pointer; it does not erase same-admission retained history.
+  if(j.status!=="retired"&&(history[0]?.id??null)!==pin.headReceiptId||pin.headReceiptId&&(!history.length||["completed","retry_wait","dead_letter"].includes(j.status)&&history[0].id!==pin.headReceiptId))throw Error("public_probe_history_not_ready");
+  const latest=pin.headReceiptId?history.find(r=>r.id===pin.headReceiptId):undefined;state.lastOutcome=latest?.result.outcome??null;
+  let health=null,lineage=null,revisionPreview=null;
+  if(!limitReason){const h=auditPublicProbeHealth(history,state,evaluatedAt,pin.headReceiptId),l=auditPublicMessageLineage(history),v=auditPublicMessageRevisions(history);if(!h.historyComplete||l.state!=="available"||v.state!=="available")limitReason="graph_limit";else{health=h;lineage=l;revisionPreview=v;}}
+  await recheck();return publicHistoryAuditSchema.parse({...base,evaluatedAt,state:limitReason?"history_limit":"available",pin,job:state,receiptsScanned:history.length,recordsScanned,pagesRead,complete:!limitReason,limitReason,health,lineage,revisionPreview});
  },{isolationLevel:"repeatable read",accessMode:"read only"});
 }
 // Network dispatch stays outside database transactions; durable claim/fence is checked

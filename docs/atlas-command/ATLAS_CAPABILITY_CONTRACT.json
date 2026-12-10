@@ -176,7 +176,9 @@
     "server/sources/public-source-service.ts",
     "scripts/run-public-source-dispatch.mjs",
     "shared/public-source-journal.ts",
-    "client/src/components/command/public-source-journal.tsx"
+    "client/src/components/command/public-source-journal.tsx",
+    "shared/public-source-history-audit.ts",
+    "client/src/components/command/public-source-history-audit.tsx"
   ],
   "capabilities": [
     {
@@ -1198,6 +1200,18 @@
         "Inspect attempt journal",
         "Next older attempts",
         "public_journal_head_conflict"
+      ]
+    },
+    {
+      "id": "public-source-complete-history-audit",
+      "description": "Bounded fully exhausted validated current-admission receipt history health and metadata lineage audit; preserves legacy overview/dispatch stop and no partial totals",
+      "requiredSourceTokens": [
+        "readPublicSourceHistoryAudit",
+        "publicHistoryAuditSchema",
+        "public_source_history_audit_v2",
+        "Audit complete attempt history",
+        "recordBudget",
+        "dispatchAuthorized"
       ]
     }
   ]

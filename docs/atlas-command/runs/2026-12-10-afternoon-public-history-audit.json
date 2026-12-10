@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-10-afternoon-public-history-audit",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-10",
+  "started_at": "2026-12-10T21:58:52Z",
+  "baseline_sha": "c189fe14e38e9dcc27af26965325c76da3a644ac",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "f60675cf4db69ae45f487f6440ddbd4519f2900d",
+  "PR": 7,
+  "branch": "agent/atlas-delivery-20261107",
+  "objective": {
+    "ids": [
+      "BASE-01.public_source_history_audit",
+      "INGEST-02",
+      "INGEST-04"
+    ],
+    "prerequisite_evidence": "Fresh remote c189fe1/CI48615065609 all5jobs/every step; current master/runbook/backlog/directive/ontology/implementation/gap/capability/fullscope/newestDec9audit/noon52 read. NoAGENTS/activelease;551localcurrentblobsmatched0mismatch/144historicalassets absent; existing25row pinned journal, immutable0010/0011/sourcegrant/forcedRLS available. Morningdeadline repair preserved, not repeatedcredit.",
+    "expected_behavior": "An additive authenticated read-only full-history audit traverses fixed25receipt pages under one current-admission/canonical-head repeatable-read snapshot. Validate all checksums/parser/scope/time/order/IDs before health counts or lineage/revision results. Maximum1000receipts and existing1000unique-message/edge graph budgets; explicit history_limit and no partial counts/graph if any resource bound exceeded. Reaching101 no longer prevents the separate audit from proving complete admitted history. Existing legacy overview/worker100limit/no-dispatch remains unchanged pending separate operational integration/acceptance. Operator panel invokes audit, shows exact completed audit counts/ancestry diagnostics and hides failed/late/mismatched responses. No sourcecalls/writes/imports/clinical claims.",
+    "surfaces": [
+      "extended v2 strict health/lineage contracts with legacy v1 default preservation",
+      "paged current-admission history audit service/adminGET/currenthead-pinnedDTO",
+      "operator audit panel beside journal",
+      "unit/API/component/actualSQL101engine receipts/cross-page ancestry and poisonedolderpage/concurrenthead/admission/RLS/read0writes/resource1001 and actualChrome"
+    ],
+    "tests": [
+      "all101canonicalreceipts exactlyonce25paged exhausted=>complete v2health counts and cross-page Update/Cancel ancestry;1001=>withheld, graph1001=>withheld; corrupt/checksum/foreign/future/order/duplicate invalid rejects",
+      "defaultoff0SQL, nojob/admissionchanged nohistory, readonlyRR/noSQLwrites, actualAPI200/401/403/no-store and reusedtenant/org/environmentRLS",
+      "UIhead/schema/failure/late/disabled/currentness withholding; realChrome canonicalmetadata/counts/hiding; preservev1history100/101dispatcherstop/journal/trust/case/Place/replay suites",
+      "Node22/npm10.9.4 type/build/full safety; actualSQL+Chrome+all5exact-head/every step beforecredit. Supported sourceprobe realaccess/defaultoffevidence separately."
+    ],
+    "rollback": "Additive read-only audit and strictv2 wrappers; legacyv1 behavior/default100/resource limits preserved. NoDDL/backfill/receipt/event/parser/hash/lease/cadence/retention changes. RemoveauditGET/panel/v2wrappers, keepallimmutabledata/oldhealth/no-dispatch/manualcontrols.",
+    "definition_of_done": "One bounded complete-history audit capability53 only after actualSQL/Chrome/all5exacthead. SamebranchCAS/backlog/originalgap/datedevidence/releasedlease/draftPR7; original86tuples/12packages/0accepted unchanged, latest46–50review/next55. Not unbounded durable aggregate/worker100limit removal/fullsource/clinical/parent acceptance.",
+    "next_action": "Operational health/lineage/dispatch integration needs separate canonical currentness/resource/load/recovery review;1000audit bound remains explicit. Runtime/identity/source/service/rights/runner/clinical/review/fullpilot/production gates separate; preserve regional/rare-case/Place/enterprise/forecast/researchtrajectory scope."
+  },
+  "status": "candidate_pending_actualSQL_Chrome_exactheadCI",
+  "capability_credit": 0,
+  "recorded_capability_counter": 52,
+  "tests": [
+    {
+      "command": "node --import tsx scripts/verify-public-source-history-audit.mjs && npm run check && npm run build && npm run test:safety",
+      "runtime": "Node22.23.5/npm10.9.4",
+      "exit_code": 0,
+      "result": "Complete101/1000, receipt1001/record25001/graph1001 withheld; ancestry and component negativepaths;99preservationcaps/177sourcefiles distinct from52deliverycounter."
+    },
+    {
+      "command": "npm run check && node --import tsx scripts/verify-public-source-jobs.mjs && node --import tsx scripts/verify-public-probe-health.mjs && node --import tsx scripts/verify-public-message-lineage.mjs && node --import tsx scripts/verify-public-message-revisions.mjs",
+      "exit_code": 0,
+      "result": "Legacyv1 preserved100/overflow101 behavior; no dispatch relaxation."
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-history-audit-browser.mjs",
+      "exit_code": 1,
+      "result": "ATLAS_BROWSER_UNAVAILABLE; notpassedlocally"
+    },
+    {
+      "command": "DATABASE_URL=postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2 ATLAS_PUBLIC_HISTORY_AUDIT_TEST_DATABASE=true node --import tsx scripts/verify-public-source-history-audit-postgres.mjs",
+      "exit_code": 1,
+      "result": "ECONNREFUSED127.0.0.1:5432; notpassedlocally"
+    }
+  ],
+  "additional_guard": "Record-occurrence budget25000 added conservatively during implementation; graph1000/versionedlegacy behavior preserved.",
+  "rollback": "Additive read-only audit and strictv2 wrappers; legacyv1 behavior/default100/resource limits preserved. NoDDL/backfill/receipt/event/parser/hash/lease/cadence/retention changes. RemoveauditGET/panel/v2wrappers, keepallimmutabledata/oldhealth/no-dispatch/manualcontrols.",
+  "review": "Draft PR7/reviews0/protection403 unknown/notwaived; no merge/clinical/production/source-service activation",
+  "ingestion": "Supported probe defaultoff; actualsourceversion/checkpoint/health/rights unknown; real counts pending recordedprobe output. No live imports.",
+  "next_action": "Operational health/lineage/dispatch integration needs separate canonical currentness/resource/load/recovery review;1000audit bound remains explicit. Runtime/identity/source/service/rights/runner/clinical/review/fullpilot/production gates separate; preserve regional/rare-case/Place/enterprise/forecast/researchtrajectory scope."
+}

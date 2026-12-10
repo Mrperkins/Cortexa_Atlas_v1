@@ -1,4 +1,4 @@
-import {publicRevisionPreviewSchema,type PublicRevisionPreview} from "../../shared/public-message-revisions.ts";
+import {publicRevisionPreviewSchema,publicRevisionPreviewAuditSchema,type PublicRevisionPreview,type PublicRevisionPreviewAudit} from "../../shared/public-message-revisions.ts";
 import {publicMessageIdentity,publicProbeResultSchema,type PublicProbeResult} from "../../shared/public-source-jobs.ts";
 import {assertCurrentPublicResult} from "./nws-alerts.ts";
 type Receipt={id:string,result:PublicProbeResult,completedAt:string,transport:"public_network"|"recorded_fixture"};
@@ -6,10 +6,11 @@ type Component=PublicRevisionPreview["components"][number];
 type Pin=Component["members"][number];
 // A metadata-chain preview is not a current warning, source approval or applied correction.
 // Every known connected member is withheld if any ancestor/branch is unresolved.
-export function previewPublicMessageRevisions(receipts:Receipt[]):PublicRevisionPreview{
+function calculate(receipts:Receipt[],extended:boolean){
+ const limit=extended?1000:100,parse=(v:any)=>extended?publicRevisionPreviewAuditSchema.parse({...v,version:"public_revision_preview_audit_v2"}):publicRevisionPreviewSchema.parse(v);
  const base={version:"public_revision_preview_v1",state:"available",scope:"current_admission_only",components:[],previewOnly:true,correctionsApplied:false,clinicalUseAllowed:false,patientLinkAllowed:false} as const;
- const limited=()=>publicRevisionPreviewSchema.parse({...base,state:"history_limit"});
- if(receipts.length>100)return limited();
+ const limited=()=>parse({...base,state:"history_limit"});
+ if(receipts.length>limit)return limited();
  const groups=new Map<string,Map<string,{record:PublicProbeResult["records"][number],pin:Pin}>>();let count=0,edges=0;
  // Canonical repeat pin is deterministic, independent of query/receipt input order.
  const ordered=[...receipts].sort((a,b)=>Date.parse(a.completedAt)-Date.parse(b.completedAt)||a.id.localeCompare(b.id));
@@ -49,5 +50,8 @@ export function previewPublicMessageRevisions(receipts:Receipt[]):PublicRevision
   const terminal=groups.get(terminalKeys[0])!.values().next().value!.pin;
   components.push({state:"resolved",effect:terminal.messageType==="Cancel"?"cancel_chain":terminal.messageType==="Update"?"update_chain":"unrevised_report",diagnostics:[],members,roots:rootKeys.map(k=>groups.get(k)!.values().next().value!.pin),terminal});
  }
- return publicRevisionPreviewSchema.parse({...base,components});
+ return parse({...base,components});
 }
+
+export function previewPublicMessageRevisions(receipts:Receipt[]):PublicRevisionPreview{return calculate(receipts,false) as PublicRevisionPreview;}
+export function auditPublicMessageRevisions(receipts:Receipt[]):PublicRevisionPreviewAudit{return calculate(receipts,true) as PublicRevisionPreviewAudit;}

@@ -6,6 +6,10 @@
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
 
+## December10 afternoon complete-history audit candidate
+
+BASE-01.public_source_history_audit / INGEST-02/04: additive read-only full admitted history audit validates25row pages under one canonical snapshot before exposing v2 health/lineage/revision metadata. Hard1000receipts/25000record occurrences/1000unique message or edge budgets; overflow withholds all totals/graph. Legacyv1 and worker100limit stop preserved. Localbehavior/type/build/safety passed; actualSQL/Chrome/exacthead pending,0credit. Original86tuples/12packages/0accepted unchanged. NoDDL/backfill/live source activation. See PUBLIC_SOURCE_HISTORY_AUDIT.md and runs/2026-12-10-afternoon-public-history-audit.json.
+
 ## December 10 verified receipt journal
 
 BASE-01.public_source_receipt_journal / INGEST-02/04: additive read-only pinned25row metadata journal and operator panel verified at3e9a89f / exactCI48613785926 all5/every step. ActualSQL101immutable recorded attempts,25/25/25/25/1pages,0readwrites, older-poison refusal, concurrenthead snapshot/nextcursor409, current-admission retirement, reusedRLS and registeredAPI; actualChrome wronghead/page replacement/failure withholding passed. Original86 status/dependency/acceptance tuples and all12packages preserved. Full operational history/health/lineage beyond100 remains open; existing no-dispatch stop preserved. No DDL/backfill/source activation. LocalDB/Chrome unavailable; realCI supplies explicit tests, not approved staging. Supported sourceprobe0SQL/calls/imports; live health/rights/versions unknown. See PUBLIC_SOURCE_RECEIPT_JOURNAL.md and runs/2026-12-10-noon-public-receipt-journal.json/.md.
