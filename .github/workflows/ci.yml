@@ -76,6 +76,7 @@ jobs:
           node --import tsx scripts/verify-public-message-identity.mjs
           node --import tsx scripts/verify-public-message-lineage.mjs
           npm run test:public-source-jobs
+          node --import tsx scripts/verify-public-source-dispatch.mjs
           node --import tsx scripts/verify-public-source-cadence.mjs
           npm run test:ddx-embedding-handlers
           npm run test:retrieval-ui
@@ -135,6 +136,8 @@ jobs:
         run: node --import tsx scripts/verify-reported-case-comparison-browser.mjs
       - name: Verify comparison pair to Investigation in a real browser
         run: node --import tsx scripts/verify-case-pair-investigation-browser.mjs
+      - name: Verify due source dispatch operator panel in a real browser
+        run: node --import tsx scripts/verify-public-source-dispatch-browser.mjs
       - name: Verify checked migrations from a relocated CommonJS artifact
         run: node --experimental-strip-types scripts/verify-packaged-migrations.mjs
 
@@ -297,6 +300,12 @@ jobs:
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_PUBLIC_SOURCE_TEST_DATABASE: "true"
+
+      - name: Verify durable due dispatcher through real SQL and registered API
+        run: node --import tsx scripts/verify-public-source-dispatch-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_DISPATCH_TEST_DATABASE: "true"
 
   wave3-postgres:
     needs: proofs

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-09-evening-public-source-dispatch",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-09",
+  "started_at": "2026-12-10T02:06:07.063Z",
+  "baseline_sha": "26c06c68d793d6e01828f44c41de6ed29dcf2454",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "fb2787ba96f80a139a3f76325082e9432c8b0ad2",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "objective": {
+    "ids": [
+      "BASE-01.public_source_due_dispatch",
+      "INGEST-02",
+      "INGEST-04"
+    ],
+    "prerequisite_evidence": "26c06c6 exact-head CI48420047220 all5jobs/every step success; existing NWS metadata-only durable job/lease/checkpoint/cadence/recovery/health and actualSQL/recorded transport fixtures exist. Current required master/repo/50review/newest durable auditDec6 read; no active writer. Default source admission/runtime approval absent and remains externally gated.",
+    "expected_behavior": "A bounded authenticated due-work dispatch pass reads the existing current-admission job overview and uses existing enqueue/run engine only. It resumes due queued/retry/expired leases, automatically renews due completed cycles with actor/scope/version-derived deterministic keys, and respects committed next-attempt/Retry-After/cadence and exclusive fencing. No automatic first registration, retired/deadletter recovery, changed-admission override or raw/source/clinical import. Concurrent passes/response loss cannot dispatch twice for one eligible job version; underlying lease/claim survives process loss. Return truthful skipped/concurrent/run receipt metadata without claiming network effect, import, scheduler activation or freshness. Strict authenticated no-store POST, current/late/error-safe operator panel and loopback authenticated one-shot worker CLI; actual runtime service/runner approval separate.",
+    "surfaces": [
+      "strict due-dispatch request/result and deterministic actor/scope/version decision",
+      "server dispatcher orchestrating existing durable public-source job engine/admission and registered admin POST",
+      "operator due-dispatch panel alongside existing source controls/health",
+      "single-shot bounded loopback HTTP worker CLI with supplied short-lived bearer identity, no timer/new resources/forged identity",
+      "behavior/API/realSQL concurrent renewal/retry/lease/cadence/RLS/admission/recovery and realChrome UI/worker CLI integration fixtures"
+    ],
+    "tests": [
+      "disabled/missing grant no SQL/network; unregistered not autoqueued; early/active lease/retired/deadletter/changed admission skip orfail without dispatch",
+      "completed-due renew→run, persisted queue resume, deterministic keys/identity, race after enqueue and expected conflicts; arbitrary failures/admission/corruption propagate",
+      "actual existing checked0010/0011/non-BYPASSRLS job engine with recorded transport, two connections/exclusive dispatch, repeated cycles/checkpoint304/cadence/retry/fencing/revocation/receipt rollback and manual recovery preservation",
+      "actual registered authenticated POST/no-store/strict empty input, UI pending/mismatch/late/error hiding/current context, CLI default-off/noauth/nonloopback/redirect/timeout/no-token-log and real loopback execution; actual isolated Chrome",
+      "Node22/npm10.9.4 type/build/safety and all5exacthead every-step/source fixtures; no live source access or import count fabricated"
+    ],
+    "rollback": "Additive dispatcher/route/panel/one-shot CLI over existing0010/0011 job/receipt/control storage. No DDL/backfill/source parser/hash/event/claim rewrite. Disable worker entrypoint/route/UI and retain persistent jobs/checkpoints/leases/fences/receipts/cadence and existing manual controls; never clear active lease/budget.",
+    "definition_of_done": "One bounded due-dispatch capability only after behavioral/API/actualSQL/CLI/Chrome/all5exacthead every-step verification, samebranchCAS/backlog/originalgap/dated evidence/releasedlease/draftPR7. Preserve original86status/dependency/acceptance tuples/12packages/0accepted,50review/next55. No live source/runner/clinical/production activation.",
+    "next_action": "Authorized runtime/service identity/runner and real source rights/admission/versions/coverage remain owner gates; continue source/terminology/literature/retained-evidence integration and full worker history/recovery acceptance under unchanged parents. Next reassessment55; no automation-only date."
+  },
+  "status": "implemented_pending_exact_head_SQL_Chrome_and_all5CI",
+  "capability_credit": 0,
+  "local_checks": [
+    {
+      "command": "node --import tsx scripts/verify-public-source-jobs.mjs",
+      "exit": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-dispatch.mjs",
+      "exit": 0
+    },
+    {
+      "command": "npm run check",
+      "exit": 0
+    },
+    {
+      "command": "npm run build",
+      "exit": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-dispatch-browser.mjs",
+      "exit": 1,
+      "reason": "ATLAS_BROWSER_UNAVAILABLE; not passed locally"
+    }
+  ],
+  "local_runtime": "Node22.23.5/npm10.9.4 via npx",
+  "database": "No local psql/Docker/disposable database; real restricted-role SQL required from own-head CI, not passed yet",
+  "source": {
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "admission": "default_off",
+    "source_version": null,
+    "operational_checkpoint": null,
+    "health_lag_rejections_deadletters_schema_drift": "unknown; no approved admitted runtime"
+  },
+  "review": {
+    "PR": 7,
+    "draft": true,
+    "reviews": 0,
+    "protection": "403 inaccessible; unknown/not waived",
+    "merged": false
+  },
+  "release": {
+    "full_scope": "NO_GO",
+    "original_items": 86,
+    "work_packages": 12,
+    "accepted": 0,
+    "production_authorization": false,
+    "clinical_activation": false
+  },
+  "next_action": "Authorized runtime/service identity/runner and real source rights/admission/versions/coverage remain owner gates; continue source/terminology/literature/retained-evidence integration and full worker history/recovery acceptance under unchanged parents. Next reassessment55; no automation-only date.",
+  "capacity": "50 bounded verified before candidate;46–50 review retained,next55; no active engineer-hours/full-time/package velocity measured or automation-only date."
+}

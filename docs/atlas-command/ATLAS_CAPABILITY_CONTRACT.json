@@ -168,7 +168,10 @@
     "client/src/components/command/reported-case-comparison.tsx",
     "shared/case-pair-investigation.ts",
     "server/command/case-pair-investigation.ts",
-    "client/src/components/command/case-pair-investigation.tsx"
+    "client/src/components/command/case-pair-investigation.tsx",
+    "shared/public-source-dispatch.ts",
+    "server/sources/public-source-dispatch.ts",
+    "client/src/components/command/public-source-dispatch.tsx"
   ],
   "capabilities": [
     {
@@ -1162,6 +1165,18 @@
         "Open paired Investigation",
         "Retry identical paired opening",
         "both case-link projections remain unconfirmed"
+      ]
+    },
+    {
+      "id": "public-source-due-dispatch",
+      "description": "Bounded current-admission durable due renewal/resume with cadence/lease/recovery boundaries, strict authenticated POST and stale-response-safe operator panel",
+      "requiredSourceTokens": [
+        "dispatchDuePublicSourceJob",
+        "publicDispatchKey",
+        "publicDispatchResultSchema",
+        "recovery_required",
+        "Dispatch due admitted job",
+        "Network effect is not confirmed"
       ]
     }
   ]

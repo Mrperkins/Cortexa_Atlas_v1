@@ -1,0 +1,13 @@
+# Bounded due public-source dispatch
+
+The administration POST `/api/v1/command/public-source-jobs/dispatch` accepts only `{}`. One pass reads the current admitted durable job and invokes the existing enqueue/run engine. Due completed cycles renew; due queued/retry/expired leases resume. Stable actor/scope/manifest/version operation keys and existing locks, committed cadence budgets, leases and fencing control concurrency and restart.
+
+No automatic first registration, retired/dead-letter recovery, changed-grant override, cadence bypass or history truncation. Incomplete bounded health/lineage requires operator attention. Existing manual controls remain. This is metadata-only; no World/Place/patient publication, source freshness, independence, coverage or clinical inference follows from a dispatch receipt.
+
+The panel hides old, mismatched and late responses and refreshes canonical state. `receipt_recorded` can describe a failed transport. `networkDispatchConfirmed:false` means this DTO does not establish the network effect; consult the stored receipt and health. It does not assert zero transport.
+
+`node --import tsx scripts/run-public-source-dispatch.mjs` performs one authenticated pass only and defaults off. An approved runtime owner must separately supply `ATLAS_PUBLIC_WORKER_ENABLED=true`, a literal HTTP loopback base URL in `ATLAS_PUBLIC_WORKER_BASE_URL` (127.0.0.1 or [::1], no userinfo/path/query/fragment) and a supplied short-lived authorized bearer in `ATLAS_PUBLIC_WORKER_BEARER`. The worker fixes the route/body, refuses redirects, limits size/duration, validates the strict DTO and logs no bearer/raw error. It creates no timer, scheduler, identity, resources or source approval. Deployment-owned source admission remains independently required and default off.
+
+No DDL/backfill. Existing migrations0010/0011, receipts/checkpoints, claim budgets and recovery remain canonical. Rollback removes the new dispatcher/route/panel/CLI, retains stored jobs and cadence/lease state, and uses existing manual controls. Never clear budgets or leases to retry.
+
+Verification: the behavioral companion covers decisions, races, admission/storage failures, stale UI and real loopback worker guards. The PostgreSQL companion uses real restricted-role storage/transactions/locks/RLS with a controlled SQL clock and recorded publisher fixtures; it covers renewal, conditional304, exclusive claims, queued restart, Retry-After, receipt rollback, manual recovery and the registered authenticated POST/worker. The Chrome companion renders the actual panel. These fixtures do not prove an operational runner, live rights, source health or full signed-in staging. Full INGEST-02/04 and all86/12 release gates remain open.
