@@ -37,11 +37,11 @@
     "definition_of_done": "Audited failure reproduced before, existing audit native test plus new negative-path matrix and actualCLI/SQL integration pass after; all5exacthead every step; samebranchCAS/backlog/gap/dated evidence/releasedlease/draftPR7. Repair0extra capability credit; restore bounded worker claim51 only, original86tuples/12packages and46–50review/next55 preserved. No live/runtime/clinical activation.",
     "next_action": "Then continue dependency-ready ingestion journal/history beyond100 bound and rights-eligible source/terminology/literature/Place-to-case work; actual runtime/IdP/approved source/service decisions/runner and clinical/review/production gates remain separate."
   },
-  "status": "implemented_pending_exact_head_CI",
+  "status": "verified_material_blocker_repair",
   "audit_finding": "AUDIT-20261209-WORKER-DEADLINE-01",
   "capability_credit": 0,
   "recorded_capability_counter": 51,
-  "material_blocker_removed_pending_verification": true,
+  "material_blocker_removed_pending_verification": false,
   "environment": {
     "matched_current_remote_blobs": 540,
     "mismatches": 0,
@@ -77,15 +77,80 @@
       "command": "npm run test:safety",
       "exit_code": 0,
       "result": "97preservation capabilities/173sourcefiles; not delivery-counter credit"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-dispatch-browser.mjs",
+      "exit_code": 1,
+      "result": "ATLAS_BROWSER_UNAVAILABLE; actualChrome supplied by exact-head CI"
+    },
+    {
+      "command": "DATABASE_URL=postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2 ATLAS_PUBLIC_DISPATCH_TEST_DATABASE=true node --import tsx scripts/verify-public-source-dispatch-postgres.mjs",
+      "exit_code": 1,
+      "result": "ECONNREFUSED127.0.0.1:5432; actual restricted-role SQL supplied by exact-head CI"
+    },
+    {
+      "command": "node --import tsx docs/atlas-command/runs/2026-12-09-audit-source-probe.mjs",
+      "exit_code": 0,
+      "result": "Admission disabled0SQL/0publishercalls/imports; no attempted due run, worker disabled0network; actualsource version/checkpoint/health/freshness/drift unknown."
     }
   ],
   "ingestion": {
+    "suite": "independent_supported_source_readiness",
+    "observed_at": "2026-12-10T14:08:25.097Z",
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-10T14:08:25.091Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "health": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "manual_error": "public_probe_not_enabled",
+    "due": {
+      "policy": "public_source_due_dispatch_v1",
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "dataEnvironment": "development",
+      "evaluatedAt": "2026-12-10T14:08:25.095Z",
+      "admission": "disabled",
+      "status": "admission_unavailable",
+      "observedVersion": null,
+      "observedNextAttemptAt": null,
+      "runRequestVersion": null,
+      "attemptedRun": false,
+      "receiptId": null,
+      "networkDispatchConfirmed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false,
+      "clinicalUseAllowed": false
+    },
+    "worker": {
+      "worker": "disabled",
+      "networkRequests": 0
+    },
+    "SQL": 0,
+    "workerHTTP": 0,
     "publisher_calls": 0,
     "public_imports": 0,
     "actual_source_version": null,
     "operational_checkpoint": null,
-    "health_freshness_lag_rejections_deadletters_drift": "unknown; source admission/approved runtime unavailable",
-    "no_new_runner_or_service_source_approval": true
+    "freshness_lag_rejections_deadletters_drift": "unknown; approved admitted runtime unavailable",
+    "raw_snapshots": "no live body or hash observed",
+    "source_independence_coverage_license": "unverified activation evidence; code manifest is not legal approval"
   },
   "review": {
     "PR": 7,
@@ -94,9 +159,276 @@
     "protection": "403 inaccessible/unknown/not waived",
     "merged": false,
     "clinical_activation": false,
-    "production_authorization": false
+    "production_authorization": false,
+    "independent_audit": "Separate audit has not yet independently requalified repaired51; no reviewer approval fabricated",
+    "source_service_flags": "Defaultoff; no real identity/decision/runner/source approval activated."
   },
   "rollback": "No DDL/data/backfill/contract/admission/parser/hash/remote engine changes. Disable worker if rollback required; keep all persisted receipts/checkpoints/claim leases/fences/cadence and manual controls. Reverting deadline hardening reopens audit gate, not operational eligibility.",
-  "next_action": "Then continue dependency-ready ingestion journal/history beyond100 bound and rights-eligible source/terminology/literature/Place-to-case work; actual runtime/IdP/approved source/service decisions/runner and clinical/review/production gates remain separate.",
-  "capacity": "Repair of51 and native test coverage add0capability credit. Latest46–50reassessment retained,next55. No full-time/accepted-package/gate velocity or automation-only date measured; prior47–85engineer-weeks/approximatelyNovember2027 scenario remains subjective and conditional."
+  "next_action": "Continue dependency-ready INGEST-02/04 immutable journal/history/health/lineage growth beyond100receipts, preserving no-dispatch on incomplete history; rights-eligible terminology/literature/source independence and integrated Place-to-case work remain. Runtime/security owners still owe approved DB/IdP/real identity/service/source decisions/runner, source/legal owners rights/coverage/version/retention evidence, clinical/partner owners intended-use/review/agreements/full pilot, repository owners independent review/policy visibility and production authorization. No automation-only date.",
+  "capacity": "Repair of51 and native test coverage add0capability credit. Latest46–50reassessment retained,next55. No full-time/accepted-package/gate velocity or automation-only date measured; prior47–85engineer-weeks/approximatelyNovember2027 scenario remains subjective and conditional.",
+  "code_commit": "25b559347ea2fd0315a99f0c3c369769ff74c287",
+  "commit_time": "2026-12-10T14:09:23Z",
+  "verified_at": "2026-12-10T14:13:53Z",
+  "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48564422987",
+  "checks": [
+    {
+      "id": 149215179889,
+      "name": "proofs",
+      "head_sha": "25b559347ea2fd0315a99f0c3c369769ff74c287",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48564422987/job/149215179889"
+    },
+    {
+      "id": 149215351413,
+      "name": "embedding-postgres",
+      "head_sha": "25b559347ea2fd0315a99f0c3c369769ff74c287",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48564422987/job/149215351413"
+    },
+    {
+      "id": 149215351435,
+      "name": "wave3-postgres",
+      "head_sha": "25b559347ea2fd0315a99f0c3c369769ff74c287",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48564422987/job/149215351435"
+    },
+    {
+      "id": 149215351470,
+      "name": "wave2-postgis",
+      "head_sha": "25b559347ea2fd0315a99f0c3c369769ff74c287",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48564422987/job/149215351470"
+    },
+    {
+      "id": 149215352111,
+      "name": "typed-contracts",
+      "head_sha": "25b559347ea2fd0315a99f0c3c369769ff74c287",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48564422987/job/149215352111"
+    }
+  ],
+  "deadline_fixture": {
+    "suite": "public_source_worker_whole_deadline",
+    "fixed_budget_ms": 15000,
+    "cases": [
+      {
+        "name": "actual_CLI_exit1_no_success_no_token",
+        "elapsed_ms": 15417
+      },
+      {
+        "name": "fetch_ignores_abort_and_returns_late",
+        "elapsed_ms": 15000
+      },
+      {
+        "name": "native_slow_trickle_single_budget",
+        "elapsed_ms": 15001
+      },
+      {
+        "name": "native_stalled_headers",
+        "elapsed_ms": 15000
+      },
+      {
+        "name": "native_stalled_POST_body",
+        "elapsed_ms": 15001
+      },
+      {
+        "name": "reader_ignores_abort",
+        "elapsed_ms": 15000
+      },
+      {
+        "name": "valid_body_but_cancel_never_settles",
+        "elapsed_ms": 15001
+      }
+    ],
+    "redirect_target_requests": 0,
+    "late_response_disposed_without_read": true,
+    "abort_ignored_reader_and_cleanup_bounded": true,
+    "unhandled_rejections": 0,
+    "controlled_loopback_requests": 5,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false
+  },
+  "database_fixture": {
+    "suite": "public_source_due_dispatch_postgres",
+    "actualSQL": true,
+    "controlled_clock": true,
+    "fixture_transports": 11,
+    "immutable_receipts": 10,
+    "due_completed_renewal": true,
+    "conditional304": true,
+    "concurrent_active_lease": true,
+    "restart_queued": true,
+    "receipt_rollback_budget": true,
+    "three_retry_deadletter_manual_retirement": true,
+    "forced_tenant_org_environment_RLS": true,
+    "registered_POST_200_400_401_no_store": true,
+    "service_fixture": {
+      "verified_JWT_service_principal": true,
+      "default_off_denied": true,
+      "worker_registered_POST_receipt": true,
+      "changed_identity_decision_requires_recovery": true,
+      "midflight_revocation_rolls_back_receipt_preserves_claim": true,
+      "lost_worker_response_receipt_preserved": true,
+      "immediate_retry_not_due_zero_transport": true,
+      "stalled_worker_reply_deadline": true,
+      "fixture_transports": 3,
+      "immutable_receipts": 2,
+      "publisher_calls": 0,
+      "public_imports": 0
+    },
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false
+  },
+  "browser_fixture": {
+    "suite": "public_source_due_dispatch_browser",
+    "real_React_DOM": true,
+    "wrong_version_withheld": true,
+    "matched_receipt_failure_qualified": true,
+    "prior_receipt_hidden_after_HTTP_failure": true,
+    "fixture_only": true,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false,
+    "browser_version": "Google Chrome 158.0.8127.88",
+    "synthetic_dispatch_POST_attempts": 3
+  },
+  "material_blocker_removed": true,
+  "audit_resolution": {
+    "id": "AUDIT-20261209-WORKER-DEADLINE-01",
+    "status": "Fixed and regression verified in the affected managed runtime and exact-head CI; independent audit/approved operational runner evidence remains separate.",
+    "before": {
+      "command": "node --import tsx docs/atlas-command/runs/2026-12-09-audit-worker-transport.mjs (before repair)",
+      "exit_code": 2,
+      "elapsed_ms": 35000
+    },
+    "after": {
+      "command": "node --import tsx docs/atlas-command/runs/2026-12-09-audit-worker-transport.mjs (after repair)",
+      "exit_code": 0,
+      "elapsed_ms": 15006
+    },
+    "native_POST_root_cause": "No claim that native fetch POST propagation itself was fixed. Caller deadline no longer depends on it. Cleanup after deadline is best effort; no remote cancellation/commit rollback inferred."
+  },
+  "changed_paths": [
+    "scripts/run-public-source-dispatch.mjs",
+    "scripts/verify-public-source-worker-deadline.mjs",
+    "scripts/verify-public-source-dispatch-postgres.mjs",
+    ".github/workflows/ci.yml",
+    "docs/atlas-command/PUBLIC_SOURCE_DUE_DISPATCH.md",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/runs/2026-12-10-morning-worker-deadline.json",
+    "docs/atlas-command/runs/2026-12-10-morning-worker-deadline.md",
+    "docs/atlas-command/ATLAS_FULL_SCOPE_EXECUTION_PLAN_2026-11-24.md"
+  ],
+  "functional_delta": "Worker always settles against its own fixed15second operation budget across stalled fetch/headers/body/trickle/cleanup/late response; standalone CLI deadline error exits1/no healthy stdout or token output. Actual accepted backend receipt survives lost reply and immediate retry cannot bypass stored budget.",
+  "daily_done_assessment": "Verified material blocker removal under original51; not a new capability or throughput tick. Original objective preserved; before failure/after pass, actualCLI and actualSQL loss-of-reply/cadence tests plus full exact-head matrix observed. No scope/clinical/review waiver.",
+  "local_evidence": {
+    "deadline-before.log": [
+      "{\"suite\":\"independent_worker_native_transport_watchdog\",\"elapsed_ms\":35000,\"stage\":\"stall\",\"requests\":2,\"redirectTargets\":0,\"trace\":[]}"
+    ],
+    "deadline-matrix.log": [
+      "{\"suite\":\"public_source_worker_whole_deadline\",\"fixed_budget_ms\":15000,\"cases\":[{\"name\":\"actual_CLI_exit1_no_success_no_token\",\"elapsed_ms\":15229},{\"name\":\"fetch_ignores_abort_and_returns_late\",\"elapsed_ms\":15007},{\"name\":\"native_slow_trickle_single_budget\",\"elapsed_ms\":15008},{\"name\":\"native_stalled_headers\",\"elapsed_ms\":15003},{\"name\":\"native_stalled_POST_body\",\"elapsed_ms\":15004},{\"name\":\"reader_ignores_abort\",\"elapsed_ms\":15007},{\"name\":\"valid_body_but_cancel_never_settles\",\"elapsed_ms\":15007}],\"redirect_target_requests\":0,\"late_response_disposed_without_read\":true,\"abort_ignored_reader_and_cleanup_bounded\":true,\"unhandled_rejections\":0,\"controlled_loopback_requests\":5,\"publisher_calls\":0,\"public_imports\":0,\"clinical_activation\":false}"
+    ],
+    "audit-after.log": [
+      "{\"suite\":\"independent_worker_native_transport\",\"redirect_refused\":true,\"redirect_target_requests\":0,\"stalled_body_aborted\":true,\"elapsed_ms\":15006,\"controlled_loopback_requests\":2,\"publisher_calls\":0,\"public_imports\":0,\"real_identity_access_proven\":false,\"signal_retained_by_audit\":false}"
+    ],
+    "source-readiness.log": [
+      "{\"suite\":\"independent_supported_source_readiness\",\"observed_at\":\"2026-12-10T14:08:25.097Z\",\"readiness\":{\"adapter\":\"nws-alerts-tx-v1\",\"manifestHash\":\"f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e\",\"parserVersion\":\"nws-cap-metadata-v3\",\"evaluatedAt\":\"2026-12-10T14:08:25.091Z\",\"messageIdentityPolicy\":\"sender_identifier_sent_text\",\"lineage\":null,\"revisionPreview\":null,\"health\":null,\"checkpointCompatibility\":\"none\",\"admission\":\"disabled\",\"dispatchAllowed\":false,\"state\":null,\"recovery\":null,\"lastControl\":null,\"lastReceipt\":null,\"sourceHealth\":\"unconfigured\",\"clinicalUseAllowed\":false,\"publicRecordsImported\":0,\"publisherContentRetained\":false},\"manual_error\":\"public_probe_not_enabled\",\"due\":{\"policy\":\"public_source_due_dispatch_v1\",\"adapter\":\"nws-alerts-tx-v1\",\"manifestHash\":\"f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e\",\"parserVersion\":\"nws-cap-metadata-v3\",\"dataEnvironment\":\"development\",\"evaluatedAt\":\"2026-12-10T14:08:25.095Z\",\"admission\":\"disabled\",\"status\":\"admission_unavailable\",\"observedVersion\":null,\"observedNextAttemptAt\":null,\"runRequestVersion\":null,\"attemptedRun\":false,\"receiptId\":null,\"networkDispatchConfirmed\":false,\"publicRecordsImported\":0,\"publisherContentRetained\":false,\"clinicalUseAllowed\":false},\"worker\":{\"worker\":\"disabled\",\"networkRequests\":0},\"SQL\":0,\"workerHTTP\":0,\"publisher_calls\":0,\"public_imports\":0,\"actual_source_version\":null,\"operational_checkpoint\":null,\"freshness_lag_rejections_deadletters_drift\":\"unknown; approved admitted runtime unavailable\",\"raw_snapshots\":\"no live body or hash observed\",\"source_independence_coverage_license\":\"unverified activation evidence; code manifest is not legal approval\"}"
+    ],
+    "full-safety.log": [
+      "Embedding schema tests passed (correct/absent/mismatched/unbounded/nonvector, repeat startup and rollback; no DB).",
+      "Full-input embedding guard passed Unicode/negative/timeline/multilingual suffix, provider no-truncation/rejection, payload/invalid-input refusal and complete response alignment (fake transport; no token-limit or live-model admission claim).",
+      "Embedding transport tests passed (query/document modes, ordering, required mode, credential and provider failures; no network/DB).",
+      "truth-safety proof passed",
+      "security-foundation proof passed",
+      "governance-and-outbox proof passed",
+      "upload-quarantine proof passed",
+      "Atlas Command proof passed (100 roadmap-derived starter concepts; deterministic replay; production synthetic guard; truthful suppression).",
+      "Atlas Command Wave 2 proof passed (3 synthetic sources, 5 facilities, 42 encounters, baseline deviation, privacy suppression, controlled reveal, outcome reanalysis, checked PostGIS migration).",
+      "Evidence reputation projection passed duplicate/replay, correction, expiry and clinician isolation.",
+      "Atlas Command Wave 3 longitudinal and enterprise proofs passed.",
+      "Wave 3 UI contract passed (typed controls, role/deep-link guard, responsive layouts, truthful degraded states, and patient speculation boundary).",
+      "Atlas Command contract proof passed (stable queries; clinical and signal invariants).",
+      "Atlas capability contract passed (97 capabilities across 173 source files)."
+    ],
+    "preservation-type-build.log": [
+      "Public due dispatcher passed default-off0SQL, durable due decision/manual recovery/cadence/lease skips, deterministic actor/scope/version keys and race handling without swallowing admission/storage errors; strict DTO, actual UI callbacks stale/mismatch/late/flip-back withholding, bounded worker default-off/auth/loopback/redirect/body/size/response guards and real loopback HTTP. Source transports remain recorded fixtures;0publishercalls/imports.",
+      "{\"suite\":\"public_source_development_service_access\",\"default_off\":true,\"synthetic_guard_preserved\":true,\"service_identity_scope_purpose_time_decision_negative_paths\":true,\"source_rights_independent\":true,\"denied_SQL_queries\":0,\"publisher_calls\":0,\"public_imports\":0,\"clinical_activation\":false}",
+      "Public adapter behavior passed NWS metadata Alert/Update/Cancel/reference, duplicates/conflicts/partial rejection/schema drift/expiry/empty-vs-missing; fixed endpoint/no redirects/conditional304/stream size/rate limits, scoped external-evidence admission/default-off/pre-SQL denial, registered authenticated HTTP/no-store and actual UI suppression. All publisher responses recorded synthetic fixtures; live calls/imports0."
+    ],
+    "browser-attempt.log": [
+      "const candidates=[process.env.ATLAS_BROWSER_EXECUTABLE,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean);let executable,version;for(const c of candidates){const r=spawnSync(c,['--version'],{encoding:'utf8'});if(r.status===0){executable=c;version=r.stdout.trim();break;}}if(!executable)throw Error('ATLAS_BROWSER_UNAVAILABLE: due public dispatch not passed locally');",
+      "Error: ATLAS_BROWSER_UNAVAILABLE: due public dispatch not passed locally"
+    ],
+    "database-attempt.log": [
+      "Error: connect ECONNREFUSED 127.0.0.1:5432"
+    ]
+  },
+  "remaining_gates": [
+    {
+      "owner": "Source/legal stewards",
+      "ids": [
+        "INGEST-01",
+        "INGEST-02",
+        "INGEST-03",
+        "INGEST-04",
+        "INGEST-05",
+        "INGEST-06"
+      ],
+      "required": "Actual source rights/admission/source versions/coverage/retention/independence/terminology/literature evidence; no actual source version/checkpoint/health/lag/rejections/drift observed because admission off."
+    },
+    {
+      "owner": "Runtime/security owner and independent reviewer",
+      "required": "Review source-only default-off service decision; approved development runtime/DB/real IdP identity/keys, recorded independent service decision and source decision, approved durable runner. CLI creates no identity/runner/resources and operational frequency remains unconfigured."
+    },
+    {
+      "owner": "Engineering",
+      "ids": [
+        "INGEST-02",
+        "INGEST-04"
+      ],
+      "required": "Full journal growth/health/lineage beyond existing100receipt bound; this bounded dispatcher stops on incomplete history. Remaining adapters/world/Place/rare-case source evidence integration under unchanged parent acceptance."
+    },
+    {
+      "owner": "Runtime/security owners",
+      "required": "Approved full authenticated staging/privacy/accessibility/load/restore/operations validation; local PostgreSQL and Chrome unavailable, CI uses disposable realSQL/isolatedChrome only."
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Credentials/intended use/source-backed entailment and time/geographic fit, independent clinical review, agreements/full pilot; source metadata not patient exposure, disease, corroboration or outcome."
+    },
+    {
+      "owner": "Repository owner/reviewers",
+      "required": "Protection403 unknown/notwaived, independent review0/draftPR7; explicit canary/clinical/production authorization absent."
+    }
+  ],
+  "scope": {
+    "original_items": 86,
+    "packages": 12,
+    "accepted": 0,
+    "completed_packages": 0,
+    "original_tuples_unchanged": true,
+    "full_scope_readiness": "NO_GO",
+    "production_authorization": false,
+    "scope_reduction": false
+  },
+  "measured_repair_interval": {
+    "lease_to_observed_verification_seconds": 598,
+    "commit_to_observed_verification_seconds": 270,
+    "qualification": "Observed inspection/reproduction/implementation/local checks/CI/poll interval, not active engineer-hours or new-capability cycle-time credit. No recalibration from this repair;46–50review remains,next55."
+  },
+  "handoff_validation": "Docs-only child's exact-head CI recorded in PR/final handoff after commit; no preclaim of uncreated child."
 }

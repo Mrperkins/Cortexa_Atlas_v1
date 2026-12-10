@@ -1,7 +1,7 @@
 # Atlas Command Gap Ledger
 
 **Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
-**Current source rebaseline (December9 paired Investigation):** main@9642dbbeb7831a04f685e253a9df99e001485f42; integration verified code@3e025023fe7450b50252711ea794ead60fb9e0c6 / exactCI48418809829 all5jobs/every reported step success. Prior49 and historical trust/reconciliation/source/Place work preserved, not re-counted. Original86tuples/12packages/0accepted unchanged. Required46–50reassessment recorded; next55; source/runtime/clinical/review/production gates remain.
+**Current source rebaseline (December10 worker deadline):** main@9642dbbeb7831a04f685e253a9df99e001485f42; integration code@25b559347ea2fd0315a99f0c3c369769ff74c287 / exactCI48564422987 all5jobs/every reported step success. AUDIT-20261209-WORKER-DEADLINE-01 repaired with native/uncooperative/actualCLI and accepted-receipt/lost-reply SQL evidence. Capability51 retained; repair0extra. Original86tuples/12packages/0accepted unchanged;46–50reassessment retained,next55. Source/runtime/clinical/review/production gates remain.
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
@@ -897,3 +897,9 @@ Original86tuples/12packages unchanged,0accepted/0completed packages. One bounded
 ## December10 morning: worker deadline repair candidate
 
 AUDIT-20261209-WORKER-DEADLINE-01 under BASE-01.public_source_due_dispatch / INGEST-02/04 / REL-02/03: original native stalled POST reproduction failed35seconds before repair and passes15006ms after. Worker now independently races one15second budget over fetch/read/validation/cleanup, sanitizes deadline error, discards late responses, and exits its isolated CLI process1 on error. New native/uncooperative/CLI negative-path matrix passes locally; actualSQL lost-reply-after-commit/cadence preservation and all5exacthead CI pending. No DDL, backend job/admission/parser/hash/event/cadence/lease changes. UI prior-receipt withholding remains tested. Disable worker on rollback; retain all remote state. Repair51 adds0capability credit; original86tuples/12packages and46–50review/next55 retained; source/runtime/clinical/review/production gates remain open. See runs/2026-12-10-morning-worker-deadline.json for actual results and handoff.
+
+## December10 morning verified: whole worker deadline
+
+AUDIT-20261209-WORKER-DEADLINE-01 / BASE-01.public_source_due_dispatch / INGEST-02/04 / REL-02/03: code25b559347ea2fd0315a99f0c3c369769ff74c287, exactCI48564422987 all5jobs/every step completed/success. Original native POST audit failed35000ms before and passes15006ms after. Independent fixed15s race covers fetch/stream/validation/cleanup; late responses discarded, deadline error sanitized, isolatedCLI exits1. No remote claim cancellation/reset or source-health claim.
+
+Actual native/ignored-abort/never-settling-cancel/CLI matrix inCI and actualSQL signed-service lost reply after receipt commit passed; immediate retry not_due/0extra transport.14recordedfixturetransports/12receipts,0publishercalls/imports. ActualChrome158.0.8127.88 receipt hiding preserved. LocalDB/Chrome unavailable, not passed locally. No DDL/admission/parser/hash/event/backend-engine changes.0new capability credit; repaired51, original86tuples/12packages/0accepted and46–50review/next55 retained. Independent reviewer/approved runtime/source/clinical/full pilot/production gates remain. Next journal/history beyond100 and rights-eligible source/Place-to-case work; see runs/2026-12-10-morning-worker-deadline.json and .md.
