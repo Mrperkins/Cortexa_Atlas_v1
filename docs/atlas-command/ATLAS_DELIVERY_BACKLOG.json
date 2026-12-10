@@ -3786,7 +3786,15 @@
           ],
           "capability_credit": 0,
           "scope": "Bounded due orchestrator/POST/operator panel/authenticated one-shot loopback worker over existing0010/0011 leases/budgets/receipts. No first registration, automatic recovery, source approval or scheduler activation.",
-          "rollback": "Additive dispatcher/route/panel/one-shot CLI over existing0010/0011 job/receipt/control storage. No DDL/backfill/source parser/hash/event/claim rewrite. Disable worker entrypoint/route/UI and retain persistent jobs/checkpoints/leases/fences/receipts/cadence and existing manual controls; never clear active lease/budget."
+          "rollback": "Additive dispatcher/route/panel/one-shot CLI over existing0010/0011 job/receipt/control storage. No DDL/backfill/source parser/hash/event/claim rewrite. Disable worker entrypoint/route/UI and retain persistent jobs/checkpoints/leases/fences/receipts/cadence and existing manual controls; never clear active lease/budget.",
+          "unmet_daily_done_criteria": [
+            {
+              "id": "INGEST-02/04.authenticated_operational_worker",
+              "cause": "Existing publicAdmission reuses assertWorldDraftAccess, requiring synthetic principal. JWT verifier creates human/service principals. Supplied legitimate JWT cannot operate existing engine; new worker must fail closed.",
+              "owner": "Engineering/security policy reviewer first, then runtime/source owners",
+              "next_action": "Review and implement separately gated development-only service-principal access contract and negative paths, preserving existing synthetic and production denials. No identity forgery or gate bypass."
+            }
+          ]
         }
       }
     },
