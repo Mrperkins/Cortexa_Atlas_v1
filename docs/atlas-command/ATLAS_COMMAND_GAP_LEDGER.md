@@ -1,14 +1,14 @@
 # Atlas Command Gap Ledger
 
 **Historical specification baseline:** `main@ca187bf239b2373133fdce4b87bf5c352f7d5217`  
-**Current source rebaseline (December10 worker deadline):** main@9642dbbeb7831a04f685e253a9df99e001485f42; integration code@25b559347ea2fd0315a99f0c3c369769ff74c287 / exactCI48564422987 all5jobs/every reported step success. AUDIT-20261209-WORKER-DEADLINE-01 repaired with native/uncooperative/actualCLI and accepted-receipt/lost-reply SQL evidence. Capability51 retained; repair0extra. Original86tuples/12packages/0accepted unchanged;46–50reassessment retained,next55. Source/runtime/clinical/review/production gates remain.
+**Current source rebaseline (December10 noon journal):** main@9642dbbeb7831a04f685e253a9df99e001485f42; integration code@3e9a89f520ba4c2dd3d7e8e52dd23eab277aa0ff / exactCI48613785926 all5jobs/every reported step success. Read-only pinned receipt inspector verified with101actualSQL fixture receipts/25rowpages/0readwrites/concurrenthead409/RLS/API/actualChrome. Capability52 once; morning deadline repair0extra. Original86tuples/12packages/0accepted unchanged;46–50reassessment retained,next55. Full operational history/health/lineage beyond100 and source/runtime/clinical/review/production gates remain.
 **Active Wave 2 base:** `main@a09ffb68188cccbc99e822d9a654f413fffe10d8`  
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
 
-## December 10 receipt journal candidate
+## December 10 verified receipt journal
 
-BASE-01.public_source_receipt_journal / INGEST-02/04: additive read-only pinned25row metadata journal and operator panel implemented; realSQL/Chrome/exact-head CI pending, no capability credit yet. Original86 status/dependency/acceptance tuples and all12packages preserved. Complete operational history/health/lineage beyond100 remains open; existing no-dispatch stop preserved. No DDL/backfill or source activation. See PUBLIC_SOURCE_RECEIPT_JOURNAL.md and runs/2026-12-10-noon-public-receipt-journal.json.
+BASE-01.public_source_receipt_journal / INGEST-02/04: additive read-only pinned25row metadata journal and operator panel verified at3e9a89f / exactCI48613785926 all5/every step. ActualSQL101immutable recorded attempts,25/25/25/25/1pages,0readwrites, older-poison refusal, concurrenthead snapshot/nextcursor409, current-admission retirement, reusedRLS and registeredAPI; actualChrome wronghead/page replacement/failure withholding passed. Original86 status/dependency/acceptance tuples and all12packages preserved. Full operational history/health/lineage beyond100 remains open; existing no-dispatch stop preserved. No DDL/backfill/source activation. LocalDB/Chrome unavailable; realCI supplies explicit tests, not approved staging. Supported sourceprobe0SQL/calls/imports; live health/rights/versions unknown. See PUBLIC_SOURCE_RECEIPT_JOURNAL.md and runs/2026-12-10-noon-public-receipt-journal.json/.md.
 
 ## November 24 derived synthetic outcome expertise
 
