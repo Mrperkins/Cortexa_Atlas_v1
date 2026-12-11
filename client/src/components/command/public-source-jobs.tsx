@@ -1,3 +1,4 @@
+import {PublicSourceHealthProjectionPanel} from "./public-source-health-projection.tsx";
 import {PublicSourceAuditedDuePanel} from "./public-source-audited-dispatch.tsx";
 import {PublicSourceHistoryAuditPanel} from "./public-source-history-audit";
 import {PublicSourceJournalPanel} from "./public-source-journal.tsx";
@@ -36,6 +37,7 @@ export function PublicSourceJobsPanel({enabled}:{enabled:boolean}){
  const state=current?.state,controls=publicJobControls(current),disabled=busy||error||!!pending;
  const request=(operation:"enqueue"|"run")=>({operation,expectedVersion:state?.version??0,requestKey:"public-probe-"+crypto.randomUUID()});
  return <section><PublicSourceJobsView data={query.data} busy={busy} failed={error}/>
+ <PublicSourceHealthProjectionPanel enabled={enabled} blocked={busy||error||!!pending} current={query.data}/>
  <PublicSourceHistoryAuditPanel enabled={enabled} blocked={busy||error||!!pending} current={query.data}/>
 <PublicSourceJournalPanel enabled={enabled} blocked={busy||error||!!pending} current={query.data}/>
  <PublicSourceAuditedDuePanel enabled={enabled} current={query.data} blocked={busy||error||!!pending} onObserved={()=>{void query.refetch();}}/>

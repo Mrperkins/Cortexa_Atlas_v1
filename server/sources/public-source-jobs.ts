@@ -1,3 +1,4 @@
+import {publicHealthCountsSchema,publicHealthSnapshotSchema,publicHealthProjectionViewSchema,publicHealthRebuildInputSchema,type PublicHealthSnapshot,type PublicHealthProjectionView} from "../../shared/public-source-health-projection.ts";
 import {PUBLIC_AUDIT_PAYLOAD_BUDGET,publicHistoryAuditSchema,publicHistoryAuditQuerySchema,type PublicHistoryAudit} from "../../shared/public-source-history-audit.ts";
 import {auditPublicProbeHealth} from "./public-probe-health.ts";
 import {auditPublicMessageLineage} from "./public-message-lineage.ts";
@@ -141,6 +142,76 @@ export async function readPublicSourceHistoryAudit(db:Database,c:AtlasRequestCon
   await recheck();return publicHistoryAuditSchema.parse({...base,evaluatedAt,state:limitReason?"history_limit":"available",pin,job:state,receiptsScanned:history.length,recordsScanned,pagesRead,resources:{payloadByteBudget:PUBLIC_AUDIT_PAYLOAD_BUDGET,payloadBytesRead,preflightQueries},complete:!limitReason,limitReason,health,lineage,revisionPreview});
  },{isolationLevel:"repeatable read",accessMode:"read only"});
 }
+// Immutable operational totals. This projection never authorizes source dispatch,
+// supplies lineage, or promotes attempts into clinical/source observations.
+function healthProjectionEnabled(){return process.env.ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED==='true';}
+async function healthSnapshot(tx:Reader,c:AtlasRequestContext,admissionHash:string,now:number){
+ const rows=await tx.execute(sql`SELECT * FROM public_source_health_snapshots WHERE ${scope(c)} AND admission_hash=${admissionHash} ORDER BY head_fence DESC LIMIT 1`);
+ if(rows.rows.length>1)throw Error('public_probe_history_not_ready');const row=rows.rows[0] as any;if(!row)return null;
+ const body=stored(publicHealthSnapshotSchema,row.body),id=stored(z.string().uuid(),row.id),createdAt=iso(row.created_at);
+ if(row.tenant_id!==c.principal.tenantId||row.organization_id!==c.principal.organizationId||row.data_environment!==c.dataEnvironment||row.adapter_id!==PUBLIC_ADAPTER.id||row.admission_hash!==admissionHash||body.admissionHash!==admissionHash||body.manifestHash!==PUBLIC_MANIFEST_HASH||row.body_hash!==publicFingerprint(body)||body.headReceiptId!==row.head_receipt_id||body.headFence!==row.head_fence||body.previousSnapshotId!==row.previous_snapshot_id||!z.string().min(1).max(100).safeParse(row.actor_id).success||Date.parse(createdAt)>now||Date.parse(body.latestCompletedAt)>Date.parse(createdAt))throw Error('public_probe_history_not_ready');
+ return{id,hash:row.body_hash as string,body};
+}
+async function saveHealthSnapshot(tx:Reader,c:AtlasRequestContext,body:PublicHealthSnapshot,now:number){
+ const checked=publicHealthSnapshotSchema.parse(body),id=randomUUID(),hash=publicFingerprint(checked);
+ await tx.execute(sql`INSERT INTO public_source_health_snapshots(id,tenant_id,organization_id,data_environment,adapter_id,admission_hash,actor_id,head_receipt_id,head_fence,previous_snapshot_id,body,body_hash,created_at) VALUES(${id}::uuid,${c.principal.tenantId},${c.principal.organizationId},${c.dataEnvironment},${PUBLIC_ADAPTER.id},${checked.admissionHash},${c.principal.actorId},${checked.headReceiptId}::uuid,${checked.headFence},${checked.previousSnapshotId}::uuid,${JSON.stringify(checked)}::jsonb,${hash},${new Date(now).toISOString()}::timestamptz)`);
+ return{id,hash,body:checked};
+}
+async function appendHealthSnapshot(tx:Reader,c:AtlasRequestContext,g:{hash:string},j:any,id:string,result:PublicProbeResult,transport:'recorded_fixture'|'public_network',now:number){
+ if(!healthProjectionEnabled())return;
+ const prior=await healthSnapshot(tx,c,g.hash,now);
+ // A missed prefix is withheld, never replaced by a partial total. Source receipt
+ // recording may continue; only an explicit verified rebuild can repair the gap.
+ const older=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} AND id<>${id}::uuid ORDER BY fence DESC LIMIT 1`);
+ if(older.rows.length>1)throw Error('public_probe_history_not_ready');
+ const oldRow=older.rows[0] as any,oldId=oldRow?.id??null;
+ if(oldId!==(j.last_receipt_id??null)||prior&&prior.body.headReceiptId!==oldId||!prior&&oldId!==null)return;
+ if(oldRow){const previous=decodeProbeReceipt(oldRow);assertCurrentPublicResult(previous.result);if(oldRow.tenant_id!==c.principal.tenantId||oldRow.organization_id!==c.principal.organizationId||oldRow.data_environment!==c.dataEnvironment||oldRow.admission_hash!==g.hash||oldRow.adapter_id!==PUBLIC_ADAPTER.id||!Number.isSafeInteger(oldRow.fence)||oldRow.fence<=0||oldRow.fence>=j.fence||previous.admissionHash!==g.hash||Date.parse(previous.completedAt)>now||prior&&prior.body.headFence!==oldRow.fence)throw Error('public_probe_history_not_ready');}
+ if(prior&&(prior.body.headFence>=j.fence||Date.parse(prior.body.latestCompletedAt)>now))throw Error('public_probe_history_not_ready');
+ const n=prior?.body.counts??{attempts:0,successfulAttempts:0,failedAttempts:0,rejectedRecords:0,schemaDriftAttempts:0,recordedFixtureAttempts:0,publicNetworkAttempts:0},success=['data','empty','not_modified'].includes(result.outcome);
+ const counts=publicHealthCountsSchema.parse({attempts:n.attempts+1,successfulAttempts:n.successfulAttempts+Number(success),failedAttempts:n.failedAttempts+Number(!success),rejectedRecords:n.rejectedRecords+result.rejected,schemaDriftAttempts:n.schemaDriftAttempts+Number(result.outcome==='schema_drift'),recordedFixtureAttempts:n.recordedFixtureAttempts+Number(transport==='recorded_fixture'),publicNetworkAttempts:n.publicNetworkAttempts+Number(transport==='public_network')});
+ await saveHealthSnapshot(tx,c,{version:'public_source_health_snapshot_v1',adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,admissionHash:g.hash,headReceiptId:id,headFence:j.fence,latestCompletedAt:new Date(now).toISOString(),origin:prior?'incremental':'fresh',previousSnapshotId:prior?.id??null,previousSnapshotHash:prior?.hash??null,counts,sourceFreshness:'unassessed',coverage:'unassessed',sourceIndependence:'unassessed',clinicalUseAllowed:false,publicRecordsImported:0},now);
+}
+export async function readPublicSourceHealthProjection(db:Database,c:AtlasRequestContext,query:unknown={}):Promise<PublicHealthProjectionView>{
+ z.object({}).strict().parse(query);const a=publicAdmission(c),base={policy:'public_source_incremental_health_v1',adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,dataEnvironment:c.dataEnvironment,evaluatedAt:new Date().toISOString(),admission:a.state,sourceFreshness:'unassessed',coverage:'unassessed',sourceIndependence:'unassessed',lineageAvailable:false,clinicalUseAllowed:false,publicRecordsImported:0,dispatchAuthorized:false} as const;
+ const empty=(state:'mode_disabled'|'admission_unavailable'|'no_job',extra:Record<string,unknown>={})=>publicHealthProjectionViewSchema.parse({...base,state,pin:null,projection:null,rebuildLimit:null,...extra});
+ if(!healthProjectionEnabled())return empty('mode_disabled');if(!a.grant)return empty('admission_unavailable');
+ return db.transaction(async tx=>{
+  const now=await clock(tx),g=admitted(c,now),j=await job(tx,c),evaluatedAt=new Date(now).toISOString();
+  const finish=async(v:unknown)=>{if(admitted(c,await clock(tx)).hash!==g.hash)throw Error('public_probe_admission_conflict');if(!healthProjectionEnabled())return empty('mode_disabled',{evaluatedAt});return publicHealthProjectionViewSchema.parse(v);};
+  if(!j)return finish({...base,evaluatedAt,state:'no_job',pin:null,projection:null,rebuildLimit:null});
+  if(j.admission_hash!==g.hash)return finish({...base,evaluatedAt,admission:'expired_or_scope_mismatch',state:'admission_unavailable',pin:null,projection:null,rebuildLimit:null});
+  const pin={admissionHash:g.hash,jobVersion:j.version,headFence:j.fence,headReceiptId:j.last_receipt_id?String(j.last_receipt_id):null};
+  const view=(state:'not_observed'|'needs_rebuild'|'current',projection:Awaited<ReturnType<typeof healthSnapshot>>=null)=>({...base,evaluatedAt,state,pin,projection,rebuildLimit:null});
+  if(!j.last_receipt_id)return finish(view('not_observed'));
+  const newest=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} ORDER BY fence DESC LIMIT 1`),raw=newest.rows[0] as any;
+  if(newest.rows.length!==1||raw.id!==j.last_receipt_id||raw.tenant_id!==c.principal.tenantId||raw.organization_id!==c.principal.organizationId||raw.data_environment!==c.dataEnvironment||raw.adapter_id!==PUBLIC_ADAPTER.id||!Number.isSafeInteger(raw.fence)||raw.fence<=0||raw.fence>j.fence||!Number.isSafeInteger(raw.request_version)||raw.request_version<0||raw.request_version>=j.version||!z.string().min(1).max(100).safeParse(raw.actor_id).success||!/^public-probe-[A-Za-z0-9-]{8,100}$/.test(raw.request_key)||!['recorded_fixture','public_network'].includes(raw.transport))throw Error('public_probe_history_not_ready');const head=decodeProbeReceipt(raw);assertCurrentPublicResult(head.result);
+  if(head.admissionHash!==g.hash||Date.parse(head.completedAt)>now||head.result.checkpoint&&Date.parse(head.result.checkpoint.fetchedAt)>Date.parse(head.completedAt)||head.result.records.some(v=>Date.parse(v.publishedAt)>Date.parse(head.result.checkpoint?.fetchedAt??head.completedAt)))throw Error('public_probe_history_not_ready');
+  const projected=await healthSnapshot(tx,c,g.hash,now);if(!projected||projected.body.headReceiptId!==head.id)return finish(view('needs_rebuild'));
+  if(projected.body.headFence!==raw.fence||projected.body.latestCompletedAt!==head.completedAt)throw Error('public_probe_history_not_ready');
+  return finish(view('current',projected));
+ },{isolationLevel:'repeatable read',accessMode:'read only'});
+}
+export async function rebuildPublicSourceHealthProjection(db:Database,c:AtlasRequestContext,query:unknown):Promise<PublicHealthProjectionView>{
+ const input=publicHealthRebuildInputSchema.parse(query),a=publicAdmission(c);
+ if(!healthProjectionEnabled()||!a.grant)return readPublicSourceHealthProjection(db,c);
+ const audit=await readPublicSourceHistoryAudit(db,c,{});
+ if(!audit.pin||!audit.job)return readPublicSourceHealthProjection(db,c);
+ if(audit.pin.jobVersion!==input.expectedVersion)throw Error('public_health_projection_sequence_conflict');
+ if(!audit.complete)return publicHealthProjectionViewSchema.parse({policy:'public_source_incremental_health_v1',adapter:audit.adapter,manifestHash:audit.manifestHash,parserVersion:audit.parserVersion,dataEnvironment:audit.dataEnvironment,evaluatedAt:audit.evaluatedAt,admission:audit.admission,state:'rebuild_limit',pin:audit.pin,projection:null,rebuildLimit:audit.limitReason,sourceFreshness:'unassessed',coverage:'unassessed',sourceIndependence:'unassessed',lineageAvailable:false,clinicalUseAllowed:false,publicRecordsImported:0,dispatchAuthorized:false});
+ if(!audit.pin.headReceiptId)return readPublicSourceHealthProjection(db,c);
+ await db.transaction(async tx=>{
+  const j=await job(tx,c,true),now=await clock(tx),g=admitted(c,now);if(!healthProjectionEnabled())throw Error('public_health_projection_not_enabled');
+  if(!j||j.version!==input.expectedVersion||j.admission_hash!==g.hash||g.hash!==audit.pin!.admissionHash||j.last_receipt_id!==audit.pin!.headReceiptId||j.fence!==audit.pin!.headFence)throw Error('public_health_projection_sequence_conflict');
+  const headRows=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} AND id=${j.last_receipt_id}::uuid`),headRow=headRows.rows[0] as any;
+  if(headRows.rows.length!==1||!Number.isSafeInteger(headRow.fence)||headRow.fence<=0||headRow.fence>j.fence)throw Error('public_probe_history_not_ready');const decodedHead=decodeProbeReceipt(headRow);assertCurrentPublicResult(decodedHead.result);if(decodedHead.completedAt!==audit.health!.latestCompletedAt)throw Error('public_probe_history_not_ready');
+  const prior=await healthSnapshot(tx,c,g.hash,now);if(prior&&prior.body.headReceiptId===j.last_receipt_id){if(prior.body.headFence!==headRow.fence||publicFingerprint(prior.body.counts)!==publicFingerprint(audit.health!.counts))throw Error('public_health_projection_rebuild_conflict');return;}
+  await saveHealthSnapshot(tx,c,{version:'public_source_health_snapshot_v1',adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,admissionHash:g.hash,headReceiptId:j.last_receipt_id,headFence:headRow.fence,latestCompletedAt:audit.health!.latestCompletedAt!,origin:'rebuild',previousSnapshotId:null,previousSnapshotHash:null,counts:publicHealthCountsSchema.parse(audit.health!.counts),sourceFreshness:'unassessed',coverage:'unassessed',sourceIndependence:'unassessed',clinicalUseAllowed:false,publicRecordsImported:0},now);
+  if(admitted(c,await clock(tx)).hash!==g.hash)throw Error('public_probe_admission_conflict');if(!healthProjectionEnabled())throw Error('public_health_projection_not_enabled');
+ });
+ return readPublicSourceHealthProjection(db,c);
+}
+
 // Network dispatch stays outside database transactions; durable claim/fence is checked
 // again before the atomic immutable receipt + conditional checkpoint commit.
 export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,candidate:unknown,options:{transport?:typeof fetch,transportKind?:"recorded_fixture",now?:()=>number,beforeDispatch?:()=>void}={}){
@@ -205,6 +276,7 @@ export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,c
   if(g.hash!==claim.grant.hash||j.admission_hash!==g.hash)throw Error("public_probe_admission_conflict");
   const success=["data","empty","not_modified"].includes(result.outcome),next=Math.max(Date.parse(iso(j.next_attempt_at)),Date.parse(result.nextAttemptAt),now+PUBLIC_ADAPTER.minimumIntervalSeconds*1000*Math.pow(2,claim.attempt-1)),status=success?"completed":claim.attempt>=3?"dead_letter":"retry_wait",id=randomUUID();
   await tx.execute(sql`INSERT INTO public_source_probe_receipts(id,tenant_id,organization_id,data_environment,adapter_id,actor_id,request_version,fence,request_key,admission_hash,transport,result,result_hash,completed_at) VALUES(${id}::uuid,${c.principal.tenantId},${c.principal.organizationId},${c.dataEnvironment},${PUBLIC_ADAPTER.id},${c.principal.actorId},${input.expectedVersion},${claim.fence},${input.requestKey},${g.hash},${kind},${JSON.stringify(result)}::jsonb,${publicFingerprint(result)},${new Date(now).toISOString()}::timestamptz)`);
+  if(process.env.ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED==='true')await appendHealthSnapshot(tx,c,g,j,id,result,kind,now);
   await tx.execute(sql`UPDATE public_source_probe_jobs SET status=${status},version=version+1,lease_token=NULL,lease_expires_at=NULL,next_attempt_at=${new Date(next).toISOString()}::timestamptz,last_receipt_id=${id}::uuid,checkpoint_receipt_id=${success&&result.checkpoint?id:j.checkpoint_receipt_id}::uuid,checkpoint=${success&&result.checkpoint?JSON.stringify(result.checkpoint):j.checkpoint?JSON.stringify(j.checkpoint):null}::jsonb WHERE ${scope(c)}`);
   const end=await clock(tx);if(admitted(c,end).hash!==g.hash)throw Error("public_probe_admission_conflict");if(end>=claim.expires)throw Error("public_probe_lease_conflict");return{replayed:false,receiptId:id,status,publicRecordsImported:0,clinicalUseAllowed:false};
  });

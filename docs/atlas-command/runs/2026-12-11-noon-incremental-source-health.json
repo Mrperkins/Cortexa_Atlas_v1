@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-11-noon-incremental-source-health",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-11",
+  "started_at": "2026-12-11T18:09:40Z",
+  "baseline_sha": "d7fa285bc15cfb635585d99260c353c252748125",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "318bad7b69cbf386fd1a810f112ef07a89ce0d9f",
+  "PR": 7,
+  "branch": "agent/atlas-delivery-20261107",
+  "objective": {
+    "ids": [
+      "BASE-01.public_source_incremental_health",
+      "INGEST-02",
+      "INGEST-04"
+    ],
+    "prerequisite_evidence": "Fresh d7fa285 all5own-head jobs/every step green; master/currentrunbook/backlog/directive/ontology/implementation/gap/capability/fullscope/newest audit read.577trackedlocal blobs match0mismatch/144historicalassets absent; noAGENTS/activewriter. Existing0010/0011 immutable source receipts/canonical job lock/replay and complete bounded audit/current admission validated; morning55 byteguard preserved.",
+    "expected_behavior": "Add checked additive0012 immutable scoped health snapshots. Separately default-off mode appends cumulative operational attempt totals atomically with each new receipt when a verified prefix exists (fresh history can start automatically); exact replays do not duplicate snapshots. Disabled/missing prefix or missed receipts never create partial totals: reader shows needs_rebuild. Explicit administrator rebuild seeds only from existing fully verified bounded audit with current-head CAS and no source fetch. Indexed constant-size head/snapshot reads expose current totals beyond1000 receipts, but never lineage, source freshness or dispatch authority. Keep legacy100stop and complete-audit1000/byte/record/graph limits unchanged.",
+    "surfaces": [
+      "shared projection/count/pin/rebuild DTO",
+      "checked0012 immutable snapshot storage/forcedRLS/index and startup migration",
+      "receipt-finish atomic snapshot append, O(1) scoped read and explicit audit-seeded rebuild API",
+      "operator panel current-head/failed/late hiding and bounded rebuild action",
+      "recorded fixtures/unit/realSQL>1000/replay/gap/rebuild/rollback/RLS/API and actualChrome"
+    ],
+    "tests": [
+      "defaultoff0extraSQL; source/role/patient/environment denial; strictsafe counts/body/hash/scope/pin; missing prefix and off/on gaps withheld; exact replay0extrasnapshots",
+      "realSQL fresh1005+recorded receipts tracked atomically, indexed fixed reads/nofulljournal; previous100/1000stops preserved; worker restart, projection insert failure rolls receipt/job back while claimbudget retained; immutable snapshots/nonBYPASSRLS/reusedscope/currenthead/refusedpoison",
+      "legacy101history needsrebuild; complete bounded audit seed under canonicalCAS; concurrent-head change/refusedincomplete/repeatedseed noextrawrite; sourcegrantchange withheld; registeredGET/POST auth/no-store/invalidinput",
+      "actualUI wrong/failed/late/current/rebuild response; Node22/npm10.9.4 target/type/build/safety/migration-bundle/SQL/browser/all5exacthead; supported defaultoff source probes actualcounts separate"
+    ],
+    "rollback": "Disable health-projection mode first; retain additive0012 immutable snapshots/index/checked migration and all source receipts/checkpoints/claims/budgets. Remove read/rebuild/panel/hooks without destructive down migration; source mode off skips snapshot SQL and legacy behavior remains. No historical data rewrite or clinical/source/worker activation.",
+    "definition_of_done": "One bounded incremental operational-health capability56 only after actualSQL>1000receipt/API/RLS/rollback and actualChrome/all5exacthead pass. Updatebacklog/originalgap/run evidence/releaselease/draftPR7 samecycle; preserve86tuples/12packages/0accepted. Lineage projection, >bounded rebuild, load/recovery/realruntime/rights/clinical/fullpilot/review/production remain separate. Last51–55review retained,next60.",
+    "next_action": "Durable incremental lineage and resumable large historical health backfill/repair; approved-runner load/restore/operations. Continue ready retrieval/source/Place/case under original dependencies while owners supply actualruntime/identity/rights/clinical/review/authorization."
+  },
+  "status": "implemented_waiting_exact_head_SQL_Chrome",
+  "capability_credit": 0,
+  "recorded_capability_counter": 55,
+  "changed_paths": [
+    ".github/workflows/ci.yml",
+    "client/src/components/command/public-source-health-projection.tsx",
+    "client/src/components/command/public-source-jobs.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/runs/2026-12-11-noon-health-mode-probe.mjs",
+    "migrations/0012_public_source_health_snapshots.sql",
+    "scripts/fixtures/public-source-health-projection.mjs",
+    "scripts/verify-packaged-migrations.mjs",
+    "scripts/verify-public-source-health-projection-browser.mjs",
+    "scripts/verify-public-source-health-projection-postgres.mjs",
+    "scripts/verify-public-source-health-projection.mjs",
+    "scripts/verify-public-source-jobs.mjs",
+    "server/command/wave2-routes.ts",
+    "server/db.ts",
+    "server/db/public-source-health.ts",
+    "server/sources/public-source-jobs.ts",
+    "shared/public-source-health-projection.ts"
+  ],
+  "tests": [
+    {
+      "command": "Node22.23.5/npm10.9.4 npm run check; verify-public-source-health-projection; test:public-source-jobs; history-audit/audited-dispatch; npm run build; verify-packaged-migrations; npm run test:safety",
+      "exit_code": 0,
+      "result": "Default-off0SQL/pre-SQL context denial; strict counts/pins/no authority, actual component version/failure/late/seed and registered GET/POST auth/input/no-store. Packaged0012 checksum/relocation and102preservationcapabilities/185files; not56deliverycredits."
+    },
+    {
+      "command": "ATLAS_PUBLIC_HEALTH_PROJECTION_TEST_DATABASE=true disposable local atlas_wave2 node --import tsx scripts/verify-public-source-health-projection-postgres.mjs",
+      "exit_code": 1,
+      "result": "ECONNREFUSED127.0.0.1:5432 underNode22, actualSQL pending CI; not a localpass"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-health-projection-browser.mjs",
+      "exit_code": 1,
+      "result": "ATLAS_BROWSER_UNAVAILABLE underNode22, actualChrome pendingCI; not localpass"
+    }
+  ],
+  "failures_resolved": [
+    "Local typecheck exposed nullable-prior narrowing; explicit guard fixed it and finalcheck passed.",
+    "First packaged-migration test was invoked before build and exited1 missing dist/migrations. Correct build→relocation-test sequence passes.",
+    "Source review found an in-flight claim has a newer fence than its last committed receipt; seed now reads/binds actual committed receipt fence. Added actualSQL race case pendingCI."
+  ],
+  "environment": {
+    "snapshot_matched_blobs": 577,
+    "mismatches": 0,
+    "missing_historical_assets": 144,
+    "AGENTS": "No tracked or ancestor instructions found",
+    "runtime": "Final local Node22.23.5/npm10.9.4 via pinned npx; existing shared dependency tree reused, no fresh local npmci; exactheadCI locked install required",
+    "mutations": "Authenticated GitHub connector/CAS only; one writer, no forcepush"
+  },
+  "ingestion": [
+    {
+      "suite": "independent_supported_source_readiness",
+      "observed_at": "2026-12-11T18:27:58.007Z",
+      "readiness": {
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "evaluatedAt": "2026-12-11T18:27:57.987Z",
+        "messageIdentityPolicy": "sender_identifier_sent_text",
+        "lineage": null,
+        "revisionPreview": null,
+        "health": null,
+        "checkpointCompatibility": "none",
+        "admission": "disabled",
+        "dispatchAllowed": false,
+        "state": null,
+        "recovery": null,
+        "lastControl": null,
+        "lastReceipt": null,
+        "sourceHealth": "unconfigured",
+        "clinicalUseAllowed": false,
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false
+      },
+      "manual_error": "public_probe_not_enabled",
+      "due": {
+        "policy": "public_source_due_dispatch_v1",
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "dataEnvironment": "development",
+        "evaluatedAt": "2026-12-11T18:27:57.992Z",
+        "admission": "disabled",
+        "status": "admission_unavailable",
+        "observedVersion": null,
+        "observedNextAttemptAt": null,
+        "runRequestVersion": null,
+        "attemptedRun": false,
+        "receiptId": null,
+        "networkDispatchConfirmed": false,
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false,
+        "clinicalUseAllowed": false
+      },
+      "worker": {
+        "worker": "disabled",
+        "networkRequests": 0
+      },
+      "SQL": 0,
+      "workerHTTP": 0,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "actual_source_version": null,
+      "operational_checkpoint": null,
+      "freshness_lag_rejections_deadletters_drift": "unknown; approved admitted runtime unavailable",
+      "raw_snapshots": "no live body or hash observed",
+      "source_independence_coverage_license": "unverified activation evidence; code manifest is not legal approval"
+    },
+    {
+      "suite": "supported_audited_dispatch_mode_readiness",
+      "observed_at": "2026-12-11T18:27:59.303Z",
+      "audited_mode": false,
+      "worker_opt_in": false,
+      "result": {
+        "policy": "public_source_audited_due_dispatch_v2",
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "dataEnvironment": "development",
+        "evaluatedAt": "2026-12-11T18:27:59.300Z",
+        "admission": "disabled",
+        "state": "mode_disabled",
+        "audit": null,
+        "result": null,
+        "sourceFreshness": "unassessed",
+        "sourceIndependence": "unassessed",
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false,
+        "clinicalUseAllowed": false
+      },
+      "worker": {
+        "worker": "disabled",
+        "networkRequests": 0
+      },
+      "SQL": 0,
+      "workerHTTP": 0,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "actual_source_version": null,
+      "operational_checkpoint": null,
+      "live_source_health": "unknown; approved runtime and rights evidence unavailable"
+    },
+    {
+      "suite": "supported_incremental_health_mode_readiness",
+      "observed_at": "2026-12-11T18:28:00.500Z",
+      "mode": false,
+      "view": {
+        "policy": "public_source_incremental_health_v1",
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "dataEnvironment": "development",
+        "evaluatedAt": "2026-12-11T18:28:00.498Z",
+        "admission": "disabled",
+        "state": "mode_disabled",
+        "pin": null,
+        "projection": null,
+        "rebuildLimit": null,
+        "sourceFreshness": "unassessed",
+        "coverage": "unassessed",
+        "sourceIndependence": "unassessed",
+        "lineageAvailable": false,
+        "clinicalUseAllowed": false,
+        "publicRecordsImported": 0,
+        "dispatchAuthorized": false
+      },
+      "SQL": 0,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "actual_source_version": null,
+      "operational_checkpoint": null,
+      "source_health": "unknown; approved admitted runtime unavailable"
+    }
+  ],
+  "migration": {
+    "id": "0012_public_source_health_snapshots",
+    "changes": "Add immutable scoped health snapshots with checked8KiB body/hash, scoped receipt/self FKs, forced tenant/org/environment RLS and scope/admission/fence indexes. Startup checked migration/fatal failure and relocated artifact registration. No automatic backfill/source/worker activation.",
+    "rollback": "Disable health-projection mode first; retain additive0012 immutable snapshots/index/checked migration and all source receipts/checkpoints/claims/budgets. Remove read/rebuild/panel/hooks without destructive down migration; source mode off skips snapshot SQL and legacy behavior remains. No historical data rewrite or clinical/source/worker activation.",
+    "production_migration_performed": false,
+    "index_rollout": "Normal additive index creation; authorized staging/production lock/load assessment still required."
+  },
+  "projection_qualification": "A fixed number of indexed canonical-head/snapshot reads, with one bounded receipt payload and small counters; not a constant CPU/heap/latency SLO. Totals are committed immutable receipt attempts, not every outbound HTTP call (lost/rolled-back finishes stay unknown). Missing/off-on prefixes are withheld until explicit fully verified bounded audit seed; large historical backfill and poisoned-snapshot repair remain unavailable. Seed binds committed receipt fence even during active claim. Reads current totals do not authorize dispatch, provide lineage/freshness/coverage/independence or clinical evidence. Default-off flag sampled by receipt finish; an already in-flight finish may still commit its snapshot, and off-mode reads hide it. Source admission/cadence/leases remain independently authoritative.",
+  "review": {
+    "draft": true,
+    "independent_reviews": 0,
+    "protection": "403 inaccessible/unknown; notwaived",
+    "merged": false,
+    "clinical_or_production_activation": false
+  },
+  "capacity": {
+    "recorded_total": 55,
+    "candidate56_not_credited": true,
+    "latest_review": "51–55",
+    "next_review": 60,
+    "no_new_calendar_forecast": true
+  },
+  "remaining_gates": [
+    {
+      "owner": "Application writer",
+      "required": "Durable incremental health/lineage projection and unbounded-history/resource/recovery strategy under original scope."
+    },
+    {
+      "owner": "Runtime/security owners",
+      "required": "Approved staging/DB/IdP/realservice/source identities/decisions/durable runner and privacy/accessibility/load/restore/operations evidence."
+    },
+    {
+      "owner": "Source/legal owners",
+      "required": "Actual rights/versions/coverage/lag/retention/source independence/terminology/literature evidence."
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Credentials/intendeduse/entailment/independent review/agreements/fullpilot."
+    },
+    {
+      "owner": "Repository/release owners",
+      "required": "Policyvisibility/independentreview/explicit canary and production authorization."
+    }
+  ],
+  "next_action": "Durable incremental lineage and resumable large historical health backfill/repair; approved-runner load/restore/operations. Continue ready retrieval/source/Place/case under original dependencies while owners supply actualruntime/identity/rights/clinical/review/authorization."
+}
