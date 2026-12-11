@@ -84,7 +84,8 @@
     "First packaged-migration test was invoked before build and exited1 missing dist/migrations. Correct build→relocation-test sequence passes.",
     "Source review found an in-flight claim has a newer fence than its last committed receipt; seed now reads/binds actual committed receipt fence. Added actualSQL race case pendingCI.",
     "Initial exactCI typed startup repro lacked new health migration function/error bindings. Harness now checks one invocation and fatal migration error/connection release; actual mocked startup and typecheck pass. No runtime policy weakened.",
-    "Initial SQL fixture used Date.parse(pg Date) and truncated milliseconds before next-attempt deadline. It now preserves Date.getTime exactly; cadence policy unchanged. Also declares the second synthetic deployment organization and explicitly proves mismatched deployment denial before SQL."
+    "Initial SQL fixture used Date.parse(pg Date) and truncated milliseconds before next-attempt deadline. It now preserves Date.getTime exactly; cadence policy unchanged. Also declares the second synthetic deployment organization and explicitly proves mismatched deployment denial before SQL.",
+    "SQL failure predicate now requires exact PostgreSQL cause.message SYN_health_insert_failure and code P0001 instead of matching Drizzle's outer query text. Receipt/snapshot rollback assertions remain unchanged. API controlled clock is rebased to current wall time before auth harness to avoid stress-duration-dependent credential timing."
   ],
   "environment": {
     "snapshot_matched_blobs": 577,
@@ -335,5 +336,13 @@
         "skipped_steps": []
       }
     ]
-  }
+  },
+  "intermediate_failures": [
+    {
+      "sha": "ffcd7df6f801578347a89152ead9a079c33c1971",
+      "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48849914465",
+      "status": "failure",
+      "reason": "Injected PostgreSQL snapshot failure occurred correctly but Drizzle wraps P0001 in error.cause; outer-message regex assertion failed. Fresh1005prefix reached before fixture assertion; no full-suite counts credited. Other4jobs passed, SQL follow-ons skipped/not passed."
+    }
+  ]
 }
