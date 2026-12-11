@@ -1,3 +1,5 @@
+import {dispatchAuditedPublicSourceJob} from "../sources/public-source-audited-dispatch.ts";
+import {publicAuditedDispatchInputSchema} from "../../shared/public-source-audited-dispatch.ts";
 import {readPublicSourceHistoryAudit} from "../sources/public-source-jobs.ts";
 import {readPublicSourceJournal} from "../sources/public-source-jobs.ts";
 import {dispatchDuePublicSourceJob} from "../sources/public-source-dispatch.ts";
@@ -348,6 +350,7 @@ export function registerWave2CommandRoutes(app: Express): void {
     catch (error) { wave2Error(res, error); }
   });
   app.get("/api/v1/command/public-source-jobs/journal",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{res.json(await readPublicSourceJournal(db,getAtlasContext(req),req.query));}catch(error){wave2Error(res,error);}});
+  app.post("/api/v1/command/public-source-jobs/audited-dispatch",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{publicAuditedDispatchInputSchema.parse(req.body);res.json(await dispatchAuditedPublicSourceJob(db,getAtlasContext(req)));}catch(error){wave2Error(res,error);}});
   app.post("/api/v1/command/public-source-jobs/dispatch",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{publicDispatchInputSchema.parse(req.body);res.json(await dispatchDuePublicSourceJob(db,getAtlasContext(req)));}catch(error){wave2Error(res,error);}});
   app.get("/api/v1/command/public-source-jobs", requireAdministration, async(req,res)=>{
     res.setHeader("Cache-Control","no-store");

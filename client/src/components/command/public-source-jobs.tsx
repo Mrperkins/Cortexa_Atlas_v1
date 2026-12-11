@@ -1,3 +1,4 @@
+import {PublicSourceAuditedDuePanel} from "./public-source-audited-dispatch.tsx";
 import {PublicSourceHistoryAuditPanel} from "./public-source-history-audit";
 import {PublicSourceJournalPanel} from "./public-source-journal.tsx";
 import {PublicSourceDuePanel} from "./public-source-dispatch.tsx";
@@ -37,7 +38,8 @@ export function PublicSourceJobsPanel({enabled}:{enabled:boolean}){
  return <section><PublicSourceJobsView data={query.data} busy={busy} failed={error}/>
  <PublicSourceHistoryAuditPanel enabled={enabled} blocked={busy||error||!!pending} current={query.data}/>
 <PublicSourceJournalPanel enabled={enabled} blocked={busy||error||!!pending} current={query.data}/>
- <PublicSourceDuePanel enabled={enabled} current={query.data} blocked={busy||error||!!pending} onObserved={()=>{void query.refetch();}}/>
+ <PublicSourceAuditedDuePanel enabled={enabled} current={query.data} blocked={busy||error||!!pending} onObserved={()=>{void query.refetch();}}/>
+<PublicSourceDuePanel enabled={enabled} current={query.data} blocked={busy||error||!!pending} onObserved={()=>{void query.refetch();}}/>
  <button disabled={disabled||!controls.enqueue} onClick={()=>send(request("enqueue"))}>Queue admitted metadata probe</button>
  <button disabled={disabled||!controls.run} onClick={()=>send(request("run"))}>Run or reclaim due probe</button>
  {current?.recovery&&<button disabled={disabled||!publicRecoveryAllowed(current)} onClick={()=>send({operation:"retire",reason:current.recovery!.reason,expectedVersion:current.recovery!.version,requestKey:"public-probe-"+crypto.randomUUID()})}>Retire obsolete or failed job</button>}

@@ -178,7 +178,10 @@
     "shared/public-source-journal.ts",
     "client/src/components/command/public-source-journal.tsx",
     "shared/public-source-history-audit.ts",
-    "client/src/components/command/public-source-history-audit.tsx"
+    "client/src/components/command/public-source-history-audit.tsx",
+    "shared/public-source-audited-dispatch.ts",
+    "server/sources/public-source-audited-dispatch.ts",
+    "client/src/components/command/public-source-audited-dispatch.tsx"
   ],
   "capabilities": [
     {
@@ -1212,6 +1215,18 @@
         "Audit complete attempt history",
         "recordBudget",
         "dispatchAuthorized"
+      ]
+    },
+    {
+      "id": "public-source-audited-due-dispatch",
+      "description": "Separately default-off source/service-admitted v2due path uses complete bounded history audit plus canonical durable claims/cadence/CAS; legacy stop preserved, explicit worker opt-in and truthful UI",
+      "requiredSourceTokens": [
+        "dispatchAuditedPublicSourceJob",
+        "public_source_audited_due_dispatch_v2",
+        "ATLAS_PUBLIC_SOURCE_AUDITED_DISPATCH_ENABLED",
+        "Dispatch due job with history audit",
+        "ATLAS_PUBLIC_WORKER_AUDITED_HISTORY",
+        "beforeDispatch"
       ]
     }
   ]

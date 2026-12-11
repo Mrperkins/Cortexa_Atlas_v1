@@ -137,7 +137,7 @@ export async function readPublicSourceHistoryAudit(db:Database,c:AtlasRequestCon
 }
 // Network dispatch stays outside database transactions; durable claim/fence is checked
 // again before the atomic immutable receipt + conditional checkpoint commit.
-export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,candidate:unknown,options:{transport?:typeof fetch,transportKind?:"recorded_fixture",now?:()=>number}={}){
+export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,candidate:unknown,options:{transport?:typeof fetch,transportKind?:"recorded_fixture",now?:()=>number,beforeDispatch?:()=>void}={}){
  admitted(c,Date.now());const input=publicJobInputSchema.parse(candidate);const kind=options.transport?"recorded_fixture":"public_network";
  if(options.transportKind&&!options.transport)throw Error("public_probe_fixture_transport_required");
  if(input.operation==="retire")return db.transaction(async tx=>{
@@ -191,6 +191,7 @@ export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,c
  const dispatchNow=(options.now??Date.now)();
  if(dispatchNow>=claim.expires)throw Error("public_probe_lease_conflict");
  if(admitted(c,dispatchNow).hash!==claim.grant.hash)throw Error("public_probe_admission_conflict");
+ options.beforeDispatch?.();
  const result=await fetchNwsAlerts(claim.grant.userAgent,claim.checkpoint,options.now??Date.now,options.transport);assertCurrentPublicResult(result);
  return db.transaction(async tx=>{
   const j=await job(tx,c,true),now=await clock(tx),g=admitted(c,now);

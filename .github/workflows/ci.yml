@@ -80,6 +80,7 @@ jobs:
           node --import tsx scripts/verify-public-source-service.mjs
           node --import tsx scripts/verify-public-source-journal.mjs
           node --import tsx scripts/verify-public-source-history-audit.mjs
+          node --import tsx scripts/verify-public-source-audited-dispatch.mjs
           node --import tsx scripts/verify-public-source-worker-deadline.mjs
           node --import tsx scripts/verify-public-source-cadence.mjs
           npm run test:ddx-embedding-handlers
@@ -142,6 +143,8 @@ jobs:
         run: node --import tsx scripts/verify-case-pair-investigation-browser.mjs
       - name: Verify due source dispatch operator panel in a real browser
         run: node --import tsx scripts/verify-public-source-dispatch-browser.mjs
+      - name: Verify audited due dispatch in a real browser
+        run: node --import tsx scripts/verify-public-source-audited-dispatch-browser.mjs
       - name: Verify complete source history audit in a real browser
         run: node --import tsx scripts/verify-public-source-history-audit-browser.mjs
       - name: Verify paged source journal in a real browser
@@ -315,6 +318,11 @@ jobs:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_PUBLIC_DISPATCH_TEST_DATABASE: "true"
 
+      - name: Verify opt-in audited due continuation and worker through real SQL
+        run: node --import tsx scripts/verify-public-source-audited-dispatch-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_AUDITED_DISPATCH_TEST_DATABASE: "true"
       - name: Verify complete paged history audit with restricted SQL
         run: node --import tsx scripts/verify-public-source-history-audit-postgres.mjs
         env:

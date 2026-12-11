@@ -6,6 +6,10 @@
 **Active Wave 3 base:** `main@5e76cae1049d656ff4fb4ce60122626860371e07`  
 **Purpose:** Evidence-backed source of truth for scope, preservation, implementation status, and release gates.
 
+## December10 evening audited due-dispatch candidate
+
+BASE-01.public_source_audited_due_dispatch / original INGEST-02/04: separately default-off v2 path consumes complete bounded current-admission history audit then canonical durable enqueue/claim/receipt/CAS/cadence engine. Legacyv1/worker100stop unchanged. Workerexplicitopt-in/fixedendpoint/strictv2response and operator panel added; pre-dispatch mode withdrawal prevents sourceHTTP while preserving claimed budget. Localbehavior/type/build/safety passed; actualSQL/Chrome/exacthead pending,0credit. Existing0010/0011 adequate; noDDL/backfill. Source/service/runner modes notactivated. Original86tuples/12packages/0accepted preserved; durable incremental projections/resource/load/realruntime/review gates remain. See PUBLIC_SOURCE_AUDITED_DISPATCH.md and runs/2026-12-10-evening-audited-source-dispatch.json.
+
 ## December10 verified complete-history audit
 
 BASE-01.public_source_history_audit / original INGEST-02/04: read-only fully validated25row paged canonical snapshot now gives complete v2health/lineage/revision metadata at101receipts.239ee88 / exactCI48659509917 all5/every step;101actualengine fixture attempts/5queries/crosspage ancestry/0readwrites/oldestpoison/refused/authAPI/concurrent snapshot/reusedRLS and actualChrome passed. Local1000complete/1001receipt/record/graph limits withheld; all totals/graphs absent on budget failure. Legacyv1 and worker100limit stop preserved, dispatchAuthorizedfalse; not full operational or parent acceptance. Sourceprobe defaultoff0SQL/calls/imports; actuallive versions/checkpoint/health/rights remainunknown. NoDDL/backfill/activation; rollback removes audit surfaces/v2wrappers retaining all data/controls. See PUBLIC_SOURCE_HISTORY_AUDIT.md and runs/2026-12-10-afternoon-public-history-audit.json/.md.
