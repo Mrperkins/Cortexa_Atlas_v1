@@ -20,7 +20,38 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-11-noon-incremental-source-health",
+    "role": "single_application_code_writer",
+    "started_at": "2026-12-11T18:09:40Z",
+    "expires_at": "2026-12-11T20:09:40Z",
+    "base_sha": "d7fa285bc15cfb635585d99260c353c252748125",
+    "objective": {
+      "ids": [
+        "BASE-01.public_source_incremental_health",
+        "INGEST-02",
+        "INGEST-04"
+      ],
+      "prerequisite_evidence": "Fresh d7fa285 all5own-head jobs/every step green; master/currentrunbook/backlog/directive/ontology/implementation/gap/capability/fullscope/newest audit read.577trackedlocal blobs match0mismatch/144historicalassets absent; noAGENTS/activewriter. Existing0010/0011 immutable source receipts/canonical job lock/replay and complete bounded audit/current admission validated; morning55 byteguard preserved.",
+      "expected_behavior": "Add checked additive0012 immutable scoped health snapshots. Separately default-off mode appends cumulative operational attempt totals atomically with each new receipt when a verified prefix exists (fresh history can start automatically); exact replays do not duplicate snapshots. Disabled/missing prefix or missed receipts never create partial totals: reader shows needs_rebuild. Explicit administrator rebuild seeds only from existing fully verified bounded audit with current-head CAS and no source fetch. Indexed constant-size head/snapshot reads expose current totals beyond1000 receipts, but never lineage, source freshness or dispatch authority. Keep legacy100stop and complete-audit1000/byte/record/graph limits unchanged.",
+      "surfaces": [
+        "shared projection/count/pin/rebuild DTO",
+        "checked0012 immutable snapshot storage/forcedRLS/index and startup migration",
+        "receipt-finish atomic snapshot append, O(1) scoped read and explicit audit-seeded rebuild API",
+        "operator panel current-head/failed/late hiding and bounded rebuild action",
+        "recorded fixtures/unit/realSQL>1000/replay/gap/rebuild/rollback/RLS/API and actualChrome"
+      ],
+      "tests": [
+        "defaultoff0extraSQL; source/role/patient/environment denial; strictsafe counts/body/hash/scope/pin; missing prefix and off/on gaps withheld; exact replay0extrasnapshots",
+        "realSQL fresh1005+recorded receipts tracked atomically, indexed fixed reads/nofulljournal; previous100/1000stops preserved; worker restart, projection insert failure rolls receipt/job back while claimbudget retained; immutable snapshots/nonBYPASSRLS/reusedscope/currenthead/refusedpoison",
+        "legacy101history needsrebuild; complete bounded audit seed under canonicalCAS; concurrent-head change/refusedincomplete/repeatedseed noextrawrite; sourcegrantchange withheld; registeredGET/POST auth/no-store/invalidinput",
+        "actualUI wrong/failed/late/current/rebuild response; Node22/npm10.9.4 target/type/build/safety/migration-bundle/SQL/browser/all5exacthead; supported defaultoff source probes actualcounts separate"
+      ],
+      "rollback": "Disable health-projection mode first; retain additive0012 immutable snapshots/index/checked migration and all source receipts/checkpoints/claims/budgets. Remove read/rebuild/panel/hooks without destructive down migration; source mode off skips snapshot SQL and legacy behavior remains. No historical data rewrite or clinical/source/worker activation.",
+      "definition_of_done": "One bounded incremental operational-health capability56 only after actualSQL>1000receipt/API/RLS/rollback and actualChrome/all5exacthead pass. Updatebacklog/originalgap/run evidence/releaselease/draftPR7 samecycle; preserve86tuples/12packages/0accepted. Lineage projection, >bounded rebuild, load/recovery/realruntime/rights/clinical/fullpilot/review/production remain separate. Last51–55review retained,next60.",
+      "next_action": "Durable incremental lineage and resumable large historical health backfill/repair; approved-runner load/restore/operations. Continue ready retrieval/source/Place/case under original dependencies while owners supply actualruntime/identity/rights/clinical/review/authorization."
+    }
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
