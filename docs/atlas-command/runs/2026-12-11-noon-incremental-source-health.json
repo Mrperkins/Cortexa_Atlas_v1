@@ -72,12 +72,19 @@
       "command": "node --import tsx scripts/verify-public-source-health-projection-browser.mjs",
       "exit_code": 1,
       "result": "ATLAS_BROWSER_UNAVAILABLE underNode22, actualChrome pendingCI; not localpass"
+    },
+    {
+      "command": "Node22.23.5/npm10.9.4: current startup repro; SQL script syntax; npm run check",
+      "exit_code": 0,
+      "result": "New checked health migration invoked and fatal startup guard rethrows/release proved with mocks. RealSQL corrected fixture pending exactCI."
     }
   ],
   "failures_resolved": [
     "Local typecheck exposed nullable-prior narrowing; explicit guard fixed it and finalcheck passed.",
     "First packaged-migration test was invoked before build and exited1 missing dist/migrations. Correct build→relocation-test sequence passes.",
-    "Source review found an in-flight claim has a newer fence than its last committed receipt; seed now reads/binds actual committed receipt fence. Added actualSQL race case pendingCI."
+    "Source review found an in-flight claim has a newer fence than its last committed receipt; seed now reads/binds actual committed receipt fence. Added actualSQL race case pendingCI.",
+    "Initial exactCI typed startup repro lacked new health migration function/error bindings. Harness now checks one invocation and fatal migration error/connection release; actual mocked startup and typecheck pass. No runtime policy weakened.",
+    "Initial SQL fixture used Date.parse(pg Date) and truncated milliseconds before next-attempt deadline. It now preserves Date.getTime exactly; cadence policy unchanged. Also declares the second synthetic deployment organization and explicitly proves mismatched deployment denial before SQL."
   ],
   "environment": {
     "snapshot_matched_blobs": 577,
@@ -256,5 +263,77 @@
       "required": "Policyvisibility/independentreview/explicit canary and production authorization."
     }
   ],
-  "next_action": "Durable incremental lineage and resumable large historical health backfill/repair; approved-runner load/restore/operations. Continue ready retrieval/source/Place/case under original dependencies while owners supply actualruntime/identity/rights/clinical/review/authorization."
+  "next_action": "Durable incremental lineage and resumable large historical health backfill/repair; approved-runner load/restore/operations. Continue ready retrieval/source/Place/case under original dependencies while owners supply actualruntime/identity/rights/clinical/review/authorization.",
+  "initial_code_commit": "a12f96e88b084f68e63f27481d107c1a35e40083",
+  "initial_CI": {
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48848433790",
+    "status": "failure",
+    "jobs": [
+      {
+        "name": "proofs",
+        "head_sha": "a12f96e88b084f68e63f27481d107c1a35e40083",
+        "status": "completed",
+        "conclusion": "success",
+        "failed_steps": [],
+        "skipped_steps": []
+      },
+      {
+        "name": "typed-contracts",
+        "head_sha": "a12f96e88b084f68e63f27481d107c1a35e40083",
+        "status": "completed",
+        "conclusion": "failure",
+        "failed_steps": [
+          "Validate command contracts"
+        ],
+        "skipped_steps": [
+          "Dependency advisory gate (complete locked graph)",
+          "Full TypeScript check",
+          "Production build",
+          "Verify private browser cache upgrade and offline boundaries",
+          "Verify structured history form in a real browser",
+          "Verify custom synthetic case authoring in a real browser",
+          "Verify case Investigation start in a real browser",
+          "Verify bounded reported case comparison in a real browser",
+          "Verify comparison pair to Investigation in a real browser",
+          "Verify due source dispatch operator panel in a real browser",
+          "Verify audited due dispatch in a real browser",
+          "Verify durable attempt totals and seed in a real browser",
+          "Verify complete source history audit in a real browser",
+          "Verify paged source journal in a real browser",
+          "Verify checked migrations from a relocated CommonJS artifact",
+          "Post Run actions/setup-node@v4"
+        ]
+      },
+      {
+        "name": "wave2-postgis",
+        "head_sha": "a12f96e88b084f68e63f27481d107c1a35e40083",
+        "status": "completed",
+        "conclusion": "failure",
+        "failed_steps": [
+          "Verify atomic incremental attempt totals and explicit rebuild"
+        ],
+        "skipped_steps": [
+          "Verify complete paged history audit with restricted SQL",
+          "Verify pinned read-only receipt journal beyond health history bound",
+          "Post Run actions/setup-node@v4"
+        ]
+      },
+      {
+        "name": "embedding-postgres",
+        "head_sha": "a12f96e88b084f68e63f27481d107c1a35e40083",
+        "status": "completed",
+        "conclusion": "success",
+        "failed_steps": [],
+        "skipped_steps": []
+      },
+      {
+        "name": "wave3-postgres",
+        "head_sha": "a12f96e88b084f68e63f27481d107c1a35e40083",
+        "status": "completed",
+        "conclusion": "success",
+        "failed_steps": [],
+        "skipped_steps": []
+      }
+    ]
+  }
 }

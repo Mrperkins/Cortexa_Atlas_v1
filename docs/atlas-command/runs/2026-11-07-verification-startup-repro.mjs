@@ -1,3 +1,4 @@
+import {PublicSourceHealthMigrationError} from "../../../server/db/public-source-health.ts";
 import {PublicSourceRecoveryMigrationError} from "../../../server/db/public-source-recovery.ts";
 import {PublicSourceProbeMigrationError} from "../../../server/db/public-source-jobs.ts";
 // Verification artifact only: executes the existing startup function with fake
@@ -18,7 +19,7 @@ const js = ts.transpileModule(`(${expression})`, { compilerOptions: { target: ts
 const queries = [], messages = [];
 let released = false;
 let caseIdMigrationCalls = 0;
-let publicProbeMigrationCalls = 0, recoveryMigrationCalls = 0;
+let publicProbeMigrationCalls = 0, recoveryMigrationCalls = 0, healthMigrationCalls = 0;
 const client = {
   query: async statement => {
     const sql = statement.replace(/\s+/g, " ").trim();
@@ -36,7 +37,7 @@ const noop = async () => {};
 const services = {
   pool: { connect: async () => client },
   ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError,
-  LegacyCaseIdCapacityError, ManualSourceProvenanceMigrationError, PublicSourceProbeMigrationError, PublicSourceRecoveryMigrationError,
+  LegacyCaseIdCapacityError, ManualSourceProvenanceMigrationError, PublicSourceProbeMigrationError, PublicSourceRecoveryMigrationError, PublicSourceHealthMigrationError,
   applyCommandFoundation: noop,
   applyCommandGovernance: noop,
   applyCommandClinicalCore: noop,
@@ -44,6 +45,7 @@ const services = {
   applyCommandLongitudinalEnterprise: noop,
   applyGeneratedAlertState: noop,
   applyManualSourceProvenance: noop,
+  applyPublicSourceHealth:async received=>{assert.equal(received,client);healthMigrationCalls++;},
   applyPublicSourceRecovery:async received=>{assert.equal(received,client);recoveryMigrationCalls++;},
   applyPublicSourceProbeJobs: async received => {assert.equal(received,client);publicProbeMigrationCalls++;},
   // Checked ID SQL is exercised separately in real PostgreSQL/package tests.
@@ -55,7 +57,7 @@ const run = new Function(...Object.keys(services), `return ${js}`)(...Object.val
 await run();
 assert.equal(released, true);
 assert.equal(caseIdMigrationCalls, 1);
-assert.equal(publicProbeMigrationCalls,1);assert.equal(recoveryMigrationCalls,1);
+assert.equal(publicProbeMigrationCalls,1);assert.equal(recoveryMigrationCalls,1);assert.equal(healthMigrationCalls,1);
 const migrationError = new LegacyCaseIdCapacityError(new Error("synthetic migration failure"));
 const failingServices = { ...services, applyLegacyCaseIdCapacity: async () => { throw migrationError; } };
 const failingRun = new Function(...Object.keys(failingServices), `return ${js}`)(...Object.values(failingServices));
@@ -87,3 +89,5 @@ console.log(JSON.stringify({
 assert.equal(destructive.length, 0, "TRUST-09: startup must preserve an already-correct embedding column/index");
 
 const recoveryError=new PublicSourceRecoveryMigrationError(new Error("SYN recovery migration failure"));const recoveryServices={...services,applyPublicSourceRecovery:async()=>{throw recoveryError;}};const recoveryRun=new Function(...Object.keys(recoveryServices),`return ${js}`)(...Object.values(recoveryServices));released=false;await assert.rejects(recoveryRun(),e=>e===recoveryError);assert.equal(released,true,"Recovery migration failure must stop development startup and release connection");
+
+const healthError=new PublicSourceHealthMigrationError(new Error("SYN health migration failure"));const healthServices={...services,applyPublicSourceHealth:async()=>{throw healthError;}};const healthRun=new Function(...Object.keys(healthServices),`return ${js}`)(...Object.values(healthServices));released=false;await assert.rejects(healthRun(),e=>e===healthError);assert.equal(released,true,"Health migration failure must stop development startup and release connection");
