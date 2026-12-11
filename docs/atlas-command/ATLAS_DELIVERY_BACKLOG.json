@@ -49,7 +49,9 @@
       "rollback": "NoDDL/backfill/parser/event/hash/admission/cadence/lease/storage change. Disable audited-mode/worker before reverting preflight/resource DTO/UI. Retain every receipt/checkpoint/lease/budget. Existing0010/0011 checked migrations remain; no production activation.",
       "definition_of_done": "New bounded resource-admission capability only after localbehavior/type/build/safety and actualSQL/Chrome/all5exactheadchecks. Backlog/originalgap/datedevidence samecheckpoint, lease released, draftPR7. Preserve original86tuples/12packages/0accepted. If55verified, independently recheck51–55 heads and refresh five-capability reassessment; no datepromise.",
       "next_action": "Durable incremental health/lineage projections and approved-runner CPU/heap/latency/recovery evidence remain under original INGEST02/04; real source/runtime/clinical/review/production gates separate."
-    }
+    },
+    "candidate_path": "docs/atlas-command/runs/2026-12-11-morning-audit-payload-budget.json",
+    "status": "implemented_waiting_exact_head"
   },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
@@ -4400,6 +4402,37 @@
             "controlled_audited_POST": 4
           },
           "rollback": "NoDDL/backfill/receipt/event/parser/hash/cadence/lease change; existing0010/0011 storage sufficient. Disable new audited-dispatch flag and worker opt-in, remove v2route/panel/wrapper, retain all receipts/checkpoints/budgets and legacy stop. Never roll back committed attempt on lost client response."
+        },
+        "public_source_audit_payload_budget": {
+          "status": "implemented_waiting_exact_head",
+          "objective": {
+            "ids": [
+              "BASE-01.public_source_audit_payload_budget",
+              "INGEST-02",
+              "INGEST-04"
+            ],
+            "prerequisite_evidence": "Fresh3af3f545 all5exact-head jobs/every step passed, newestDec10audit confirms52–54 and worker deadline repair. Master/currentrunbook/backlog/directive/ontology/implementation/gap/capability/fullscope read.572local trackedblobs match0mismatch/144historicalassets absent; no tracked/ancestorAGENTS and lease null. Current0010/0011 immutable receipts already constrain individual result JSON to1MiB.",
+            "expected_behavior": "Before loading each25receipt audit page, ask PostgreSQL for scoped repeatable-read count and total octet_length(result::text). Enforce a fixed64MiB aggregate payload budget without loading an over-budget page. Return history_limit/payload_limit with all global counts/lineage/revision data withheld; audited dispatch refuses and worker/UI preserve unavailable semantics. Report actual SQL payload bytes read and preflight query count. Legacyv1/worker100stop and existing1000/25000/1000bounds unchanged. This is resource-admission groundwork, not durable incremental projection or measured load/production acceptance.",
+            "surfaces": [
+              "shared history/audited-dispatch resource DTO compatibility",
+              "server scoped same-snapshot preflight before full page transfer",
+              "existing history/audited operator UI",
+              "controlled preflight boundary/poison/schema/protocol negative tests; realSQL oversized history and no dispatch/no reads of blocked page; actualChrome hiding"
+            ],
+            "tests": [
+              "Below/exact/over64MiB arithmetic, count/byte result malformed/refused, old record/receipt/graph guards and current head/admission/scope remain",
+              "Actual restricted SQL/RLS: real octet sizes, >64MiB stored fixture history refused before overbudget SELECT*, no read writes; v2attempt adds0source transport; repeatedread no mutation; original101complete preserved",
+              "UI prior-result hiding/new reason/resource metadata; fixedworker strict parser and withheldresult; type/build/safety/realChrome and all5exactheadchecks",
+              "Supported default-off source probe:0publishercalls/imports, actual version/checkpoint/freshness unknown"
+            ],
+            "rollback": "NoDDL/backfill/parser/event/hash/admission/cadence/lease/storage change. Disable audited-mode/worker before reverting preflight/resource DTO/UI. Retain every receipt/checkpoint/lease/budget. Existing0010/0011 checked migrations remain; no production activation.",
+            "definition_of_done": "New bounded resource-admission capability only after localbehavior/type/build/safety and actualSQL/Chrome/all5exactheadchecks. Backlog/originalgap/datedevidence samecheckpoint, lease released, draftPR7. Preserve original86tuples/12packages/0accepted. If55verified, independently recheck51–55 heads and refresh five-capability reassessment; no datepromise.",
+            "next_action": "Durable incremental health/lineage projections and approved-runner CPU/heap/latency/recovery evidence remain under original INGEST02/04; real source/runtime/clinical/review/production gates separate."
+          },
+          "run": "2026-12-11-morning-audit-payload-budget",
+          "capability_credit": 0,
+          "qualification": "Fixed64MiB covers measured Postgres result::text bytes of full audit pages transferred. Same RR scope/head/keyset count+sum query precedes each payload page and mismatched/malformed preflight refuses. Canonical checkpoint/head reads, other row columns, PostgreSQL work and decoded object overhead are outside this budget; no latency/heap/p95/load/approved-runner claim. Oversized page is not loaded; global health/lineage/revision projections null and audited dispatch result null. Optional resource metadata preserves v2decoder compatibility; new payload-limit requires it.",
+          "rollback": "NoDDL/backfill/parser/event/hash/admission/cadence/lease/storage change. Disable audited-mode/worker before reverting preflight/resource DTO/UI. Retain every receipt/checkpoint/lease/budget. Existing0010/0011 checked migrations remain; no production activation."
         }
       }
     },

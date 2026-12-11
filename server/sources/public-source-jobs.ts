@@ -1,4 +1,4 @@
-import {publicHistoryAuditSchema,publicHistoryAuditQuerySchema,type PublicHistoryAudit} from "../../shared/public-source-history-audit.ts";
+import {PUBLIC_AUDIT_PAYLOAD_BUDGET,publicHistoryAuditSchema,publicHistoryAuditQuerySchema,type PublicHistoryAudit} from "../../shared/public-source-history-audit.ts";
 import {auditPublicProbeHealth} from "./public-probe-health.ts";
 import {auditPublicMessageLineage} from "./public-message-lineage.ts";
 import {auditPublicMessageRevisions} from "./public-message-revisions.ts";
@@ -101,7 +101,7 @@ export async function readPublicSourceJournal(db:Database,c:AtlasRequestContext,
 export async function readPublicSourceHistoryAudit(db:Database,c:AtlasRequestContext,query:unknown):Promise<PublicHistoryAudit>{
  const a=publicAdmission(c);publicHistoryAuditQuerySchema.parse(query);
  const base={policy:"public_source_history_audit_v2",adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,dataEnvironment:c.dataEnvironment,evaluatedAt:new Date().toISOString(),admission:a.state,pageSize:25,receiptBudget:1000,recordBudget:25000,sourceFreshness:"unassessed",sourceIndependence:"unassessed",publicRecordsImported:0,publisherContentRetained:false,clinicalUseAllowed:false,dispatchAuthorized:false} as const;
- const empty=(state:"no_job"|"admission_unavailable",extra:Record<string,unknown>={})=>publicHistoryAuditSchema.parse({...base,state,pin:null,job:null,receiptsScanned:0,recordsScanned:0,pagesRead:0,complete:false,limitReason:null,health:null,lineage:null,revisionPreview:null,...extra});
+ const empty=(state:"no_job"|"admission_unavailable",extra:Record<string,unknown>={})=>publicHistoryAuditSchema.parse({...base,state,pin:null,job:null,receiptsScanned:0,recordsScanned:0,pagesRead:0,resources:{payloadByteBudget:PUBLIC_AUDIT_PAYLOAD_BUDGET,payloadBytesRead:0,preflightQueries:0},complete:false,limitReason:null,health:null,lineage:null,revisionPreview:null,...extra});
  if(!a.grant)return empty("admission_unavailable");
  return db.transaction(async tx=>{
   const now=await clock(tx),g=admitted(c,now),j=await job(tx,c),evaluatedAt=new Date(now).toISOString();
@@ -112,10 +112,16 @@ export async function readPublicSourceHistoryAudit(db:Database,c:AtlasRequestCon
   const newest=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} ORDER BY fence DESC LIMIT 1`);
   const head=newest.rows[0] as any;
   if(newest.rows.length>1||head&&(!Number.isSafeInteger(head.fence)||head.fence<=0||head.fence>pin.headFence)||j.status!=="retired"&&(head?.id??null)!==pin.headReceiptId||pin.headReceiptId&&["completed","retry_wait","dead_letter"].includes(j.status)&&head?.fence!==pin.headFence)throw Error("public_probe_history_not_ready");
-  const history:ReturnType<typeof decodeProbeReceipt>[]=[],ids=new Set<string>();let after:number|null=null,pagesRead=0,recordsScanned=0,priorTime=Infinity,limitReason:"receipt_limit"|"record_limit"|"graph_limit"|null=null;
+  const history:ReturnType<typeof decodeProbeReceipt>[]=[],ids=new Set<string>();let after:number|null=null,pagesRead=0,recordsScanned=0,priorTime=Infinity,payloadBytesRead=0,preflightQueries=0,limitReason:"receipt_limit"|"record_limit"|"graph_limit"|"payload_limit"|null=null;
   while(true){
+   // Same scoped repeatable-read snapshot and keyset as the payload SELECT.
+   // PostgreSQL measures stored JSON text without sending that JSON to Node.
+   const budget=await tx.execute(sql`SELECT count(*)::integer AS receipt_count,coalesce(sum(payload_bytes),0)::text AS payload_bytes FROM (SELECT octet_length(result::text) AS payload_bytes FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} AND fence<=${pin.headFence} AND ${after===null?sql`true`:sql`fence<${after}`} ORDER BY fence DESC LIMIT 25) AS public_probe_audit_page_budget`);preflightQueries++;
+   const page=budget.rows[0] as any,bytes=typeof page?.payload_bytes==="string"&&/^(0|[1-9][0-9]*)$/.test(page.payload_bytes)?Number(page.payload_bytes):NaN;
+   if(budget.rows.length!==1||!Number.isSafeInteger(page.receipt_count)||page.receipt_count<0||page.receipt_count>25||!Number.isSafeInteger(bytes)||bytes<0||bytes>page.receipt_count*1048576||(page.receipt_count===0)!==(bytes===0))throw Error("public_probe_history_not_ready");
+   if(payloadBytesRead+bytes>PUBLIC_AUDIT_PAYLOAD_BUDGET){limitReason="payload_limit";break;}
    const rows=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} AND fence<=${pin.headFence} AND ${after===null?sql`true`:sql`fence<${after}`} ORDER BY fence DESC LIMIT 25`);pagesRead++;
-   if(rows.rows.length>25)throw Error("public_probe_history_not_ready");
+   if(rows.rows.length>25||rows.rows.length!==page.receipt_count)throw Error("public_probe_history_not_ready");payloadBytesRead+=bytes;
    for(const raw of rows.rows){const row=raw as any;
     if(row.tenant_id!==c.principal.tenantId||row.organization_id!==c.principal.organizationId||row.data_environment!==c.dataEnvironment||row.adapter_id!==PUBLIC_ADAPTER.id||row.admission_hash!==g.hash||!Number.isSafeInteger(row.fence)||row.fence<=0||row.fence>pin.headFence||after!==null&&row.fence>=after)throw Error("public_probe_history_not_ready");
     const r=decodeProbeReceipt(row);assertCurrentPublicResult(r.result);const at=Date.parse(r.completedAt);
@@ -132,7 +138,7 @@ export async function readPublicSourceHistoryAudit(db:Database,c:AtlasRequestCon
   const latest=pin.headReceiptId?history.find(r=>r.id===pin.headReceiptId):undefined;state.lastOutcome=latest?.result.outcome??null;
   let health=null,lineage=null,revisionPreview=null;
   if(!limitReason){const h=auditPublicProbeHealth(history,state,evaluatedAt,pin.headReceiptId),l=auditPublicMessageLineage(history),v=auditPublicMessageRevisions(history);if(!h.historyComplete||l.state!=="available"||v.state!=="available")limitReason="graph_limit";else{health=h;lineage=l;revisionPreview=v;}}
-  await recheck();return publicHistoryAuditSchema.parse({...base,evaluatedAt,state:limitReason?"history_limit":"available",pin,job:state,receiptsScanned:history.length,recordsScanned,pagesRead,complete:!limitReason,limitReason,health,lineage,revisionPreview});
+  await recheck();return publicHistoryAuditSchema.parse({...base,evaluatedAt,state:limitReason?"history_limit":"available",pin,job:state,receiptsScanned:history.length,recordsScanned,pagesRead,resources:{payloadByteBudget:PUBLIC_AUDIT_PAYLOAD_BUDGET,payloadBytesRead,preflightQueries},complete:!limitReason,limitReason,health,lineage,revisionPreview});
  },{isolationLevel:"repeatable read",accessMode:"read only"});
 }
 // Network dispatch stays outside database transactions; durable claim/fence is checked

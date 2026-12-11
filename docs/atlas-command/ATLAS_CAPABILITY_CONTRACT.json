@@ -1228,6 +1228,17 @@
         "ATLAS_PUBLIC_WORKER_AUDITED_HISTORY",
         "beforeDispatch"
       ]
+    },
+    {
+      "id": "public-source-audit-payload-budget",
+      "description": "Scoped repeatable-read database byte preflight caps receipt JSON transfer at64MiB before loading pages; resource-limit health/lineage/dispatch withheld, canonical reads and runtime heap/load gates separate",
+      "requiredSourceTokens": [
+        "PUBLIC_AUDIT_PAYLOAD_BUDGET",
+        "public_probe_audit_page_budget",
+        "payload_limit",
+        "payloadBytesRead",
+        "preflightQueries"
+      ]
     }
   ]
 }
