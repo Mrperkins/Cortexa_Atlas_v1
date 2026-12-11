@@ -20,7 +20,37 @@
   ],
   "active_branch": "agent/atlas-delivery-20261107",
   "active_pr": 7,
-  "writer_lease": null,
+  "writer_lease": {
+    "run_id": "2026-12-11-afternoon-paged-health-rebuild",
+    "role": "single_application_code_writer",
+    "started_at": "2026-12-11T21:59:06Z",
+    "expires_at": "2026-12-11T23:59:06Z",
+    "base_sha": "74fcedec85afc9a9d001fcad10301cf961e750f7",
+    "objective": {
+      "ids": [
+        "BASE-01.public_source_resumable_health_rebuild",
+        "INGEST-02",
+        "INGEST-04"
+      ],
+      "prerequisites": "Current74fcedec exactCI48853677050 all5/every step green; no durable writer; current master/runbook/backlog/directive/ontology/implementation/gap/contract/fullscope/newest audit read; current tree noAGENTS/ancestors absent.586local blobs hash-match current remote, historical/assets absent; no full checkout or localDB/Chrome claimed.0012 atomic receipt/snapshot prefix and bounded audit remain verified.",
+      "expected_behavior": "Add0013 immutable scoped paged rebuild checkpoints. Admin explicitly starts/resumes25receipt bounded pages in ascending fence order, each page verifies scope/body/hash/current adapter/time/order/head and cumulative safe counts; prefix totals never exposed as complete health. Pin fixed canonical job version/admission/head across requests; changed head refuses progress/finalization. Checkpoints persist across request/process loss, retries/concurrent same cursor cannot double count. Final checkpoint+0012 root snapshot commit atomically only after exhausted target; no lineage/dispatch authority or source calls.",
+      "surfaces": [
+        "checked additive0013 and packaged migration/startup",
+        "strict paged checkpoint/input/view contracts, service and administration POST",
+        "operator continuation with mismatch/failure/late hiding",
+        "actualSQL>1000legacy recorded receipts/resume/replay/concurrent/CAS/poison/RLS/rollback/auth, actualChrome and existing regression gates"
+      ],
+      "tests": [
+        "defaultoff0SQL/context/admission denial and strict unknown/count/pin/cursor validation",
+        "1005untracked engine receipts rebuilt over41pages with partial totals withheld; process-style resume/lostreply/stale cursor/concurrent idempotence; fixed perpage bytepreflight and bounded query; complete seed matches1005then source append1006",
+        "sourcehead/admissionchange refuses; malformed/corrupt checkpoint/receipt/time ordering fails closed; final snapshot error rolls checkpoint+snapshot back; reused forcedRLS and registered auth/no-store",
+        "actualUI start/resume/continue/completion and wronghead/failure hiding; Node22check/build/safety/packagedmigration, all5exacthead with realSQL/Chrome; supported source readiness off probes"
+      ],
+      "rollback": "Disable ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED, stop workers for hard stop; retain0013 immutable checkpoints and0012 snapshots/receipts. Remove step UI/API without destructive down migration. No automatic backfill, source/worker/clinical/production activation.",
+      "done": "One bounded paged health recovery capability57 only after actualSQL>1000/replay/rollback/RLS/API/browser and all5exacthead success; updatebacklog/originalgap/fullscope/runJSON+MD/releaselease/PR7. Original86status/dependency/acceptance tuples unchanged. No incremental lineage, corrupt snapshot repair, live rights/runtime/clinical/pilot/review/release completion; nextcapacityreview60."
+    },
+    "status": "implementation"
+  },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
     "verification": "Automation_2f6d9db16d988191bcb655fe9117c340"
