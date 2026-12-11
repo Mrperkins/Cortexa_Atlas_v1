@@ -18,6 +18,7 @@ const filenames = [
   "0010_public_source_probe_jobs.sql",
   "0011_public_source_probe_recovery.sql",
   "0012_public_source_health_snapshots.sql",
+  "0013_public_source_health_rebuild.sql",
 ];
 const require = createRequire(import.meta.url);
 const originalCwd = process.cwd();

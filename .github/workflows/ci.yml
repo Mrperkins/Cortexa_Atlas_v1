@@ -80,6 +80,7 @@ jobs:
           node --import tsx scripts/verify-public-source-service.mjs
           node --import tsx scripts/verify-public-source-journal.mjs
           node --import tsx scripts/verify-public-source-health-projection.mjs
+          node --import tsx scripts/verify-public-source-health-rebuild.mjs
           node --import tsx scripts/verify-public-source-history-audit.mjs
           node --import tsx scripts/verify-public-source-audited-dispatch.mjs
           node --import tsx scripts/verify-public-source-worker-deadline.mjs
@@ -148,6 +149,8 @@ jobs:
         run: node --import tsx scripts/verify-public-source-audited-dispatch-browser.mjs
       - name: Verify durable attempt totals and seed in a real browser
         run: node --import tsx scripts/verify-public-source-health-projection-browser.mjs
+      - name: Verify paged health recovery in a real browser
+        run: node --import tsx scripts/verify-public-source-health-rebuild-browser.mjs
       - name: Verify complete source history audit in a real browser
         run: node --import tsx scripts/verify-public-source-history-audit-browser.mjs
       - name: Verify paged source journal in a real browser
@@ -328,6 +331,11 @@ jobs:
           ATLAS_PUBLIC_AUDITED_DISPATCH_TEST_DATABASE: "true"
       - name: Verify atomic incremental attempt totals and explicit rebuild
         run: node --import tsx scripts/verify-public-source-health-projection-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_HEALTH_PROJECTION_TEST_DATABASE: "true"
+      - name: Verify resumable health recovery with restricted SQL
+        run: node --import tsx scripts/verify-public-source-health-rebuild-postgres.mjs
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_PUBLIC_HEALTH_PROJECTION_TEST_DATABASE: "true"

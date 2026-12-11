@@ -1,3 +1,4 @@
+import {publicHealthRebuildStepInputSchema,publicHealthRebuildCheckpointSchema,publicHealthRebuildStepViewSchema,PUBLIC_HEALTH_REBUILD_PAGE_BYTES} from '../../shared/public-source-health-rebuild.ts';
 import {publicHealthCountsSchema,publicHealthSnapshotSchema,publicHealthProjectionViewSchema,publicHealthRebuildInputSchema,type PublicHealthSnapshot,type PublicHealthProjectionView} from "../../shared/public-source-health-projection.ts";
 import {PUBLIC_AUDIT_PAYLOAD_BUDGET,publicHistoryAuditSchema,publicHistoryAuditQuerySchema,type PublicHistoryAudit} from "../../shared/public-source-history-audit.ts";
 import {auditPublicProbeHealth} from "./public-probe-health.ts";
@@ -279,5 +280,75 @@ export async function executePublicSourceJob(db:Database,c:AtlasRequestContext,c
   if(process.env.ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED==='true')await appendHealthSnapshot(tx,c,g,j,id,result,kind,now);
   await tx.execute(sql`UPDATE public_source_probe_jobs SET status=${status},version=version+1,lease_token=NULL,lease_expires_at=NULL,next_attempt_at=${new Date(next).toISOString()}::timestamptz,last_receipt_id=${id}::uuid,checkpoint_receipt_id=${success&&result.checkpoint?id:j.checkpoint_receipt_id}::uuid,checkpoint=${success&&result.checkpoint?JSON.stringify(result.checkpoint):j.checkpoint?JSON.stringify(j.checkpoint):null}::jsonb WHERE ${scope(c)}`);
   const end=await clock(tx);if(admitted(c,end).hash!==g.hash)throw Error("public_probe_admission_conflict");if(end>=claim.expires)throw Error("public_probe_lease_conflict");return{replayed:false,receiptId:id,status,publicRecordsImported:0,clinicalUseAllowed:false};
+ });
+}
+
+// A durable prefix, not a global health projection. The canonical job lock orders
+// rebuild requests with source finishes; it is held for one bounded page only.
+export async function stepPublicSourceHealthRebuild(db:Database,c:AtlasRequestContext,candidate:unknown){
+ const input=publicHealthRebuildStepInputSchema.parse(candidate),a=publicAdmission(c);
+ const view=(state:'mode_disabled'|'admission_unavailable'|'no_history'|'progress'|'complete',pin:PublicJournalPin|null=null,checkpoint:any=null)=>publicHealthRebuildStepViewSchema.parse({policy:'public_health_paged_rebuild_v1',adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,dataEnvironment:c.dataEnvironment,admission:a.state,state,pin,checkpoint,pageSize:25,pageByteBudget:PUBLIC_HEALTH_REBUILD_PAGE_BYTES,sourceFreshness:'unassessed',lineageAvailable:false,dispatchAuthorized:false,publicRecordsImported:0,clinicalUseAllowed:false});
+ if(!healthProjectionEnabled())return view('mode_disabled');if(!a.grant)return view('admission_unavailable');
+ return db.transaction(async tx=>{
+  const j=await job(tx,c,true),now=await clock(tx),g=admitted(c,now);
+  const finish=async(v:ReturnType<typeof view>)=>{if(!healthProjectionEnabled())throw Error('public_health_projection_not_enabled');if(admitted(c,await clock(tx)).hash!==g.hash)throw Error('public_probe_admission_conflict');return v;};
+  if(!j||j.admission_hash!==g.hash||j.version!==input.expectedVersion)throw Error('public_health_rebuild_sequence_conflict');
+  if(!j.last_receipt_id)return finish(view('no_history'));
+  const pin:PublicJournalPin={admissionHash:g.hash,jobVersion:j.version,headFence:j.fence,headReceiptId:String(j.last_receipt_id)};
+  const headRows=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} ORDER BY fence DESC LIMIT 1`);
+  // Validate the canonical head even when the next page is an older prefix.
+  const checked=(raw:any,previous:{fence:number,time:number,requestVersion:number}|null)=>{
+   if(!raw||raw.tenant_id!==c.principal.tenantId||raw.organization_id!==c.principal.organizationId||raw.data_environment!==c.dataEnvironment||raw.adapter_id!==PUBLIC_ADAPTER.id||raw.admission_hash!==g.hash||!z.string().uuid().safeParse(raw.id).success||!Number.isSafeInteger(raw.fence)||raw.fence<=0||raw.fence>pin.headFence||!Number.isSafeInteger(raw.request_version)||raw.request_version<0||raw.request_version>=pin.jobVersion||!z.string().min(1).max(100).safeParse(raw.actor_id).success||!/^public-probe-[A-Za-z0-9-]{8,100}$/.test(raw.request_key)||!['recorded_fixture','public_network'].includes(raw.transport))throw Error('public_probe_history_not_ready');
+   const r=decodeProbeReceipt(raw);assertCurrentPublicResult(r.result);const at=Date.parse(r.completedAt);
+   if(at>now||previous&&(raw.fence<=previous.fence||at<previous.time||raw.request_version<=previous.requestVersion)||r.result.checkpoint&&Date.parse(r.result.checkpoint.fetchedAt)>at||r.result.records.some(v=>Date.parse(v.publishedAt)>Date.parse(r.result.checkpoint?.fetchedAt??r.completedAt)))throw Error('public_probe_history_not_ready');
+   return r;
+  };
+  if(headRows.rows.length!==1)throw Error('public_probe_history_not_ready');const headRaw=headRows.rows[0] as any,head=checked(headRaw,null);
+  if(head.id!==pin.headReceiptId||['completed','retry_wait','dead_letter'].includes(j.status)&&headRaw.fence!==j.fence)throw Error('public_probe_history_not_ready');
+  const pageScope=sql`${scope(c)} AND admission_hash=${g.hash} AND job_version=${pin.jobVersion} AND head_receipt_id=${pin.headReceiptId}::uuid`;
+  const decodePage=(raw:any)=>{
+   const body=stored(publicHealthRebuildCheckpointSchema,raw.body),id=stored(z.string().uuid(),raw.id),createdAt=iso(raw.created_at);
+   if(raw.tenant_id!==c.principal.tenantId||raw.organization_id!==c.principal.organizationId||raw.data_environment!==c.dataEnvironment||raw.adapter_id!==PUBLIC_ADAPTER.id||raw.admission_hash!==g.hash||raw.job_version!==pin.jobVersion||raw.head_receipt_id!==pin.headReceiptId||body.step!==raw.step||body.previous?.id!==(raw.previous_id??undefined)||raw.body_hash!==publicFingerprint(body)||publicFingerprint(body.pin)!==publicFingerprint(pin)||!z.string().min(1).max(100).safeParse(raw.actor_id).success||Date.parse(createdAt)>now||Date.parse(body.lastCompletedAt)>Date.parse(createdAt))throw Error('public_probe_history_not_ready');
+   return{id,hash:String(raw.body_hash),body};
+  };
+  const latest=await tx.execute(sql`SELECT * FROM public_source_health_rebuild_pages WHERE ${pageScope} ORDER BY step DESC LIMIT 1`);
+  if(latest.rows.length>1)throw Error('public_probe_history_not_ready');const prior=latest.rows.length?decodePage(latest.rows[0]):null;
+  const resume=async()=>{
+   if(!prior)throw Error('public_probe_history_not_ready');
+   if(prior.body.complete){const projected=await healthSnapshot(tx,c,g.hash,now);if(!projected||projected.body.headReceiptId!==head.id||projected.body.headFence!==headRaw.fence||projected.body.latestCompletedAt!==head.completedAt||publicFingerprint(projected.body.counts)!==publicFingerprint(prior.body.counts))throw Error('public_probe_history_not_ready');}
+   return finish(view(prior.body.complete?'complete':'progress',pin,prior));
+  };
+  if(input.after){
+   const known=await tx.execute(sql`SELECT * FROM public_source_health_rebuild_pages WHERE ${pageScope} AND id=${input.after.id}::uuid`);
+   if(known.rows.length!==1||decodePage(known.rows[0]).hash!==input.after.hash)throw Error('public_health_rebuild_cursor_conflict');
+   if(!prior)throw Error('public_probe_history_not_ready');
+   // A lost reply or concurrent same cursor never counts another page twice.
+   if(prior.id!==input.after.id)return resume();
+  }else if(prior)return resume();
+  if(prior){
+   const saved=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${scope(c)} AND admission_hash=${g.hash} AND id=${prior.body.lastReceiptId}::uuid`);
+   if(saved.rows.length!==1)throw Error('public_probe_history_not_ready');const raw=saved.rows[0] as any,r=checked(raw,null);
+   if(raw.fence!==prior.body.afterFence||r.completedAt!==prior.body.lastCompletedAt||raw.request_version!==prior.body.lastRequestVersion)throw Error('public_probe_history_not_ready');
+  }
+  if(prior?.body.complete)return resume();
+  const after=prior?.body.afterFence??0;
+  const filter=sql`${scope(c)} AND admission_hash=${g.hash} AND fence>${after} AND fence<=${headRaw.fence}`;
+  const budget=await tx.execute(sql`SELECT coalesce(sum(octet_length(result::text)),0)::text AS bytes FROM (SELECT result FROM public_source_probe_receipts WHERE ${filter} ORDER BY fence ASC LIMIT 25) public_health_rebuild_page_budget`);
+  const bytes=Number((budget.rows[0] as any)?.bytes);if(!Number.isSafeInteger(bytes)||bytes<0||bytes>PUBLIC_HEALTH_REBUILD_PAGE_BYTES)throw Error('public_health_rebuild_payload_limit');
+  const rows=await tx.execute(sql`SELECT * FROM public_source_probe_receipts WHERE ${filter} ORDER BY fence ASC LIMIT 25`);
+  if(!rows.rows.length||rows.rows.length>25)throw Error('public_probe_history_not_ready');
+  let counts=prior?.body.counts??{attempts:0,successfulAttempts:0,failedAttempts:0,rejectedRecords:0,schemaDriftAttempts:0,recordedFixtureAttempts:0,publicNetworkAttempts:0};
+  let previous=prior?{fence:prior.body.afterFence,time:Date.parse(prior.body.lastCompletedAt),requestVersion:prior.body.lastRequestVersion}:null,last:any;
+  for(const raw of rows.rows as any[]){const r=checked(raw,previous),success=['data','empty','not_modified'].includes(r.result.outcome);counts=publicHealthCountsSchema.parse({attempts:counts.attempts+1,successfulAttempts:counts.successfulAttempts+Number(success),failedAttempts:counts.failedAttempts+Number(!success),rejectedRecords:counts.rejectedRecords+r.result.rejected,schemaDriftAttempts:counts.schemaDriftAttempts+Number(r.result.outcome==='schema_drift'),recordedFixtureAttempts:counts.recordedFixtureAttempts+Number(r.transport==='recorded_fixture'),publicNetworkAttempts:counts.publicNetworkAttempts+Number(r.transport==='public_network')});previous={fence:raw.fence,time:Date.parse(r.completedAt),requestVersion:raw.request_version};last={raw,r};}
+  const complete=last.r.id===head.id;if(!complete&&rows.rows.length<25)throw Error('public_probe_history_not_ready');
+  const body=publicHealthRebuildCheckpointSchema.parse({version:'public_health_rebuild_checkpoint_v1',pin,step:(prior?.body.step??0)+1,previous:prior?{id:prior.id,hash:prior.hash}:null,afterFence:last.raw.fence,lastReceiptId:last.r.id,lastCompletedAt:last.r.completedAt,lastRequestVersion:last.raw.request_version,counts,complete,payloadBytes:bytes}),id=randomUUID(),hash=publicFingerprint(body);
+  // The immutable prefix and its final published health root are one transaction.
+  await tx.execute(sql`INSERT INTO public_source_health_rebuild_pages(id,tenant_id,organization_id,data_environment,adapter_id,admission_hash,job_version,head_receipt_id,step,previous_id,actor_id,body,body_hash,created_at) VALUES(${id}::uuid,${c.principal.tenantId},${c.principal.organizationId},${c.dataEnvironment},${PUBLIC_ADAPTER.id},${g.hash},${pin.jobVersion},${pin.headReceiptId}::uuid,${body.step},${prior?.id??null}::uuid,${c.principal.actorId},${JSON.stringify(body)}::jsonb,${hash},${new Date(now).toISOString()}::timestamptz)`);
+  if(complete){
+   const existing=await healthSnapshot(tx,c,g.hash,now);
+   if(existing?.body.headReceiptId===head.id){if(existing.body.headFence!==headRaw.fence||publicFingerprint(existing.body.counts)!==publicFingerprint(counts))throw Error('public_health_projection_rebuild_conflict');}
+   else await saveHealthSnapshot(tx,c,{version:'public_source_health_snapshot_v1',adapter:PUBLIC_ADAPTER.id,manifestHash:PUBLIC_MANIFEST_HASH,parserVersion:PUBLIC_ADAPTER.parserVersion,admissionHash:g.hash,headReceiptId:head.id,headFence:headRaw.fence,latestCompletedAt:head.completedAt,origin:'rebuild',previousSnapshotId:null,previousSnapshotHash:null,counts,sourceFreshness:'unassessed',coverage:'unassessed',sourceIndependence:'unassessed',clinicalUseAllowed:false,publicRecordsImported:0},now);
+  }
+  return finish(view(complete?'complete':'progress',pin,{id,hash,body}));
  });
 }

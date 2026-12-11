@@ -186,7 +186,10 @@
     "client/src/components/command/public-source-health-projection.tsx",
     "migrations/0012_public_source_health_snapshots.sql",
     "server/db/public-source-health.ts",
-    "server/db.ts"
+    "server/db.ts",
+    "shared/public-source-health-rebuild.ts",
+    "client/src/components/command/public-source-health-rebuild.tsx",
+    "migrations/0013_public_source_health_rebuild.sql"
   ],
   "capabilities": [
     {
@@ -1255,6 +1258,17 @@
         "Seed verified attempt totals",
         "ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED",
         "applyPublicSourceHealth"
+      ]
+    },
+    {
+      "id": "public-source-paged-health-recovery",
+      "description": "Explicit immutable scoped25receipt bounded rebuild checkpoints resume across requests; only exhausted pinned history atomically publishes health root, with sourcehead/cursor/poison refusal and no dispatch or clinical authority",
+      "requiredSourceTokens": [
+        "stepPublicSourceHealthRebuild",
+        "public_health_paged_rebuild_v1",
+        "public_source_health_rebuild_pages",
+        "Verify next receipt page",
+        "public_health_rebuild_page_budget"
       ]
     }
   ]

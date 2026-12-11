@@ -1,4 +1,4 @@
-import {readPublicSourceHealthProjection,rebuildPublicSourceHealthProjection} from "../sources/public-source-jobs.ts";
+import {stepPublicSourceHealthRebuild,readPublicSourceHealthProjection,rebuildPublicSourceHealthProjection} from "../sources/public-source-jobs.ts";
 import {dispatchAuditedPublicSourceJob} from "../sources/public-source-audited-dispatch.ts";
 import {publicAuditedDispatchInputSchema} from "../../shared/public-source-audited-dispatch.ts";
 import {readPublicSourceHistoryAudit} from "../sources/public-source-jobs.ts";
@@ -345,6 +345,7 @@ export function registerWave2CommandRoutes(app: Express): void {
     try { res.json(await db.transaction(tx => readSourceInbox(tx, getAtlasContext(req), req.query), { isolationLevel: "repeatable read", accessMode: "read only" })); }
     catch (error) { wave2Error(res, error); }
   });
+  app.post("/api/v1/command/public-source-jobs/health-rebuild-step",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{res.json(await stepPublicSourceHealthRebuild(db,getAtlasContext(req),req.body));}catch(error){wave2Error(res,error);}});
   app.get("/api/v1/command/public-source-jobs/health-projection",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{res.json(await readPublicSourceHealthProjection(db,getAtlasContext(req),req.query));}catch(error){wave2Error(res,error);}});
   app.post("/api/v1/command/public-source-jobs/health-projection",requireAdministration,async(req,res)=>{res.setHeader("Cache-Control","no-store");try{res.json(await rebuildPublicSourceHealthProjection(db,getAtlasContext(req),req.body));}catch(error){wave2Error(res,error);}});
   app.get("/api/v1/command/public-source-jobs/history-audit", requireAdministration, async (req, res) => {
