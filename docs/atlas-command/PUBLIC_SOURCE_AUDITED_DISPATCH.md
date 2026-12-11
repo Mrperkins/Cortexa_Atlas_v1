@@ -1,5 +1,7 @@
 # Opt-in audited public-source due dispatch
 
+Verified code40eb999ef51ce5ba7e03ae3ebf38f53ebf98f3a1 / exactCI48696790386 all5jobs/every reported step.
+
 The existing v1 /public-source-jobs/dispatch and its100receipt recovery_required stop are preserved. New admin POST /api/v1/command/public-source-jobs/audited-dispatch accepts only an empty object and defaults to mode_disabled with0SQL. It requires ATLAS_PUBLIC_SOURCE_AUDITED_DISPATCH_ENABLED=true plus the existing independently checked development/source/service/identity grants. This flag is not a source-rights approval. No mode/runner is activated by this implementation.
 
 The v2 dispatcher requires a new complete current-admission audit, not a client or cached audit. Existing1000receipt/25000record/1000message-or-edge limits remain, and incomplete/poisoned/unavailable history never requests source dispatch. The exact audited canonical job version then governs existing deterministic enqueue/run keys and durable claims. Concurrent mutations fail CAS or yield a safe skip. Cadence, active/expired leases, retries, backoff, dead letters, retirement, current source/service admission and checkpoint/receipt commits remain owned by0010/0011 engine. A mode withdrawal before effect or at the pre-HTTP boundary refuses sourceHTTP; an already committed claim retains its lease/budget. Disabling a mode does not undo an already-issued request or committed receipt.
