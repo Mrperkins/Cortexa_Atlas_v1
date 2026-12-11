@@ -1,0 +1,44 @@
+# December 11 noon — durable incremental source attempt totals
+
+Application `c875a36386fd578ac60284b7ef81da1a6732fb7b`; [exact-head CI](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48851049481) passed all five jobs and every reported step. Draft [PR7](https://github.com/Mrperkins/Cortexa_Atlas_v1/pull/7). Main `9642dbbeb7831a04f685e253a9df99e001485f42`; Copilot main `922ddf4ce45793bb6eb3c45e758436715c75ff52` remains independent.
+
+## Functional delta
+
+BASE-01.public_source_incremental_health is a technical prerequisite under unchanged INGEST-02/04. Checked migration0012 adds immutable scoped health snapshots, source/previous-snapshot foreign keys, indexes, an8192byte checked body/hash and forced tenant/org/environment RLS. The separately default-off maintenance hook advances cumulative committed-receipt totals in the same transaction as each eligible new receipt. Exact source replay adds no snapshot.
+
+Fresh admitted history starts only after proving there is no older current-admission receipt. Missing prefixes and off/on gaps cannot become partial totals: the read withholds projections as needs_rebuild. Explicit administrator POST accepts only expectedVersion, consumes the existing fully verified bounded audit, then rechecks current job/admission/head under the job lock before seeding. Two same-head seeds produce one snapshot. A seed during an active claim binds the last committed receipt's actual fence, not the claim's newer reserved fence.
+
+The GET/API/UI reads use a fixed number of indexed canonical-head and snapshot queries, rather than scanning the journal. Totals can exceed1000committed receipts without loosening the legacy100receipt or complete-audit1000/record/graph/64MiB stops. This is not incremental lineage or dispatch authority. The operator panel hides mismatched, failed, stale and late results and requires an explicit seed for an untracked prefix.
+
+## Actual checks and failures
+
+- Final local **Node22.23.5/npm10.9.4** targeted projection/source/journal/history/audited-dispatch tests, typecheck, production build and full safety passed. Packaged migration relocation/checksum tests include0012. Preservation contract102capabilities/185files is separate from56bounded delivery credits. Local dependencies were reused; no fresh local npm ci claimed. CI performs a locked installation.
+- **Actual restricted PostgreSQL:** a fresh1005receipt prefix produces matching persisted totals; reads use **6queries** with no full-history page/aggregate scan. Full suite: **1116recorded fixture transports,1114immutable receipts,1014immutable health snapshots** across fresh and legacy synthetic scopes.
+- An injected snapshot insertion failure rolls the receipt/finish back. A second test expires the lease after both receipt and snapshot inserts and proves both disappear on rollback. The earlier committed claim/cadence budget remains in both cases; resumed retries advance once.
+- Failed/schema-drift/rejected totals, exact source replay, immutable update/delete refusal, poisoned-hash refusal, forced non-BYPASSRLS/reused tenant/org/environment and explicit deployment mismatch before SQL passed.
+- Legacy101untracked receipts require a seed. Real second-connection head change fails CAS; competing same-head seeds create one snapshot. Off/on gaps withhold totals; a seed during a held source claim covers its last committed prefix, then the resumed receipt advances it atomically. Changed source admission hides old totals.
+- Registered GET/POST200, strict input400, authentication401, role403 and no-store pass. Legacy100stop and audited1000stop remain enforced even when the operational projection has totals.
+- **ActualChrome158.0.8127.88:** four controlled GETs and one pinned seed POST prove >1000display, wrong-head/failure hiding and gap withholding until an explicit seed. This is not a full signed-in staging/clinical browser validation.
+- Local SQL exits1 ECONNREFUSED127.0.0.1:5432; local Chrome exits1 ATLAS_BROWSER_UNAVAILABLE. Neither is a local pass; exact-head CI supplies actual SQL/Chrome. Advisory gate reports0vulnerabilities.
+- Initial `a12f96e88b084f68e63f27481d107c1a35e40083` / [CI48848433790](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48848433790) failed a startup repro with missing health migration bindings and a SQL fixture that truncated PostgreSQL Date milliseconds through Date.parse. The corrected fixture preserves the exact deadline and declares its second synthetic deployment, explicitly testing mismatched deployment denial. Startup repro now proves health migration invocation/fatal failure/connection release.
+- Intermediate `ffcd7df6f801578347a89152ead9a079c33c1971` / [CI48849914465](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48849914465) reached the1005prefix but its injected PostgreSQL failure assertion checked Drizzle's wrapper text. It now requires exact cause.message and P0001; all rollback assertions remain. Four other jobs passed then; skipped follow-ons were not passes. Fixes/repeated checks add0credit.
+
+## Evidence boundaries, storage and rollback
+
+Before code, lease `318bad7b69cbf386fd1a810f112ef07a89ce0d9f` recorded the objective, prerequisites, surfaces/tests, rollback and done criteria. Observed lease commit2026-12-11T18:10:58Z; declared objective start2026-12-11T18:09:40Z. Snapshot577tracked blobs matched current remote with0mismatches;144historical/assets were absent. The missing current startup repro was fetched from the remote before updating it. No tracked/ancestor AGENTS found. Authenticated GitHub mutations used expected-head CAS, no force push.
+
+These are **committed immutable receipt attempts**, not all outbound HTTP calls. The two rolled-back finishes explain the1116/1114difference; their uncommitted results are not invented failed-receipt counts. Counts do not establish distinct upstream observations, lineage, publisher freshness, coverage, source independence, patient exposure or clinical support. Read queries may load bounded canonical receipt/checkpoint JSON;6fixture queries do not prove a CPU/heap/latency SLO.
+
+Sources/projection/worker remain off in this run's supported development probes (2026-12-11T18:27:58.007Z, 2026-12-11T18:27:59.303Z, 2026-12-11T18:28:00.500Z):0SQL/workerHTTP/publishercalls/publicimports. Actual source version, operational checkpoint, freshness/lag, dead letters, drift, retained raw evidence, coverage/rights/independence remain unknown/unverified.1116fixture transports are not live imports. No source, identity, runner or clinical feature was activated.
+
+Migration0012is additive with no automatic historical backfill. Normal index-build locking still needs authorized staging assessment before rollout. Rollback disables the maintenance mode, retaining checked schema/snapshots and all source receipts/checkpoints/leases/budgets; no destructive down migration. The finish hook samples its maintenance flag, so an already in-flight receipt/snapshot transaction may commit after disable; off-mode reads hide it. Stop source/worker processing too when a hard stop is needed. Explicit seeds recheck the flag before commit.
+
+Large historical backfill above current audit bounds and poisoned-snapshot repair/versioning remain unavailable. Poison fails closed; normal seeds never overwrite an immutable corrupt row. Durable lineage and full operational recovery/load/restore remain open.
+
+## Handoff
+
+One new bounded capability56. Original86status/dependency/acceptance tuples/12packages remain:13verified,7in_progress,66not_started,0accepted;0full packages accepted. No merge or production/clinical activation. DraftPR7, independent reviews0, protection403inaccessible/unknown are not waived.
+
+Observed committed-lease→verification2739seconds and finalcommit→observation593seconds include implementation, fixture repair, CI and polling delay, not active full-time engineer-hours. Last51–55reassessment is retained; next60. There is no new measured full-scope or automation-only forecast;47–85engineer-weeks/approximatelyNovember2027 remains subjective and conditional.
+
+Next engineering: incremental lineage, resumable large historical health backfill and governed corruption repair, then approved-runner load/restore/recovery. Runtime/security owners owe actual staging/DB/IdP/identity/source-service decisions/runner/privacy/accessibility/operations evidence; source/legal owners rights/versions/coverage/retention/independence; clinical/partner owners intended use/credentials/entailment/independent review/agreements/full pilot; repository/release owners policy visibility/independent review/canary/production authorization. Keep ready retrieval/source/Place/case work under original dependencies; Copilot independent and patient trajectory research-only. Both automations continue because full completion/authorization is absent.

@@ -35,15 +35,22 @@
     "definition_of_done": "One bounded incremental operational-health capability56 only after actualSQL>1000receipt/API/RLS/rollback and actualChrome/all5exacthead pass. Updatebacklog/originalgap/run evidence/releaselease/draftPR7 samecycle; preserve86tuples/12packages/0accepted. Lineage projection, >bounded rebuild, load/recovery/realruntime/rights/clinical/fullpilot/review/production remain separate. Last51–55review retained,next60.",
     "next_action": "Durable incremental lineage and resumable large historical health backfill/repair; approved-runner load/restore/operations. Continue ready retrieval/source/Place/case under original dependencies while owners supply actualruntime/identity/rights/clinical/review/authorization."
   },
-  "status": "implemented_waiting_exact_head_SQL_Chrome",
-  "capability_credit": 0,
-  "recorded_capability_counter": 55,
+  "status": "verified_bounded_capability",
+  "capability_credit": 1,
+  "recorded_capability_counter": 56,
   "changed_paths": [
     ".github/workflows/ci.yml",
     "client/src/components/command/public-source-health-projection.tsx",
     "client/src/components/command/public-source-jobs.tsx",
     "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_FULL_SCOPE_EXECUTION_PLAN_2026-11-24.md",
+    "docs/atlas-command/PUBLIC_SOURCE_INCREMENTAL_HEALTH.md",
+    "docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
     "docs/atlas-command/runs/2026-12-11-noon-health-mode-probe.mjs",
+    "docs/atlas-command/runs/2026-12-11-noon-incremental-source-health.json",
+    "docs/atlas-command/runs/2026-12-11-noon-incremental-source-health.md",
     "migrations/0012_public_source_health_snapshots.sql",
     "scripts/fixtures/public-source-health-projection.mjs",
     "scripts/verify-packaged-migrations.mjs",
@@ -236,16 +243,17 @@
     "clinical_or_production_activation": false
   },
   "capacity": {
-    "recorded_total": 55,
-    "candidate56_not_credited": true,
+    "recorded_total": 56,
+    "capability_credit": 1,
     "latest_review": "51–55",
+    "review_path": "docs/atlas-command/runs/2026-12-11-fifty-five-capability-reassessment.md",
     "next_review": 60,
-    "no_new_calendar_forecast": true
+    "assessment": "Only one additional capability since55; no new recalibration yet. Rework and observed polling delay retained; full-time scope-weighted/accepted-package capacity and external gate closure unmeasured. No supported committed November2027 or automation-only date."
   },
   "remaining_gates": [
     {
-      "owner": "Application writer",
-      "required": "Durable incremental health/lineage projection and unbounded-history/resource/recovery strategy under original scope."
+      "owner": "Application writer/runtime reviewer",
+      "required": "Incremental lineage; resumable large historical health backfill and governed poisoned-snapshot repair; approved-runner heap/CPU/concurrency/load/latency/recovery."
     },
     {
       "owner": "Runtime/security owners",
@@ -344,5 +352,99 @@
       "status": "failure",
       "reason": "Injected PostgreSQL snapshot failure occurred correctly but Drizzle wraps P0001 in error.cause; outer-message regex assertion failed. Fresh1005prefix reached before fixture assertion; no full-suite counts credited. Other4jobs passed, SQL follow-ons skipped/not passed."
     }
-  ]
+  ],
+  "code_commit": "c875a36386fd578ac60284b7ef81da1a6732fb7b",
+  "commit_time": "2026-12-11T18:46:44Z",
+  "lease_committed_at": "2026-12-11T18:10:58Z",
+  "verified_at": "2026-12-11T18:56:37Z",
+  "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48851049481",
+  "checks": [
+    {
+      "id": 150216253051,
+      "name": "proofs",
+      "head_sha": "c875a36386fd578ac60284b7ef81da1a6732fb7b",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48851049481/job/150216253051"
+    },
+    {
+      "id": 150216405271,
+      "name": "wave2-postgis",
+      "head_sha": "c875a36386fd578ac60284b7ef81da1a6732fb7b",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48851049481/job/150216405271"
+    },
+    {
+      "id": 150216405292,
+      "name": "embedding-postgres",
+      "head_sha": "c875a36386fd578ac60284b7ef81da1a6732fb7b",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48851049481/job/150216405292"
+    },
+    {
+      "id": 150216405361,
+      "name": "typed-contracts",
+      "head_sha": "c875a36386fd578ac60284b7ef81da1a6732fb7b",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48851049481/job/150216405361"
+    },
+    {
+      "id": 150216405362,
+      "name": "wave3-postgres",
+      "head_sha": "c875a36386fd578ac60284b7ef81da1a6732fb7b",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48851049481/job/150216405362"
+    }
+  ],
+  "actualSQL": {
+    "suite": "public_source_incremental_health_postgres",
+    "actualSQL": true,
+    "controlled_clock": true,
+    "initial_fresh_prefix_receipts": 1005,
+    "constant_projection_read_queries": 6,
+    "recorded_fixture_transports": 1116,
+    "immutable_receipts": 1114,
+    "immutable_health_snapshots": 1014,
+    "actual_failed_projection_finish_rolls_back_receipt_and_snapshot": true,
+    "late_expiry_after_both_inserts_rolls_back": true,
+    "committed_claim_budget_preserved": true,
+    "restarted_retry_advances_once": true,
+    "failed_drift_rejected_totals": true,
+    "legacy101_requires_seed": true,
+    "concurrent_seed_one_snapshot": true,
+    "seed_during_active_claim_uses_committed_receipt_fence": true,
+    "current_head_CAS_refusal": true,
+    "disabled_gap_withheld_and_explicitly_rebuilt": true,
+    "poison_immutable_forced_reused_RLS": true,
+    "registered_GET_POST_auth_no_store": true,
+    "legacy100_and_audit1000_stop_preserved": true,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false
+  },
+  "actualChrome": {
+    "suite": "public_source_incremental_health_browser",
+    "real_React_DOM": true,
+    "wrong_head_withheld": true,
+    "counts_above1000_displayed": true,
+    "gap_hides_totals_before_explicit_seed": true,
+    "actual_seed_POST_pins_version": true,
+    "failed_read_hides_totals": true,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false,
+    "browser_version": "Google Chrome 158.0.8127.88",
+    "controlled_GET": 4,
+    "controlled_POST": 1
+  },
+  "daily_objective_assessment": "Durable scoped immutable totals update atomically with each tracked receipt and read with6indexed queries beyond1000receipts; missing prefix/off-on gaps withheld, complete bounded seed/CAS/concurrent/idempotent/active-claim fence and realSQL rollback/sourcebudget/isolation/actualUI verified. Preserves source/dispatch/clinical gates and original parent acceptance; larger historical repair/lineage/operations still open."
 }
