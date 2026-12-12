@@ -1,5 +1,7 @@
 # Explicit paged attempt-total recovery
 
+Implementation awaiting required actual PostgreSQL/browser and exact-head CI validation; default-off, no activation authorized. See the dated December11 afternoon report and issue8 for the runner startup blocker.
+
 `POST /api/v1/command/public-source-jobs/health-rebuild-step` is an administration-only, no-store operation behind the existing separately default-off health-projection mode and source/deployment admission. It does not enable a source, worker, identity or clinical feature. Strict input is `{expectedVersion, after?: {id, hash}}`; clients never supply totals, SQL, source URLs or receipt fences.
 
 Without a cursor, it starts one page or returns the latest durable checkpoint for the same scoped admission/job-version/head. With the latest returned cursor, it verifies the next25receipts in ascending fence order. Old known cursors return the latest checkpoint without advancing again; unknown/foreign/hash-mismatched cursors fail. Canonical job locking serializes one page with source claims/finishes. Any changed job version, admission or canonical head requires restarting against the new current job; progress is not silently promoted across heads. A busy source may therefore prevent completion until an authorized operator coordinates a quiet period. No worker is paused automatically.

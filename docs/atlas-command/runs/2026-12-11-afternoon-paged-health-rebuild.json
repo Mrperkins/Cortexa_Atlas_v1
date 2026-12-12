@@ -33,7 +33,7 @@
     "rollback": "Disable ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED, stop workers for hard stop; retain0013 immutable checkpoints and0012 snapshots/receipts. Remove step UI/API without destructive down migration. No automatic backfill, source/worker/clinical/production activation.",
     "done": "One bounded paged health recovery capability57 only after actualSQL>1000/replay/rollback/RLS/API/browser and all5exacthead success; updatebacklog/originalgap/fullscope/runJSON+MD/releaselease/PR7. Original86status/dependency/acceptance tuples unchanged. No incremental lineage, corrupt snapshot repair, live rights/runtime/clinical/pilot/review/release completion; nextcapacityreview60."
   },
-  "status": "implemented_waiting_exact_head",
+  "status": "implemented_unverified_ci_startup_blocked",
   "capability_credit": 0,
   "recorded_capability_counter": 56,
   "changed_paths": [
@@ -58,13 +58,15 @@
     "docs/atlas-command/PUBLIC_SOURCE_INCREMENTAL_HEALTH.md",
     "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
     "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
-    "docs/atlas-command/runs/2026-12-11-afternoon-paged-health-rebuild.json"
+    "docs/atlas-command/runs/2026-12-11-afternoon-paged-health-rebuild.json",
+    "docs/atlas-command/ATLAS_FULL_SCOPE_EXECUTION_PLAN_2026-11-24.md",
+    "docs/atlas-command/runs/2026-12-11-afternoon-paged-health-rebuild.md"
   ],
   "tests": [
     {
       "command": "Node22.23.5/npm10.9.4 npm run check; new paged/old incremental/source job/history/audited targeted suites",
       "exit_code": 0,
-      "result": "Strict contracts/pre-SQL denial/defaultoff; real component cursor/prefix/complete/failure/mismatch/late tests; existing behavior preserved."
+      "result": "Passed selected strict contracts/preSQL denial/defaultoff, actual component pinnedcursor/incompleteprefix/complete/failure/mismatch/late behavior. Existing source/history/audited targets pass."
     },
     {
       "command": "Node22.23.5/npm10.9.4 npm run build; verify-packaged-migrations; npm run test:safety",
@@ -74,12 +76,22 @@
     {
       "command": "Node22 actual local paged SQL",
       "exit_code": 1,
-      "result": "ECONNREFUSED127.0.0.1:5432; not a local pass. ActualSQL pending exactCI."
+      "result": "LocalECONNREFUSED127.0.0.1:5432 and exactheadCIrunner0/0steps; queued1005receipt/41page/rollback/RLS/concurrency tests have NOT executed."
     },
     {
       "command": "Node22 actual local paged Chrome",
       "exit_code": 1,
-      "result": "ATLAS_BROWSER_UNAVAILABLE; not a local pass. ActualChrome pending exactCI."
+      "result": "ATLAS_BROWSER_UNAVAILABLE; installed launcher missingbinary. OfficialPlaywrightdownload SiteUnavailable/networkrestriction; CIrunner0/0steps.; no realbrowserpass."
+    },
+    {
+      "command": "Final pinnedNode22.23.5/npm10.9.4 check/newtarget/build/packaged0013/full safety",
+      "exit_code": 0,
+      "result": "Both versions printed in health-paged-pinned-final.log.103preservationcapabilities/188files, not57deliverycredits. Earlier PATH-only recursive npm selectedhost11.21.3; finalcorrectlypinnedrerunpassed, nofreshlocalnpmci claimed."
+    },
+    {
+      "command": "Node22 registeredPOST loopback + Place claim/caseInvestigation/comparison/pairedInvestigation preservation",
+      "exit_code": 0,
+      "result": "POST200modeoff/no-store/400extra count/401unauth/403role beforedomain passed. Selected Place/casefixture behavior preserved; no actualSQL or Chrome inferred."
     }
   ],
   "environment": {
@@ -241,15 +253,17 @@
   "review": {
     "draft": true,
     "independent_reviews": 0,
-    "protection": "403 inaccessible/unknown; notwaived",
+    "protection": "Fresh403 Resource notaccessiblebyintegration; unknown/notwaived",
     "merge": false,
-    "production_activation": false
+    "production_activation": false,
+    "full_scope": "NO-GO;0originalitems/0fullpackagesaccepted"
   },
   "capacity": {
     "credit": 0,
+    "recorded_total": 56,
     "latest_review": "51–55",
     "next_review": 60,
-    "forecast": "No new calibrated completion date;47–85FTEweeks/approximatelyNovember2027 remains subjective conditional scenario, not measured automation/fulltime capacity."
+    "assessment": "No newthroughputrow, scope-weighted/fulltime/calendarreforecast. Interrupted run includesintersessiongap, notengineerhours.47–85FTEweeks/approximatelyNovember2027remains subjectiveconditional, notautomationdate."
   },
   "remaining_gates": [
     "Incremental lineage and governed corrupt immutable checkpoint/snapshot repair; audit/dispatch1000bounds unchanged",
@@ -258,5 +272,111 @@
     "Clinical/partner credential/intendeduse/entailment/independent clinical review/agreements/fullpilot",
     "Repository independent review/policyvisibility/canary/explicitproductionauthorization"
   ],
-  "next_action": "Finish exacthead actualSQL/Chrome/all5 and handoff; then incremental lineage/governed repair/approvedrunneroperations and ready retrieval/source/Place/case work under original dependencies."
+  "next_action": "Inspect authenticated Actions annotation/runneravailability and restore actual CIservice/account restriction without paidresources/checkwaiver. Rerunall5/every step on currentintegrationhead, execute pendingSQL/Chrome and repair realfailures beforecapability57credit. Then incrementallineage/governedcorruptionrepair/approvedrunneroperations and readyretrieval/source/Place/case underoriginaldependencies.",
+  "code_commit": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+  "initial_code_commit": "d7e97b9bad6ac58d52631c7e82108bfcfb459eac",
+  "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48886925421",
+  "checks": [
+    {
+      "id": 150445895933,
+      "name": "proofs",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "failure",
+      "executed_steps": 0,
+      "runner_id": 0
+    },
+    {
+      "id": 150445914255,
+      "name": "wave2-postgis",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "skipped",
+      "executed_steps": 0,
+      "runner_id": null
+    },
+    {
+      "id": 150445914620,
+      "name": "typed-contracts",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "skipped",
+      "executed_steps": 0,
+      "runner_id": null
+    },
+    {
+      "id": 150445914776,
+      "name": "embedding-postgres",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "skipped",
+      "executed_steps": 0,
+      "runner_id": null
+    },
+    {
+      "id": 150445915191,
+      "name": "wave3-postgres",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "skipped",
+      "executed_steps": 0,
+      "runner_id": null
+    }
+  ],
+  "initial_CI": {
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48886389560",
+    "attempts": 2,
+    "proofs_runner_id": 0,
+    "executed_steps": 0,
+    "other_jobs": "4skipped each attempt",
+    "logs": "404BlobNotFound; annotation endpoint unavailable; signedout private404browser",
+    "cause": "Unknown; billing/quota/codefailure not established"
+  },
+  "resume": {
+    "recovered_at": "2026-12-12T02:04:30Z",
+    "lease_commit": "94e55f76c0c442a2f773ae4839692b260dc02c27",
+    "original_expiry": "2026-12-11T23:59:06Z",
+    "reason": "Same pending implementation; remote unchanged, expiredlease recovered viaCAS. Prior interruption beforefinalhandoff retained, not a secondcapability.",
+    "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48916903323",
+    "result": "Recoveryhead proofsfailedrunner0/0steps;4skipped. Currentcode11f35retry2alsofailedrunner0/0steps.",
+    "current_remote_code_blobs_checked": 15,
+    "mismatches": 0
+  },
+  "actualSQL": {
+    "executed": false,
+    "fixture_counts": null,
+    "reason": "LocalECONNREFUSED127.0.0.1:5432 and exactheadCIrunner0/0steps"
+  },
+  "actualChrome": {
+    "executed": false,
+    "reason": "ATLAS_BROWSER_UNAVAILABLE; installed launcher missingbinary. OfficialPlaywrightdownload SiteUnavailable/networkrestriction; CIrunner0/0steps."
+  },
+  "blocker": {
+    "id": "CI-RUNNER-START-20261211",
+    "issue": "https://github.com/Mrperkins/Cortexa_Atlas_v1/issues/8",
+    "owner": "Repository/runtime administrator",
+    "cause": "Unknown; persistent proofsstartup failure before runner assignment across2codeheads and recoveryhead; no steps/logs. Notestfailurediagnosed, no billing/quota assumption.",
+    "next_action": "Inspect authenticated Actions annotation/runneravailability and restore actual CIservice/account restriction without paidresources/checkwaiver. Rerunall5/every step on currentintegrationhead, execute pendingSQL/Chrome and repair realfailures beforecapability57credit."
+  },
+  "daily_objective_assessment": {
+    "outcome": "missed_verified_capability_objective",
+    "credit": 0,
+    "counter": 56,
+    "cause": "Code/contract/migration/API/UI/fixtures implemented and selected localbehavior/check/build/safety passed, but requiredactualSQL/Chrome/all5never executed. Recorded donecriterion remains unmet; no completedcapability or materialblockerremoval credited.",
+    "next_ready_recovery_action": "Inspect authenticated Actions annotation/runneravailability and restore actual CIservice/account restriction without paidresources/checkwaiver. Rerunall5/every step on currentintegrationhead, execute pendingSQL/Chrome and repair realfailures beforecapability57credit."
+  },
+  "finished_at": "2026-12-12T02:05:06Z",
+  "automation_state": {
+    "engineering": {
+      "id": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
+      "is_enabled": false,
+      "verified": true,
+      "reason": "RequiredCIstartupblocked and no localSQL/browserexecutionpath; stopaddingunverifiedapplicationwork pendingruntimeownerrecovery."
+    },
+    "verification": {
+      "id": "Automation_2f6d9db16d988191bcb655fe9117c340",
+      "changed": false
+    },
+    "scope_complete": false
+  }
 }
