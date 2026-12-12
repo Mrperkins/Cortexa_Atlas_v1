@@ -24,7 +24,7 @@
     "run_id": "2026-12-11-afternoon-paged-health-rebuild",
     "role": "single_application_code_writer",
     "started_at": "2026-12-11T21:59:06Z",
-    "expires_at": "2026-12-11T23:59:06Z",
+    "expires_at": "2026-12-12T03:04:30Z",
     "base_sha": "74fcedec85afc9a9d001fcad10301cf961e750f7",
     "objective": {
       "ids": [
@@ -49,8 +49,11 @@
       "rollback": "Disable ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED, stop workers for hard stop; retain0013 immutable checkpoints and0012 snapshots/receipts. Remove step UI/API without destructive down migration. No automatic backfill, source/worker/clinical/production activation.",
       "done": "One bounded paged health recovery capability57 only after actualSQL>1000/replay/rollback/RLS/API/browser and all5exacthead success; updatebacklog/originalgap/fullscope/runJSON+MD/releaselease/PR7. Original86status/dependency/acceptance tuples unchanged. No incremental lineage, corrupt snapshot repair, live rights/runtime/clinical/pilot/review/release completion; nextcapacityreview60."
     },
-    "status": "implemented_waiting_exact_head",
-    "candidate_path": "docs/atlas-command/runs/2026-12-11-afternoon-paged-health-rebuild.json"
+    "status": "resumed_acceptance_and_handoff",
+    "candidate_path": "docs/atlas-command/runs/2026-12-11-afternoon-paged-health-rebuild.json",
+    "recovered_at": "2026-12-12T02:04:30Z",
+    "recovery_base_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+    "recovery_reason": "Same pending implementation and unchanged remote head; original lease expired during interruption before durable handoff. No otherwriter/head found. Resume exactheadCI and complete honest0credit checkpoint if infrastructure remains unavailable."
   },
   "automation_ids": {
     "engineering": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
