@@ -3,13 +3,8 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
-export default defineConfig(async ({ mode }) => ({
-  base: mode === "pages" ? "/Cortexa_Atlas_v1/" : "/",
+export default defineConfig({
   plugins: [
-    ...(mode === "pages" ? [{
-      name: "pages-preview-html",
-      transformIndexHtml: (html: string) => html.replace(/<link rel="manifest"[^>]*>/g, ""),
-    }] : []),
     react(),
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== "production" &&
@@ -42,4 +37,4 @@ export default defineConfig(async ({ mode }) => ({
       deny: ["**/.*"],
     },
   },
-}));
+});
