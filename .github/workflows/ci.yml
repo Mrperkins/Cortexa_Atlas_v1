@@ -157,6 +157,10 @@ jobs:
         run: node --import tsx scripts/verify-public-source-journal-browser.mjs
       - name: Verify checked migrations from a relocated CommonJS artifact
         run: node --experimental-strip-types scripts/verify-packaged-migrations.mjs
+      - name: Build and verify GitHub Pages interface preview
+        run: |
+          node scripts/build-pages.mjs
+          node scripts/verify-pages-preview-browser.mjs
 
   embedding-postgres:
     needs: proofs
