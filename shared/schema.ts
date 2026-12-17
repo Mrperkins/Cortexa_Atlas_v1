@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ManualSourceProvenance } from "./source-provenance.ts";
 import {
   pgTable,
   text,
@@ -76,7 +77,7 @@ export interface Differential {
 }
 
 export const casesTable = pgTable("cases", {
-  id: varchar("id", { length: 20 }).primaryKey(),
+  id: varchar("id", { length: 160 }).primaryKey(),
   tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
   dataEnvironment: varchar("data_environment", { length: 32 })
     .$type<DataEnvironment>()
@@ -107,6 +108,7 @@ export const casesTable = pgTable("cases", {
   platformSuggestedDx: text("platform_suggested_dx"),
   experts: jsonb("experts").$type<string[]>().notNull().default([]),
   timeline: jsonb("timeline").$type<CaseTimeline[]>().notNull().default([]),
+  sourceProvenance: jsonb("source_provenance").$type<ManualSourceProvenance>(),
   source: text("source"),
   pmid: text("pmid"),
   sourceUrl: text("source_url"),
@@ -140,6 +142,9 @@ export const alertsTable = pgTable("alerts", {
   docName: text("doc_name"),
   matchedCaseId: text("matched_case_id"),
   confirmed: boolean("confirmed").notNull().default(false),
+  generatedActive: boolean("generated_active"),
+  evidenceRevision: integer("evidence_revision"),
+  reviewHistory: jsonb("review_history").notNull().default([]),
 });
 
 export const conversations = pgTable("conversations", {
@@ -196,6 +201,7 @@ export const caseStudiesTable = pgTable("case_studies", {
   date: text("date").notNull(),
   emoji: text("emoji").notNull(),
   tags: jsonb("tags").$type<string[]>().notNull().default([]),
+  sourceProvenance: jsonb("source_provenance").$type<ManualSourceProvenance>(),
   source: text("source"),
   pmid: text("pmid"),
   sourceUrl: text("source_url"),
@@ -250,8 +256,8 @@ export const similarityIndexTable = pgTable("similarity_index", {
     .$type<DataEnvironment>()
     .notNull()
     .default("development"),
-  caseId: varchar("case_id", { length: 20 }).notNull(),
-  similarCaseId: varchar("similar_case_id", { length: 20 }).notNull(),
+  caseId: varchar("case_id", { length: 160 }).notNull(),
+  similarCaseId: varchar("similar_case_id", { length: 160 }).notNull(),
   tagScore: real("tag_score").notNull().default(0),
   dxScore: real("dx_score").notNull().default(0),
   combinedScore: real("combined_score").notNull().default(0),
@@ -259,7 +265,7 @@ export const similarityIndexTable = pgTable("similarity_index", {
 });
 
 export const casePromotionScoresTable = pgTable("case_promotion_scores", {
-  caseId: varchar("case_id", { length: 20 }).primaryKey(),
+  caseId: varchar("case_id", { length: 160 }).primaryKey(),
   tenantId: varchar("tenant_id", { length: 80 }).notNull().default("legacy"),
   dataEnvironment: varchar("data_environment", { length: 32 })
     .$type<DataEnvironment>()
@@ -1513,7 +1519,7 @@ export interface Clinician {
   badge: string;
   responseTime?: string;
   status?: string;
-  reputationScore: number;
+  reputationScore: number | null;
   pivots: number;
 }
 
@@ -1552,6 +1558,8 @@ export interface Case {
   sourceAuthors?: string;
   sourceJournal?: string;
   sourcePubDate?: string;
+  sourceProvenance?: ManualSourceProvenance | null;
+  importedAt?: string | null;
   labFlag?: string;
   ontology?: CaseOntology | null;
   trajectorySteps?: TrajectoryStep[];
@@ -1566,6 +1574,8 @@ export interface Alert {
   tenantId?: string;
   dataEnvironment?: DataEnvironment;
   conf: number | null;
+  similarityScore?: number | null;
+  evidenceRevision?: number | null;
   dx: string | null;
   loc: string;
   flag: string;
@@ -1605,6 +1615,7 @@ export interface CaseStudy {
   date: string;
   emoji: string;
   tags: string[];
+  sourceProvenance?: ManualSourceProvenance | null;
   source?: string;
   pmid?: string;
   sourceUrl?: string;
@@ -1708,7 +1719,7 @@ export const ddxRefineSchema = z.object({
   newFindings: z.string().min(5),
   priorDifferential: z.array(z.object({
     diagnosis: z.string(),
-    confidence: z.number(),
+    confidence: z.number().min(0).max(100).optional(),
     rationale: z.string().optional(),
   })),
 });
@@ -1721,7 +1732,7 @@ export interface ProfileStats {
   casesCracked: number;
   caseStudiesPublished: number;
   avgResponseTime: string;
-  totalPoints: number;
+  totalPoints: number | null;
   consultSessions: number;
   seenThisFlags: number;
   openCasesActive: number;
@@ -1767,6 +1778,7 @@ export interface UserProfile {
   leaderboardRanks: { diagnostic?: number; responder?: number; regional?: number };
   institution?: string;
   bio?: string;
+  responseTimeGoal?: string;
 }
 
 export const profileUpdateSchema = z.object({

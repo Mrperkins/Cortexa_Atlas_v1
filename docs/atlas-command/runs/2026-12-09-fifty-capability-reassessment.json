@@ -1,0 +1,361 @@
+{
+  "as_of": "2026-12-09T22:24:24.212Z",
+  "path": "docs/atlas-command/runs/2026-12-09-fifty-capability-reassessment.md",
+  "capabilities_reviewed": [
+    46,
+    47,
+    48,
+    49,
+    50
+  ],
+  "total_capabilities_since_capacity_control": 50,
+  "accepted_backlog_items": 0,
+  "completed_full_scope_work_packages": 0,
+  "measured_automation_completion_date": null,
+  "previous_reassessment": "docs/atlas-command/runs/2026-12-07-forty-five-capability-reassessment.md",
+  "rows": [
+    {
+      "id": "BASE-01.case_history_form_corrections",
+      "code_commit": "f07fde2ca8e8557ef46334fccb806887e054fb54",
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47931733817",
+      "verified_at": "2026-12-07T22:17:58.652Z",
+      "lease_started_at": "2026-12-07 22:05:56 UTC",
+      "lease_to_observed_verification_seconds": 722.652,
+      "commit_to_observed_verification_seconds": 265.652,
+      "qualification": "Observed setup/inspection/implementation/test/CI/poll interval; not measured active engineer-hours/full-time/package throughput.",
+      "note": "One bounded structured authoring capability46 using existing immutable revision API; realReactDOM/SQL roundtrip/failure tests passed. No new source/clinical/full-parent acceptance; fixture/docs0extra. Latest41\u201345review retained,next50.",
+      "number": 46,
+      "commit_time": "2026-12-07T22:13:33Z",
+      "fresh_checks": [
+        {
+          "name": "proofs",
+          "id": 147021665406,
+          "head_sha": "f07fde2ca8e8557ef46334fccb806887e054fb54",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "wave2-postgis",
+          "id": 147021782990,
+          "head_sha": "f07fde2ca8e8557ef46334fccb806887e054fb54",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "typed-contracts",
+          "id": 147021783045,
+          "head_sha": "f07fde2ca8e8557ef46334fccb806887e054fb54",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "wave3-postgres",
+          "id": 147021783102,
+          "head_sha": "f07fde2ca8e8557ef46334fccb806887e054fb54",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "embedding-postgres",
+          "id": 147021783251,
+          "head_sha": "f07fde2ca8e8557ef46334fccb806887e054fb54",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        }
+      ],
+      "fresh_exact_head_CI_verified": true,
+      "lease_seconds_used_for_summary": 722.652,
+      "commit_seconds_used_for_summary": 265.652
+    },
+    {
+      "id": "BASE-01.case_history_custom_authoring",
+      "code_commit": "9df447a27c09f901bfb55a4255f9e6fe9fb43c2b",
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48210241668",
+      "verified_at": "2026-12-09T02:10:08.485Z",
+      "lease_started_at": "2026-12-09T01:58:31.969Z",
+      "prior_interrupted_lease_started_at": "2026-12-08T02:06:29.009Z",
+      "resumed_lease_to_observed_verification_seconds": 696.516,
+      "first_interrupted_lease_to_observed_verification_seconds": 86619.476,
+      "commit_to_observed_verification_seconds": 274.485,
+      "qualification": "Wall-clock observations include setup/inspection/implementation/tests/CI/polling and, for the first lease, interruption/intersession gap. Prior active effort and gate waits not measured. Not active engineer-hours, full-time capacity or package velocity.",
+      "note": "One bounded custom synthetic case intake capability47 using existing canonical case POST/event/projector; actualSQL/realReactDOM verified invalid/uncertain/mismatch/retry/projection behavior. Interrupted prior draft/lease/repair/docs/repeated proofs0extra. Original parent/clinical/source acceptance open. Latest41\u201345review retained,next50.",
+      "number": 47,
+      "commit_time": "2026-12-09T02:05:34Z",
+      "fresh_checks": [
+        {
+          "name": "proofs",
+          "id": 147984295294,
+          "head_sha": "9df447a27c09f901bfb55a4255f9e6fe9fb43c2b",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "embedding-postgres",
+          "id": 147984394456,
+          "head_sha": "9df447a27c09f901bfb55a4255f9e6fe9fb43c2b",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "wave2-postgis",
+          "id": 147984394457,
+          "head_sha": "9df447a27c09f901bfb55a4255f9e6fe9fb43c2b",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "typed-contracts",
+          "id": 147984394487,
+          "head_sha": "9df447a27c09f901bfb55a4255f9e6fe9fb43c2b",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "wave3-postgres",
+          "id": 147984394555,
+          "head_sha": "9df447a27c09f901bfb55a4255f9e6fe9fb43c2b",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        }
+      ],
+      "fresh_exact_head_CI_verified": true,
+      "lease_seconds_used_for_summary": 696.516,
+      "commit_seconds_used_for_summary": 274.485
+    },
+    {
+      "id": "BASE-01.case_investigation_start",
+      "number": 48,
+      "code_commit": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+      "initial_code_commit": "de1ecd920630adbae3c899e582de9ef5a8ec523f",
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269",
+      "verified_at": "2026-12-09T14:28:03.850Z",
+      "lease_started_at": "2026-12-09T14:00:52.599Z",
+      "lease_to_observed_verification_seconds": 1631.251,
+      "commit_to_observed_verification_seconds": 203.85,
+      "qualification": "Observed inspection/implementation/local checks/one failed fixture identity repair/CI/poll interval; not active engineer-hours, full-time capacity or accepted package throughput. No extra credit for repair/docs/repeated proof. Latest41\u201345review retained; next50. Measured evidence does not establish capacity for November2027; no automation-only date.",
+      "note": "One bounded pinned case\u2192canonical Investigation/in_scope workflow. ActualSQL/Chrome concurrent correction/frozen retry/current scope/rollback verified. Original full parent/source/clinical/review gates unchanged. Count48,next50.",
+      "commit_time": "2026-12-09T14:24:40Z",
+      "fresh_checks": [
+        {
+          "name": "proofs",
+          "id": 148372227263,
+          "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "wave3-postgres",
+          "id": 148372370160,
+          "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "typed-contracts",
+          "id": 148372370241,
+          "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "embedding-postgres",
+          "id": 148372370311,
+          "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "wave2-postgis",
+          "id": 148372370423,
+          "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        }
+      ],
+      "fresh_exact_head_CI_verified": true,
+      "lease_seconds_used_for_summary": 1631.251,
+      "commit_seconds_used_for_summary": 203.85
+    },
+    {
+      "id": "BASE-01.reported_case_comparison",
+      "number": 49,
+      "code_commit": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+      "initial_code_commit": "8d8050acaea482ecab79fea29f4f978267a48f8c",
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48371756392",
+      "verified_at": "2026-12-09T18:20:37.639Z",
+      "lease_started_at": "2026-12-09T18:04:19.416Z",
+      "lease_to_observed_verification_seconds": 978.223,
+      "commit_to_observed_verification_seconds": 272.639,
+      "qualification": "Observed inspection/implementation/local tests/in-run eligibility hardening/CI/poll interval, not active engineer-hours, sustained full-time capacity or accepted-package throughput. No extra credit for hardening/docs/repeated proofs.49bounded capabilities; last41\u201345reassessment retained,next50. Current pace/gates do not support committing approximatelyNovember2027 or an automation-only date.",
+      "note": "One bounded pinned current cross-case reported finding comparison. Original full NET-01/RARE-05 acceptance/source independence/clinical evidence and external gates unchanged. No code hardening/docs/repeated-proof extra credit;49total,next50.",
+      "commit_time": "2026-12-09T18:16:05Z",
+      "fresh_checks": [
+        {
+          "name": "proofs",
+          "id": 148545566576,
+          "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "wave3-postgres",
+          "id": 148545720842,
+          "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "embedding-postgres",
+          "id": 148545720866,
+          "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "wave2-postgis",
+          "id": 148545720932,
+          "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        },
+        {
+          "name": "typed-contracts",
+          "id": 148545721063,
+          "head_sha": "40c1f4a1625d53a410dc07ab9323bf7412434554",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true
+        }
+      ],
+      "fresh_exact_head_CI_verified": true,
+      "lease_seconds_used_for_summary": 978.223,
+      "commit_seconds_used_for_summary": 272.639
+    },
+    {
+      "number": 50,
+      "id": "BASE-01.case_pair_investigation_start",
+      "code_commit": "3e025023fe7450b50252711ea794ead60fb9e0c6",
+      "ci_run": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48418809829",
+      "commit_time": "2026-12-09T22:18:33Z",
+      "verified_at": "2026-12-09T22:24:24.212Z",
+      "lease_started_at": "2026-12-09T22:08:48.053Z",
+      "lease_to_observed_verification_seconds": 936.159,
+      "commit_to_observed_verification_seconds": 351.212,
+      "fresh_checks": [
+        {
+          "id": 148714130336,
+          "name": "proofs",
+          "head_sha": "3e025023fe7450b50252711ea794ead60fb9e0c6",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true,
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48418809829/job/148714130336"
+        },
+        {
+          "id": 148714338551,
+          "name": "typed-contracts",
+          "head_sha": "3e025023fe7450b50252711ea794ead60fb9e0c6",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true,
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48418809829/job/148714338551"
+        },
+        {
+          "id": 148714338573,
+          "name": "wave3-postgres",
+          "head_sha": "3e025023fe7450b50252711ea794ead60fb9e0c6",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true,
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48418809829/job/148714338573"
+        },
+        {
+          "id": 148714338575,
+          "name": "embedding-postgres",
+          "head_sha": "3e025023fe7450b50252711ea794ead60fb9e0c6",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true,
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48418809829/job/148714338575"
+        },
+        {
+          "id": 148714338615,
+          "name": "wave2-postgis",
+          "head_sha": "3e025023fe7450b50252711ea794ead60fb9e0c6",
+          "status": "completed",
+          "conclusion": "success",
+          "all_steps_success": true,
+          "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48418809829/job/148714338615"
+        }
+      ],
+      "fresh_exact_head_CI_verified": true,
+      "qualification": "Observed source inspection/setup/implementation/local tests/CI/poll interval, not active engineer-hours or sustained full-time/package throughput. No runner/docs/repeated-proof credit; original47interruption remains separate.",
+      "lease_seconds_used_for_summary": 936.159,
+      "commit_seconds_used_for_summary": 351.212
+    }
+  ],
+  "commit_to_observation_seconds": {
+    "minimum": 203.85,
+    "median": 272.639,
+    "maximum": 351.212
+  },
+  "lease_to_observation_seconds": {
+    "minimum": 696.516,
+    "median": 936.159,
+    "maximum": 1631.251
+  },
+  "calendar_observation_window_seconds": 173185.56,
+  "calendar_window_basis": "first observed verification46 through observed verification50, not active work duration",
+  "assessment": "Five bounded case workflow capabilities46\u201350 are not five accepted original items. Current measured technical pace and unaccepted source/runtime/clinical/pilot/review/authorization gates do not establish the sustained experienced full-time capacity needed to commit approximatelyNovember2027 or any automation-only date.47\u201385full-time engineer-weeks remains a previous subjective conditional scenario, not a recalculated measured estimate. Active engineer-hours, scope-weighted remaining package effort and external wait/closure durations are unmeasured; no defensible new numerical completion forecast can be derived from these fixtures/CI intervals. Preserve every scope/validation/full-pilot criterion.",
+  "gate_evidence": [
+    {
+      "owner": "Source/legal stewards",
+      "required": "Actual rights/admission/record versions/coverage/retention/terminology/literature and source independence evidence"
+    },
+    {
+      "owner": "Runtime/security owner",
+      "required": "Approved staging/DB/IdP/full authenticated browser/privacy/accessibility/load/restore and operations evidence"
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Credentials/intended use/entailment/independent clinical review/agreements/full pilot"
+    },
+    {
+      "owner": "Repository owner/reviewers",
+      "required": "Policy visibility/independent review/explicit canary and production authorization"
+    },
+    {
+      "owner": "current engineering evidence",
+      "required": "Source readiness disabled/unconfigured0publishercalls/imports; approved staging/IdP/full signed-in privacy/accessibility/load/restore/full clinician pilot and production authorization absent. Core realSQL/isolated Chrome pass; no real clinical acceptance."
+    }
+  ],
+  "credit_qualification": "One new capability50; runner recovery, repeated proofs, documentation and recalibration0extra. Capability47 resumed lease696.516seconds is used in interval summary; first interrupted lease86619.476seconds and missed session are retained separately, not erased or counted as continuous work.",
+  "previous_rough_remaining_engineer_weeks": [
+    47,
+    85
+  ],
+  "measured_remaining_engineer_weeks": null,
+  "active_engineer_hours": null,
+  "external_gate_wait_durations": null,
+  "next_reassessment": 55,
+  "scope_reduction_authorized": false
+}

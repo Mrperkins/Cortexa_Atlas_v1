@@ -1030,6 +1030,7 @@ export default function CommandPage() {
           investigations={investigations}
           initialInvestigationId={selectedInvestigationFromUrl}
           networkFocus={active === "network"}
+          canReviewUsefulness={!wave3StatusQuery.isError && wave3StatusQuery.data?.synthetic === true && wave3StatusQuery.data.roles.includes("administrator")}
         />
       ) : (
         <section style={{ margin: "0 18px 18px", borderRadius: 14, border: "1px solid rgba(255,255,255,.08)", background: "#0a1828", minHeight: 430 }}>

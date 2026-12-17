@@ -1,3 +1,4 @@
+import { LiteratureSourceEvidence } from "@/components/literature-source-evidence";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useParams } from "wouter";
@@ -538,6 +539,7 @@ export default function CaseDetail() {
       )}
 
       <div style={{ margin: "0 18px 14px" }}>
+        <LiteratureSourceEvidence provenance={caseData.sourceProvenance} />
         <SectionLabel text="CASE TIMELINE" />
         <div style={{ background: G.white, border: `1px solid ${G.border}`, borderRadius: 10, padding: "14px" }}>
           {caseData.timeline.map((t, i) => (

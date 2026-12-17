@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-10-noon-public-receipt-journal",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-10",
+  "started_at": "2026-12-10T17:59:38Z",
+  "baseline_sha": "994659eb2b093cd90b1367512c144051b743b050",
+  "lease_commit": "a0c2afd3a2ab35dd8839184e440d2b3a894acb31",
+  "objective": {
+    "ids": [
+      "BASE-01.public_source_receipt_journal",
+      "INGEST-02",
+      "INGEST-04"
+    ],
+    "prerequisite_evidence": "994659e exactCI48565946964 all5jobs/every step success; morning deadline repair/nativeCLI/actualSQL lost-response budget persistence verified, not repeated as new work. Existing0010/0011 immutable receipts, fences, current source/service admission and forcedRLS exist. Current master/repo docs and Dec9 nightly audit/morning run freshly read;543local blobs match remote0mismatch/144historical-assets absent; noAGENTS/activewriter.",
+    "expected_behavior": "Authenticated read-only operator receipt journal over current admitted public-source metadata, fixed25row fence-descending keyset pages. Each cursor pins current admission hash and canonical job version/fence/last receipt. Source/admission/head changes or malformed/poisoned/out-of-scope/future/noncurrent receipt data refuse the page; no silently partial counts. Expose bounded receipt outcome/count/raw hash/conditional checkpoint metadata only, no publisher bodies, global totals, clinical claims or raw grants. Operators can inspect pages beyond100 while health/lineage/automatic dispatch still withhold on incomplete history. No source/network call or write on journal reads. UI replaces pages and hides stale/late/mismatched/failed data.",
+    "surfaces": [
+      "strict journal/query/pin/receipt-summary DTO and cursor invariants",
+      "current-admission readonly repeatable-read journal service/registered admin GET",
+      "operator journal pagination beside existing public-source jobs/health/controls",
+      "unit/API/UI/realSQL101receipts/keyset/head/admission/RLS/corruption/read0writes and actualChrome pagination"
+    ],
+    "tests": [
+      "disabled0SQL; nojob/current-admission changed no content; malformed/extra cursor rejected; canonical head/version/admission/receipt pin change409; checkpoint/hash/future/scope/order poisoning refused",
+      "actual durable engine recorded fixtures101receipts then pages25/25/25/25/1 with unique descending fences; health remains incomplete and dispatcher recovery_required0extra transports; readonly0writes; stale cursor afterhead change; retained/revoked/foreign/reusedRLS denied",
+      "registered admin GET/auth/no-store/strict query; actualUI page replacement, wrong pin, next cursor, failed next and current/late/disabled withholding; actualChrome",
+      "Node22/npm10.9.4 type/build/safety/deadline/source/Place/case preservation and all5exacthead/every step. No real approved runtime/source access fabricated."
+    ],
+    "rollback": "Additive read-only DTO/service/route/UI over existing storage; noDDL/backfill/event/parser/hash/claim/lease/cadence/retention change. Disable/remove journal surfaces, retain all immutable receipts and existing health/lineage/no-dispatch/manual controls.",
+    "definition_of_done": "One bounded receipt-inspection capability only after actual behavior/API/SQL/Chrome/all5exacthead checks, samebranchCAS/backlog/originalgap/dated evidence/releasedlease/draftPR7. Original86status/dependency/acceptance tuples/12packages/0accepted and46–50review/next55 preserved. Full ingestion-history/health/lineage/source/clinical/runtime/review acceptance is not granted by a paginated inspector.",
+    "next_action": "Full immutable history/health/lineage operational acceptance beyond100 remains next; external runtime/IdP/rights/source/service decisions/runner and clinical/review/production gates separate. Continue rights-eligible terminology/literature/source-independence/Place-to-case work under original parents."
+  },
+  "status": "verified_bounded_capability",
+  "capability_credit": 1,
+  "recorded_capability_counter": 52,
+  "source_evidence": "Supported readiness probe admission disabled; SQL0/workerHTTP0/publishercalls0/imports0; actualsourceversion/checkpoint/freshness/lag/rejections/deadletters/drift/rights/coverage unknown.",
+  "rollback": "Additive read-only DTO/service/route/UI over existing storage; noDDL/backfill/event/parser/hash/claim/lease/cadence/retention change. Disable/remove journal surfaces, retain all immutable receipts and existing health/lineage/no-dispatch/manual controls.",
+  "review": {
+    "PR": 7,
+    "draft": true,
+    "reviews": 0,
+    "protection": "403 inaccessible/unknown/notwaived",
+    "merged": false,
+    "independent_audit": "Separate audit has not independently accepted this capability",
+    "clinical_activation": false,
+    "production_authorization": false,
+    "source_service_flags": "Defaultoff; no live identity/rights/runner activation"
+  },
+  "tests": [
+    {
+      "command": "node --import tsx scripts/verify-public-source-journal.mjs && npm run check && npm run build && npm run test:safety",
+      "runtime": "Node22.23.5/npm10.9.4",
+      "exit_code": 0,
+      "result": "Controlled SQL-reader101pages25/25/25/25/1; actualcomponent;98preservationcapabilities/175sourcefiles; not52deliverycredits."
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-jobs.mjs && node --import tsx scripts/verify-public-source-dispatch.mjs && node --import tsx scripts/verify-public-source-service.mjs",
+      "result": "Local terminal suite success markers observed; terminal exit status not retained. Fresh exact-head CI independently ran and passed these commands.",
+      "exit_code": null
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-journal-browser.mjs (local)",
+      "exit_code": 1,
+      "result": "ATLAS_BROWSER_UNAVAILABLE; not local pass"
+    },
+    {
+      "command": "DATABASE_URL=postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2 ATLAS_PUBLIC_JOURNAL_TEST_DATABASE=true node --import tsx scripts/verify-public-source-journal-postgres.mjs (local)",
+      "exit_code": 1,
+      "result": "ECONNREFUSED127.0.0.1:5432; not local pass"
+    },
+    {
+      "command": "node --import tsx docs/atlas-command/runs/2026-12-09-audit-source-probe.mjs",
+      "exit_code": 0,
+      "result": "Supported interface; admission disabled0SQL/workerHTTP/publishercalls/imports. Live state unknown."
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-journal-postgres.mjs",
+      "environment": "Exact-head CI restricted-role disposableSQL",
+      "exit_code": 0,
+      "result": {
+        "suite": "public_source_receipt_journal_postgres",
+        "actualSQL": true,
+        "controlled_clock": true,
+        "recorded_fixture_transports": 101,
+        "immutable_receipts": 101,
+        "page_sizes": [
+          25,
+          25,
+          25,
+          25,
+          1
+        ],
+        "unique_descending_fences": 101,
+        "read_added_writes": 0,
+        "health_history_limit_and_dispatch_stop_preserved": true,
+        "old_page_poison_refused": true,
+        "head_changed_cursor409": true,
+        "real_second_connection_head_change_snapshot": true,
+        "current_admission_only_after_retirement": true,
+        "forced_reused_tenant_org_environment_RLS": true,
+        "registered_GET_200_400_401_403_409_no_store": true,
+        "publisher_calls": 0,
+        "public_imports": 0,
+        "clinical_activation": false
+      }
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-journal-browser.mjs",
+      "environment": "Exact-head CI actualChrome",
+      "exit_code": 0,
+      "result": {
+        "suite": "public_source_receipt_journal_browser",
+        "real_React_DOM": true,
+        "wrong_head_withheld": true,
+        "page_replaced_by_next_cursor": true,
+        "failed_next_hides_rows": true,
+        "no_global_health_or_clinical_claim": true,
+        "publisher_calls": 0,
+        "public_imports": 0,
+        "clinical_activation": false,
+        "browser_version": "Google Chrome 158.0.8127.88",
+        "controlled_journal_GET": 4
+      }
+    },
+    {
+      "command": "All5exacthead CI jobs/every reported step; contracts/type/build/audit/migrations/SQL/RLS/replay/Place/case/investigation/worker/browser preservation",
+      "result": "completed/success; dependency audit0vulnerabilities",
+      "exit_code": 0
+    }
+  ],
+  "code_commit": "3e9a89f520ba4c2dd3d7e8e52dd23eab277aa0ff",
+  "commit_time": "2026-12-10T18:14:08Z",
+  "verified_at": "2026-12-10T18:18:33Z",
+  "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48613785926",
+  "checks": [
+    {
+      "id": 149392965886,
+      "name": "proofs",
+      "head_sha": "3e9a89f520ba4c2dd3d7e8e52dd23eab277aa0ff",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48613785926/job/149392965886"
+    },
+    {
+      "id": 149393113624,
+      "name": "typed-contracts",
+      "head_sha": "3e9a89f520ba4c2dd3d7e8e52dd23eab277aa0ff",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48613785926/job/149393113624"
+    },
+    {
+      "id": 149393113805,
+      "name": "embedding-postgres",
+      "head_sha": "3e9a89f520ba4c2dd3d7e8e52dd23eab277aa0ff",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48613785926/job/149393113805"
+    },
+    {
+      "id": 149393113850,
+      "name": "wave3-postgres",
+      "head_sha": "3e9a89f520ba4c2dd3d7e8e52dd23eab277aa0ff",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48613785926/job/149393113850"
+    },
+    {
+      "id": 149393114025,
+      "name": "wave2-postgis",
+      "head_sha": "3e9a89f520ba4c2dd3d7e8e52dd23eab277aa0ff",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48613785926/job/149393114025"
+    }
+  ],
+  "changed_paths": [
+    "shared/public-source-journal.ts",
+    "server/sources/public-source-jobs.ts",
+    "server/command/wave2-routes.ts",
+    "client/src/components/command/public-source-journal.tsx",
+    "client/src/components/command/public-source-jobs.tsx",
+    "scripts/verify-public-source-jobs.mjs",
+    "scripts/verify-public-source-journal.mjs",
+    "scripts/verify-public-source-journal-postgres.mjs",
+    "scripts/verify-public-source-journal-browser.mjs",
+    ".github/workflows/ci.yml",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/PUBLIC_SOURCE_RECEIPT_JOURNAL.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/runs/2026-12-10-noon-public-receipt-journal.json"
+  ],
+  "environment": {
+    "runtime": "Node22.23.5/npm10.9.4",
+    "matched_current_remote_blobs": 543,
+    "mismatches": 0,
+    "missing_historical_assets": 144,
+    "remote_tree_truncated": false,
+    "AGENTS": "No tracked or applicable ancestor instructions found",
+    "checkout": "Selected hash-verified current remote snapshot; not complete deployed environment. Authenticated connector CAS mutations.",
+    "local_SQL": "ECONNREFUSED127.0.0.1:5432; actualSQL verified in exact-head CI",
+    "local_Chrome": "ATLAS_BROWSER_UNAVAILABLE; actualChrome verified in exact-head CI"
+  },
+  "ingestion": {
+    "suite": "independent_supported_source_readiness",
+    "observed_at": "2026-12-10T18:08:43.731Z",
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-10T18:08:43.724Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "health": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "manual_error": "public_probe_not_enabled",
+    "due": {
+      "policy": "public_source_due_dispatch_v1",
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "dataEnvironment": "development",
+      "evaluatedAt": "2026-12-10T18:08:43.728Z",
+      "admission": "disabled",
+      "status": "admission_unavailable",
+      "observedVersion": null,
+      "observedNextAttemptAt": null,
+      "runRequestVersion": null,
+      "attemptedRun": false,
+      "receiptId": null,
+      "networkDispatchConfirmed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false,
+      "clinicalUseAllowed": false
+    },
+    "worker": {
+      "worker": "disabled",
+      "networkRequests": 0
+    },
+    "SQL": 0,
+    "workerHTTP": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "freshness_lag_rejections_deadletters_drift": "unknown; approved admitted runtime unavailable",
+    "raw_snapshots": "no live body or hash observed",
+    "source_independence_coverage_license": "unverified activation evidence; code manifest is not legal approval"
+  },
+  "capacity": "52bounded verified capabilities; original86status/dependency/acceptance tuples/12packages/0accepted preserved. Latest46–50review retained,next55. Observed lease/commit/CI intervals are not active engineer-hours/full-time or accepted-package throughput. Current pace and unclosed gates do not support committing approximatelyNovember2027 or an automation-only date.",
+  "next_action": "Full immutable history/health/lineage operational acceptance beyond100 remains next; external runtime/IdP/rights/source/service decisions/runner and clinical/review/production gates separate. Continue rights-eligible terminology/literature/source-independence/Place-to-case work under original parents.",
+  "remaining_gates": [
+    {
+      "owner": "Application writer",
+      "action": "Full history/health/lineage operational processing beyond100; keep current no-dispatch stop until independently validated. Rights-eligible terminology/literature/source independence and integrated Place-to-case acceptance remain."
+    },
+    {
+      "owner": "Runtime/security owner",
+      "action": "Approved DB/staging/IdP/real identity/service decisions/runner; full signed-in browser/privacy/accessibility/load/restore evidence."
+    },
+    {
+      "owner": "Source/legal owners",
+      "action": "Actual rights/coverage/version/retention/source independence and usable source approvals; no live access fabricated."
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "action": "Intended use/credential/entailment/independent clinical review/agreements/full pilot."
+    },
+    {
+      "owner": "Repository/release owner",
+      "action": "Review/policy visibility/explicit canary and production authorization."
+    }
+  ],
+  "daily_objective_assessment": "Confirmed for bounded inspector by actualSQL/Chrome/currenthead CI. No full history/health/lineage/source/clinical acceptance. No missed promised capability this session; no duplicated repair/proof/docs credit."
+}

@@ -55,13 +55,21 @@ ATLAS_BASE_URL=http://localhost:5000 node --experimental-strip-types scripts/see
 `server/seed/README.md`). For DDXPlus: download the release, then feed rows through
 `server/seed/sources/ddxplusLoader.ts` and `server/seed/seedAtlas.ts`.
 
-## Security flags (default OFF — opt-in hardening)
+## Access configuration and source import policy
 
 - `ATLAS_REQUIRE_AUTH=true` — require the federation key (`x-cortexa-network-key`) on
   the read/outcome/ddx endpoints (`/api/cases/:id`, `/api/outcomes`, `/api/ddx/generate`).
-- `ATLAS_STRICT_LICENSE=true` — `/api/sourcer/import` admits only cases whose declared
-  `license` is commercially usable (CC0/CC-BY/CC-BY-SA/US-PD/HPO); others are rejected
-  and counted in the response. Every admitted case records its `license` regardless.
+- `/api/sourcer/import` always enforces the existing declared-license allowlist;
+  setting or omitting the legacy `ATLAS_STRICT_LICENSE` flag cannot bypass it.
+  Unknown/restricted licenses, malformed rows and metadata-only records are
+  rejected and counted. A recognized label is a minimum check, not verified
+  source rights or clinical authorization. Extraction models cannot assign licenses.
+- Checked migration `0008_legacy_case_id_capacity` widens legacy case/index keys
+  to 160 characters without rewriting IDs, preserving all ten demo seed IDs.
+  Capacity-migration failures stop startup in every environment.
+  A code rollback retains wider columns; disable import if the guard cannot run.
+  Never narrow keys containing longer source identifiers. Production migration
+  execution still requires the applicable release authorization.
 
 ## Notes
 

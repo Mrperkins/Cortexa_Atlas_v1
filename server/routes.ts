@@ -1,6 +1,11 @@
+import { composeLegacyArchivePermission, requireLegacyArchiveAccess, requireLegacyDerivedAccess, assertLegacyDerivedAccess } from "./security/legacy-archive.ts";
+import { assertLegacyModelInvocation } from "./inference/policy.ts";
+import { LEGACY_REASONING_MODEL } from "../shared/model-policy.ts";
+import { readModelReadiness } from "./command/model-readiness.ts";
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
+import type { SourceImportEntry } from "./source-import-storage.ts";
 import { db } from "./db";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { consultMessageSchema, differentialRequestSchema, caseSubmissionSchema, outcomeSubmissionSchema, profileUpdateSchema } from "@shared/schema";
@@ -44,7 +49,9 @@ import { broadcastEvent, registerSseClient, removeSseClient } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
 import { embedText, getEmbeddingStatus, computeCaseEmbeddings } from "./embeddings";
-import { isCommercialUseOk } from "./seed/license";
+import { summarizeCaseRetrieval, type RetrievalMethodState } from "../shared/retrieval";
+import { buildManualSourceProvenance, countSourceProvenance } from "../shared/source-provenance.ts";
+import { IMPORT_ADMISSION_POLICY, planLegacyImport } from "../shared/import-admission.ts";
 import multer from "multer";
 import crypto from "crypto";
 import {
@@ -206,15 +213,12 @@ const anthropic = new Anthropic({
 });
 
 export async function callClaude(messages: { role: "user" | "assistant"; content: string }[], system: string, maxTokens = 1024): Promise<string> {
-  const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: maxTokens,
-    system,
-    messages,
-  });
-  const block = response.content?.[0];
-  if (block && block.type === "text") return block.text;
-  return "";
+  assertLegacyModelInvocation("reasoning_shared");
+  try {
+    const response = await anthropic.messages.create({ model: LEGACY_REASONING_MODEL, max_tokens: maxTokens, system, messages });
+    const block = response.content?.[0];
+    return block && block.type === "text" ? block.text : "";
+  } catch { throw new Error("Model provider unavailable"); }
 }
 
 // ── Literature RAG helpers ────────────────────────────────────────────────────
@@ -417,6 +421,8 @@ const requireCaseWrite = requireAtlasPermission("case:write", {
   resourceType: "case",
   resourceId: req => routeParam(req.params.id) || null,
 });
+const requireLegacyCaseRead = composeLegacyArchivePermission(requireCaseRead, "case:read");
+const requireLegacyCaseWrite = composeLegacyArchivePermission(requireCaseWrite, "case:write");
 const requireAtlasRead = requireAtlasPermission("atlas:read", {
   allowedPurposes: [
     "treatment",
@@ -450,6 +456,11 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   });
 
   app.use("/api", atlasSecurityContext, atlasRateLimit());
+  app.get("/api/v1/command/model-readiness", requireAdministration, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try { res.json(await readModelReadiness(getAtlasContext(req))); }
+    catch { res.status(403).json({ message: "Model readiness unavailable" }); }
+  });
   registerCommandRoutes(app);
   registerWave2CommandRoutes(app);
   registerWave3CommandRoutes(app);
@@ -855,28 +866,23 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }),
     (req, res) => {
     const context = getAtlasContext(req);
+    let registration: { refreshAt: string };
+    try { registration = registerSseClient(res, context); }
+    catch { return res.status(401).json({ message: "Stream authentication unavailable" }); }
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
+      "Cache-Control": "private, no-store",
       Connection: "keep-alive",
       "X-Accel-Buffering": "no",
     });
-    res.write(`data: ${JSON.stringify({
-      type: "connected",
-      requestId: context.requestId,
-      dataEnvironment: context.dataEnvironment,
-    })}\n\n`);
-    registerSseClient(res, {
-      tenantId: context.principal.tenantId,
-      dataEnvironment: context.dataEnvironment,
-      roles: context.principal.roles,
-    });
-    const keepAlive = setInterval(() => { try { res.write(": ping\n\n"); } catch { clearInterval(keepAlive); } }, 25000);
-    req.on("close", () => { clearInterval(keepAlive); removeSseClient(res); });
+    req.on("close", () => removeSseClient(res));
+    res.on("close", () => removeSseClient(res));
+    try { res.write(`data: ${JSON.stringify({ type: "connected", version: 1, refreshAt: registration.refreshAt })}\n\n`); }
+    catch { removeSseClient(res); res.end(); }
     },
   );
 
-  app.get("/api/cases", requireCaseRead, async (req, res) => {
+  app.get("/api/cases", requireLegacyCaseRead, async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page as string) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 30));
     const search = (req.query.search as string) || undefined;
@@ -886,20 +892,20 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(result);
   });
 
-  app.get("/api/cases/map", requireCaseRead, async (_req, res) => {
+  app.get("/api/cases/map", requireLegacyCaseRead, async (_req, res) => {
     res.json(await storage.getCasesForMap());
   });
 
-  app.get("/api/cases/ticker", requireCaseRead, async (_req, res) => {
+  app.get("/api/cases/ticker", requireLegacyCaseRead, async (_req, res) => {
     res.json(await storage.getCasesForTicker(15));
   });
 
-  app.get("/api/cases/recent", requireCaseRead, async (req, res) => {
+  app.get("/api/cases/recent", requireLegacyCaseRead, async (req, res) => {
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit as string) || 20));
     res.json(await storage.getRecentCases(limit));
   });
 
-  app.get("/api/cases/:id/similar", requireCaseRead, async (req, res) => {
+  app.get("/api/cases/:id/similar", requireLegacyCaseRead, async (req, res) => {
     try {
       const limit = Math.min(10, Math.max(1, parseInt(req.query.limit as string) || 6));
       const cases = await storage.getSimilarCases(routeParam(req.params.id), limit);
@@ -910,13 +916,13 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/cases/:id", requireCaseRead, async (req, res) => {
+  app.get("/api/cases/:id", requireLegacyCaseRead, async (req, res) => {
     const c = await storage.getCase(routeParam(req.params.id));
     if (!c) return res.status(404).json({ message: "Case not found" });
     res.json(c);
   });
 
-  app.post("/api/cases", requireCaseWrite, async (req, res) => {
+  app.post("/api/cases", requireLegacyCaseWrite, async (req, res) => {
     try {
       const context = getAtlasContext(req);
       const data = caseSubmissionSchema.parse(req.body);
@@ -978,34 +984,21 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/alerts", requireSignalRead, async (_req, res) => {
+  app.get("/api/alerts", requireSignalRead, requireLegacyArchiveAccess("case:read"), async (_req, res) => {
     res.json(await storage.getAlertsWithCases());
   });
 
-  let signalCache: { data: any[]; timestamp: number } = { data: [], timestamp: 0 };
-  const SIGNAL_CACHE_TTL = 90 * 1000;
-
   const sendSignalPatterns = async (_req: Request, res: Response) => {
     try {
-      const now = Date.now();
-      if (signalCache.data.length > 0 && now - signalCache.timestamp < SIGNAL_CACHE_TTL) {
-        return res.json(signalCache.data);
-      }
       const signals = await storage.getSignalPatterns();
-      signalCache = { data: signals, timestamp: now };
       res.json(signals);
-    } catch (e) {
-      console.error("[signals] Archive-pattern error:", e);
-      if (signalCache.data.length > 0) {
-        res.json(signalCache.data);
-      } else {
-        res.status(500).json({ error: "Failed to compute archive patterns" });
-      }
+    } catch {
+      res.status(503).json({ error: "Archive patterns are unavailable" });
     }
   };
 
-  app.get("/api/signals", requireSignalRead, sendSignalPatterns);
-  app.get("/api/outbreaks", requireSignalRead, (req, res) => {
+  app.get("/api/signals", requireSignalRead, requireLegacyDerivedAccess("signal:read"), sendSignalPatterns);
+  app.get("/api/outbreaks", requireSignalRead, requireLegacyDerivedAccess("signal:read"), (req, res) => {
     res.setHeader("X-Atlas-Resource-Type", "archive-pattern-signals");
     res.setHeader("Warning", '299 - "Legacy route name; use /api/signals"');
     return sendSignalPatterns(req, res);
@@ -1013,9 +1006,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
 
   const refreshSignalPatterns = async (_req: Request, res: Response) => {
     try {
-      signalCache.timestamp = 0;
       const signals = await storage.getSignalPatterns();
-      signalCache = { data: signals, timestamp: Date.now() };
+      assertLegacyDerivedAccess("signal:review");
       broadcastEvent("signal:update", { count: signals.length, signalType: "archive_pattern" });
       res.json({ ok: true, count: signals.length, signalType: "archive_pattern" });
     } catch (e) {
@@ -1024,8 +1016,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   };
 
-  app.post("/api/signals/refresh", requireSignalReview, refreshSignalPatterns);
-  app.post("/api/outbreaks/refresh", requireSignalReview, (req, res) => {
+  app.post("/api/signals/refresh", requireSignalReview, requireLegacyDerivedAccess("signal:review"), refreshSignalPatterns);
+  app.post("/api/outbreaks/refresh", requireSignalReview, requireLegacyDerivedAccess("signal:review"), (req, res) => {
     res.setHeader("Warning", '299 - "Legacy route name; use /api/signals/refresh"');
     return refreshSignalPatterns(req, res);
   });
@@ -1038,15 +1030,15 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     res.json(await storage.getLeaderboard(routeParam(req.params.type)));
   });
 
-  app.get("/api/case-studies", requireCaseRead, async (_req, res) => {
+  app.get("/api/case-studies", requireLegacyCaseRead, async (_req, res) => {
     res.json(await storage.getCaseStudies());
   });
 
-  app.get("/api/vectors", requireAtlasRead, async (_req, res) => {
+  app.get("/api/vectors", requireAtlasRead, requireLegacyDerivedAccess("atlas:read"), async (_req, res) => {
     res.json(await storage.getVectors());
   });
 
-  app.get("/api/vectors/:name/cases", requireCaseRead, async (req, res) => {
+  app.get("/api/vectors/:name/cases", requireLegacyCaseRead, async (req, res) => {
     try {
       const tag = decodeURIComponent(routeParam(req.params.name));
       const limit = Math.min(parseInt(req.query.limit as string) || 20, 50);
@@ -1057,7 +1049,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.get("/api/profile", requireAtlasRead, async (_req, res) => {
+  app.get("/api/profile", requireAtlasRead, requireLegacyArchiveAccess("case:read"), async (_req, res) => {
     res.json(await storage.getUserProfile());
   });
 
@@ -1083,7 +1075,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
     }
   });
 
-  app.post("/api/outcomes", requireCaseWrite, async (req, res) => {
+  app.post("/api/outcomes", requireLegacyCaseWrite, async (req, res) => {
     try {
       const context = getAtlasContext(req);
       const data = outcomeSubmissionSchema.parse(req.body);
@@ -1155,14 +1147,26 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
   app.post("/api/alerts/:id/confirm", requireSignalReview, async (req, res) => {
     try {
       const context = getAtlasContext(req);
-      await db.execute(sql`
+      const id = routeParam(req.params.id);
+      const revision = req.body?.evidenceRevision;
+      if (revision !== undefined && (!Number.isInteger(revision) || revision < 1 || revision > 2147483647)) {
+        return res.status(400).json({ message: "Invalid alert evidence revision" });
+      }
+      const updated = await db.execute(sql`
         UPDATE alerts SET confirmed = true
-        WHERE id = ${routeParam(req.params.id)}
+        WHERE id = ${id}
           AND tenant_id = ${context.principal.tenantId}
           AND data_environment = ${context.dataEnvironment}
+          AND confirmed IS DISTINCT FROM true
+          AND id NOT LIKE 'SYN-A-%'
+          AND generated_active IS DISTINCT FROM false
+          AND (generated_active IS NULL OR evidence_revision = ${revision ?? null})
       `);
+      if (updated.rowCount !== 1) {
+        return res.status(404).json({ message: "No alert available to confirm" });
+      }
       broadcastEvent("alert:confirmed", {
-        id: routeParam(req.params.id),
+        id,
         tenantId: context.principal.tenantId,
         dataEnvironment: context.dataEnvironment,
       });
@@ -1274,6 +1278,8 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
+      try { assertLegacyModelInvocation("reasoning_shared"); }
+      catch { return res.status(503).json({ message: "Model admission unavailable" }); }
       // Phase 3: trajectory-aware matching. When the caller passes the in-progress
       // decision trajectory, fold it into the embedded text so matching favours cases
       // whose management path resembles this one (not just the presentation).
@@ -1283,30 +1289,39 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         .join("; ");
       const embedInput = (mode === "trajectory" && trajectoryText) ? `${presentation}\n${trajectoryText}` : presentation;
 
-      let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin?: string | null; outcome?: string | null; diagnosisTime?: string | null; trajectorySteps?: any[] }> = [];
+      let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin?: string | null; outcome?: string | null; diagnosisTime?: string | null; trajectorySteps?: Case["trajectorySteps"] }> = [];
+      let vectorState: RetrievalMethodState = "not_ready";
+      let textState: RetrievalMethodState = "not_attempted";
       const [litContext] = await Promise.all([
         fetchLiteratureContext(presentation, 3).catch(() => ""),
         (async () => {
           try {
             const embStatus = getEmbeddingStatus();
             if (!embStatus.running && embStatus.done > 0) {
-              const vec = await embedText(embedInput);
-              const vecStr = `[${vec.join(",")}]`;
-              groundingCases = await storage.searchCasesByVector(vecStr, 6);
+              const vec = await embedText(embedInput, "query");
+              groundingCases = await storage.searchCasesByVector(`[${vec.join(",")}]`, 6);
+              vectorState = "succeeded";
             }
-            if (groundingCases.length < 3) {
-              const ftsResults = await storage.searchCasesByText(presentation, 6);
-              const existing = new Set(groundingCases.map(c => c.id));
-              for (const c of ftsResults) {
-                if (!existing.has(c.id)) {
-                  groundingCases.push(c);
-                  if (groundingCases.length >= 8) break;
-                }
+          } catch {
+            vectorState = "failed";
+          }
+          // Text lookup is independent: an embedding/vector failure cannot skip it.
+          if (groundingCases.length < 3) {
+            try {
+              const fts = await storage.searchCasesByText(presentation, 6);
+              textState = "succeeded";
+              const seen = new Set(groundingCases.map(c => c.id));
+              for (const c of fts) {
+                if (!seen.has(c.id)) { groundingCases.push(c); seen.add(c.id); }
+                if (groundingCases.length >= 8) break;
               }
+            } catch {
+              textState = "failed";
             }
-          } catch {}
+          }
         })(),
       ]);
+      const grounding = summarizeCaseRetrieval(groundingCases.length, vectorState, textState);
 
       let corpusBlock = "";
       if (groundingCases.length > 0) {
@@ -1363,10 +1378,7 @@ Rules:
       } catch {
         parsed = JSON.parse(repairJson(reply));
       }
-      // Phase 3: surface similar resolved trajectories + their post-pivot next actions.
-      // For each matched real trajectory, nextActions = the steps that case took AFTER
-      // the point the current encounter has reached.
-      const queryLen = trajectorySteps.length;
+      // Retrieval finds similar cases without aligning their timelines to this encounter.
       parsed.similarTrajectories = groundingCases
         .filter((c) => Array.isArray(c.trajectorySteps) && c.trajectorySteps.length > 0)
         .slice(0, 5)
@@ -1376,9 +1388,15 @@ Rules:
           cracked: c.cracked,
           outcome: c.outcome ?? null,
           daysToResolution: c.diagnosisTime ?? null,
-          nextActions: (c.trajectorySteps as any[]).slice(queryLen).map((s) => s.action).filter(Boolean).slice(0, 6),
+          alignmentStatus: "not_assessed",
+          recordedActions: c.trajectorySteps?.map(step => step?.action)
+            .filter((action): action is string => typeof action === "string" && action.trim().length > 0)
+            .slice(0, 6) ?? [],
+          // Keep the legacy array for API consumers. No encounter-relative actions are available.
+          nextActions: [],
         }));
 
+      parsed.grounding = grounding;
       res.json(parsed);
     } catch (e: any) {
       console.error("DDx generate error:", e);
@@ -1500,26 +1518,41 @@ Rules:
       return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
     }
 
+    try { assertLegacyModelInvocation("ddx_stream"); }
+    catch { return res.status(503).json({ message: "Model admission unavailable" }); }
     let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
+    let vectorState: RetrievalMethodState = "not_ready";
+    let textState: RetrievalMethodState = "not_attempted";
     const [litContext] = await Promise.all([
       fetchLiteratureContext(presentation, 3).catch(() => ""),
       (async () => {
         try {
           const embStatus = getEmbeddingStatus();
           if (!embStatus.running && embStatus.done > 0) {
-            const vec = await embedText(presentation);
+            const vec = await embedText(presentation, "query");
             groundingCases = await storage.searchCasesByVector(`[${vec.join(",")}]`, 6);
+            vectorState = "succeeded";
           }
-          if (groundingCases.length < 3) {
+        } catch {
+          vectorState = "failed";
+        }
+        // Text lookup is independent: an embedding/vector failure cannot skip it.
+        if (groundingCases.length < 3) {
+          try {
             const fts = await storage.searchCasesByText(presentation, 6);
+            textState = "succeeded";
             const seen = new Set(groundingCases.map(c => c.id));
             for (const c of fts) {
-              if (!seen.has(c.id)) { groundingCases.push(c); if (groundingCases.length >= 8) break; }
+              if (!seen.has(c.id)) { groundingCases.push(c); seen.add(c.id); }
+              if (groundingCases.length >= 8) break;
             }
+          } catch {
+            textState = "failed";
           }
-        } catch {}
+        }
       })(),
     ]);
+    const grounding = summarizeCaseRetrieval(groundingCases.length, vectorState, textState);
 
     let corpusBlock = "";
     if (groundingCases.length > 0) {
@@ -1541,8 +1574,10 @@ If corpus grounding cases are provided, reference their diagnostic pivots when r
     res.setHeader("X-Accel-Buffering", "no");
 
     try {
+      res.write(`data: ${JSON.stringify({ grounding })}\n\n`);
+      assertLegacyModelInvocation("ddx_stream");
       const stream = anthropic.messages.stream({
-        model: "claude-sonnet-4-6",
+        model: LEGACY_REASONING_MODEL,
         max_tokens: 2800,
         system: DDX_STREAM_SYSTEM,
         messages: [{ role: "user", content: `Clinical presentation: ${presentation}${litContext}${corpusBlock}` }],
@@ -1559,7 +1594,7 @@ If corpus grounding cases are provided, reference their diagnostic pivots when r
       if (!res.headersSent) {
         res.status(500).json({ message: "Stream error" });
       } else {
-        res.write(`data: ${JSON.stringify({ error: e.message })}\n\n`);
+        res.write(`data: ${JSON.stringify({ error: "Model stream unavailable" })}\n\n`);
         res.end();
       }
     }
@@ -1712,12 +1747,13 @@ Return ONLY this JSON structure (no markdown):
       );
       const clean = reply.replace(/```json|```/g, "").trim();
       const parsed = JSON.parse(clean);
-      parsed.source = article.source || "PubMed";
+      parsed.source = typeof article.source === "string" ? article.source.trim() || undefined : undefined;
       parsed.pmid = article.pmid;
       parsed.sourceUrl = article.url;
       parsed.sourceAuthors = article.authors;
       parsed.sourceJournal = article.journal;
       parsed.sourcePubDate = article.pubDate;
+      parsed.pubDate = article.pubDate; // A model cannot invent a second publication date.
       parsed.recordType = "clinical_case_extraction";
       parsed.dataEnvironment = runtimeInfo.dataEnvironment;
       parsed.synthetic =
@@ -1725,6 +1761,9 @@ Return ONLY this JSON structure (no markdown):
         runtimeInfo.dataEnvironment === "synthetic_validation";
       parsed.clinicalMatchingEligible = true;
       parsed.modelEvaluationEligible = false;
+      // An extraction model cannot supply source-rights authority. The current
+      // literature transport has no verified per-article license adapter.
+      parsed.license = "UNKNOWN";
       res.json(parsed);
     } catch (e: any) {
       console.error("Extraction error:", e);
@@ -1732,48 +1771,28 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.post("/api/sourcer/import", requireAdministration, async (req, res) => {
+  app.post("/api/sourcer/import", requireAdministration, requireLegacyArchiveAccess("administration:manage"), async (req, res) => {
     try {
-      const { cases } = req.body;
+      const cases = req.body?.cases;
       if (!Array.isArray(cases) || !cases.length) return res.status(400).json({ message: "cases array required" });
       if (cases.length > 50) return res.status(400).json({ message: "Maximum 50 cases per import batch" });
 
-      // License admission: when ATLAS_STRICT_LICENSE=true, only commercially-usable
-      // licensed cases enter the corpus. Defaults OFF so existing imports are unaffected;
-      // every case still records its declared license for provenance.
-      const strictLicense = process.env.ATLAS_STRICT_LICENSE === "true";
+      // Mandatory minimum, independent of the legacy opt-in flag. This checks
+      // declared labels, not verified source rights or clinical eligibility.
       const importRuntime = getRuntimeInfo();
-      const imported: string[] = [];
-      let rejectedLicense = 0;
-      let rejectedMetadataOnly = 0;
-      let rejectedSynthetic = 0;
-      for (const c of cases) {
-        if (c.recordType === "metadata_only" || c.clinicalMatchingEligible === false) {
-          rejectedMetadataOnly++;
-          continue;
-        }
-        if (
-          importRuntime.dataEnvironment === "production" &&
-          (c.synthetic === true || c.dataEnvironment === "demo" || c.dataEnvironment === "synthetic_validation")
-        ) {
-          rejectedSynthetic++;
-          continue;
-        }
-        const existing = await storage.getCase(c.id);
-        if (existing) continue;
-        if (strictLicense && !isCommercialUseOk(c.license)) {
-          rejectedLicense++;
-          continue;
-        }
-
+      const plan = planLegacyImport(cases, importRuntime.dataEnvironment);
+      const entries: SourceImportEntry[] = [];
+      const ingestedAt = new Date().toISOString();
+      for (const c of plan.accepted) {
+        const sourceProvenance = buildManualSourceProvenance(c, ingestedAt);
         const newCase: Case = {
-          id: c.id || `SY-${Math.floor(1000 + Math.random() * 9000)}`,
+          id: c.id,
           flag: c.flag || "XX",
           loc: c.loc || "Unknown",
           country: c.country || "Unknown",
           symptoms: typeof c.symptoms === "string" ? c.symptoms : (c.symptoms || []).join(", "),
           tags: c.tags || [],
-          resolved: c.resolved ?? true,
+          resolved: c.resolved,
           dx: c.dx || null,
           cracked: c.cracked || null,
           crackedBy: c.crackedBy || null,
@@ -1790,23 +1809,23 @@ Return ONLY this JSON structure (no markdown):
           followUp: c.followUp || null,
           experts: [],
           timeline: [
-            { label: "Published", time: c.date || "Imported", done: true },
-            { label: "Imported to Cortexa", time: new Date().toLocaleDateString(), done: true },
+            { label: "Reported publication", time: sourceProvenance.publication.value ?? "Unknown", done: sourceProvenance.publication.state === "reported" },
+            { label: "Imported to Cortexa", time: ingestedAt, done: true },
           ],
-          source: c.source || "PubMed",
-          pmid: c.pmid || null,
-          sourceUrl: c.sourceUrl || null,
-          sourceAuthors: c.sourceAuthors || c.authors || null,
-          sourceJournal: c.sourceJournal || c.journal || null,
-          sourcePubDate: c.sourcePubDate || c.pubDate || null,
+          source: sourceProvenance.sourceName ?? undefined,
+          pmid: c.pmid || undefined,
+          sourceUrl: c.sourceUrl || undefined,
+          sourceAuthors: c.sourceAuthors || c.authors || undefined,
+          sourceJournal: c.sourceJournal || c.journal || undefined,
+          sourcePubDate: sourceProvenance.publication.value ?? undefined,
+          sourceProvenance,
+          importedAt: ingestedAt,
           license: c.license || "UNKNOWN",
         };
-        await storage.addCase(newCase);
-        imported.push(newCase.id);
-
+        let study: CaseStudy | undefined;
         if (c.resolved && c.pivot) {
-          const study: CaseStudy = {
-            id: `CS-${Math.floor(1000 + Math.random() * 9000)}`,
+          study = {
+            id: `CS-${crypto.randomBytes(8).toString("hex")}`,
             flag: newCase.flag,
             loc: newCase.loc,
             specialty: c.specialty || "General",
@@ -1814,29 +1833,39 @@ Return ONLY this JSON structure (no markdown):
             pivot: c.pivot || c.cracked || "",
             author: c.crackedBy || "Unknown",
             authorSpec: c.authorSpec || c.crackedBySpec || c.specialty || "",
-            date: c.date || new Date().toLocaleDateString(),
+            date: sourceProvenance.publication.value ?? "Unknown",
+            sourceProvenance,
             emoji: c.emoji || "CS",
             tags: c.tags || [],
-            source: c.source || "PubMed",
+            source: sourceProvenance.sourceName ?? undefined,
             pmid: c.pmid || undefined,
             sourceUrl: c.sourceUrl || undefined,
           };
-          await storage.addCaseStudy(study);
         }
+        entries.push({ case: newCase, study });
       }
+      // Only publish results/refreshes after every admitted case and study commits.
+      const { imported, duplicateCount, conflictCount } = await storage.importSourceBatch(entries);
 
-      const totalCases = await storage.getCaseCount();
-      const allStudies = await storage.getCaseStudies();
-      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
-      broadcastEvent("case:new", { count: imported.length });
+      const { totalCases, totalStudies } = await storage.getSourceImportTotals();
+      if (imported.length > 0) {
+        generateCaseAlerts().catch(() => console.error("[matching] import refresh failed"));
+        broadcastEvent("case:new", { count: imported.length });
+      }
       res.json({
+        policyVersion: IMPORT_ADMISSION_POLICY,
+        provenance: countSourceProvenance(entries.filter(e => imported.includes(e.case.id)).filter((e, i, all) => all.findIndex(a => a.case.id === e.case.id) === i).map(e => e.case.sourceProvenance!)),
+        submittedCount: cases.length,
         imported,
         count: imported.length,
-        rejectedLicense,
-        rejectedMetadataOnly,
-        rejectedSynthetic,
+        duplicateCount,
+        conflictCount,
+        rejectedLicense: plan.rejectedLicense,
+        rejectedMetadataOnly: plan.rejectedMetadataOnly,
+        rejectedSynthetic: plan.rejectedSynthetic,
+        rejectedMalformed: plan.rejectedMalformed,
         totalCases,
-        totalStudies: allStudies.length,
+        totalStudies,
       });
 
       if (imported.length > 0 && !ontologyEnrichmentRunning) {
@@ -1859,8 +1888,8 @@ Return ONLY this JSON structure (no markdown):
         })();
       }
     } catch (e: any) {
-      console.error("Import error:", e);
-      res.status(500).json({ message: "Import error", error: e.message });
+      console.error("[sourcer] import failed");
+      res.status(500).json({ message: "Import status unavailable. Refresh the corpus before retrying." });
     }
   });
 
@@ -1940,7 +1969,7 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/stats/aggregate", requireAtlasRead, async (_req, res) => {
+  app.get("/api/stats/aggregate", requireAtlasRead, requireLegacyDerivedAccess("atlas:read"), async (_req, res) => {
     try {
       const stats = await storage.getAggregateStats();
       res.json(stats);
@@ -1949,10 +1978,11 @@ Return ONLY this JSON structure (no markdown):
     }
   });
 
-  app.get("/api/stats/ingestion", requireAdministration, async (_req, res) => {
+  app.get("/api/stats/ingestion", requireAdministration, requireLegacyDerivedAccess("administration:manage"), async (_req, res) => {
     try {
       const caseCount = await storage.getCaseCount();
       const queryIndex = await storage.getKV("bulkQueryIndex");
+      assertLegacyDerivedAccess("administration:manage");
       const target = ingestionState.target;
       const status = ingestionState.status;
       const progress = Math.min(100, Math.round((caseCount / target) * 100));
@@ -2252,31 +2282,41 @@ CRITICAL RULES:
 
   app.get("/api/rare-disease/phenotype", requireAtlasRead, async (req, res) => {
     try {
-      const symptoms = ((req.query.symptoms as string) || "").split(",").map(s => s.trim()).filter(Boolean);
+      const query = req.query.symptoms;
+      const symptoms = typeof query === "string"
+        ? query.split(",").map(s => s.trim()).filter(Boolean).slice(0, 3)
+        : [];
       if (!symptoms.length) return res.status(400).json({ message: "symptoms parameter required" });
 
-      const cacheKey = `orphanet:${crypto.createHash("md5").update(symptoms.join(",")).digest("hex")}`;
+      // Older keys can contain empty entries written during provider outages.
+      const cacheKey = `orphanet:v2:${crypto.createHash("sha256").update(JSON.stringify(symptoms)).digest("hex")}`;
       const cached = await storage.getKV(cacheKey);
       if (cached) {
         try {
           const { data, cachedAt } = JSON.parse(cached);
-          if (Date.now() - cachedAt < 86400000) return res.json(data); // 24h TTL
+          const age = Date.now() - cachedAt;
+          if (Array.isArray(data) && age >= 0 && age < 86400000) return res.json(data);
         } catch {}
       }
 
-      const results: any[] = [];
-      for (const symptom of symptoms.slice(0, 3)) {
+      const results: Record<string, unknown>[] = [];
+      for (const symptom of symptoms) {
         try {
           const url = `https://api.orphacode.org/EN/ClinicalEntity/approximation/Name/${encodeURIComponent(symptom)}`;
           const fetchRes = await fetch(url, {
             headers: process.env.ORPHANET_API_KEY ? { "apiKey": process.env.ORPHANET_API_KEY } : {},
             signal: AbortSignal.timeout(4000),
           });
-          if (fetchRes.ok) {
-            const data = await fetchRes.json() as any[];
-            results.push(...(Array.isArray(data) ? data : []).slice(0, 3));
+          if (!fetchRes.ok) throw new Error("Catalog unavailable");
+          const data = await fetchRes.json();
+          if (!Array.isArray(data) || data.some(entity => !entity || typeof entity !== "object" || Array.isArray(entity))) {
+            throw new Error("Invalid catalog response");
           }
-        } catch {}
+          results.push(...data.slice(0, 3));
+        } catch {
+          // Even a partial response lacks coverage for one or more search terms.
+          return res.status(503).json({ message: "Orphanet search temporarily unavailable" });
+        }
       }
 
       await storage.setKV(cacheKey, JSON.stringify({ data: results, cachedAt: Date.now() }));
@@ -2426,7 +2466,7 @@ CRITICAL RULES:
 
   // ── Diagnostic Accuracy Tracking ──────────────────────────────────────────
 
-  app.get("/api/stats/accuracy", requireAtlasRead, async (_req, res) => {
+  app.get("/api/stats/accuracy", requireAtlasRead, requireLegacyDerivedAccess("atlas:read"), async (_req, res) => {
     try {
       const stats = await storage.getPlatformAccuracyStats();
       res.json(stats);

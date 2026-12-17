@@ -3,6 +3,8 @@ import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
+import { canQueueSourceImport, summarizeSourceImport } from "@shared/import-admission";
+import { SourceImportNotice } from "@/components/source-import-notice";
 import { ArrowLeft, Search, ChevronDown, ChevronUp, ExternalLink, Trash2, Download, Upload, CheckSquare, Square } from "lucide-react";
 
 interface PubMedArticle {
@@ -20,6 +22,7 @@ interface PubMedArticle {
 
 interface ExtractedCase {
   id: string;
+  license?: string;
   recordType?: "clinical_case_extraction" | "metadata_only";
   dataEnvironment?: "demo" | "synthetic_validation" | "development" | "staging" | "production";
   synthetic?: boolean;
@@ -287,18 +290,17 @@ export default function CaseSourcer() {
   };
 
   const importToCortexa = async () => {
-    const importableCases = extractedCases.filter(c =>
-      c.recordType !== "metadata_only" && c.clinicalMatchingEligible !== false
-    );
+    const importableCases = extractedCases.filter(canQueueSourceImport);
     if (!importableCases.length) {
-      addLog("No clinically eligible cases to import. Metadata-only records remain excluded.", "info");
+      addLog("No cases pass the minimum import check. Metadata-only records and unknown/restricted licenses remain excluded.", "info");
       return;
     }
-    addLog(`Importing ${importableCases.length} clinically eligible cases to Cortexa...`, "ai");
+    addLog(`Submitting ${importableCases.length} cases for import admission...`, "ai");
     try {
       const res = await apiRequest("POST", "/api/sourcer/import", { cases: importableCases });
       const data = await res.json();
-      addLog(`[OK] Imported ${data.count} cases. Metadata-only rejected: ${data.rejectedMetadataOnly ?? 0}. Total: ${data.totalCases} cases, ${data.totalStudies} studies.`, "success");
+      const summary = summarizeSourceImport(data);
+      addLog(summary.message, summary.level);
       queryClient.invalidateQueries({ queryKey: ["/api/cases"] });
       queryClient.invalidateQueries({ queryKey: ["/api/case-studies"] });
     } catch (e: any) {
@@ -328,9 +330,7 @@ export default function CaseSourcer() {
   ];
 
   const selectedCount = selectedArticles.size;
-  const importableCount = extractedCases.filter(c =>
-    c.recordType !== "metadata_only" && c.clinicalMatchingEligible !== false
-  ).length;
+  const importableCount = extractedCases.filter(canQueueSourceImport).length;
 
   return (
     <div style={{ background: G.bg, minHeight: "100vh", fontFamily: G.sans }}>
@@ -367,6 +367,7 @@ export default function CaseSourcer() {
       </div>
 
       <div style={{ maxWidth: 640, margin: "0 auto" }}>
+        <SourceImportNotice eligibleCount={importableCount} excludedCount={extractedCases.length - importableCount} />
 
         <div style={{ background: G.white, borderBottom: `1px solid ${G.border}` }}>
           <button

@@ -351,9 +351,6 @@ async function runIngestionCycle() {
       await storage.computeTrendingVectors();
       broadcastEvent("stats:update");
 
-      await storage.refreshSpecialistDynamics();
-      broadcastEvent("stats:update");
-
       broadcastEvent("outbreak:update", { source: "ingestion" });
     }
 
@@ -525,7 +522,6 @@ async function runBulkIngestion(batchSize: number = 10) {
     const { generateCaseAlerts } = await import("./matching");
     await generateCaseAlerts().catch(console.error);
     await storage.computeTrendingVectors().catch(console.error);
-    await storage.refreshSpecialistDynamics().catch(console.error);
     broadcastEvent("stats:update");
   }
 
@@ -558,7 +554,6 @@ async function runWHOIngestion() {
       broadcastEvent("alert:new");
 
       await storage.computeTrendingVectors();
-      await storage.refreshSpecialistDynamics();
       broadcastEvent("stats:update");
       broadcastEvent("outbreak:update", { source: "WHO" });
     }
@@ -586,7 +581,6 @@ async function runWHOIngestion() {
   generateCaseAlerts().catch(e => console.error("[matching] startup error:", e));
 
   await storage.computeTrendingVectors().catch(e => console.error("[vectors] startup error:", e));
-  await storage.refreshSpecialistDynamics().catch(e => console.error("[specialists] startup error:", e));
 
   setTimeout(async () => {
     try {
@@ -633,13 +627,6 @@ async function runWHOIngestion() {
   // setInterval(() => runIngestionCycle().catch(console.error), 10 * 60 * 1000);
   // setInterval(() => runOutbreakIngestion().catch(console.error), 15 * 60 * 1000);
   // setInterval(() => runWHOIngestion().catch(console.error), 30 * 60 * 1000);
-
-  setInterval(async () => {
-    try {
-      await storage.refreshSpecialistDynamics();
-      broadcastEvent("stats:update");
-    } catch (e) { console.error("[specialists] refresh error:", e); }
-  }, 5 * 60 * 1000);
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

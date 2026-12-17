@@ -1,0 +1,4 @@
+// Supported development readiness only. No mode, source grant or transport added.
+import {readPublicSourceHealthProjection,stepPublicSourceHealthRebuild} from '../../../server/sources/public-source-jobs.ts';import {context} from '../../../scripts/fixtures/world-drafts.mjs';
+let SQL=0;const db={execute(){SQL++;throw Error('APPROVED_STORAGE_UNAVAILABLE')},transaction(){SQL++;throw Error('APPROVED_STORAGE_UNAVAILABLE')}},c={...context(),dataEnvironment:'development'};
+const view=await readPublicSourceHealthProjection(db,c),rebuild=await stepPublicSourceHealthRebuild(db,c,{expectedVersion:1});console.log(JSON.stringify({suite:'supported_paged_health_mode_readiness',observed_at:new Date().toISOString(),mode:process.env.ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED==='true',view,rebuild,SQL,publisher_calls:0,public_imports:0,actual_source_version:null,operational_checkpoint:null,source_health:'unknown; approved admitted runtime unavailable'}));

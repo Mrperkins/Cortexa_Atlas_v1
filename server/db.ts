@@ -1,3 +1,6 @@
+import {applyPublicSourceHealth,PublicSourceHealthMigrationError} from "./db/public-source-health.ts";
+import {applyPublicSourceRecovery,PublicSourceRecoveryMigrationError} from "./db/public-source-recovery.ts";
+import {applyPublicSourceProbeJobs,PublicSourceProbeMigrationError} from "./db/public-source-jobs.ts";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "@shared/schema";
@@ -6,8 +9,12 @@ import { applyCommandGovernance } from "./db/command-governance";
 import { applyCommandClinicalCore } from "./db/command-clinical-core";
 import { applyCommandContinuousWorkflow } from "./db/command-continuous-workflow";
 import { applyCommandLongitudinalEnterprise } from "./db/command-longitudinal-enterprise";
+import { applyGeneratedAlertState } from "./db/generated-alerts";
+import { applyManualSourceProvenance, ManualSourceProvenanceMigrationError } from "./db/manual-source-provenance.ts";
+import { applyLegacyCaseIdCapacity, LegacyCaseIdCapacityError } from "./db/case-id-capacity.ts";
 import { getRuntimeInfo } from "./safety/truth";
 import { postgresScopeOptions } from "./security/deployment-scope";
+import { ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError } from "./db/embedding-schema";
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL must be set");
@@ -30,6 +37,12 @@ export async function runStartupMigrations() {
     await applyCommandClinicalCore(client);
     await applyCommandContinuousWorkflow(client);
     await applyCommandLongitudinalEnterprise(client);
+    await applyGeneratedAlertState(client);
+    await applyLegacyCaseIdCapacity(client);
+    await applyManualSourceProvenance(client);
+    await applyPublicSourceProbeJobs(client);
+    await applyPublicSourceRecovery(client);
+    await applyPublicSourceHealth(client);
 
     const cols = await client.query(
       `SELECT column_name FROM information_schema.columns WHERE table_name = 'cases' AND column_name = 'ontology'`
@@ -62,37 +75,10 @@ export async function runStartupMigrations() {
       console.log("[db] search_vec backfill complete");
     }
 
-    // Migrate embedding column to 1024 dims (Voyage AI voyage-medical-2)
-    const embColCheck = await client.query(`
-      SELECT a.atttypmod
-      FROM pg_attribute a
-      JOIN pg_class c ON c.oid = a.attrelid
-      WHERE c.relname = 'cases' AND a.attname = 'embedding' AND NOT a.attisdropped
-    `);
-    if (embColCheck.rows.length > 0) {
-      const dim = (embColCheck.rows[0].atttypmod as number) - 4;
-      if (dim !== 1024) {
-        await client.query(`ALTER TABLE cases DROP COLUMN embedding`);
-        await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_ivfflat`);
-        await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_hnsw`);
-        console.log(`[db] Dropped old embedding column (dim=${dim}), migrating to 1024`);
-      }
-    } else {
-      await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_ivfflat`);
-      await client.query(`DROP INDEX IF EXISTS idx_cases_embedding_hnsw`);
-    }
-    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS embedding vector(1024)`);
-    console.log("[db] embedding vector(1024) column ready");
+    await ensureCaseEmbeddingSchema(client);
+    console.log("[db] embedding schema verified without replacing existing vectors");
 
     await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_search_vec ON cases USING gin(search_vec)`);
-
-    // HNSW index — better recall and performance than IVFFlat, no minimum row count required
-    await client.query(`
-      CREATE INDEX IF NOT EXISTS idx_cases_embedding_hnsw
-      ON cases USING hnsw (embedding vector_cosine_ops)
-      WITH (m = 16, ef_construction = 64)
-    `);
-    console.log("[db] HNSW index ready");
 
     await client.query(`ALTER TABLE alerts ADD COLUMN IF NOT EXISTS confirmed boolean DEFAULT false`);
     await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS source_network varchar(50) DEFAULT 'cortexa'`);
@@ -169,7 +155,7 @@ export async function runStartupMigrations() {
   } catch (err: any) {
     console.error("[db] Startup migration error:", err.message);
     const environment = getRuntimeInfo().dataEnvironment;
-    if (environment === "production" || environment === "staging") throw err;
+    if (err instanceof EmbeddingSchemaMismatchError || err instanceof LegacyCaseIdCapacityError || err instanceof ManualSourceProvenanceMigrationError || err instanceof PublicSourceProbeMigrationError || err instanceof PublicSourceRecoveryMigrationError || err instanceof PublicSourceHealthMigrationError || environment === "production" || environment === "staging") throw err;
   } finally {
     client.release();
   }

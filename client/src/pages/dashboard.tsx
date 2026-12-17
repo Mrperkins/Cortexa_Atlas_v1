@@ -1,3 +1,4 @@
+import { formatArchiveCount, formatArchiveResolution } from "../components/archive-access-notice";
 import { useState, useEffect, useMemo, memo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -193,8 +194,8 @@ function buildTickerData(tickerCases: TickerCase[], alerts: Alert[]) {
     items.push({
       flag: FLAG_MAP[a.flag] || FLAG_MAP.XX,
       city: a.loc.split(",")[0],
-      msg: `${a.caseId} -- ${a.conf}% ${a.dx?.split(" -- ")[0] || "match"}`,
-      urgent: (a.conf ?? 0) >= 90,
+      msg: `${a.caseId} -- ${a.conf}/100 ${a.similarityScore != null ? "similarity" : "match score"} -- ${a.dx?.split(" -- ")[0] || "match"}`,
+      urgent: false,
     });
   }
   const coldSweeps = alerts.filter(a => a.type === "cold_sweep").slice(0, 2);
@@ -720,7 +721,7 @@ function CasesList({ onSelectCase, tickerCases, alerts }: { onSelectCase: (id: s
 
       {tickerCases.map((c, i) => {
           const alert = matchAlertMap.get(c.id);
-          const matchPct = alert ? `${alert.conf}%` : null;
+          const matchPct = alert ? `${alert.conf}/100 ${alert.similarityScore != null ? "SIMILARITY" : "MATCH SCORE"}` : null;
           const cityName = (c.loc || c.country).split(",")[0];
           return (
             <div key={c.id} data-testid={`active-case-${c.id}`} onClick={() => onSelectCase(c.id)}
@@ -746,7 +747,7 @@ function CasesList({ onSelectCase, tickerCases, alerts }: { onSelectCase: (id: s
                   background: "rgba(10,124,110,0.11)", border: "1px solid rgba(10,124,110,0.18)",
                   borderRadius: 4, padding: "2px 8px", display: "inline-block",
                 }}>
-                  {matchPct} MATCH FOUND
+                  {matchPct}
                 </span>
               )}
             </div>
@@ -1240,9 +1241,9 @@ export default function Dashboard() {
                 <Mono color="rgba(255,255,255,0.2)" size={7} spacing="0.16em">PLATFORM IMPACT</Mono>
                 <div style={{ display: "flex", gap: 0, marginTop: 16 }}>
                   {[
-                    { val: aggStats?.avgDxTime || "--", unit: "DAYS", label: "AVG. DX TIME", delta: `${aggStats?.dxMeasured || 0} measured` },
-                    { val: String(aggStats?.matchCount || 0), unit: "", label: "CASES MATCHED", delta: `${aggStats?.totalCases || 0} total cases` },
-                    { val: `${aggStats?.resolutionRate || 0}%`, unit: "", label: "RESOLUTION RATE", delta: `${aggStats?.resolved || 0} resolved` },
+                    { val: aggStats?.avgDxTime || "--", unit: "DAYS", label: "AVG. DX TIME", delta: `${formatArchiveCount(aggStats?.dxMeasured)} measured` },
+                    { val: formatArchiveCount(aggStats?.matchCount), unit: "", label: "CASES MATCHED", delta: `${formatArchiveCount(aggStats?.totalCases)} total cases` },
+                    { val: formatArchiveResolution(aggStats), unit: "", label: "RESOLUTION RATE", delta: `${formatArchiveCount(aggStats?.resolved)} resolved` },
                   ].map((s, i) => (
                     <div key={s.label} data-testid={`stat-impact-${i}`} style={{ flex: 1, padding: "0 0 0 16px", borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
                       <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
@@ -1356,11 +1357,11 @@ export default function Dashboard() {
                       <div key={a.id} data-testid={`match-alert-${a.id}`} onClick={() => navigate(`/case/${a.caseId}`)}
                         style={{ padding: "12px 14px", borderBottom: i < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer" }}>
                         <div style={{ flexShrink: 0, textAlign: "center", minWidth: 44 }}>
-                          <div style={{ fontFamily: G.serif, fontSize: 26, color: (a.conf ?? 0) >= 90 ? G.teal : G.amber, lineHeight: 1 }}>{a.conf}%</div>
-                          <Mono color={G.muted} size={7} spacing="0.06em">CONF</Mono>
+                          <div style={{ fontFamily: G.serif, fontSize: 26, color: G.teal, lineHeight: 1 }}>{a.conf}/100</div>
+                          <Mono color={G.muted} size={7} spacing="0.06em">{a.similarityScore != null ? "SIMILARITY" : "MATCH SCORE"}</Mono>
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <Mono color={G.teal} size={8} spacing="0.06em">{a.id} -- {FLAG_MAP[a.flag] || a.flag} {cityName} -- {a.ago}</Mono>
+                          <Mono color={G.teal} size={8} spacing="0.06em">{a.id} -- {FLAG_MAP[a.flag] || a.flag} {cityName} -- {a.ago === "unknown" ? "Time unknown" : a.ago}</Mono>
                           <div style={{ fontSize: 13, fontWeight: 700, color: G.text, lineHeight: 1.35, margin: "4px 0 3px" }}>{a.dx?.split(" -- ")[0] || "Match detected"}</div>
                           <Mono color={G.muted} size={8} spacing="0.04em">for {a.caseId}{a.matchedCaseId ? ` ↔ ${a.matchedCaseId}` : ""}</Mono>
                         </div>
@@ -1434,21 +1435,19 @@ export default function Dashboard() {
 
               <div style={{ padding: "0 16px 32px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS ONLINE</Mono>
-                  <Mono color={G.teal} size={8} spacing="0.06em">{specialists.filter(s => s.status === "active").length} ACTIVE →</Mono>
+                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS</Mono>
+                  <Mono color={G.teal} size={8} spacing="0.06em">AVAILABILITY UNKNOWN</Mono>
                 </div>
                 <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
                   {specialists.map((s, idx, arr) => (
                       <div key={s.id} data-testid={`specialist-${s.initials}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 12 }}>
                         <div style={{ position: "relative", flexShrink: 0 }}>
                           <div style={{ width: 38, height: 38, borderRadius: "50%", background: G.navy, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 11, fontWeight: 700, color: G.teal }}>{s.initials}</div>
-                          {s.status === "active" && <div style={{ position: "absolute", bottom: 1, right: 1, width: 8, height: 8, borderRadius: "50%", background: G.teal, border: "2px solid white" }} />}
                         </div>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: 13, fontWeight: 700, color: G.text, display: "flex", alignItems: "center", gap: 5 }}>{s.name} <span>{FLAG_MAP[s.countryFlag] || s.countryFlag}</span></div>
                           <Mono color={G.muted} size={8} spacing="0.04em">{s.specialty} -- {s.badge}</Mono>
                         </div>
-                        {s.status === "active" && <LiveDot size={4} />}
                       </div>
                     ))}
                 </div>
@@ -1573,21 +1572,19 @@ export default function Dashboard() {
 
               <div style={{ padding: "0 16px 32px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS ONLINE</Mono>
-                  <Mono color={G.teal} size={8} spacing="0.06em">{specialists.filter(s => s.status === "active").length} ACTIVE →</Mono>
+                  <Mono color={G.muted} size={8} spacing="0.14em">SPECIALISTS</Mono>
+                  <Mono color={G.teal} size={8} spacing="0.06em">AVAILABILITY UNKNOWN</Mono>
                 </div>
                 <div style={{ background: "white", border: `1px solid ${G.border}`, borderRadius: 14, overflow: "hidden" }}>
                   {specialists.map((s, idx, arr) => (
                       <div key={s.id} data-testid={`specialist-${s.initials}`} style={{ padding: "11px 14px", borderBottom: idx < arr.length - 1 ? `1px solid ${G.border}` : "none", display: "flex", alignItems: "center", gap: 12 }}>
                         <div style={{ position: "relative", flexShrink: 0 }}>
                           <div style={{ width: 38, height: 38, borderRadius: "50%", background: G.navy, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G.mono, fontSize: 11, fontWeight: 700, color: G.teal }}>{s.initials}</div>
-                          {s.status === "active" && <div style={{ position: "absolute", bottom: 1, right: 1, width: 8, height: 8, borderRadius: "50%", background: G.teal, border: "2px solid white" }} />}
                         </div>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: 13, fontWeight: 700, color: G.text, display: "flex", alignItems: "center", gap: 5 }}>{s.name} <span>{FLAG_MAP[s.countryFlag] || s.countryFlag}</span></div>
                           <Mono color={G.muted} size={8} spacing="0.04em">{s.specialty} -- {s.badge}</Mono>
                         </div>
-                        {s.status === "active" && <LiveDot size={4} />}
                       </div>
                     ))}
                 </div>

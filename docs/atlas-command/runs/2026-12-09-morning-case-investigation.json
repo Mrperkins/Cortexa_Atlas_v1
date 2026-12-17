@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-09-morning-case-investigation",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-09",
+  "started_at": "2026-12-09T14:00:52.599Z",
+  "baseline_sha": "79de0467fa51cac9be7bd65b59c98af985ffee81",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "ee2e57867c60237a9fc30c1a6d6a5be5a3b0bdd1",
+  "branch": "agent/atlas-delivery-20261107",
+  "PR": 7,
+  "objective": {
+    "ids": [
+      "BASE-01.case_investigation_start",
+      "RARE-01",
+      "NET-02"
+    ],
+    "prerequisite_evidence": "79de046 all5exact-head CI48210960362 jobs/every step success; capability47 authored cases plus full current history/replay guard and canonical Investigation opening/in_scope projector exist.496local blobs matched fresh remote/0mismatches; newest durable repoauditDec6 read, its disposition issue already repaired. No current writer; real source/clinical/runtime/approval gates separate.",
+    "expected_behavior": "From an available projected synthetic deidentified reported case, explicitly enter Investigation title/question and start exactly one canonical open mystery investigation linked in_scope to that case. Pin current case sequence/event/historyHash; server derives actor owner, DB opening time, routine priority and empty patient/signal/facility/region scope. One canonical event/outbox, normal projector creates Investigation/link. New writes refuse stale/unprojected/unavailable/patient/out-of-scope case; current eligible identical replay keeps original opening after case correction, with no new event/body or clinical support. UI freezes retry and refuses stale/late/mismatched response; navigate only via existing workspace link after acceptance, projection remains pending.",
+    "surfaces": [
+      "shared strict pinned-case start contract and origin metadata",
+      "guarded transactional service/workflow/administration POST reusing canonical event/projector",
+      "case-history start form plus existing workspace navigation",
+      "behavior/API/realSQL/concurrency/rollback/RLS/projector/current reported presentation and realChrome tests"
+    ],
+    "tests": [
+      "strict pins/no patient/owner/urgency injection, actor/scope/hash and canonical event compatibility",
+      "global appender lock plus scoped case-row share lock in READ COMMITTED prevents stale snapshot; head/history replay/current-policy checks",
+      "invalid/stale/missing/unprojected/source correction, replay/body collision/actor/rollback/RLS/reused session/expired-after-append, actual canonical projector/link/presentation",
+      "actual UI blank/invalid/frozen retry/current prop/late response/href/projection-pending, realReactDOM; Node22/npm10.9.4 check/build/safety/all5exacthead SQL/Chrome and source fixtures/readiness"
+    ],
+    "rollback": "Additive input/origin metadata over existing Investigation v1 opening event; no DDL/backfill/hash/decoder rewrite. Disable new start route/panel and retain canonical openings, case/history and Investigation/link projectors; normal event metadata preserved.",
+    "definition_of_done": "One bounded capability only after behavioral/API/SQL/concurrency/rollback/RLS and realChrome/all5exacthead checks. Preserve original86status/dependency/acceptance tuples/12packages. Same backlog/originalgap/dated evidence checkpoint and CAS samebranch/draftPR7; release lease. No source/clinical/production activation.",
+    "next_action": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; continue integrated case/Place/Investigation work under full unchanged original dependencies and external gates."
+  },
+  "status": "bounded_case_investigation_start_verified_review_pending",
+  "functional_delta": "Explicit version-pinned reported-case to canonical Investigation opening/in_scope link. Server actor owner/DB clock/routine priority/no patient scope; guarded current full case history, global+row locking, original replay and no-store receipt; current-context/frozen-retry form links existing workspace without confirming projection.",
+  "capability_credit": 1,
+  "bounded_total_before": 47,
+  "changed_paths": [
+    "shared/case-investigation-start.ts",
+    "server/command/case-investigation-start.ts",
+    "server/command/workflow.ts",
+    "server/command/wave2-routes.ts",
+    "client/src/components/command/case-investigation-start.tsx",
+    "client/src/components/command/case-history.tsx",
+    "scripts/verify-case-investigation-start.mjs",
+    "scripts/verify-case-investigation-postgres.mjs",
+    "scripts/verify-case-investigation-browser.mjs",
+    "scripts/verify-case-history.mjs",
+    ".github/workflows/ci.yml",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/CASE_INVESTIGATION_START.md",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/runs/2026-12-09-morning-case-investigation.json"
+  ],
+  "migration_rollback": "Additive input/origin metadata over existing Investigation v1 opening event; no DDL/backfill/hash/decoder rewrite. Disable new start route/panel and retain canonical openings, case/history and Investigation/link projectors; normal event metadata preserved.",
+  "runtime": {
+    "snapshot": "496tracked blobs matched fresh remote/0mismatches;144historical/assets absent; no tracked/ancestor AGENTS found; current required docs/master/newest durable repoauditDec6 and last dated runDec8 read",
+    "node": "22.23.5",
+    "npm": "10.9.4; existing locked modules reused after current package/lock match",
+    "shell_git": "Fresh ls-remote exit128 noUsername; authenticated connector CAS used",
+    "local_database": "No psql/Docker/DATABASE_URL; actualSQL required in exact-head CI",
+    "local_browser": "New browser check exit1 ATLAS_BROWSER_UNAVAILABLE; not passed locally",
+    "staging": "No approved staging/IdP/full signed-in runtime"
+  },
+  "local_tests": [
+    {
+      "command": "npm run check",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run test:safety",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-investigation-start.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-case-history.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-jobs.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node scripts/verify-capability-contract.mjs",
+      "exit_code": 0,
+      "capabilities": 94,
+      "source_files": 161
+    }
+  ],
+  "database_checks": {
+    "suite": "case_investigation_start_postgres",
+    "authored_case_to_registered_API_to_canonical_event_link_presentation": true,
+    "events": 3,
+    "outbox": 3,
+    "investigations": 1,
+    "links": 1,
+    "initial_unprojected404_and_invalid400_stale409": true,
+    "current_corrected_history_preserves_zero_original_reports": true,
+    "concurrent_waiting_start_sees_committed_correction_and_refuses_stale_pins": true,
+    "case_row_share_lock_blocks_patient_relink": true,
+    "identical_concurrent_replay_and_after_correction_original_event": true,
+    "append_projection_expiry_rollback": true,
+    "patient_owner_reused_tenant_environment_head_denials": true,
+    "metadata_only_outbox": true,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false
+  },
+  "browser_check": {
+    "suite": "case_investigation_start_browser",
+    "real_React_DOM": true,
+    "invalid_input_zero_POST": true,
+    "uncertain_opening_freezes_same_ID_body_key": true,
+    "mismatched_case_pin_withholds_workspace": true,
+    "matched_canonical_opening_links_existing_workspace": true,
+    "projection_not_confirmed_label": true,
+    "fixture_only": true,
+    "clinical_activation": false,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "browser_version": "Google Chrome 158.0.8127.88",
+    "synthetic_POST_attempts": 3
+  },
+  "source_ingestion": {
+    "observed_at": "2026-12-09T14:15:41.831Z",
+    "readiness": {
+      "adapter": "nws-alerts-tx-v1",
+      "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+      "parserVersion": "nws-cap-metadata-v3",
+      "evaluatedAt": "2026-12-09T14:15:41.828Z",
+      "messageIdentityPolicy": "sender_identifier_sent_text",
+      "lineage": null,
+      "revisionPreview": null,
+      "health": null,
+      "checkpointCompatibility": "none",
+      "admission": "disabled",
+      "dispatchAllowed": false,
+      "state": null,
+      "recovery": null,
+      "lastControl": null,
+      "lastReceipt": null,
+      "sourceHealth": "unconfigured",
+      "clinicalUseAllowed": false,
+      "publicRecordsImported": 0,
+      "publisherContentRetained": false
+    },
+    "dispatch_error": "public_probe_not_enabled",
+    "SQL_queries": 0,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "actual_source_version": null,
+    "operational_checkpoint": null,
+    "observed_health_lag_rejections_deadletters_schema_drift": "unknown; no admitted runtime"
+  },
+  "review": {
+    "draft": true,
+    "reviews": 0,
+    "branch_protection": "Fresh403 inaccessible; unknown/notwaived",
+    "rulesets": [],
+    "merge": false,
+    "clinical_activation": false,
+    "production_authorization": false
+  },
+  "external_gates": [
+    {
+      "owner": "Source/legal stewards",
+      "required": "Actual rights/admission/source versions/coverage/checkpoints/retention/literature/terminology evidence"
+    },
+    {
+      "owner": "Runtime/security owner",
+      "required": "Approved staging/DB/IdP/full signed-in browser/privacy/accessibility/load/restore evidence"
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Credentials/intended use/entailment/independent review/agreements/full pilot"
+    },
+    {
+      "owner": "Repository owner/reviewers",
+      "required": "Policy visibility/independent review/explicit canary and production authorization"
+    }
+  ],
+  "next_action": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; continue integrated case/Place/Investigation work under full unchanged original dependencies and external gates.",
+  "capacity": {
+    "credit": 1,
+    "count_before": 47,
+    "latest_reassessment": "docs/atlas-command/runs/2026-12-07-forty-five-capability-reassessment.md",
+    "next_reassessment": 50,
+    "forecast": "47\u201385full-time engineer-weeks/approximatelyNovember2027 remain subjective conditional planning; no committed automation-only date or measured full-time/package/gate capacity.",
+    "count_after": 48,
+    "package_acceptance": 0,
+    "accepted_original_items": 0,
+    "observed_lease_to_verification_seconds": 1631.251,
+    "observed_final_commit_to_verification_seconds": 203.85,
+    "qualification": "Observed inspection/implementation/local checks/one failed fixture identity repair/CI/poll interval; not active engineer-hours, full-time capacity or accepted package throughput. No extra credit for repair/docs/repeated proof. Latest41\u201345review retained; next50. Measured evidence does not establish capacity for November2027; no automation-only date."
+  },
+  "failed_attempts": [
+    {
+      "sha": "de1ecd920630adbae3c899e582de9ef5a8ec523f",
+      "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48322997059",
+      "failure": "New SQL fixture expected SYN-ADMIN but actual authenticated synthetic principal is synthetic-user. Server correctly derived authenticated owner; align direct-service test context with actual API actor. Later skipped steps not passed; full rerun required.",
+      "credit": 0
+    }
+  ],
+  "code_commit": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+  "initial_code_commit": "de1ecd920630adbae3c899e582de9ef5a8ec523f",
+  "verified_at": "2026-12-09T14:28:03.850Z",
+  "bounded_total_after": 48,
+  "ci": {
+    "run_id": 48323518269,
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269",
+    "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+    "all_five_jobs_and_every_reported_step_success": true,
+    "jobs": [
+      {
+        "id": 148372227263,
+        "name": "proofs",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372227263"
+      },
+      {
+        "id": 148372370160,
+        "name": "wave3-postgres",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372370160"
+      },
+      {
+        "id": 148372370241,
+        "name": "typed-contracts",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372370241"
+      },
+      {
+        "id": 148372370311,
+        "name": "embedding-postgres",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372370311"
+      },
+      {
+        "id": 148372370423,
+        "name": "wave2-postgis",
+        "head_sha": "d8e032f9b88012c6c0c97902c4663a4bd000c2ac",
+        "status": "completed",
+        "conclusion": "success",
+        "all_steps_success": true,
+        "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48323518269/job/148372370423"
+      }
+    ]
+  },
+  "database_commands": [
+    "ATLAS_CASE_INVESTIGATION_TEST_DATABASE=true DATABASE_URL=<disposable127.0.0.1/atlas_wave2> node --import tsx scripts/verify-case-investigation-postgres.mjs"
+  ],
+  "browser_command": "node --import tsx scripts/verify-case-investigation-browser.mjs (CI real Chrome158; local missing browser exit1)",
+  "preserved_fixtures": {
+    "case_history_postgres": {
+      "events": 9,
+      "outbox": 9
+    },
+    "integrated_source_Place_case_Investigation": {
+      "events": 55,
+      "outbox": 55
+    },
+    "public_imports": 0,
+    "not_new_capability_credit": true
+  },
+  "readiness": {
+    "full_scope": "NO_GO",
+    "original_items": 86,
+    "work_packages": 12,
+    "accepted_items": 0,
+    "accepted_packages": 0,
+    "reason": "Bounded synthetic workflow verified; full source rights/coverage, real clinical entailment, complete rare/Place/cross-case/outcomes/Command/enterprise/forecast/trajectory scope and release gates remain unaccepted. Green CI is code evidence only.",
+    "launch_authorization": false
+  },
+  "handoff": {
+    "type": "same_branch_docs_only_child_of_verified_code",
+    "exact_head_resolution": "Resolve PR7 current head and own-head all5jobs/every step; pending/skipped/old-head are not passes. This file cannot contain its own child commit SHA.",
+    "writer_lease_released": true,
+    "merge": false,
+    "production_activation": false,
+    "next_engineering": "Rights-eligible terminology/evidence and independent contextual-review prerequisites; continue integrated case/Place/Investigation work under full unchanged original dependencies and external gates."
+  }
+}

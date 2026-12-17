@@ -16,6 +16,8 @@ jobs:
           node-version: 22
       - name: Offline proofs (no deps/DB/network)
         run: |
+          node --experimental-strip-types server/verify.embeddings.ts
+          node --experimental-strip-types server/db/verify.embedding-schema.ts
           node --experimental-strip-types server/seed/verify.seed.ts
           node --experimental-strip-types server/seed/sources/verify.ddxplusLoader.ts
           node --experimental-strip-types server/seed/sources/verify.demoCases.ts
@@ -27,6 +29,7 @@ jobs:
           node --experimental-strip-types server/command/verify.command.ts
           node scripts/verify-wave3-ui.mjs
           node scripts/verify-capability-contract.mjs
+          node scripts/verify-service-worker.mjs
       - name: Syntax check edited server modules
         run: |
           for f in shared/schema.ts shared/runtime.ts shared/security.ts shared/clinical-concepts.ts shared/command.ts shared/continuous-workflow.ts shared/workflow-transitions.ts shared/longitudinal-enterprise.ts server/db.ts server/db/migrations.ts server/db/command-foundation.ts server/db/command-governance.ts server/db/command-clinical-core.ts server/db/command-continuous-workflow.ts server/db/command-longitudinal-enterprise.ts server/events/outbox.ts server/storage.ts server/embeddings.ts server/routes.ts server/sse.ts server/safety/truth.ts server/safety/verify.truth.ts server/security/token.ts server/security/auth.ts server/security/consent-policy.ts server/security/deployment-scope.ts server/security/governance.ts server/security/verify.security.ts server/security/verify.governance.ts server/uploads/inspection.ts server/uploads/deidentify.ts server/uploads/malware.ts server/uploads/quarantine.ts server/uploads/verify.uploads.ts server/command/contracts.ts server/command/commands.ts server/command/connectors.ts server/command/synthetic-fixtures.ts server/command/synthetic-scenario.ts server/command/synthetic-wave3-fixtures.ts server/command/signals.ts server/command/workflow.ts server/command/rebuild.ts server/command/notifications.ts server/command/wave2-routes.ts server/command/wave3-routes.ts server/command/longitudinal-enterprise.ts server/command/wave3-projector.ts server/command/explorer.ts server/command/projector.ts server/command/reducer.ts server/command/routes.ts server/command/transitions.ts server/command/verify.command.ts server/command/verify.wave2.ts server/command/verify.wave3.ts server/command/verify.contracts.ts script/build.ts; do
@@ -51,13 +54,154 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Validate command contracts
         run: |
+          node --import tsx scripts/verify-device-offline-notice.mjs
+          npm run test:dependency-compatibility
+          npm run test:dependency-security
+          npm run test:place-claims
+          npm run test:place-claim-content
+          node --import tsx scripts/verify-case-history.mjs
+          node --import tsx scripts/verify-case-history-revisions.mjs
+          node --import tsx scripts/verify-case-history-form.mjs
+          node --import tsx scripts/verify-case-history-authoring.mjs
+          node --import tsx scripts/verify-case-investigation-start.mjs
+          node --import tsx scripts/verify-case-pair-investigation.mjs
+          node --import tsx scripts/verify-reported-case-comparison.mjs
+          node --import tsx scripts/verify-case-history-scope.mjs
+          node --import tsx scripts/verify-case-history-versions.mjs
+          node --import tsx scripts/verify-case-history-observations.mjs
+          node --import tsx scripts/verify-case-place-context.mjs
+          node --import tsx scripts/verify-case-place-observations.mjs
+          node --import tsx scripts/verify-corrected-case-references.mjs
+          node --import tsx scripts/verify-public-message-revisions.mjs
+          node --import tsx scripts/verify-public-message-identity.mjs
+          node --import tsx scripts/verify-public-message-lineage.mjs
+          npm run test:public-source-jobs
+          node --import tsx scripts/verify-public-source-dispatch.mjs
+          node --import tsx scripts/verify-public-source-service.mjs
+          node --import tsx scripts/verify-public-source-journal.mjs
+          node --import tsx scripts/verify-public-source-health-projection.mjs
+          node --import tsx scripts/verify-public-source-health-rebuild.mjs
+          node --import tsx scripts/verify-public-source-history-audit.mjs
+          node --import tsx scripts/verify-public-source-audited-dispatch.mjs
+          node --import tsx scripts/verify-public-source-worker-deadline.mjs
+          node --import tsx scripts/verify-public-source-cadence.mjs
+          npm run test:ddx-embedding-handlers
+          npm run test:retrieval-ui
+          node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs
+          node --experimental-strip-types scripts/verify-audited-trust.mjs
+          node --experimental-strip-types scripts/verify-reputation-time.mjs
+          node --import tsx scripts/verify-outcome-attribution.mjs
+          node --import tsx scripts/verify-investigation-organization.mjs
+          node --import tsx scripts/verify-investigation-case-place.mjs
+          node --import tsx scripts/verify-investigation-case-presentation.mjs
+          node --import tsx scripts/verify-investigation-context-references.mjs
+          node --import tsx scripts/verify-context-dispositions.mjs
+          node --import tsx scripts/verify-public-probe-health.mjs
+          node --import tsx scripts/verify-clinician-actor-links.mjs
+          node --import tsx scripts/verify-contribution-usefulness.mjs
+          node --import tsx scripts/verify-reputation-reconciliation.mjs
+          node --experimental-strip-types scripts/verify-embedding-corpus.mjs
+          node --import tsx scripts/verify-world-evidence.mjs
+          node --import tsx scripts/verify-world-drafts.mjs
+          node --import tsx scripts/verify-world-references.mjs
+          node --import tsx scripts/verify-source-manifests.mjs
+          node --import tsx scripts/verify-source-normalization.mjs
+          node --import tsx scripts/verify-source-normalization-receipts.mjs
+          node --import tsx scripts/verify-source-worker.mjs
+          node --import tsx scripts/verify-source-world-snapshots.mjs
+          node --import tsx scripts/verify-place-drafts.mjs
+          node --import tsx scripts/verify-place-evidence.mjs
+          node --import tsx scripts/verify-region-boundaries.mjs
+          node --import tsx scripts/verify-place-boundaries.mjs
+          node --import tsx scripts/verify-source-import.mjs
+          node --import tsx scripts/verify-source-provenance.mjs
+          node --import tsx scripts/verify-model-policy.mjs
+          node --import tsx scripts/verify-realtime-policy.mjs
+          node --import tsx scripts/verify-realtime-http.mjs
+          node --import tsx scripts/verify-legacy-archive.mjs
+          node --import tsx scripts/verify-legacy-derived.mjs
+          node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs
+          node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs
           npm run test:command:contracts
           npm run test:wave2
           npm run test:wave3
+      - name: Dependency advisory gate (complete locked graph)
+        run: npm audit --audit-level=moderate
       - name: Full TypeScript check
         run: npm run check
       - name: Production build
         run: npm run build
+      - name: Verify private browser cache upgrade and offline boundaries
+        run: node scripts/verify-service-worker-browser.mjs
+      - name: Verify structured history form in a real browser
+        run: node --import tsx scripts/verify-case-history-form-browser.mjs
+      - name: Verify custom synthetic case authoring in a real browser
+        run: node --import tsx scripts/verify-case-history-authoring-browser.mjs
+      - name: Verify case Investigation start in a real browser
+        run: node --import tsx scripts/verify-case-investigation-browser.mjs
+      - name: Verify bounded reported case comparison in a real browser
+        run: node --import tsx scripts/verify-reported-case-comparison-browser.mjs
+      - name: Verify comparison pair to Investigation in a real browser
+        run: node --import tsx scripts/verify-case-pair-investigation-browser.mjs
+      - name: Verify due source dispatch operator panel in a real browser
+        run: node --import tsx scripts/verify-public-source-dispatch-browser.mjs
+      - name: Verify audited due dispatch in a real browser
+        run: node --import tsx scripts/verify-public-source-audited-dispatch-browser.mjs
+      - name: Verify durable attempt totals and seed in a real browser
+        run: node --import tsx scripts/verify-public-source-health-projection-browser.mjs
+      - name: Verify paged health recovery in a real browser
+        run: node --import tsx scripts/verify-public-source-health-rebuild-browser.mjs
+      - name: Verify complete source history audit in a real browser
+        run: node --import tsx scripts/verify-public-source-history-audit-browser.mjs
+      - name: Verify paged source journal in a real browser
+        run: node --import tsx scripts/verify-public-source-journal-browser.mjs
+      - name: Verify checked migrations from a relocated CommonJS artifact
+        run: node --experimental-strip-types scripts/verify-packaged-migrations.mjs
+      - name: Build and verify GitHub Pages interface preview
+        run: |
+          node scripts/build-pages.mjs
+          node scripts/verify-pages-preview-browser.mjs
+
+  embedding-postgres:
+    needs: proofs
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: atlas
+          POSTGRES_PASSWORD: atlas
+          POSTGRES_DB: atlas_embedding_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U atlas -d atlas_embedding_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:embedding:postgres
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_embedding_test
+          ATLAS_EMBEDDING_TEST_DATABASE: "true"
+
+      - name: Verify source import key migration and preserved seed identifiers
+        run: |
+          node --import tsx scripts/verify-source-import-postgres.mjs
+          node --import tsx scripts/verify-source-import-atomic-postgres.mjs
+          node --import tsx scripts/verify-source-provenance-postgres.mjs
+          node --import tsx scripts/verify-legacy-archive-postgres.mjs
+          node --import tsx scripts/verify-legacy-derived-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_embedding_test
+          ATLAS_SOURCE_IMPORT_TEST_DATABASE: "true"
 
   wave2-postgis:
     needs: proofs
@@ -91,6 +235,124 @@ jobs:
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
           ATLAS_POSTGIS_TEST_DATABASE: "true"
+      - name: Verify generated alert replay and review preservation
+        run: node --import tsx scripts/verify-generated-alerts-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_GENERATED_ALERTS_TEST_DATABASE: "true"
+
+      - name: Verify reputation evidence snapshots
+        run: node --experimental-strip-types scripts/verify-reputation-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_REPUTATION_TEST_DATABASE: "true"
+
+      - name: Verify reviewed outcome contribution provenance
+        run: |
+          node --experimental-strip-types scripts/verify-outcome-attribution-postgres.mjs
+          node --experimental-strip-types scripts/verify-investigation-organization-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_OUTCOME_TEST_DATABASE: "true"
+
+      - name: Verify synthetic clinician actor-link ledger
+        run: node --experimental-strip-types scripts/verify-clinician-actor-links-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_CLINICIAN_LINK_TEST_DATABASE: "true"
+
+      - name: Verify persisted synthetic world draft ledger
+        run: node --experimental-strip-types scripts/verify-world-drafts-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_WORLD_DRAFT_TEST_DATABASE: "true"
+
+      - name: Verify immutable unreviewed source declaration ledger
+        run: |
+          node --experimental-strip-types scripts/verify-source-manifests-postgres.mjs
+          node --experimental-strip-types scripts/verify-source-normalization-receipts-postgres.mjs
+          node --experimental-strip-types scripts/verify-source-worker-postgres.mjs
+          node --experimental-strip-types scripts/verify-source-world-snapshots-postgres.mjs
+          node --experimental-strip-types scripts/verify-place-drafts-postgres.mjs
+          node --experimental-strip-types scripts/verify-place-evidence-postgres.mjs
+          node --experimental-strip-types scripts/verify-region-boundaries-postgres.mjs
+          node --experimental-strip-types scripts/verify-place-boundaries-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_SOURCE_MANIFEST_TEST_DATABASE: "true"
+
+      - name: Verify structured case history through existing event and projector
+        run: node --import tsx scripts/verify-case-history-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_CASE_HISTORY_TEST_DATABASE: "true"
+      - name: Verify pinned case Investigation opening, replay and concurrency
+        run: node --import tsx scripts/verify-case-investigation-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_CASE_INVESTIGATION_TEST_DATABASE: "true"
+      - name: Verify reported case comparison snapshot, currentness and isolation
+        env:
+          DATABASE_URL: postgres://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_REPORTED_COMPARISON_TEST_DATABASE: 'true'
+        run: node --import tsx scripts/verify-reported-case-comparison-postgres.mjs
+      - name: Verify two-case Investigation opening, replay, scope and concurrency
+        env:
+          DATABASE_URL: postgres://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_CASE_PAIR_TEST_DATABASE: 'true'
+        run: node --import tsx scripts/verify-case-pair-investigation-postgres.mjs
+      - name: Verify versioned sender-aware public identity and checkpoint recovery
+        run: node --import tsx scripts/verify-public-message-identity-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_SOURCE_TEST_DATABASE: "true"
+      - name: Verify current-admission public message lineage
+        run: node --import tsx scripts/verify-public-message-lineage-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_SOURCE_TEST_DATABASE: "true"
+      - name: Verify immutable public admission retirement and recovery
+        run: node --import tsx scripts/verify-public-source-recovery-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_SOURCE_TEST_DATABASE: "true"
+      - name: Verify separate nonclinical public adapter jobs and receipts
+        run: node --import tsx scripts/verify-public-source-jobs-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_SOURCE_TEST_DATABASE: "true"
+
+      - name: Verify durable due dispatcher through real SQL and registered API
+        run: node --import tsx scripts/verify-public-source-dispatch-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_DISPATCH_TEST_DATABASE: "true"
+
+      - name: Verify opt-in audited due continuation and worker through real SQL
+        run: node --import tsx scripts/verify-public-source-audited-dispatch-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_AUDITED_DISPATCH_TEST_DATABASE: "true"
+      - name: Verify atomic incremental attempt totals and explicit rebuild
+        run: node --import tsx scripts/verify-public-source-health-projection-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_HEALTH_PROJECTION_TEST_DATABASE: "true"
+      - name: Verify resumable health recovery with restricted SQL
+        run: node --import tsx scripts/verify-public-source-health-rebuild-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_HEALTH_PROJECTION_TEST_DATABASE: "true"
+      - name: Verify complete paged history audit with restricted SQL
+        run: node --import tsx scripts/verify-public-source-history-audit-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_HISTORY_AUDIT_TEST_DATABASE: "true"
+      - name: Verify pinned read-only receipt journal beyond health history bound
+        run: node --import tsx scripts/verify-public-source-journal-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave2
+          ATLAS_PUBLIC_JOURNAL_TEST_DATABASE: "true"
 
   wave3-postgres:
     needs: proofs
@@ -120,7 +382,11 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify Wave 3 migration, gates, and tenant isolation
-        run: npm run test:wave3:postgis
+        run: |
+          npm run test:wave3:postgis
+          node --import tsx scripts/verify-model-readiness-postgres.mjs
+          node --import tsx scripts/verify-realtime-postgres.mjs
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_wave3
           ATLAS_POSTGIS_TEST_DATABASE: "true"
+

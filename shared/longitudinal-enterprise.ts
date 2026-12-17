@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { governedModelSchema } from "./model-governance-schema.ts";
 import type { AtlasRole } from "./security.ts";
 
 const syntheticId = z.string().trim().regex(/^SYN-[A-Za-z0-9._:-]{1,120}$/);
@@ -730,7 +731,7 @@ export const externalActionPreviewSchema = z.object({
   targetSystem: z.string().trim().min(1).max(160),
   targetResourceId: z.string().trim().min(1).max(160),
   reason: z.string().trim().min(10).max(2_000),
-  payloadSummary: z.record(z.unknown()),
+  payloadSummary: z.record(z.string(), z.unknown()),
   idempotencyKey: z.string().trim().min(8).max(180),
   previewedAt: dateTime,
 }).strict();
@@ -792,30 +793,8 @@ export function enforceFederatedAggregatePrivacy(
   });
 }
 
-export const MODEL_LIFECYCLE_STAGES = [
-  "registered",
-  "offline_evaluation",
-  "retrospective_evaluation",
-  "shadow",
-  "reviewer_only",
-  "canary",
-  "approved",
-  "disabled",
-  "rolled_back",
-] as const;
-export type ModelLifecycleStage = (typeof MODEL_LIFECYCLE_STAGES)[number];
-
-export const governedModelSchema = z.object({
-  modelId: syntheticId,
-  name: z.string().trim().min(1).max(160),
-  modelVersion: z.string().trim().min(1).max(80),
-  workflowVersion: z.string().trim().min(1).max(80),
-  intendedUse: z.string().trim().min(10).max(2_000),
-  prohibitedUses: z.array(z.string().trim().min(1).max(500)).min(1).max(30),
-  stage: z.enum(MODEL_LIFECYCLE_STAGES),
-  outcomeConfirmedLabelsOnly: z.literal(true),
-  productionEligible: z.literal(false),
-}).strict();
+export { MODEL_LIFECYCLE_STAGES, governedModelSchema } from "./model-governance-schema.ts";
+export type { ModelLifecycleStage } from "./model-governance-schema.ts";
 
 export const ROLE_NAVIGATION: Record<AtlasRole, readonly string[]> = {
   clinician: ["command", "investigations", "patients", "cases", "network", "signals", "knowledge"],

@@ -1,0 +1,17 @@
+import React,{useEffect,useRef,useState} from "react";
+import {apiRequest} from "../../lib/queryClient";
+import {caseHistoryObservationSchema,type CaseHistoryObservation} from "../../../../shared/case-history-observations.ts";
+import type {CaseHistoryOverview} from "../../../../shared/case-history.ts";
+import {CaseHistoryVersionsView} from "./case-history-versions.tsx";
+export function CaseHistoryObservationView({data,busy,failed}:{data?:CaseHistoryObservation,busy:boolean,failed:boolean}){
+ const v=!busy&&!failed?data:undefined;
+ return <section aria-label="Observed history receipt"><h5>Observed history receipt</h5><p>An immutable receipt of the case chain visible to one database transaction. Observation time is not a global commit cutoff; this cannot reconstruct an arbitrary past time.</p>{failed?<p role="alert">Observation unavailable. Prior details are hidden.</p>:busy?<p role="status">Loading observation…</p>:v?<><p>Receipt {v.snapshotId}; observed {v.observedAt}; capture event {v.captureEventId}, recorded {v.captureRecordedAt}. {v.replayed?"Identical capture replayed; not recaptured.":"Captured transaction view."}</p><CaseHistoryVersionsView data={v.history} busy={false} failed={false}/></>:<p>No observed receipt selected.</p>}<p>Synthetic reports only. No diagnosis, exposure, source authority or clinical use is established.</p></section>;
+}
+export function CaseHistoryObservationPanel({current,enabled}:{current:CaseHistoryOverview,enabled:boolean}){
+ const[id,setId]=useState(""),[pending,setPending]=useState<any>(),[data,setData]=useState<CaseHistoryObservation>(),[busy,setBusy]=useState(false),[failed,setFailed]=useState(false),generation=useRef(0);
+ useEffect(()=>{generation.current++;setId("");setPending(undefined);setData(undefined);setBusy(false);setFailed(false);return()=>{generation.current++;};},[enabled,current.caseId,current.sourceEventId]);
+ async function run(capture:boolean){const g=++generation.current;setBusy(true);setData(undefined);setFailed(false);const request=capture?(pending??{caseId:current.caseId,snapshotId:"SYN-HISTORY-OBS-"+crypto.randomUUID(),prior:{sequence:current.projectionVersion,eventId:current.sourceEventId,historyHash:current.historyHash??null}}):undefined;const expectedId=request?.snapshotId??id;if(capture)setPending(request);
+ try{const v=caseHistoryObservationSchema.parse(await(await apiRequest(capture?"POST":"GET","/api/v1/command/case-history/observations"+(capture?"":"?"+new URLSearchParams({caseId:current.caseId,snapshotId:expectedId})),request)).json());if(v.caseId!==current.caseId||v.snapshotId!==expectedId)throw Error("observation_response_mismatch");if(g===generation.current){setData(v);setId(v.snapshotId);if(capture)setPending(undefined);}}catch{if(g===generation.current)setFailed(true);}finally{if(g===generation.current)setBusy(false);}}
+ if(!enabled)return null;
+ return <section><fieldset disabled={busy}><legend>Capture or reopen observed history</legend><button onClick={()=>run(true)}>{pending?"Retry identical observation":"Capture current observed history"}</button><label>Observation receipt ID<input value={id} onChange={e=>{generation.current++;setId(e.target.value);setData(undefined);setFailed(false);}}/></label><button onClick={()=>run(false)}>Reopen observation</button></fieldset>{pending&&<p>Pending receipt {pending.snapshotId}; retry preserves the original head pins.</p>}<CaseHistoryObservationView data={data?.caseId===current.caseId?data:undefined} busy={busy} failed={failed}/></section>;
+}

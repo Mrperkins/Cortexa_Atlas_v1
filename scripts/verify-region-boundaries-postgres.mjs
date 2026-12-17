@@ -1,0 +1,80 @@
+import {prepareRegionBoundary,readRegionBoundaries,REGION_BOUNDARY_EVENT,regionBoundaryAggregate} from '../server/command/region-boundaries.ts';
+import {readPlaceEvidence} from '../server/command/place-evidence.ts';
+import {preparePlaceDraft,readPlaceDrafts,PLACE_DRAFT_EVENT,placeDraftAggregate} from '../server/command/place-drafts.ts';
+import {readSourceWorldReferences} from '../server/command/source-world-references.ts';
+import {PgDialect} from 'drizzle-orm/pg-core';
+import {prepareSourceWorldSnapshot,readSourceWorldSnapshots,SOURCE_WORLD_SNAPSHOT_EVENT,sourceWorldSnapshotAggregate} from '../server/command/source-world-snapshots.ts';
+import assert from 'node:assert/strict';
+import {readSourceWorld} from '../server/command/source-world.ts';
+import {readSourceInbox,SOURCE_INBOX_EVENT} from '../server/command/source-inbox.ts';
+import {advanceSourceWorker,readSourceWorker,SOURCE_WORKER_EVENT} from '../server/command/source-worker.ts';
+import {prepareNormalizationReceipt,readNormalizationReceipts,NORMALIZATION_RECEIPT_EVENT,normalizationReceiptAggregate} from '../server/command/source-normalization-receipts.ts';
+import {readSourceNormalization} from '../server/command/source-normalization.ts';
+import {normalizationManifest} from './fixtures/source-normalization.mjs';
+import crypto from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import pg from 'pg';
+import {drizzle} from 'drizzle-orm/node-postgres';
+import {and,eq,sql} from 'drizzle-orm';
+import {domainEventsTable,eventOutboxTable} from '../shared/schema.ts';
+import {context,environment,functions,bind} from './fixtures/world-drafts.mjs';
+import {registryFixture,manifestFixture,declaration} from './fixtures/source-manifests.mjs';
+import {prepareSourceManifest,readSourceManifest,readSourceManifestOverview,SOURCE_MANIFEST_EVENT,manifestFingerprint} from '../server/command/source-manifests.ts';
+import {assertWorldDraftAccess} from '../server/command/world-drafts.ts';
+const url=new URL(process.env.DATABASE_URL??'postgres://missing.invalid');assert.equal(process.env.ATLAS_SOURCE_MANIFEST_TEST_DATABASE,'true');assert.equal(url.hostname,'127.0.0.1');assert.equal(url.pathname,'/atlas_wave2');
+const restore=environment(),schema='source_worker_'+crypto.randomUUID().replaceAll('-',''),role=schema+'_role',client=new pg.Client({connectionString:url.href});let second;
+await client.connect();const ctx=context(),input=declaration({manifest:normalizationManifest});
+try{
+ await client.query('CREATE SCHEMA '+schema);await client.query('SET search_path TO '+schema+',public');
+ const migrations=['migrations/0001_atlas_command_foundation.sql','migrations/0002_atlas_command_governance.sql','migrations/0003_atlas_command_clinical_core.sql'].map(p=>readFileSync(p,'utf8'));
+ function ddl(source,table){const m=source.match(new RegExp('CREATE TABLE IF NOT EXISTS '+table+' \\([\\s\\S]*?\\n\\);'));assert.ok(m,table);return m[0];}
+ for(const table of ['event_stream_heads','domain_events','data_sources'])await client.query(ddl(migrations[0],table));for(const source of migrations.slice(1)){const m=source.match(/ALTER TABLE domain_events[\s\S]*?;/);assert.ok(m);await client.query(m[0]);}await client.query(ddl(migrations[1],'event_outbox'));await client.query(ddl(migrations[2],'canonical_cases'));await client.query(ddl(readFileSync('migrations/0004_atlas_command_continuous_workflow.sql','utf8'),'regions'));
+ for(const source of migrations)for(const m of source.matchAll(/CREATE (?:UNIQUE )?INDEX IF NOT EXISTS \w+\s+ON (?:domain_events|event_outbox)\([\s\S]*?\);/g))await client.query(m[0]);
+ const immutable=migrations[0].match(/CREATE OR REPLACE FUNCTION reject_immutable_event_mutation\(\)[\s\S]*?EXECUTE FUNCTION reject_immutable_event_mutation\(\);/);assert.ok(immutable);await client.query(immutable[0]);
+ const policy=migrations[1].match(/DO \$\$\s*DECLARE\s+table_name text;[\s\S]*?\$\$;/);assert.ok(policy);await client.query(policy[0].replace(/ARRAY\[[\s\S]*?\]/,"ARRAY['event_stream_heads','domain_events','event_outbox','data_sources','canonical_cases','regions']"));
+ await client.query('CREATE ROLE '+role+' NOSUPERUSER NOBYPASSRLS NOLOGIN');await client.query('GRANT USAGE ON SCHEMA '+schema+' TO '+role);await client.query('GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA '+schema+' TO '+role);await client.query('GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA '+schema+' TO '+role);
+ await client.query('SET ROLE '+role);await client.query("SELECT set_config('atlas.tenant_id','synthetic-tenant',false),set_config('atlas.data_environment','synthetic_validation',false)");
+ const stamp=new Date(Date.now()-60000).toISOString();
+ await client.query("INSERT INTO regions(id,tenant_id,organization_id,data_environment,display_name,region_type,boundary,source,review_state,synthetic,provenance,updated_at) VALUES('SYN-REGION','synthetic-tenant','synthetic-organization','synthetic_validation','Fictional region','custom',ST_Multi(ST_GeomFromText('POLYGON((0 0,0 1,1 1,1 0,0 0))',4326)),'synthetic','synthetic_verified',true,'{}',$1)",[stamp]);
+ const database=drizzle(client),query={regionId:'SYN-REGION'},read=()=>database.transaction(tx=>readRegionBoundaries(tx,ctx,query),{isolationLevel:'repeatable read',accessMode:'read only'});
+ const append=bind(functions('server/security/audit.ts',['stableValue','stableStringify','integrityHash','appendDomainEventInTransaction']),{crypto,sql,and,eq,domainEventsTable,eventOutboxTable,integrityKey:()=> 'synthetic-boundary-test-integrity-key'},'appendDomainEventInTransaction');
+ const commands=bind(functions('server/command/commands.ts',['commandWriteStatus','assertCommandWriteEnabled','syntheticProvenance','domainEventInput','appendSyntheticCommandInTransaction']),{NON_PRODUCTION_ENVIRONMENTS:new Set(['demo','synthetic_validation','development']),appendDomainEventInTransaction:append},'({assertCommandWriteEnabled,appendSyntheticCommandInTransaction})');
+ const writer=(db,appendFn=commands.appendSyntheticCommandInTransaction)=>bind(functions('server/command/workflow.ts',['recordRegionBoundary']),{db,assertWorldDraftAccess,assertCommandWriteEnabled:commands.assertCommandWriteEnabled,prepareRegionBoundary,appendSyntheticCommandInTransaction:appendFn},'recordRegionBoundary');
+ const write=writer(database),count=async table=>Number((await client.query('SELECT count(*) AS n FROM '+table)).rows[0].n);
+ const initial=await read();assert.equal(initial.latest,null);assert.ok(initial.currentFingerprint);
+ const request={...query,expectedFingerprint:initial.currentFingerprint,expectedSequence:0,idempotencyKey:'region-boundary-SYN-SQL-FIRST'};
+ await assert.rejects(write(ctx,{...request,ewkbHex:'0101'}));await assert.rejects(write(ctx,{...request,expectedFingerprint:'0'.repeat(64)}),/fingerprint_conflict/);assert.equal(await count('domain_events'),0);
+ const first=await write(ctx,request);assert.equal(first.regionBoundaryPersisted,true);assert.equal((await write(ctx,request)).replayed,true);let saved=await read();assert.equal(saved.history.length,1);assert.equal(saved.currentBindingMatches,true);assert.equal(saved.authorityApproved,false);assert.equal(saved.patientLinkAllowed,false);assert.doesNotMatch(JSON.stringify(saved),/ewkbHex|0106000020/);
+ const original=(await client.query("SELECT encode(ST_AsEWKB(boundary),'hex') AS hex,ST_AsEWKT(boundary) AS text FROM regions WHERE id='SYN-REGION'")).rows[0];
+ const persisted=(await client.query('SELECT payload FROM domain_events WHERE event_type=$1',[REGION_BOUNDARY_EVENT])).rows[0].payload;assert.equal(persisted.boundary.ewkbHex,original.hex);assert.equal(persisted.boundaryHash,initial.currentFingerprint);
+ const otherCtx={...ctx,principal:{...ctx.principal,actorId:'SYN-OTHER'}};await assert.rejects(write(otherCtx,request),/idempotency_conflict/);
+ await assert.rejects(write(ctx,{...request,idempotencyKey:'region-boundary-SYN-SQL-CAS'}),/conflict|sequence/);
+ const before=await count('domain_events'),outbox=await count('event_outbox');
+ const rollback=writer(database,async(...args)=>{await commands.appendSyntheticCommandInTransaction(...args);throw Error('SYN-APPEND-OUTAGE')});
+ await assert.rejects(rollback(ctx,{...request,expectedSequence:1,idempotencyKey:'region-boundary-SYN-SQL-ROLLBACK'}),/APPEND-OUTAGE/);assert.equal(await count('domain_events'),before);assert.equal(await count('event_outbox'),outbox);
+ const expired={...ctx,principal:{...ctx.principal}},late=writer(database,async(tx,c,input)=>{const e=await commands.appendSyntheticCommandInTransaction(tx,c,input);expired.principal.expiresAt=new Date(Date.now()-1).toISOString();return e;});
+ await assert.rejects(late(expired,{...request,expectedSequence:1,idempotencyKey:'region-boundary-SYN-SQL-EXPIRE'}),/access_denied/);assert.equal(await count('domain_events'),before);assert.equal(await count('event_outbox'),outbox);
+ second=new pg.Client({connectionString:url.href});await second.connect();await second.query('SET search_path TO '+schema+',public');await second.query('SET ROLE '+role);await second.query("SELECT set_config('atlas.tenant_id','synthetic-tenant',false),set_config('atlas.data_environment','synthetic_validation',false)");
+ const secondDb=drizzle(second),otherWrite=writer(secondDb),concurrent={...request,expectedSequence:1,idempotencyKey:'region-boundary-SYN-SQL-CONCURRENT'};
+ const replies=await Promise.all([write(ctx,concurrent),otherWrite(ctx,concurrent)]);assert.deepEqual(replies.map(x=>x.replayed).sort(),[false,true]);assert.equal((await read()).history.length,2);
+ // The capture's FOR SHARE lock holds until the actual event/outbox transaction ends.
+ let blocked=false;
+ const locked=writer(database,async(tx,c,input)=>{await second.query("SET lock_timeout='50ms'");try{await second.query("UPDATE regions SET boundary=ST_Multi(ST_GeomFromText('POLYGON((0 0,0 2,2 2,2 0,0 0))',4326)) WHERE id='SYN-REGION'");}catch(e){blocked=e.code==='55P03';}await second.query("SET lock_timeout='0'");return commands.appendSyntheticCommandInTransaction(tx,c,input);});
+ await locked(ctx,{...request,expectedSequence:2,idempotencyKey:'region-boundary-SYN-SQL-LOCKED'});assert.equal(blocked,true);assert.equal((await read()).currentBindingMatches,true);
+ await second.query("UPDATE regions SET boundary=ST_Multi(ST_GeomFromText('POLYGON((0 0,0 2,2 2,2 0,0 0))',4326)) WHERE id='SYN-REGION'");saved=await read();assert.equal(saved.currentBindingMatches,false,'same timestamp shape change invalidates current binding');assert.notEqual(saved.currentFingerprint,initial.currentFingerprint);assert.equal(saved.history[0].boundaryHash,initial.currentFingerprint);assert.equal((await write(ctx,request)).replayed,true);
+ await assert.rejects(write(ctx,{...request,expectedSequence:3,idempotencyKey:'region-boundary-SYN-SQL-STALE'}),/fingerprint_conflict/);
+ const changed=saved.currentFingerprint;await write(ctx,{...request,expectedSequence:3,expectedFingerprint:changed,idempotencyKey:'region-boundary-SYN-SQL-CORRECTED'});assert.equal((await read()).currentBindingMatches,true);assert.equal((await read()).history.length,4);
+ // Both history and registry reads share one read-only repeatable snapshot.
+ let corrected=false;const repeatable=await database.transaction(tx=>readRegionBoundaries({execute:async q=>{const result=await tx.execute(q);if(!corrected&&new PgDialect().sqlToQuery(q).sql.includes('FROM domain_events')){corrected=true;await second.query('UPDATE regions SET boundary=ST_GeomFromEWKT($1)',[original.text]);}return result;}},ctx,query),{isolationLevel:'repeatable read',accessMode:'read only'});
+ assert.equal(repeatable.currentBindingMatches,true);assert.equal((await read()).currentBindingMatches,false);
+ for(const geometry of ['MULTIPOLYGON EMPTY','MULTIPOLYGON(((0 0,1 1,1 0,0 1,0 0)))']){await client.query('UPDATE regions SET boundary=ST_GeomFromText($1,4326)',[geometry]);const invalid=await read();assert.equal(invalid.currentFingerprint,null);assert.equal(invalid.history.length,4);await assert.rejects(write(ctx,{...request,expectedSequence:4,idempotencyKey:'region-boundary-SYN-SQL-INVALID'}),/unusable/);}
+ await client.query("UPDATE regions SET boundary=ST_Multi(ST_Buffer(ST_SetSRID(ST_Point(0,0),4326),1,2048))");assert.equal((await read()).currentFingerprint,null,'oversized geometry cannot be captured');
+ await client.query('UPDATE regions SET boundary=ST_GeomFromEWKT($1),updated_at=clock_timestamp()+interval \'1 day\'',[original.text]);await assert.rejects(read(),/not_ready/);await client.query('UPDATE regions SET updated_at=$1',[stamp]);
+ for(const[name,value]of[['atlas.tenant_id','OTHER'],['atlas.data_environment','production']]){await client.query('SELECT set_config($1,$2,false)',[name,value]);const denied=await read();assert.equal(denied.latest,null);assert.equal(denied.currentFingerprint,null);await client.query("SELECT set_config('atlas.tenant_id','synthetic-tenant',false),set_config('atlas.data_environment','synthetic_validation',false)");}
+ await client.query('RESET ROLE');const foreignOrg={...ctx,principal:{...ctx.principal,organizationId:'OTHER'}};await assert.rejects(readRegionBoundaries(database,foreignOrg,query),/access_denied/);await client.query("UPDATE regions SET organization_id='OTHER'");assert.equal((await read()).currentFingerprint,null,'owner WHERE excludes other organization region');await client.query("UPDATE regions SET organization_id='synthetic-organization'");await client.query('SET ROLE '+role);
+ await client.query("DELETE FROM regions WHERE id='SYN-REGION'");assert.equal((await read()).history.length,4);assert.equal((await read()).currentFingerprint,null);assert.equal((await write(ctx,request)).replayed,true,'original replay survives registry deletion');
+ await assert.rejects(client.query('UPDATE domain_events SET payload=payload'),/immutable/);
+ await client.query('RESET ROLE');const poison=structuredClone(persisted);poison.request.expectedSequence=4;poison.request.idempotencyKey='region-boundary-SYN-SQL-POISON';poison.requestHash=manifestFingerprint({actorId:poison.actorId,request:poison.request});poison.boundaryHash='0'.repeat(64);
+ await database.transaction(tx=>commands.appendSyntheticCommandInTransaction(tx,ctx,{aggregateType:'region_boundary',aggregateId:regionBoundaryAggregate(query.regionId),eventType:REGION_BOUNDARY_EVENT,idempotencyKey:poison.request.idempotencyKey,expectedStreamSequence:4,payload:poison}));await assert.rejects(read(),/history_not_ready/);
+ console.log('Region boundary PostgreSQL passed4valid immutable captures/exact raw EWKB hashes, original replay after correction/deletion, same-key concurrency/CAS, region row lock, event/outbox/expiry rollback, repeatable concurrent shape correction, invalid/empty/oversize/future denial, scoped RLS/session/owner organization exclusion and poisoned latest refusal. Publisher imports0; no authority/containment/patient/clinical approval.');
+}finally{if(second)await second.end();await client.query('RESET ROLE');await client.query('SET search_path TO public');await client.query('DROP SCHEMA IF EXISTS '+schema+' CASCADE');await client.query('DROP ROLE IF EXISTS '+role);await client.end();restore();}

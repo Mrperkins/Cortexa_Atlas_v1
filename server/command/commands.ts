@@ -6,6 +6,7 @@ import type {
 import {
   appendDomainEvent,
   appendDomainEventInTransaction,
+  type AtlasTransaction,
   type AppendedDomainEvent,
   type AppendDomainEventInput,
 } from "../security/audit.ts";
@@ -109,6 +110,12 @@ export async function appendSyntheticCommand(
     throw new Error("synthetic_aggregate_id_required");
   }
   return appendDomainEvent(context, domainEventInput(input));
+}
+
+export async function appendSyntheticCommandInTransaction(tx: AtlasTransaction, context: AtlasRequestContext, input: SyntheticCommandInput): Promise<AppendedDomainEvent> {
+  assertCommandWriteEnabled(context);
+  if (!input.aggregateId.startsWith("SYN-")) throw new Error("synthetic_aggregate_id_required");
+  return appendDomainEventInTransaction(tx, context, domainEventInput(input));
 }
 
 function domainEventInput(

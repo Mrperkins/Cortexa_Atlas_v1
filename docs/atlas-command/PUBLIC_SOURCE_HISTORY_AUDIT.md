@@ -1,0 +1,13 @@
+# Complete admitted public-source history audit
+
+Verified code239ee887b9b8f2e3d99ad5dc7fe8fdee6eceeb50 / exactCI48659509917 all5jobs/every reported step.
+
+Admin GET /api/v1/command/public-source-jobs/history-audit is additive and read-only. No query overrides are accepted. It rechecks source/service/deployment/identity admission, canonical checkpoint/control/head and25row fence-descending pages in one repeatable-read snapshot. Every examined full receipt must pass checksum/current-parser/scope/time/identity/order checks. Final admission is rechecked. No source/network call or write occurs. Concurrent DB head movement cannot mix page snapshots; the result carries its original head and evaluated time. It is an as-of audit, not a real-time dispatch authority.
+
+Only exhaustion within1000receipts and25000record occurrences allows v2 health totals and lineage/revision previews.1001receipt, record budget or1000unique-message/reference-edge graph overflow returns history_limit with all health/counts/graph withheld. No partial totals or truncated evidence becomes an available result. Oldest cross-page ancestors are retained; issuer/identifier/original sent precision, partial/rejected envelopes, conflicts/cycles and cancellation previews use existing semantics. A complete attempt history is not complete source coverage, freshness, independence or clinical evidence.
+
+The UI checks the canonical version/receipt/manifest/parser and hides mismatched/failed/late/disabled/changed results. It displays exact attempt totals and metadata-only ancestry diagnostics only on complete audits; no corrections, warnings or patient links are applied.
+
+Legacy overview/health/lineage/revision v1 and existing dispatcher100receipt recovery_required stop remain unchanged. The v2 path is a technical prerequisite under original INGEST-02/04, not full operational health/dispatch integration or parent acceptance.1000audit bound remains explicit. Future operational integration needs currentness/resource/load/recovery and review evidence; do not simply route workers around the old limit.
+
+NoDDL/backfill/event/parser/hash/claim/lease/cadence/retention changes. Existing0010/0011 scoped fence index supports paging. Rollback removes audit route/panel/v2 wrappers and retains all immutable data, v1 behavior and conservative dispatch/manual controls. Tests include101actualengine fixture receipts, cross-page Alert/Update/Cancel ancestry, old-page poison, concurrent snapshot, reusedRLS/API and actualChrome; local fixture tests cover1000/1001receipt, record and graph budgets. Pending tests are not passes. No live source access, source rights, production or clinical activation is inferred.

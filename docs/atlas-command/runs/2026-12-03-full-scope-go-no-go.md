@@ -1,0 +1,18 @@
+# December 3, 2026 — full-scope NO-GO
+
+The complete Atlas platform is not ready for production. All 86 original backlog items and 12 work packages remain in scope: 13 items are recorded verified, 7 in progress, 66 not started, zero accepted; no work package is complete. A green build does not authorize clinical or production use.
+
+This morning repairs AUDIT-20261202-CAP-IDENTITY-01 under BASE-01: versioned sender/identifier/original-sent batching, retained v1/v2 hashes, guarded recovery and API/UI identity policy. Local behavior, typecheck, build, safety and advisory checks passed. Exact-head database CI and independent review remain separate gates; final results are recorded in the accompanying engineering JSON and PR7.
+
+Public ingestion: zero real publisher calls and zero imports. No operational checkpoint or measured freshness/coverage is claimed. External source decision, terms/current-schema evidence and approved runtime/service dispatcher/staging are unavailable. Browser launch failed because the installed Chromium wrapper has no executable. These are misses against live/browser exercise, not passed checks.
+
+Open release gates include source admission/coverage/independence; staging/IdP/service identity; browser/accessibility/privacy/security/load/backup/restore; integrated Place-to-case and rare-case clinical evidence; model/forecast evaluation; enterprise/partner/legal agreements; the full proposed ten-user/two-week pilot; independent review and applicable branch policy (protection read403, not waived); separate trajectory PT-8 review; full-scope acceptance and production authorization. OWN-001 through OWN-012 remain decisions/evidence gates. Exact package/item acceptances and owner mappings are preserved in the JSON.
+
+Capacity remains30 narrowly verified capability credits, next review35; this repair adds zero. The 26–30 review's arithmetic and historical exact heads were independently checked by the latest audit, which qualified capability30 with this batch regression. Short fixture cycles and scheduled windows do not establish full-time staffing or release throughput. The 47–85 engineer-week range is subjective and the approximately November2027 scenario requires one experienced full-time engineer using AI, working staging and timely external decisions; it is not a promised or automation-only launch date. Current evidence cannot support committing that scenario.
+
+Continue the complete plan after December3. No feature removal, shortened pilot, weaker validation, new paid resources or activation is authorized. Keep both existing automations running because their full-completion/production-authorization stop condition is unmet.
+
+Verified code checkpoint: `90f9a01edf371b259cb5b1eefa817ba840bc0cf7`; [exact-head CI47123184011](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/47123184011), all five jobs and every step passed, including the new actual PostgreSQL v2-to-v3 recovery/identity fixture. This closes the bounded code regression pending independent review. It does not close the external, clinical or production gates above.
+
+
+Evening checkpoint: cef5f11c32e08a19c83c4052a5debb1cdc1a1880 / CI47251371460 adds bounded case-history corrections verified by actual PostgreSQL event/outbox/projector/rebuild and API/UI tests; all5 official CI checks passed. Total33bounded capability credits, next review35; original86statuses and12packages unchanged,0accepted/complete. Historical as-of readback, actual source/staging/browser/clinical/pilot/review/production gates remain open. NO-GO and the full scope are unchanged. Detailed stale step-summary qualification, repairs and source evidence are in the evening engineering JSON.

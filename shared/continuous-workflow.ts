@@ -1,3 +1,4 @@
+import {structuredCaseHistorySchema} from "./case-history.ts";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
@@ -145,7 +146,7 @@ const observationConnectorEventSchema = z.object({
     encounterId: syntheticId,
     phenotypeConceptId: z.string().trim().regex(/^atlas:phenotype:/),
     originalText: z.string().trim().min(1).max(500),
-    canonicalValue: z.record(z.unknown()).optional(),
+    canonicalValue: z.record(z.string(), z.unknown()).optional(),
     unit: z.string().trim().min(1).max(60).optional(),
     interpretation: z.string().trim().min(1).max(60).optional(),
     method: z.string().trim().min(1).max(120),
@@ -187,7 +188,7 @@ const caseConnectorEventSchema = z.object({
     subjectType: z.enum(["patient", "deidentified_subject"]),
     title: z.string().trim().min(1).max(200),
     unresolvedQuestion: z.string().trim().min(1).max(2_000),
-    capsule: z.record(z.unknown()),
+    capsule: z.record(z.string(), z.unknown()).superRefine((v,c)=>{if(v.structuredHistory&&typeof v.structuredHistory==="object"&&!Array.isArray(v.structuredHistory)&&(v.structuredHistory as Record<string,unknown>).version==="case_history_v1"&&!structuredCaseHistorySchema.safeParse(v.structuredHistory).success)c.addIssue({code:"custom",message:"Invalid structured case history"});}),
   }).strict().superRefine((value, ctx) => {
     if (value.subjectType === "patient" && !value.patientId) {
       ctx.addIssue({
@@ -694,4 +695,59 @@ export function matchClinicians(
     right.score - left.score ||
     left.clinicianId.localeCompare(right.clinicianId)
   );
+}
+
+export interface ReputationEvidence extends ExpertiseEvidenceInput {
+  sourceEventId: string;
+  expiresAt: string | null;
+}
+
+export interface EvidenceReputation {
+  policy: "verified_outcomes_v1";
+  score: number | null;
+  evidenceIds: string[];
+  sourceEventIds: string[];
+}
+
+// Recompute from the current evidence snapshot; never add to a stored score.
+export function projectEvidenceReputation(
+  clinicianId: string,
+  asOf: string,
+  evidence: ReputationEvidence[],
+): EvidenceReputation {
+  const cutoff = Date.parse(asOf);
+  const byEvent = new Map<string, ReputationEvidence[]>();
+  for (const item of evidence) {
+    if (item.clinicianId !== clinicianId || !item.sourceEventId) continue;
+    const group = byEvent.get(item.sourceEventId) ?? [];
+    group.push(item);
+    byEvent.set(item.sourceEventId, group);
+  }
+  const accepted: ReputationEvidence[] = [];
+  for (const group of byEvent.values()) {
+    const item = group[0];
+    // Conflicting copies require reconciliation before they can contribute.
+    if (group.some(copy =>
+      copy.evidenceType !== item.evidenceType ||
+      copy.verified !== item.verified ||
+      copy.outcomeConfirmed !== item.outcomeConfirmed ||
+      copy.occurredAt !== item.occurredAt ||
+      copy.expiresAt !== item.expiresAt
+    )) continue;
+    const occurred = Date.parse(item.occurredAt);
+    const expires = item.expiresAt === null ? Infinity : Date.parse(item.expiresAt);
+    if (!Number.isFinite(cutoff) || !Number.isFinite(occurred) ||
+        occurred > cutoff || !(expires > cutoff) ||
+        !item.verified || !item.outcomeConfirmed ||
+        !["outcome_confirmed_case", "confirmed_diagnostic_pivot"].includes(item.evidenceType)) continue;
+    accepted.push([...group].sort((a, b) => a.evidenceId.localeCompare(b.evidenceId))[0]);
+  }
+  accepted.sort((a, b) => a.sourceEventId.localeCompare(b.sourceEventId));
+  return {
+    policy: "verified_outcomes_v1",
+    score: accepted.length === 0 ? null : accepted.reduce((sum, item) =>
+      sum + EXPERTISE_WEIGHTS[item.evidenceType], 0),
+    evidenceIds: accepted.map(item => item.evidenceId),
+    sourceEventIds: accepted.map(item => item.sourceEventId),
+  };
 }

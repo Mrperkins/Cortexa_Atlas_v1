@@ -144,6 +144,8 @@ export interface InvestigationWorkspaceResponse {
     detection_summary: string;
     scope: Record<string, unknown>;
     updated_at: string;
+    source_event_id?: string;
+    projection_version?: number;
   };
   links: Array<Record<string, unknown>>;
   evidenceBoard: Array<Record<string, unknown>>;
@@ -179,6 +181,7 @@ export interface ClinicianMatch {
   limitations: string[];
   evidenceIds: string[];
   credentialBoundary: string;
+  reputation?: { policy: string; score: number | null; evidenceIds: string[]; sourceEventIds: string[] };
 }
 
 export interface SignalMember {

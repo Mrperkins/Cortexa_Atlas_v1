@@ -1,3 +1,4 @@
+import { createRealtimeConnection, invalidateRealtimeQueries } from "@/lib/realtime-client";
 import { useState, useEffect, useMemo, memo } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -458,14 +459,9 @@ export default function CortexaOutbreaks() {
   }, [allAlerts]);
 
   useEffect(() => {
-    const es = new EventSource("/api/events");
-    es.addEventListener("signal:update", () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/signals"] });
-    });
-    es.addEventListener("case:new", () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/signals"] });
-    });
-    return () => es.close();
+    const connection = createRealtimeConnection({ onStatus: () => {}, onEvent: () => {},
+      invalidate: path => { invalidateRealtimeQueries(queryClient, path); } });
+    return () => connection.stop();
   }, [queryClient]);
 
   useEffect(() => {

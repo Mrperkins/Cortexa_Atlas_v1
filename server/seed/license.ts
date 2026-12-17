@@ -9,6 +9,8 @@
 // This module is the single gate. Every seed source declares its license; the
 // loader calls assertCommercialUse() before any case is emitted for import.
 
+import { isDeclaredCommercialLicense } from "../../shared/source-license.ts";
+
 export type SeedLicense =
   | "CC0-1.0"
   | "CC-BY-4.0"
@@ -23,18 +25,8 @@ export type SeedLicense =
   | "PROPRIETARY"
   | "UNKNOWN";
 
-// Licenses cleared for the commercial production corpus.
-const COMMERCIAL_OK: ReadonlySet<SeedLicense> = new Set<SeedLicense>([
-  "CC0-1.0",
-  "CC-BY-4.0",
-  "CC-BY-3.0",
-  "CC-BY-SA-4.0",
-  "US-PUBLIC-DOMAIN",
-  "HPO",
-]);
-
 export function isCommercialUseOk(license: SeedLicense): boolean {
-  return COMMERCIAL_OK.has(license);
+  return isDeclaredCommercialLicense(license);
 }
 
 export class LicenseViolationError extends Error {

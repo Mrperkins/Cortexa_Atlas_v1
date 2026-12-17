@@ -1,3 +1,6 @@
+import type {ContextReferenceOperation} from "./investigation-context-references";
+import {InvestigationCasePlacePanel} from "./investigation-case-place";
+import { ContributionUsefulnessPanel } from "./contribution-usefulness";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,6 +16,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { G } from "@/lib/constants";
+import { OutcomeContributionSelection, OutcomeContributionAttribution } from "./outcome-contribution-attribution";
 import type {
   ClinicianMatch,
   InvestigationSummary,
@@ -205,15 +209,19 @@ export function InvestigationWorkspace({
   investigations,
   initialInvestigationId,
   networkFocus = false,
+  canReviewUsefulness = false,
 }: {
   investigations: InvestigationSummary[];
   initialInvestigationId?: string | null;
   networkFocus?: boolean;
+  canReviewUsefulness?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialInvestigationId ?? investigations[0]?.id ?? null,
   );
+  const [contextReferenceOperation,setContextReferenceOperation]=useState<ContextReferenceOperation>({id:""});
+  useEffect(()=>setContextReferenceOperation({id:""}),[selectedId]);
   const [contributionType, setContributionType] =
     useState("consider_exposure");
   const [contributionBody, setContributionBody] = useState("");
@@ -222,6 +230,8 @@ export function InvestigationWorkspace({
   const [hypothesisText, setHypothesisText] = useState("");
   const [decisionText, setDecisionText] = useState("");
   const [outcomeText, setOutcomeText] = useState("");
+  const [decisiveContributionIds, setDecisiveContributionIds] = useState<string[]>([]);
+  useEffect(() => setDecisiveContributionIds([]), [selectedId]);
   const [outcomeCertainty, setOutcomeCertainty] = useState<
     "probable" | "inconclusive" | "false_signal"
   >("inconclusive");
@@ -397,7 +407,8 @@ export function InvestigationWorkspace({
               ? ["atlas:phenotype:gastrointestinal"]
               : [],
           confirmingEvidenceIds: [],
-          decisiveContributionIds: [],
+          decisiveContributionIds: decisiveContributionIds.filter(id =>
+            workspaceQuery.data?.contributions.some(value => value.id === id && !value.hidden)),
           misleadingHypothesisIds: [],
           teachingUseApproved: false,
           confirmedAt: new Date().toISOString(),
@@ -406,12 +417,13 @@ export function InvestigationWorkspace({
       ),
     onSuccess: async () => {
       setOutcomeText("");
+      setDecisiveContributionIds([]);
       await refresh();
     },
   });
 
-  const workspace = workspaceQuery.data;
-  const matches = clinicianQuery.data?.matches ?? [];
+  const workspace = workspaceQuery.isError || workspaceQuery.isFetching || workspaceQuery.data?.investigation.id !== selectedId ? undefined : workspaceQuery.data;
+  const matches = workspace && !clinicianQuery.isError && !clinicianQuery.isFetching ? clinicianQuery.data?.matches ?? [] : [];
   const revealReady = (workspace?.contributions ?? []).some(
     value =>
       value.reveal_group_id === revealGroupId &&
@@ -467,6 +479,17 @@ export function InvestigationWorkspace({
         </div>
       </div>
     );
+  }
+
+  if (!workspace) {
+    return <section aria-live="polite">
+      <label>Investigation <select value={selectedId ?? ""} onChange={event => setSelectedId(event.target.value)}>
+        {investigations.map(value => <option key={value.id} value={value.id}>{value.id}</option>)}
+      </select></label>
+      <p>{workspaceQuery.isError ? "Investigation unavailable. Access or evidence could not be verified." : "Checking investigation access and evidence…"}</p>
+      <p>Evidence, collaboration and outcome controls remain hidden until the current workspace loads.</p>
+      <button type="button" onClick={() => workspaceQuery.refetch()}>Retry workspace</button>
+    </section>;
   }
 
   return (
@@ -575,6 +598,7 @@ export function InvestigationWorkspace({
           <>
             <Section title="Hypothesis evidence board" eyebrow="SUPPORT · CONTRADICTION · MISSING">
               <EvidenceBoard hypotheses={workspace?.evidenceBoard ?? []} />
+              <InvestigationCasePlacePanel referenceOperation={contextReferenceOperation} onReferenceOperation={setContextReferenceOperation} enabled={canReviewUsefulness && workspace.synthetic && ["demo","synthetic_validation","development"].includes(workspace.dataEnvironment)} investigationId={workspace.investigation.id} investigationEventId={workspace.investigation.source_event_id} investigationSequence={workspace.investigation.projection_version} caseIds={workspace.links.filter(link=>link.targetType==="case"&&link.relationship==="in_scope"&&typeof link.targetId==="string").map(link=>String(link.targetId)).sort()}/>
               {workspace?.investigation.state !== "resolved" && (
                 <form
                   onSubmit={(event: FormEvent) => {
@@ -776,6 +800,7 @@ export function InvestigationWorkspace({
               </div>
             </Section>
 
+            <ContributionUsefulnessPanel enabled={canReviewUsefulness && !!selectedId} investigationId={selectedId ?? ""} outcome={workspace?.outcome} />
             <Section title="Decision and outcome" eyebrow="HUMAN REVIEW · LEARNING LOOP">
               <div style={{ display: "grid", gap: 9, padding: 11 }}>
                 {(workspace?.decisions ?? []).map(value => (
@@ -810,6 +835,7 @@ export function InvestigationWorkspace({
                     }}
                   >
                     Outcome recorded: {String(workspace.outcome.explanation)}
+                    <OutcomeContributionAttribution review={workspace.outcome.decisiveContributionReview} />
                   </div>
                 ) : (
                   <>
@@ -847,6 +873,11 @@ export function InvestigationWorkspace({
                         Record synthesis
                       </button>
                     </div>
+                    <OutcomeContributionSelection
+                      contributions={workspace?.contributions ?? []}
+                      selectedIds={decisiveContributionIds}
+                      onChange={setDecisiveContributionIds}
+                    />
                     <textarea
                       value={outcomeText}
                       onChange={event => setOutcomeText(event.target.value)}
@@ -951,6 +982,14 @@ export function InvestigationWorkspace({
                       {match.eligible ? "ELIGIBLE" : "NOT ELIGIBLE"} · {match.score}
                     </span>
                   </div>
+                  {match.reputation && (
+                    <div style={{ color: "#94a8b8", fontSize: 9, marginTop: 7 }}>
+                      Reviewed outcome evidence · {match.reputation.score ?? "Unknown"}
+                      {match.reputation.evidenceIds.length > 0 && (
+                        <div>Evidence · {match.reputation.evidenceIds.join(", ")}</div>
+                      )}
+                    </div>
+                  )}
                   <ul
                     style={{
                       margin: "7px 0 0",

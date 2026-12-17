@@ -1,0 +1,1776 @@
+{
+  "schema_version": 1,
+  "run_id": "atlas-engineering-20261201-noon",
+  "role": "single_application_writer",
+  "date_local": "2026-12-01",
+  "starting_sha": "4b9f9df66d49dc13d1c60cabe5d95352f44f927d",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "3742cb862f636a8818e386775de4bd58c581447d",
+  "lease_commit": "1a26fa1f8c52855b7333e0b46e425c7c31c12829",
+  "started_at": "2026-12-01 17:59:19 UTC",
+  "pr": 7,
+  "branch": "agent/atlas-delivery-20261107",
+  "draft": true,
+  "merged": false,
+  "status": "exact_head_verified_pending_independent_review",
+  "objective": {
+    "ids": [
+      "BASE-01.place_claim_span_policy_baseline",
+      "WORLD-04",
+      "PLACE-02",
+      "RARE-03",
+      "RARE-05",
+      "RARE-06"
+    ],
+    "prerequisites": [
+      "Fresh integration4b9f9df/main9642dbb/sole draftPR7; lease null; exact-headCI46668140081 all5jobs/every step success.",
+      "Current master/governing docs/full86item plan/newest audit and morning security checkpoint read.430materialized source blobs match exact remote SHA; no applicableAGENTS.",
+      "Existing Place v1/v2 evidence read is structured-only and publisher span/entailment unavailable. No approved live transport/staging/browser; no live source call."
+    ],
+    "behavior": "Implement typed bounded claim-document/span assessment over exact saved Place/source pins. Exact document hash/offset quote binding, structured measurement value/unit/kind/time/geographic/use comparison, missing/contradictory/retracted/metadata-only/retention-disallowed cases remain distinct. Server-generated fixture document previews explicitly synthetic; never convert to actual publisher entailment, source rights or patient/rare diagnosis admission. Integrate guarded read-only API/UI and actual failures.",
+    "surfaces": [
+      "shared claim-span contract/assessor",
+      "server exact-Place read-only fixture preview",
+      "existing Place evidence UI and route",
+      "behavioral/API/SSR/SQL fixtures and CI",
+      "capability contract/ontology/backlog/original gap/run evidence"
+    ],
+    "tests": [
+      "Baseline Node22/npm10.9.4 locked install and targeted existing Place/source tests.",
+      "Exact Unicode offset/hash/quote binding; missing, forged/tampered, metadata-only, rights/retention, numeric zero/unit/evidence-state contradiction, time/publication/region/use mismatch and prompt-text/nonclinical isolation.",
+      "Actual registered authenticated route 200/400/409/no-store/denials; UI failed/loading/stale suppression; correction/retraction/withdrawal invalidation.",
+      "Typecheck/build/safety/capability/dependency suites and exact-head5job database CI; localSQL/browser if available or explicit unavailable."
+    ],
+    "rollback": "Additive read-only contract/preview; no DDL/data backfill or event rewrite. Disable/remove preview route/UI while retaining saved Place v1/v2 decode/currentness/history and original source/clinical behavior.",
+    "done": "Reviewable tested shared/server/API/UI slice; all original86 statuses/dependencies/acceptance remain. Record actual counts/errors/gates; exact-headCI, CAS push and lease release; count once only if verified. Trigger required21–25throughput reassessment if this becomes capability25.",
+    "next": "Content retention/source authority and accepted evidence-span persistence/admitted parser integration, then PLACE-05 integrated Place-to-case/rare journey under original dependencies."
+  },
+  "paths": [
+    ".github/workflows/ci.yml",
+    "client/src/components/command/place-evidence.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md",
+    "package.json",
+    "scripts/verify-place-evidence-postgres.mjs",
+    "scripts/verify-place-evidence.mjs",
+    "server/command/wave2-routes.ts",
+    "shared/place-claims.ts",
+    "server/command/place-claims.ts",
+    "client/src/components/command/place-claims.tsx",
+    "scripts/verify-place-claims.mjs"
+  ],
+  "report": "docs/atlas-command/runs/2026-12-01-noon-engineering-place-claims.md",
+  "functional_delta": "Bounded read-only exact saved-Place/source-version structured observation/span assessor and server-authored fixture preview/API/UI. Exact quote/hash alone insufficient; support/contradiction/unavailable/ineligible distinct. No actual publisher content persistence, natural-language entailment, rights, geographic containment, patient/rare clinical or full-parent acceptance.",
+  "tests": {
+    "results": {
+      "atlas-noon-initial-results.json": [
+        {
+          "command": "npm run test:dependency-compatibility",
+          "exit": 0,
+          "seconds": 1.19,
+          "log": "local-0.log"
+        },
+        {
+          "command": "npm run test:dependency-security",
+          "exit": 0,
+          "seconds": 1.34,
+          "log": "local-1.log"
+        },
+        {
+          "command": "npm run test:place-claims",
+          "exit": 0,
+          "seconds": 0.66,
+          "log": "local-2.log"
+        },
+        {
+          "command": "npm run test:ddx-embedding-handlers",
+          "exit": 0,
+          "seconds": 1.08,
+          "log": "local-3.log"
+        },
+        {
+          "command": "npm run test:retrieval-ui",
+          "exit": 0,
+          "seconds": 0.36,
+          "log": "local-4.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
+          "exit": 0,
+          "seconds": 0.52,
+          "log": "local-5.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
+          "exit": 0,
+          "seconds": 1.34,
+          "log": "local-6.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
+          "exit": 0,
+          "seconds": 0.65,
+          "log": "local-7.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
+          "exit": 0,
+          "seconds": 1.68,
+          "log": "local-8.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
+          "exit": 0,
+          "seconds": 1.68,
+          "log": "local-9.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
+          "exit": 0,
+          "seconds": 1.44,
+          "log": "local-10.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
+          "exit": 0,
+          "seconds": 1.6,
+          "log": "local-11.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
+          "exit": 0,
+          "seconds": 0.92,
+          "log": "local-12.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-world-evidence.mjs",
+          "exit": 0,
+          "seconds": 1.2,
+          "log": "local-13.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-world-drafts.mjs",
+          "exit": 0,
+          "seconds": 1.73,
+          "log": "local-14.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-world-references.mjs",
+          "exit": 0,
+          "seconds": 1.88,
+          "log": "local-15.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-manifests.mjs",
+          "exit": 0,
+          "seconds": 1.99,
+          "log": "local-16.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-normalization.mjs",
+          "exit": 0,
+          "seconds": 1.71,
+          "log": "local-17.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
+          "exit": 0,
+          "seconds": 1.71,
+          "log": "local-18.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-worker.mjs",
+          "exit": 0,
+          "seconds": 1.84,
+          "log": "local-19.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
+          "exit": 0,
+          "seconds": 1.92,
+          "log": "local-20.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-place-drafts.mjs",
+          "exit": 0,
+          "seconds": 2.02,
+          "log": "local-21.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-place-evidence.mjs",
+          "exit": 0,
+          "seconds": 2.1,
+          "log": "local-22.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-region-boundaries.mjs",
+          "exit": 0,
+          "seconds": 1.52,
+          "log": "local-23.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-place-boundaries.mjs",
+          "exit": 0,
+          "seconds": 1.74,
+          "log": "local-24.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-import.mjs",
+          "exit": 0,
+          "seconds": 1.26,
+          "log": "local-25.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-provenance.mjs",
+          "exit": 0,
+          "seconds": 1.06,
+          "log": "local-26.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-model-policy.mjs",
+          "exit": 0,
+          "seconds": 1.2,
+          "log": "local-27.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-realtime-policy.mjs",
+          "exit": 0,
+          "seconds": 1.16,
+          "log": "local-28.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-realtime-http.mjs",
+          "exit": 0,
+          "seconds": 2.4,
+          "log": "local-29.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-legacy-archive.mjs",
+          "exit": 0,
+          "seconds": 1.91,
+          "log": "local-30.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-legacy-derived.mjs",
+          "exit": 0,
+          "seconds": 1.82,
+          "log": "local-31.log"
+        },
+        {
+          "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+          "exit": 0,
+          "seconds": 0.4,
+          "log": "local-32.log"
+        },
+        {
+          "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
+          "exit": 0,
+          "seconds": 0.49,
+          "log": "local-33.log"
+        },
+        {
+          "command": "npm run test:command:contracts",
+          "exit": 0,
+          "seconds": 0.28,
+          "log": "local-34.log"
+        },
+        {
+          "command": "npm run test:wave2",
+          "exit": 1,
+          "seconds": 0.26,
+          "log": "local-35.log"
+        },
+        {
+          "command": "npm run test:wave3",
+          "exit": 0,
+          "seconds": 0.35,
+          "log": "local-36.log"
+        },
+        {
+          "command": "node scripts/verify-capability-contract.mjs",
+          "exit": 0,
+          "seconds": 0.13,
+          "log": "local-37.log"
+        },
+        {
+          "command": "npm run check",
+          "exit": 0,
+          "seconds": 2.68,
+          "log": "local-38.log"
+        },
+        {
+          "command": "npm run test:safety",
+          "exit": 1,
+          "seconds": 1.97,
+          "log": "local-39.log"
+        },
+        {
+          "command": "npm run build",
+          "exit": 1,
+          "seconds": 0.19,
+          "log": "local-40.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+          "exit": 1,
+          "seconds": 0.14,
+          "log": "local-41.log"
+        },
+        {
+          "command": "npm audit --audit-level=moderate",
+          "exit": 0,
+          "seconds": 5.83,
+          "log": "local-42.log"
+        },
+        {
+          "command": "npm audit --omit=dev --audit-level=moderate",
+          "exit": 0,
+          "seconds": 3.92,
+          "log": "local-43.log"
+        }
+      ],
+      "atlas-noon-final-results.json": [
+        {
+          "command": "npm run test:dependency-compatibility",
+          "exit": 0,
+          "seconds": 0.96,
+          "log": "final-0.log"
+        },
+        {
+          "command": "npm run test:dependency-security",
+          "exit": 0,
+          "seconds": 1.15,
+          "log": "final-1.log"
+        },
+        {
+          "command": "npm run test:place-claims",
+          "exit": 0,
+          "seconds": 0.9,
+          "log": "final-2.log"
+        },
+        {
+          "command": "npm run test:ddx-embedding-handlers",
+          "exit": 0,
+          "seconds": 1.04,
+          "log": "final-3.log"
+        },
+        {
+          "command": "npm run test:retrieval-ui",
+          "exit": 0,
+          "seconds": 0.27,
+          "log": "final-4.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs",
+          "exit": 0,
+          "seconds": 0.5,
+          "log": "final-5.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-audited-trust.mjs",
+          "exit": 0,
+          "seconds": 1.43,
+          "log": "final-6.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-reputation-time.mjs",
+          "exit": 0,
+          "seconds": 0.66,
+          "log": "final-7.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-outcome-attribution.mjs",
+          "exit": 0,
+          "seconds": 1.34,
+          "log": "final-8.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-clinician-actor-links.mjs",
+          "exit": 0,
+          "seconds": 1.19,
+          "log": "final-9.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-contribution-usefulness.mjs",
+          "exit": 0,
+          "seconds": 1.29,
+          "log": "final-10.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-reputation-reconciliation.mjs",
+          "exit": 0,
+          "seconds": 1.33,
+          "log": "final-11.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-embedding-corpus.mjs",
+          "exit": 0,
+          "seconds": 0.78,
+          "log": "final-12.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-world-evidence.mjs",
+          "exit": 0,
+          "seconds": 1.04,
+          "log": "final-13.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-world-drafts.mjs",
+          "exit": 0,
+          "seconds": 1.66,
+          "log": "final-14.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-world-references.mjs",
+          "exit": 0,
+          "seconds": 1.49,
+          "log": "final-15.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-manifests.mjs",
+          "exit": 0,
+          "seconds": 1.8,
+          "log": "final-16.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-normalization.mjs",
+          "exit": 0,
+          "seconds": 1.7,
+          "log": "final-17.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-normalization-receipts.mjs",
+          "exit": 0,
+          "seconds": 1.74,
+          "log": "final-18.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-worker.mjs",
+          "exit": 0,
+          "seconds": 1.84,
+          "log": "final-19.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-world-snapshots.mjs",
+          "exit": 0,
+          "seconds": 1.7,
+          "log": "final-20.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-place-drafts.mjs",
+          "exit": 0,
+          "seconds": 1.81,
+          "log": "final-21.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-place-evidence.mjs",
+          "exit": 0,
+          "seconds": 1.85,
+          "log": "final-22.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-region-boundaries.mjs",
+          "exit": 0,
+          "seconds": 1.61,
+          "log": "final-23.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-place-boundaries.mjs",
+          "exit": 0,
+          "seconds": 1.82,
+          "log": "final-24.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-import.mjs",
+          "exit": 0,
+          "seconds": 1.02,
+          "log": "final-25.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-source-provenance.mjs",
+          "exit": 0,
+          "seconds": 0.95,
+          "log": "final-26.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-model-policy.mjs",
+          "exit": 0,
+          "seconds": 1.02,
+          "log": "final-27.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-realtime-policy.mjs",
+          "exit": 0,
+          "seconds": 0.94,
+          "log": "final-28.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-realtime-http.mjs",
+          "exit": 0,
+          "seconds": 2.57,
+          "log": "final-29.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-legacy-archive.mjs",
+          "exit": 0,
+          "seconds": 1.91,
+          "log": "final-30.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-legacy-derived.mjs",
+          "exit": 0,
+          "seconds": 1.87,
+          "log": "final-31.log"
+        },
+        {
+          "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-startup-repro.mjs",
+          "exit": 0,
+          "seconds": 0.43,
+          "log": "final-32.log"
+        },
+        {
+          "command": "node --experimental-strip-types docs/atlas-command/runs/2026-11-07-verification-retrieval-repro.mjs",
+          "exit": 0,
+          "seconds": 0.56,
+          "log": "final-33.log"
+        },
+        {
+          "command": "npm run test:command:contracts",
+          "exit": 0,
+          "seconds": 0.28,
+          "log": "final-34.log"
+        },
+        {
+          "command": "npm run test:wave2",
+          "exit": 0,
+          "seconds": 0.28,
+          "log": "final-35.log"
+        },
+        {
+          "command": "npm run test:wave3",
+          "exit": 0,
+          "seconds": 0.24,
+          "log": "final-36.log"
+        },
+        {
+          "command": "node scripts/verify-capability-contract.mjs",
+          "exit": 0,
+          "seconds": 0.15,
+          "log": "final-37.log"
+        },
+        {
+          "command": "npm run check",
+          "exit": 0,
+          "seconds": 12.35,
+          "log": "final-38.log"
+        },
+        {
+          "command": "npm run test:safety",
+          "exit": 0,
+          "seconds": 2.84,
+          "log": "final-39.log"
+        },
+        {
+          "command": "npm run build",
+          "exit": 0,
+          "seconds": 5.6,
+          "log": "final-40.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+          "exit": 0,
+          "seconds": 0.12,
+          "log": "final-41.log"
+        },
+        {
+          "command": "npm audit --audit-level=moderate",
+          "exit": 0,
+          "seconds": 4.93,
+          "log": "final-42.log"
+        },
+        {
+          "command": "npm audit --omit=dev --audit-level=moderate",
+          "exit": 0,
+          "seconds": 3.96,
+          "log": "final-43.log"
+        }
+      ],
+      "atlas-noon-latest-results.json": [
+        {
+          "command": "npm run test:place-claims",
+          "exit": 0,
+          "seconds": 2.12,
+          "log": "latest-0.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-place-evidence.mjs",
+          "exit": 0,
+          "seconds": 2.17,
+          "log": "latest-1.log"
+        },
+        {
+          "command": "node --import tsx scripts/verify-place-boundaries.mjs",
+          "exit": 0,
+          "seconds": 1.96,
+          "log": "latest-2.log"
+        },
+        {
+          "command": "npm run check",
+          "exit": 0,
+          "seconds": 13.17,
+          "log": "latest-3.log"
+        },
+        {
+          "command": "npm run build",
+          "exit": 0,
+          "seconds": 5.19,
+          "log": "latest-4.log"
+        },
+        {
+          "command": "node --experimental-strip-types scripts/verify-packaged-migrations.mjs",
+          "exit": 0,
+          "seconds": 0.14,
+          "log": "latest-5.log"
+        }
+      ]
+    },
+    "logs": {
+      "local-0.log": {
+        "sha256": "e6b4523c2e906d11948c4c12e4defd40cc2b844300fd39627ba7749ad434c0af",
+        "proof_lines": [
+          "Dependency migration compatibility passed28pre-upgrade legacy/source/world/Place/boundary schema outputs and stable fingerprints; zero is preserved and legacy Place has no invented boundary default."
+        ]
+      },
+      "local-1.log": {
+        "sha256": "a16e3e8f800c9120b54d080bc219d67f295765445ef4a100bc01c7f26662b3a9",
+        "proof_lines": [
+          "Dependency security passed all locked patch floors, actual SQL identifier/proxy boundaries, bounded invalid collection, map colors/image decoding and loopback compressed/oversized/malformed JSON/upload rejection plus recovery. No PHI/source fetch/clinical activation."
+        ]
+      },
+      "local-2.log": {
+        "sha256": "80e91af349f7e824b1a719f1a0a17d408703ee569d4ff9877ac04f570e147d3a",
+        "proof_lines": [
+          "Structured claim support passed15scenarios, exact hash/Unicode span/source-version binding, structured value/unit/kind/time/geography, unavailable/contradictory/metadata/retention/retraction/prompt denial, zero and escaped/failed/loading/empty SSR. Fixture-only; no publisher/patient/clinical admission."
+        ]
+      },
+      "local-3.log": {
+        "sha256": "a2830b4a24350362b0f5907afeda1948aeacfc4f87d61aca0b31d4adbada5ec3",
+        "proof_lines": [
+          "DDx handler embedding tests passed (generate, trajectory, stream, vector-not-ready text retrieval, validation; fake services, no HTTP/DB/network).",
+          "DDx archive transport tests passed (healthy empty, dual outage, partial outage and fallback in JSON/SSE)."
+        ]
+      },
+      "local-4.log": {
+        "sha256": "fdf388d5e1e5d1840f39d02fd73136b3480303bbdb14dd2a0289aea2e93c4c98",
+        "proof_lines": [
+          "Case grounding notice SSR tests passed (healthy, text/vector degradation, empty, unavailable and accessible status). Not browser E2E."
+        ]
+      },
+      "local-5.log": {
+        "sha256": "bd2ef181ad9e6e90087609b6cbcc0ded8ba3440c4a5c2672a995044c289e3ec4",
+        "proof_lines": [
+          "DDx lifecycle passed 9 synthetic stream fixtures."
+        ]
+      },
+      "local-6.log": {
+        "sha256": "cd61eb1f46b3a279ed8df56944beb1e7f5c6220b09b5f890b36e849514b8cc19",
+        "proof_lines": [
+          "Specialist availability fixture passed (legacy fields withheld, profile goal independent, refresh removed).",
+          "Responder evidence fixture passed (legacy SQL bypassed, profile rank withheld, cached rows hidden)."
+        ]
+      },
+      "local-7.log": {
+        "sha256": "93e5d969efa181f6c4d4d62d39e7cba8f1a0ec1443417786e976459da940237d",
+        "proof_lines": [
+          "Reputation time projection passed pg Date, PostgreSQL text, ISO/offset strings, fractional expiry boundaries, replay and no expiry (no DB/network)."
+        ]
+      },
+      "local-8.log": {
+        "sha256": "72c56f7e22a2bb21395c7c9267da3b79564c2eef800120dd627b66c81fd70df6",
+        "proof_lines": [
+          "Outcome attribution behavior passed: authoritative review payload, rejection before writes, repeat resolution, unknown/empty display and hidden opinion suppression (fake services + SSR; no DB/network)."
+        ]
+      },
+      "local-9.log": {
+        "sha256": "6be38dabe1731d05744cebc5adb8891b06745b7bc72d9d8b7c1a89d89455590a",
+        "proof_lines": [
+          "Clinician actor links passed stable command/reviewer lineage, role/purpose/environment denial, malformed latest fail-closed, clinical projection separation, registered HTTP handler behavior and SSR (fake DB/services; no middleware/network)."
+        ]
+      },
+      "local-10.log": {
+        "sha256": "4579b57ad77f1ef560d39a4e694ae106b6e01e19405c4976e9c726388659da63",
+        "proof_lines": [
+          "Contribution usefulness passed source-derived 6-point synthetic expertise, replay/volume deduplication, 12-point distinct-outcome case, source/link/withdrawal invalidation, malformed-latest/outage handling, scope denial, actual HTTP handlers and SSR (fake DB/services; no real credit/network)."
+        ]
+      },
+      "local-11.log": {
+        "sha256": "4cba9c912989c1a310a7d92ecc88caaf2920ffaae7eb43fe178b3731488ae270",
+        "proof_lines": [
+          "Reputation reconciliation passed preserved legacy totals/zero/invalid values, no guessed identity/replacement/write, current lineage, stable reads, admission denial, truncation, outages, registered read-only HTTP handler and SSR (fake DB/services; no historical reconstruction or clinical credit)."
+        ]
+      },
+      "local-12.log": {
+        "sha256": "ccf1579cddb675cab9d1d6037abc16a7fadc2e045bd9d140d0f6b4f3829a8ca3",
+        "proof_lines": [
+          "Actual corpus job passed complete Unicode/negative/timeline/unit documents, provider no-truncation and explicit rejection, response alignment and zero writes on partial/invalid responses (fake DB/transport; no import/network)."
+        ]
+      },
+      "local-13.log": {
+        "sha256": "00d7ec66adeb4073a9aa68c79b9251ea29a8eccd8db880103b20a3af4699ccd4",
+        "proof_lines": [
+          "World evidence preflight passed 10 object contracts, evidence/verification separation, units/zero/missing coverage, source rights, temporal/geographic/case fit, no inferred release/infection/dose, unresolved-link exclusion, scoped synthetic-only API callback and failed/empty SSR. No DB, public ingestion, provider or clinical validation."
+        ]
+      },
+      "local-14.log": {
+        "sha256": "8ec6faa99200cf2d2f3063de9ac5437afe33978c2bc3f687549d55017d0de245",
+        "proof_lines": []
+      },
+      "local-15.log": {
+        "sha256": "d6ebe2d1feae38610b37193a0b01001e01bbecbcf870c90dad4518bf08de3e7e",
+        "proof_lines": []
+      },
+      "local-16.log": {
+        "sha256": "b24cd6be063257da46b93ea709fee0e63e0ec08c2338c0820c21239ee6cb8550",
+        "proof_lines": []
+      },
+      "local-17.log": {
+        "sha256": "d2735693c96dc2c071063cedc794a72af5a50f24d12f28f94896aa068a5ea7a3",
+        "proof_lines": []
+      },
+      "local-18.log": {
+        "sha256": "4c16d7360a30016193053e75d78de1c015fee77fa60628667dfbeddbbd3a5c7c",
+        "proof_lines": []
+      },
+      "local-19.log": {
+        "sha256": "4135e623f19bd4ad838493233ac4ad99b6366c06029e7601ca60d7e26ee6bb2d",
+        "proof_lines": [
+          "Source-derived world passed actual saved values/pins/zero/correction/retraction/conflict/time/geography/use exclusion, frozen sequence/API/no-stale SSR; clinical admission false. Versioned metadata inbox passed duplicate/correction/retraction/conflict, ancestor invalidation/orphan quarantine, receipt binding, API and hidden-stale SSR. Source worker passed controlled-clock durable enqueue/claim/run, replay/CAS, owner/fence/expiry, lost-lease checkpoint rollback, retry/restart/dead-letter and source-drift behavior; registered auth/permission HTTP and hidden-stale SSR. Explicit fake DB/governance/clock; actual SQL tested separately. No live transport/public imports."
+        ]
+      },
+      "local-20.log": {
+        "sha256": "392761e312858f104221c89605c8c90e20f12b110b0aa1b37ce97b869be7fe40",
+        "proof_lines": [
+          "Source-world pinned reference/case metadata/auth HTTP/SSR/currentness tests and snapshots passed actual workflow/prepare/append, immutable zero/pins/result/request, exact replay after correction/withdrawal/removal, CAS/actor conflicts, late-expiry rollback, current-vs-history/stale/registry/retraction/poison denial and registered auth HTTP/hidden-stale SSR. Explicit fake DB/governance; no publisher calls/imports."
+        ]
+      },
+      "local-21.log": {
+        "sha256": "345c28cbc1c2464a67acdf67b593ed72ffa5521fd66c4daacb9632718941100a",
+        "proof_lines": [
+          "Place drafts passed actual source worker/snapshot/reference/compose/append, zero/pins/case metadata, duplicate/raw/scope/version rejection, exact replay/CAS/actor conflicts, rollback/expiry, source/case/region correction and withdrawal/currentness, poison denial and registered auth HTTP/hidden-stale SSR. Synthetic fake DB only; publisher calls/imports0."
+        ]
+      },
+      "local-22.log": {
+        "sha256": "1d53adf8d71a52c17dd865f719bbbede70e5c2d09d70a9cd523f781c49a8c760",
+        "proof_lines": [
+          "Place evidence passed exact draft pins, saved structured paths/zero/time diagnostics, unavailable publisher spans, bounded current/unversioned geometry/CRS/validity/empty/oversize/change/outage denial, auth HTTP/SSR and AUDIT-20261129-PLACE-HISTORY-01 actual parent current/empty/correction/withdrawal/error/loading history retained with disabled composer. Fake SQL only; no real browser or publisher calls/imports."
+        ]
+      },
+      "local-23.log": {
+        "sha256": "749d651c9ae4c6c89900db87e0be65dfccdeb27dfa317d71163373e710bb55c6",
+        "proof_lines": [
+          "Region boundaries passed server-only capture/schema/pins/hash/current/history/invalid/oversize/future/outage/poison checks, raw geometry exclusion, actual registered HTTP GET/POST/auth/no-store/400/409 and failed/loading SSR hiding. Fake SQL here; actual SQL suite separate; public imports0."
+        ]
+      },
+      "local-24.log": {
+        "sha256": "7e0c4f7ba3c4f9bdd75ccc2fc5ae4b30d90d6368ebef15937c5c22dd088dcbba",
+        "proof_lines": [
+          "Boundary-pinned Place passed v1 hash/replay compatibility, v2 sealed exact pins, geometry invalidation/no stale values, malformed v2 denial, actual wrapper first-capture prerequisite and failed/loading/empty/current-drift disabled controls, actual save/retry immutable body/pin, registered HTTP GET/POST/auth/no-store/400/409 and captured metadata/legacy labels. Fake SQL; real SQL suite separate; public imports0."
+        ]
+      },
+      "local-25.log": {
+        "sha256": "9fb5c287de2e74c7a62f610b5ab966b5921bec19c4ee3d0ec96ae124f7b97a0a",
+        "proof_lines": [
+          "Source import passed mandatory declared-license guard for all flag states, seed-license parity/all10 original IDs, rejection before lookup/write, duplicate-only no-event behavior, metadata/environment/malformed boundaries, model-license denial, sanitized failure, count-consistent actual API/UI callbacks and notice SSR (fake services; no public import or live rights approval)."
+        ]
+      },
+      "local-26.log": {
+        "sha256": "afd99a07fb2a00e6aba206d819d5e4d29deacf527c9560f253a0836435d99d76",
+        "proof_lines": [
+          "Manual source provenance passed unknown source/publication, case/publication/import separation, calendar precision/leap/future/conflict preservation, forged metadata denial, actual case/study DTOs, view bindings and escaped/legacy/malformed SSR. Declarations only; no source rights, clinical validation, historical repair, DB or publisher calls."
+        ]
+      },
+      "local-27.log": {
+        "sha256": "3b7bab9d8e176c275720d0744867a7f5657c5413cbfa7440f19088f821ef58f3",
+        "proof_lines": [
+          "Legacy model policy passed fixed provider/index identities, development compatibility, production/staging/invalid-env denial before actual shared reasoning/embedding/DDx/chat I/O, sanitized provider failure, synthetic-name/stage non-approval, scoped registry role/purpose/empty/outage/malformed/limited handling, actual HTTP callback and SSR. No live provider calls, clinical approval, real registry binding or source ingestion."
+        ]
+      },
+      "local-28.log": {
+        "sha256": "15201ccf5ba6081fbc1b4bf5e856d5ad549937f864f746313a68d249e7ccdff5",
+        "proof_lines": [
+          "Realtime policy passed actual signed JWT/middleware canonical deployment denial before governance, post-resolution scope guard, disjoint constrained scopes fail-closed, actual hub permission/purpose/tenant/environment/organization/expiry, raw-payload removal, bounded refresh, immutable context, slow/disconnected cleanup and actual browser controller invalidation/reconnect fixtures. Fake identity store/transports only; no DB, browser E2E, publisher, clinical or production acceptance."
+        ]
+      },
+      "local-29.log": {
+        "sha256": "bcf7dfb780c0f0c082f0d232bf15dc8ef9e5205cabb9dfcd3fb4c9e1229bc4d3",
+        "proof_lines": [
+          "Realtime HTTP passed actual Express route callback, actual signed-JWT authentication and permission middleware, pre-stream tenant denial, private/no-store, real loopback SSE delivery, researcher case-event denial, sanitized invalidations, credential-expiry terminal/EOF and disconnect cleanup. Governance, consent and audit stores are explicit fakes; no browser/production identity or clinical authorization claimed."
+        ]
+      },
+      "local-30.log": {
+        "sha256": "1c7f4cd97dc3a7888d62574c6840682ed6813512732f1c9f3967f45967a2c8f5",
+        "proof_lines": [
+          "Legacy archive passed actual signed HTTP/auth/permission/domain/query boundaries; all14 covered methods deny unresolved patient/facility/region/investigation scope, wrong purpose/role/expiry/deployment before SQL; immutable async context/concurrency and post-read expiry denial; no origin/license bypass; valid map DTO; real QueryClient/observer failed-refresh removal, empty vs unavailable and recovery, and notice SSR. Fake identity/DB/audit/consent in HTTP; no live source/model, browser E2E or clinical admission."
+        ]
+      },
+      "local-31.log": {
+        "sha256": "b04300a0f006b62aa986103768900b33e704d092abc121b4530113202f540c91",
+        "proof_lines": [
+          "Legacy derived boundary passed8 actual methods, separate derivative permissions, signed HTTP/auth/query/refresh aliases, denied four unresolved dimensions and purpose/expiry before SQL, post-read expiry, scoped raw statements and read-only repeatable snapshot, fresh vector DTO, no cache authority or stale-success/accuracy-zero fallback, actual QueryClient/observer unavailable/empty/recovery and notice SSR. Fake identity/consent/audit/DB; real loopback only. No live source, browser, privacy/clinical or production admission."
+        ]
+      },
+      "local-32.log": {
+        "sha256": "ddd117863a4c1d90c73f98c9b3a81c0afa29d8308790883e33a01984eb6d0732",
+        "proof_lines": []
+      },
+      "local-33.log": {
+        "sha256": "f5ec8b38ed9125b193b72b39b6e1f980fcb451030c958f349a2b2e4167d9fc11",
+        "proof_lines": []
+      },
+      "local-34.log": {
+        "sha256": "c65870fb9a02c70c735f2178271d7ed8b835fc5040192e528d133fde41d44152",
+        "proof_lines": [
+          "Atlas Command contract proof passed (stable queries; clinical and signal invariants)."
+        ]
+      },
+      "local-35.log": {
+        "sha256": "4ef7b97d58735f861a56edb833fbfaf4a5c3c0d63b4c5e9194d50dba5022843e",
+        "proof_lines": []
+      },
+      "local-36.log": {
+        "sha256": "2a6319dc93e93054bd9b41ce3689ed2e3e59d41a4b304056bd987538038d2e40",
+        "proof_lines": [
+          "Atlas Command Wave 3 longitudinal and enterprise proofs passed."
+        ]
+      },
+      "local-37.log": {
+        "sha256": "b6fde134cf05e802377e197da984df0b830b8914fbc35d7e3c9da36ee332f418",
+        "proof_lines": [
+          "Atlas capability contract passed (71 capabilities across 103 source files)."
+        ]
+      },
+      "local-38.log": {
+        "sha256": "d2bcca2e4e0d125bacea18d6c7a3ec55d0ddab9062c553ebacac874cb2db70fe",
+        "proof_lines": []
+      },
+      "local-39.log": {
+        "sha256": "dafa70ca704bdb02b4eb5d06ce7d4fc57001d0daf655a9be9d262d9357a5917d",
+        "proof_lines": [
+          "truth-safety proof passed",
+          "security-foundation proof passed",
+          "governance-and-outbox proof passed",
+          "upload-quarantine proof passed",
+          "Atlas Command proof passed (100 roadmap-derived starter concepts; deterministic replay; production synthetic guard; truthful suppression)."
+        ]
+      },
+      "local-40.log": {
+        "sha256": "231535c272fad8dc8e80e33bbb13ecd30fad813007aafb9174646f4001b2d0e2",
+        "proof_lines": []
+      },
+      "local-41.log": {
+        "sha256": "da1783fdbc94b388754d815b791f46f7cbc8a506216a12b51d43aa653369dc68",
+        "proof_lines": []
+      },
+      "local-42.log": {
+        "sha256": "88dab0b1c2006451a14d2f21cff92100ee5880d9b0e0fc0a497a34514a8d31c7",
+        "proof_lines": [
+          "found 0 vulnerabilities"
+        ]
+      },
+      "local-43.log": {
+        "sha256": "9642f9e32c51e124f67bb86b2c1066633802b3c10843ae6a0955d1a204796f0f",
+        "proof_lines": [
+          "found 0 vulnerabilities"
+        ]
+      },
+      "final-0.log": {
+        "sha256": "368b73a80088aa20bc6864c4f24e4e227b9177b4af91cde55db457321200f373",
+        "proof_lines": [
+          "Dependency migration compatibility passed28pre-upgrade legacy/source/world/Place/boundary schema outputs and stable fingerprints; zero is preserved and legacy Place has no invented boundary default."
+        ]
+      },
+      "final-1.log": {
+        "sha256": "5ff82f03e5f518e3bc885df9a3c93eca88cee3c21e0008a62013c1712105130c",
+        "proof_lines": [
+          "Dependency security passed all locked patch floors, actual SQL identifier/proxy boundaries, bounded invalid collection, map colors/image decoding and loopback compressed/oversized/malformed JSON/upload rejection plus recovery. No PHI/source fetch/clinical activation."
+        ]
+      },
+      "final-2.log": {
+        "sha256": "878d977e4525f8e18f0d144c28b0fafd0f7d99943e16ebcedfbf9d265c0941f2",
+        "proof_lines": [
+          "Structured claim support passed15scenarios, exact hash/Unicode span/source-version binding, structured value/unit/kind/time/geography, unavailable/contradictory/metadata/retention/retraction/prompt denial, zero and escaped/failed/loading/empty SSR. Fixture-only; no publisher/patient/clinical admission."
+        ]
+      },
+      "final-3.log": {
+        "sha256": "6466bef398ba71d77204694ce76190ea3adc0739444f495ea822debe39b5ad70",
+        "proof_lines": [
+          "DDx handler embedding tests passed (generate, trajectory, stream, vector-not-ready text retrieval, validation; fake services, no HTTP/DB/network).",
+          "DDx archive transport tests passed (healthy empty, dual outage, partial outage and fallback in JSON/SSE)."
+        ]
+      },
+      "final-4.log": {
+        "sha256": "0066bc1c5b388c437ad910ad443a4ce616bf017404f0730aa1ad4651a4aa3ec5",
+        "proof_lines": [
+          "Case grounding notice SSR tests passed (healthy, text/vector degradation, empty, unavailable and accessible status). Not browser E2E."
+        ]
+      },
+      "final-5.log": {
+        "sha256": "49dc5001707dd1846137c1b8263a156356c0042fbdfebcbcdc6f3fdae3ebb5d2",
+        "proof_lines": [
+          "DDx lifecycle passed 9 synthetic stream fixtures."
+        ]
+      },
+      "final-6.log": {
+        "sha256": "f4428ced5594fc9769a0b3f4e547c4d0668c9f294d64a97e1a1ccaa04bc9424d",
+        "proof_lines": [
+          "Specialist availability fixture passed (legacy fields withheld, profile goal independent, refresh removed).",
+          "Responder evidence fixture passed (legacy SQL bypassed, profile rank withheld, cached rows hidden)."
+        ]
+      },
+      "final-7.log": {
+        "sha256": "390d60aa812ad17d74ee608fe4bcfbd695a525476211085bd9bb86776e16db0b",
+        "proof_lines": [
+          "Reputation time projection passed pg Date, PostgreSQL text, ISO/offset strings, fractional expiry boundaries, replay and no expiry (no DB/network)."
+        ]
+      },
+      "final-8.log": {
+        "sha256": "4431f64cee32ef1cf2aeeb5d6c212251effceec96d48726e6393aaf6ae092cb7",
+        "proof_lines": [
+          "Outcome attribution behavior passed: authoritative review payload, rejection before writes, repeat resolution, unknown/empty display and hidden opinion suppression (fake services + SSR; no DB/network)."
+        ]
+      },
+      "final-9.log": {
+        "sha256": "e5094bcaabf8f2ef77153a66aae7097d7e74a284dcb0f2518f6fd22b4e55884c",
+        "proof_lines": [
+          "Clinician actor links passed stable command/reviewer lineage, role/purpose/environment denial, malformed latest fail-closed, clinical projection separation, registered HTTP handler behavior and SSR (fake DB/services; no middleware/network)."
+        ]
+      },
+      "final-10.log": {
+        "sha256": "2ed21110e3bb74ca7775504ad76da477f3c5ee3dda591e63d8c22b4fb8e03891",
+        "proof_lines": [
+          "Contribution usefulness passed source-derived 6-point synthetic expertise, replay/volume deduplication, 12-point distinct-outcome case, source/link/withdrawal invalidation, malformed-latest/outage handling, scope denial, actual HTTP handlers and SSR (fake DB/services; no real credit/network)."
+        ]
+      },
+      "final-11.log": {
+        "sha256": "d044bff3c70e1c3a7a8b9e2da05d4fe44d07ceb9bd9ef67bf0e21fde947adc69",
+        "proof_lines": [
+          "Reputation reconciliation passed preserved legacy totals/zero/invalid values, no guessed identity/replacement/write, current lineage, stable reads, admission denial, truncation, outages, registered read-only HTTP handler and SSR (fake DB/services; no historical reconstruction or clinical credit)."
+        ]
+      },
+      "final-12.log": {
+        "sha256": "37f6871c68a6581bb4bb2e44ded12c1aab496dce06864252320b973898b3b5ac",
+        "proof_lines": [
+          "Actual corpus job passed complete Unicode/negative/timeline/unit documents, provider no-truncation and explicit rejection, response alignment and zero writes on partial/invalid responses (fake DB/transport; no import/network)."
+        ]
+      },
+      "final-13.log": {
+        "sha256": "d2c78fb7bb895c0b1713fcf8faccc4ff39e90c9db290dd223be73495fb48e8e3",
+        "proof_lines": [
+          "World evidence preflight passed 10 object contracts, evidence/verification separation, units/zero/missing coverage, source rights, temporal/geographic/case fit, no inferred release/infection/dose, unresolved-link exclusion, scoped synthetic-only API callback and failed/empty SSR. No DB, public ingestion, provider or clinical validation."
+        ]
+      },
+      "final-14.log": {
+        "sha256": "20b47c0129d368c970046ce39346be7dde6ae80822de970078364fe6cd29235c",
+        "proof_lines": []
+      },
+      "final-15.log": {
+        "sha256": "0582967f0b2649c2147c20c79c19b2e7a5574282c1e0d2818be87bd15b8481e2",
+        "proof_lines": []
+      },
+      "final-16.log": {
+        "sha256": "8e1a537d98241be153b8b76ddb826bd9f6ea23d80d0a29924a58ccf4dfdfc97d",
+        "proof_lines": []
+      },
+      "final-17.log": {
+        "sha256": "01138b046faf1029424b4c0036215f5529c59dcb7b28e2a270da23a6284e59c2",
+        "proof_lines": []
+      },
+      "final-18.log": {
+        "sha256": "bc1e04eac80e9b71a00d09f08501ee3cd2dc919456531837767fa2ed856c400a",
+        "proof_lines": []
+      },
+      "final-19.log": {
+        "sha256": "7a454bdbc334a7dc693a8908a198936ac30fc6b4edfd086606685a1de8ed1e9e",
+        "proof_lines": [
+          "Source-derived world passed actual saved values/pins/zero/correction/retraction/conflict/time/geography/use exclusion, frozen sequence/API/no-stale SSR; clinical admission false. Versioned metadata inbox passed duplicate/correction/retraction/conflict, ancestor invalidation/orphan quarantine, receipt binding, API and hidden-stale SSR. Source worker passed controlled-clock durable enqueue/claim/run, replay/CAS, owner/fence/expiry, lost-lease checkpoint rollback, retry/restart/dead-letter and source-drift behavior; registered auth/permission HTTP and hidden-stale SSR. Explicit fake DB/governance/clock; actual SQL tested separately. No live transport/public imports."
+        ]
+      },
+      "final-20.log": {
+        "sha256": "245c7a501e8e8a335fadd60d3528b8cbc351c14d892bd8fd987405201276b917",
+        "proof_lines": [
+          "Source-world pinned reference/case metadata/auth HTTP/SSR/currentness tests and snapshots passed actual workflow/prepare/append, immutable zero/pins/result/request, exact replay after correction/withdrawal/removal, CAS/actor conflicts, late-expiry rollback, current-vs-history/stale/registry/retraction/poison denial and registered auth HTTP/hidden-stale SSR. Explicit fake DB/governance; no publisher calls/imports."
+        ]
+      },
+      "final-21.log": {
+        "sha256": "44064ab05d4ccaf7f1a0ddaaa5e4287b8f622091a4012efc6aeda8fb79b44f87",
+        "proof_lines": [
+          "Place drafts passed actual source worker/snapshot/reference/compose/append, zero/pins/case metadata, duplicate/raw/scope/version rejection, exact replay/CAS/actor conflicts, rollback/expiry, source/case/region correction and withdrawal/currentness, poison denial and registered auth HTTP/hidden-stale SSR. Synthetic fake DB only; publisher calls/imports0."
+        ]
+      },
+      "final-22.log": {
+        "sha256": "333f623fe9729cb3eb39c5ea7e210d2dcc4e8698f8d91e390e5b45bf2f89762b",
+        "proof_lines": [
+          "Place evidence passed exact draft pins, saved structured paths/zero/time diagnostics, unavailable publisher spans, bounded current/unversioned geometry/CRS/validity/empty/oversize/change/outage denial, auth HTTP/SSR and AUDIT-20261129-PLACE-HISTORY-01 actual parent current/empty/correction/withdrawal/error/loading history retained with disabled composer. Fake SQL only; no real browser or publisher calls/imports."
+        ]
+      },
+      "final-23.log": {
+        "sha256": "1914524d7f520c17c14ac4b2a84be11f3ebd0b7f91d21728e84d9b9d29ee292d",
+        "proof_lines": [
+          "Region boundaries passed server-only capture/schema/pins/hash/current/history/invalid/oversize/future/outage/poison checks, raw geometry exclusion, actual registered HTTP GET/POST/auth/no-store/400/409 and failed/loading SSR hiding. Fake SQL here; actual SQL suite separate; public imports0."
+        ]
+      },
+      "final-24.log": {
+        "sha256": "fc34e2d4c30859c1780d564af22e5940e19297ef569835d89596b8ff31113d1a",
+        "proof_lines": [
+          "Boundary-pinned Place passed v1 hash/replay compatibility, v2 sealed exact pins, geometry invalidation/no stale values, malformed v2 denial, actual wrapper first-capture prerequisite and failed/loading/empty/current-drift disabled controls, actual save/retry immutable body/pin, registered HTTP GET/POST/auth/no-store/400/409 and captured metadata/legacy labels. Fake SQL; real SQL suite separate; public imports0."
+        ]
+      },
+      "final-25.log": {
+        "sha256": "226c59538f80cfed5836c9fc5d8d8c974a479466ebce8bb144b6772f640c107d",
+        "proof_lines": [
+          "Source import passed mandatory declared-license guard for all flag states, seed-license parity/all10 original IDs, rejection before lookup/write, duplicate-only no-event behavior, metadata/environment/malformed boundaries, model-license denial, sanitized failure, count-consistent actual API/UI callbacks and notice SSR (fake services; no public import or live rights approval)."
+        ]
+      },
+      "final-26.log": {
+        "sha256": "167d9ac38d5688251f346732bbf187d3728f8e2296de8afc523b5e85584a7948",
+        "proof_lines": [
+          "Manual source provenance passed unknown source/publication, case/publication/import separation, calendar precision/leap/future/conflict preservation, forged metadata denial, actual case/study DTOs, view bindings and escaped/legacy/malformed SSR. Declarations only; no source rights, clinical validation, historical repair, DB or publisher calls."
+        ]
+      },
+      "final-27.log": {
+        "sha256": "94e5609e739c81e863236f17f32073dcfb265037bffb19a76167e81874e1da7e",
+        "proof_lines": [
+          "Legacy model policy passed fixed provider/index identities, development compatibility, production/staging/invalid-env denial before actual shared reasoning/embedding/DDx/chat I/O, sanitized provider failure, synthetic-name/stage non-approval, scoped registry role/purpose/empty/outage/malformed/limited handling, actual HTTP callback and SSR. No live provider calls, clinical approval, real registry binding or source ingestion."
+        ]
+      },
+      "final-28.log": {
+        "sha256": "47d4d022eac2b06c151be11f8859dd82c93e43863fb214cae64efc31b29d853d",
+        "proof_lines": [
+          "Realtime policy passed actual signed JWT/middleware canonical deployment denial before governance, post-resolution scope guard, disjoint constrained scopes fail-closed, actual hub permission/purpose/tenant/environment/organization/expiry, raw-payload removal, bounded refresh, immutable context, slow/disconnected cleanup and actual browser controller invalidation/reconnect fixtures. Fake identity store/transports only; no DB, browser E2E, publisher, clinical or production acceptance."
+        ]
+      },
+      "final-29.log": {
+        "sha256": "6a859b9347f7f4552dd56a652126b9bb5326eee4d65ac4caff3a7c3f3ed7df72",
+        "proof_lines": [
+          "Realtime HTTP passed actual Express route callback, actual signed-JWT authentication and permission middleware, pre-stream tenant denial, private/no-store, real loopback SSE delivery, researcher case-event denial, sanitized invalidations, credential-expiry terminal/EOF and disconnect cleanup. Governance, consent and audit stores are explicit fakes; no browser/production identity or clinical authorization claimed."
+        ]
+      },
+      "final-30.log": {
+        "sha256": "f17f75b81b707ee33efb005607d8e91351cde95256cc142388d771401d63cb4e",
+        "proof_lines": [
+          "Legacy archive passed actual signed HTTP/auth/permission/domain/query boundaries; all14 covered methods deny unresolved patient/facility/region/investigation scope, wrong purpose/role/expiry/deployment before SQL; immutable async context/concurrency and post-read expiry denial; no origin/license bypass; valid map DTO; real QueryClient/observer failed-refresh removal, empty vs unavailable and recovery, and notice SSR. Fake identity/DB/audit/consent in HTTP; no live source/model, browser E2E or clinical admission."
+        ]
+      },
+      "final-31.log": {
+        "sha256": "4c7f82c0dc7e611f9d28a82199da3ad9a38e12840dc13ffadcd1373cd9eeda70",
+        "proof_lines": [
+          "Legacy derived boundary passed8 actual methods, separate derivative permissions, signed HTTP/auth/query/refresh aliases, denied four unresolved dimensions and purpose/expiry before SQL, post-read expiry, scoped raw statements and read-only repeatable snapshot, fresh vector DTO, no cache authority or stale-success/accuracy-zero fallback, actual QueryClient/observer unavailable/empty/recovery and notice SSR. Fake identity/consent/audit/DB; real loopback only. No live source, browser, privacy/clinical or production admission."
+        ]
+      },
+      "final-32.log": {
+        "sha256": "4b2a8078d0e165224793ab16c5766931652a6a5c88afb925a1f28f37ff702073",
+        "proof_lines": []
+      },
+      "final-33.log": {
+        "sha256": "8d5aadeeba7d79540e977a84592fd91fc7d8b734940305a73708402180e3d2be",
+        "proof_lines": []
+      },
+      "final-34.log": {
+        "sha256": "d6dd9d1982a82c7622ba6901c2ce0117a7f0446e22512013949636af23250533",
+        "proof_lines": [
+          "Atlas Command contract proof passed (stable queries; clinical and signal invariants)."
+        ]
+      },
+      "final-35.log": {
+        "sha256": "6c0251317c3b29c718370a21bd0f54ff22c38c6ad8022fe5a332f7633d78a108",
+        "proof_lines": [
+          "Atlas Command Wave 2 proof passed (3 synthetic sources, 5 facilities, 42 encounters, baseline deviation, privacy suppression, controlled reveal, outcome reanalysis, checked PostGIS migration).",
+          "Evidence reputation projection passed duplicate/replay, correction, expiry and clinician isolation."
+        ]
+      },
+      "final-36.log": {
+        "sha256": "b585e7f256cfe25284a08830204049a2e4b7872242dcd9e04eb1bc8d28245f9e",
+        "proof_lines": [
+          "Atlas Command Wave 3 longitudinal and enterprise proofs passed."
+        ]
+      },
+      "final-37.log": {
+        "sha256": "0a82792714025b3955d5eaa92e43397b9ab0db1e568ac5a04c5136d6f7ba51f0",
+        "proof_lines": [
+          "Atlas capability contract passed (71 capabilities across 103 source files)."
+        ]
+      },
+      "final-38.log": {
+        "sha256": "9bc18a6618400eb03d6626969a4caa5ceda3eb97c8d715e5624c242335492b21",
+        "proof_lines": []
+      },
+      "final-39.log": {
+        "sha256": "b731c0931ca33288950c9bff8a2da9c284dfb03a1888d8c75539adc0d3129521",
+        "proof_lines": [
+          "Evidence reputation projection passed duplicate/replay, correction, expiry and clinician isolation.",
+          "Atlas Command Wave 3 longitudinal and enterprise proofs passed.",
+          "Wave 3 UI contract passed (typed controls, role/deep-link guard, responsive layouts, truthful degraded states, and patient speculation boundary).",
+          "Atlas Command contract proof passed (stable queries; clinical and signal invariants).",
+          "Atlas capability contract passed (71 capabilities across 103 source files)."
+        ]
+      },
+      "final-40.log": {
+        "sha256": "74d5906cb9f40b07d066b4305d997c9a2f3f38e731d6d6022884ac6af1813017",
+        "proof_lines": []
+      },
+      "final-41.log": {
+        "sha256": "f3270045ff7186e7e0e29c3c8ae57c925caa4c97767ce4e48c61f53c7ff28dc5",
+        "proof_lines": [
+          "Packaged Wave 2/3 SQL passed moved-bundle, missing, tampered, history and rollback fixtures."
+        ]
+      },
+      "final-42.log": {
+        "sha256": "da40183d8aff023364a3da50699a522d2ac0094242d321f3d7c73d96369b7fa6",
+        "proof_lines": [
+          "found 0 vulnerabilities"
+        ]
+      },
+      "final-43.log": {
+        "sha256": "2bbf67f003be71dab11a16abdfac27fd55b794eeea010c6ca5038463fd042956",
+        "proof_lines": [
+          "found 0 vulnerabilities"
+        ]
+      },
+      "latest-0.log": {
+        "sha256": "27f37b6d708428009bb090cfd7f48a71562757d6a5e6873c0e606cdc0504eb8b",
+        "proof_lines": [
+          "Structured claim support passed15scenarios, exact hash/Unicode span/source-version binding, structured value/unit/kind/time/geography, unavailable/contradictory/metadata/retention/retraction/prompt denial, zero and escaped/failed/loading/empty SSR. Fixture-only; no publisher/patient/clinical admission."
+        ]
+      },
+      "latest-1.log": {
+        "sha256": "013808ba9b8fe14830a1c4a6042f08ae2777df794c1f7166c697302654d8431a",
+        "proof_lines": [
+          "Place evidence passed exact draft pins, saved structured paths/zero/time diagnostics, unavailable publisher spans, bounded current/unversioned geometry/CRS/validity/empty/oversize/change/outage denial, auth HTTP/SSR and AUDIT-20261129-PLACE-HISTORY-01 actual parent current/empty/correction/withdrawal/error/loading history retained with disabled composer. Fake SQL only; no real browser or publisher calls/imports."
+        ]
+      },
+      "latest-2.log": {
+        "sha256": "d6c64bb59ba8eb3a9867fae53e691d3f0e993024eb289277047b633fa1c3ff1c",
+        "proof_lines": [
+          "Boundary-pinned Place passed v1 hash/replay compatibility, v2 sealed exact pins, geometry invalidation/no stale values, malformed v2 denial, actual wrapper first-capture prerequisite and failed/loading/empty/current-drift disabled controls, actual save/retry immutable body/pin, registered HTTP GET/POST/auth/no-store/400/409 and captured metadata/legacy labels. Fake SQL; real SQL suite separate; public imports0."
+        ]
+      },
+      "latest-3.log": {
+        "sha256": "9ccfe422bbe364e427195dd1d7416bc5bb2d189d5fbd50bb518b02c8bae0b946",
+        "proof_lines": []
+      },
+      "latest-4.log": {
+        "sha256": "780dedffda516b3c6a462c930f13585fbee41fffa97e9ce09a9decf80879de3d",
+        "proof_lines": []
+      },
+      "latest-5.log": {
+        "sha256": "9f8f2a852dc25f4e9eb499826f78f1de833298ad08224a83e62abcc893e73d91",
+        "proof_lines": [
+          "Packaged Wave 2/3 SQL passed moved-bundle, missing, tampered, history and rollback fixtures."
+        ]
+      }
+    }
+  },
+  "final_HTTP_rerun": {
+    "command": "node --import tsx scripts/verify-place-evidence.mjs",
+    "exit": 0,
+    "log": "final-http.log"
+  },
+  "test_sequence": "Broad44local commands pass after source-setup correction; final6targeted checks plus finalHTTP pass after response-binding/retention refinements. Exact functional-headCI46711843560 all5jobs/every step success, including actual9assessment PostGIS checks. No local SQL/browser acceptance. Docs-only final-headCI is checked after push and linked in PR metadata.",
+  "initial_failure": {
+    "commands": 4,
+    "reason": "Local source materialization omitted script/build.ts; authenticated fresh blob247a808 restored, complete44commands rerun all pass. This was a local setup failure, not waived assertions or an application regression."
+  },
+  "source_materialization": {
+    "fresh_remote_matching_blobs": 431,
+    "cached_verified": 224,
+    "fresh_downloads": 207,
+    "binary_reference_assets_excluded": true,
+    "shell_git_auth": "git ls-remote exit128; could not read Username. Authenticated connector CAS/CI used.",
+    "AGENTS": "No applicable remote or accessible ancestor AGENTS.md"
+  },
+  "source_hashes": {
+    ".github/workflows/ci.yml": "3615e620747ddaeabc99614c2b8108eeb9898a97",
+    "client/src/components/command/place-evidence.tsx": "d1042d99b5f3f536392c0413c596929234d0e86e",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json": "8029c8310cc49e61abe1d13afe962c66da1124d0",
+    "docs/atlas-command/ATLAS_COMMAND_TARGET_ONTOLOGY.md": "4f9a07cd0ed16ac98c2aec83a54837d3817c2079",
+    "package.json": "05f5e5e65d14889b9983b5b46a4898388ad59ef1",
+    "scripts/verify-place-evidence-postgres.mjs": "b0f0f28e09a0fe2abd5afca6aefef24a4b4027ea",
+    "scripts/verify-place-evidence.mjs": "e800f571b71fca6a42488562bd6473cf309a094d",
+    "server/command/wave2-routes.ts": "d479710ec61ebe74ed57b7d3cae50f354e55d7bc",
+    "shared/place-claims.ts": "adf6e43f6bb3673ac01cda15dc5ff3fecae292d7",
+    "server/command/place-claims.ts": "4d7767b898d6128555417352c4c9d404d6d2b9fd",
+    "client/src/components/command/place-claims.tsx": "ef0229a21d2324ea01292e92e8f1d3e1361dbcca",
+    "scripts/verify-place-claims.mjs": "6b5ec7e8ef967b3d574177903826cc571220d20f"
+  },
+  "runtime": {
+    "node": "22.23.5",
+    "npm": "10.9.4",
+    "timezone": "America/Chicago",
+    "clean_install": {
+      "packages": 470,
+      "exit": 0
+    },
+    "local_postgres": "unavailable: psql/docker/server binaries absent; no local SQL execution",
+    "browser": "Chromium symlink target absent; Playwright launch failed missing executable; supported chromium headless-shell install exited1 with download access denied. Not browser acceptance.",
+    "staging": "No approved staging/IdP/source interface"
+  },
+  "migration": {
+    "physical_DDL": "none; read-only additive endpoint/contract. Existing immutable Place v1/v2/event history unchanged.",
+    "rollback": "Additive read-only contract/preview; no DDL/data backfill or event rewrite. Disable/remove preview route/UI while retaining saved Place v1/v2 decode/currentness/history and original source/clinical behavior."
+  },
+  "ingestion": {
+    "publisher_calls": 0,
+    "public_records_imported": 0,
+    "live_model_calls": 0,
+    "new_persisted_source_documents": 0,
+    "preview_scenarios": 15,
+    "mode": "server-authored structured fixture document, not raw publisher text. Fifteen scenario types are not independent source records/cases/imports.",
+    "supported_fixture_state": "Exact structured measurement support only; publisherEntailment always unavailable; all clinical/source/patient flags false.",
+    "existing_fixture_counts": "Exact code-headCI passed: existing worker8receipt/inbox, separate Place3drafts/4snapshots/3receipt-inbox, boundary-pinned Place1legacy+3v2/3boundaries/1snapshot/receipt-inbox. New9SQLclaim assessment scenarios read existing records; no new source documents/imports/writes. Independent suites not additive.",
+    "freshness_lag_rejections_deadletters_schema_drift": "unknown_live",
+    "license_coverage_independence_raw_retention": "not accepted",
+    "correction_retraction": "Actual fake-DB correction/withdrawal suppression plus exact-head PostgreSQL source correction/patient-linked case/RLS/owner/no-write assertions pass. No live publisher propagation/patient-fit acceptance.",
+    "live_access_failure": "No implemented admitted live transport/approved staging; existing worker fixture/fail_once/fail_always only. No ad-hoc importer used."
+  },
+  "review": {
+    "independent_reviews": [],
+    "rulesets": [],
+    "branch_protection": "403 Resource not accessible by integration; no waiver",
+    "activation": "not_authorized"
+  },
+  "original_scope": {
+    "items": 86,
+    "packages": 12,
+    "status_counts": {
+      "verified": 13,
+      "in_progress": 7,
+      "not_started": 66,
+      "accepted": 0
+    },
+    "full_packages_complete": 0,
+    "original_status_dependency_acceptance_unchanged": true
+  },
+  "capacity": {
+    "verified_count": 25,
+    "last_reassessment": 25,
+    "next_reassessment": 30,
+    "review_path": "docs/atlas-command/runs/2026-12-01-twenty-five-capability-reassessment.md",
+    "review": {
+      "as_of": "2026-12-01 18:15:14 UTC",
+      "path": "docs/atlas-command/runs/2026-12-01-twenty-five-capability-reassessment.md",
+      "capabilities_reviewed": 5,
+      "total_capabilities_since_capacity_control": 25,
+      "accepted_backlog_items": 0,
+      "completed_full_scope_work_packages": 0,
+      "measured_automation_completion_date": null,
+      "rows": [
+        {
+          "id": "BASE-01.place_evidence_composition_baseline",
+          "sha": "943fb860b7180e5872c698d760bedd7acaaeb578",
+          "verified_at": "2026-11-30T02:10:03Z",
+          "recorded_lease_seconds": 614,
+          "committed_at": "2026-11-30T02:07:59Z",
+          "commit_to_observed_verification_seconds": 124
+        },
+        {
+          "id": "BASE-01.place_claim_boundary_contract_baseline",
+          "sha": "39794f21ae1cffcf58458701de50fc7a755bc107",
+          "verified_at": "2026-12-01 02:01:26 UTC",
+          "committed_at": "2026-11-30T14:17:56Z",
+          "commit_to_observed_verification_seconds": 42210
+        },
+        {
+          "id": "BASE-01.region_boundary_capture_baseline",
+          "sha": "66b8737453240caed6609e1199cebeab40bc4ec0",
+          "verified_at": "2026-12-01 02:01:26 UTC",
+          "committed_at": "2026-11-30T22:20:09Z",
+          "commit_to_observed_verification_seconds": 13277
+        },
+        {
+          "id": "BASE-01.place_boundary_pin_integration",
+          "sha": "801e4434292b6b819517ccbdac0b423bc777dd99",
+          "verified_at": "2026-12-01 02:21:51 UTC",
+          "recorded_lease_seconds": 1225,
+          "committed_at": "2026-12-01T02:19:19Z",
+          "commit_to_observed_verification_seconds": 152
+        },
+        {
+          "id": "BASE-01.place_claim_span_policy_baseline",
+          "sha": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
+          "committed_at": "2026-12-01T18:11:22Z",
+          "verified_at": "2026-12-01 18:15:14 UTC",
+          "recorded_lease_seconds": 955,
+          "commit_to_observed_verification_seconds": 232
+        }
+      ],
+      "assessment": "Fifth rolling21–25review: five bounded Place composition/inspection/boundary capture/boundary pin/structured fixture claim-span prerequisites verified, not full briefing/rare/source/clinical platform acceptance.22/23 are delayed prior implementations verified after CI startup recovery; not new evening product work. Three lease-to-observed-verification intervals include current session but exclude earlier inspection/setup/review/external waits; do not establish full-time capacity or accepted-package velocity. Current demonstrated capacity does not support committing approximatelyNovember2027 or any automation-only completion date.47–85full-time engineer-weeks remains previous subjective conditional scenario, not a measured recalculation. December3full-scope launch remains infeasible; preserve86scope/12packages/validation/pilot and all owner gates. Next rollingreview30.",
+      "rough_effort_reestimated": false,
+      "reason": "No observed accepted-package, real-source, clinical/pilot or authorization throughput; no defensible conversion from narrow prerequisite times to full package effort.",
+      "next_reassessment_after_total_verified_capabilities": 30
+    },
+    "one_new_capability_this_session": true,
+    "duplicate_credit_for_morning_security": false
+  },
+  "blockers": [
+    {
+      "owner": "Independent reviewers/security",
+      "gate": "Review new structured grammar/retention semantics plus morning dependency migration",
+      "state": "pending"
+    },
+    {
+      "owner": "Runtime/security/identity",
+      "gate": "Approved staging/IdP/browser/accessibility/load/restore and full runtime",
+      "state": "unavailable_not_passed"
+    },
+    {
+      "owner": "Source/legal/clinical/partner reviewers and owner",
+      "gate": "Publisher content retention/source rights/authority/entailment/clinical/patient/rare evidence/pilot and explicit production authorization",
+      "state": "not_accepted"
+    }
+  ],
+  "next_action": "BASE-01.source_content_retention_baseline: immutable permitted source-document retention and exact content/span/version pins with correction/retraction/use-revocation and source independence; admitted real parser/transport and Place-to-case/rare integration under original dependencies. Do not call unimplemented live sources.",
+  "lease_released": true,
+  "stop_condition_met": false,
+  "code_commit": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
+  "verified_at": "2026-12-01 18:15:14 UTC",
+  "ci": {
+    "head_sha": "499bfd492618f63a2c7ae4a56e2e9de3cf5308a9",
+    "run_id": 46711843560,
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/46711843560",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 142873148331,
+        "name": "proofs",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46711843560,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Offline proofs (no deps/DB/network)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Syntax check edited server modules",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": 142873353113,
+        "name": "embedding-postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46711843560,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm install --global npm@10.9.4 --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Run npm run test:embedding:postgres",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify source import key migration and preserved seed identifiers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 142873353118,
+        "name": "wave3-postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46711843560,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify Wave 3 migration, gates, and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": 142873353238,
+        "name": "wave2-postgis",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46711843560,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify checked PostGIS migration and tenant isolation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify generated alert replay and review preservation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify reputation evidence snapshots",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify reviewed outcome contribution provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Verify synthetic clinician actor-link ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Verify persisted synthetic world draft ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Verify immutable unreviewed source declaration ledger",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 26
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27
+          }
+        ]
+      },
+      {
+        "id": 142873353263,
+        "name": "typed-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46711843560,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Use lockfile npm version",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install locked dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Validate command contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Dependency advisory gate (complete locked graph)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Full TypeScript check",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Production build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Verify checked migrations from a relocated CommonJS artifact",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      }
+    ],
+    "inspected_proof_lines": {
+      "typed": [
+        "2026-12-01T18:12:12.0729896Z Structured claim support passed15scenarios, exact hash/Unicode span/source-version binding, structured value/unit/kind/time/geography, unavailable/contradictory/metadata/retention/retraction/prompt denial, zero and escaped/failed/loading/empty SSR. Fixture-only; no publisher/patient/clinical admission.",
+        "2026-12-01T18:12:43.0181573Z Place claim preview passed15scenarios through actual saved source/Place service, correction/withdrawal/no-write behavior and registered authenticated HTTP200/400/409/no-store/role/tenant denial. Fake DB; public imports0.",
+        "2026-12-01T18:13:02.0210585Z found 0 vulnerabilities"
+      ],
+      "postgres": [
+        "2026-12-01T18:13:14.0590517Z Place claim preview PostgreSQL passed9assessment scenarios, exact saved-chain/no-write counts, restricted-role/reused-session/owner exclusion, source correction and patient-linked-case suppression. Same existing synthetic records; publisher imports0."
+      ]
+    }
+  },
+  "source_hash_check": {
+    "paths": 12,
+    "mismatches": 0
+  },
+  "pre_push_test_sequence": "Broad44/44 passed. Final response-binding/retention-before-missing redaction refinement then6targeted commands passed including actual15scenario/HTTP/SSR/callback/typecheck/build/package. Final HTTP after SQL-test-only additions passed. Exact final-headCI pending; no local SQL run."
+}

@@ -1,3 +1,4 @@
+import { ArchiveAggregateSummary } from "../components/archive-access-notice";
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -57,7 +58,7 @@ export default function Archive() {
           </button>
         </div>
         <div data-testid="text-archive-stats" style={{ fontFamily: G.sans, fontSize: 9, color: G.muted }}>
-          {(stats?.totalCases || total).toLocaleString()} cases -- {stats?.countries || 0} countries -- {stats && stats.totalCases > 0 ? Math.round((stats.resolved / stats.totalCases) * 100) : 0}% resolution
+          <ArchiveAggregateSummary stats={stats} />
         </div>
       </div>
 

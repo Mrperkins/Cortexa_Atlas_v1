@@ -1,0 +1,12 @@
+import {z} from "zod";
+import {casePlaceContextQuerySchema,casePlaceContextSchema} from "./case-place-context.ts";
+import {caseHistoryQuerySchema} from "./case-history.ts";
+export const CASE_PLACE_OBSERVED="atlas.history.case_place_observation.captured.v1";
+const hash=z.string().regex(/^[a-f0-9]{64}$/),stamp=z.string().datetime();
+const snapshotId=z.string().regex(/^SYN-CONTEXT-OBS-[a-f0-9-]{36}$/);
+export const jointCasePlaceQuerySchema=casePlaceContextQuerySchema.superRefine((v,c)=>{if(v.caseObservationSnapshotId||v.caseObservationHash)c.addIssue({code:"custom",message:"Joint capture requires current case and Place pins"});});
+export const casePlaceObservationQuerySchema=z.object({caseId:caseHistoryQuerySchema.shape.caseId,snapshotId}).strict();
+export const casePlaceObservationInputSchema=z.object({snapshotId,query:jointCasePlaceQuerySchema}).strict();
+export const casePlaceObservationPayloadSchema=z.object({policy:z.literal("synthetic_joint_case_place_observation_v1"),synthetic:z.literal(true),actorId:z.string().min(1).max(100),scope:z.object({tenantId:z.string(),organizationId:z.string(),dataEnvironment:z.enum(["demo","synthetic_validation","development"])}).strict(),request:casePlaceObservationInputSchema,requestHash:hash,observedAt:stamp,context:casePlaceContextSchema,contextHash:hash,observationHash:hash}).strict().superRefine((v,c)=>{if(v.context.caseObservation||Date.parse(v.context.evaluatedAt)>Date.parse(v.observedAt))c.addIssue({code:"custom",message:"Not a joint current context observation"});});
+export const casePlaceObservationSchema=z.object({basis:z.literal("joint_case_place_repeatable_read"),jointSnapshotWitnessed:z.literal(true),snapshotId,caseId:caseHistoryQuerySchema.shape.caseId,query:jointCasePlaceQuerySchema,observedAt:stamp,evaluatedAt:stamp,captureEventId:z.string().min(1),captureRecordedAt:stamp,observationHash:hash,state:z.enum(["current_context_available","withheld_current_dependencies_unavailable"]),context:casePlaceContextSchema.nullable(),replayed:z.boolean(),arbitraryAsOfSupported:z.literal(false),clinicalUseAllowed:z.literal(false),patientLinkAllowed:z.literal(false)}).strict().superRefine((v,c)=>{if(v.caseId!==v.query.caseId||(v.state==="current_context_available")!==(v.context!==null)||v.context?.caseObservation||v.context&&JSON.stringify(v.context.query)!==JSON.stringify(v.query)||Date.parse(v.observedAt)>Date.parse(v.evaluatedAt))c.addIssue({code:"custom",message:"Observation context state mismatch"});});
+export type CasePlaceObservation=z.infer<typeof casePlaceObservationSchema>;

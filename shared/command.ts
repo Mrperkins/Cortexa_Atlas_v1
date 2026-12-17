@@ -166,7 +166,7 @@ export const explorerQuerySchema = z.object({
     environmentalExposureIds: z.array(nonEmptyId).max(20).optional(),
     socialDeterminants: z.array(nonEmptyId).max(20).optional(),
     payerProgramIds: z.array(nonEmptyId).max(20).optional(),
-  }).strict().default({}),
+  }).strict().prefault({}),
   geography: z.object({
     countryCodes: z.array(z.string().regex(/^[A-Z]{2}$/)).max(25).optional(),
     stateIds: z.array(nonEmptyId).max(50).optional(),
@@ -183,7 +183,7 @@ export const explorerQuerySchema = z.object({
     relation: z.enum(["within", "intersects", "near"]).default("within"),
     locationSemantic: z.enum(["event", "facility", "residence", "exposure"])
       .default("event"),
-  }).strict().default({}),
+  }).strict().prefault({}),
   time: z.object({
     field: z.enum([
       "occurred_at",
@@ -203,11 +203,11 @@ export const explorerQuerySchema = z.object({
     ]).default("last_30_days"),
     start: dateTime.optional(),
     end: dateTime.optional(),
-  }).strict().default({}),
+  }).strict().prefault({}),
   comparison: z.object({
     type: z.enum(["none", "previous_period", "seasonal_baseline"]),
     lookbackYears: z.number().int().min(1).max(10).optional(),
-  }).strict().default({ type: "none" }),
+  }).strict().prefault({ type: "none" }),
   quality: z.object({
     sourceTypes: z.array(nonEmptyId).max(25).optional(),
     sourceOrganizationIds: z.array(nonEmptyId).max(25).optional(),
@@ -239,7 +239,7 @@ export const explorerQuerySchema = z.object({
       "multi_region",
       "unknown",
     ])).max(8).optional(),
-  }).strict().default({}),
+  }).strict().prefault({}),
   privacy: z.object({
     requestedResolution: z.enum([
       "patient",
@@ -250,7 +250,7 @@ export const explorerQuerySchema = z.object({
       "country",
       "aggregate",
     ]).default("aggregate"),
-  }).strict().default({}),
+  }).strict().prefault({}),
 }).strict().superRefine((query, ctx) => {
   if (
     query.population.age &&
@@ -448,7 +448,7 @@ export const savedViewInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(500).optional(),
   query: explorerQuerySchema,
-  presentation: z.record(z.unknown()).default({}),
+  presentation: z.record(z.string(), z.unknown()).prefault({}),
   sharedWithTeam: z.boolean().default(false),
 }).strict();
 

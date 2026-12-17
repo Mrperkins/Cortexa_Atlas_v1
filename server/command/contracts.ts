@@ -1,3 +1,4 @@
+import {structuredCaseHistorySchema} from "../../shared/case-history.ts";
 import { z } from "zod";
 import {
   ACTION_STATUSES,
@@ -45,7 +46,7 @@ export const facilityRegisteredCommandSchema = z.object({
     countryCode: z.string().regex(/^[A-Z]{2}$/).optional(),
     regionIds: z.array(z.string().trim().min(1).max(160)).max(50).default([]),
     geometryRef: syntheticIdSchema.optional(),
-  }).strict().default({}),
+  }).strict().prefault({}),
   geographicPrecision: z.enum([
     "facility",
     "city",
@@ -78,7 +79,7 @@ export const patientRegisteredCommandSchema = z.object({
       .default("unknown"),
     pregnancy: z.enum(["pregnant", "not_pregnant", "unknown"])
       .default("unknown"),
-  }).strict().default({}),
+  }).strict().prefault({}),
   identityConfidence: z.number().min(0).max(1).optional(),
   linkageState: z.enum(["tenant_local", "unlinked", "reviewed_link"])
     .default("tenant_local"),
@@ -123,6 +124,7 @@ export const canonicalCaseOpenedCommandSchema = z.object({
   unresolvedQuestion: z.string().trim().min(10).max(2_000),
   capsule: z.object({
     patientStory: z.string().trim().min(1).max(5_000),
+    structuredHistory: structuredCaseHistorySchema.optional(),
     clinicalTimeline: z.array(z.object({
       label: z.string().trim().min(1).max(300),
       occurredAt: dateTime.optional(),
@@ -171,7 +173,7 @@ export const observationRecordedCommandSchema = z.object({
   phenotypeConceptId: z.string().trim().max(160).optional(),
   observationCode: z.string().trim().max(160).optional(),
   originalText: z.string().trim().max(500).optional(),
-  canonicalValue: z.record(z.unknown()).optional(),
+  canonicalValue: z.record(z.string(), z.unknown()).optional(),
   unit: z.string().trim().max(60).optional(),
   interpretation: z.string().trim().max(60).optional(),
   method: z.string().trim().max(120).optional(),
@@ -345,7 +347,7 @@ export const signalDetectedCommandSchema = z.object({
     icuAdmissions: z.number().int().nonnegative().nullable().default(null),
     deaths: z.number().int().nonnegative().nullable().default(null),
     availability: z.enum(["available", "partial", "unknown"]),
-  }).strict().default({
+  }).strict().prefault({
     hospitalizations: null,
     icuAdmissions: null,
     deaths: null,
@@ -520,7 +522,7 @@ export const investigationOpenedCommandSchema = z.object({
     signalIds: z.array(syntheticIdSchema).max(100).default([]),
     facilityIds: z.array(syntheticIdSchema).max(100).default([]),
     regionIds: z.array(z.string().trim().min(1).max(160)).max(100).default([]),
-  }).strict().default({}),
+  }).strict().prefault({}),
   openedAt: dateTime,
   verification: verificationSchema.default("unverified"),
 }).strict();
@@ -530,7 +532,7 @@ export const investigationTransitionCommandSchema = z.object({
   state: z.enum(INVESTIGATION_STATES),
   reason: z.string().trim().min(10).max(1_000),
   ownerId: z.string().trim().min(1).max(100).nullable().optional(),
-  outcome: z.record(z.unknown()).optional(),
+  outcome: z.record(z.string(), z.unknown()).optional(),
   transitionedAt: dateTime,
 }).strict().superRefine((value, ctx) => {
   if (
@@ -598,7 +600,7 @@ export const actionTransitionCommandSchema = z.object({
   status: z.enum(ACTION_STATUSES),
   reason: z.string().trim().min(10).max(1_000),
   evidence: z.array(z.string().trim().min(1).max(160)).max(50).default([]),
-  completionResult: z.record(z.unknown()).optional(),
+  completionResult: z.record(z.string(), z.unknown()).optional(),
   transitionedAt: dateTime,
 }).strict().superRefine((value, ctx) => {
   if (value.status === "completed" && !value.completionResult) {

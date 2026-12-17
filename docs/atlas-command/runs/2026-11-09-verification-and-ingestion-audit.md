@@ -1,0 +1,54 @@
+# Atlas verification and ingestion audit, November 9, 2026
+
+## Checkpoint
+
+- Verified application and evidence at Atlas PR [#7](https://github.com/Mrperkins/Cortexa_Atlas_v1/pull/7), branch `agent/atlas-delivery-20261107`, tested head `c84d5f562b2cb2449c9130e9d9b5de6a352990c9`. Atlas main was `9642dbbeb7831a04f685e253a9df99e001485f42`. Copilot main was `80c47b6cc8ee047353aa4b8555cbd5ea6c71c991`.
+- The [engineering checkpoint](2026-11-09-engineering-packaging-stream.md) records application commit `c490a7c8a279f3b423a37e8c079ed336b6befa49`. PR #7 was the only open PR and was draft, with no submitted reviews and no active writer lease. BASE-03 remains next. The release and production authorization gates remain open.
+- Reviewed the current master delivery plan, runbook, backlog, directive, target ontology, implementation plan, gap ledger, capability contract and prior audit. The current repository tree and workspace ancestors contained no applicable AGENTS.md. Shell Git had no GitHub credentials. The disposable test directory used 238 Git-blob-verified files from the tested head. Binary images and other attachments were omitted, including the PWA icons. Tests used Node 24.22.1/npm 11.9.0 locally and the pinned Node 22/npm 10.9.4 in CI.
+
+## Executed checks
+
+| Command or workflow | Result |
+| --- | --- |
+| [Exact-head GitHub Actions](https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/42634070948) | **Passed.** Run metadata matches `c84d5f562b2cb2449c9130e9d9b5de6a352990c9`. All five jobs completed successfully: `proofs`, `typed-contracts`, `embedding-postgres`, `wave2-postgis` and `wave3-postgres`. Real disposable database checks cover pgvector preservation and Wave 2/3 PostGIS and isolation. |
+| `npm ci --ignore-scripts --no-audit --no-fund`, `npm run check`, `node --import tsx script/build.ts` | Passed. Locked install added 475 packages. The local build emitted existing PostCSS and bundle-size warnings. |
+| `npm run test:safety`, `npm run test:ddx-embedding-handlers`, `npm run test:retrieval-ui` | Passed. Includes deterministic Command/Wave 2/3 replay, synthetic scope controls, retrieval fallback and grounding SSR. SSR and contract checks do not exercise the browser workflow. |
+| `node --experimental-strip-types scripts/verify-packaged-migrations.mjs` | Passed. The production build supplied both checked SQL files. The relocated CommonJS loader passed missing-file, checksum, history and rollback fixtures with a fake query client. V-03 remains verified at this boundary. Full packaged startup against the combined database stack remains open. |
+| `node --experimental-strip-types scripts/verify-ddx-stream-lifecycle.mjs` and the November 8 stream EOF reproduction | Passed. Nine fixtures and the earlier repro confirm completion/EOF behavior. V-04 remains verified for stream termination. V-07 below covers completed but malformed content. |
+| November 7 startup and text-fallback repro commands | Passed. The actual callbacks preserved a compatible vector schema and retained text evidence on vector failure with synthetic services. |
+| `node --experimental-strip-types server/seed/verify.seed.ts`, `server/seed/sources/verify.ddxplusLoader.ts`, `server/seed/sources/verify.demoCases.ts` and `scripts/seed-demo.mjs --dry-run` with the same Node flag | Passed. Ten synthetic cases prepared in one batch, zero imports. Fixture normalization and license admission do not attest to the rights or quality of a live dataset. |
+| `node --experimental-strip-types docs/atlas-command/runs/2026-11-09-verification-synthetic-repro.mjs` | **Failed three safety expectations.** The repro runs two current route callbacks over six loopback HTTP requests, plus the current DDx callback and renderer. Database and provider responses are stubs. Actual network egress and database writes were zero. Auth and RLS were outside this fixture. |
+| Local browser and full application API smoke | Chromium aborted with exit 134 when denied its process-singleton socket. Docker, Podman and local Postgres binaries were unavailable. The repository's full `scripts/e2e-smoke.mjs` needs a running isolated Atlas database and API. No authenticated staging endpoint was configured for this run. |
+
+## New independent findings
+
+| Finding | Reproduction and actual behavior | Backlog and acceptance |
+| --- | --- | --- |
+| **V-05 — rare-disease source outage becomes a cached negative** | The handler at `server/routes.ts:2278–2308` received a synthetic upstream HTTP 503 and returned `200 []`. It wrote that empty result to the 24-hour cache. A retry after the fake provider recovered returned `200 []` and made **zero** additional provider calls. Fresh matching and genuinely empty controls behaved differently upstream but shared the same empty user-facing state on error. The UI at `client/src/pages/ddx.tsx:801` labels the empty result “No Orphanet entities matched these terms.” | **TRUST-07**, **RARE-02**, **RARE-06**. Distinguish valid empty, partial coverage and unavailable responses. Expire or bypass prior failed entries and retry recovery. Keep a versioned record of which terms were searched and which publisher returned evidence. Validate phenotype mappings separately from the legacy name-approximation search. |
+| **V-06 — alert confirmation succeeds for a zero-row update** | The callback at `server/routes.ts:1156–1170` included tenant and environment in the update. When the synthetic database returned `rowCount: 0` for an out-of-scope or absent ID, the response was `200 {ok:true}` and one `alert:confirmed` event was dispatched to the stub. The in-scope one-row positive control also returned 200 and dispatched once. | **BASE-03**, **TRUST-07**, **PRES-011**. Require a confirmed affected row or typed decision before success and event dispatch. Exercise absent, foreign, synthetic and duplicate IDs with authenticated RLS-backed tests and no existence disclosure. The fixture demonstrates the zero-row branch, not an actual cross-tenant write. |
+| **V-07 — a completed DDx stream can show an invented percentage or fail rendering** | The real `handleGenerate` accepted a valid terminal frame with an unscored differential and passed it into state. The current `DDxResult` renderer displayed **90%** from its rank-based fallback at `client/src/pages/ddx.tsx:167`. A second complete stream with `differential: [null]` passed the top-level array check at line 883, set a result without a visible error and threw a `TypeError` during SSR. A valid control displayed its supplied 23%. | **TRUST-11**, **RARE-06**, **PRES-003**, **REL-02**. Keep the passing EOF contract. Validate differential entries and optional list fields before rendering. Missing/invalid model scores need an explicit unknown state or an error. Preserve legitimate zero values and avoid treating model scores as calibrated clinical probability. Add fixtures through API and browser paths. |
+
+The [combined reproduction](2026-11-09-verification-synthetic-repro.mjs) captures synthetic inputs, positive controls and exact observations. V-05 to V-07 are gaps exposed at the current head. The audit did not establish when they were introduced.
+
+### Disposable startup blocker
+
+The packaged server was launched with a cleared environment, Compose-style defaults, and a dummy loopback database URL. It exited 1 with `ATLAS_TENANT_ID_required` before a database connection. The checked-in `docker-compose.yml` sets `NODE_ENV=production` without explicitly selecting a disposable Atlas environment or supplying the production identity settings. The fail-closed behavior is expected for that configuration. `RUN_LOCAL.md` therefore needs an explicit supported synthetic startup path before the documented command can serve as an assurance test. Map to **BASE-02**, **REL-01**, **REL-02**. Exercise a new-volume boot with the baseline schema and both extensions before marking full packaged startup verified.
+
+Reproduce after building with `env -i PATH="$PATH" NODE_ENV=production PORT=0 DATABASE_URL=postgresql://synthetic:synthetic@127.0.0.1:1/atlas_synthetic FEDERATION_API_KEY=synthetic-only timeout 8s node dist/index.cjs`. No deployment or real database was targeted.
+
+## Ingestion, evidence and coverage
+
+| Area | Observed evidence and limit |
+| --- | --- |
+| Job eligibility and counts | **0 actual public imports, 0 publisher requests, 0 live model calls.** There was no implemented and rights-approved durable public-source job or configured staging job-control endpoint. The inspected Command connector is synthetic-only and denies staging/production synthetic ingest. Legacy automatic literature, outbreak and WHO schedule starts remain commented out. Legacy manual search routes are separate from admitted durable jobs. |
+| Checkpoints and data quality | The Wave 2 fixtures exercised three synthetic sources, five facilities and 42 encounters, duplicate/conflict handling, deterministic replay and protected outcomes. Wave 3 verified synthetic recovery/backoff and contract-only connector handling. These are fixture counts. Live cursors, freshness/lag, rejection/dead-letter totals, schema drift and operational health remain unknown. |
+| Rights, lineage and corrections | Existing fixtures demonstrate declared synthetic rights and preserve source identifiers and payload fingerprints. Per-publisher rights and coverage, independent-origin links, raw snapshots, revision/correction history and downstream invalidation remain unverified. **INGEST-01–04** cover the admission, jobs, lineage and health prerequisites. **INGEST-05/06** cover the first weather and public-health feeds. |
+| Regional cards and place-to-patient evidence | **WORLD-01/05**, **PLACE-02/05** and **RARE-05/06** remain unimplemented in the backlog. The synthetic spatial and case fixtures do not instantiate a source-backed briefing-to-patient join. Real cards still need claim entailment, geographic/time overlap, independent source lineage, rights and revoked/stale behavior. Historical proximity must remain contextual, and geographic filtering must retain plausible inherited or imported alternatives. |
+
+## Handoff
+
+1. Keep REL-09 and the V-04 stream EOF regression green. Add V-05 to V-07 to the next writer's review using the IDs above. Address misleading empty states, false confirmations and fabricated score display before clinical use.
+2. Continue BASE-03 alert and reviewer characterization, then use a disposable authenticated stack for full packaged startup, review isolation, browser error handling and replay. Preserve the existing role and production gates.
+3. Start live source testing when INGEST-01–04 and publisher-specific admission provide an eligible job and target. Keep independent review, intended-use validation and production authorization open.
+
+This verification checkpoint contains audit documentation and a synthetic repro. Its test results refer to the SHA named above.

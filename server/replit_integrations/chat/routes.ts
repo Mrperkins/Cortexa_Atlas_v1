@@ -1,3 +1,5 @@
+import { assertLegacyModelInvocation } from "../../inference/policy.ts";
+import { LEGACY_REASONING_MODEL } from "../../../shared/model-policy.ts";
 import type { Express, Request, Response } from "express";
 import Anthropic from "@anthropic-ai/sdk";
 import { chatStorage } from "./storage";
@@ -79,6 +81,8 @@ export function registerChatRoutes(app: Express): void {
       if (conversationId === null) {
         return res.status(400).json({ error: "Invalid conversation id" });
       }
+      try { assertLegacyModelInvocation("dormant_chat"); }
+      catch { return res.status(503).json({ error: "Model admission unavailable" }); }
       const { content } = req.body;
 
       // Save user message
@@ -97,8 +101,9 @@ export function registerChatRoutes(app: Express): void {
       res.setHeader("Connection", "keep-alive");
 
       // Stream response from Anthropic
+      assertLegacyModelInvocation("dormant_chat");
       const stream = anthropic.messages.stream({
-        model: "claude-sonnet-4-6",
+        model: LEGACY_REASONING_MODEL,
         max_tokens: 8192,
         messages: chatMessages,
       });
@@ -121,7 +126,7 @@ export function registerChatRoutes(app: Express): void {
       res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
       res.end();
     } catch (error) {
-      console.error("Error sending message:", error);
+      console.error("Error sending message");
       // Check if headers already sent (SSE streaming started)
       if (res.headersSent) {
         res.write(`data: ${JSON.stringify({ error: "Failed to send message" })}\n\n`);

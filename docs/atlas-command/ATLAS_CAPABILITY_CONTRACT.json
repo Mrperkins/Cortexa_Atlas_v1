@@ -2,6 +2,21 @@
   "schemaVersion": 1,
   "purpose": "Machine-readable preservation contract for Atlas routes and application capabilities during the canonical migration.",
   "sourceFiles": [
+    "client/src/components/command/case-history-form.tsx",
+    "shared/source-license.ts",
+    "shared/model-policy.ts",
+    "shared/model-readiness.ts",
+    "server/inference/policy.ts",
+    "server/command/model-readiness.ts",
+    "client/src/components/command/model-readiness.tsx",
+    "shared/source-provenance.ts",
+    "server/db/manual-source-provenance.ts",
+    "client/src/components/literature-source-evidence.tsx",
+    "shared/import-admission.ts",
+    "server/db/case-id-capacity.ts",
+    "server/source-import-storage.ts",
+    "client/src/components/source-import-notice.tsx",
+    "client/src/pages/case-sourcer.tsx",
     "server/routes.ts",
     "client/src/App.tsx",
     "shared/schema.ts",
@@ -35,62 +50,1226 @@
     "migrations/0005_atlas_command_longitudinal_enterprise.sql",
     "scripts/verify-wave3-postgis.mjs",
     "scripts/verify-wave3-ui.mjs",
-    ".github/workflows/ci.yml"
+    ".github/workflows/ci.yml",
+    "shared/world-evidence.ts",
+    "server/command/world-evidence-preview.ts",
+    "client/src/components/command/world-evidence-preview.tsx",
+    "shared/model-governance-schema.ts",
+    "shared/realtime-policy.ts",
+    "server/realtime-hub.ts",
+    "server/security/deployment-scope.ts",
+    "client/src/lib/realtime-client.ts",
+    "shared/archive-access.ts",
+    "server/security/legacy-archive.ts",
+    "client/src/lib/archive-cache.ts",
+    "client/src/components/archive-access-notice.tsx",
+    "shared/world-drafts.ts",
+    "server/command/world-drafts.ts",
+    "client/src/components/command/world-drafts.tsx",
+    "shared/world-references.ts",
+    "server/command/world-references.ts",
+    "client/src/components/command/world-references.tsx",
+    "shared/source-manifests.ts",
+    "server/command/source-manifests.ts",
+    "client/src/components/command/source-manifests.tsx",
+    "shared/source-normalization.ts",
+    "server/command/source-normalization.ts",
+    "client/src/components/command/source-normalization.tsx",
+    "shared/source-normalization-receipts.ts",
+    "server/command/source-normalization-receipts.ts",
+    "client/src/components/command/source-normalization-receipts.tsx",
+    "shared/source-worker.ts",
+    "server/command/source-worker.ts",
+    "client/src/components/command/source-worker.tsx",
+    "shared/source-inbox.ts",
+    "server/command/source-inbox.ts",
+    "client/src/components/command/source-inbox.tsx",
+    "shared/source-world.ts",
+    "server/command/source-world.ts",
+    "client/src/components/command/source-world.tsx",
+    "shared/source-world-snapshots.ts",
+    "server/command/source-world-snapshots.ts",
+    "client/src/components/command/source-world-snapshots.tsx",
+    "shared/source-world-references.ts",
+    "server/command/source-world-references.ts",
+    "client/src/components/command/source-world-references.tsx",
+    "shared/place-drafts.ts",
+    "server/command/place-drafts.ts",
+    "client/src/components/command/place-drafts.tsx",
+    "shared/place-evidence.ts",
+    "server/command/place-evidence.ts",
+    "client/src/components/command/place-evidence.tsx",
+    "shared/region-boundaries.ts",
+    "server/command/region-boundaries.ts",
+    "client/src/components/command/region-boundaries.tsx",
+    "client/src/components/command/boundary-bound-place.tsx",
+    "shared/place-claims.ts",
+    "server/command/place-claims.ts",
+    "client/src/components/command/place-claims.tsx",
+    "shared/place-claim-content.ts",
+    "server/command/place-claim-content.ts",
+    "client/src/components/command/place-claim-content.tsx",
+    "shared/public-source-jobs.ts",
+    "server/sources/nws-alerts.ts",
+    "server/sources/public-source-jobs.ts",
+    "server/db/public-source-jobs.ts",
+    "migrations/0010_public_source_probe_jobs.sql",
+    "client/src/components/command/public-source-jobs.tsx",
+    "server/db/public-source-recovery.ts",
+    "migrations/0011_public_source_probe_recovery.sql",
+    "shared/public-message-lineage.ts",
+    "server/sources/public-message-lineage.ts",
+    "shared/public-message-revisions.ts",
+    "server/sources/public-message-revisions.ts",
+    "shared/case-history.ts",
+    "shared/case-history-fixtures.ts",
+    "server/command/case-history.ts",
+    "client/src/components/command/case-history.tsx",
+    "server/command/contracts.ts",
+    "shared/case-history-revisions.ts",
+    "server/command/case-history-revisions.ts",
+    "client/src/components/command/case-history-revisions.tsx",
+    "server/command/case-history-reducer.ts",
+    "shared/case-history-versions.ts",
+    "server/command/case-history-versions.ts",
+    "client/src/components/command/case-history-versions.tsx",
+    "shared/case-history-observations.ts",
+    "server/command/case-history-observations.ts",
+    "client/src/components/command/case-history-observations.tsx",
+    "shared/case-place-context.ts",
+    "server/command/case-place-context.ts",
+    "client/src/components/command/case-place-context.tsx",
+    "shared/case-place-observations.ts",
+    "server/command/case-place-observations.ts",
+    "shared/investigation-case-place.ts",
+    "server/command/investigation-case-place.ts",
+    "client/src/components/command/investigation-case-place.tsx",
+    "shared/investigation-context-references.ts",
+    "server/command/investigation-context-references.ts",
+    "client/src/components/command/investigation-context-references.tsx",
+    "client/public/sw.js",
+    "client/src/main.tsx",
+    "client/src/components/device-offline-notice.tsx",
+    "shared/investigation-context-dispositions.ts",
+    "server/command/investigation-context-dispositions.ts",
+    "client/src/components/command/context-dispositions.tsx",
+    "shared/public-probe-health.ts",
+    "server/sources/public-probe-health.ts",
+    "shared/investigation-case-presentation.ts",
+    "server/command/investigation-case-presentation.ts",
+    "client/src/components/command/investigation-case-presentation.tsx",
+    "shared/case-history-authoring.ts",
+    "client/src/components/command/case-history-composer.tsx",
+    "shared/case-investigation-start.ts",
+    "server/command/case-investigation-start.ts",
+    "client/src/components/command/case-investigation-start.tsx",
+    "shared/reported-case-comparison.ts",
+    "server/command/reported-case-comparison.ts",
+    "client/src/components/command/reported-case-comparison.tsx",
+    "shared/case-pair-investigation.ts",
+    "server/command/case-pair-investigation.ts",
+    "client/src/components/command/case-pair-investigation.tsx",
+    "shared/public-source-dispatch.ts",
+    "server/sources/public-source-dispatch.ts",
+    "client/src/components/command/public-source-dispatch.tsx",
+    "shared/public-source-service.ts",
+    "server/sources/public-source-service.ts",
+    "scripts/run-public-source-dispatch.mjs",
+    "shared/public-source-journal.ts",
+    "client/src/components/command/public-source-journal.tsx",
+    "shared/public-source-history-audit.ts",
+    "client/src/components/command/public-source-history-audit.tsx",
+    "shared/public-source-audited-dispatch.ts",
+    "server/sources/public-source-audited-dispatch.ts",
+    "client/src/components/command/public-source-audited-dispatch.tsx",
+    "shared/public-source-health-projection.ts",
+    "client/src/components/command/public-source-health-projection.tsx",
+    "migrations/0012_public_source_health_snapshots.sql",
+    "server/db/public-source-health.ts",
+    "server/db.ts",
+    "shared/public-source-health-rebuild.ts",
+    "client/src/components/command/public-source-health-rebuild.tsx",
+    "migrations/0013_public_source_health_rebuild.sql"
   ],
   "capabilities": [
-    {"id":"archive","description":"Case archive, search, pagination and detail","requiredSourceTokens":["/api/cases","getCasesPaginated"]},
-    {"id":"case-submission","description":"Case creation and retrieval","requiredSourceTokens":["caseSubmissionSchema","/api/cases"]},
-    {"id":"ddx-generate","description":"Differential diagnosis generation","requiredSourceTokens":["/api/ddx/generate","differentialRequestSchema"]},
-    {"id":"ddx-refine","description":"Differential refinement with new findings","requiredSourceTokens":["/api/ddx/refine"]},
-    {"id":"ddx-stream","description":"Streaming differential generation","requiredSourceTokens":["/api/ddx/stream"]},
-    {"id":"specialist-panel","description":"Independent specialist panel review","requiredSourceTokens":["/api/ddx/panel-review"]},
-    {"id":"similar-cases","description":"Vector and text based similar-case retrieval","requiredSourceTokens":["/similar","similarity_index"]},
-    {"id":"literature","description":"Literature search, extraction and governed import","requiredSourceTokens":["/api/sourcer","searchPubMed","metadata_only"]},
-    {"id":"ontology","description":"Case ontology enrichment and statistics","requiredSourceTokens":["ontology","CaseOntology"]},
-    {"id":"consult","description":"Clinical consult messaging","requiredSourceTokens":["/api/consult/message","consultMessageSchema"]},
-    {"id":"outcomes","description":"Outcome confirmation and feedback loop","requiredSourceTokens":["/api/outcomes","outcomeSubmissionSchema"]},
-    {"id":"alerts","description":"Alerts, confirmation and notifications","requiredSourceTokens":["/api/alerts","confirmed"]},
-    {"id":"profiles","description":"Clinician profiles and legacy reputation","requiredSourceTokens":["specialists","profileUpdateSchema"]},
-    {"id":"signals-map","description":"Truth-safe signals and map compatibility","requiredSourceTokens":["/api/signals","/api/outbreaks","/api/cases/map"]},
-    {"id":"copilot-trajectory","description":"Point-of-care trajectory federation and outcome backfill","requiredSourceTokens":["/api/federate/push","/api/federate/export","session_ref"]},
-    {"id":"denial-prevention","description":"Denial review, payer configuration, analytics and packaging","requiredSourceTokens":["/api/denial/review","/api/denial/payers","/api/denial/summary","/api/denial/package"]},
-    {"id":"realtime","description":"Tenant-scoped multi-instance SSE delivery","requiredSourceTokens":["registerSseClient","broadcastEvent"]},
-    {"id":"runtime-boundary","description":"Server-authoritative data-environment and synthetic-data boundary","requiredSourceTokens":["getRuntimeInfo","dataEnvironment"]},
-    {"id":"authorization","description":"Authenticated permission, purpose and resource policy boundary","requiredSourceTokens":["atlasSecurityContext","requireAtlasPermission"]},
-    {"id":"uploads","description":"Quarantine, review and derivative-only publication","requiredSourceTokens":["quarantineUpload","publishArtifact","reviewArtifact"]},
-    {"id":"events","description":"Immutable event, outbox and projector checkpoint foundation","requiredSourceTokens":["domain_events","event_outbox","projector_checkpoints"]},
-    {"id":"clinical-concept-registry","description":"Versioned disease and phenotype hierarchy with ambiguity-preserving resolution","requiredSourceTokens":["ATLAS_CONCEPT_REGISTRY_VERSION","preferredName: \"Heart failure\"","water pouring diarrhea"]},
-    {"id":"disease-signal-explorer","description":"Strict normalized Explorer validation, preview and aggregate query boundary","requiredSourceTokens":["/api/v1/explorer/validate","/api/v1/explorer/preview","/api/v1/explorer/query"]},
-    {"id":"canonical-clinical-core","description":"Synthetic-only Patient, Encounter, Observation, DiagnosisAssertion, Case and Signal commands","requiredSourceTokens":["/api/v1/command/patients","/api/v1/command/encounters","/api/v1/command/observations","/api/v1/command/diagnosis-assertions","/api/v1/command/cases","/api/v1/command/signals"]},
-    {"id":"investigation-action-workflow","description":"Event-projected Investigation and Action creation, transition and read paths","requiredSourceTokens":["/api/v1/command/investigations","/api/v1/command/actions","atlas.command.investigation.transitioned.v1","atlas.command.action.transitioned.v1"]},
-    {"id":"saved-views-subscriptions","description":"Governed saved Explorer views and subscriptions","requiredSourceTokens":["/api/v1/saved-views","/api/v1/subscriptions"]},
-    {"id":"canonical-projector","description":"Versioned transactionally checkpointed clinical-core projector","requiredSourceTokens":["atlas-command-clinical-core-v2","last_event_position","projection_version"]},
-    {"id":"checked-postgis-migration","description":"Checksummed packaged Wave 2 migration with PostGIS and forced tenant/environment isolation","requiredSourceTokens":["0004_atlas_command_continuous_workflow.sql","CREATE EXTENSION IF NOT EXISTS postgis","FORCE ROW LEVEL SECURITY"]},
-    {"id":"connector-inbox","description":"Truthful synthetic connector manifests, health, immutable inbox, deduplication and conflict quarantine","requiredSourceTokens":["connector_inbox","classifyInboxCollision","syntheticTestAdapter","liveSourceConnected: false"]},
-    {"id":"synthetic-multifacility-ingest","description":"Deterministic 42-encounter, five-facility, three-source validation workflow","requiredSourceTokens":["atlas-synthetic-gi-multifacility-v1","encounters: 42","independentSources: 3"]},
-    {"id":"baseline-signal-detection","description":"Versioned baseline deviation with observed/expected/source/facility evidence and unknown severity","requiredSourceTokens":["atlas-seasonal-standardized-deviation","severityIndicators","Etiology unconfirmed"]},
-    {"id":"privacy-aggregate-map","description":"PostGIS facility aggregates with small-cell suppression and no patient locations","requiredSourceTokens":["enforceAggregatePrivacy","patientLocationsReturned: false","PATIENT DOTS DISABLED"]},
-    {"id":"projection-rebuild-swap","description":"Deterministic parallel replay, live parity report and guarded atomic generation alias swap","requiredSourceTokens":["projection_generation_rows","parallel_rebuild_matches_live_projection_counts","atomicAliasSwap: true"]},
-    {"id":"structured-investigation-collaboration","description":"Hypotheses, evidence, structured contributions, controlled reveal, decisions and audited workspace","requiredSourceTokens":["investigationContributionSchema","hidden_until_reveal","investigation_decisions"]},
-    {"id":"outcome-cold-case-loop","description":"Human-confirmed outcomes trigger normalized-link cold-case review without writing diagnoses","requiredSourceTokens":["outcome_confirmer_must_match_authenticated_actor","atlas.command.cold_case_reanalysis.triggered.v1","No diagnosis is inferred or written"]},
-    {"id":"explainable-expertise","description":"Verified outcome evidence drives transparent clinician matching and excludes conflicts/unavailability","requiredSourceTokens":["EXPERTISE_WEIGHTS","outcome_confirmed_case","rankingPolicy"]},
-    {"id":"subscription-delivery","description":"Deduplicated in-app synthetic subscription notifications explain why they were received","requiredSourceTokens":["notification_deliveries","deduplicationKey","In-app synthetic delivery only"]},
-    {"id":"command-shell","description":"Desktop-first responsive Command shell, shared Explorer, queue, privacy map and intelligence panel","requiredSourceTokens":["Healthcare intelligence command","DiseaseExplorer","AggregateMap","Command queue"]},
-    {"id":"authorized-signal-membership","description":"Synthetic affected-patient review applies patient/facility scope and remains production-disabled","requiredSourceTokens":["/api/v1/command/signals/:id/memberships","synthetic_signal_membership_forbidden_in_production_like_environment","AUTHORIZED SIGNAL MEMBERSHIP"]},
-    {"id":"continuous-investigation-ui","description":"Investigation workspace exposes evidence, independent contributions, controlled reveal, clinician reasons, actions, synthesis and reviewed outcomes","requiredSourceTokens":["Hypothesis evidence board","INDEPENDENT JUDGMENT · CONTROLLED REVEAL","Assign structured review","Record reviewed outcome"]},
-    {"id":"postgis-integration-assurance","description":"CI executes the idempotent migration against PostGIS and proves GiST spatial indexes plus forced-RLS cross-tenant denial","requiredSourceTokens":["ATLAS_POSTGIS_TEST_DATABASE","idx_locations_point","crossTenantDenied","wave2-postgis"]},
-    {"id":"command-event-timeline","description":"Command exposes a metadata-only tenant/environment-scoped canonical event timeline without clinical payloads","requiredSourceTokens":["commandEventTimeline","CANONICAL EVENT STREAM","METADATA ONLY"]},
-    {"id":"personalized-baseline","description":"Versioned verified-sample personalized median/MAD baselines preserve explicit unavailable state and deterministic provenance","requiredSourceTokens":["computePersonalizedBaseline","median_mad","Baseline unavailable"]},
-    {"id":"longitudinal-change-evidence","description":"Explainable abrupt, drift, variability, repeat and failure-to-baseline evidence remains review-only","requiredSourceTokens":["detectPatientChanges","failure_to_return_to_baseline","Review signal only"]},
-    {"id":"disease-monitoring-modules","description":"Heart failure, stroke, multiple sclerosis and dementia review definitions are production-ineligible pending clinical governance","requiredSourceTokens":["Heart failure longitudinal review","Stroke and cerebrovascular longitudinal review","Multiple sclerosis and demyelinating longitudinal review","Dementia and cognitive longitudinal review"]},
-    {"id":"patient-review-workflow","description":"Patient review signals expose baseline evidence, contradictions, limitations and guarded reasoned human dispositions","requiredSourceTokens":["/api/v1/command/wave3/patient-review-signals","patientReviewSignalTransitionAllowed","Change from personal baseline"]},
-    {"id":"enterprise-capacity-transfer","description":"Synthetic facility capacity and transfer events project into a truthful Operations view","requiredSourceTokens":["facility_capacity_snapshots","transfer_episodes","Facility and transfer intelligence"]},
-    {"id":"connector-recovery-sandboxes","description":"SMART FHIR, HL7 v2, NEMSIS, laboratory and remote-monitoring sandboxes plus bounded recovery never claim live transport","requiredSourceTokens":["SYNTHETIC_CONNECTOR_SANDBOXES","connectorRetryDelaySeconds","No remote system was contacted"]},
-    {"id":"federated-aggregate-privacy","description":"Local federation previews suppress small cells and insufficiently independent organizations without invoking transport","requiredSourceTokens":["enforceFederatedAggregatePrivacy","insufficient_organizations","transportInvoked: false"]},
-    {"id":"governed-research-cohort","description":"Reproducible expiring cohort requests remain privacy-review-required and export-ineligible","requiredSourceTokens":["research_cohort_requests","privacy_review_required","exportEligible: false"]},
-    {"id":"approved-action-sandbox","description":"Preview, approval, commit, confirmation and reconciliation are proven through a synthetic no-network adapter","requiredSourceTokens":["externalActionTransitionAllowed","synthetic_no_network","externalDelivery: false"]},
-    {"id":"model-governance-foundation","description":"Model/workflow versions, evaluation stages and outcome-confirmed label gates prohibit synthetic production activation","requiredSourceTokens":["outcome_confirmed_labels_only","offline_evaluation","productionEligible: false"]},
-    {"id":"role-patient-boundary","description":"Role-derived shell navigation guards deep links and the patient projection excludes unreviewed speculative signals","requiredSourceTokens":["roleNavigation","Role boundary enforced","reviewSignals: []"]},
-    {"id":"wave3-postgres-assurance","description":"CI proves the Wave 3 migration is idempotent, forced-RLS, cross-tenant isolated and production-gated","requiredSourceTokens":["atlas_wave3_rls_test","productionSyntheticDenied","wave3-postgres"]}
+    {
+      "id": "archive",
+      "description": "Case archive, search, pagination and detail",
+      "requiredSourceTokens": [
+        "/api/cases",
+        "getCasesPaginated"
+      ]
+    },
+    {
+      "id": "case-submission",
+      "description": "Case creation and retrieval",
+      "requiredSourceTokens": [
+        "caseSubmissionSchema",
+        "/api/cases"
+      ]
+    },
+    {
+      "id": "ddx-generate",
+      "description": "Differential diagnosis generation",
+      "requiredSourceTokens": [
+        "/api/ddx/generate",
+        "differentialRequestSchema"
+      ]
+    },
+    {
+      "id": "ddx-refine",
+      "description": "Differential refinement with new findings",
+      "requiredSourceTokens": [
+        "/api/ddx/refine"
+      ]
+    },
+    {
+      "id": "ddx-stream",
+      "description": "Streaming differential generation",
+      "requiredSourceTokens": [
+        "/api/ddx/stream"
+      ]
+    },
+    {
+      "id": "specialist-panel",
+      "description": "Independent specialist panel review",
+      "requiredSourceTokens": [
+        "/api/ddx/panel-review"
+      ]
+    },
+    {
+      "id": "similar-cases",
+      "description": "Vector and text based similar-case retrieval",
+      "requiredSourceTokens": [
+        "/similar",
+        "similarity_index"
+      ]
+    },
+    {
+      "id": "literature",
+      "description": "Literature search, extraction and governed import",
+      "requiredSourceTokens": [
+        "/api/sourcer",
+        "searchPubMed",
+        "metadata_only"
+      ]
+    },
+    {
+      "id": "ontology",
+      "description": "Case ontology enrichment and statistics",
+      "requiredSourceTokens": [
+        "ontology",
+        "CaseOntology"
+      ]
+    },
+    {
+      "id": "consult",
+      "description": "Clinical consult messaging",
+      "requiredSourceTokens": [
+        "/api/consult/message",
+        "consultMessageSchema"
+      ]
+    },
+    {
+      "id": "outcomes",
+      "description": "Outcome confirmation and feedback loop",
+      "requiredSourceTokens": [
+        "/api/outcomes",
+        "outcomeSubmissionSchema"
+      ]
+    },
+    {
+      "id": "alerts",
+      "description": "Alerts, confirmation and notifications",
+      "requiredSourceTokens": [
+        "/api/alerts",
+        "confirmed"
+      ]
+    },
+    {
+      "id": "profiles",
+      "description": "Clinician profiles and legacy reputation",
+      "requiredSourceTokens": [
+        "specialists",
+        "profileUpdateSchema"
+      ]
+    },
+    {
+      "id": "signals-map",
+      "description": "Truth-safe signals and map compatibility",
+      "requiredSourceTokens": [
+        "/api/signals",
+        "/api/outbreaks",
+        "/api/cases/map"
+      ]
+    },
+    {
+      "id": "copilot-trajectory",
+      "description": "Point-of-care trajectory federation and outcome backfill",
+      "requiredSourceTokens": [
+        "/api/federate/push",
+        "/api/federate/export",
+        "session_ref"
+      ]
+    },
+    {
+      "id": "denial-prevention",
+      "description": "Denial review, payer configuration, analytics and packaging",
+      "requiredSourceTokens": [
+        "/api/denial/review",
+        "/api/denial/payers",
+        "/api/denial/summary",
+        "/api/denial/package"
+      ]
+    },
+    {
+      "id": "realtime",
+      "description": "Tenant-scoped multi-instance SSE delivery",
+      "requiredSourceTokens": [
+        "registerSseClient",
+        "broadcastEvent",
+        "projectRealtimeInvalidation",
+        "realtimeContextAllowed",
+        "REALTIME_SESSION_LIMIT_MS",
+        "createRealtimeConnection",
+        "assertPrincipalDeploymentScope"
+      ]
+    },
+    {
+      "id": "runtime-boundary",
+      "description": "Server-authoritative data-environment and synthetic-data boundary",
+      "requiredSourceTokens": [
+        "getRuntimeInfo",
+        "dataEnvironment",
+        "assertLegacyArchiveAccess",
+        "runLegacyArchiveRequest",
+        "createArchiveAwareQueryCache",
+        "getSourceImportTotals",
+        "assertLegacyDerivedAccess",
+        "requireLegacyDerivedAccess",
+        "isLegacyDerivedQuery",
+        "ArchiveAggregateSummary"
+      ]
+    },
+    {
+      "id": "authorization",
+      "description": "Authenticated permission, purpose and resource policy boundary",
+      "requiredSourceTokens": [
+        "atlasSecurityContext",
+        "requireAtlasPermission"
+      ]
+    },
+    {
+      "id": "uploads",
+      "description": "Quarantine, review and derivative-only publication",
+      "requiredSourceTokens": [
+        "quarantineUpload",
+        "publishArtifact",
+        "reviewArtifact"
+      ]
+    },
+    {
+      "id": "events",
+      "description": "Immutable event, outbox and projector checkpoint foundation",
+      "requiredSourceTokens": [
+        "domain_events",
+        "event_outbox",
+        "projector_checkpoints"
+      ]
+    },
+    {
+      "id": "clinical-concept-registry",
+      "description": "Versioned disease and phenotype hierarchy with ambiguity-preserving resolution",
+      "requiredSourceTokens": [
+        "ATLAS_CONCEPT_REGISTRY_VERSION",
+        "preferredName: \"Heart failure\"",
+        "water pouring diarrhea"
+      ]
+    },
+    {
+      "id": "disease-signal-explorer",
+      "description": "Strict normalized Explorer validation, preview and aggregate query boundary",
+      "requiredSourceTokens": [
+        "/api/v1/explorer/validate",
+        "/api/v1/explorer/preview",
+        "/api/v1/explorer/query"
+      ]
+    },
+    {
+      "id": "canonical-clinical-core",
+      "description": "Synthetic-only Patient, Encounter, Observation, DiagnosisAssertion, Case and Signal commands",
+      "requiredSourceTokens": [
+        "/api/v1/command/patients",
+        "/api/v1/command/encounters",
+        "/api/v1/command/observations",
+        "/api/v1/command/diagnosis-assertions",
+        "/api/v1/command/cases",
+        "/api/v1/command/signals"
+      ]
+    },
+    {
+      "id": "investigation-action-workflow",
+      "description": "Event-projected Investigation and Action creation, transition and read paths",
+      "requiredSourceTokens": [
+        "/api/v1/command/investigations",
+        "/api/v1/command/actions",
+        "atlas.command.investigation.transitioned.v1",
+        "atlas.command.action.transitioned.v1"
+      ]
+    },
+    {
+      "id": "saved-views-subscriptions",
+      "description": "Governed saved Explorer views and subscriptions",
+      "requiredSourceTokens": [
+        "/api/v1/saved-views",
+        "/api/v1/subscriptions"
+      ]
+    },
+    {
+      "id": "canonical-projector",
+      "description": "Versioned transactionally checkpointed clinical-core projector",
+      "requiredSourceTokens": [
+        "atlas-command-clinical-core-v2",
+        "last_event_position",
+        "projection_version"
+      ]
+    },
+    {
+      "id": "checked-postgis-migration",
+      "description": "Checksummed packaged Wave 2 migration with PostGIS and forced tenant/environment isolation",
+      "requiredSourceTokens": [
+        "0004_atlas_command_continuous_workflow.sql",
+        "CREATE EXTENSION IF NOT EXISTS postgis",
+        "FORCE ROW LEVEL SECURITY"
+      ]
+    },
+    {
+      "id": "connector-inbox",
+      "description": "Truthful synthetic connector manifests, health, immutable inbox, deduplication and conflict quarantine",
+      "requiredSourceTokens": [
+        "connector_inbox",
+        "classifyInboxCollision",
+        "syntheticTestAdapter",
+        "liveSourceConnected: false"
+      ]
+    },
+    {
+      "id": "synthetic-multifacility-ingest",
+      "description": "Deterministic 42-encounter, five-facility, three-source validation workflow",
+      "requiredSourceTokens": [
+        "atlas-synthetic-gi-multifacility-v1",
+        "encounters: 42",
+        "independentSources: 3"
+      ]
+    },
+    {
+      "id": "baseline-signal-detection",
+      "description": "Versioned baseline deviation with observed/expected/source/facility evidence and unknown severity",
+      "requiredSourceTokens": [
+        "atlas-seasonal-standardized-deviation",
+        "severityIndicators",
+        "Etiology unconfirmed"
+      ]
+    },
+    {
+      "id": "privacy-aggregate-map",
+      "description": "PostGIS facility aggregates with small-cell suppression and no patient locations",
+      "requiredSourceTokens": [
+        "enforceAggregatePrivacy",
+        "patientLocationsReturned: false",
+        "PATIENT DOTS DISABLED"
+      ]
+    },
+    {
+      "id": "projection-rebuild-swap",
+      "description": "Deterministic parallel replay, live parity report and guarded atomic generation alias swap",
+      "requiredSourceTokens": [
+        "projection_generation_rows",
+        "parallel_rebuild_matches_live_projection_counts",
+        "atomicAliasSwap: true"
+      ]
+    },
+    {
+      "id": "structured-investigation-collaboration",
+      "description": "Hypotheses, evidence, structured contributions, controlled reveal, decisions and audited workspace",
+      "requiredSourceTokens": [
+        "investigationContributionSchema",
+        "hidden_until_reveal",
+        "investigation_decisions",
+        "Investigation unavailable. Access or evidence could not be verified.",
+        "source.organization_id = ${context.principal.organizationId}"
+      ]
+    },
+    {
+      "id": "outcome-cold-case-loop",
+      "description": "Human-confirmed outcomes trigger normalized-link cold-case review without writing diagnoses",
+      "requiredSourceTokens": [
+        "outcome_confirmer_must_match_authenticated_actor",
+        "atlas.command.cold_case_reanalysis.triggered.v1",
+        "No diagnosis is inferred or written"
+      ]
+    },
+    {
+      "id": "explainable-expertise",
+      "description": "Verified outcome evidence drives transparent clinician matching and excludes conflicts/unavailability",
+      "requiredSourceTokens": [
+        "EXPERTISE_WEIGHTS",
+        "outcome_confirmed_case",
+        "rankingPolicy"
+      ]
+    },
+    {
+      "id": "subscription-delivery",
+      "description": "Deduplicated in-app synthetic subscription notifications explain why they were received",
+      "requiredSourceTokens": [
+        "notification_deliveries",
+        "deduplicationKey",
+        "In-app synthetic delivery only"
+      ]
+    },
+    {
+      "id": "command-shell",
+      "description": "Desktop-first responsive Command shell, shared Explorer, queue, privacy map and intelligence panel",
+      "requiredSourceTokens": [
+        "Healthcare intelligence command",
+        "DiseaseExplorer",
+        "AggregateMap",
+        "Command queue"
+      ]
+    },
+    {
+      "id": "authorized-signal-membership",
+      "description": "Synthetic affected-patient review applies patient/facility scope and remains production-disabled",
+      "requiredSourceTokens": [
+        "/api/v1/command/signals/:id/memberships",
+        "synthetic_signal_membership_forbidden_in_production_like_environment",
+        "AUTHORIZED SIGNAL MEMBERSHIP"
+      ]
+    },
+    {
+      "id": "continuous-investigation-ui",
+      "description": "Investigation workspace exposes evidence, independent contributions, controlled reveal, clinician reasons, actions, synthesis and reviewed outcomes",
+      "requiredSourceTokens": [
+        "Hypothesis evidence board",
+        "INDEPENDENT JUDGMENT \u00b7 CONTROLLED REVEAL",
+        "Assign structured review",
+        "Record reviewed outcome"
+      ]
+    },
+    {
+      "id": "postgis-integration-assurance",
+      "description": "CI executes the idempotent migration against PostGIS and proves GiST spatial indexes plus forced-RLS cross-tenant denial",
+      "requiredSourceTokens": [
+        "ATLAS_POSTGIS_TEST_DATABASE",
+        "idx_locations_point",
+        "crossTenantDenied",
+        "wave2-postgis"
+      ]
+    },
+    {
+      "id": "command-event-timeline",
+      "description": "Command exposes a metadata-only tenant/environment-scoped canonical event timeline without clinical payloads",
+      "requiredSourceTokens": [
+        "commandEventTimeline",
+        "CANONICAL EVENT STREAM",
+        "METADATA ONLY"
+      ]
+    },
+    {
+      "id": "personalized-baseline",
+      "description": "Versioned verified-sample personalized median/MAD baselines preserve explicit unavailable state and deterministic provenance",
+      "requiredSourceTokens": [
+        "computePersonalizedBaseline",
+        "median_mad",
+        "Baseline unavailable"
+      ]
+    },
+    {
+      "id": "longitudinal-change-evidence",
+      "description": "Explainable abrupt, drift, variability, repeat and failure-to-baseline evidence remains review-only",
+      "requiredSourceTokens": [
+        "detectPatientChanges",
+        "failure_to_return_to_baseline",
+        "Review signal only"
+      ]
+    },
+    {
+      "id": "disease-monitoring-modules",
+      "description": "Heart failure, stroke, multiple sclerosis and dementia review definitions are production-ineligible pending clinical governance",
+      "requiredSourceTokens": [
+        "Heart failure longitudinal review",
+        "Stroke and cerebrovascular longitudinal review",
+        "Multiple sclerosis and demyelinating longitudinal review",
+        "Dementia and cognitive longitudinal review"
+      ]
+    },
+    {
+      "id": "patient-review-workflow",
+      "description": "Patient review signals expose baseline evidence, contradictions, limitations and guarded reasoned human dispositions",
+      "requiredSourceTokens": [
+        "/api/v1/command/wave3/patient-review-signals",
+        "patientReviewSignalTransitionAllowed",
+        "Change from personal baseline"
+      ]
+    },
+    {
+      "id": "enterprise-capacity-transfer",
+      "description": "Synthetic facility capacity and transfer events project into a truthful Operations view",
+      "requiredSourceTokens": [
+        "facility_capacity_snapshots",
+        "transfer_episodes",
+        "Facility and transfer intelligence"
+      ]
+    },
+    {
+      "id": "connector-recovery-sandboxes",
+      "description": "SMART FHIR, HL7 v2, NEMSIS, laboratory and remote-monitoring sandboxes plus bounded recovery never claim live transport",
+      "requiredSourceTokens": [
+        "SYNTHETIC_CONNECTOR_SANDBOXES",
+        "connectorRetryDelaySeconds",
+        "No remote system was contacted"
+      ]
+    },
+    {
+      "id": "federated-aggregate-privacy",
+      "description": "Local federation previews suppress small cells and insufficiently independent organizations without invoking transport",
+      "requiredSourceTokens": [
+        "enforceFederatedAggregatePrivacy",
+        "insufficient_organizations",
+        "transportInvoked: false"
+      ]
+    },
+    {
+      "id": "governed-research-cohort",
+      "description": "Reproducible expiring cohort requests remain privacy-review-required and export-ineligible",
+      "requiredSourceTokens": [
+        "research_cohort_requests",
+        "privacy_review_required",
+        "exportEligible: false"
+      ]
+    },
+    {
+      "id": "approved-action-sandbox",
+      "description": "Preview, approval, commit, confirmation and reconciliation are proven through a synthetic no-network adapter",
+      "requiredSourceTokens": [
+        "externalActionTransitionAllowed",
+        "synthetic_no_network",
+        "externalDelivery: false"
+      ]
+    },
+    {
+      "id": "model-governance-foundation",
+      "description": "Model/workflow versions, evaluation stages and outcome-confirmed label gates prohibit synthetic production activation",
+      "requiredSourceTokens": [
+        "outcome_confirmed_labels_only",
+        "offline_evaluation",
+        "productionEligible: false",
+        "assertLegacyModelInvocation",
+        "/api/v1/command/model-readiness",
+        "registry_binding_required",
+        "ModelReadinessPanel"
+      ]
+    },
+    {
+      "id": "role-patient-boundary",
+      "description": "Role-derived shell navigation guards deep links and the patient projection excludes unreviewed speculative signals",
+      "requiredSourceTokens": [
+        "roleNavigation",
+        "Role boundary enforced",
+        "reviewSignals: []"
+      ]
+    },
+    {
+      "id": "wave3-postgres-assurance",
+      "description": "CI proves the Wave 3 migration is idempotent, forced-RLS, cross-tenant isolated and production-gated",
+      "requiredSourceTokens": [
+        "atlas_wave3_rls_test",
+        "productionSyntheticDenied",
+        "wave3-postgres"
+      ]
+    },
+    {
+      "id": "world-evidence-preflight",
+      "description": "Synthetic-only read-only world evidence structural/context preflight; distinct from live source ingestion, clinical entailment and persistence",
+      "requiredSourceTokens": [
+        "/api/v1/command/world-evidence-preview",
+        "worldRecordSchema",
+        "assessWorldEvidence",
+        "WorldEvidencePreviewPanel",
+        "linked_evidence_not_resolved"
+      ]
+    },
+    {
+      "id": "source-import-admission",
+      "description": "Mandatory minimum declared-license/shape/environment guard, atomic case/study batches and honest import results; verified rights and durable jobs remain separate",
+      "requiredSourceTokens": [
+        "planLegacyImport",
+        "legacy_declared_license_minimum_v1",
+        "SourceImportNotice",
+        "applyLegacyCaseIdCapacity",
+        "importLegacySourceBatch",
+        "importSourceBatch",
+        "buildManualSourceProvenance",
+        "LiteratureSourceEvidence",
+        "applyManualSourceProvenance"
+      ]
+    },
+    {
+      "id": "synthetic-world-draft-ledger",
+      "description": "Fixed synthetic world draft persistence/version/retry and read-time preflight only; no clinical projection, public ingestion or source/reference admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/world-drafts",
+        "worldDraftInputSchema",
+        "world_draft_history_not_ready",
+        "WorldDraftPanel",
+        "Retry same synthetic save"
+      ]
+    },
+    {
+      "id": "synthetic-world-reference-audit",
+      "description": "Pinned saved-fixture graph and minimal scoped registry metadata audit; unknown immutable source/boundary/case versions never admit clinical/source evidence",
+      "requiredSourceTokens": [
+        "/api/v1/command/world-drafts/references",
+        "world_reference_snapshot_conflict",
+        "WorldReferencePanel",
+        "registry_match_unversioned",
+        "case_projection_version_not_pinned"
+      ]
+    },
+    {
+      "id": "unreviewed-source-manifest-declarations",
+      "description": "Immutable unreviewed source metadata declarations/withdrawals and diagnostic version bindings; never live fetch, rights approval or clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-manifests",
+        "source_manifest_declaration_v1",
+        "recordSourceManifestDeclaration",
+        "SourceManifestPanel",
+        "declaration_match_unreviewed"
+      ]
+    },
+    {
+      "id": "synthetic-source-normalization-preview",
+      "description": "Declaration/version/parser-locked synthetic normalization and explicit rejection preview; no live fetch, persisted import, rights or clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-normalization/preview",
+        "source_normalization_declaration_conflict",
+        "SourceNormalizationPanel",
+        "declaration_coverage_mismatch",
+        "record_time_order_invalid"
+      ]
+    },
+    {
+      "id": "saved-synthetic-normalization-receipts",
+      "description": "Immutable fixture result/rejection receipts with source declaration currentness and replay; no live source or clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-normalization/receipts",
+        "synthetic_normalization_receipt_v1",
+        "recordNormalizationReceipt",
+        "NormalizationReceiptView",
+        "declaration_superseded_or_unavailable"
+      ]
+    },
+    {
+      "id": "durable-source-fixture-worker",
+      "description": "Durable event-backed fixture job leases/fencing/retry/checkpoint and atomic normalization receipts; no public dispatch or operational polling",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-worker",
+        "synthetic_source_worker_v1",
+        "recordSourceWorker",
+        "SourceWorkerView",
+        "source_worker_lease_conflict"
+      ]
+    },
+    {
+      "id": "versioned-source-fixture-inbox",
+      "description": "Metadata-only receipt-bound external versions, dedup/conflict quarantine and immutable correction/retraction lineage; no raw/public/clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-inbox",
+        "synthetic_source_inbox_v1",
+        "SourceInboxView",
+        "revision_ancestor_conflict",
+        "source_inbox_retention_not_ready"
+      ]
+    },
+    {
+      "id": "saved-source-derived-world-view",
+      "description": "Pinned current saved fixture inbox derives unreviewed environmental world observations; corrections and exclusion remove values, never clinical/source admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-world",
+        "saved_fixture_inbox_derived_world",
+        "SourceWorldView",
+        "source_world_inbox_sequence_conflict",
+        "validateNormalizationReceiptRow"
+      ]
+    },
+    {
+      "id": "immutable-source-world-snapshots",
+      "description": "Saved fixture world evidence with sealed version pins, atomic replay/CAS and currentness separate from immutable history; no clinical/source admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-world/snapshots",
+        "synthetic_source_world_snapshot_v1",
+        "recordSourceWorldSnapshot",
+        "SourceWorldSnapshotsView",
+        "saved_source_binding_changed"
+      ]
+    },
+    {
+      "id": "pinned-source-world-case-references",
+      "description": "Pinned current source-world lineage and minimal synthetic deidentified case/region metadata inspection; never patient exposure or clinical/source admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/source-world/references",
+        "source_world_reference_snapshot_conflict",
+        "SourceWorldReferenceView",
+        "patientLinkAllowed",
+        "case_metadata_not_available_at_snapshot"
+      ]
+    },
+    {
+      "id": "versioned-place-evidence-drafts",
+      "description": "Durable server-composed synthetic Place cards from exact source-world pins, with replay/CAS and current dependency invalidation; no clinical/patient/source admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/place-drafts",
+        "synthetic_place_draft_v1",
+        "recordPlaceDraft",
+        "PlaceDraftView",
+        "place_draft_dependency_unavailable"
+      ]
+    },
+    {
+      "id": "place-evidence-support-inspection",
+      "description": "Pinned Place draft structured-source/time and bounded current unversioned PostGIS boundary diagnostics, never publisher entailment or patient/clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/place-drafts/evidence",
+        "place_evidence_draft_conflict",
+        "PlaceEvidenceView",
+        "publisherEntailment",
+        "currentGeometryFingerprint",
+        "immutableBoundaryPin"
+      ]
+    },
+    {
+      "id": "immutable-synthetic-region-boundaries",
+      "description": "Server-only bounded synthetic boundary captures with atomic replay/CAS/current drift/history; never approved authority, containment or patient exposure",
+      "requiredSourceTokens": [
+        "/api/v1/command/region-boundaries",
+        "synthetic_region_boundary_v1",
+        "recordRegionBoundary",
+        "RegionBoundaryView",
+        "currentBindingMatches"
+      ]
+    },
+    {
+      "id": "boundary-pinned-place-drafts",
+      "description": "Exact immutable boundary pins for v2 synthetic Place captures and currentness, with explicit unbound legacy compatibility; never authority/containment/patient approval",
+      "requiredSourceTokens": [
+        "synthetic_place_draft_v2",
+        "requireCurrentRegionBoundaryPin",
+        "BoundaryBoundPlacePanel",
+        "legacy_place_boundary_unbound",
+        "current_boundary_validation_unavailable_or_changed"
+      ]
+    },
+    {
+      "id": "place-structured-claim-support",
+      "description": "Read-only exact-Place synthetic structured claim/span support with explicit unavailable publisher/clinical admission",
+      "requiredSourceTokens": [
+        "/api/v1/command/place-drafts/claim-preview",
+        "place_structured_claim_preview_v1",
+        "span_quote_or_offset_mismatch",
+        "claim_",
+        "supported_fixture",
+        "metadata_is_not_claim_content",
+        "Synthetic claim support"
+      ]
+    },
+    {
+      "id": "place-claim-content-retention",
+      "description": "Immutable synthetic claim-document capture and operator withdrawal with metadata-only history and current source/Place/expiry-gated text",
+      "requiredSourceTokens": [
+        "/api/v1/command/place-drafts/claim-content",
+        "synthetic_place_claim_content_v1",
+        "place_claim_content_history_not_ready",
+        "retained_claim_content_expired",
+        "publisherContentRetained:false",
+        "Retained synthetic claim content",
+        "Retry identical retained-content request"
+      ]
+    },
+    {
+      "id": "PRES-PUBLIC-SOURCE-PROBE-JOBS",
+      "description": "Separate nonclinical default-off fixed public adapter job and immutable metadata receipts; source admission evidence, lease/fence/retry/checkpoint/RLS and no clinical publication.",
+      "requiredSourceTokens": [
+        "public_source_probe_jobs",
+        "public_source_probe_receipts",
+        "PUBLIC_MANIFEST_HASH",
+        "publicAdmissionSchema",
+        "/api/v1/command/public-source-jobs",
+        "PublicSourceJobsPanel"
+      ]
+    },
+    {
+      "id": "public-source-admission-recovery",
+      "description": "Default-off externally admitted nonclinical operator retirement, immutable control receipt and cadence-preserving due requeue; no live/clinical admission",
+      "requiredSourceTokens": [
+        "publicControlResultSchema",
+        "public_source_probe_controls",
+        "applyPublicSourceRecovery",
+        "Retire obsolete or failed job"
+      ]
+    },
+    {
+      "id": "public-source-parser-transition",
+      "description": "Retained v1/v2 immutable metadata history and explicitly versioned v3 sender/identifier/full sent identity with externally readmitted cadence-preserving transition; no source rights or clinical publication",
+      "requiredSourceTokens": [
+        "RETAINED_PUBLIC_ADAPTER_V1",
+        "supportedPublicCheckpoint",
+        "referenceMessages",
+        "checkpointCompatibility",
+        "priorParserVersion",
+        "targetParserVersion",
+        "RETAINED_PUBLIC_ADAPTER_V2",
+        "normalizationVersion",
+        "sender_identifier_sent_text",
+        "assertCurrentPublicCheckpoint"
+      ]
+    },
+    {
+      "id": "public-message-lineage-resolution",
+      "description": "Bounded current-admission immutable receipt ancestry, missing/conflicting/non-earlier reference diagnostics; no applied corrections or patient publication",
+      "requiredSourceTokens": [
+        "resolvePublicMessageLineage",
+        "public_message_lineage_v1",
+        "source_conflicting",
+        "Reported message lineage",
+        "correctionsApplied"
+      ]
+    },
+    {
+      "id": "public-message-revision-preview",
+      "description": "Bounded complete metadata revision components with exact pins and conservative unresolved/conflicting/fork suppression; read-only, no applied World/Place/patient correction",
+      "requiredSourceTokens": [
+        "previewPublicMessageRevisions",
+        "public_revision_preview_v1",
+        "revisionPreview",
+        "competing_revisions",
+        "Reported revision preview"
+      ]
+    },
+    {
+      "id": "structured-case-history-baseline",
+      "description": "Optional versioned reported history in existing canonical case capsule; explicit missingness/time precision/units and scoped synthetic deidentified inspector, no clinical/source admission",
+      "requiredSourceTokens": [
+        "case_history_v1",
+        "structuredHistory",
+        "readCaseHistory",
+        "/api/v1/command/case-history",
+        "Structured case history",
+        "assertStructuredCaseHistory"
+      ]
+    },
+    {
+      "id": "case-history-revision-baseline",
+      "description": "Actor-bound immutable corrections in existing synthetic deidentified case stream with exact prior history pins/CAS, pending projection, replay and preservation; no as-of/clinical/source admission",
+      "requiredSourceTokens": [
+        "atlas.command.case.history_revised.v1",
+        "prepareCaseHistoryRevision",
+        "applyCaseHistoryRevision",
+        "case_history_prior_conflict",
+        "/api/v1/command/case-history/revisions",
+        "Retry identical correction"
+      ]
+    },
+    {
+      "id": "recorded-case-history-versions",
+      "description": "Complete bounded synthetic case event chain and exact recorded-version inspection; rejects poisoned/foreign/unprojected history and preserves unavailable/unsupported legacy states; no true information-time or clinical acceptance",
+      "requiredSourceTokens": [
+        "synthetic_case_history_versions_v1",
+        "assertCaseHistoryRevisionCaseScope",
+        "readCaseHistoryVersions",
+        "/api/v1/command/case-history/versions",
+        "informationTimeEstablished",
+        "Recorded history versions",
+        "LIMIT 101"
+      ]
+    },
+    {
+      "id": "case-history-observation-receipts",
+      "description": "Actor/scope-bound immutable receipt of a complete case-history transaction view with exact retry, prefix/current eligibility checks and read-only reopen after correction; observed transaction semantics only, no arbitrary asOf or clinical acceptance",
+      "requiredSourceTokens": [
+        "atlas.history.case_observation.captured.v1",
+        "captureCaseHistoryObservation",
+        "readCaseHistoryObservation",
+        "/api/v1/command/case-history/observations",
+        "observed_repeatable_read_transaction",
+        "arbitraryAsOfSupported",
+        "Observed history receipt"
+      ]
+    },
+    {
+      "id": "case-place-reported-episode-fit",
+      "description": "Read-only pinned current case episode and Place evidence comparison preserving imprecise/unknown history and source semantics; current correction/scope/patient guards, no metadata agreement becomes exposure/diagnosis",
+      "requiredSourceTokens": [
+        "synthetic_case_place_context_v1",
+        "casePlaceIntervalFit",
+        "readCasePlaceContext",
+        "/api/v1/command/case-place-context",
+        "Compare metadata fit",
+        "geographicContainmentEstablished"
+      ]
+    },
+    {
+      "id": "corrected-history-case-reference-recovery",
+      "description": "Existing source-world reference API admits corrected case metadata only after exact validated current history hash; old source captures remain withheld, fresh source/Place captures recover while legacy opening outputs/hash inputs are preserved",
+      "requiredSourceTokens": [
+        "source_world_reference_case_history_not_ready",
+        "historyHash:hash.optional()",
+        "Validated corrected-history pin",
+        "Opening/legacy metadata",
+        "readCaseHistory(tx,context"
+      ]
+    },
+    {
+      "id": "observed-history-current-place-context",
+      "description": "Explicit witnessed case-history receipt pins compared with current Place evidence, current actor/scope/patient/source eligibility, exact old selected history and mixed temporal basis; no historical source-availability or clinical admission",
+      "requiredSourceTokens": [
+        "observed_history_compared_with_current_place",
+        "caseObservationSnapshotId",
+        "case_place_context_observation_conflict",
+        "sourceAvailabilityAtObservationEstablished",
+        "Load observed history receipt"
+      ]
+    },
+    {
+      "id": "joint-case-place-observed-context",
+      "description": "Immutable actor/scope-bound joint case and Place/source context witnessed in one repeatable-read transaction, exact retry and current eligibility withholding; no arbitrary asOf or clinical admission",
+      "requiredSourceTokens": [
+        "atlas.history.case_place_observation.captured.v1",
+        "captureCasePlaceObservation",
+        "readCasePlaceObservation",
+        "joint_case_place_repeatable_read",
+        "withheld_current_dependencies_unavailable",
+        "Capture joint case and Place context",
+        "/api/v1/command/case-place-context/observations"
+      ]
+    },
+    {
+      "id": "investigation-case-place-inspection",
+      "description": "Inspect actor-owned joint Place/case context only through the canonical in-scope case link and current investigation event/version, without hypothesis or outcome elevation",
+      "requiredSourceTokens": [
+        "readInvestigationCasePlace",
+        "context_only_unreviewed",
+        "hypothesisSupportEstablished",
+        "InvestigationCasePlacePanel",
+        "Investigation context unavailable. Prior content hidden."
+      ]
+    },
+    {
+      "id": "investigation-context-references",
+      "description": "Actor-owned metadata-only saved context references with immutable withdrawal/current-eligibility reopening and frozen retry across workspace refresh",
+      "requiredSourceTokens": [
+        "writeInvestigationContextReference",
+        "readInvestigationContextReference",
+        "context_only_unreviewed",
+        "Retry identical reference operation",
+        "Saved unreviewed context reference",
+        "discoverInvestigationContextReferences",
+        "Find my saved context references",
+        "contextReferenceDiscoverySchema"
+      ]
+    },
+    {
+      "id": "private-browser-cache",
+      "description": "Generic worker never persists/replays API data; owned browser-cache migration and anonymous static offline fallback, truthful device-offline notice",
+      "requiredSourceTokens": [
+        "atlas-static-v2",
+        "purgeLegacyCaches",
+        "safePublicResponse",
+        "ATLAS_OFFLINE_API_UNAVAILABLE",
+        "DeviceOfflineNotice",
+        "updateViaCache"
+      ]
+    },
+    {
+      "id": "investigation-context-dispositions",
+      "description": "Immutable actor-owned administrative disposition/revision/reset without clinical support; parent/source/withdrawal invalidates current claim",
+      "requiredSourceTokens": [
+        "readContextDisposition",
+        "writeContextDisposition",
+        "needs_reassessment",
+        "Retry identical disposition operation",
+        "Record unreviewed context selection"
+      ]
+    },
+    {
+      "id": "public-probe-operational-health",
+      "description": "Bounded current-admission operational journal health; canonical receipt age, dispatch budget, failed/rejected/drift and transport totals without source freshness/import claims",
+      "requiredSourceTokens": [
+        "assessPublicProbeHealth",
+        "public_probe_health_v1",
+        "historyComplete",
+        "sourceFreshness",
+        "Operational probe health"
+      ]
+    },
+    {
+      "id": "linked-reported-case-presentation",
+      "description": "Current linked deidentified synthetic reported presentation preserves negatives/unknowns/zero/source precision and exact-label state variations without clinical confirmation or Place prerequisites",
+      "requiredSourceTokens": [
+        "readInvestigationCasePresentation",
+        "reportedInventory",
+        "reported_case_presentation_only",
+        "Inspect reported presentation",
+        "Different reported states"
+      ]
+    },
+    {
+      "id": "structured-history-correction-form",
+      "description": "Structured synthetic history correction authoring preserves original reports/unknowns/time precision and strict immutable revision API retry",
+      "requiredSourceTokens": [
+        "CaseHistoryForm",
+        "HistoryTimeFields",
+        "draftNumber",
+        "Blank source, statement or label cannot be saved",
+        "Use structured form"
+      ]
+    },
+    {
+      "id": "custom-reported-case-authoring",
+      "description": "Blank invented synthetic case authoring via canonical case API with original reported history, strict acceptance, frozen retry and accepted-case selection",
+      "requiredSourceTokens": [
+        "syntheticCaseAuthoringSchema",
+        "emptyReportedHistory",
+        "assertCaseAuthoringAccepted",
+        "CaseHistoryComposer",
+        "Retry identical case creation",
+        "Append synthetic case"
+      ]
+    },
+    {
+      "id": "pinned-case-investigation-start",
+      "description": "Explicit current reported-case Investigation opening with canonical event/link projection, source pins/global+row locks, exact replay and projection-unconfirmed UI",
+      "requiredSourceTokens": [
+        "prepareCaseInvestigation",
+        "caseInvestigationClock",
+        "recordCaseInvestigation",
+        "caseInvestigationStartSchema",
+        "caseLinkProjectionConfirmed",
+        "Retry identical Investigation opening",
+        "Open Investigation workspace"
+      ]
+    },
+    {
+      "id": "bounded-reported-case-comparison",
+      "description": "Pinned current synthetic case literal finding comparison with full replay, bounded ID windows, explicit opposition/unknown/ambiguous labels, source/time preservation, isolation and stale UI suppression",
+      "requiredSourceTokens": [
+        "readReportedCaseComparison",
+        "compareReportedFindings",
+        "literalFindingKey",
+        "reportedComparisonSchema",
+        "case_id_window_not_global_ranking",
+        "Inspect next case window",
+        "Source independence unassessed"
+      ]
+    },
+    {
+      "id": "paired-case-investigation-opening",
+      "description": "Explicit pinned comparison pair to canonical Investigation/two case links with recorded original basis, actor/clock/scope, exact retry, ordered row locks and projection-unconfirmed UI",
+      "requiredSourceTokens": [
+        "prepareCasePairInvestigation",
+        "casePairRequestSchema",
+        "casePairAckSchema",
+        "caseComparisonOrigin",
+        "recordCasePairInvestigation",
+        "Open paired Investigation",
+        "Retry identical paired opening",
+        "both case-link projections remain unconfirmed"
+      ]
+    },
+    {
+      "id": "public-source-due-dispatch",
+      "description": "Bounded current-admission durable due renewal/resume with cadence/lease/recovery boundaries, strict authenticated POST and stale-response-safe operator panel",
+      "requiredSourceTokens": [
+        "dispatchDuePublicSourceJob",
+        "publicDispatchKey",
+        "publicDispatchResultSchema",
+        "recovery_required",
+        "Dispatch due admitted job",
+        "Network effect is not confirmed",
+        "publicSourceServiceDecision",
+        "publicServiceDecisionSchema",
+        "public_source_worker_deadline_exceeded",
+        "Promise.race"
+      ]
+    },
+    {
+      "id": "public-source-receipt-journal",
+      "description": "Current-admission pinned read-only25row receipt metadata pages beyond bounded health view; immutable journal inspection never certifies complete lineage or relaxes dispatch",
+      "requiredSourceTokens": [
+        "readPublicSourceJournal",
+        "publicJournalViewSchema",
+        "public_source_receipt_journal_v1",
+        "Inspect attempt journal",
+        "Next older attempts",
+        "public_journal_head_conflict"
+      ]
+    },
+    {
+      "id": "public-source-complete-history-audit",
+      "description": "Bounded fully exhausted validated current-admission receipt history health and metadata lineage audit; preserves legacy overview/dispatch stop and no partial totals",
+      "requiredSourceTokens": [
+        "readPublicSourceHistoryAudit",
+        "publicHistoryAuditSchema",
+        "public_source_history_audit_v2",
+        "Audit complete attempt history",
+        "recordBudget",
+        "dispatchAuthorized"
+      ]
+    },
+    {
+      "id": "public-source-audited-due-dispatch",
+      "description": "Separately default-off source/service-admitted v2due path uses complete bounded history audit plus canonical durable claims/cadence/CAS; legacy stop preserved, explicit worker opt-in and truthful UI",
+      "requiredSourceTokens": [
+        "dispatchAuditedPublicSourceJob",
+        "public_source_audited_due_dispatch_v2",
+        "ATLAS_PUBLIC_SOURCE_AUDITED_DISPATCH_ENABLED",
+        "Dispatch due job with history audit",
+        "ATLAS_PUBLIC_WORKER_AUDITED_HISTORY",
+        "beforeDispatch"
+      ]
+    },
+    {
+      "id": "public-source-audit-payload-budget",
+      "description": "Scoped repeatable-read database byte preflight caps receipt JSON transfer at64MiB before loading pages; resource-limit health/lineage/dispatch withheld, canonical reads and runtime heap/load gates separate",
+      "requiredSourceTokens": [
+        "PUBLIC_AUDIT_PAYLOAD_BUDGET",
+        "public_probe_audit_page_budget",
+        "payload_limit",
+        "payloadBytesRead",
+        "preflightQueries"
+      ]
+    },
+    {
+      "id": "public-source-incremental-health",
+      "description": "Separately disabled immutable per-receipt operational totals with atomic finish, explicit verified audit seed, current-head gap withholding and constant-size reads; no lineage/dispatch/source freshness/clinical authority",
+      "requiredSourceTokens": [
+        "public_source_health_snapshots",
+        "appendHealthSnapshot",
+        "public_source_incremental_health_v1",
+        "Seed verified attempt totals",
+        "ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED",
+        "applyPublicSourceHealth"
+      ]
+    },
+    {
+      "id": "public-source-paged-health-recovery",
+      "description": "Explicit immutable scoped25receipt bounded rebuild checkpoints resume across requests; only exhausted pinned history atomically publishes health root, with sourcehead/cursor/poison refusal and no dispatch or clinical authority",
+      "requiredSourceTokens": [
+        "stepPublicSourceHealthRebuild",
+        "public_health_paged_rebuild_v1",
+        "public_source_health_rebuild_pages",
+        "Verify next receipt page",
+        "public_health_rebuild_page_budget"
+      ]
+    }
   ]
 }

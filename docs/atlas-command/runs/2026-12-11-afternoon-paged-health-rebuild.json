@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-11-afternoon-paged-health-rebuild",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-11",
+  "started_at": "2026-12-11T21:59:06Z",
+  "baseline_sha": "74fcedec85afc9a9d001fcad10301cf961e750f7",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "59a5ca824b6fd47ca24a9a8070a63377336c34f7",
+  "PR": 7,
+  "branch": "agent/atlas-delivery-20261107",
+  "objective": {
+    "ids": [
+      "BASE-01.public_source_resumable_health_rebuild",
+      "INGEST-02",
+      "INGEST-04"
+    ],
+    "prerequisites": "Current74fcedec exactCI48853677050 all5/every step green; no durable writer; current master/runbook/backlog/directive/ontology/implementation/gap/contract/fullscope/newest audit read; current tree noAGENTS/ancestors absent.586local blobs hash-match current remote, historical/assets absent; no full checkout or localDB/Chrome claimed.0012 atomic receipt/snapshot prefix and bounded audit remain verified.",
+    "expected_behavior": "Add0013 immutable scoped paged rebuild checkpoints. Admin explicitly starts/resumes25receipt bounded pages in ascending fence order, each page verifies scope/body/hash/current adapter/time/order/head and cumulative safe counts; prefix totals never exposed as complete health. Pin fixed canonical job version/admission/head across requests; changed head refuses progress/finalization. Checkpoints persist across request/process loss, retries/concurrent same cursor cannot double count. Final checkpoint+0012 root snapshot commit atomically only after exhausted target; no lineage/dispatch authority or source calls.",
+    "surfaces": [
+      "checked additive0013 and packaged migration/startup",
+      "strict paged checkpoint/input/view contracts, service and administration POST",
+      "operator continuation with mismatch/failure/late hiding",
+      "actualSQL>1000legacy recorded receipts/resume/replay/concurrent/CAS/poison/RLS/rollback/auth, actualChrome and existing regression gates"
+    ],
+    "tests": [
+      "defaultoff0SQL/context/admission denial and strict unknown/count/pin/cursor validation",
+      "1005untracked engine receipts rebuilt over41pages with partial totals withheld; process-style resume/lostreply/stale cursor/concurrent idempotence; fixed perpage bytepreflight and bounded query; complete seed matches1005then source append1006",
+      "sourcehead/admissionchange refuses; malformed/corrupt checkpoint/receipt/time ordering fails closed; final snapshot error rolls checkpoint+snapshot back; reused forcedRLS and registered auth/no-store",
+      "actualUI start/resume/continue/completion and wronghead/failure hiding; Node22check/build/safety/packagedmigration, all5exacthead with realSQL/Chrome; supported source readiness off probes"
+    ],
+    "rollback": "Disable ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED, stop workers for hard stop; retain0013 immutable checkpoints and0012 snapshots/receipts. Remove step UI/API without destructive down migration. No automatic backfill, source/worker/clinical/production activation.",
+    "done": "One bounded paged health recovery capability57 only after actualSQL>1000/replay/rollback/RLS/API/browser and all5exacthead success; updatebacklog/originalgap/fullscope/runJSON+MD/releaselease/PR7. Original86status/dependency/acceptance tuples unchanged. No incremental lineage, corrupt snapshot repair, live rights/runtime/clinical/pilot/review/release completion; nextcapacityreview60."
+  },
+  "status": "implemented_unverified_ci_startup_blocked",
+  "capability_credit": 0,
+  "recorded_capability_counter": 56,
+  "changed_paths": [
+    ".github/workflows/ci.yml",
+    "shared/public-source-health-rebuild.ts",
+    "migrations/0013_public_source_health_rebuild.sql",
+    "server/db/public-source-health.ts",
+    "server/sources/public-source-jobs.ts",
+    "server/command/wave2-routes.ts",
+    "client/src/components/command/public-source-health-rebuild.tsx",
+    "client/src/components/command/public-source-health-projection.tsx",
+    "client/src/components/command/public-source-jobs.tsx",
+    "scripts/verify-public-source-health-rebuild.mjs",
+    "scripts/fixtures/public-source-health-rebuild.mjs",
+    "scripts/verify-public-source-health-rebuild-postgres.mjs",
+    "scripts/verify-public-source-health-rebuild-browser.mjs",
+    "scripts/verify-public-source-jobs.mjs",
+    "scripts/verify-packaged-migrations.mjs",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/PUBLIC_SOURCE_PAGED_HEALTH_REBUILD.md",
+    "docs/atlas-command/runs/2026-12-11-afternoon-health-mode-probe.mjs",
+    "docs/atlas-command/PUBLIC_SOURCE_INCREMENTAL_HEALTH.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/runs/2026-12-11-afternoon-paged-health-rebuild.json",
+    "docs/atlas-command/ATLAS_FULL_SCOPE_EXECUTION_PLAN_2026-11-24.md",
+    "docs/atlas-command/runs/2026-12-11-afternoon-paged-health-rebuild.md"
+  ],
+  "tests": [
+    {
+      "command": "Node22.23.5/npm10.9.4 npm run check; new paged/old incremental/source job/history/audited targeted suites",
+      "exit_code": 0,
+      "result": "Passed selected strict contracts/preSQL denial/defaultoff, actual component pinnedcursor/incompleteprefix/complete/failure/mismatch/late behavior. Existing source/history/audited targets pass."
+    },
+    {
+      "command": "Node22.23.5/npm10.9.4 npm run build; verify-packaged-migrations; npm run test:safety",
+      "exit_code": 0,
+      "result": "Final build/packaged0013 relocation/checksum/safety passed; preservation103capabilities188files separate from56delivery credits."
+    },
+    {
+      "command": "Node22 actual local paged SQL",
+      "exit_code": 1,
+      "result": "LocalECONNREFUSED127.0.0.1:5432 and exactheadCIrunner0/0steps; queued1005receipt/41page/rollback/RLS/concurrency tests have NOT executed."
+    },
+    {
+      "command": "Node22 actual local paged Chrome",
+      "exit_code": 1,
+      "result": "ATLAS_BROWSER_UNAVAILABLE; installed launcher missingbinary. OfficialPlaywrightdownload SiteUnavailable/networkrestriction; CIrunner0/0steps.; no realbrowserpass."
+    },
+    {
+      "command": "Final pinnedNode22.23.5/npm10.9.4 check/newtarget/build/packaged0013/full safety",
+      "exit_code": 0,
+      "result": "Both versions printed in health-paged-pinned-final.log.103preservationcapabilities/188files, not57deliverycredits. Earlier PATH-only recursive npm selectedhost11.21.3; finalcorrectlypinnedrerunpassed, nofreshlocalnpmci claimed."
+    },
+    {
+      "command": "Node22 registeredPOST loopback + Place claim/caseInvestigation/comparison/pairedInvestigation preservation",
+      "exit_code": 0,
+      "result": "POST200modeoff/no-store/400extra count/401unauth/403role beforedomain passed. Selected Place/casefixture behavior preserved; no actualSQL or Chrome inferred."
+    }
+  ],
+  "environment": {
+    "remote_matched_blobs": 586,
+    "missing_historical_or_assets": 147,
+    "AGENTS": "None tracked or in ancestors",
+    "shell_auth": "Fresh git ls-remote failed128 could not read Username; connector mutations with expectedhead/CAS, noforce",
+    "dependencies": "Reused existing shared node_modules; not fresh local npmci. ActualNode22.23.5/npm10.9.4 cachedruntime; CI lockedinstall required."
+  },
+  "ingestion": [
+    {
+      "suite": "independent_supported_source_readiness",
+      "observed_at": "2026-12-11T22:08:49.657Z",
+      "readiness": {
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "evaluatedAt": "2026-12-11T22:08:49.652Z",
+        "messageIdentityPolicy": "sender_identifier_sent_text",
+        "lineage": null,
+        "revisionPreview": null,
+        "health": null,
+        "checkpointCompatibility": "none",
+        "admission": "disabled",
+        "dispatchAllowed": false,
+        "state": null,
+        "recovery": null,
+        "lastControl": null,
+        "lastReceipt": null,
+        "sourceHealth": "unconfigured",
+        "clinicalUseAllowed": false,
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false
+      },
+      "manual_error": "public_probe_not_enabled",
+      "due": {
+        "policy": "public_source_due_dispatch_v1",
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "dataEnvironment": "development",
+        "evaluatedAt": "2026-12-11T22:08:49.656Z",
+        "admission": "disabled",
+        "status": "admission_unavailable",
+        "observedVersion": null,
+        "observedNextAttemptAt": null,
+        "runRequestVersion": null,
+        "attemptedRun": false,
+        "receiptId": null,
+        "networkDispatchConfirmed": false,
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false,
+        "clinicalUseAllowed": false
+      },
+      "worker": {
+        "worker": "disabled",
+        "networkRequests": 0
+      },
+      "SQL": 0,
+      "workerHTTP": 0,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "actual_source_version": null,
+      "operational_checkpoint": null,
+      "freshness_lag_rejections_deadletters_drift": "unknown; approved admitted runtime unavailable",
+      "raw_snapshots": "no live body or hash observed",
+      "source_independence_coverage_license": "unverified activation evidence; code manifest is not legal approval"
+    },
+    {
+      "suite": "supported_audited_dispatch_mode_readiness",
+      "observed_at": "2026-12-11T22:08:50.795Z",
+      "audited_mode": false,
+      "worker_opt_in": false,
+      "result": {
+        "policy": "public_source_audited_due_dispatch_v2",
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "dataEnvironment": "development",
+        "evaluatedAt": "2026-12-11T22:08:50.792Z",
+        "admission": "disabled",
+        "state": "mode_disabled",
+        "audit": null,
+        "result": null,
+        "sourceFreshness": "unassessed",
+        "sourceIndependence": "unassessed",
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false,
+        "clinicalUseAllowed": false
+      },
+      "worker": {
+        "worker": "disabled",
+        "networkRequests": 0
+      },
+      "SQL": 0,
+      "workerHTTP": 0,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "actual_source_version": null,
+      "operational_checkpoint": null,
+      "live_source_health": "unknown; approved runtime and rights evidence unavailable"
+    },
+    {
+      "suite": "supported_paged_health_mode_readiness",
+      "observed_at": "2026-12-11T22:08:51.942Z",
+      "mode": false,
+      "view": {
+        "policy": "public_source_incremental_health_v1",
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "dataEnvironment": "development",
+        "evaluatedAt": "2026-12-11T22:08:51.938Z",
+        "admission": "disabled",
+        "state": "mode_disabled",
+        "pin": null,
+        "projection": null,
+        "rebuildLimit": null,
+        "sourceFreshness": "unassessed",
+        "coverage": "unassessed",
+        "sourceIndependence": "unassessed",
+        "lineageAvailable": false,
+        "clinicalUseAllowed": false,
+        "publicRecordsImported": 0,
+        "dispatchAuthorized": false
+      },
+      "rebuild": {
+        "policy": "public_health_paged_rebuild_v1",
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "dataEnvironment": "development",
+        "admission": "disabled",
+        "state": "mode_disabled",
+        "pin": null,
+        "checkpoint": null,
+        "pageSize": 25,
+        "pageByteBudget": 33554432,
+        "sourceFreshness": "unassessed",
+        "lineageAvailable": false,
+        "dispatchAuthorized": false,
+        "publicRecordsImported": 0,
+        "clinicalUseAllowed": false
+      },
+      "SQL": 0,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "actual_source_version": null,
+      "operational_checkpoint": null,
+      "source_health": "unknown; approved admitted runtime unavailable"
+    }
+  ],
+  "migration": {
+    "id": "0013_public_source_health_rebuild",
+    "checksum": "53641b1619dd14303bfa72a63b0d117ddef127452049936c0edc3dec8c425cd9",
+    "activation": false,
+    "rollback": "Disable ATLAS_PUBLIC_SOURCE_HEALTH_PROJECTION_ENABLED, stop workers for hard stop; retain0013 immutable checkpoints and0012 snapshots/receipts. Remove step UI/API without destructive down migration. No automatic backfill, source/worker/clinical/production activation."
+  },
+  "review": {
+    "draft": true,
+    "independent_reviews": 0,
+    "protection": "Fresh403 Resource notaccessiblebyintegration; unknown/notwaived",
+    "merge": false,
+    "production_activation": false,
+    "full_scope": "NO-GO;0originalitems/0fullpackagesaccepted"
+  },
+  "capacity": {
+    "credit": 0,
+    "recorded_total": 56,
+    "latest_review": "51–55",
+    "next_review": 60,
+    "assessment": "No newthroughputrow, scope-weighted/fulltime/calendarreforecast. Interrupted run includesintersessiongap, notengineerhours.47–85FTEweeks/approximatelyNovember2027remains subjectiveconditional, notautomationdate."
+  },
+  "remaining_gates": [
+    "Incremental lineage and governed corrupt immutable checkpoint/snapshot repair; audit/dispatch1000bounds unchanged",
+    "Approved staging/runtime/DB/IdP/source-service decisions/durable runner/load/restore/security/privacy/accessibility",
+    "Actualsource rights/versions/checkpoint/freshness/lag/coverage/retention/independence/real correction propagation",
+    "Clinical/partner credential/intendeduse/entailment/independent clinical review/agreements/fullpilot",
+    "Repository independent review/policyvisibility/canary/explicitproductionauthorization"
+  ],
+  "next_action": "Inspect authenticated Actions annotation/runneravailability and restore actual CIservice/account restriction without paidresources/checkwaiver. Rerunall5/every step on currentintegrationhead, execute pendingSQL/Chrome and repair realfailures beforecapability57credit. Then incrementallineage/governedcorruptionrepair/approvedrunneroperations and readyretrieval/source/Place/case underoriginaldependencies.",
+  "code_commit": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+  "initial_code_commit": "d7e97b9bad6ac58d52631c7e82108bfcfb459eac",
+  "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48886925421",
+  "checks": [
+    {
+      "id": 150445895933,
+      "name": "proofs",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "failure",
+      "executed_steps": 0,
+      "runner_id": 0
+    },
+    {
+      "id": 150445914255,
+      "name": "wave2-postgis",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "skipped",
+      "executed_steps": 0,
+      "runner_id": null
+    },
+    {
+      "id": 150445914620,
+      "name": "typed-contracts",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "skipped",
+      "executed_steps": 0,
+      "runner_id": null
+    },
+    {
+      "id": 150445914776,
+      "name": "embedding-postgres",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "skipped",
+      "executed_steps": 0,
+      "runner_id": null
+    },
+    {
+      "id": 150445915191,
+      "name": "wave3-postgres",
+      "head_sha": "11f35c841ba86aa7e6301a6db0476cab90c4b153",
+      "status": "completed",
+      "conclusion": "skipped",
+      "executed_steps": 0,
+      "runner_id": null
+    }
+  ],
+  "initial_CI": {
+    "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48886389560",
+    "attempts": 2,
+    "proofs_runner_id": 0,
+    "executed_steps": 0,
+    "other_jobs": "4skipped each attempt",
+    "logs": "404BlobNotFound; annotation endpoint unavailable; signedout private404browser",
+    "cause": "Unknown; billing/quota/codefailure not established"
+  },
+  "resume": {
+    "recovered_at": "2026-12-12T02:04:30Z",
+    "lease_commit": "94e55f76c0c442a2f773ae4839692b260dc02c27",
+    "original_expiry": "2026-12-11T23:59:06Z",
+    "reason": "Same pending implementation; remote unchanged, expiredlease recovered viaCAS. Prior interruption beforefinalhandoff retained, not a secondcapability.",
+    "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48916903323",
+    "result": "Recoveryhead proofsfailedrunner0/0steps;4skipped. Currentcode11f35retry2alsofailedrunner0/0steps.",
+    "current_remote_code_blobs_checked": 15,
+    "mismatches": 0
+  },
+  "actualSQL": {
+    "executed": false,
+    "fixture_counts": null,
+    "reason": "LocalECONNREFUSED127.0.0.1:5432 and exactheadCIrunner0/0steps"
+  },
+  "actualChrome": {
+    "executed": false,
+    "reason": "ATLAS_BROWSER_UNAVAILABLE; installed launcher missingbinary. OfficialPlaywrightdownload SiteUnavailable/networkrestriction; CIrunner0/0steps."
+  },
+  "blocker": {
+    "id": "CI-RUNNER-START-20261211",
+    "issue": "https://github.com/Mrperkins/Cortexa_Atlas_v1/issues/8",
+    "owner": "Repository/runtime administrator",
+    "cause": "Unknown; persistent proofsstartup failure before runner assignment across2codeheads and recoveryhead; no steps/logs. Notestfailurediagnosed, no billing/quota assumption.",
+    "next_action": "Inspect authenticated Actions annotation/runneravailability and restore actual CIservice/account restriction without paidresources/checkwaiver. Rerunall5/every step on currentintegrationhead, execute pendingSQL/Chrome and repair realfailures beforecapability57credit."
+  },
+  "daily_objective_assessment": {
+    "outcome": "missed_verified_capability_objective",
+    "credit": 0,
+    "counter": 56,
+    "cause": "Code/contract/migration/API/UI/fixtures implemented and selected localbehavior/check/build/safety passed, but requiredactualSQL/Chrome/all5never executed. Recorded donecriterion remains unmet; no completedcapability or materialblockerremoval credited.",
+    "next_ready_recovery_action": "Inspect authenticated Actions annotation/runneravailability and restore actual CIservice/account restriction without paidresources/checkwaiver. Rerunall5/every step on currentintegrationhead, execute pendingSQL/Chrome and repair realfailures beforecapability57credit."
+  },
+  "finished_at": "2026-12-12T02:05:06Z",
+  "automation_state": {
+    "engineering": {
+      "id": "Automation_73d9d9c9fd948191b143b9c0fbd00543",
+      "is_enabled": false,
+      "verified": true,
+      "reason": "RequiredCIstartupblocked and no localSQL/browserexecutionpath; stopaddingunverifiedapplicationwork pendingruntimeownerrecovery."
+    },
+    "verification": {
+      "id": "Automation_2f6d9db16d988191bcb655fe9117c340",
+      "changed": false
+    },
+    "scope_complete": false
+  }
+}

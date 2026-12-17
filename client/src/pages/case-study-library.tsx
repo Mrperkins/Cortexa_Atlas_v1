@@ -1,3 +1,4 @@
+import { LiteratureSourceEvidence } from "@/components/literature-source-evidence";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -196,6 +197,7 @@ function StudyDetail({ study, onBack }: { study: CaseStudy; onBack: () => void }
           <div style={{ fontSize: 13, color: "#C5CDD8", lineHeight: 1.8 }}>{renderPivotWithDiagnosis(study.pivot, true)}</div>
         </div>
 
+        <LiteratureSourceEvidence provenance={study.sourceProvenance} />
         <div style={{
           background: G.white,
           border: `1px solid ${G.border}`,
@@ -207,7 +209,7 @@ function StudyDetail({ study, onBack }: { study: CaseStudy; onBack: () => void }
             PRESENTATION
           </div>
           <div style={{ fontSize: 13, color: G.text, lineHeight: 1.7 }}>
-            Case submitted from {study.loc} ({study.date}). Specialty area: {study.specialty}. Published by {study.author}.
+            Recorded location: {study.loc}. Specialty area: {study.specialty}. Recorded author: {study.author}.
           </div>
         </div>
 

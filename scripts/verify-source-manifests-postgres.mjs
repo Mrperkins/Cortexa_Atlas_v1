@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {readSourceNormalization} from '../server/command/source-normalization.ts';
+import {normalizationManifest} from './fixtures/source-normalization.mjs';
+import crypto from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import pg from 'pg';
+import {drizzle} from 'drizzle-orm/node-postgres';
+import {and,eq,sql} from 'drizzle-orm';
+import {domainEventsTable,eventOutboxTable} from '../shared/schema.ts';
+import {context,environment,functions,bind} from './fixtures/world-drafts.mjs';
+import {registryFixture,manifestFixture,declaration} from './fixtures/source-manifests.mjs';
+import {prepareSourceManifest,readSourceManifest,readSourceManifestOverview,SOURCE_MANIFEST_EVENT} from '../server/command/source-manifests.ts';
+import {assertWorldDraftAccess} from '../server/command/world-drafts.ts';
+const url=new URL(process.env.DATABASE_URL??'postgres://missing.invalid');assert.equal(process.env.ATLAS_SOURCE_MANIFEST_TEST_DATABASE,'true');assert.equal(url.hostname,'127.0.0.1');assert.equal(url.pathname,'/atlas_wave2');
+const restore=environment(),schema='source_manifest_'+crypto.randomUUID().replaceAll('-',''),role=schema+'_role',client=new pg.Client({connectionString:url.href});let second;
+await client.connect();const ctx=context(),input=declaration({manifest:normalizationManifest});
+try{
+ await client.query('CREATE SCHEMA '+schema);await client.query('SET search_path TO '+schema+',public');
+ const migrations=['migrations/0001_atlas_command_foundation.sql','migrations/0002_atlas_command_governance.sql','migrations/0003_atlas_command_clinical_core.sql'].map(p=>readFileSync(p,'utf8'));
+ function ddl(source,table){const m=source.match(new RegExp('CREATE TABLE IF NOT EXISTS '+table+' \\([\\s\\S]*?\\n\\);'));assert.ok(m,table);return m[0];}
+ for(const table of ['event_stream_heads','domain_events','data_sources'])await client.query(ddl(migrations[0],table));for(const source of migrations.slice(1)){const m=source.match(/ALTER TABLE domain_events[\s\S]*?;/);assert.ok(m);await client.query(m[0]);}await client.query(ddl(migrations[1],'event_outbox'));
+ for(const source of migrations)for(const m of source.matchAll(/CREATE (?:UNIQUE )?INDEX IF NOT EXISTS \w+\s+ON (?:domain_events|event_outbox)\([\s\S]*?\);/g))await client.query(m[0]);
+ const immutable=migrations[0].match(/CREATE OR REPLACE FUNCTION reject_immutable_event_mutation\(\)[\s\S]*?EXECUTE FUNCTION reject_immutable_event_mutation\(\);/);assert.ok(immutable);await client.query(immutable[0]);
+ const policy=migrations[1].match(/DO \$\$\s*DECLARE\s+table_name text;[\s\S]*?\$\$;/);assert.ok(policy);await client.query(policy[0].replace(/ARRAY\[[\s\S]*?\]/,"ARRAY['event_stream_heads','domain_events','event_outbox','data_sources']"));
+ await client.query('CREATE ROLE '+role+' NOSUPERUSER NOBYPASSRLS NOLOGIN');await client.query('GRANT USAGE ON SCHEMA '+schema+' TO '+role);await client.query('GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA '+schema+' TO '+role);await client.query('GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA '+schema+' TO '+role);
+ await client.query('SET ROLE '+role);await client.query("SELECT set_config('atlas.tenant_id','synthetic-tenant',false),set_config('atlas.data_environment','synthetic_validation',false)");
+ const r=registryFixture;await client.query('INSERT INTO data_sources(id,tenant_id,data_environment,name,source_type,license,permitted_uses,geographic_coverage,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[r.id,ctx.principal.tenantId,ctx.dataEnvironment,'Fictional metadata',r.sourceType,r.license,JSON.stringify(r.permittedUses),JSON.stringify(r.coverage),r.updatedAt]);
+ const database=drizzle(client);
+ const append=bind(functions('server/security/audit.ts',['stableValue','stableStringify','integrityHash','appendDomainEventInTransaction']),{crypto,sql,and,eq,domainEventsTable,eventOutboxTable,integrityKey:()=> 'synthetic-manifest-test-integrity-key'},'appendDomainEventInTransaction');
+ const commands=bind(functions('server/command/commands.ts',['commandWriteStatus','assertCommandWriteEnabled','syntheticProvenance','domainEventInput','appendSyntheticCommandInTransaction']),{NON_PRODUCTION_ENVIRONMENTS:new Set(['demo','synthetic_validation','development']),appendDomainEventInTransaction:append},'({assertCommandWriteEnabled,appendSyntheticCommandInTransaction})');
+ const writer=(db,appendFn=commands.appendSyntheticCommandInTransaction)=>bind(functions('server/command/workflow.ts',['recordSourceManifestDeclaration']),{db,assertWorldDraftAccess,assertCommandWriteEnabled:commands.assertCommandWriteEnabled,prepareSourceManifest,appendSyntheticCommandInTransaction:appendFn},'recordSourceManifestDeclaration');
+ const write=writer(database),count=async table=>Number((await client.query('SELECT count(*) AS n FROM '+table)).rows[0].n);
+ assert.equal((await readSourceManifestOverview(database,ctx,{sourceId:r.id})).current,null);
+ process.env.ATLAS_CANONICAL_WRITE='false';await assert.rejects(write(ctx,input),/not_enabled/);process.env.ATLAS_CANONICAL_WRITE='true';
+ const first=await write(ctx,input);assert.equal(first.streamSequence,1);assert.equal(first.sourceAdmissionAllowed,false);assert.equal((await write(ctx,input)).replayed,true);assert.equal(await count('domain_events'),1);assert.equal(await count('event_outbox'),1);
+ const outbox=(await client.query('SELECT payload FROM event_outbox')).rows[0].payload;assert.deepEqual(Object.keys(outbox).sort(),['aggregateId','aggregateType','eventType','synthetic']);assert.doesNotMatch(JSON.stringify(outbox),/https|SYN-PRIVATE-LICENSE/);
+ const pin={sourceId:r.id,eventId:first.eventId,sequence:1,manifestHash:(await readSourceManifest(database,ctx,r.id)).current.manifestHash,scenario:'valid'};
+ const normalized=await readSourceNormalization(database,ctx,pin);assert.equal(normalized.counts.normalized,1);assert.equal(normalized.rows[0].normalized.value,0);assert.equal(normalized.persistenceApplied,false);assert.equal(await count('domain_events'),1);assert.equal(await count('event_outbox'),1);
+ for(const scenario of ['duplicate','schema_drift','publisher_mismatch','coverage_mismatch','evidence_mismatch','unit_mismatch','missing_time','future_publication','stale'])assert.equal((await readSourceNormalization(database,ctx,{...pin,scenario})).counts.normalized,0,scenario);
+ let overview=await readSourceManifestOverview(database,ctx,{sourceId:r.id});assert.equal(overview.bindingState,'unreviewed');assert.equal(overview.liveFetchAllowed,false);assert.doesNotMatch(JSON.stringify(overview),/SYN-PRIVATE-LICENSE/);
+ await assert.rejects(write(ctx,{...input,manifest:{...manifestFixture,publisherVersion:'other'}}),/idempotency_conflict/);
+ await assert.rejects(write({...ctx,principal:{...ctx.principal,actorId:'SYN-OTHER'}},input),/idempotency_conflict/);
+ await assert.rejects(write(ctx,{...input,idempotencyKey:'source-manifest-SYN-STALE'}),/sequence_conflict/);
+ await client.query('UPDATE data_sources SET license=NULL');assert.equal((await readSourceManifest(database,ctx,r.id)).bindingState,'registry_changed','fingerprint detects config correction without watermark change');await assert.rejects(readSourceNormalization(database,ctx,pin),/not_ready/);assert.equal((await write(ctx,input)).eventId,first.eventId,'replay remains a receipt, never current approval');await assert.rejects(write(ctx,{...input,expectedSequence:1,idempotencyKey:'source-manifest-SYN-CONFIG-STALE'}),/registry_conflict/);
+ await client.query('UPDATE data_sources SET license=$1',[r.license]);
+ const secondWrite=await write(ctx,{...input,expectedSequence:1,idempotencyKey:'source-manifest-SYN-SECOND',manifest:{...manifestFixture,publisherVersion:'fixture_v2'}});assert.equal(secondWrite.streamSequence,2);await assert.rejects(readSourceNormalization(database,ctx,pin),/conflict/);
+ const rollback=writer(database,async(tx,c,i)=>{await commands.appendSyntheticCommandInTransaction(tx,c,i);throw Error('SYN-ROLLBACK');});await assert.rejects(rollback(ctx,{...input,expectedSequence:2,idempotencyKey:'source-manifest-SYN-ROLLBACK'}),/ROLLBACK/);assert.equal(await count('domain_events'),2);assert.equal(await count('event_outbox'),2);
+ second=new pg.Client({connectionString:url.href});await second.connect();await second.query('SET search_path TO '+schema+',public');await second.query('SET ROLE '+role);await second.query("SELECT set_config('atlas.tenant_id','synthetic-tenant',false),set_config('atlas.data_environment','synthetic_validation',false)");
+ const otherWriter=writer(drizzle(second));const settled=await Promise.allSettled([write(ctx,{...input,expectedSequence:2,idempotencyKey:'source-manifest-SYN-CONCURRENT-A'}),otherWriter(ctx,{...input,expectedSequence:2,idempotencyKey:'source-manifest-SYN-CONCURRENT-B'})]);assert.equal(settled.filter(s=>s.status==='fulfilled').length,1);assert.match(settled.find(s=>s.status==='rejected').reason.message,/sequence_conflict/);assert.equal(await count('domain_events'),3);assert.equal(await count('event_outbox'),3);
+ // The actual workflow's FOR SHARE read holds registry configuration stable
+ // until the append/outbox transaction commits; no external source is contacted.
+ await second.query("SET lock_timeout='100ms'");let lockedEvent;
+ await database.transaction(async tx=>{const prepared=await prepareSourceManifest(tx,ctx,{...input,expectedSequence:3,idempotencyKey:'source-manifest-SYN-LOCKED'});await assert.rejects(second.query('UPDATE data_sources SET license=NULL'),e=>e.code==='55P03');lockedEvent=await commands.appendSyntheticCommandInTransaction(tx,ctx,prepared);});await second.query('RESET lock_timeout');assert.equal(lockedEvent.streamSequence,4);
+ await assert.rejects(client.query('UPDATE domain_events SET payload=payload'),/immutable/);
+ await client.query('DELETE FROM data_sources');const withdraw={sourceId:r.id,operation:'withdraw',expectedSequence:4,withdrawsEventId:lockedEvent.eventId,reason:'source_removed',idempotencyKey:'source-manifest-SYN-WITHDRAW'};
+ const withdrawn=await write(ctx,withdraw);assert.equal(withdrawn.streamSequence,5);assert.equal((await write(ctx,withdraw)).replayed,true);overview=await readSourceManifestOverview(database,ctx,{sourceId:r.id});assert.equal(overview.bindingState,'withdrawn');await assert.rejects(readSourceNormalization(database,ctx,{...pin,eventId:withdrawn.eventId,sequence:5,manifestHash:overview.current.manifestHash}),/not_ready/);assert.equal(overview.registry,null);assert.equal(overview.sourceAdmissionAllowed,false);assert.equal(await count('domain_events'),5);
+ const historyHash=overview.history.map(v=>v.manifestHash);assert.equal(historyHash.length,5);
+ await client.query("SELECT set_config('atlas.tenant_id','OTHER',false)");overview=await readSourceManifestOverview(database,ctx,{sourceId:r.id});assert.equal(overview.current,null);assert.equal(overview.sources.length,0);await assert.rejects(readSourceNormalization(database,ctx,pin),/conflict/);
+ await client.query("SELECT set_config('atlas.tenant_id','synthetic-tenant',false),set_config('atlas.data_environment','production',false)");assert.equal((await readSourceManifestOverview(database,ctx,{sourceId:r.id})).current,null);
+ await client.query("SELECT set_config('atlas.data_environment','synthetic_validation',false)");assert.equal((await readSourceManifestOverview(database,ctx,{sourceId:r.id})).current.sequence,5);
+ await client.query('RESET ROLE');await client.query('INSERT INTO data_sources(id,tenant_id,data_environment,name,source_type) VALUES($1,$2,$3,$4,$5)',[r.id,'OTHER',ctx.dataEnvironment,'Foreign fictional metadata','synthetic']);assert.equal((await readSourceManifestOverview(database,ctx,{sourceId:r.id})).registry,null,'owner query keeps explicit WHERE');
+ const poison=await prepareSourceManifest(database,ctx,input);poison.idempotencyKey='source-manifest-SYN-POISON';poison.expectedStreamSequence=5;poison.payload.manifestHash='0'.repeat(64);await database.transaction(tx=>commands.appendSyntheticCommandInTransaction(tx,ctx,poison));await assert.rejects(readSourceManifestOverview(database,ctx,{sourceId:r.id}),/history_not_ready/);
+ const apply=bind(functions('server/command/projector.ts',['applyProjectionEvent']),{},'applyProjectionEvent');await apply({}, {eventType:SOURCE_MANIFEST_EVENT});
+ console.log('source manifest PostgreSQL: actual atomic workflow/writer/outbox, immutable hashes/history, scoped checked DDL/RLS, key+actor replay/conflict, stale registry fingerprint, rollback, concurrent CAS, FOR SHARE lock protection, withdrawal after deletion, reused sessions/owner WHERE, poisoned-latest and clinical namespace exclusion pass; declaration-locked normalization with all10 scenarios, registry correction/latest-version conflict/withdrawal/reused-session rejection and no event/outbox writes pass; live fetches/imports0');
+}finally{if(second)await second.end();await client.query('RESET ROLE');await client.query('SET search_path TO public');await client.query('DROP SCHEMA IF EXISTS '+schema+' CASCADE');await client.query('DROP ROLE IF EXISTS '+role);await client.end();restore();}

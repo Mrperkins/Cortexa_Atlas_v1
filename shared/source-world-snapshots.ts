@@ -1,0 +1,12 @@
+import {z} from "zod";
+import {sourceWorldQuerySchema,sourceWorldOverviewSchema} from "./source-world.ts";
+import {sourceManifestIdSchema} from "./source-manifests.ts";
+const hash=z.string().regex(/^[a-f0-9]{64}$/),stamp=z.string().datetime({offset:true});
+export const sourceWorldSnapshotInputSchema=z.object({query:sourceWorldQuerySchema,expectedSequence:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER-1),idempotencyKey:z.string().regex(/^source-world-snapshot-[A-Za-z0-9-]{8,100}$/)}).strict();
+export type SourceWorldSnapshotInput=z.infer<typeof sourceWorldSnapshotInputSchema>;
+export const sourceWorldSnapshotQuerySchema=z.object({sourceId:sourceManifestIdSchema}).strict();
+export const sourceWorldSnapshotPayloadSchema=z.object({policy:z.literal("synthetic_source_world_snapshot_v1"),synthetic:z.literal(true),actorId:z.string().min(1).max(100),request:sourceWorldSnapshotInputSchema,requestHash:hash,view:sourceWorldOverviewSchema,resultHash:hash}).strict();
+export const sourceWorldSnapshotVersionSchema=z.object({eventId:z.string(),sequence:z.number().int().positive().max(Number.MAX_SAFE_INTEGER),recordedAt:stamp,actorId:z.string(),requestHash:hash,resultHash:hash,view:sourceWorldOverviewSchema}).strict();
+export const sourceWorldSnapshotHistorySchema=sourceWorldSnapshotVersionSchema.omit({view:true}).extend({inboxSequence:z.number().int().nonnegative(),rowCount:z.number().int().nonnegative()}).strict();
+export const sourceWorldSnapshotOverviewSchema=z.object({sourceMode:z.literal("saved_source_world_snapshots"),sourceId:sourceManifestIdSchema,evaluatedAt:stamp,writeEnabled:z.boolean(),latestSnapshot:sourceWorldSnapshotVersionSchema.nullable(),history:z.array(sourceWorldSnapshotHistorySchema).max(20),historyTruncated:z.boolean(),currentFixtureFit:z.boolean(),currentRows:sourceWorldOverviewSchema.shape.rows,reasons:z.array(z.string()).min(1),sourceAdmissionAllowed:z.literal(false),liveFetchAllowed:z.literal(false),clinicalUseAllowed:z.literal(false),publicRecordsImported:z.literal(0)}).strict();
+export type SourceWorldSnapshotOverview=z.infer<typeof sourceWorldSnapshotOverviewSchema>;

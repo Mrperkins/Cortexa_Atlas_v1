@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-11-morning-audit-payload-budget",
+  "role": "single_application_code_writer",
+  "local_date": "2026-12-11",
+  "started_at": "2026-12-11T14:08:00Z",
+  "baseline_sha": "3af3f54540d6f4bf1dbd549e993409fdb6cf3cbf",
+  "main_sha": "9642dbbeb7831a04f685e253a9df99e001485f42",
+  "copilot_sha": "922ddf4ce45793bb6eb3c45e758436715c75ff52",
+  "lease_commit": "39b218f9d6ad273faff8eaf8ab62a0cef5ca0d47",
+  "PR": 7,
+  "branch": "agent/atlas-delivery-20261107",
+  "objective": {
+    "ids": [
+      "BASE-01.public_source_audit_payload_budget",
+      "INGEST-02",
+      "INGEST-04"
+    ],
+    "prerequisite_evidence": "Fresh3af3f545 all5exact-head jobs/every step passed, newestDec10audit confirms52–54 and worker deadline repair. Master/currentrunbook/backlog/directive/ontology/implementation/gap/capability/fullscope read.572local trackedblobs match0mismatch/144historicalassets absent; no tracked/ancestorAGENTS and lease null. Current0010/0011 immutable receipts already constrain individual result JSON to1MiB.",
+    "expected_behavior": "Before loading each25receipt audit page, ask PostgreSQL for scoped repeatable-read count and total octet_length(result::text). Enforce a fixed64MiB aggregate payload budget without loading an over-budget page. Return history_limit/payload_limit with all global counts/lineage/revision data withheld; audited dispatch refuses and worker/UI preserve unavailable semantics. Report actual SQL payload bytes read and preflight query count. Legacyv1/worker100stop and existing1000/25000/1000bounds unchanged. This is resource-admission groundwork, not durable incremental projection or measured load/production acceptance.",
+    "surfaces": [
+      "shared history/audited-dispatch resource DTO compatibility",
+      "server scoped same-snapshot preflight before full page transfer",
+      "existing history/audited operator UI",
+      "controlled preflight boundary/poison/schema/protocol negative tests; realSQL oversized history and no dispatch/no reads of blocked page; actualChrome hiding"
+    ],
+    "tests": [
+      "Below/exact/over64MiB arithmetic, count/byte result malformed/refused, old record/receipt/graph guards and current head/admission/scope remain",
+      "Actual restricted SQL/RLS: real octet sizes, >64MiB stored fixture history refused before overbudget SELECT*, no read writes; v2attempt adds0source transport; repeatedread no mutation; original101complete preserved",
+      "UI prior-result hiding/new reason/resource metadata; fixedworker strict parser and withheldresult; type/build/safety/realChrome and all5exactheadchecks",
+      "Supported default-off source probe:0publishercalls/imports, actual version/checkpoint/freshness unknown"
+    ],
+    "rollback": "NoDDL/backfill/parser/event/hash/admission/cadence/lease/storage change. Disable audited-mode/worker before reverting preflight/resource DTO/UI. Retain every receipt/checkpoint/lease/budget. Existing0010/0011 checked migrations remain; no production activation.",
+    "definition_of_done": "New bounded resource-admission capability only after localbehavior/type/build/safety and actualSQL/Chrome/all5exactheadchecks. Backlog/originalgap/datedevidence samecheckpoint, lease released, draftPR7. Preserve original86tuples/12packages/0accepted. If55verified, independently recheck51–55 heads and refresh five-capability reassessment; no datepromise.",
+    "next_action": "Durable incremental health/lineage projections and approved-runner CPU/heap/latency/recovery evidence remain under original INGEST02/04; real source/runtime/clinical/review/production gates separate."
+  },
+  "status": "verified_bounded_capability",
+  "capability_credit": 1,
+  "recorded_capability_counter": 55,
+  "changed_paths": [
+    "client/src/components/command/public-source-audited-dispatch.tsx",
+    "client/src/components/command/public-source-history-audit.tsx",
+    "docs/atlas-command/ATLAS_CAPABILITY_CONTRACT.json",
+    "docs/atlas-command/ATLAS_COMMAND_GAP_LEDGER.md",
+    "docs/atlas-command/ATLAS_DELIVERY_BACKLOG.json",
+    "docs/atlas-command/ATLAS_FULL_SCOPE_EXECUTION_PLAN_2026-11-24.md",
+    "docs/atlas-command/PUBLIC_SOURCE_AUDIT_RESOURCE_BUDGET.md",
+    "docs/atlas-command/runs/2026-12-11-fifty-five-capability-reassessment.json",
+    "docs/atlas-command/runs/2026-12-11-fifty-five-capability-reassessment.md",
+    "docs/atlas-command/runs/2026-12-11-morning-audit-payload-budget.json",
+    "docs/atlas-command/runs/2026-12-11-morning-audit-payload-budget.md",
+    "scripts/verify-public-source-audited-dispatch-browser.mjs",
+    "scripts/verify-public-source-audited-dispatch.mjs",
+    "scripts/verify-public-source-history-audit-browser.mjs",
+    "scripts/verify-public-source-history-audit-postgres.mjs",
+    "scripts/verify-public-source-history-audit.mjs",
+    "server/sources/public-source-audited-dispatch.ts",
+    "server/sources/public-source-jobs.ts",
+    "shared/public-source-audited-dispatch.ts",
+    "shared/public-source-history-audit.ts"
+  ],
+  "tests": [
+    {
+      "command": "Node22.23.5/npm10.9.4: verify-public-source-history-audit, verify-public-source-audited-dispatch, verify-public-source-dispatch, verify-public-source-journal, test:public-source-jobs, test:place-claims, test:place-claim-content, verify-case-place-context, verify-investigation-case-place, verify-reported-case-comparison; npm run check; npm run build; npm run test:safety",
+      "exit_code": 0,
+      "result": "Exact64MiB boundary; page refusal before JSON query; malformed preflight; DTO/worker/UI refusal; existing receipt/record/graph guards and integrated case/Place preservation.101preservationcapabilities/180sourcefiles separate from delivery54."
+    },
+    {
+      "command": "ATLAS_PUBLIC_HISTORY_AUDIT_TEST_DATABASE=true local disposable atlas_wave2 node --import tsx scripts/verify-public-source-history-audit-postgres.mjs",
+      "exit_code": 1,
+      "result": "ECONNREFUSED127.0.0.1:5432 underNode22; actualSQL pendingCI, not localpass"
+    },
+    {
+      "command": "node --import tsx scripts/verify-public-source-history-audit-browser.mjs",
+      "exit_code": 1,
+      "result": "ATLAS_BROWSER_UNAVAILABLE underNode22; actualChrome pendingCI, not localpass"
+    }
+  ],
+  "environment": {
+    "snapshot_matched_blobs": 572,
+    "mismatches": 0,
+    "missing_historical_assets": 144,
+    "tracked_or_ancestor_AGENTS": false,
+    "local_dependencies": "Existing shared locked dependency tree reused; no fresh npm ci. Earlychecks usedhostNode24 after oldcachedruntime vanished; final meaningful target/type/build/safety/probes rerun successfully using actualNode22.23.5/npm10.9.4. CI locked install required.",
+    "mutation": "Authenticated GitHub connector expected-headCAS; noforcepush, one writer."
+  },
+  "ingestion": [
+    {
+      "suite": "independent_supported_source_readiness",
+      "observed_at": "2026-12-11T14:14:14.520Z",
+      "readiness": {
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "evaluatedAt": "2026-12-11T14:14:14.513Z",
+        "messageIdentityPolicy": "sender_identifier_sent_text",
+        "lineage": null,
+        "revisionPreview": null,
+        "health": null,
+        "checkpointCompatibility": "none",
+        "admission": "disabled",
+        "dispatchAllowed": false,
+        "state": null,
+        "recovery": null,
+        "lastControl": null,
+        "lastReceipt": null,
+        "sourceHealth": "unconfigured",
+        "clinicalUseAllowed": false,
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false
+      },
+      "manual_error": "public_probe_not_enabled",
+      "due": {
+        "policy": "public_source_due_dispatch_v1",
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "dataEnvironment": "development",
+        "evaluatedAt": "2026-12-11T14:14:14.518Z",
+        "admission": "disabled",
+        "status": "admission_unavailable",
+        "observedVersion": null,
+        "observedNextAttemptAt": null,
+        "runRequestVersion": null,
+        "attemptedRun": false,
+        "receiptId": null,
+        "networkDispatchConfirmed": false,
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false,
+        "clinicalUseAllowed": false
+      },
+      "worker": {
+        "worker": "disabled",
+        "networkRequests": 0
+      },
+      "SQL": 0,
+      "workerHTTP": 0,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "actual_source_version": null,
+      "operational_checkpoint": null,
+      "freshness_lag_rejections_deadletters_drift": "unknown; approved admitted runtime unavailable",
+      "raw_snapshots": "no live body or hash observed",
+      "source_independence_coverage_license": "unverified activation evidence; code manifest is not legal approval"
+    },
+    {
+      "suite": "supported_audited_dispatch_mode_readiness",
+      "observed_at": "2026-12-11T14:14:16.025Z",
+      "audited_mode": false,
+      "worker_opt_in": false,
+      "result": {
+        "policy": "public_source_audited_due_dispatch_v2",
+        "adapter": "nws-alerts-tx-v1",
+        "manifestHash": "f222c53d766d4fc030ea83a234fa60bb24ed1e0a85669e54e102bbe13b3a4d8e",
+        "parserVersion": "nws-cap-metadata-v3",
+        "dataEnvironment": "development",
+        "evaluatedAt": "2026-12-11T14:14:16.021Z",
+        "admission": "disabled",
+        "state": "mode_disabled",
+        "audit": null,
+        "result": null,
+        "sourceFreshness": "unassessed",
+        "sourceIndependence": "unassessed",
+        "publicRecordsImported": 0,
+        "publisherContentRetained": false,
+        "clinicalUseAllowed": false
+      },
+      "worker": {
+        "worker": "disabled",
+        "networkRequests": 0
+      },
+      "SQL": 0,
+      "workerHTTP": 0,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "actual_source_version": null,
+      "operational_checkpoint": null,
+      "live_source_health": "unknown; approved runtime and rights evidence unavailable"
+    }
+  ],
+  "resource_qualification": "Fixed64MiB covers measured Postgres result::text bytes of full audit pages transferred. Same RR scope/head/keyset count+sum query precedes each payload page and mismatched/malformed preflight refuses. Canonical checkpoint/head reads, other row columns, PostgreSQL work and decoded object overhead are outside this budget; no latency/heap/p95/load/approved-runner claim. Oversized page is not loaded; global health/lineage/revision projections null and audited dispatch result null. New decoder accepts retained v2 envelopes without resources; older strict clients/workers can refuse the updated envelope until upgraded and must fail closed/reload canonical state after uncertainty; new payload-limit requires it.",
+  "migration": "NoDDL/backfill/newtable/index/event/parser/hash/admission/cadence/lease change. Existing0010/0011 checked receipt1MiB constraint/scope/fence index/RLS used. Reads remain read-only repeatable-read.",
+  "rollback": "NoDDL/backfill/parser/event/hash/admission/cadence/lease/storage change. Disable audited-mode/worker before reverting preflight/resource DTO/UI. Retain every receipt/checkpoint/lease/budget. Existing0010/0011 checked migrations remain; no production activation.",
+  "review": {
+    "draft": true,
+    "independent_reviews": 0,
+    "protection": "403 inaccessible/unknown; notwaived",
+    "merge": false,
+    "source_or_worker_activation": false,
+    "clinical_or_production_activation": false
+  },
+  "capacity": {
+    "recorded_total": 55,
+    "capability_credit": 1,
+    "latest_review": "51–55",
+    "review_path": "docs/atlas-command/runs/2026-12-11-fifty-five-capability-reassessment.md",
+    "next_review": 60,
+    "assessment": "Five bounded ingestion-control/resource capabilities are not five accepted original backlog items. Current evidence does not demonstrate the sustained experienced full-time capacity or actual source/runtime/clinical/review/pilot gate closure needed to support a committed approximatelyNovember2027 launch or any automation-only date. No active engineer-hours/scope-weighted remaining effort/real external wait durations measured; cannot derive a defensible numerical completion forecast.47–85full-time engineer-weeks remains the prior subjective conditional planning scenario, not automation throughput. Preserve full scope, full pilot and validation."
+  },
+  "remaining_gates": [
+    {
+      "owner": "Application writer",
+      "required": "Durable incremental health/lineage projection and unbounded-history/resource/recovery strategy under original scope."
+    },
+    {
+      "owner": "Runtime/security owners",
+      "required": "Approved staging/DB/IdP/realservice/source identities/decisions/durable runner and privacy/accessibility/load/restore/operations evidence."
+    },
+    {
+      "owner": "Source/legal owners",
+      "required": "Actual rights/versions/coverage/lag/retention/source independence/terminology/literature evidence."
+    },
+    {
+      "owner": "Clinical/partner owners",
+      "required": "Credentials/intendeduse/entailment/independent review/agreements/fullpilot."
+    },
+    {
+      "owner": "Repository/release owners",
+      "required": "Policyvisibility/independentreview/explicit canary and production authorization."
+    }
+  ],
+  "next_action": "Durable incremental health/lineage projections and approved-runner CPU/heap/latency/recovery evidence remain under original INGEST02/04; real source/runtime/clinical/review/production gates separate.",
+  "code_commit": "abe323c21f95d67b95802f84b666c6bcbb4c2bd9",
+  "commit_time": "2026-12-11T14:16:33Z",
+  "lease_committed_at": "2026-12-11T14:08:20Z",
+  "verified_at": "2026-12-11T14:21:13Z",
+  "CI": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48800614079",
+  "checks": [
+    {
+      "id": 150037312517,
+      "name": "proofs",
+      "head_sha": "abe323c21f95d67b95802f84b666c6bcbb4c2bd9",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48800614079/job/150037312517"
+    },
+    {
+      "id": 150037449630,
+      "name": "wave2-postgis",
+      "head_sha": "abe323c21f95d67b95802f84b666c6bcbb4c2bd9",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48800614079/job/150037449630"
+    },
+    {
+      "id": 150037449795,
+      "name": "embedding-postgres",
+      "head_sha": "abe323c21f95d67b95802f84b666c6bcbb4c2bd9",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48800614079/job/150037449795"
+    },
+    {
+      "id": 150037449819,
+      "name": "typed-contracts",
+      "head_sha": "abe323c21f95d67b95802f84b666c6bcbb4c2bd9",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48800614079/job/150037449819"
+    },
+    {
+      "id": 150037449877,
+      "name": "wave3-postgres",
+      "head_sha": "abe323c21f95d67b95802f84b666c6bcbb4c2bd9",
+      "status": "completed",
+      "conclusion": "success",
+      "all_steps_success": true,
+      "url": "https://github.com/Mrperkins/Cortexa_Atlas_v1/actions/runs/48800614079/job/150037449877"
+    }
+  ],
+  "actualSQL": {
+    "suite": "public_source_history_audit_postgres",
+    "actualSQL": true,
+    "controlled_clock": true,
+    "recorded_fixture_transports": 101,
+    "immutable_receipts": 101,
+    "complete_receipts": 101,
+    "pages_read": 5,
+    "payload_budget_bytes": 67108864,
+    "oversized_fixture_stored_bytes": 80562643,
+    "payload_bytes_read": 59823752,
+    "payload_pages_loaded": 3,
+    "blocked_page_not_transferred": true,
+    "oversized_audited_dispatch_zero_transport": true,
+    "restored_fixture_reopens": true,
+    "cross_page_Update_Cancel_ancestry": true,
+    "read_added_writes": 0,
+    "health_history_limit_and_dispatch_stop_preserved": true,
+    "old_page_poison_refused": true,
+    "real_second_connection_head_change_snapshot": true,
+    "current_admission_only_after_retirement": true,
+    "forced_reused_tenant_org_environment_RLS": true,
+    "registered_GET_200_400_401_403_no_store": true,
+    "publisher_calls": 0,
+    "public_imports": 0,
+    "clinical_activation": false
+  },
+  "actualChrome": [
+    {
+      "suite": "public_source_audited_dispatch_browser",
+      "real_React_DOM": true,
+      "wrong_head_withheld": true,
+      "recorded_receipt_truth_qualified": true,
+      "incomplete_audit_no_receipt_or_partial_totals": true,
+      "failed_result_hides_prior_receipt": true,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "clinical_activation": false,
+      "browser_version": "Google Chrome 158.0.8127.88",
+      "controlled_audited_POST": 4
+    },
+    {
+      "suite": "public_source_history_audit_browser",
+      "real_React_DOM": true,
+      "wrong_head_withheld": true,
+      "complete101_counts_displayed": true,
+      "payload_preflight_bytes_visible": true,
+      "resource_limit_all_counts_withheld": true,
+      "failed_read_hides_prior_results": true,
+      "publisher_calls": 0,
+      "public_imports": 0,
+      "dispatch_authorized": false,
+      "clinical_activation": false,
+      "browser_version": "Google Chrome 158.0.8127.88",
+      "controlled_audit_GET": 4
+    }
+  ],
+  "daily_objective_assessment": "Bounded resource-admission guard verified; fixed64MiB transfer boundary, strict/refused malformedpreflight, no blocked-page SELECT, no partial health/lineage/revision/dispatch, actualSQL/Chrome/current source/Place preservation. Not durable incremental projection, heap/load/timeout acceptance or original-parent completion.",
+  "failures_resolved": [
+    "First local cached-runtime path absent, so early hostNode24checks were preliminary. Final targeted/type/build/safety/probes ran on actualNode22.23.5/npm10.9.4. No initial candidate CI failure; all5/every step passed."
+  ]
+}

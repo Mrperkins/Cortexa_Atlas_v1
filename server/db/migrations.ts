@@ -11,6 +11,12 @@ export interface CheckedMigration {
 }
 
 function migrationCandidates(filename: string): string[] {
+  // The production CommonJS bundle ships checked SQL beside its entry point.
+  // Resolve it there even when the process is launched from another directory.
+  if (typeof __dirname === "string") {
+    return [resolve(__dirname, "migrations", filename)];
+  }
+
   const moduleDirectory = dirname(fileURLToPath(import.meta.url));
   return [
     resolve(process.cwd(), "migrations", filename),
