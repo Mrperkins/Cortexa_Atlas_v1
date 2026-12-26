@@ -1,3 +1,5 @@
+import * as ddxContract from "../server/ddx-contract.ts";
+import { describeExposures, exposureRecordSchema, exposuresFromExtraction, historyGaps } from "../shared/exposure-record.ts";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { summarizeCaseRetrieval } from "../shared/retrieval.ts";
@@ -64,7 +66,7 @@ try{
  // A scoped difficult-case workflow keeps its admitted narrative path, while
  // actual archive methods deny all grounding before SQL and report unavailable.
  const prompts=[];let ddxResult;const beforeDdx=queries;
- const ddx=compileNode(ddxNode.arguments.at(-1),source,{assertLegacyModelInvocation,summarizeCaseRetrieval,storage:archive,
+ const ddx=compileNode(ddxNode.arguments.at(-1),source,{...ddxContract, describeExposures, exposureRecordSchema, historyGaps, assertLegacyModelInvocation,summarizeCaseRetrieval,storage:archive,
   getEmbeddingStatus:()=>({running:false,done:1}),embedText:async()=>[1,0,0],fetchLiteratureContext:async()=>"",
   callClaude:async messages=>{prompts.push(messages[0].content);return JSON.stringify({differential:[]})},repairJson:x=>x});
  const ddxRes={status(){return this},json(value){ddxResult=value;return this}};

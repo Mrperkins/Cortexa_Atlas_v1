@@ -217,6 +217,7 @@ function caseRowToCase(row: typeof casesTable.$inferSelect): Case {
     sourceProvenance: row.sourceProvenance ?? null,
     importedAt: row.importedAt instanceof Date && Number.isFinite(row.importedAt.getTime()) ? row.importedAt.toISOString() : null,
     ontology: (row as any).ontology ?? null,
+    exposureRecord: row.exposureRecord ?? null,
   };
 }
 

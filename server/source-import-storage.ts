@@ -25,6 +25,7 @@ export function caseInsertValues(c: Case) {
       sessionRef: c.sessionRef ?? null,
       origin: c.origin ?? "literature",
       license: c.license ?? "UNKNOWN",
+      exposureRecord: c.exposureRecord ?? null,
   };
 }
 export function studyInsertValues(cs: CaseStudy) {

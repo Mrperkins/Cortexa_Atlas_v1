@@ -1,3 +1,4 @@
+import { exposuresFromExtraction } from "../shared/exposure-record.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
@@ -37,7 +38,7 @@ const storage={
  getSourceImportTotals:async()=>{if(failTotals)throw Error("SYN-CONFIDENTIAL-PAYLOAD");return {totalCases:stored.size,totalStudies:studies.length};},
 };
 const logs=[];const quiet={error:(...v)=>logs.push(v.join(" ")),log:()=>{}};
-const helpers={buildManualSourceProvenance,countSourceProvenance,crypto,storage,IMPORT_ADMISSION_POLICY,planLegacyImport,isCommercialUseOk,getRuntimeInfo:()=>({dataEnvironment:environment}),indexNewCases:async()=>{alerts++;},broadcastEvent:(...v)=>events.push(v),ontologyEnrichmentRunning:true,console:quiet};
+const helpers={exposuresFromExtraction,buildManualSourceProvenance,countSourceProvenance,crypto,storage,IMPORT_ADMISSION_POLICY,planLegacyImport,isCommercialUseOk,getRuntimeInfo:()=>({dataEnvironment:environment}),indexNewCases:async()=>{alerts++;},broadcastEvent:(...v)=>events.push(v),ontologyEnrichmentRunning:true,console:quiet};
 const handler=new Function(...Object.keys(helpers),"return "+expression(node.arguments.at(-1)))(...Object.values(helpers));
 async function invoke(cases){let body,status=200;const res={status:n=>{status=n;return res;},json:v=>{body=v;return res;}};await handler({body:{cases}},res);return{status,body};}
 const reset=()=>{stored.clear();writes=[];lookups=[];studies=[];events=[];alerts=0;logs.length=0;failWrite=false;conflictWrite=false;failStudy=false;failTotals=false;environment="development";};
@@ -89,7 +90,7 @@ try{
  assert.equal(canQueueSourceImport({license:"UNKNOWN"}),false);assert.equal(canQueueSourceImport({license:"CC0-1.0",recordType:"metadata_only"}),false);
  // The extraction callback overwrites a model-supplied license with UNKNOWN.
  const extract=route("/api/sourcer/extract");let modelCalls=0;
- const extractor=new Function("getRuntimeInfo","hasSufficientClinicalContent","buildMetadataOnlyLiteratureRecord","callClaude","EXTRACTION_SYSTEM","return "+expression(extract.arguments[2]))(()=>({dataEnvironment:"development"}),hasSufficientClinicalContent,buildMetadataOnlyLiteratureRecord,async()=>{modelCalls++;return JSON.stringify({...candidate("SYN-MODEL","CC0-1.0"),source:"Invented publisher",pubDate:"1900-01-01"});},"synthetic prompt");
+ const extractor=new Function("getRuntimeInfo","hasSufficientClinicalContent","buildMetadataOnlyLiteratureRecord","callClaude","EXTRACTION_SYSTEM","exposuresFromExtraction","return "+expression(extract.arguments[2]))(()=>({dataEnvironment:"development"}),hasSufficientClinicalContent,buildMetadataOnlyLiteratureRecord,async()=>{modelCalls++;return JSON.stringify({...candidate("SYN-MODEL","CC0-1.0"),source:"Invented publisher",pubDate:"1900-01-01"});},"synthetic prompt",exposuresFromExtraction);
  let extracted;const res={status:()=>res,json:v=>{extracted=v;return res;}};
  await extractor({body:{article:{title:"Synthetic case",abstract:"A synthetic adult presented with fever, rash, hypotension and abnormal laboratory findings. Examination, laboratory tests, imaging, differential diagnosis, treatment and follow-up are described for this fictional nonpatient fixture only."}}},res);
  assert.equal(modelCalls,1);assert.equal(extracted.source,undefined);assert.equal(extracted.pubDate,undefined);assert.equal(extracted.sourcePubDate,undefined);assert.equal(extracted.license,"UNKNOWN");assert.equal(canQueueSourceImport(extracted),false);

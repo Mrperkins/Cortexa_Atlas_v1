@@ -2,6 +2,7 @@ import { LiteratureSourceEvidence } from "@/components/literature-source-evidenc
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useParams } from "wouter";
+import { ExposureSummary } from "@/components/exposure-history";
 import { G } from "@/lib/constants";
 import { Pill, Avatar, TierBadge, SectionLabel, Dot } from "@/components/syndex-ui";
 import type { Case, Clinician } from "@shared/schema";
@@ -482,6 +483,7 @@ export default function CaseDetail() {
         </div>
       )}
 
+      {caseData.exposureRecord && <div style={{ margin: "0 0 16px" }}><ExposureSummary record={caseData.exposureRecord} /></div>}
       {caseData.presentation && (
         <div style={{ margin: "0 18px 14px" }}>
           <SectionLabel text="CLINICAL PRESENTATION" />

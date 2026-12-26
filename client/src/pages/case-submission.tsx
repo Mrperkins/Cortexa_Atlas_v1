@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { G } from "@/lib/constants";
 import { Spinner, SectionLabel } from "@/components/syndex-ui";
+import { EMPTY_EXPOSURES, ExposureHistory, toExposureRecord, type ExposureDraft } from "@/components/exposure-history";
 import { Upload, X, Plus, ArrowLeft, AlertTriangle, Beaker, BookOpen } from "lucide-react";
 
 interface DiffItem {
@@ -84,6 +85,7 @@ export default function CaseSubmission() {
   const [duration, setDuration] = useState("");
   const [narrative, setNarrative] = useState("");
   const [investigations, setInvestigations] = useState<string[]>([]);
+  const [exposures, setExposures] = useState<ExposureDraft>(EMPTY_EXPOSURES);
 
   const [workingDx, setWorkingDx] = useState("");
   const [ruledOut, setRuledOut] = useState<string[]>([]);
@@ -112,6 +114,7 @@ export default function CaseSubmission() {
         mode: mode!,
         ageRange, sex, ethnicity, country, region, setting,
         symptoms, specialty, duration, narrative, investigations,
+        exposures: toExposureRecord(exposures),
         ...(mode === "ongoing" ? { urgency, workingDx, ruledOut, question } : {}),
         ...(mode === "study" ? { finalDx, icd10, pivotTest, pivotWhy, pivotTimeline, pearls, treatment, outcome, followUp, hindsight } : {}),
       };
@@ -318,6 +321,7 @@ export default function CaseSubmission() {
               )}
             </div>
             <div>
+              <ExposureHistory value={exposures} onChange={setExposures} startOpen />
               <FieldLabel text="INVESTIGATIONS / TESTS" />
               <TagInput tags={investigations} onChange={setInvestigations} placeholder="e.g. CBC, MRI Brain, LP..." testId="investigations" />
             </div>

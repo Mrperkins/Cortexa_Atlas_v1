@@ -125,6 +125,23 @@ try {
   await indexNewCases(["SYN-P1", "SYN-P2"]);
   assert.ok(!(await alerts()).some(row => row.case_id.startsWith("SYN-P") && row.matched_case_id.startsWith("SYN-P")));
 
+  // Unsolved cases linked by what surrounded them, even with different wording and diagnosis.
+  const record = (region, month, category, detail) => ({ version: "exposure_record_v1", region, onset: { precision: "month", value: month }, items: [{ category, state: "present", detail }] });
+  const context = (id, exposureRecord, extra = {}) => make(id, "F", "fever, rash, joint swelling", `Fever with rash and joint swelling ${id}`, { resolved: false, exposureRecord, ...extra });
+  await storage.addCase(context("SYN-X1", record("North", "2026-05", "animal", "Kept pet rats")));
+  await storage.addCase(context("SYN-X2", record("South", "2024-01", "animal", "Bitten by rats")));
+  await storage.addCase(context("SYN-X3", record("South", "2026-06", "water", "Untreated borehole")));
+  await storage.addCase(context("SYN-X4", record("South", "2026-07", "occupation", "Roofing")));
+  assert.deepEqual((await storage.getCase("SYN-X1")).exposureRecord.items[0].detail, "Kept pet rats");
+  assert.ok((await client.query("SELECT 1 FROM cases WHERE id = 'SYN-X3' AND search_vec @@ plainto_tsquery('english', 'borehole')")).rows.length, "Exposures are searchable");
+  now += 16_000;
+  await indexNewCases(["SYN-X1", "SYN-X2", "SYN-X3", "SYN-X4"]);
+  const linked = (one, two) => names(names(contextAlerts, one), two)[0]?.dx ?? "";
+  const contextAlerts = await alerts();
+  assert.match(linked("SYN-X1", "SYN-X2"), /shared context to review \(animals and bites: rats\)/);
+  assert.match(linked("SYN-X3", "SYN-X4"), /same region: South; onset within three months/);
+  assert.doesNotMatch(linked("SYN-X1", "SYN-X3"), /shared context/, "Different place and exposure is not context");
+
   // An embedding outage never loses the case or leaks the provider response.
   providerUp = false;
   const logged = [], originalError = console.error;

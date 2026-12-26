@@ -157,7 +157,7 @@ function visitDdx(node) {
 visitDdx(ddx);
 const slot = ({ children }) => React.createElement("span", {}, children);
 const theme = new Proxy({}, { get: () => "#123456" });
-const resultView = execute(component, ddx, { React, G: theme, G2: theme, Mono: slot, Label: slot, Tag: slot });
+const resultView = execute(component, ddx, { React, G: theme, G2: theme, Mono: slot, Label: slot, Tag: slot, DiagnosisEvidence: slot, NextStep: slot });
 function render(result) {
   return renderToStaticMarkup(React.createElement(resultView, { result, loading: false, onOpenCase() {} }));
 }
@@ -168,6 +168,7 @@ async function streamResult(payload) {
     setResult: result => { state.result = result; },
     setError: error => { state.error = error; },
     setLoading() {}, setPanelResult() {}, setGrounding() {}, setStreamingText() {},
+    exposures: {}, toExposureRecord: () => undefined,
     parseDdxStreamEvent, parseDdxResult,
     fetch: async () => new Response(`data: ${JSON.stringify({ delta: JSON.stringify(payload) })}\n\ndata: {"done":true}\n\n`),
   });

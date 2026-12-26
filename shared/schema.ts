@@ -17,6 +17,7 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import type { AtlasRole, PurposeOfUse } from "./security";
 import type { DataEnvironment } from "./runtime";
+import { exposureRecordSchema, type ExposureRecord } from "./exposure-record.ts";
 import type {
   ActionStatus,
   CanonicalSignalType,
@@ -123,6 +124,7 @@ export const casesTable = pgTable("cases", {
   sessionRef: varchar("session_ref", { length: 80 }),
   origin: varchar("origin", { length: 20 }).default("literature"),
   license: varchar("license", { length: 40 }).default("UNKNOWN"),
+  exposureRecord: jsonb("exposure_record").$type<ExposureRecord>(),
 });
 
 export const alertsTable = pgTable("alerts", {
@@ -1567,6 +1569,7 @@ export interface Case {
   sessionRef?: string | null;
   origin?: string | null;
   license?: string | null;
+  exposureRecord?: ExposureRecord | null;
 }
 
 export interface Alert {
@@ -1705,6 +1708,7 @@ export const caseSubmissionSchema = z.object({
   followUp: z.string().optional(),
   hindsight: z.string().optional(),
   ddxSuggestion: z.string().optional(),
+  exposures: exposureRecordSchema.optional(),
 });
 
 export const differentialRequestSchema = z.object({
