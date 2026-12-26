@@ -332,7 +332,7 @@ export interface IStorage {
   getCasesForTicker(limit: number): Promise<CaseListItem[]>;
   getRecentCases(limit: number): Promise<Omit<Case, 'ontology'>[]>;
   getCasesByTag(tag: string, limit: number): Promise<Omit<Case, 'ontology'>[]>;
-  getCaseSample(limit: number, tenantId: string, dataEnvironment: DataEnvironment): Promise<Pick<Case, 'id' | 'flag' | 'loc' | 'country' | 'tags' | 'dx' | 'resolved' | 'source' | 'crackedBy' | 'experts'>[]>;
+  getCaseSample(limit: number, tenantId: string, dataEnvironment: DataEnvironment): Promise<Pick<Case, 'id' | 'flag' | 'loc' | 'country' | 'tags' | 'dx' | 'resolved' | 'source' | 'crackedBy' | 'experts' | 'pmid' | 'sourceUrl'>[]>;
   getUnenrichedCaseIds(limit?: number): Promise<string[]>;
   clearOntologyAll(): Promise<number>;
   getOntologyStats(): Promise<any>;
@@ -365,10 +365,11 @@ export interface IStorage {
     casesByYear: Array<{year: string; count: number}>;
   }>;
   buildSimilarityIndex(): Promise<void>;
-  boostResolvedCaseSimilarity(caseId: string): Promise<void>;
+  refreshCaseSimilarity(caseId: string): Promise<void>;
   getPlatformAccuracyStats(): Promise<{ hits: number; total: number; rate: number }>;
   getSimilarCases(caseId: string, limit?: number): Promise<Case[]>;
   searchCasesByText(query: string, limit?: number): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>>;
+  hasSearchableVectors(): Promise<boolean>;
   searchCasesByVector(vecStr: string, limit?: number): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>>;
   seed(): Promise<void>;
 }
@@ -595,9 +596,9 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
-  async getCaseSample(limit: number, tenantId: string, dataEnvironment: DataEnvironment): Promise<{ id: string; flag: string; loc: string; country: string; tags: string[]; dx: string | null; resolved: boolean; source: string | null; crackedBy: string | null; experts: string[] }[]> {
+  async getCaseSample(limit: number, tenantId: string, dataEnvironment: DataEnvironment): Promise<{ id: string; flag: string; loc: string; country: string; tags: string[]; dx: string | null; resolved: boolean; source: string | null; crackedBy: string | null; experts: string[]; pmid?: string; sourceUrl?: string }[]> {
     const rows = await db.execute(
-      sql`SELECT id, flag, loc, country, tags, dx, resolved, source, cracked_by, experts FROM cases
+      sql`SELECT id, flag, loc, country, tags, dx, resolved, source, cracked_by, experts, pmid, source_url FROM cases
         WHERE tenant_id = ${tenantId} AND data_environment = ${dataEnvironment}
         ORDER BY id DESC LIMIT ${limit}`
     );
@@ -612,6 +613,8 @@ export class DatabaseStorage implements IStorage {
       source: r.source,
       crackedBy: r.cracked_by,
       experts: r.experts || [],
+      pmid: r.pmid ?? undefined,
+      sourceUrl: r.source_url ?? undefined,
     }));
   }
 
@@ -1315,7 +1318,7 @@ export class DatabaseStorage implements IStorage {
     `);
     const embCount = Number((embRows.rows[0] as any)?.cnt || 0);
 
-    if (embCount >= 50) {
+    if (embCount >= 2) {
       await this._buildSimilarityIndexVector(tenantId, dataEnvironment);
     } else {
       await this._buildSimilarityIndexHeuristic(tenantId, dataEnvironment);
@@ -1327,7 +1330,7 @@ export class DatabaseStorage implements IStorage {
     const rows = await db.execute(sql`
       SELECT id, tags, embedding, resolved
       FROM cases
-      WHERE embedding IS NOT NULL AND tags IS NOT NULL AND jsonb_array_length(tags) > 0
+      WHERE embedding IS NOT NULL
         AND tenant_id = ${tenantId} AND data_environment = ${dataEnvironment}
     `);
     const cases = rows.rows as Array<{ id: string; tags: string[]; embedding: string; resolved: boolean }>;
@@ -1457,7 +1460,7 @@ export class DatabaseStorage implements IStorage {
     console.log(`[similarity][heuristic] Built ${allInserts.length} pairs from ${cases.length} cases`);
   }
 
-  async boostResolvedCaseSimilarity(caseId: string): Promise<void> {
+  async refreshCaseSimilarity(caseId: string): Promise<void> {
     try {
       const { tenantId, dataEnvironment } = getDeploymentScope();
       const caseRow = await db.execute(sql`
@@ -1502,9 +1505,9 @@ export class DatabaseStorage implements IStorage {
       }
 
       await this.replaceSimilarityRows(inserts, tenantId, dataEnvironment, caseId);
-      console.log(`[similarity] Boosted resolved case ${caseId}: ${inserts.length} pairs updated`);
+      console.log(`[similarity] Refreshed case ${caseId}: ${inserts.length} pairs updated`);
     } catch (err: any) {
-      console.error(`[similarity] boostResolvedCaseSimilarity error:`, err.message);
+      console.error(`[similarity] refreshCaseSimilarity error:`, err.message);
     }
   }
 
@@ -1533,14 +1536,35 @@ export class DatabaseStorage implements IStorage {
   async searchCasesByText(query: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }>> {
     const scope = assertLegacyArchiveAccess();
     if (!query || query.trim().length < 3) return [];
+    // Rank by shared wording. Requiring every word meant a normal case narrative
+    // matched nothing. A word counts for more when few archive cases contain it,
+    // and one shared word is not enough when the question has several.
     const rows = await db.execute(sql`
-      SELECT id, flag, loc, symptoms, dx, cracked, pearl, tags, resolved,
-             ts_rank(search_vec, plainto_tsquery('english', ${query.trim()})) AS rank
-      FROM cases
-      WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment}
-        AND search_vec @@ plainto_tsquery('english', ${query.trim()})
-        AND resolved = true
-      ORDER BY rank DESC
+      WITH question AS (
+        SELECT tsvector_to_array(to_tsvector('english', ${query.trim()})) AS words
+      ), archive AS (
+        SELECT id, search_vec FROM cases
+        WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment}
+          AND resolved = true AND search_vec IS NOT NULL
+      ), shared AS (
+        SELECT archive.id, word FROM archive, question,
+          LATERAL unnest(tsvector_to_array(archive.search_vec)) AS word
+        WHERE archive.search_vec @@ (
+            SELECT string_agg('''' || replace(replace(w, '\\', '\\\\'), '''', '''''') || '''', ' | ')::tsquery FROM question, unnest(words) AS w
+          ) AND word = ANY(question.words)
+      ), weight AS (
+        SELECT word, ln((SELECT count(*) FROM archive)::float8 + 1) - ln(count(*)::float8) AS value
+        FROM shared GROUP BY word
+      ), ranked AS (
+        SELECT shared.id, sum(weight.value) AS rank
+        FROM shared JOIN weight USING (word)
+        GROUP BY shared.id
+        HAVING count(*) >= LEAST(2, (SELECT cardinality(words) FROM question))
+      )
+      SELECT c.id, c.flag, c.loc, c.symptoms, c.dx, c.cracked, c.pearl, c.tags, c.resolved, ranked.rank
+      FROM ranked JOIN cases c ON c.id = ranked.id
+        AND c.tenant_id = ${scope.tenantId} AND c.data_environment = ${scope.dataEnvironment}
+      ORDER BY ranked.rank DESC, c.id
       LIMIT ${limit}
     `);
     assertLegacyArchiveAccess();
@@ -1563,6 +1587,20 @@ export class DatabaseStorage implements IStorage {
     const total = Number(row?.total || 0);
     const hits = Number(row?.hits || 0);
     return { hits, total, rate: total > 0 ? Math.round((hits / total) * 100) : 0 };
+  }
+
+  /** Whether any solved case can be searched by meaning, read from the archive
+   * itself. Counting work done since startup reported none after every restart. */
+  async hasSearchableVectors(): Promise<boolean> {
+    const scope = assertLegacyArchiveAccess();
+    const rows = await db.execute(sql`
+      SELECT 1 FROM cases
+      WHERE tenant_id = ${scope.tenantId} AND data_environment = ${scope.dataEnvironment}
+        AND embedding IS NOT NULL AND resolved = true
+      LIMIT 1
+    `);
+    assertLegacyArchiveAccess();
+    return rows.rows.length > 0;
   }
 
   async searchCasesByVector(vecStr: string, limit: number = 8): Promise<Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin: string | null; outcome: string | null; diagnosisTime: string | null; trajectorySteps: TrajectoryStep[] }>> {

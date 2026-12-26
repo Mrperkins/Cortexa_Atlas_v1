@@ -5,6 +5,19 @@ export { embedText } from "./embedding-client";
 
 const BATCH_SIZE = 96; // Application grouping only; provider limits remain authoritative.
 
+const CASE_DOCUMENT_TEXT = sql`
+        COALESCE(symptoms, '') || ' ' ||
+        COALESCE(dx, '') || ' ' ||
+        COALESCE(presentation, '') || ' ' ||
+        COALESCE(cracked, '') || ' ' ||
+        COALESCE(pearl, '') || ' ' ||
+        COALESCE(treatment, '') || ' ' ||
+        COALESCE(trajectory_text, '') || ' ' ||
+        array_to_string(
+          ARRAY(SELECT t FROM jsonb_array_elements_text(COALESCE(tags, '[]'::jsonb)) AS t),
+          ' '
+        )`;
+
 let embeddingProgress = 0;
 let embeddingTotal = 0;
 let embeddingRunning = false;
@@ -24,17 +37,7 @@ export async function computeCaseEmbeddings(): Promise<void> {
   try {
     const nullRows = await db.execute(sql`
       SELECT id,
-        COALESCE(symptoms, '') || ' ' ||
-        COALESCE(dx, '') || ' ' ||
-        COALESCE(presentation, '') || ' ' ||
-        COALESCE(cracked, '') || ' ' ||
-        COALESCE(pearl, '') || ' ' ||
-        COALESCE(treatment, '') || ' ' ||
-        COALESCE(trajectory_text, '') || ' ' ||
-        array_to_string(
-          ARRAY(SELECT t FROM jsonb_array_elements_text(COALESCE(tags, '[]'::jsonb)) AS t),
-          ' '
-        ) AS doc_text
+        ${CASE_DOCUMENT_TEXT} AS doc_text
       FROM cases
       WHERE embedding IS NULL AND symptoms IS NOT NULL
       ORDER BY id
@@ -77,4 +80,26 @@ export async function computeCaseEmbeddings(): Promise<void> {
   } finally {
     embeddingRunning = false;
   }
+}
+
+/** Embed specific cases now instead of waiting for the startup job. Returns the
+ * ids that have a stored vector afterwards. Provider errors reach the caller. */
+export async function embedCases(ids: string[]): Promise<string[]> {
+  const embedded: string[] = [];
+  for (let i = 0; i < ids.length; i += BATCH_SIZE) {
+    const group = ids.slice(i, i + BATCH_SIZE);
+    const found = await db.execute(sql`
+      SELECT id, ${CASE_DOCUMENT_TEXT} AS doc_text
+      FROM cases WHERE id IN (${sql.join(group.map(id => sql`${id}`), sql`, `)})
+      ORDER BY id
+    `);
+    const rows = (found.rows as Array<{ id: string; doc_text: string }>).filter(row => row.doc_text?.trim());
+    if (!rows.length) continue;
+    const vectors = await embedBatch(rows.map(row => row.doc_text), "document");
+    for (let j = 0; j < rows.length; j++) {
+      await db.execute(sql`UPDATE cases SET embedding = ${`[${vectors[j].join(",")}]`}::vector WHERE id = ${rows[j].id}`);
+      embedded.push(rows[j].id);
+    }
+  }
+  return embedded;
 }

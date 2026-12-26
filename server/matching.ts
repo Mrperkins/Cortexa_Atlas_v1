@@ -13,10 +13,13 @@ interface MatchableCase {
   tags: string[];
   dx: string | null;
   resolved: boolean;
+  pmid?: string | null;
+  sourceUrl?: string | null;
 }
 
 let lastGenTime = 0;
 const COOLDOWN_MS = 15000;
+let trailingRun: ReturnType<typeof setTimeout> | undefined;
 
 function tagOverlap(a: string[], b: string[]): number {
   const setA = new Set(a.map(t => t.toUpperCase()));
@@ -42,6 +45,7 @@ interface CandidateAlert {
   matchedCaseId: string;
   conf: number;
   type: "match" | "cold_sweep";
+  unresolved: boolean;
   dx: string;
   loc: string;
   flag: string;
@@ -73,6 +77,11 @@ function resolveFlag(c: Pick<MatchableCase, "flag" | "country">): string {
   return COUNTRY_TO_FLAG[c.country] || "XX";
 }
 
+/** Two records of one publication are not independent evidence of a pattern. */
+function samePublication(a: Pick<MatchableCase, "pmid" | "sourceUrl">, b: Pick<MatchableCase, "pmid" | "sourceUrl">): boolean {
+  return Boolean((a.pmid && a.pmid === b.pmid) || (a.sourceUrl && a.sourceUrl === b.sourceUrl));
+}
+
 function pairKey(a: string, b: string): string {
   return JSON.stringify([a, b].sort());
 }
@@ -85,13 +94,15 @@ function candidateForPair(a: Omit<MatchableCase, "tags">, b: Omit<MatchableCase,
   const type = source.resolved || matched.resolved ? "cold_sweep" : "match";
   const preferred = matched.resolved && !source.resolved ? matched : source;
   const other = preferred === source ? matched : source;
+  const sameCountry = a.country === b.country && Boolean(a.country) && a.country !== "Unknown";
   const hypothesis = preferred.dx || other.dx || "Clinical similarity";
   return {
     caseId: source.id,
     matchedCaseId: matched.id,
     conf,
     type,
-    dx: `${hypothesis} -- cross-regional pattern`,
+    unresolved: !source.resolved,
+    dx: `${hypothesis} -- ${sameCountry ? "same-country" : "cross-regional"} pattern`,
     loc: matched.loc || matched.country,
     flag: resolveFlag(matched),
   };
@@ -99,7 +110,17 @@ function candidateForPair(a: Omit<MatchableCase, "tags">, b: Omit<MatchableCase,
 
 export async function generateCaseAlerts(): Promise<void> {
   const now = Date.now();
-  if (now - lastGenTime < COOLDOWN_MS) return;
+  if (now - lastGenTime < COOLDOWN_MS) {
+    // Run once when the cooldown ends, so a case saved in this window is not skipped.
+    if (!trailingRun) {
+      trailingRun = setTimeout(() => {
+        trailingRun = undefined;
+        generateCaseAlerts().catch(() => console.error("[matching] deferred run failed"));
+      }, COOLDOWN_MS - (now - lastGenTime));
+      trailingRun.unref();
+    }
+    return;
+  }
   lastGenTime = now;
 
   const { tenantId, dataEnvironment } = getDeploymentScope();
@@ -117,8 +138,9 @@ export async function generateCaseAlerts(): Promise<void> {
         AND si.tenant_id = ${tenantId} AND si.data_environment = ${dataEnvironment}
         AND a.tenant_id = si.tenant_id AND a.data_environment = si.data_environment
         AND b.tenant_id = si.tenant_id AND b.data_environment = si.data_environment
-        AND (a.country != b.country OR a.country = 'Unknown' OR b.country = 'Unknown')
-      ORDER BY si.combined_score DESC, si.case_id, si.similar_case_id
+        AND (a.pmid IS NULL OR a.pmid = '' OR a.pmid IS DISTINCT FROM b.pmid)
+        AND (a.source_url IS NULL OR a.source_url = '' OR a.source_url IS DISTINCT FROM b.source_url)
+      ORDER BY (a.resolved AND b.resolved), si.combined_score DESC, si.case_id, si.similar_case_id
       LIMIT 2000
     `);
 
@@ -145,7 +167,7 @@ export async function generateCaseAlerts(): Promise<void> {
     for (let i = 0; i < cases.length; i++) {
       for (let j = i + 1; j < cases.length; j++) {
         const a = cases[i], b = cases[j];
-        if (a.country === b.country && a.country !== "Unknown") continue;
+        if (samePublication(a, b)) continue;
         if (!a.tags?.length || !b.tags?.length) continue;
         const tOverlap = tagOverlap(a.tags, b.tags);
         const dSim = dxSimilarity(a.dx, b.dx);
@@ -158,7 +180,7 @@ export async function generateCaseAlerts(): Promise<void> {
 
     for (const r of resolved.slice(0, 500)) {
       for (const u of unresolved.slice(0, 200)) {
-        if (r.country === u.country && r.country !== "Unknown") continue;
+        if (samePublication(r, u)) continue;
         if (!r.tags?.length || !u.tags?.length) continue;
         const tOverlap = tagOverlap(r.tags, u.tags);
         const dSim = dxSimilarity(r.dx, u.dx);
@@ -170,7 +192,8 @@ export async function generateCaseAlerts(): Promise<void> {
     }
   }
 
-  candidates.sort((a, b) => b.conf - a.conf ||
+  // An open case needs an answer, so it comes before a pair that is already solved.
+  candidates.sort((a, b) => Number(b.unresolved) - Number(a.unresolved) || b.conf - a.conf ||
     pairKey(a.caseId, a.matchedCaseId).localeCompare(pairKey(b.caseId, b.matchedCaseId)));
 
   const seen = new Set<string>();
@@ -184,7 +207,7 @@ export async function generateCaseAlerts(): Promise<void> {
   }
 
   const scopeKey = JSON.stringify(["generated-alerts", tenantId, dataEnvironment]);
-  const rows = diverse.map(candidate => ({
+  const rows = diverse.map(({ unresolved: _unresolved, ...candidate }) => ({
     ...candidate,
     id: `MATCH-${createHash("sha256").update(scopeKey).update(pairKey(candidate.caseId, candidate.matchedCaseId)).digest("base64url").slice(0, 14)}`,
     tenantId,

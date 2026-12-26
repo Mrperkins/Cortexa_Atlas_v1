@@ -101,6 +101,7 @@ jobs:
           node --import tsx scripts/verify-contribution-usefulness.mjs
           node --import tsx scripts/verify-reputation-reconciliation.mjs
           node --experimental-strip-types scripts/verify-embedding-corpus.mjs
+          node --experimental-strip-types scripts/verify-clinical-terms.mjs
           node --import tsx scripts/verify-world-evidence.mjs
           node --import tsx scripts/verify-world-drafts.mjs
           node --import tsx scripts/verify-world-references.mjs
@@ -191,6 +192,12 @@ jobs:
         env:
           DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_embedding_test
           ATLAS_EMBEDDING_TEST_DATABASE: "true"
+
+      - name: Verify case search, new-case matching and local clusters
+        run: node --import tsx scripts/verify-case-search-postgres.mjs
+        env:
+          DATABASE_URL: postgresql://atlas:atlas@127.0.0.1:5432/atlas_embedding_test
+          ATLAS_CASE_SEARCH_TEST_DATABASE: "true"
 
       - name: Verify source import key migration and preserved seed identifiers
         run: |

@@ -37,7 +37,7 @@ const storage={
  getSourceImportTotals:async()=>{if(failTotals)throw Error("SYN-CONFIDENTIAL-PAYLOAD");return {totalCases:stored.size,totalStudies:studies.length};},
 };
 const logs=[];const quiet={error:(...v)=>logs.push(v.join(" ")),log:()=>{}};
-const helpers={buildManualSourceProvenance,countSourceProvenance,crypto,storage,IMPORT_ADMISSION_POLICY,planLegacyImport,isCommercialUseOk,getRuntimeInfo:()=>({dataEnvironment:environment}),generateCaseAlerts:async()=>{alerts++;},broadcastEvent:(...v)=>events.push(v),ontologyEnrichmentRunning:true,console:quiet};
+const helpers={buildManualSourceProvenance,countSourceProvenance,crypto,storage,IMPORT_ADMISSION_POLICY,planLegacyImport,isCommercialUseOk,getRuntimeInfo:()=>({dataEnvironment:environment}),indexNewCases:async()=>{alerts++;},broadcastEvent:(...v)=>events.push(v),ontologyEnrichmentRunning:true,console:quiet};
 const handler=new Function(...Object.keys(helpers),"return "+expression(node.arguments.at(-1)))(...Object.values(helpers));
 async function invoke(cases){let body,status=200;const res={status:n=>{status=n;return res;},json:v=>{body=v;return res;}};await handler({body:{cases}},res);return{status,body};}
 const reset=()=>{stored.clear();writes=[];lookups=[];studies=[];events=[];alerts=0;logs.length=0;failWrite=false;conflictWrite=false;failStudy=false;failTotals=false;environment="development";};
