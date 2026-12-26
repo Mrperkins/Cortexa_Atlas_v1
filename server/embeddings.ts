@@ -16,7 +16,9 @@ const CASE_DOCUMENT_TEXT = sql`
         array_to_string(
           ARRAY(SELECT t FROM jsonb_array_elements_text(COALESCE(tags, '[]'::jsonb)) AS t),
           ' '
-        )`;
+        ) || ' ' ||
+        COALESCE((SELECT string_agg(item->>'detail', ' ') FROM jsonb_array_elements(COALESCE(exposure_record->'items', '[]'::jsonb)) AS item
+          WHERE item->>'state' = 'present'), '')`;
 
 let embeddingProgress = 0;
 let embeddingTotal = 0;

@@ -1,6 +1,8 @@
 // Verification artifact only. Execute actual DDx callbacks with fake services;
 // no HTTP server, credentials, database, model call or application change.
 // Failed on the November 7 audited head; retained as a regression check.
+import * as ddxContract from "../../../server/ddx-contract.ts";
+import { describeExposures, exposureRecordSchema, exposuresFromExtraction, historyGaps } from "../../../shared/exposure-record.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
@@ -32,7 +34,7 @@ for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
   let textSearches = 0;
   const modelInputs = [];
   const services = {
-    summarizeCaseRetrieval,
+    ...ddxContract, describeExposures, exposureRecordSchema, historyGaps, summarizeCaseRetrieval,
     assertLegacyModelInvocation,
     LEGACY_REASONING_MODEL,
     getEmbeddingStatus: () => ({ running: false, done: 1 }),

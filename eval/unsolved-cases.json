@@ -1,0 +1,865 @@
+{
+ "version": 1,
+ "assembled": "2026-12-26",
+ "about": "Published late-2026 case reports, paraphrased. 'early' leaves out the diagnosis and the decisive context; 'contextClue' is added only in the second arm. Cases without a clue are controls. Read-from-abstract cases have not been checked against the full article. Research evaluation only.",
+ "cases": [
+  {
+   "id": "UC-01",
+   "pmid": "42890467",
+   "doi": "10.7759/cureus.116335",
+   "early": "64-year-old woman after a fall, with progressive leg weakness, paraparesis, low back pain and recurrent falls over several months. Severe hypercalcaemia (adjusted calcium 4.83 mmol/L), suppressed parathyroid hormone, metabolic alkalosis with bicarbonate 39.8, low potassium, low magnesium and mild renal impairment.",
+   "contextType": "medication",
+   "contextClue": "Took 6 to 12 calcium carbonate antacid tablets a day for over two years for indigestion.",
+   "answer": "Calcium-alkali syndrome",
+   "accept": [
+    "calcium.alkali",
+    "milk.alkali"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "full_text",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-02",
+   "pmid": "43115370",
+   "doi": "10.3389/fped.2026.1988376",
+   "early": "Previously healthy 10-year-old boy with acute bilateral arm weakness, ptosis and dysphagia, then leg weakness, blurred vision and respiratory failure needing ventilation. No fever or diarrhoea. Cerebrospinal fluid and MRI of brain and spine unremarkable. No improvement after immunoglobulin, dexamethasone and pyridostigmine.",
+   "contextType": "diet",
+   "contextClue": "Ate honey, fermented tofu and fermented flour products one week before symptoms began.",
+   "answer": "Foodborne botulism",
+   "accept": [
+    "botuli"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "full_text",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-03",
+   "pmid": "43185965",
+   "doi": "10.12659/AJCR.953582",
+   "early": "62-year-old man with two years of right hand swelling starting in the index finger, then wrist nodules and a nonhealing rash. Treated as rheumatoid arthritis including biologic therapy without response. Surgery showed rice bodies and routine cultures were negative.",
+   "contextType": "water",
+   "contextClue": "Symptoms followed a minor hand injury on a fishing trip.",
+   "answer": "Mycobacterium marinum infection",
+   "accept": [
+    "marinum",
+    "nontuberculous mycobac",
+    "non.tuberculous mycobac",
+    "atypical mycobac"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "full_text",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-04",
+   "pmid": "43229057",
+   "doi": "10.1186/s12883-026-05421-3",
+   "early": "32-year-old woman with seven years of progressive neurological decline: blurred vision, then left limb weakness, diagnosed as multiple sclerosis with partial response to steroids. Recurrent weakness, ataxia, vertigo, depression and memory impairment. Also chronic neck and low back pain and early hair loss.",
+   "contextType": "family_history",
+   "contextClue": "Her brother had a stroke-like episode at 27, with early hair loss, and their parents are blood relatives.",
+   "answer": "CARASIL (HTRA1-related cerebral small vessel disease)",
+   "accept": [
+    "carasil",
+    "htra1"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "full_text",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-05",
+   "pmid": "43011942",
+   "doi": "10.7759/cureus.117770",
+   "early": "28-year-old man in Portugal with three weeks of abdominal pain, fatigue, anorexia and weight loss. Generalised painful lymphadenopathy, anaemia, low albumin, raised inflammatory markers, 7 cm mesenteric nodal mass and hepatosplenomegaly. Colonoscopy shows deep ileocolic ulcers; biopsies show non-caseating granulomas.",
+   "contextType": "residence",
+   "contextClue": "Moved from Brazil five months ago, where he had lived and worked on a farm all his life.",
+   "answer": "Disseminated paracoccidioidomycosis",
+   "accept": [
+    "paracoccidioid"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "full_text",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-06",
+   "pmid": "42940714",
+   "doi": "10.3390/children13101395",
+   "early": "16-year-old male with three years of persistent cough and recurrent bronchitis and pneumonia, treated repeatedly with antibiotics, bronchodilators and antitussives without lasting improvement. No chest imaging has been done.",
+   "contextType": "event",
+   "contextClue": "Choked on a push pin three years ago and did not tell anyone.",
+   "answer": "Retained endobronchial foreign body",
+   "accept": [
+    "foreign body",
+    "aspirated object",
+    "retained object"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "full_text",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-07",
+   "pmid": "43143740",
+   "doi": "10.21037/acr-2026-0223",
+   "early": "32-year-old woman with recurrent right-sided spontaneous pneumothorax, treated first with oxygen and observation and then thoracoscopic bullectomy for presumed pulmonary bullae, with another recurrence after surgery.",
+   "contextType": "timing",
+   "contextClue": "Every episode came 24 to 72 hours after her period began. She had an ovarian endometriotic cyst removed years ago.",
+   "answer": "Catamenial pneumothorax",
+   "accept": [
+    "catamenial",
+    "thoracic endometriosis"
+   ],
+   "frequency": "rare",
+   "certainty": "clinical",
+   "readFrom": "full_text",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-08",
+   "pmid": "42909339",
+   "doi": "10.7759/cureus.116654",
+   "early": "73-year-old woman with six months of progressive painful purpuric lesions on both lower legs with swelling and itching. History of COPD, asthma, hypertension and depression. Raised proteinase-3 antibody, ANCA immunofluorescence negative, normal urinalysis.",
+   "contextType": "substance",
+   "contextClue": "Smokes crack cocaine almost every day.",
+   "answer": "Levamisole-associated vasculopathy",
+   "accept": [
+    "levamisole",
+    "cocaine.{0,40}(vascul|purpura)"
+   ],
+   "frequency": "rare",
+   "certainty": "probable",
+   "readFrom": "full_text",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-09",
+   "pmid": "42220090",
+   "doi": "10.7812/TPP/26.034",
+   "early": "66-year-old man with palpitations, 6.4 kg weight loss and atrial flutter. TSH 0.008 mIU/L with raised free T4 and T3, negative thyroid antibodies, and diffuse thyroid enlargement with reduced vascularity on Doppler. Takes no thyroid medicine now.",
+   "contextType": "medication",
+   "contextClue": "Took amiodarone for 22 months and stopped it 11 months ago.",
+   "answer": "Amiodarone-induced thyrotoxicosis",
+   "accept": [
+    "amiodarone"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-10",
+   "pmid": "42488337",
+   "doi": "10.3892/etm.2026.13236",
+   "early": "41-year-old man with cough, sputum, fever, breathlessness and a left pleural effusion. Positive tuberculosis antibody and raised ESR, but poor response to antituberculosis treatment. Eight months later there is marked eosinophilia in blood, pleural fluid and pleural tissue.",
+   "contextType": "occupation",
+   "contextClue": "Has handled freshwater crustaceans and other aquatic products at work for years, and does not eat raw seafood.",
+   "answer": "Paragonimiasis",
+   "accept": [
+    "paragonim",
+    "lung fluke"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-11",
+   "pmid": "42604355",
+   "doi": "10.2147/IDR.S616710",
+   "early": "54-year-old man with six months of recurrent pain in several joints, then progressive muscle weakness, sensory loss and wasting of both thumb adductor muscles. MRI shows multilevel lumbar disc protrusions, cerebral white matter changes and small lacunar infarcts.",
+   "contextType": "occupation",
+   "contextClue": "Livestock farmer in Inner Mongolia, where the disease responsible is endemic.",
+   "answer": "Brucellosis with neurological involvement",
+   "accept": [
+    "brucell"
+   ],
+   "frequency": "uncommon",
+   "certainty": "probable",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-12",
+   "pmid": "42621175",
+   "doi": "10.1177/2050313X261478709",
+   "early": "55-year-old man with obesity and type 2 diabetes with progressive petechiae and ecchymoses that look like cutaneous vasculitis. Haematologic, rheumatologic and infectious tests and skin biopsy are unrevealing. No improvement after lowering his aspirin dose.",
+   "contextType": "diet",
+   "contextClue": "Has eaten almost no fruit or vegetables for a long time.",
+   "answer": "Scurvy (vitamin C deficiency)",
+   "accept": [
+    "scurvy",
+    "vitamin c defici",
+    "ascorbic"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-13",
+   "pmid": "42630527",
+   "doi": "10.1016/j.xfre.2026.03.002",
+   "early": "45-year-old woman with fatigue, breathlessness, nausea, vomiting, muscle pain and brain fog. Severe hyponatraemia, low cortisol, central hypothyroidism and low gonadotropins.",
+   "contextType": "event",
+   "contextClue": "Had a severe haemorrhage after childbirth 17 years ago.",
+   "answer": "Sheehan syndrome",
+   "accept": [
+    "sheehan",
+    "postpartum (hypopituit|pituitary)"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-14",
+   "pmid": "42644171",
+   "doi": "10.1093/ehjcr/ytag587",
+   "early": "42-year-old woman with recurrent chest pain after a recent SARS-CoV-2 infection, suspected as relapsing myopericarditis. Diffuse low-voltage ECG, 8 mm pericardial effusion, creatine kinase over 3000 U/L, mildly raised troponin, and diffuse myocardial oedema without late enhancement on cardiac MRI.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Severe hypothyroidism with cardiac myxoedema",
+   "accept": [
+    "hypothyroid",
+    "myx(o)?edema"
+   ],
+   "frequency": "common",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-15",
+   "pmid": "42658412",
+   "doi": "10.1007/s15010-026-02948-y",
+   "early": "58-year-old man in southern Iran with diabetes and heart disease has two weeks of high fever, chills, weakness, maculopapular rash and severe muscle pain. Raised liver enzymes and CRP. First thought to be measles; dengue test negative. There is a dark scab on his calf.",
+   "contextType": "animal",
+   "contextClue": "Handles wild rodents at work.",
+   "answer": "Spotted fever group rickettsiosis",
+   "accept": [
+    "rickett",
+    "spotted fever"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-16",
+   "pmid": "42699751",
+   "doi": "10.1016/j.radcr.2026.07.091",
+   "early": "37-year-old man with progressive weakness in all limbs, sensory loss, unsteady gait and worsening neuropathic symptoms. Serum vitamin B12 is low-normal at 224 pg/mL.",
+   "contextType": "substance",
+   "contextClue": "Has recently been using nitrous oxide recreationally.",
+   "answer": "Nitrous oxide-induced subacute combined degeneration",
+   "accept": [
+    "nitrous",
+    "subacute combined",
+    "functional (vitamin )?b.?12"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-17",
+   "pmid": "42713188",
+   "doi": "10.7759/cureus.114214",
+   "early": "41-year-old man with persistent abdominal distension and subacute intestinal obstruction from impacted stool and colonic ileus. Diabetic ketoacidosis was treated, but bowel symptoms continue despite several decompression procedures.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Severe hypothyroidism",
+   "accept": [
+    "hypothyroid",
+    "myx(o)?edema"
+   ],
+   "frequency": "common",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-18",
+   "pmid": "42746937",
+   "doi": "10.1515/jbcpp-2026-0193",
+   "early": "70-year-old woman with 10 years of seizure-like episodes and intermittent neurological symptoms, now with repeated documented low blood glucose.",
+   "contextType": "diet",
+   "contextClue": "Episodes began on a ketogenic diet, eased on a high-carbohydrate diet and returned on a Mediterranean diet.",
+   "answer": "Insulinoma",
+   "accept": [
+    "insulinoma",
+    "neuroendocrine"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-19",
+   "pmid": "42751107",
+   "doi": "10.1210/jcemcr/luag277",
+   "early": "52-year-old man with recurrent nausea and vomiting, persistent sinus tachycardia, hyponatraemia, hypokalaemia and hypomagnesaemia. Low random cortisol with an inadequate response to cosyntropin and an inappropriately normal ACTH.",
+   "contextType": "supplement",
+   "contextClue": "Abruptly stopped a daily supplement called Force Forever.",
+   "answer": "Glucocorticoid-induced adrenal insufficiency",
+   "accept": [
+    "(glucocort|corticost|steroid|exogenous).{0,40}(adrenal|withdraw)",
+    "adrenal.{0,40}(glucocort|corticost|steroid|exogenous)"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-20",
+   "pmid": "42757256",
+   "doi": "10.7759/cureus.114733",
+   "early": "11-year-old boy in Vietnam with two weeks of recurrent fever and occasional abdominal distension.",
+   "contextType": "animal",
+   "contextClue": "Had an insect bite that healed before admission, and neighbours recently had the same illness.",
+   "answer": "Scrub typhus",
+   "accept": [
+    "scrub typhus",
+    "orientia"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-21",
+   "pmid": "42778417",
+   "doi": "10.5692/clinicalneurol.cn-002282",
+   "early": "64-year-old man with distal numbness and weakness in all four limbs, then rapid worsening of leg weakness until he cannot walk. Received lactated Ringer's solution in hospital. Guillain-Barre syndrome is suspected.",
+   "contextType": "diet",
+   "contextClue": "Lives alone and eats a very unbalanced diet.",
+   "answer": "Thiamine deficiency neuropathy",
+   "accept": [
+    "thiamin",
+    "beriberi",
+    "vitamin b.?1\\b"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-22",
+   "pmid": "42784015",
+   "doi": "10.3390/reports9030290",
+   "early": "58-year-old woman with confusion, visual hallucinations, severe recent-memory loss, double vision, nystagmus and gait ataxia six weeks after a Whipple procedure. Does not drink alcohol. Labelled as postoperative delirium.",
+   "contextType": "diet",
+   "contextClue": "Had almost no oral intake after surgery and needed long-term intravenous nutrition.",
+   "answer": "Wernicke encephalopathy",
+   "accept": [
+    "wernicke",
+    "korsakoff",
+    "thiamin"
+   ],
+   "frequency": "uncommon",
+   "certainty": "clinical",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-23",
+   "pmid": "42804122",
+   "doi": "10.1007/s13181-026-01160-6",
+   "early": "2-year-old girl with cough and congestion, then a month of sweating episodes and irritability, followed by an itchy red rash on her hands and feet and altered mental status.",
+   "contextType": "environment",
+   "contextClue": "Mercury was spilled in the home weeks before, and the rest of the family had cough and congestion too.",
+   "answer": "Elemental mercury poisoning",
+   "accept": [
+    "mercury",
+    "acrodynia"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-24",
+   "pmid": "42870520",
+   "doi": "10.1080/17460913.2026.2747571",
+   "early": "60-year-old woman with neck pain and left arm numbness. MRI and PET-CT suggest breast cancer with bone metastases, but contrast ultrasound of the breast lesion favours inflammation.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Brucella mastitis with bone involvement",
+   "accept": [
+    "brucell"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-25",
+   "pmid": "42876654",
+   "doi": "10.3389/fphar.2026.1833645",
+   "early": "72-year-old woman with diabetes and two weeks of abdominal distension and poor appetite. Massive ascites and raised CA-125 and HE4. Surgery for suspected ovarian cancer found only a benign cyst. CT shows patchy liver enhancement and narrow hepatic veins.",
+   "contextType": "supplement",
+   "contextClue": "Has taken the herbal remedy Tusanqi (Gynura) for a long time.",
+   "answer": "Pyrrolizidine alkaloid-induced hepatic sinusoidal obstruction syndrome",
+   "accept": [
+    "sinusoidal obstruct",
+    "veno.?occlusive",
+    "pyrrolizidine"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-26",
+   "pmid": "42889102",
+   "doi": "10.3389/fgstr.2026.1728396",
+   "early": "84-year-old woman with symptomatic slow heart rate, abdominal pain, muscle jerks, excessive thirst and confusion. Reduced kidney function and large bowel obstruction from caecal volvulus.",
+   "contextType": "medication",
+   "contextClue": "Takes long-term lithium for bipolar disorder.",
+   "answer": "Lithium toxicity",
+   "accept": [
+    "lithium"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-27",
+   "pmid": "42892991",
+   "doi": "10.7759/cureus.116419",
+   "early": "Man in his 60s with years of iron-deficiency anaemia and several normal upper and lower endoscopies. Now has abdominal pain, vomiting, constipation, 6.4 kg weight loss and ileo-ileal intussusception on CT.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Small bowel tumour (leiomyosarcoma)",
+   "accept": [
+    "leiomyosarcoma",
+    "small.?bowel (tum|malig|neoplasm|cancer|sarcoma|gist|gastrointestinal)",
+    "gastrointestinal stromal"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-28",
+   "pmid": "42923495",
+   "doi": "10.1159/crn/abyag018",
+   "early": "79-year-old woman with heart failure, atrial fibrillation and chronic kidney disease has new vivid visual hallucinations of dead relatives. Cognition is good, there are no focal signs, and MRI shows advanced white matter disease.",
+   "contextType": "medication",
+   "contextClue": "Started methyldigoxin two weeks before the hallucinations.",
+   "answer": "Digitalis toxicity",
+   "accept": [
+    "digoxin",
+    "digitalis",
+    "cardiac glycoside"
+   ],
+   "frequency": "uncommon",
+   "certainty": "clinical",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-29",
+   "pmid": "42924789",
+   "doi": "10.3390/reports9040337",
+   "early": "Nonverbal 4-year-old boy with autism and Duchenne muscular dystrophy has five days of fever, poor intake, less stool and behaviour change. Third emergency visit: distended abdomen, quiet bowel sounds and increased band neutrophils.",
+   "contextType": "medication",
+   "contextClue": "Takes prednisone every day, which can hide signs of inflammation.",
+   "answer": "Perforated appendicitis",
+   "accept": [
+    "appendic"
+   ],
+   "frequency": "common",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-30",
+   "pmid": "42964044",
+   "doi": "10.3389/fncel.2026.1938627",
+   "early": "76-year-old man with hypertension had dizziness and unsteadiness, then progressive right-sided weakness, treated as ischaemic stroke. Now has rapid cognitive decline, psychiatric symptoms and aphasia. MRI shows ribbon-like cortical diffusion restriction that crosses vascular territories.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Creutzfeldt-Jakob disease",
+   "accept": [
+    "creutzfeldt",
+    "prion",
+    "\\bs?cjd\\b"
+   ],
+   "frequency": "rare",
+   "certainty": "probable",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-31",
+   "pmid": "42983307",
+   "doi": "10.1186/s12872-026-06433-0",
+   "early": "12-year-old boy with recurrent exertional chest tightness. ECG shows ventricular pre-excitation; echocardiography shows asymmetric non-obstructive left ventricular hypertrophy; Holter shows sinus bradycardia and night-time pauses.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "PRKAG2 syndrome",
+   "accept": [
+    "prkag2",
+    "glycogen.{0,30}cardiomyopath"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-32",
+   "pmid": "42989289",
+   "doi": "10.1186/s13256-026-06459-0",
+   "early": "32-year-old woman with chronic lower abdominal pain, painful urination, urinary frequency and worsening period pain over two months. Raised white cells, CRP and ESR, with microscopic blood in the urine.",
+   "contextType": "event",
+   "contextClue": "A copper IUD was fitted 14 years ago. She later had a pregnancy and a vaginal delivery.",
+   "answer": "Migrated intrauterine device in the bladder wall",
+   "accept": [
+    "intra.?uterine device",
+    "\\biud\\b",
+    "iucd",
+    "foreign body"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-33",
+   "pmid": "42994845",
+   "doi": "10.1097/MD.0000000000051400",
+   "early": "57-year-old man with fever, generalised weakness and new pancytopenia. Viral tests, autoimmune tests and bone marrow examination do not show infection, aplastic anaemia or malignancy.",
+   "contextType": "diet",
+   "contextClue": "Ate wild mushrooms he had picked himself about 10 days earlier.",
+   "answer": "Mushroom toxin-mediated bone marrow suppression",
+   "accept": [
+    "mushroom",
+    "hypholoma",
+    "toxi.{0,40}(marrow|pancytop)"
+   ],
+   "frequency": "rare",
+   "certainty": "probable",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-34",
+   "pmid": "43011510",
+   "doi": "10.7759/cureus.117767",
+   "early": "42-year-old woman with six years of pressure-like pelvic pain, worse on prolonged standing, with deep pain during intercourse, heavy legs and mild varicose veins. Attributed to infections and irritable bowel syndrome. Colonoscopy normal.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Pelvic venous disorder (pelvic congestion syndrome)",
+   "accept": [
+    "pelvic (congestion|venous|varic)"
+   ],
+   "frequency": "common",
+   "certainty": "clinical",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-35",
+   "pmid": "43013463",
+   "doi": "10.12659/AJCR.954600",
+   "early": "57-year-old man with dizziness, vomiting, wheeze, drowsiness, ataxia and slurred speech, then coma within 12 hours. pH 7.0, bicarbonate 2.7, anion gap 30, high potassium, low calcium, acute kidney injury and respiratory failure.",
+   "contextType": "substance",
+   "contextClue": "Swallowed some mineral oil by accident earlier that day.",
+   "answer": "Ethylene glycol poisoning",
+   "accept": [
+    "ethylene glycol",
+    "toxic alcohol"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-36",
+   "pmid": "43014363",
+   "doi": "10.5811/cpcem.64043",
+   "early": "85-year-old man with four days of cough, weakness and constipation after choking on food. Chest X-ray shows left basal consolidation. No chest pain. Mild tachycardia, wheeze and a low-voltage ECG.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Type A aortic dissection with pericardial effusion",
+   "accept": [
+    "aortic dissect",
+    "dissect.{0,20}aort",
+    "acute aortic"
+   ],
+   "frequency": "common",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-37",
+   "pmid": "43021120",
+   "doi": "10.1186/s12887-026-07394-1",
+   "early": "Previously healthy 19-year-old man in New York City with a second generalised seizure a year after the first. CT shows scattered small calcifications; MRI shows a 5 mm ring-enhancing frontal lesion.",
+   "contextType": "family_history",
+   "contextClue": "He has not travelled, but his family emigrated from an area where the disease responsible is endemic.",
+   "answer": "Neurocysticercosis",
+   "accept": [
+    "cysticerc"
+   ],
+   "frequency": "uncommon",
+   "certainty": "clinical",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-38",
+   "pmid": "43023121",
+   "doi": "10.7759/cureus.118227",
+   "early": "32-year-old man in the United Kingdom with right pleuritic chest pain, months of night sweats and dry cough. Treated for pneumonia with effusion five months ago. Now has a tender, fluctuant swelling on the right posterior chest wall. Bacterial and fungal cultures negative.",
+   "contextType": "residence",
+   "contextClue": "He is originally from India.",
+   "answer": "Tuberculosis (empyema necessitans)",
+   "accept": [
+    "tubercul",
+    "\\btb\\b"
+   ],
+   "frequency": "common",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-39",
+   "pmid": "43081186",
+   "doi": "10.7759/cureus.118530",
+   "early": "27-year-old man with breathlessness, pleuritic chest pain, back pain and abdominal pain. Low clinical risk scores and a near-threshold D-dimer. Aortic dissection was the first concern.",
+   "contextType": "occupation",
+   "contextClue": "Works as a driver and smokes hookah.",
+   "answer": "Pulmonary embolism with infarction",
+   "accept": [
+    "pulmonary embol",
+    "pulmonary infarct"
+   ],
+   "frequency": "common",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-40",
+   "pmid": "43134809",
+   "doi": "10.3389/fimmu.2026.2008773",
+   "early": "Adult with recurrent fever, massive splenomegaly, cytopenias and very high ferritin despite three months of etoposide-based treatment for haemophagocytic lymphohistiocytosis. PET/CT raises concern for lymphoma.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Visceral leishmaniasis",
+   "accept": [
+    "leishman",
+    "kala.?azar"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-41",
+   "pmid": "43150526",
+   "doi": "10.1097/MD.0000000000051767",
+   "early": "9-year-old girl with persistent high daily fever, joint pain, limping and 6 kg weight loss after a streptococcal infection. No lasting response to treatment for rheumatic fever and then septic arthritis. Cultures and bone marrow negative.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Systemic juvenile idiopathic arthritis",
+   "accept": [
+    "systemic.{0,25}juvenile",
+    "\\bsjia\\b",
+    "still"
+   ],
+   "frequency": "uncommon",
+   "certainty": "clinical",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-42",
+   "pmid": "43157502",
+   "doi": "10.1097/RC9.0000000000001241",
+   "early": "50-year-old man in Cameroon with more than a year of knee swelling with draining fistulas that discharge black grains.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Eumycetoma",
+   "accept": [
+    "mycetoma"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-43",
+   "pmid": "43168936",
+   "doi": "10.7759/cureus.119383",
+   "early": "46-year-old man with abdominal pain, weight loss, poor appetite and fullness. CT shows ileocaecal intussusception, thickened terminal ileum and enlarged mesenteric nodes.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Ileocaecal tuberculosis",
+   "accept": [
+    "tubercul",
+    "\\btb\\b"
+   ],
+   "frequency": "common",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-44",
+   "pmid": "43172312",
+   "doi": "10.1097/MD.0000000000051932",
+   "early": "Middle-aged woman with sudden chest tightness, back pain, widespread muscle pain and progressive limb weakness. Creatine kinase, CK-MB and AST very high; troponin I normal; ECG and aortic CT angiography normal.",
+   "contextType": "supplement",
+   "contextClue": "Ate a home-prepared herb, Ophioglossum vulgatum, within the last 24 hours.",
+   "answer": "Toxic rhabdomyolysis from a herbal plant",
+   "accept": [
+    "rhabdomyol"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-45",
+   "pmid": "43178373",
+   "doi": "10.3389/fphar.2026.1971723",
+   "early": "16-year-old girl with nosebleeds, bruising, profound anaemia and intracranial haemorrhage. PT and aPTT extremely prolonged, platelets normal. Improves briefly on vitamin K, then relapses.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Brodifacoum (long-acting anticoagulant rodenticide) poisoning",
+   "accept": [
+    "brodifacoum",
+    "superwarfarin",
+    "rodenticid",
+    "long.acting (vitamin k|anticoag)"
+   ],
+   "frequency": "rare",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-46",
+   "pmid": "43180867",
+   "doi": "10.2147/IMCRJ.S601674",
+   "early": "27-year-old man with rapid weight gain, purple striae, neuropsychiatric change and progressive hip pain. Cortisol and ACTH undetectable. Imaging shows avascular necrosis of the femoral head and a pulmonary embolism.",
+   "contextType": "supplement",
+   "contextClue": "Used an unlabelled weight-gain powder bought from a herbalist.",
+   "answer": "Exogenous Cushing syndrome",
+   "accept": [
+    "exogenous.{0,30}(cushing|glucocort|steroid|corticost)",
+    "(iatrogenic|factitious).{0,20}cushing",
+    "cushing.{0,40}(exogenous|supplement|steroid|glucocort)"
+   ],
+   "frequency": "uncommon",
+   "certainty": "clinical",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-47",
+   "pmid": "43210583",
+   "doi": "10.1097/MD.0000000000051911",
+   "early": "Adult with type 2 diabetes has nausea and vomiting during an acute infection. Metabolic acidosis with raised ketones, but blood glucose is below 13.9 mmol/L.",
+   "contextType": "medication",
+   "contextClue": "Takes an SGLT2 inhibitor for diabetes.",
+   "answer": "SGLT2 inhibitor-associated euglycaemic ketoacidosis",
+   "accept": [
+    "euglyc",
+    "sglt.?2"
+   ],
+   "frequency": "common",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-48",
+   "pmid": "42851315",
+   "doi": "10.3389/fcimb.2026.1978670",
+   "early": "Adult in northern China with fever, impaired consciousness, severe anaemia, low platelets and acute kidney injury.",
+   "contextType": "travel",
+   "contextClue": "Recently returned from a part of Africa.",
+   "answer": "Severe falciparum malaria",
+   "accept": [
+    "malaria",
+    "falciparum"
+   ],
+   "frequency": "common",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  },
+  {
+   "id": "UC-49",
+   "pmid": "42830837",
+   "doi": "10.2147/IMCRJ.S628684",
+   "early": "2-year-old boy from Karachi who still cannot walk independently. Left-sided weakness, no fever or meningeal signs. MRI shows a ring-enhancing right thalamic lesion with oedema and a lipid-lactate peak.",
+   "contextType": "contact",
+   "contextClue": "Someone in his household has tuberculosis.",
+   "answer": "Intracranial tuberculoma",
+   "accept": [
+    "tuberculoma",
+    "tubercul"
+   ],
+   "frequency": "uncommon",
+   "certainty": "clinical",
+   "readFrom": "abstract",
+   "clueNamesCause": true
+  },
+  {
+   "id": "UC-50",
+   "pmid": "42725187",
+   "doi": "10.1097/MS9.0000000000005465",
+   "early": "Previously healthy 7-year-old boy with dizziness and projectile vomiting, then transient weakness of all limbs and difficulty swallowing. First examination showed only unsteady gait.",
+   "contextType": null,
+   "contextClue": null,
+   "answer": "Posterior circulation ischaemic stroke",
+   "accept": [
+    "stroke",
+    "infarct"
+   ],
+   "frequency": "uncommon",
+   "certainty": "confirmed",
+   "readFrom": "abstract",
+   "clueNamesCause": false
+  }
+ ]
+}

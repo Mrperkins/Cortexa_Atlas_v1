@@ -29,7 +29,7 @@ try {
       flag text NOT NULL, loc text NOT NULL, country text NOT NULL, tags jsonb NOT NULL,
       dx text, resolved boolean NOT NULL DEFAULT false, source text, cracked_by text,
       experts jsonb NOT NULL DEFAULT '[]', symptoms text NOT NULL DEFAULT 'Synthetic fixture',
-      embedding text, pmid text, source_url text
+      embedding text, pmid text, source_url text, presentation text, exposure_record jsonb
     );
     CREATE TABLE similarity_index (
       case_id text, similar_case_id text, combined_score real,

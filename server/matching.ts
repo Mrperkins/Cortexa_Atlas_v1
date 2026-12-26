@@ -4,6 +4,7 @@ import { db } from "./db";
 import { sql, and, eq, notInArray } from "drizzle-orm";
 import { storage } from "./storage";
 import { getDeploymentScope } from "./security/deployment-scope";
+import { exposureRecordSchema, matchContext, widespreadTerms } from "../shared/exposure-record.ts";
 
 interface MatchableCase {
   id: string;
@@ -46,6 +47,7 @@ interface CandidateAlert {
   conf: number;
   type: "match" | "cold_sweep";
   unresolved: boolean;
+  sharedContext: boolean;
   dx: string;
   loc: string;
   flag: string;
@@ -86,7 +88,7 @@ function pairKey(a: string, b: string): string {
   return JSON.stringify([a, b].sort());
 }
 
-function candidateForPair(a: Omit<MatchableCase, "tags">, b: Omit<MatchableCase, "tags">, conf: number): CandidateAlert {
+function candidateForPair(a: Omit<MatchableCase, "tags">, b: Omit<MatchableCase, "tags">, conf: number, context: string[] = []): CandidateAlert {
   // Keep unresolved cases first for follow-up. Use case ID to break ties so
   // retrieval order cannot change the displayed evidence for a stable pair.
   const aFirst = a.resolved === b.resolved ? a.id < b.id : !a.resolved;
@@ -102,10 +104,47 @@ function candidateForPair(a: Omit<MatchableCase, "tags">, b: Omit<MatchableCase,
     conf,
     type,
     unresolved: !source.resolved,
-    dx: `${hypothesis} -- ${sameCountry ? "same-country" : "cross-regional"} pattern`,
+    sharedContext: context.length > 0,
+    dx: context.length
+      ? `${hypothesis} -- shared context to review (${context.join("; ")})`
+      : `${hypothesis} -- ${sameCountry ? "same-country" : "cross-regional"} pattern`,
     loc: matched.loc || matched.country,
     flag: resolveFlag(matched),
   };
+}
+
+const CONTEXT_CASE_LIMIT = 1500;
+const CONTEXT_ALERT_LIMIT = 15; // Leaves room for matches with solved cases.
+
+/** Compare unsolved cases with each other by symptoms, place, time and exposure.
+ * The displayed number is symptom overlap only; the shared context is spelled out. */
+async function sharedContextCandidates(tenantId: string, dataEnvironment: string): Promise<CandidateAlert[]> {
+  const found = await db.execute(sql`
+    SELECT id, dx, flag, loc, country, symptoms, presentation, pmid, source_url, exposure_record
+    FROM cases
+    WHERE tenant_id = ${tenantId} AND data_environment = ${dataEnvironment}
+      AND resolved = false AND exposure_record IS NOT NULL
+    ORDER BY id DESC LIMIT ${CONTEXT_CASE_LIMIT}
+  `);
+  const cases = (found.rows as any[]).flatMap(row => {
+    const exposures = exposureRecordSchema.safeParse(row.exposure_record);
+    return exposures.success ? [{
+      id: row.id, dx: row.dx, flag: row.flag, loc: row.loc, country: row.country, resolved: false,
+      symptoms: row.symptoms ?? "", presentation: row.presentation, pmid: row.pmid, sourceUrl: row.source_url, exposures: exposures.data,
+    }] : [];
+  });
+  const ignored = widespreadTerms(cases);
+  const matches: Array<{ candidate: CandidateAlert; strength: number }> = [];
+  for (let i = 0; i < cases.length; i++) for (let j = i + 1; j < cases.length; j++) {
+    if (samePublication(cases[i], cases[j])) continue;
+    const match = matchContext(cases[i], cases[j], ignored);
+    if (match) matches.push({
+      candidate: candidateForPair(cases[i], cases[j], Math.round(match.clinical * 100), match.reasons),
+      strength: match.reasons.length + match.clinical,
+    });
+  }
+  return matches.sort((a, b) => b.strength - a.strength || pairKey(a.candidate.caseId, a.candidate.matchedCaseId).localeCompare(pairKey(b.candidate.caseId, b.candidate.matchedCaseId)))
+    .slice(0, CONTEXT_ALERT_LIMIT).map(entry => entry.candidate);
 }
 
 export async function generateCaseAlerts(): Promise<void> {
@@ -192,8 +231,13 @@ export async function generateCaseAlerts(): Promise<void> {
     }
   }
 
+  // Added after the fallback check, so context never hides an unavailable index.
+  candidates.push(...await sharedContextCandidates(tenantId, dataEnvironment));
+
+  // Unsolved cases that share an exposure, or a place and time, are the ones a
+  // similarity score alone would bury, so they come first.
   // An open case needs an answer, so it comes before a pair that is already solved.
-  candidates.sort((a, b) => Number(b.unresolved) - Number(a.unresolved) || b.conf - a.conf ||
+  candidates.sort((a, b) => Number(b.sharedContext) - Number(a.sharedContext) || Number(b.unresolved) - Number(a.unresolved) || b.conf - a.conf ||
     pairKey(a.caseId, a.matchedCaseId).localeCompare(pairKey(b.caseId, b.matchedCaseId)));
 
   const seen = new Set<string>();
@@ -207,7 +251,7 @@ export async function generateCaseAlerts(): Promise<void> {
   }
 
   const scopeKey = JSON.stringify(["generated-alerts", tenantId, dataEnvironment]);
-  const rows = diverse.map(({ unresolved: _unresolved, ...candidate }) => ({
+  const rows = diverse.map(({ unresolved: _unresolved, sharedContext: _sharedContext, ...candidate }) => ({
     ...candidate,
     id: `MATCH-${createHash("sha256").update(scopeKey).update(pairKey(candidate.caseId, candidate.matchedCaseId)).digest("base64url").slice(0, 14)}`,
     tenantId,

@@ -1,3 +1,5 @@
+import * as ddxContract from "../server/ddx-contract.ts";
+import { describeExposures, exposureRecordSchema, exposuresFromExtraction, historyGaps } from "../shared/exposure-record.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
@@ -62,7 +64,7 @@ try {
   const streamServices = { assertLegacyModelInvocation, LEGACY_REASONING_MODEL,
     getEmbeddingStatus: () => ({ done: 0 }), fetchLiteratureContext: async () => "",
     storage: { searchCasesByText: async () => [] },
-    summarizeCaseRetrieval: () => ({ status: "no_matches", caseCount: 0, vector: "not_ready", text: "succeeded" }),
+    ...ddxContract, describeExposures, exposureRecordSchema, historyGaps, summarizeCaseRetrieval: () => ({ status: "no_matches", caseCount: 0, vector: "not_ready", text: "succeeded" }),
     anthropic: { messages: { stream: async function* (request) {
       assert.equal(request.model, LEGACY_REASONING_MODEL);
       yield { type: "content_block_delta", delta: { type: "text_delta", text: "Synthetic partial" } };

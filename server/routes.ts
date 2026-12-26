@@ -51,6 +51,8 @@ import { ingestionState } from "./ingestion-state";
 import { embedText } from "./embeddings";
 import { indexNewCases } from "./case-indexing";
 import { clinicalSearchTerms } from "./clinical-terms";
+import { DDX_EVIDENCE_RULES, DDX_MAX_TOKENS, DDX_STREAM_SYSTEM } from "./ddx-contract";
+import { describeExposures, exposureRecordSchema, exposuresFromExtraction, historyGaps } from "../shared/exposure-record.ts";
 import { summarizeCaseRetrieval, type RetrievalMethodState } from "../shared/retrieval";
 import { buildManualSourceProvenance, countSourceProvenance } from "../shared/source-provenance.ts";
 import { IMPORT_ADMISSION_POLICY, planLegacyImport } from "../shared/import-admission.ts";
@@ -203,7 +205,7 @@ CRITICAL RULES:
 2. Be clinically precise -- use exact medical terminology
 3. The "cracked" field is THE MOST IMPORTANT FIELD -- it must describe the specific test, finding, or clinical insight that confirmed the diagnosis. It should be a concrete sentence like "Serum ceruloplasmin <0.1 g/L ordered at 48h -- prompted by Kayser-Fleischer rings on slit-lamp" NOT a vague summary
 4. Differential items must be real diagnoses that were actually considered or ruled out
-5. Pearl must be a specific, actionable clinical teaching point
+5. Pearl must be a specific, actionable clinical teaching point. For "exposures", list only context the article states, including findings it calls incidental. Use "absent" only when the article says it was asked and denied; leave out anything not mentioned
 6. If information is genuinely absent from the abstract, use null -- never fabricate clinical details
 7. Location should be the country/city mentioned in the case, not the authors' institution
 8. For "flag" use 2-letter ISO country code (e.g. "GB", "NG", "JP", "BR") -- NEVER use emoji flags
@@ -949,6 +951,9 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
           ...(data.mode === "ongoing" ? [{ label: "Similar-case search queued", time: "Pending", done: false }] : []),
         ],
         presentation: data.narrative,
+        exposureRecord: data.exposures || data.region
+          ? { ...(data.exposures ?? { version: "exposure_record_v1" as const, items: [] }), ...(data.exposures?.region ? {} : data.region?.trim() ? { region: data.region.trim().slice(0, 300) } : {}) }
+          : null,
         pearl: data.pearls?.join("; ") || null,
         treatment: data.treatment || null,
         outcome: data.outcome || null,
@@ -1280,6 +1285,9 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       }
       try { assertLegacyModelInvocation("reasoning_shared"); }
       catch { return res.status(503).json({ message: "Model admission unavailable" }); }
+      const exposures = exposureRecordSchema.optional().safeParse(req.body.exposures);
+      if (!exposures.success) return res.status(400).json({ message: "Exposure history is not valid." });
+      const exposureText = describeExposures(exposures.data);
       // Phase 3: trajectory-aware matching. When the caller passes the in-progress
       // decision trajectory, fold it into the embedded text so matching favours cases
       // whose management path resembles this one (not just the presentation).
@@ -1287,7 +1295,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       const trajectoryText = trajectorySteps
         .map((s: any) => `T+${s.tOffsetMin ?? 0}m [${s.tool ?? ""}] ${s.action ?? ""}`)
         .join("; ");
-      const embedInput = (mode === "trajectory" && trajectoryText) ? `${presentation}\n${trajectoryText}` : presentation;
+      const embedInput = (mode === "trajectory" && trajectoryText) ? `${presentation}\n${trajectoryText}${exposureText}` : `${presentation}${exposureText}`;
 
       let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean; origin?: string | null; outcome?: string | null; diagnosisTime?: string | null; trajectorySteps?: Case["trajectorySteps"] }> = [];
       let vectorState: RetrievalMethodState = "not_ready";
@@ -1364,12 +1372,13 @@ Rules:
 - Red flags: only include genuinely urgent features, 0-4 items
 - Immediate actions: 3-5 specific, actionable, prioritised steps
 - Pivot: write this as the insight a senior consultant would offer -- the one thing that changes everything
-- If corpus grounding cases are provided, reference their diagnostic pivots when relevant to this presentation`;
+- If corpus grounding cases are provided, reference their diagnostic pivots when relevant to this presentation
+${DDX_EVIDENCE_RULES}`;
 
       const reply = await callClaude(
-        [{ role: "user", content: `Clinical presentation: ${presentation}${litContext}${corpusBlock}` }],
+        [{ role: "user", content: `Clinical presentation: ${presentation}${exposureText}${litContext}${corpusBlock}` }],
         systemPrompt,
-        2800,
+        DDX_MAX_TOKENS,
       );
       let parsed;
       try {
@@ -1396,6 +1405,7 @@ Rules:
         }));
 
       parsed.grounding = grounding;
+      parsed.historyGaps = historyGaps(exposures.data);
       res.json(parsed);
     } catch (e: any) {
       console.error("DDx generate error:", e);
@@ -1409,10 +1419,13 @@ Rules:
       if (!presentation || typeof presentation !== "string" || presentation.trim().length < 20) {
         return res.status(400).json({ message: "Provide a clinical presentation of at least 20 characters." });
       }
+      const exposures = exposureRecordSchema.optional().safeParse(req.body.exposures);
+      if (!exposures.success) return res.status(400).json({ message: "Exposure history is not valid." });
+      const exposureText = describeExposures(exposures.data);
 
       // Fetch literature context in parallel with specialist calls
       const litContext = await fetchLiteratureContext(presentation, 3).catch(() => "");
-      const userMsg = `Clinical presentation:\n\n${presentation}${litContext}`;
+      const userMsg = `Clinical presentation:\n\n${presentation}${exposureText}${litContext}`;
 
       // Launch all 8 specialists in parallel — each with an independent system prompt
       const specialistResults = await Promise.allSettled(
@@ -1449,7 +1462,7 @@ Rules:
       const synthReply = await callClaude(
         [{
           role: "user",
-          content: `Original presentation: ${presentation}${litContext}\n\nSpecialist assessments:\n${JSON.stringify(panel, null, 2)}`,
+          content: `Original presentation: ${presentation}${exposureText}${litContext}\n\nSpecialist assessments:\n${JSON.stringify(panel, null, 2)}`,
         }],
         SYNTHESIS_SYSTEM_PROMPT,
         2500,
@@ -1519,6 +1532,9 @@ Rules:
 
     try { assertLegacyModelInvocation("ddx_stream"); }
     catch { return res.status(503).json({ message: "Model admission unavailable" }); }
+    const exposures = exposureRecordSchema.optional().safeParse(req.body.exposures);
+    if (!exposures.success) return res.status(400).json({ message: "Exposure history is not valid." });
+    const exposureText = describeExposures(exposures.data);
     let groundingCases: Array<{ id: string; flag: string; loc: string; symptoms: string; dx: string | null; cracked: string | null; pearl: string | null; tags: string[]; resolved: boolean }> = [];
     let vectorState: RetrievalMethodState = "not_ready";
     let textState: RetrievalMethodState = "not_attempted";
@@ -1527,7 +1543,7 @@ Rules:
       (async () => {
         try {
           if (await storage.hasSearchableVectors()) {
-            const vec = await embedText(presentation, "query");
+            const vec = await embedText(`${presentation}${exposureText}`, "query");
             groundingCases = await storage.searchCasesByVector(`[${vec.join(",")}]`, 6);
             vectorState = "succeeded";
           }
@@ -1561,24 +1577,19 @@ Rules:
       corpusBlock = `\n\nCORTEXA CORPUS GROUNDING (${groundingCases.length} similar resolved cases):\n${lines.join("\n")}`;
     }
 
-    const DDX_STREAM_SYSTEM = `You are a world-class clinical diagnostic AI for Cortexa. Generate a structured differential diagnosis in JSON format only. No preamble, no markdown fences, just valid JSON.
-Return: {"differential":[{"diagnosis":"Full name","category":"Category","confidence":94,"rationale":"2-3 sentence reasoning","keyTests":["test1"]}],"redFlags":["urgent finding"],"pivot":"Senior consultant insight paragraph","immediateActions":["action1"]}
-Rules: max 5 differentials ranked by confidence, specific tests, genuine confidence variance, 0-4 red flags, 3-5 immediate actions.
-If corpus grounding cases are provided, reference their diagnostic pivots when relevant.`;
-
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
 
     try {
-      res.write(`data: ${JSON.stringify({ grounding })}\n\n`);
+      res.write(`data: ${JSON.stringify({ grounding, historyGaps: historyGaps(exposures.data) })}\n\n`);
       assertLegacyModelInvocation("ddx_stream");
       const stream = anthropic.messages.stream({
         model: LEGACY_REASONING_MODEL,
-        max_tokens: 2800,
+        max_tokens: DDX_MAX_TOKENS,
         system: DDX_STREAM_SYSTEM,
-        messages: [{ role: "user", content: `Clinical presentation: ${presentation}${litContext}${corpusBlock}` }],
+        messages: [{ role: "user", content: `Clinical presentation: ${presentation}${exposureText}${litContext}${corpusBlock}` }],
       });
 
       for await (const event of stream) {
@@ -1734,6 +1745,7 @@ Return ONLY this JSON structure (no markdown):
   "treatment": "Full treatment plan including drug, dose, duration if available",
   "followUp": null,
   "pivot": "Same as cracked -- 1-2 sentence description of the diagnostic pivot",
+  "exposures": [{"category": "medication|supplement|substance|diet|water|animal|occupation|environment|travel|residence|contact|family_history|event|timing", "state": "present|absent", "detail": "what the article says, required when present"}],
   "authorSpec": "${specialty || "General"}",
   "emoji": "XX (2-letter specialty abbreviation like NR, ID, GN, RM, HM, ON)"
 }`;
@@ -1745,6 +1757,8 @@ Return ONLY this JSON structure (no markdown):
       );
       const clean = reply.replace(/```json|```/g, "").trim();
       const parsed = JSON.parse(clean);
+      parsed.exposureRecord = exposuresFromExtraction(parsed.exposures);
+      delete parsed.exposures;
       parsed.source = typeof article.source === "string" ? article.source.trim() || undefined : undefined;
       parsed.pmid = article.pmid;
       parsed.sourceUrl = article.url;
@@ -1819,6 +1833,7 @@ Return ONLY this JSON structure (no markdown):
           sourceProvenance,
           importedAt: ingestedAt,
           license: c.license || "UNKNOWN",
+          exposureRecord: exposuresFromExtraction(c.exposureRecord),
         };
         let study: CaseStudy | undefined;
         if (c.resolved && c.pivot) {

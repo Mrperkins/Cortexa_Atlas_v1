@@ -3,6 +3,8 @@ import { useLocation } from "wouter";
 import { G } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
 import { CaseGroundingNotice } from "@/components/case-grounding-notice";
+import { DiagnosisEvidence, NextStep } from "@/components/ddx-evidence";
+import { EMPTY_EXPOSURES, ExposureHistory, toExposureRecord, type ExposureDraft } from "@/components/exposure-history";
 import type { CaseGrounding } from "@shared/retrieval";
 import { parseDdxStreamEvent } from "@/lib/ddx-stream-event";
 import { parseDdxResult, type DDxResultData } from "@/lib/ddx-result";
@@ -144,6 +146,7 @@ function DDxResult({ result, loading, onOpenCase }: { result: DDxResultData | nu
           <div style={{ fontSize: 13, color: G.text, lineHeight: 1.65 }}>{result.refinementNotes}</div>
         </div>
       )}
+      <NextStep result={result} />
       {result.differential?.length > 0 && (
         <div>
           <Label color={G2.text2}>RANKED DIFFERENTIAL</Label>
@@ -172,6 +175,7 @@ function DDxResult({ result, loading, onOpenCase }: { result: DDxResultData | nu
                     </div>
                   )}
                   {dx.rationale && <div style={{ fontSize: 12, color: G2.text2, lineHeight: 1.65, marginBottom: 9 }}>{dx.rationale}</div>}
+                  <DiagnosisEvidence diagnosis={dx} />
                   {dx.keyTests && dx.keyTests.length > 0 && (
                     <div style={{ background: G.warm, borderRadius: 8, padding: "9px 11px" }}>
                       <Mono color={G.teal} size={7.5}>KEY DISCRIMINATING TESTS</Mono>
@@ -822,6 +826,7 @@ function RareDiseaseSearch() {
 function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
   const [grounding, setGrounding] = useState<CaseGrounding | null>(null);
   const [input, setInput] = useState("");
+  const [exposures, setExposures] = useState<ExposureDraft>(EMPTY_EXPOSURES);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DDxResultData | null>(null);
   const [panelResult, setPanelResult] = useState<PanelResultData | null>(null);
@@ -843,14 +848,14 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
     setError("");
     try {
       if (mode === "panel") {
-        const res = await apiRequest("POST", "/api/ddx/panel-review", { presentation: input });
+        const res = await apiRequest("POST", "/api/ddx/panel-review", { presentation: input, exposures: toExposureRecord(exposures) });
         const data = await res.json();
         setPanelResult(data);
       } else {
         const res = await fetch("/api/ddx/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ presentation: input }),
+          body: JSON.stringify({ presentation: input, exposures: toExposureRecord(exposures) }),
         });
         if (!res.ok || !res.body) throw new Error("Stream unavailable");
 
@@ -973,6 +978,7 @@ function DDxGenerator({ onOpenCase }: { onOpenCase: () => void }) {
           </div>
         </div>
 
+        {mode !== "rare" && <ExposureHistory value={exposures} onChange={setExposures} />}
         {mode !== "rare" && <BulkUpload files={attachments} onChange={setAttachments} />}
 
         <div style={{ display: mode === "rare" ? "none" : undefined, marginBottom: 16 }}>
@@ -1125,6 +1131,7 @@ function CaseReviewPortal() {
   const [imaging, setImaging] = useState("");
   const [priorTx, setPriorTx] = useState("");
   const [narrative, setNarrative] = useState("");
+  const [exposures, setExposures] = useState<ExposureDraft>(EMPTY_EXPOSURES);
   const [question, setQuestion] = useState("");
   const [caseAttachments, setCaseAttachments] = useState<UploadedFile[]>([]);
 
@@ -1152,6 +1159,7 @@ function CaseReviewPortal() {
         ruledOut: ruled,
         urgency: patient.urgency,
         question: question,
+        exposures: toExposureRecord(exposures),
         attachments: attachmentMeta,
       };
       const res = await apiRequest("POST", "/api/cases", body);
@@ -1206,7 +1214,7 @@ function CaseReviewPortal() {
           ))}
         </div>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 24 }}>
-          <button data-testid="button-submit-another" onClick={() => { setSubmitted(false); setStep(0); setPatient({ age: "", sex: "", country: "", facility: "", specialty: "", urgency: "Urgent", consent: false }); setNarrative(""); setSymptoms([]); setRuled([]); setQuestion(""); setCaseAttachments([]); }}
+          <button data-testid="button-submit-another" onClick={() => { setSubmitted(false); setStep(0); setPatient({ age: "", sex: "", country: "", facility: "", specialty: "", urgency: "Urgent", consent: false }); setNarrative(""); setExposures(EMPTY_EXPOSURES); setSymptoms([]); setRuled([]); setQuestion(""); setCaseAttachments([]); }}
             style={{ background: "transparent", border: `1px solid ${G2.borderStrong}`, color: G2.text2,
               borderRadius: 9, padding: "11px 22px", fontFamily: G.mono, fontSize: 9, letterSpacing: "0.1em", cursor: "pointer" }}>
             SUBMIT ANOTHER CASE
@@ -1296,8 +1304,9 @@ function CaseReviewPortal() {
             </FieldGroup>
             <FieldGroup label="PRIOR EPISODES / RELEVANT HISTORY">
               <TArea value={timeline.priorEpisodes} onChange={v => setTimeline({ ...timeline, priorEpisodes: v })} rows={2}
-                placeholder="Any prior similar episodes? Relevant past medical history, family history, travel, exposures, medications." />
+                placeholder="Any similar episodes before? Relevant past medical history." />
             </FieldGroup>
+            <ExposureHistory value={exposures} onChange={setExposures} startOpen />
           </div>
         )}
 

@@ -6,6 +6,10 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { embedText } from "./embedding-client.ts";
 import { summarizeCaseRetrieval } from "../shared/retrieval.ts";
+import { describeExposures, exposureRecordSchema, historyGaps } from "../shared/exposure-record.ts";
+import { DDX_EVIDENCE_RULES, DDX_MAX_TOKENS, DDX_STREAM_SYSTEM } from "./ddx-contract.ts";
+
+const contract = { describeExposures, exposureRecordSchema, historyGaps, DDX_EVIDENCE_RULES, DDX_MAX_TOKENS, DDX_STREAM_SYSTEM };
 
 // Execute the actual route callback AST with fake external services. This covers
 // handler-to-provider wiring without booting a DB or calling an AI. HTTP/auth/RLS
@@ -39,6 +43,7 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
     trajectorySteps: [{ action: "Synthetic first step" }, { action: "Synthetic second step" }],
   }));
   const services = {
+    ...contract,
     assertLegacyModelInvocation, LEGACY_REASONING_MODEL,
     summarizeCaseRetrieval,
     embedText: async (text: string, inputType: any) => {
@@ -176,6 +181,7 @@ for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
       return { rows: scenario[method] === "matched" ? [archiveCase] : [] };
     };
     const run = handler(path, {
+      ...contract,
       assertLegacyModelInvocation, LEGACY_REASONING_MODEL,
       summarizeCaseRetrieval,
       embedText: async () => [0.2, 0.3],
@@ -202,3 +208,31 @@ for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
   }
 }
 console.log("DDx archive transport tests passed (healthy empty, dual outage, partial outage and fallback in JSON/SSE).");
+
+// Exposure history must reach both the search and the model, with unasked questions
+// marked unknown, and an invalid history must be refused before any provider call.
+for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
+  const embedded: string[] = [], prompts: string[] = [], frames: any[] = [];
+  let payload: any, status = 200;
+  const run = handler(path, {
+    ...contract, assertLegacyModelInvocation, LEGACY_REASONING_MODEL, summarizeCaseRetrieval,
+    embedText: async (text: string) => { embedded.push(text); return [0.1]; },
+    storage: { hasSearchableVectors: async () => true, searchCasesByVector: async () => [], searchCasesByText: async () => [] },
+    fetchLiteratureContext: async () => "",
+    callClaude: async (messages: any[]) => { prompts.push(messages[0].content); return JSON.stringify({ differential: [] }); },
+    anthropic: { messages: { stream: (request: any) => { prompts.push(request.messages[0].content); assert.match(request.system, /evidenceAgainst/); return (async function* () {})(); } } },
+  });
+  const res = { setHeader() {}, status(code: number) { status = code; return this; }, json(body: any) { payload = body; return this; }, write(frame: string) { frames.push(JSON.parse(frame.slice(6))); }, end() {} };
+  const exposures = { version: "exposure_record_v1", items: [{ category: "water", state: "present", detail: "Synthetic aquarium cleaning" }, { category: "travel", state: "absent" }] };
+  await run({ body: { presentation: "Synthetic hand swelling for two years", exposures } }, res);
+  assert.match(embedded[0], /Synthetic aquarium cleaning/);
+  assert.match(prompts[0], /Water: Synthetic aquarium cleaning/);
+  assert.match(prompts[0], /Asked and denied: Travel/);
+  assert.match(prompts[0], /Not asked \(unknown, not negative\): .*Medicines/);
+  const gaps = (payload ?? frames[0]).historyGaps.map((gap: any) => gap.category);
+  assert.ok(gaps.includes("medication") && !gaps.includes("water") && !gaps.includes("travel"));
+  await run({ body: { presentation: "Synthetic hand swelling for two years", exposures: { version: "exposure_record_v1", items: [{ category: "water", state: "present" }] } } }, res);
+  assert.equal(status, 400);
+  assert.equal(prompts.length, 1);
+}
+console.log("DDx exposure history tests passed (search and prompt inclusion, unknown versus denied, gaps, invalid refusal).");

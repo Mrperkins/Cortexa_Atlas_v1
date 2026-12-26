@@ -69,6 +69,7 @@ for (const fixture of fixtures) {
     setGrounding: value => { state.grounding = value; },
     setStreamingText: value => { state.text = value; previews.push(value); },
     setError: value => { state.error = value; },
+    exposures: {}, toExposureRecord: () => undefined,
     parseDdxStreamEvent,
     parseDdxResult,
     fetch: async () => new Response(stream),

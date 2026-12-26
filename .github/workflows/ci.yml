@@ -102,6 +102,8 @@ jobs:
           node --import tsx scripts/verify-reputation-reconciliation.mjs
           node --experimental-strip-types scripts/verify-embedding-corpus.mjs
           node --experimental-strip-types scripts/verify-clinical-terms.mjs
+          node --import tsx scripts/verify-exposure-record.mjs
+          node --import tsx scripts/verify-unsolved-eval.mjs
           node --import tsx scripts/verify-world-evidence.mjs
           node --import tsx scripts/verify-world-drafts.mjs
           node --import tsx scripts/verify-world-references.mjs
