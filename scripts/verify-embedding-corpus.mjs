@@ -10,9 +10,10 @@ import { embedBatch, EMBED_MODEL } from "../server/embedding-client.ts";
 const source=ts.createSourceFile("embeddings.ts",readFileSync("server/embeddings.ts","utf8"),ts.ScriptTarget.Latest,true);
 const job=source.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==="computeCaseEmbeddings");
 const status=source.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==="getEmbeddingStatus");
-assert.ok(job);assert.ok(status);
+const text=source.statements.find(n=>ts.isVariableStatement(n)&&n.getText(source).startsWith("const CASE_DOCUMENT_TEXT"));
+assert.ok(job);assert.ok(status);assert.ok(text);
 const code="let embeddingProgress=0,embeddingTotal=0,embeddingRunning=false;\n"+
- [job,status].map(n=>n.getText(source).replace(/^export /,"")).join("\n")+"\nreturn {run:computeCaseEmbeddings,status:getEmbeddingStatus};";
+ [text,job,status].map(n=>n.getText(source).replace(/^export /,"")).join("\n")+"\nreturn {run:computeCaseEmbeddings,status:getEmbeddingStatus};";
 const js=ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const dialect=new PgDialect(),previousKey=process.env.VOYAGE_API_KEY;
 process.env.VOYAGE_API_KEY="synthetic-fixture-only";

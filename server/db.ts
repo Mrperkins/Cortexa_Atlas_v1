@@ -14,6 +14,7 @@ import { applyManualSourceProvenance, ManualSourceProvenanceMigrationError } fro
 import { applyLegacyCaseIdCapacity, LegacyCaseIdCapacityError } from "./db/case-id-capacity.ts";
 import { getRuntimeInfo } from "./safety/truth";
 import { postgresScopeOptions } from "./security/deployment-scope";
+import { ensureCaseTextSearch } from "./db/case-search";
 import { ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError } from "./db/embedding-schema";
 
 if (!process.env.DATABASE_URL) {
@@ -52,33 +53,11 @@ export async function runStartupMigrations() {
       console.log("[db] 'ontology' column added");
     }
 
-    await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS search_vec tsvector`);
-
-    const nullFts = await client.query(`SELECT COUNT(*) AS cnt FROM cases WHERE search_vec IS NULL`);
-    if (Number(nullFts.rows[0]?.cnt) > 0) {
-      console.log(`[db] Backfilling search_vec for ${nullFts.rows[0].cnt} cases...`);
-      await client.query(`
-        UPDATE cases SET search_vec = to_tsvector('english',
-          COALESCE(symptoms, '') || ' ' ||
-          COALESCE(dx, '') || ' ' ||
-          COALESCE(presentation, '') || ' ' ||
-          COALESCE(cracked, '') || ' ' ||
-          COALESCE(pearl, '') || ' ' ||
-          COALESCE(country, '') || ' ' ||
-          COALESCE(
-            (SELECT string_agg(t, ' ') FROM jsonb_array_elements_text(COALESCE(tags, '[]'::jsonb)) AS t),
-            ''
-          )
-        )
-        WHERE search_vec IS NULL
-      `);
-      console.log("[db] search_vec backfill complete");
-    }
+    await ensureCaseTextSearch(client);
+    console.log("[db] case text search ready");
 
     await ensureCaseEmbeddingSchema(client);
     console.log("[db] embedding schema verified without replacing existing vectors");
-
-    await client.query(`CREATE INDEX IF NOT EXISTS idx_cases_search_vec ON cases USING gin(search_vec)`);
 
     await client.query(`ALTER TABLE alerts ADD COLUMN IF NOT EXISTS confirmed boolean DEFAULT false`);
     await client.query(`ALTER TABLE cases ADD COLUMN IF NOT EXISTS source_network varchar(50) DEFAULT 'cortexa'`);

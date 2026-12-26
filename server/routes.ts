@@ -48,7 +48,9 @@ function coerceDenialInput(body: any): DenialEncounterInput {
 import { broadcastEvent, registerSseClient, removeSseClient } from "./sse";
 export { broadcastEvent } from "./sse";
 import { ingestionState } from "./ingestion-state";
-import { embedText, getEmbeddingStatus, computeCaseEmbeddings } from "./embeddings";
+import { embedText } from "./embeddings";
+import { indexNewCases } from "./case-indexing";
+import { clinicalSearchTerms } from "./clinical-terms";
 import { summarizeCaseRetrieval, type RetrievalMethodState } from "../shared/retrieval";
 import { buildManualSourceProvenance, countSourceProvenance } from "../shared/source-provenance.ts";
 import { IMPORT_ADMISSION_POLICY, planLegacyImport } from "../shared/import-admission.ts";
@@ -223,19 +225,17 @@ export async function callClaude(messages: { role: "user" | "assistant"; content
 
 // ── Literature RAG helpers ────────────────────────────────────────────────────
 
-function extractClinicalTerms(presentation: string): string {
-  const capitalized = presentation.slice(0, 300).match(/\b[A-Z][a-z]{3,}(?:\s+[A-Z][a-z]{3,}){0,2}/g);
-  if (capitalized && capitalized.length >= 2) return capitalized.slice(0, 5).join(" ");
-  return presentation.slice(0, 80);
-}
-
 async function fetchLiteratureContext(presentation: string, limit = 3): Promise<string> {
   try {
-    const terms = extractClinicalTerms(presentation);
-    const articles = await searchPubMed(`${terms} case report`, limit + 2);
-    if (!articles || !(articles as any[]).length) return "";
+    // PubMed requires every term, so widen the search until something is found.
+    const terms = clinicalSearchTerms(presentation);
+    let articles: any[] = [];
+    for (let count = terms.length; count >= Math.min(2, terms.length) && count > 0 && !articles.length; count--) {
+      articles = await searchPubMed(`${terms.slice(0, count).join(" ")} case report`, limit + 2);
+    }
+    if (!articles.length) return "";
 
-    const abstractPromises = (articles as any[]).slice(0, limit).map(async (a: any) => {
+    const abstractPromises = articles.slice(0, limit).map(async (a: any) => {
       if (!a?.pmid) return null;
       try {
         const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=${a.pmid}&rettype=abstract&retmode=text`;
@@ -942,11 +942,11 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         crackedBy: null,
         crackedBySpec: null,
         diagnosisTime: null,
-        aiNote: data.mode === "ongoing" ? "New submission \u2014 AI matching initiated" : null,
+        aiNote: data.mode === "ongoing" ? "New submission \u2014 similar-case search queued" : null,
         experts: [],
         timeline: [
           { label: "Submitted", time: new Date().toLocaleString(), done: true },
-          ...(data.mode === "ongoing" ? [{ label: "AI matching active", time: "Ongoing\u2026", done: false }] : []),
+          ...(data.mode === "ongoing" ? [{ label: "Similar-case search queued", time: "Pending", done: false }] : []),
         ],
         presentation: data.narrative,
         pearl: data.pearls?.join("; ") || null,
@@ -965,7 +965,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
             AND data_environment = ${context.dataEnvironment}
         `);
       }
-      generateCaseAlerts().catch(e => console.error("[matching] error:", e));
+      indexNewCases([newId]).catch(() => console.error("[case-index] refresh failed"));
       broadcastEvent("case:new", {
         id: newId,
         tenantId: context.principal.tenantId,
@@ -1103,7 +1103,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
       });
       if (!updated) return res.status(404).json({ message: "Case not found" });
       generateCaseAlerts().catch(e => console.error("[matching] error:", e));
-      storage.boostResolvedCaseSimilarity(caseId).catch(e => console.error("[similarity] boost error:", e));
+      storage.refreshCaseSimilarity(caseId).catch(e => console.error("[similarity] boost error:", e));
 
       // Diagnostic accuracy: compare platform suggestion against confirmed diagnosis
       (async () => {
@@ -1296,8 +1296,7 @@ export async function registerRoutes(server: Server, app: Express): Promise<void
         fetchLiteratureContext(presentation, 3).catch(() => ""),
         (async () => {
           try {
-            const embStatus = getEmbeddingStatus();
-            if (!embStatus.running && embStatus.done > 0) {
+            if (await storage.hasSearchableVectors()) {
               const vec = await embedText(embedInput, "query");
               groundingCases = await storage.searchCasesByVector(`[${vec.join(",")}]`, 6);
               vectorState = "succeeded";
@@ -1527,8 +1526,7 @@ Rules:
       fetchLiteratureContext(presentation, 3).catch(() => ""),
       (async () => {
         try {
-          const embStatus = getEmbeddingStatus();
-          if (!embStatus.running && embStatus.done > 0) {
+          if (await storage.hasSearchableVectors()) {
             const vec = await embedText(presentation, "query");
             groundingCases = await storage.searchCasesByVector(`[${vec.join(",")}]`, 6);
             vectorState = "succeeded";
@@ -1849,7 +1847,7 @@ Return ONLY this JSON structure (no markdown):
 
       const { totalCases, totalStudies } = await storage.getSourceImportTotals();
       if (imported.length > 0) {
-        generateCaseAlerts().catch(() => console.error("[matching] import refresh failed"));
+        indexNewCases(imported).catch(() => console.error("[case-index] import refresh failed"));
         broadcastEvent("case:new", { count: imported.length });
       }
       res.json({
@@ -2352,6 +2350,7 @@ CRITICAL RULES:
       }
 
       let imported = 0;
+      const importedIds: string[] = [];
       for (const c of incomingCases.slice(0, 50)) {
         if (!c.id || !c.symptoms) continue;
         if (
@@ -2403,11 +2402,11 @@ CRITICAL RULES:
           origin: c.origin ?? (sessionRef ? "point_of_care" : "literature"),
         };
         await storage.addCase(caseToAdd);
+        importedIds.push(caseToAdd.id);
         imported++;
       }
 
-      // Make freshly-pushed point-of-care cases searchable (lazy embed job is idempotent).
-      if (imported > 0) computeCaseEmbeddings().catch((e: any) => console.error("[embeddings] push trigger:", e?.message));
+      if (importedIds.length > 0) indexNewCases(importedIds).catch(() => console.error("[case-index] push refresh failed"));
 
       broadcastEvent("stats:update", {
         tenantId: context.principal.tenantId,

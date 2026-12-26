@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError } from "../../../server/db/embedding-schema.ts";
+import { ensureCaseTextSearch } from "../../../server/db/case-search.ts";
 import { ManualSourceProvenanceMigrationError } from "../../../server/db/manual-source-provenance.ts";
 import { LegacyCaseIdCapacityError } from "../../../server/db/case-id-capacity.ts";
 
@@ -36,6 +37,7 @@ const client = {
 const noop = async () => {};
 const services = {
   pool: { connect: async () => client },
+  ensureCaseTextSearch,
   ensureCaseEmbeddingSchema, EmbeddingSchemaMismatchError,
   LegacyCaseIdCapacityError, ManualSourceProvenanceMigrationError, PublicSourceProbeMigrationError, PublicSourceRecoveryMigrationError, PublicSourceHealthMigrationError,
   applyCommandFoundation: noop,

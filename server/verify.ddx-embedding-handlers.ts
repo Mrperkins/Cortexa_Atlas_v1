@@ -41,7 +41,6 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
   const services = {
     assertLegacyModelInvocation, LEGACY_REASONING_MODEL,
     summarizeCaseRetrieval,
-    getEmbeddingStatus: () => ({ running: false, done: vectorEnabled ? 1 : 0 }),
     embedText: async (text: string, inputType: any) => {
       if (failure === "embedding" || failure === "both") throw new Error("synthetic embedding unavailable");
       return embedText(text, inputType, {
@@ -53,6 +52,7 @@ async function exercise(path: string, mode?: string, vectorEnabled = true, failu
       }) as typeof globalThis.fetch,
     }); },
     storage: {
+      hasSearchableVectors: async () => vectorEnabled,
       searchCasesByVector: async (vector: string) => { vectorQueries.push(vector); if (failure === "vector") throw new Error("synthetic vector store failure"); return failure === "empty" ? [] : failure === "text" ? cases.slice(0, 1) : cases; },
       searchCasesByText: async () => { textQueries++; if (failure === "text" || failure === "both") throw new Error("synthetic text store failure"); return failure === "empty" ? [] : [...cases, cases[0]]; },
     },
@@ -178,9 +178,9 @@ for (const path of ["/api/ddx/generate", "/api/ddx/stream"]) {
     const run = handler(path, {
       assertLegacyModelInvocation, LEGACY_REASONING_MODEL,
       summarizeCaseRetrieval,
-      getEmbeddingStatus: () => ({ running: false, done: 1 }),
       embedText: async () => [0.2, 0.3],
       storage: {
+        hasSearchableVectors: async () => true,
         searchCasesByVector: archiveMethod("searchCasesByVector", query("vector")),
         searchCasesByText: archiveMethod("searchCasesByText", query("text")),
       },
